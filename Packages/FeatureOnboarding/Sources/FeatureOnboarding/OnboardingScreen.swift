@@ -321,6 +321,7 @@ public struct OnboardingScreen: View {
                     Text(node.isDefault ? copy("onboarding.n01.node.official") : node.origin)
                         .rfFont(.size(theme.size_mobile_body))
                         .foregroundStyle(theme.text)
+                        .lineLimit(3)
                     Text(copy("onboarding.n01.node.selected"))
                         .rfFont(.size(theme.size_secondary))
                         .foregroundStyle(theme.secondary)
@@ -330,8 +331,10 @@ public struct OnboardingScreen: View {
                     .opacity(KitMetrics.disabledAlpha)
             }
             .padding(.horizontal, KitMetrics.gutter)
+            // The row height is a minimum: at the largest text sizes the address and its line grow the card instead of spilling over the note.
+            .padding(.vertical, KitMetrics.summaryGap)
             .frame(maxWidth: .infinity)
-            .frame(height: KitMetrics.row)
+            .frame(minHeight: KitMetrics.row)
             .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
             .accessibilityIdentifier("n01-node")
         } else {

@@ -62,8 +62,7 @@ public struct RFSecureEntryForm: UIViewRepresentable {
         view.apply(theme, locale: locale)
     }
     public func sizeThatFits(_ proposal: ProposedViewSize, uiView: RFSecureEntryFormView, context: Context) -> CGSize? {
-        let width = proposal.width ?? 320
-        return uiView.systemLayoutSizeFitting(CGSize(width: width, height: UIView.layoutFittingCompressedSize.height), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+        uiView.fittingSize(width: proposal.width ?? 320)
     }
     public static func dismantleUIView(_ view: RFSecureEntryFormView, coordinator: ()) { view.erase() }
 }
@@ -163,7 +162,23 @@ public struct RFSecureEntryForm: UIViewRepresentable {
         addSubview(stack)
         NSLayoutConstraint.activate([stack.topAnchor.constraint(equalTo: topAnchor), stack.bottomAnchor.constraint(equalTo: bottomAnchor), stack.leadingAnchor.constraint(equalTo: leadingAnchor), stack.trailingAnchor.constraint(equalTo: trailingAnchor)])
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardShown), name: UIResponder.keyboardDidShowNotification, object: nil)
+        // A new text size changes every line's height: the hosting view measures the form again.
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: RFSecureEntryFormView, _: UITraitCollection) in
+            view.invalidateIntrinsicContentSize(); view.setNeedsLayout()
+        }
         showStep()
+    }
+    private var wrappingLabels: [UILabel] { titleLabels + captions + helperLabels + noticeLabels + revealLabels + [statusLabel] }
+    /// The form's height at `width`. Every label wraps at that width before the measure: a multi-line label measured
+    /// without one reports the height of its last layout, which clipped the helper under the button at large text sizes.
+    func fittingSize(width: CGFloat) -> CGSize {
+        for label in wrappingLabels { label.preferredMaxLayoutWidth = width }
+        return systemLayoutSizeFitting(CGSize(width: width, height: UIView.layoutFittingCompressedSize.height), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+    }
+    public override func layoutSubviews() {
+        // The labels fill the form's width; keep their wrap width equal to it so a later measure starts from the right lines.
+        for label in wrappingLabels where label.preferredMaxLayoutWidth != bounds.width { label.preferredMaxLayoutWidth = bounds.width }
+        super.layoutSubviews()
     }
     func apply(_ theme: RFTheme, locale: Locale) {
         self.theme = theme; self.locale = locale

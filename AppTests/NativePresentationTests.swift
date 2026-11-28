@@ -28,6 +28,29 @@ import RFDesign
         XCTAssertEqual(updated.accessibilityLabel, FeatureOnboardingStrings.text("onboarding.phrase.accessibility", locale: Locale(identifier: "en-XA")))
         display.erase(); var accessed = false; display.withDrawingBytes { _ in accessed = true }; XCTAssertFalse(accessed)
     }
+    /// At the largest text size the secure form is measured with its labels wrapped at the form's width: the helper keeps
+    /// all its lines and ends above the submit button (the lock page and the account-code steps clipped it before).
+    func testSecureEntryHelperIsNotClippedAtTheLargestTextSize() throws {
+        let step = RFSecureEntryStep(fields: [RFSecureEntryField(id: "passphrase", label: "Account code", kind: .accountCode)],
+                                     helper: "6 digits. Checked on this device only; never sent to your node.", actionLabel: "Unlock")
+        let controller = UIHostingController(rootView: RFThemeScope { ScrollView { RFSecureEntryForm(steps: [step], enabled: true) { _ in }.padding(16) } })
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844)); window.rootViewController = controller; window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+        @MainActor func settle() { for _ in 0..<3 { controller.view.setNeedsLayout(); controller.view.layoutIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(0.05)) } }
+        // The text size changes while the form is on screen (Settings or Control Center), as on the device.
+        controller.traitOverrides.preferredContentSizeCategory = .large; settle()
+        controller.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge; settle()
+        @MainActor func find(_ id: String, in view: UIView) -> UIView? {
+            if view.accessibilityIdentifier == id { return view }
+            return view.subviews.lazy.compactMap { find(id, in: $0) }.first
+        }
+        let helper = try XCTUnwrap(find("secure-entry-helper-0", in: controller.view) as? UILabel)
+        let submit = try XCTUnwrap(find("secure-entry-submit", in: controller.view))
+        let needed = helper.sizeThatFits(CGSize(width: helper.bounds.width, height: .greatestFiniteMagnitude)).height
+        XCTAssertGreaterThan(needed, helper.font.lineHeight * 1.5, "the helper wraps at this size")
+        XCTAssertGreaterThanOrEqual(helper.bounds.height + 0.5, needed, "the helper is clipped")
+        XCTAssertLessThanOrEqual(helper.convert(helper.bounds, to: window).maxY, submit.convert(submit.bounds, to: window).minY + 0.5, "the button covers the helper")
+    }
     func testStationaryTimelineReconfiguresForHostPresentation() {
         let controller = TimelineController(), window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844)); window.rootViewController = controller; window.makeKeyAndVisible()
         defer { window.isHidden = true; window.rootViewController = nil }
