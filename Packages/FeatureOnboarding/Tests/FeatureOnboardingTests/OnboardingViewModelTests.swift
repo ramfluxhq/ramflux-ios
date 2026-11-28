@@ -31,7 +31,29 @@ private actor FlowFake: OnboardingRepository, NodeRepository {
     private(set) var networkReads = 0
     func networking(accountID: String) -> RepositoryResult<AccountNetworking> { networkReads += 1; return .success(networkReads >= 2 ? .live : .networkingPending) }
 }
+private struct ListedNodes: NodeRepository {
+    let nodes: [NodeRecord]
+    func list() async -> RepositoryResult<[NodeRecord]> { .success(nodes) }
+    func inspect(_ origin: String) async -> RepositoryResult<NodeRecord> { .failure(.unsupported) }
+    func save(_ node: NodeRecord, expectedPublicKey: String, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+    func setDefault(_ node: NodeRecord, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+}
 @Suite(.timeLimit(.minutes(1))) @MainActor struct OnboardingViewModelTests {
+    /// A trusted node is pinned without becoming the default: after a relaunch it is still the selected node.
+    @Test func aTrustedNodeIsSelectedWithoutADefault() async {
+        let pending = NodeRecord(id: "pending", origin: "https://pending.example.org")
+        let trusted = NodeRecord(id: "trusted", origin: "https://node.example.org", publicKey: "key", isConfirmed: true, pinSource: "tofu")
+        let model = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [pending, trusted]), state: OnboardingState(), emit: { _ in })
+        model.send(.appeared); await model.settle()
+        #expect(model.state.selectedNodeID == "trusted")
+        let preferred = NodeRecord(id: "default", origin: "https://default.example.org", publicKey: "key", isDefault: true, isConfirmed: true, pinSource: "operator")
+        let withDefault = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [trusted, preferred]), state: OnboardingState(), emit: { _ in })
+        withDefault.send(.appeared); await withDefault.settle()
+        #expect(withDefault.state.selectedNodeID == "default")
+        let none = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [pending]), state: OnboardingState(), emit: { _ in })
+        none.send(.appeared); await none.settle()
+        #expect(none.state.selectedNodeID == nil)
+    }
     @Test func concealAfterConfirmationDispatchKeepsRepositoryFenceAfterCleanup() async {
         let gate = MutationGate(), fake = FlowFake(gate: gate)
         defer { gate.release() }

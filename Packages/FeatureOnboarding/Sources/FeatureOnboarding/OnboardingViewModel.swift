@@ -147,7 +147,10 @@ import AppData
         if case .confirmed(.failure(.outcomeUnknown)) = completion { unresolvedConfirmation = true }
         switch completion {
         case .nodes(.success(let nodes)):
-            state.nodes = nodes; state.nodesLoaded = true; state.selectedNodeID = nodes.first(where: { $0.isDefault && $0.canCreateAccount })?.id
+            state.nodes = nodes; state.nodesLoaded = true
+            // The default node when it can take an account, otherwise the first trusted one: trusting a node pins it without
+            // making it the default, so after a relaunch a trusted node is still offered instead of "no confirmed node".
+            state.selectedNodeID = (nodes.first(where: { $0.isDefault && $0.canCreateAccount }) ?? nodes.first(where: \.canCreateAccount))?.id
             // No node at all (a first run, or a removal that took the last one): the welcome asks for the node address, not an error card.
             if nodes.isEmpty, state.stage == .connection { state.stage = .address }
         case .node(.success(let node)): state.reviewedNode = nil; state.expectedNodeKey = ""; state.candidate = node; state.stage = .identity
