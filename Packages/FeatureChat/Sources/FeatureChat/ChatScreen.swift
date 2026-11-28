@@ -276,7 +276,7 @@ struct MlsComposerArea<Composer: View>: View {
                 HStack(alignment: .center, spacing: theme.gap) {
                     Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("mls-action-error")
-                    Button(FeatureChatStrings.text("chat.composer.cancel", locale: locale)) { onAction(.mlsDismissError) }.rfFont(.caption)
+                    Button(FeatureChatStrings.text("chat.common.close", locale: locale)) { onAction(.mlsDismissError) }.rfFont(.caption)
                 }.padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap)
             }
             if let reason = mls.readOnly {

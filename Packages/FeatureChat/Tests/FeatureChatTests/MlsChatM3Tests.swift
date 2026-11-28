@@ -3,6 +3,7 @@
 import Foundation
 import Testing
 import AppData
+import RFLocalization
 @testable import FeatureChat
 
 struct MlsChatM3Tests {
@@ -41,6 +42,14 @@ struct MlsChatM3Tests {
         #expect(MlsChatText.postQuota(MlsQuota(limit: 20, remaining: 3, firstDay: true), locale: en) == "First day: 3 of 20 messages left")
         #expect(MlsChatText.commitQuota(MlsQuota(limit: 20, remaining: 2, firstDay: false), locale: en) == "2 of 20 group changes left today on this device")
         #expect(MlsChatText.postQuota(MlsQuota(limit: 20, remaining: 0, firstDay: false, resetsAt: 1_767_258_000_000), locale: en).hasPrefix("Resets "))
+    }
+    @Test func aSelfReferenceAfterAVerbIsLowerCase() {
+        let ana = MlsActorName(display: "Ana", isMe: false), me = MlsActorName(display: nil, isMe: true)
+        let en = Locale(identifier: "en"), zh = Locale(identifier: "zh-Hans")
+        #expect(MlsChatText.line(MlsServiceLine(id: "1", kind: .removed(by: ana, target: me)), locale: en).hasSuffix("removed you"))
+        #expect(MlsChatText.line(MlsServiceLine(id: "2", kind: .removed(by: ana, target: me)), locale: zh) == RFBidi.isolate("Ana") + " 移除了你")
+        #expect(MlsChatText.line(MlsServiceLine(id: "3", kind: .removed(by: me, target: ana)), locale: en).hasPrefix("You removed"))
+        #expect(MlsChatText.line(MlsServiceLine(id: "4", kind: .roleAdmin(by: ana, target: me)), locale: en) == RFBidi.isolate("Ana") + " made you an admin")
     }
     @Test func aVoidLineNamesWhoUndidTheChangeAndTheUndecryptableLinePluralises() {
         let by = MlsActorName(display: "Ana", isMe: false)

@@ -42,13 +42,6 @@ public struct MlsRequestsScreen: View {
         if let notice = model.admin.notice, !(noticeIsAtRow(notice)) {
             Text(MlsChatText.error(notice.error, locale: locale)).rfFont(.caption).foregroundStyle(notice.isToast ? theme.secondary : theme.danger).accessibilityIdentifier(notice.isToast ? "mls-requests-toast" : "mls-requests-error")
         }
-        if case .pageError = requests.phase {
-            // Pinned above the list, so the failed page and its retry are reachable without scrolling to the end.
-            VStack(alignment: .leading, spacing: theme.gap / 2) {
-                Text(FeatureMlsGroupsStrings.text("group.requests.pageError", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
-                Button(FeatureMlsGroupsStrings.text("group.requests.retry", locale: locale)) { model.retryRequests() }.buttonStyle(MlsButtonStyle(.banner)).accessibilityIdentifier("mls-requests-retry")
-            }.accessibilityIdentifier("mls-requests-page-error")
-        }
         if let until = model.admin.pacedUntil {
             Text(MlsChatText.error(.paced(retryAt: until), locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-requests-paced")
         } else if model.admin.busy != nil {
@@ -71,7 +64,12 @@ public struct MlsRequestsScreen: View {
             }
             switch requests.phase {
             case .loadingMore, .loading: ProgressView().frame(maxWidth: .infinity)
-            case .pageError: EmptyView()
+            case .pageError:
+                // The last row, where the next page would appear.
+                VStack(alignment: .leading, spacing: theme.gap / 2) {
+                    Text(FeatureMlsGroupsStrings.text("group.requests.pageError", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
+                    Button(FeatureMlsGroupsStrings.text("group.requests.retry", locale: locale)) { model.retryRequests() }.buttonStyle(MlsButtonStyle(.banner)).accessibilityIdentifier("mls-requests-retry")
+                }.frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("mls-requests-page-error")
             case .loadError:
                 HStack(spacing: theme.gap) {
                     Text(FeatureMlsGroupsStrings.text("group.requests.loadError", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)

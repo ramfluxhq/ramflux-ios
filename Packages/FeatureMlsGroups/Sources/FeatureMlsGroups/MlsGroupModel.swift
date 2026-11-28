@@ -93,6 +93,11 @@ extension MlsGroupModel {
     public var isAdmin: Bool { myRole == .owner || myRole == .admin }
     /// The requests entry exists for the owner and admins of an approval group that is not read-only.
     public var showsRequests: Bool { isAdmin && info?.approval == true && readOnly == nil }
+    /// The entry is hidden once the first page has loaded with no request and no next page; while loading or after a failed read it stays, so Try again is reachable.
+    public var showsRequestsEntry: Bool {
+        guard showsRequests else { return false }
+        return !admin.requests.isConfirmedEmpty
+    }
     public var showsSettings: Bool { isAdmin && readOnly == nil }
     /// Every commit entry is off while one is in flight or paced; the reason is shown, never retried.
     public func entriesBlocked(now: Date = Date()) -> Bool { admin.busy != nil || (admin.pacedUntil.map { $0 > Int64(now.timeIntervalSince1970 * 1000) } ?? false) }

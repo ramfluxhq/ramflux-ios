@@ -12,6 +12,8 @@
 	<string>添加附件</string>
 	<key>chat.attachment.typeSize</key>
 	<string>%1$@ · %2$@</string>
+	<key>chat.common.close</key>
+	<string>关闭</string>
 	<key>chat.composer.cancel</key>
 	<string>取消</string>
 	<key>chat.composer.placeholder</key>
@@ -318,6 +320,8 @@
 	<string>%1$@ 封禁了 %2$@</string>
 	<key>group.timeline.bannedPassive</key>
 	<string>%1$@ 被封禁</string>
+	<key>group.timeline.bannedYou</key>
+	<string>%1$@ 封禁了你</string>
 	<key>group.timeline.deleted</key>
 	<string>消息已删除</string>
 	<key>group.timeline.floor</key>
@@ -332,10 +336,16 @@
 	<string>%1$@ 将 %2$@ 移出了群组</string>
 	<key>group.timeline.removedPassive</key>
 	<string>%1$@ 被移出了群组</string>
+	<key>group.timeline.removedYou</key>
+	<string>%1$@ 移除了你</string>
 	<key>group.timeline.roleAdmin</key>
 	<string>%1$@ 将 %2$@ 设为管理员</string>
+	<key>group.timeline.roleAdminYou</key>
+	<string>%1$@ 将你设为管理员</string>
 	<key>group.timeline.roleMember</key>
 	<string>%1$@ 将 %2$@ 设为普通成员</string>
+	<key>group.timeline.roleMemberYou</key>
+	<string>%1$@ 将你设为普通成员</string>
 	<key>group.timeline.updated</key>
 	<string>群组已更新</string>
 	<key>group.timeline.void</key>

@@ -481,6 +481,23 @@ struct MlsGroupAdminTests {
         #expect(MlsBannerPlan.rows(codes: codes.merging(["unknown:weird": .unknown("weird")]) { first, _ in first }, role: .member).last == .unknown("weird"))
         #expect(!MlsBannerPlan.rows(codes: codes, role: .member).contains(.headCommitRejected(logSeq: 9)))
     }
+    @Test func rejoiningAfterASkipIsAWarningAndAForcedRejoinStaysCritical() {
+        #expect(MlsBanner(kind: .catchUp(.rejoining(reason: nil))).severity == .warning)
+        #expect(MlsBanner(kind: .catchUp(.rejoining(reason: .pruned))).severity == .critical)
+        #expect(MlsBanner(kind: .warning(.undecryptable(count: 1, fromLogSeq: 1))).iconName == "exclamationmark.triangle")
+        #expect(MlsBanner(kind: .warning(.forkAlarm(headN: 1))).iconName == "exclamationmark.triangle.fill")
+        #expect(MlsBanner(kind: .warning(.admissionNeedsOnline)).iconName == "info.circle")
+    }
+    @Test func theRequestsEntryIsEmptyOnlyAfterAnEmptyLoadedFirstPage() {
+        var snapshot = MlsRequestsSnapshot()
+        #expect(!snapshot.isConfirmedEmpty)
+        snapshot.phase = .loaded
+        #expect(snapshot.isConfirmedEmpty)
+        snapshot.more = true
+        #expect(!snapshot.isConfirmedEmpty)
+        snapshot.more = false; snapshot.phase = .loadError(.hostUnreachable)
+        #expect(!snapshot.isConfirmedEmpty)
+    }
     @Test func theQuotaAndPrivacyRules() {
         #expect(MlsQuotaRule.shows(MlsQuota(limit: 500, remaining: 60, firstDay: false)))
         #expect(!MlsQuotaRule.shows(MlsQuota(limit: 500, remaining: 400, firstDay: false)))

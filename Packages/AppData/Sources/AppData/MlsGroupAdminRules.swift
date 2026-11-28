@@ -60,7 +60,10 @@ public struct MlsBanner: Equatable, Sendable, Identifiable {
     }
     public var severity: Severity {
         switch kind {
-        case .catchUp(let view): if case .rejoining = view { .critical } else { .warning }
+        case .catchUp(let view):
+            // A forced rejoin (`rejoin_needed`, which carries a reason) is critical; the rejoining that follows a skip the user
+            // chose has no reason and uses the warning tint.
+            if case .rejoining(let reason) = view, reason != nil { .critical } else { .warning }
         case .warning(let code):
             switch code {
             case .forkAlarm, .rejoinNeeded, .headCommitRejected: .critical
@@ -70,6 +73,10 @@ public struct MlsBanner: Equatable, Sendable, Identifiable {
         }
     }
     /// `undecryptable`, `host_unusual` and `admission_needs_online` can be hidden for the session; the critical three cannot.
+    /// The SF Symbol that matches the tint: filled triangle for critical, outlined triangle for warning, circle for information.
+    public var iconName: String {
+        switch severity { case .critical: "exclamationmark.triangle.fill"; case .warning: "exclamationmark.triangle"; case .info: "info.circle" }
+    }
     public var canHide: Bool {
         if case .warning(let code) = kind {
             switch code { case .undecryptable, .hostUnusual, .admissionNeedsOnline: return true; default: return false }

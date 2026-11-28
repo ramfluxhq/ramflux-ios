@@ -45,7 +45,7 @@ public struct MlsGroupInfoScreen: View {
                         Text(MlsChatText.commitQuota(quota, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-info-quota-commit")
                     }
                 }
-                if model.showsRequests { requestsEntry }
+                if model.showsRequestsEntry { requestsEntry }
                 if model.showsSettings { entry("group.info.settingsEntry", id: "mls-settings-entry", action: onSettings) }
                 entry("group.info.membersEntry", id: "mls-info-members", action: onMembers)
             } else { ProgressView() }
@@ -72,7 +72,7 @@ public struct MlsGroupInfoScreen: View {
     }
     /// A warning row repeats the banner text. The admission row also carries the hint for members of a group that is not read-only.
     @ViewBuilder private func warningRow(_ code: MlsWarningCode) -> some View {
-        MlsBannerCard(severity: MlsBanner(kind: .warning(code)).severity, icon: MlsBanner(kind: .warning(code)).severity == .critical ? "exclamationmark.triangle.fill" : "info.circle", text: MlsChatText.warning(code, locale: locale), tag: "mls-warning-" + code.name) { EmptyView() }
+        MlsBannerCard(severity: MlsBanner(kind: .warning(code)).severity, icon: MlsBanner(kind: .warning(code)).iconName, text: MlsChatText.warning(code, locale: locale), tag: "mls-warning-" + code.name) { EmptyView() }
         if case .admissionNeedsOnline = code, model.readOnly == nil {
             VStack(alignment: .leading, spacing: 4) {
                 Button(MlsChatText.hintInvite(locale: locale), action: onInvites).buttonStyle(MlsButtonStyle(.banner)).accessibilityIdentifier("mls-hint-invite")

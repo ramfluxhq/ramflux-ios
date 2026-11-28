@@ -52,7 +52,7 @@ struct MlsBannersView: View {
         }
     }
     private func warningBanner(_ banner: MlsBanner, _ code: MlsWarningCode) -> some View {
-        MlsBannerCard(severity: banner.severity, icon: banner.severity == .critical ? "exclamationmark.triangle.fill" : "info.circle", text: MlsChatText.warning(code, locale: locale), tag: "mls-warning-" + code.name) {
+        MlsBannerCard(severity: banner.severity, icon: banner.iconName, text: MlsChatText.warning(code, locale: locale), tag: "mls-warning-" + code.name) {
             if case .admissionNeedsOnline = code { Text(MlsChatText.hintMobile(locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-warning-hint-" + code.name) }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: theme.gap / 2) { actions(banner, code) }

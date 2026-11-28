@@ -358,6 +358,23 @@
         }
       }
     },
+    "chat.common.close": {
+      "comment": "Button that dismisses an error or notice. English: \"Close\"",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
     "chat.reaction.add": {
       "localizations": {
         "en": {
@@ -2912,6 +2929,23 @@
         }
       }
     },
+    "group.timeline.bannedYou": {
+      "comment": "MLS groups (timeline lines). English: \"%1$@ banned you\"; the viewer is the object, so the pronoun is lower case.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ banned you"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 封禁了你"
+          }
+        }
+      }
+    },
     "group.timeline.bannedPassive": {
       "comment": "MLS groups (group chat timeline). English: \"%1$@ was banned\"",
       "localizations": {
@@ -3101,6 +3135,23 @@
         }
       }
     },
+    "group.timeline.removedYou": {
+      "comment": "MLS groups (timeline lines). English: \"%1$@ removed you\"; the viewer is the object, so the pronoun is lower case.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ removed you"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 移除了你"
+          }
+        }
+      }
+    },
     "group.timeline.removedPassive": {
       "comment": "MLS groups (group chat timeline). English: \"%1$@ was removed\"",
       "localizations": {
@@ -3135,6 +3186,23 @@
         }
       }
     },
+    "group.timeline.roleAdminYou": {
+      "comment": "MLS groups (timeline lines). English: \"%1$@ made you an admin\"; the viewer is the object, so the pronoun is lower case.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ made you an admin"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 将你设为管理员"
+          }
+        }
+      }
+    },
     "group.timeline.roleMember": {
       "comment": "MLS groups (group chat timeline). English: \"%1$@ made %2$@ a member\"",
       "localizations": {
@@ -3148,6 +3216,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ 将 %2$@ 设为普通成员"
+          }
+        }
+      }
+    },
+    "group.timeline.roleMemberYou": {
+      "comment": "MLS groups (timeline lines). English: \"%1$@ made you a member\"; the viewer is the object, so the pronoun is lower case.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ made you a member"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 将你设为普通成员"
           }
         }
       }

@@ -29,6 +29,8 @@ public struct MlsRequestsSnapshot: Equatable, Sendable {
     public var approvalOff = false
     public init() {}
     public var count: Int { rows.count }
+    /// The first page loaded with no request and no next page; a failed or running read is not "empty".
+    public var isConfirmedEmpty: Bool { phase == .loaded && rows.isEmpty && !more }
 }
 
 /// The one admin commit in flight for a group: running its call, or waiting for the matching event ("Updating…").

@@ -125,6 +125,10 @@ public enum MlsChatText {
         return switch line.kind {
         case .joined(let names): many(names, one: "group.timeline.joined", other: "group.timeline.joinedMany", locale: locale)
         case .left(let names): many(names, one: "group.timeline.left", other: "group.timeline.leftMany", locale: locale)
+        case .removed(let by, let target) where target.isMe && by != nil: FeatureChatStrings.format("group.timeline.removedYou", n(by), locale: locale)
+        case .banned(let by, let target) where target.isMe && by != nil: FeatureChatStrings.format("group.timeline.bannedYou", n(by), locale: locale)
+        case .roleAdmin(let by, let target) where target.isMe: FeatureChatStrings.format("group.timeline.roleAdminYou", n(by), locale: locale)
+        case .roleMember(let by, let target) where target.isMe: FeatureChatStrings.format("group.timeline.roleMemberYou", n(by), locale: locale)
         case .removed(let by, let target): by.map { FeatureChatStrings.format("group.timeline.removed", name($0, locale: locale), name(target, locale: locale), locale: locale) } ?? FeatureChatStrings.format("group.timeline.removedPassive", name(target, locale: locale), locale: locale)
         case .banned(let by, let target): by.map { FeatureChatStrings.format("group.timeline.banned", name($0, locale: locale), name(target, locale: locale), locale: locale) } ?? FeatureChatStrings.format("group.timeline.bannedPassive", name(target, locale: locale), locale: locale)
         case .roleAdmin(let by, let target): FeatureChatStrings.format("group.timeline.roleAdmin", n(by), name(target, locale: locale), locale: locale)
