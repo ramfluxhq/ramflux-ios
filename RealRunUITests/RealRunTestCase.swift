@@ -211,12 +211,13 @@ class RealRunTestCase: XCTestCase {
         let done = button("Continue")
         if done.waitForExistence(timeout: 5) && !element("tab-messages").isHittable { done.tap() }
     }
-    /// The account id from Settings > Account > Details, the one place it is shown (with a Copy action).
+    /// The account id from Settings > Account > Details, the one place it is shown (inside its disclosure, with a Copy action).
     func readAccountID() throws -> String {
         try openMore()
         try tap(element("more-settings"), "Settings in More")
         try tap(element("settings-account"), "Account and security")
         try tap(element("settings-account-details"), "Account details")
+        try tap(button("Account ID"), "Account ID disclosure", timeout: 15)
         let id = try require(element("settings-account-id"), "account id on the details page", timeout: 15)
         let shown = String(id.label.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") })
         for _ in 0..<3 { back(); Thread.sleep(forTimeInterval: 0.6) }

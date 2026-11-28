@@ -4156,7 +4156,7 @@
       }
     },
     "settings.details.accountId": {
-      "comment": "Label of the account id on the account details page.",
+      "comment": "Disclosure on the account details page that reveals the account id with a Copy action; collapsed by default.",
       "localizations": {
         "en": {
           "stringUnit": {

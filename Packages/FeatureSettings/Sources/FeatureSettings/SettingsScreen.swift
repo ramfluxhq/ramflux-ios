@@ -85,10 +85,19 @@ public struct SettingsScreen: View {
                 ForEach(device.capabilities, id: \.self) { Text($0).rfFont(.caption).foregroundStyle(theme.secondary) }
             } else { Text(FeatureSettingsStrings.text("settings.devices.missing", locale: locale)) }
         case .accountDetails:
+            // The account id is never on screen by default: it shows only when the user opens its disclosure on purpose.
             if let account = state.snapshot.accountID {
-                Text(copy("settings.details.accountId")).rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
-                KitIdentifierText(account, tag: "settings-account-id").textSelection(.enabled)
-                copyButton(account, tag: "settings-account-copy")
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: KitMetrics.rowGap) {
+                        KitIdentifierText(account, tag: "settings-account-id").textSelection(.enabled)
+                        copyButton(account, tag: "settings-account-copy")
+                    }
+                    .padding(.top, KitMetrics.rowGap)
+                } label: {
+                    Text(copy("settings.details.accountId")).rfFont(.size(theme.size_body)).foregroundStyle(theme.text)
+                }
+                .tint(theme.text)
+                .accessibilityIdentifier("settings-account-id-disclosure")
             }
         case .nodes:
             if state.snapshot.nodes.isEmpty { Text(FeatureSettingsStrings.text("settings.nodes.empty", locale: locale)) }
