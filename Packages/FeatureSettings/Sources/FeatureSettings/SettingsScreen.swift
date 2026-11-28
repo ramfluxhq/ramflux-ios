@@ -53,6 +53,7 @@ public struct SettingsScreen: View {
         if let device = state.pendingRevoke { return .revoke(device) }
         if state.codePrompt { return .appLockCode }
         if state.changingCode { return .changeCode }
+        if state.confirmingSignOut { return .signOut }
         if state.confirmingRemoval, let account = state.snapshot.accountID { return .removeLocal(account) }
         if state.claim != nil { return .claimUsername }
         return nil
@@ -160,7 +161,7 @@ public struct SettingsScreen: View {
                     KitRow(copy("settings.details.title"), action: { onAction(.open(.accountDetails)) }, icon: "info", tag: "settings-account-details"),
                 ])
                 group(copy("settings.account.thisPhone"), [
-                    KitRow(copy("settings.account.signOut"), action: { onAction(.signOut) }, icon: "user-lock", value: copy("settings.account.signOut.detail"), trailing: .none, enabled: !state.busy && !state.unknownMutation, tag: "settings-sign-out"),
+                    KitRow(copy("settings.account.signOut"), action: { onAction(.requestSignOut) }, icon: "user-lock", value: copy("settings.account.signOut.detail"), trailing: .none, enabled: !state.busy && !state.unknownMutation, tag: "settings-sign-out"),
                     KitRow(copy("settings.account.removeLocal"), action: { onAction(.requestRemoveLocal) }, icon: "trash-2", value: copy("settings.account.removeLocal.detail"), trailing: .none, enabled: !state.busy && !state.unknownMutation, tag: "settings-remove-local"),
                 ])
                 if state.codeChanged { KitTipBar(copy("settings.account.changeCode.done"), icon: "circle-check", tag: "settings-code-changed") }
@@ -267,6 +268,13 @@ public struct SettingsScreen: View {
                 }
                 KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelClaimUsername) }, kind: .text, enabled: !state.busy, tag: "username-claim-cancel")
             }
+        case .signOut:
+            // Cancel is the default action; Sign out keeps the primary style (the account stays on this device).
+            VStack(alignment: .leading, spacing: theme.gap) {
+                Text(copy("settings.account.signOut.confirm.title")).rfFont(.page).accessibilityAddTraits(.isHeader)
+                Text(copy("settings.account.signOut.confirm.fact"))
+                RFHostConfirmationActions(summary: copy("settings.account.signOut"), confirmLabel: copy("settings.account.signOut"), enabled: !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, grantsAuthority: true, confirmTag: "confirm-sign-out", cancelTag: "cancel-sign-out", confirm: { onAction(.signOut) }, cancel: { onAction(.dismissModal) })
+            }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-sign-out-confirm")
         case .removeLocal(let account):
             let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
             Text(copy("settings.account.removeLocal.title")).rfFont(.page).accessibilityAddTraits(.isHeader)

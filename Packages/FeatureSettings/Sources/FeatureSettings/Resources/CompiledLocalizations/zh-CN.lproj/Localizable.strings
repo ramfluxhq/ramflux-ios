@@ -154,6 +154,10 @@
 	<string>安全</string>
 	<key>settings.account.signOut</key>
 	<string>退出登录</string>
+	<key>settings.account.signOut.confirm.fact</key>
+	<string>账户仍保留在本设备上，再次打开需要输入账户码。</string>
+	<key>settings.account.signOut.confirm.title</key>
+	<string>要退出此账户吗？</string>
 	<key>settings.account.signOut.detail</key>
 	<string>在此关闭账户；输入账户码即可再次打开</string>
 	<key>settings.account.thisPhone</key>

@@ -14,6 +14,8 @@ public struct SettingsState: Equatable, Sendable {
     public var pendingMutation: PendingSettingsMutation?
     public var unknownMutation = false
     public var pendingRevoke: DeviceRecord?
+    /// The confirmation for signing out of the account on this phone is open.
+    public var confirmingSignOut = false
     /// The confirmation for removing the account from this phone is open.
     public var confirmingRemoval = false
     /// The "I understand" switch of that confirmation; the red Remove stays disabled until it is on.

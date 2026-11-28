@@ -110,8 +110,10 @@ import RamfluxCore
             guard account != nil, let record = state.appLock, record.enabled, record.state != .unavailable else { return }
             clearUsername()
             dispatch(PendingSettingsMutation(change: .lock, operationID: UUID().uuidString))
+        case .requestSignOut: if account != nil, !state.busy, !state.unknownMutation { state.failure = nil; state.confirmingSignOut = true }
         case .signOut:
-            guard account != nil else { return }
+            // Only the confirmation's Sign out button sends this; the row itself sends `requestSignOut`.
+            guard account != nil, state.confirmingSignOut else { return }
             clearUsername()
             dispatch(PendingSettingsMutation(change: .signOut, operationID: UUID().uuidString))
         case .requestRemoveLocal: if account != nil, !state.busy, !state.unknownMutation { state.failure = nil; state.confirmingRemoval = true; state.removalAcknowledged = false }
@@ -127,7 +129,7 @@ import RamfluxCore
         case .unavailable(let capability): state.failure = repository.unavailable(capability)
         case .dismissModal:
             if state.codePrompt { userDismissedCode = true; finishAccountCode(nil) }
-            state.pendingRevoke = nil; if !state.busy { state.changingCode = false; state.confirmingRemoval = false; state.removalAcknowledged = false; state.claim = nil }
+            state.pendingRevoke = nil; if !state.busy { state.confirmingSignOut = false; state.changingCode = false; state.confirmingRemoval = false; state.removalAcknowledged = false; state.claim = nil }
         case .startClaimUsername:
             guard account != nil, !state.busy else { return }
             state.failure = nil; state.claim = UsernameClaim()

@@ -13,6 +13,8 @@ struct RFNativeConfirmationActions: UIViewRepresentable {
     let cancelEnabled: Bool
     let destructive: Bool
     let grantsAuthority: Bool
+    let confirmTag: String?
+    let cancelTag: String?
     let confirm: () -> Void
     let cancel: () -> Void
     func makeUIView(context: Context) -> RFConfirmationActionsControl { RFConfirmationActionsControl() }
@@ -20,11 +22,13 @@ struct RFNativeConfirmationActions: UIViewRepresentable {
         view.cancelAction = cancel; view.destructive = destructive; view.focusesCancel = destructive || grantsAuthority
         view.cancelButton.setTitle(cancelLabel ?? RFDesignStrings.text("confirmation.cancel", locale: locale), for: .normal)
         view.cancelButton.isEnabled = cancelEnabled
+        if let cancelTag { view.cancelButton.accessibilityIdentifier = cancelTag }
         view.cancelButton.titleLabel?.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont(name: theme.font, size: theme.size_body) ?? .preferredFont(forTextStyle: .body))
         view.cancelButton.titleLabel?.adjustsFontForContentSizeCategory = true
         view.stack.spacing = theme.gap
         let button = view.confirmButton
         button.confirm = confirm; button.isEnabled = enabled
+        if let confirmTag { button.accessibilityIdentifier = confirmTag }
         button.accessibilityLabel = RFDesignStrings.format("confirmation.action", summary, locale: locale)
         var style = UIButton.Configuration.filled()
         style.title = confirmLabel ?? RFDesignStrings.text("confirmation.confirm", locale: locale)

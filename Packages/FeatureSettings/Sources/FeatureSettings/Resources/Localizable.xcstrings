@@ -3162,6 +3162,40 @@
         }
       }
     },
+    "settings.account.signOut.confirm.title": {
+      "comment": "Title of the sign-out confirmation opened by the Sign out row.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out of this account?"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要退出此账户吗？"
+          }
+        }
+      }
+    },
+    "settings.account.signOut.confirm.fact": {
+      "comment": "Consequence sentence of the sign-out confirmation. The account stays on this device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The account stays on this device. You need the account code to open it again."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户仍保留在本设备上，再次打开需要输入账户码。"
+          }
+        }
+      }
+    },
     "settings.account.removeLocal": {
       "comment": "Row that opens the removal confirmation.",
       "localizations": {

@@ -83,6 +83,20 @@ private actor SettingsFake: SettingsRepository {
         vm.send(.dismissModal); #expect(!vm.state.confirmingRemoval); #expect(!vm.state.removalAcknowledged)
         vm.send(.requestRemoveLocal); #expect(!vm.state.removalAcknowledged)
     }
+    /// Decision 15: signing out asks first; nothing is sent until the confirmation's Sign out button.
+    @Test func signingOutNeedsTheConfirmation() async {
+        var events: [SettingsEvent] = []
+        let vm = SettingsViewModel(repository: SettingsFake(), nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+                                   account: "account", state: SettingsState(), emit: { events.append($0) })
+        vm.send(.signOut); await vm.settle(); #expect(!vm.state.busy); #expect(vm.state.failure == nil); #expect(events.isEmpty)
+        vm.send(.requestSignOut); #expect(vm.state.confirmingSignOut); #expect(events.isEmpty)
+        vm.send(.dismissModal); #expect(!vm.state.confirmingSignOut)
+        vm.send(.signOut); await vm.settle(); #expect(vm.state.failure == nil); #expect(events.isEmpty)
+        // Confirmed: the change reaches the repository (the fake refuses it, which proves it was dispatched).
+        vm.send(.requestSignOut); vm.send(.signOut); await vm.settle(); #expect(vm.state.failure == .unsupported)
+        let english = Locale(identifier: "en")
+        #expect(FeatureSettingsStrings.text("settings.account.signOut.confirm.title", locale: english) == "Sign out of this account?")
+    }
     @Test func unknownMutationSurvivesConcealmentAndPreventsAnotherRevocation() async {
         let fake = SettingsFake(unknown: true); var state = SettingsState()
         state.snapshot = SettingsSnapshot(devices: [DeviceRecord(id: "peer", isLocal: false, capabilities: [])])

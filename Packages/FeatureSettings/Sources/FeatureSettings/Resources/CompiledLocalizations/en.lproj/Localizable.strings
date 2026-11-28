@@ -154,6 +154,10 @@
 	<string>Security</string>
 	<key>settings.account.signOut</key>
 	<string>Sign out</string>
+	<key>settings.account.signOut.confirm.fact</key>
+	<string>The account stays on this device. You need the account code to open it again.</string>
+	<key>settings.account.signOut.confirm.title</key>
+	<string>Sign out of this account?</string>
 	<key>settings.account.signOut.detail</key>
 	<string>Close the account here; your account code opens it again</string>
 	<key>settings.account.thisPhone</key>
