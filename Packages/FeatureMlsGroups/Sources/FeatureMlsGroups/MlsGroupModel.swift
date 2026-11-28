@@ -18,11 +18,16 @@ import AppData
     public var search = ""
     @ObservationIgnored private let session: MlsGroupSession
     @ObservationIgnored private var observer: Task<Void, Never>?
+    /// The screens that share this model each call `start()` and `stop()`. The observer lives while any of them is showing:
+    /// a pushed screen starts before the screen below it disappears and stops it, so one `stop()` must not end the observer of
+    /// the screen that is now on top.
+    @ObservationIgnored private var holders = 0
 
     public init(session: MlsGroupSession, groupID: String) { self.session = session; self.groupID = groupID }
 
     public func start() {
-        guard observer == nil else { return }
+        holders += 1
+        guard observer == nil else { Task { [weak self] in await self?.reload() }; return }
         observer = Task { [weak self] in
             guard let session = self?.session else { return }
             let changes = await session.changes()
@@ -32,7 +37,11 @@ import AppData
         // The requests list loads once when group info opens for an admin of an approval group (a read, never an action).
         Task { [session, groupID] in _ = await session.refreshInfo(groupID); await session.prepareRequests(groupID) }
     }
-    public func stop() { observer?.cancel(); observer = nil }
+    public func stop() {
+        holders = max(0, holders - 1)
+        guard holders == 0 else { return }
+        observer?.cancel(); observer = nil
+    }
     private func reload() async {
         info = await session.group(groupID)
         invites = await session.inviteSnapshot(groupID)

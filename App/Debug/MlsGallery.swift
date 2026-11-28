@@ -171,6 +171,10 @@ private struct MlsGroupFixtureScreen: View {
                         Button { lock() } label: { Text(verbatim: "Lock now").font(.caption2).padding(4).background(.thinMaterial, in: Capsule()) }.accessibilityIdentifier("mls-lock")
                         Button { unlock() } label: { Text(verbatim: "Unlock").font(.caption2).padding(4).background(.thinMaterial, in: Capsule()) }.accessibilityIdentifier("mls-unlock")
                     }
+                    if fixture.id == "F3-2" {
+                        // The list pages in when a row near its end appears; this asks for the next page without scrolling over the row buttons.
+                        Button { Task { await session.loadMoreRequests("g-queue") } } label: { Text(verbatim: "Page 2").font(.caption2).padding(4).background(.thinMaterial, in: Capsule()) }.accessibilityIdentifier("mls-requests-load-more")
+                    }
                     Button { showCalls = true } label: { Text(verbatim: "Calls").font(.caption2).padding(4).background(.thinMaterial, in: Capsule()) }.accessibilityIdentifier("mls-calls-open")
                 }.padding(.vertical, 2).padding(.trailing, 8)
             }

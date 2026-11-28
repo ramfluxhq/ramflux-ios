@@ -213,7 +213,7 @@
 	<key>group.error.groupFull</key>
 	<string>此群组已满。</string>
 	<key>group.error.hostUnreachable</key>
-	<string>无法连接到群组服务器。</string>
+	<string>无法连接到群组节点。</string>
 	<key>group.error.messageNotFound</key>
 	<string>此消息已不存在。</string>
 	<key>group.error.notAdmin</key>
@@ -231,7 +231,7 @@
 	<key>group.error.rateLimited</key>
 	<string>已达到上限。请稍后再试。</string>
 	<key>group.error.rejoinNeeded</key>
-	<string>此设备需要重新加入群组。</string>
+	<string>本设备需要重新加入群组。</string>
 	<key>group.error.requestNotFound</key>
 	<string>此申请已不在等待中。</string>
 	<key>group.error.tierUnavailable</key>
@@ -267,7 +267,7 @@
 	<key>group.privacyDelay.info</key>
 	<string>为保护隐私，消息会随机延迟片刻后发出。</string>
 	<key>group.quota.commit</key>
-	<string>此设备今天还可进行 %1$lld 次群组更改，共 %2$lld 次</string>
+	<string>本设备今天还可进行 %1$lld 次群组更改，共 %2$lld 次</string>
 	<key>group.quota.post</key>
 	<string>今天还可发送 %1$lld 条消息，共 %2$lld 条</string>
 	<key>group.quota.postFirstDay</key>
@@ -279,13 +279,13 @@
 	<key>group.send.failed</key>
 	<string>未发送</string>
 	<key>group.send.queued.catchingUp</key>
-	<string>正在等待此设备同步完成</string>
+	<string>正在等待本设备同步完成</string>
 	<key>group.send.queued.fetchingTokens</key>
 	<string>正在准备发送</string>
 	<key>group.send.queued.generic</key>
 	<string>等待发送</string>
 	<key>group.send.queued.hostUnreachable</key>
-	<string>正在等待群组服务器</string>
+	<string>正在等待群组节点</string>
 	<key>group.send.rateLimited</key>
 	<string>已达到今日上限。你可以在 %1$@ 后再次发送。</string>
 	<key>group.send.rateLimited.noReset</key>
@@ -295,7 +295,7 @@
 	<key>group.send.sending</key>
 	<string>正在发送…</string>
 	<key>group.skip.body</key>
-	<string>被跳过范围内的消息永远无法在此设备上阅读。</string>
+	<string>被跳过范围内的消息永远无法在本设备上阅读。</string>
 	<key>group.skip.bodyMore</key>
 	<string>你已读过的消息会保留。你的其他设备上的内容不受影响。</string>
 	<key>group.skip.cancel</key>
@@ -321,7 +321,7 @@
 	<key>group.timeline.deleted</key>
 	<string>消息已删除</string>
 	<key>group.timeline.floor</key>
-	<string>更早的消息在此设备上不可用</string>
+	<string>更早的消息在本设备上不可用</string>
 	<key>group.timeline.joined</key>
 	<string>%1$@ 加入了群组</string>
 	<key>group.timeline.left</key>
@@ -367,19 +367,19 @@
 	<key>group.warning.hide</key>
 	<string>隐藏</string>
 	<key>group.warning.hostUnusual</key>
-	<string>群组服务器行为异常。消息可能会延迟。</string>
+	<string>群组节点行为异常。消息可能会延迟。</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
-	<string>此设备无法应用一项群组更改，正在重新加入群组。</string>
+	<string>本设备无法应用一项群组更改，正在重新加入群组。</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>
-	<string>此设备的一项更改被拒绝，正在重新加入群组。</string>
+	<string>本设备的一项更改被拒绝，正在重新加入群组。</string>
 	<key>group.warning.rejoinNeeded.generic</key>
-	<string>此设备需要重新加入群组才能阅读新消息。</string>
+	<string>本设备需要重新加入群组才能阅读新消息。</string>
 	<key>group.warning.rejoinNeeded.pruned</key>
-	<string>此设备离开太久，正在重新加入群组。这段时间的消息无法在此设备上阅读。</string>
+	<string>本设备离开太久，正在重新加入群组。这段时间的消息无法在本设备上阅读。</string>
 	<key>group.warning.rejoinNeeded.stateLost</key>
-	<string>此设备丢失了此群组的密钥。请在你的另一台设备上打开此群组，或请群成员重新发送邀请。</string>
+	<string>本设备丢失了此群组的密钥。请在你的另一台设备上打开此群组，或请群成员重新发送邀请。</string>
 	<key>group.warning.rejoinNeeded.welcomeExpired</key>
-	<string>此设备的入群邀请已过期，正在重新加入群组。</string>
+	<string>本设备的入群邀请已过期，正在重新加入群组。</string>
 	<key>group.warning.undecryptable.show</key>
 	<string>查看</string>
 	<key>identity.accept.again</key>

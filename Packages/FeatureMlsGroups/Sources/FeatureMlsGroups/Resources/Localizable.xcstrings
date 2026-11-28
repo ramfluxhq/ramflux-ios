@@ -1660,18 +1660,18 @@
       }
     },
     "group.notice.hostIp.body": {
-      "comment": "MLS groups (host notice). English: \"The group's server (%1$@) can see your network address. Messages stay end-to-end encrypted.\"",
+      "comment": "MLS groups (host notice). English: \"The group's node (%1$@) can see your network address. Messages stay end-to-end encrypted.\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The group's server (%1$@) can see your network address. Messages stay end-to-end encrypted."
+            "value": "The group's node (%1$@) can see your network address. Messages stay end-to-end encrypted."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "群组服务器（%1$@）可以看到你的网络地址。消息仍保持端到端加密。"
+            "value": "群组节点（%1$@）可以看到你的网络地址。消息仍保持端到端加密。"
           }
         }
       }
@@ -1694,18 +1694,18 @@
       }
     },
     "group.notice.hostIp.title": {
-      "comment": "MLS groups (host notice). English: \"About this group's server\"",
+      "comment": "MLS groups (host notice). English: \"About this group's node\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About this group's server"
+            "value": "About this group's node"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "关于此群组的服务器"
+            "value": "关于此群组的节点"
           }
         }
       }
@@ -1779,18 +1779,18 @@
       }
     },
     "group.warning.hostIpVisible": {
-      "comment": "MLS groups (group info). English: \"The group's server (%1$@) can see your network address.\"",
+      "comment": "MLS groups (group info). English: \"The group's node (%1$@) can see your network address.\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The group's server (%1$@) can see your network address."
+            "value": "The group's node (%1$@) can see your network address."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "群组服务器（%1$@）可以看到你的网络地址。"
+            "value": "群组节点（%1$@）可以看到你的网络地址。"
           }
         }
       }
@@ -2250,7 +2250,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "从群组封禁"
+            "value": "封禁"
           }
         }
       }
@@ -2488,7 +2488,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "从 %2$@ 封禁 %1$@？"
+            "value": "在 %2$@ 中封禁 %1$@？"
           }
         }
       }
@@ -2675,7 +2675,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备上的通知"
+            "value": "本设备上的通知"
           }
         }
       }
@@ -2692,7 +2692,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设置仅对此设备生效。"
+            "value": "此设置仅对本设备生效。"
           }
         }
       }
@@ -2829,6 +2829,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "成员操作"
+          }
+        }
+      }
+    },
+    "group.invite.secretNoteOpen": {
+      "comment": "MLS groups (invite panel header for a group without approval). English: \"Anyone with this link can join without approval. Share it only with people you trust.\"",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anyone with this link can join without approval. Share it only with people you trust."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任何持有此链接的人都可以直接加入，无需审批。请只分享给你信任的人。"
           }
         }
       }

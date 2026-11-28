@@ -76,27 +76,22 @@ public struct MlsAdminConfirmation: Identifiable, Equatable, Sendable, CustomStr
 }
 
 /// The confirmation sheet: nothing is sent until the primary button is tapped. No keyboard or default action activates it.
+/// It is the shared `MlsConfirmSheet`, so the buttons take their label colour from their role in every appearance.
 struct MlsAdminConfirmSheet: View {
     let confirmation: MlsAdminConfirmation
     let onConfirm: () -> Void
     let onCancel: () -> Void
     @Environment(\.locale) private var locale
-    @Environment(\.rfTheme) private var theme
     var body: some View {
-        RFPage { VStack(alignment: .leading, spacing: theme.gap) {
-            Text(confirmation.title(locale: locale)).rfFont(.page).accessibilityIdentifier("mls-confirm-title")
-            if confirmation.aiFlag {
-                HStack(spacing: theme.gap / 2) { KitAIMarker(tag: "mls-confirm-ai"); Text(FeatureMlsGroupsStrings.text("group.member.agentNote", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary) }
-            }
-            Text(confirmation.body(locale: locale)).rfFont(.body)
-            if confirmation.kind == .approvalOff { Text(MlsChatText.hintMobile(locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-confirm-hint") }
-            Spacer(minLength: 0)
-            Button(role: confirmation.destructive ? .destructive : nil, action: onConfirm) { Text(confirmation.confirmLabel(locale: locale)).frame(maxWidth: .infinity) }
-                .buttonStyle(.borderedProminent).tint(confirmation.destructive ? theme.danger : theme.primary).accessibilityIdentifier("mls-confirm-primary")
-            Button(role: .cancel, action: onCancel) { Text(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale)).frame(maxWidth: .infinity) }
-                .buttonStyle(.bordered).accessibilityIdentifier("mls-confirm-cancel")
-        }.padding(theme.gap) }
-        .presentationDetents([.medium])
+        MlsConfirmSheet(
+            title: confirmation.title(locale: locale),
+            agentNote: confirmation.aiFlag ? FeatureMlsGroupsStrings.text("group.member.agentNote", locale: locale) : nil,
+            message: confirmation.body(locale: locale),
+            hint: confirmation.kind == .approvalOff ? MlsChatText.hintMobile(locale: locale) : nil,
+            confirmLabel: confirmation.confirmLabel(locale: locale),
+            cancelLabel: FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale),
+            destructive: confirmation.destructive,
+            onConfirm: onConfirm, onCancel: onCancel)
     }
 }
 

@@ -414,8 +414,8 @@ extension MlsGroupSession {
         case .success(.declined), .success(.committed): admin.requests[group]?.rows.removeAll { $0.requestID == requestID }
         case .failure(.requestNotFound):
             admin.requests[group]?.rows.removeAll { $0.requestID == requestID }
-            admin.notices[group] = MlsAdminNotice(error: .requestNotFound, isToast: true)
-        case .failure(let error): admin.notices[group] = MlsAdminNotice(error: error)
+            admin.notices[group] = MlsAdminNotice(error: .requestNotFound, isToast: true, target: .request(requestID))
+        case .failure(let error): admin.notices[group] = MlsAdminNotice(error: error, target: .request(requestID))
         }
         changed()
     }
@@ -493,7 +493,11 @@ extension MlsGroupSession {
         switch result {
         case .success(let value):
             // A newer catch-up state (an idle event, say) wins: the late result changes nothing.
-            guard var record = admin.catchUp[group], record.stateGeneration == mark.fromGeneration else { break }
+            guard var record = admin.catchUp[group], record.stateGeneration == mark.fromGeneration else {
+                // The idle event came first: the state is already idle, but the skip moved the floor, so the newest page is read now.
+                if case .rejoining = value, admin.catchUp[group]?.state == .idle { Task { [weak self] in await self?.loadNewest(group); _ = await self?.refreshInfo(group) } }
+                break
+            }
             switch value {
             case .rejoining: record.state = .rejoining
             case .running(let done, let total): record.state = .running; record.done = done; record.total = total
@@ -542,10 +546,10 @@ extension MlsGroupSession {
             scheduleInfo(group)
         case .success(.declined):
             admin.slots[group] = nil
-            admin.notices[group] = MlsAdminNotice(error: .generic(nil), kind: kind)
+            admin.notices[group] = MlsAdminNotice(error: .generic(nil), kind: kind, target: target)
         case .failure(let error):
             admin.slots[group] = nil
-            admin.notices[group] = MlsAdminNotice(error: error, isToast: error == .requestNotFound, kind: kind)
+            admin.notices[group] = MlsAdminNotice(error: error, isToast: error == .requestNotFound, kind: kind, target: target)
             switch error {
             case .paced(let at): admin.pacedUntil[group] = at
             case .requestNotFound: if kind == .approve, case .request(let request) = target { admin.requests[group]?.rows.removeAll { $0.requestID == request } }

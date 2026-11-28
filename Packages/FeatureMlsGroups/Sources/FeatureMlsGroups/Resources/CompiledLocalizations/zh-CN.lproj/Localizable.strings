@@ -76,6 +76,8 @@
 	<string>已撤销</string>
 	<key>group.invite.secretNote</key>
 	<string>任何持有此链接的人都可以申请加入。请只分享给你信任的人。</string>
+	<key>group.invite.secretNoteOpen</key>
+	<string>任何持有此链接的人都可以直接加入，无需审批。请只分享给你信任的人。</string>
 	<key>group.invite.share</key>
 	<string>分享</string>
 	<key>group.invite.title</key>
@@ -157,7 +159,7 @@
 	<key>group.list.title</key>
 	<string>群组</string>
 	<key>group.member.action.ban</key>
-	<string>从群组封禁</string>
+	<string>封禁</string>
 	<key>group.member.action.busy</key>
 	<string>另一项更改正在进行中，请在完成后再试。</string>
 	<key>group.member.action.makeAdmin</key>
@@ -181,7 +183,7 @@
 	<key>group.member.banConfirm.confirm</key>
 	<string>封禁</string>
 	<key>group.member.banConfirm.title</key>
-	<string>从 %2$@ 封禁 %1$@？</string>
+	<string>在 %2$@ 中封禁 %1$@？</string>
 	<key>group.member.demoteConfirm.body</key>
 	<string>对方将失去此群组的管理员权限。</string>
 	<key>group.member.demoteConfirm.confirm</key>
@@ -217,17 +219,17 @@
 	<key>group.message.delete</key>
 	<string>Own posts with a `log_seq` only. The confirmation must be accepted first. While the call runs the row shows "Deleting…". The tombstone appears on the success reply or on `post_deleted`, whichever comes first.</string>
 	<key>group.notice.hostIp.body</key>
-	<string>群组服务器（%1$@）可以看到你的网络地址。消息仍保持端到端加密。</string>
+	<string>群组节点（%1$@）可以看到你的网络地址。消息仍保持端到端加密。</string>
 	<key>group.notice.hostIp.ok</key>
 	<string>知道了</string>
 	<key>group.notice.hostIp.title</key>
-	<string>关于此群组的服务器</string>
+	<string>关于此群组的节点</string>
 	<key>group.push.all</key>
 	<string>所有消息</string>
 	<key>group.push.failed</key>
 	<string>无法更改通知设置。请重试。</string>
 	<key>group.push.help</key>
-	<string>此设置仅对此设备生效。</string>
+	<string>此设置仅对本设备生效。</string>
 	<key>group.push.mentionsReplies</key>
 	<string>提及和回复</string>
 	<key>group.push.none</key>
@@ -235,7 +237,7 @@
 	<key>group.push.saving</key>
 	<string>正在保存…</string>
 	<key>group.push.title</key>
-	<string>此设备上的通知</string>
+	<string>本设备上的通知</string>
 	<key>group.read</key>
 	<string>Pulls from the host now. Called when a group opens, when the app returns to the foreground with a group open, on pull to refresh (phones) and on "Refresh" (desktop). At most once every 5 s per group; extra calls inside that window are dropped. The results arrive as events.</string>
 	<key>group.requests.adding</key>
@@ -297,6 +299,6 @@
 	<key>group.settings.title</key>
 	<string>群组设置</string>
 	<key>group.warning.hostIpVisible</key>
-	<string>群组服务器（%1$@）可以看到你的网络地址。</string>
+	<string>群组节点（%1$@）可以看到你的网络地址。</string>
 </dict>
 </plist>

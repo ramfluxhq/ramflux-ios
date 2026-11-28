@@ -76,6 +76,8 @@
 	<string>Revoked</string>
 	<key>group.invite.secretNote</key>
 	<string>Anyone with this link can ask to join. Share it only with people you trust.</string>
+	<key>group.invite.secretNoteOpen</key>
+	<string>Anyone with this link can join without approval. Share it only with people you trust.</string>
 	<key>group.invite.share</key>
 	<string>Share</string>
 	<key>group.invite.title</key>
@@ -217,11 +219,11 @@
 	<key>group.message.delete</key>
 	<string>`{group_id, post_id}` → `{state: committed, log_seq}` (assumed, Q10)</string>
 	<key>group.notice.hostIp.body</key>
-	<string>The group's server (%1$@) can see your network address. Messages stay end-to-end encrypted.</string>
+	<string>The group's node (%1$@) can see your network address. Messages stay end-to-end encrypted.</string>
 	<key>group.notice.hostIp.ok</key>
 	<string>OK</string>
 	<key>group.notice.hostIp.title</key>
-	<string>About this group's server</string>
+	<string>About this group's node</string>
 	<key>group.push.all</key>
 	<string>All messages</string>
 	<key>group.push.failed</key>
@@ -297,6 +299,6 @@
 	<key>group.settings.title</key>
 	<string>Group settings</string>
 	<key>group.warning.hostIpVisible</key>
-	<string>The group's server (%1$@) can see your network address.</string>
+	<string>The group's node (%1$@) can see your network address.</string>
 </dict>
 </plist>

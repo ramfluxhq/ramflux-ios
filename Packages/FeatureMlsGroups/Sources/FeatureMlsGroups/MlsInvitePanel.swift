@@ -30,7 +30,7 @@ public struct MlsInvitePanel: View {
     public var body: some View {
         RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             Text(FeatureMlsGroupsStrings.text("group.invite.title", locale: locale)).rfFont(.page)
-            Text(FeatureMlsGroupsStrings.text("group.invite.secretNote", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+            Text(FeatureMlsGroupsStrings.text(model.info?.approval == false ? "group.invite.secretNoteOpen" : "group.invite.secretNote", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-invite-note")
             if let invite = live {
                 linkBlock(invite)
                 if let qr { KitQrCode(qr, label: FeatureMlsGroupsStrings.text("group.invite.qr", locale: locale), tag: "mls-invite-qr").privacySensitive().frame(maxWidth: .infinity) }
@@ -42,7 +42,8 @@ public struct MlsInvitePanel: View {
             ForEach(model.invites.invites) { invite in row(invite) }
             KitButton(FeatureMlsGroupsStrings.text("group.common.close", locale: locale), action: onClose, kind: .text, tag: "mls-invite-close")
         }.padding(theme.gap) } }
-        .task { model.loadInvites() }
+        .task { model.start(); model.loadInvites() }
+        .onDisappear { model.stop() }
         .task(id: live?.inviteID) { qr = live.flatMap(Self.qrImage) }
         .confirmationDialog(FeatureMlsGroupsStrings.text("group.invite.revokeConfirm.title", locale: locale), isPresented: Binding(get: { revokeTarget != nil }, set: { if !$0 { revokeTarget = nil } }), titleVisibility: .visible) {
             Button(FeatureMlsGroupsStrings.text("group.invite.revoke", locale: locale), role: .destructive) { if let id = revokeTarget { model.revoke(id) }; revokeTarget = nil }

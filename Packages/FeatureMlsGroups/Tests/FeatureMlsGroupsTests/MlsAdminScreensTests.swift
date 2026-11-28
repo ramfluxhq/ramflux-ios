@@ -50,6 +50,17 @@ struct MlsAdminScreensTests {
         #expect(FeatureMlsGroupsStrings.format("group.requests.entry", 7, locale: Locale(identifier: "en")) == "7 join requests")
         #expect(FeatureMlsGroupsStrings.format("group.requests.entryMore", 200, locale: Locale(identifier: "en")) == "More than 200 join requests")
     }
+    @Test func theInvitePanelHasItsOwnNoteForAGroupWithoutApproval() {
+        let en = Locale(identifier: "en"), zh = Locale(identifier: "zh-CN")
+        #expect(FeatureMlsGroupsStrings.text("group.invite.secretNoteOpen", locale: en).contains("without approval"))
+        #expect(FeatureMlsGroupsStrings.text("group.invite.secretNoteOpen", locale: zh) != FeatureMlsGroupsStrings.text("group.invite.secretNote", locale: zh))
+    }
+    @Test func theBanWordingFollowsTheGlossaryInChinese() {
+        let zh = Locale(identifier: "zh-CN")
+        #expect(FeatureMlsGroupsStrings.text("group.member.action.ban", locale: zh) == "封禁")
+        #expect(!FeatureMlsGroupsStrings.text("group.push.title", locale: zh).contains("此设备"))
+        #expect(FeatureMlsGroupsStrings.text("group.push.title", locale: zh).contains("本设备"))
+    }
     @Test func aRowIdentifierIsTheIndexInProductionAndTheFixtureIdInTheGallery() {
         #if RAMFLUX_MLS_GALLERY
         #expect(mlsRowTag("mls-request-approve-", index: 2, fixtureID: "rq-ana") == "mls-request-approve-rq-ana")
@@ -84,6 +95,41 @@ struct MlsChatModelAdminTests {
         await wait { repository.count("group.catch_up") == 1 }
         #expect(repository.count("group.catch_up") == 1)
         model.send(.disappeared)
+    }
+    @Test @MainActor func groupInfoListsTheActiveWarningsWhileTheChatIsAway() async throws {
+        let fixture = try #require(MlsGroupFixtures.admin.first { $0.id == "F3-8" })
+        let repository = FixtureMlsGroupRepository(fixture)
+        let session = MlsGroupSession(account: "gallery", repository: repository)
+        let chat = MlsGroupChatModel(session: session, groupID: "g-design", title: "Design", openInfo: {})
+        chat.send(.appeared)
+        await wait { !(chat.state.mls?.banners.isEmpty ?? true) }
+        chat.send(.disappeared)
+        let info = MlsGroupModel(session: session, groupID: "g-design")
+        info.start()
+        await wait { !info.admin.warningRows.isEmpty }
+        #expect(!info.admin.warningRows.isEmpty)
+        info.stop()
+    }
+    @Test @MainActor func aSecondScreenSharingTheModelKeepsItLiveAfterTheFirstOneStops() async throws {
+        let fixture = try #require(MlsGroupFixtures.admin.first { $0.id == "F3-1" })
+        let repository = FixtureMlsGroupRepository(fixture)
+        let session = MlsGroupSession(account: "gallery", repository: repository)
+        await session.admit()
+        await session.loadList()
+        let model = MlsGroupModel(session: session, groupID: "g-design")
+        model.start()                 // group info
+        model.start()                 // the requests screen pushed on top of it
+        model.stop()                  // group info disappears after the push
+        await wait { model.info != nil }
+        await model.openRequests()
+        await wait { !model.admin.requests.rows.isEmpty }
+        let first = try #require(model.admin.requests.rows.first)
+        await session.approve("g-design", requestID: first.id)
+        await wait { model.admin.busy != nil }
+        #expect(model.admin.busy != nil)                              // the open screen saw the in-flight state
+        await wait { !model.admin.requests.rows.contains { $0.id == first.id } }
+        #expect(!model.admin.requests.rows.contains { $0.id == first.id })   // and the result, without reopening
+        model.stop()
     }
     @Test @MainActor func undoIsSentOnlyByItsConfirmation() async throws {
         let fixture = try #require(MlsGroupFixtures.admin.first { $0.id == "F3-10" })

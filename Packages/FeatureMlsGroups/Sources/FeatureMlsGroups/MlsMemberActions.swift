@@ -61,7 +61,7 @@ struct MlsMemberMenu: View {
                     Button(role: entry == .remove || entry == .ban ? .destructive : nil) { onPick(MlsMemberActions.confirmation(entry, member: member, groupName: model.info?.name ?? "")) } label: { Text(MlsMemberActions.label(entry, locale: locale)) }
                         .accessibilityIdentifier("mls-member-action-" + entry.rawValue)
                 }
-            } label: { Image(systemName: "ellipsis").padding(theme.gap / 2).contentShape(Rectangle()) }
+            } label: { Image(systemName: "ellipsis").frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit).contentShape(Rectangle()).opacity(model.entriesBlocked() ? KitMetrics.disabledAlpha : 1) }
                 .disabled(model.entriesBlocked()).accessibilityIdentifier("mls-member-menu-\(index)")
                 .accessibilityLabel(Text(FeatureMlsGroupsStrings.text("group.member.menu", locale: locale)))
         }

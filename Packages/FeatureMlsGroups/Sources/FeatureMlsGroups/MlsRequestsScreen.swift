@@ -22,6 +22,7 @@ public struct MlsRequestsScreen: View {
     @Environment(\.rfTheme) private var theme
     let model: MlsGroupModel
     @State private var confirmation: MlsAdminConfirmation?
+    @ScaledMetric(relativeTo: .body) private var avatarSize: CGFloat = 36
     public init(model: MlsGroupModel) { self.model = model }
     private var requests: MlsRequestsSnapshot { model.admin.requests }
     public var body: some View {
@@ -38,10 +39,19 @@ public struct MlsRequestsScreen: View {
         if requests.approvalOff {
             Text(FeatureMlsGroupsStrings.text("group.requests.approvalOff", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-requests-approval-off")
         }
-        if let notice = model.admin.notice {
+        if let notice = model.admin.notice, !(noticeIsAtRow(notice)) {
             Text(MlsChatText.error(notice.error, locale: locale)).rfFont(.caption).foregroundStyle(notice.isToast ? theme.secondary : theme.danger).accessibilityIdentifier(notice.isToast ? "mls-requests-toast" : "mls-requests-error")
         }
-        if model.admin.busy != nil {
+        if case .pageError = requests.phase {
+            // Pinned above the list, so the failed page and its retry are reachable without scrolling to the end.
+            VStack(alignment: .leading, spacing: theme.gap / 2) {
+                Text(FeatureMlsGroupsStrings.text("group.requests.pageError", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
+                Button(FeatureMlsGroupsStrings.text("group.requests.retry", locale: locale)) { model.retryRequests() }.buttonStyle(MlsButtonStyle(.banner)).accessibilityIdentifier("mls-requests-retry")
+            }.accessibilityIdentifier("mls-requests-page-error")
+        }
+        if let until = model.admin.pacedUntil {
+            Text(MlsChatText.error(.paced(retryAt: until), locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-requests-paced")
+        } else if model.admin.busy != nil {
             Text(FeatureMlsGroupsStrings.text("group.member.action.busy", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-requests-busy")
         }
     }
@@ -52,7 +62,7 @@ public struct MlsRequestsScreen: View {
             VStack(alignment: .leading, spacing: theme.gap) {
                 Text(FeatureMlsGroupsStrings.text("group.requests.loadError", locale: locale)).rfFont(.body).foregroundStyle(theme.danger)
                 Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-requests-error-text")
-                Button(FeatureMlsGroupsStrings.text("group.requests.retry", locale: locale)) { model.retryRequests() }.accessibilityIdentifier("mls-requests-retry")
+                Button(FeatureMlsGroupsStrings.text("group.requests.retry", locale: locale)) { model.retryRequests() }.buttonStyle(MlsButtonStyle(.secondary)).accessibilityIdentifier("mls-requests-retry")
             }.accessibilityIdentifier("mls-requests-error-state")
         default:
             if requests.rows.isEmpty, requests.phase == .loaded { Text(FeatureMlsGroupsStrings.text("group.requests.empty", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-requests-empty") }
@@ -61,15 +71,11 @@ public struct MlsRequestsScreen: View {
             }
             switch requests.phase {
             case .loadingMore, .loading: ProgressView().frame(maxWidth: .infinity)
-            case .pageError:
-                HStack(spacing: theme.gap) {
-                    Text(FeatureMlsGroupsStrings.text("group.requests.pageError", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
-                    Button(FeatureMlsGroupsStrings.text("group.requests.retry", locale: locale)) { model.retryRequests() }.rfFont(.caption).accessibilityIdentifier("mls-requests-retry")
-                }.accessibilityIdentifier("mls-requests-page-error")
+            case .pageError: EmptyView()
             case .loadError:
                 HStack(spacing: theme.gap) {
                     Text(FeatureMlsGroupsStrings.text("group.requests.loadError", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
-                    Button(FeatureMlsGroupsStrings.text("group.requests.retry", locale: locale)) { model.retryRequests() }.rfFont(.caption).accessibilityIdentifier("mls-requests-retry")
+                    Button(FeatureMlsGroupsStrings.text("group.requests.retry", locale: locale)) { model.retryRequests() }.buttonStyle(MlsButtonStyle(.banner)).accessibilityIdentifier("mls-requests-retry")
                 }
             default: EmptyView()
             }
@@ -82,10 +88,10 @@ public struct MlsRequestsScreen: View {
         let blocked = model.entriesBlocked()
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: theme.gap) {
-                KitAvatar(String((name ?? FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale)).prefix(1)), size: 36, kind: request.aiFlag ? .agent : .person)
+                KitAvatar(String((name ?? FeatureChatStrings.text("group.member.unnamed", locale: locale)).prefix(1)), size: avatarSize, kind: request.aiFlag ? .agent : .person)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: theme.gap / 2) {
-                        if let name { Text(untrusted: name).rfFont(.body) } else { Text(FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary) }
+                        if let name { Text(untrusted: name).rfFont(.body) } else { Text(FeatureChatStrings.text("group.member.unnamed", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary) }
                         if request.aiFlag { KitAIMarker(tag: "mls-request-ai") }
                     }
                     Text(FeatureMlsGroupsStrings.format("group.requests.requested", MlsGroupsText.dateTime(request.requestedAt, locale: locale), locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
@@ -94,11 +100,23 @@ public struct MlsRequestsScreen: View {
                 }
             }
             if let progress = progressText(row.state) { Text(progress).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier(mlsRowTag("mls-request-state-", index: index, fixtureID: request.requestID)) }
-            HStack(spacing: theme.gap) {
-                KitButton(FeatureMlsGroupsStrings.text("group.requests.approve", locale: locale), action: { confirmation = confirm(.approve(requestID: request.requestID), row) }, size: .compact, enabled: idle && !blocked, tag: mlsRowTag("mls-request-approve-", index: index, fixtureID: request.requestID))
-                KitButton(FeatureMlsGroupsStrings.text("group.requests.decline", locale: locale), action: { confirmation = confirm(.decline(requestID: request.requestID), row) }, kind: .secondary, size: .compact, enabled: idle, tag: mlsRowTag("mls-request-decline-", index: index, fixtureID: request.requestID))
+            if let notice = model.admin.notice, case .request(let id)? = notice.target, id == request.requestID, !notice.isToast {
+                Text(MlsChatText.error(notice.error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-request-error-" + String(index))
+            }
+            // Side by side while they fit; stacked at large text sizes, so the labels wrap instead of clipping.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: theme.gap) { rowButtons(row, request: request, idle: idle, blocked: blocked, index: index) }
+                VStack(spacing: theme.gap / 2) { rowButtons(row, request: request, idle: idle, blocked: blocked, index: index) }
             }
         }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .contain)
+    }
+    @ViewBuilder private func rowButtons(_ row: MlsRequestRow, request: MlsJoinRequest, idle: Bool, blocked: Bool, index: Int) -> some View {
+        KitButton(FeatureMlsGroupsStrings.text("group.requests.approve", locale: locale), action: { confirmation = confirm(.approve(requestID: request.requestID), row) }, size: .compact, enabled: idle && !blocked, tag: mlsRowTag("mls-request-approve-", index: index, fixtureID: request.requestID))
+        KitButton(FeatureMlsGroupsStrings.text("group.requests.decline", locale: locale), action: { confirmation = confirm(.decline(requestID: request.requestID), row) }, kind: .secondary, size: .compact, enabled: idle, tag: mlsRowTag("mls-request-decline-", index: index, fixtureID: request.requestID))
+    }
+    private func noticeIsAtRow(_ notice: MlsAdminNotice) -> Bool {
+        if case .request(let id)? = notice.target, !notice.isToast { return requests.rows.contains { $0.id == id } }
+        return false
     }
     private func confirm(_ kind: MlsAdminConfirmation.Kind, _ row: MlsRequestRow) -> MlsAdminConfirmation {
         MlsAdminConfirmation(kind: kind, display: row.request.display, aiFlag: row.request.aiFlag, groupName: model.info?.name ?? "", expiresAt: row.request.expiresAt)

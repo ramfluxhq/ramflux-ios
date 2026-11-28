@@ -27,6 +27,10 @@ public struct MlsGroupInfoScreen: View {
                 if info.agents > 0 {
                     HStack(spacing: theme.gap / 2) { KitAIMarker(tag: "mls-info-ai"); Text(FeatureMlsGroupsStrings.format("group.info.agents", info.agents, locale: locale)).rfFont(.body) }
                 }
+                if !model.admin.warningRows.isEmpty {
+                    Text(FeatureMlsGroupsStrings.text("group.info.warnings", locale: locale)).rfFont(.body, weight: .semibold).accessibilityAddTraits(.isHeader).accessibilityIdentifier("mls-info-warnings-header")
+                    ForEach(Array(model.admin.warningRows.enumerated()), id: \.offset) { _, code in warningRow(code) }
+                }
                 if let host = info.visibleHost {
                     KitTipBar(FeatureMlsGroupsStrings.sentence("group.warning.hostIpVisible", [.untrusted(host)], locale: locale), icon: "info", tag: "mls-info-host-ip")
                 }
@@ -34,7 +38,6 @@ public struct MlsGroupInfoScreen: View {
                 if MlsPrivacyRule.showsInfo(info.privacyDelay) {
                     Text(MlsChatText.privacyInfo(locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-info-privacy")
                 }
-                ForEach(Array(model.admin.warningRows.enumerated()), id: \.offset) { _, code in warningRow(code) }
                 if model.readOnly == nil {
                     MlsPushPicker(current: info.push, saving: model.admin.pushSaving, failed: model.admin.pushFailed, onChoose: { model.choosePush($0) })
                     entry("group.invite.title", id: "mls-info-invites", action: onInvites)
@@ -69,16 +72,16 @@ public struct MlsGroupInfoScreen: View {
     }
     /// A warning row repeats the banner text. The admission row also carries the hint for members of a group that is not read-only.
     @ViewBuilder private func warningRow(_ code: MlsWarningCode) -> some View {
-        KitTipBar(MlsChatText.warning(code, locale: locale), icon: "info", tag: "mls-warning-" + code.name)
+        MlsBannerCard(severity: MlsBanner(kind: .warning(code)).severity, icon: MlsBanner(kind: .warning(code)).severity == .critical ? "exclamationmark.triangle.fill" : "info.circle", text: MlsChatText.warning(code, locale: locale), tag: "mls-warning-" + code.name) { EmptyView() }
         if case .admissionNeedsOnline = code, model.readOnly == nil {
             VStack(alignment: .leading, spacing: 4) {
-                Button(MlsChatText.hintInvite(locale: locale), action: onInvites).rfFont(.body).accessibilityIdentifier("mls-hint-invite")
+                Button(MlsChatText.hintInvite(locale: locale), action: onInvites).buttonStyle(MlsButtonStyle(.banner)).accessibilityIdentifier("mls-hint-invite")
                 Text(MlsChatText.hintMobile(locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-hint-mobile")
             }
         }
     }
     private func entry(_ key: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { HStack { Text(FeatureMlsGroupsStrings.text(key, locale: locale)).rfFont(.body); Spacer(); Image(systemName: "chevron.forward").foregroundStyle(theme.secondary) }.contentShape(Rectangle()) }
+        Button(action: action) { HStack { Text(FeatureMlsGroupsStrings.text(key, locale: locale)).rfFont(.body); Spacer(); Image(systemName: "chevron.forward").foregroundStyle(theme.secondary) }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle()) }
             .buttonStyle(.plain).accessibilityIdentifier(id)
     }
 }

@@ -2266,18 +2266,18 @@
       }
     },
     "group.error.hostUnreachable": {
-      "comment": "MLS groups (error text). English: \"Can't reach the group's server.\"",
+      "comment": "MLS groups (error text). English: \"Can't reach the group's node.\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't reach the group's server."
+            "value": "Can't reach the group's node."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法连接到群组服务器。"
+            "value": "无法连接到群组节点。"
           }
         }
       }
@@ -2413,7 +2413,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备需要重新加入群组。"
+            "value": "本设备需要重新加入群组。"
           }
         }
       }
@@ -2668,7 +2668,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在等待此设备同步完成"
+            "value": "正在等待本设备同步完成"
           }
         }
       }
@@ -2708,18 +2708,18 @@
       }
     },
     "group.send.queued.hostUnreachable": {
-      "comment": "MLS groups (group chat). English: \"Waiting for the group's server\"",
+      "comment": "MLS groups (group chat). English: \"Waiting for the group's node\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waiting for the group's server"
+            "value": "Waiting for the group's node"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在等待群组服务器"
+            "value": "正在等待群组节点"
           }
         }
       }
@@ -2958,7 +2958,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "更早的消息在此设备上不可用"
+            "value": "更早的消息在本设备上不可用"
           }
         }
       }
@@ -3300,7 +3300,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "被跳过范围内的消息永远无法在此设备上阅读。"
+            "value": "被跳过范围内的消息永远无法在本设备上阅读。"
           }
         }
       }
@@ -3521,7 +3521,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备离开太久，正在重新加入群组。这段时间的消息无法在此设备上阅读。"
+            "value": "本设备离开太久，正在重新加入群组。这段时间的消息无法在本设备上阅读。"
           }
         }
       }
@@ -3538,7 +3538,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备的一项更改被拒绝，正在重新加入群组。"
+            "value": "本设备的一项更改被拒绝，正在重新加入群组。"
           }
         }
       }
@@ -3555,7 +3555,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备无法应用一项群组更改，正在重新加入群组。"
+            "value": "本设备无法应用一项群组更改，正在重新加入群组。"
           }
         }
       }
@@ -3572,7 +3572,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备的入群邀请已过期，正在重新加入群组。"
+            "value": "本设备的入群邀请已过期，正在重新加入群组。"
           }
         }
       }
@@ -3589,7 +3589,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备丢失了此群组的密钥。请在你的另一台设备上打开此群组，或请群成员重新发送邀请。"
+            "value": "本设备丢失了此群组的密钥。请在你的另一台设备上打开此群组，或请群成员重新发送邀请。"
           }
         }
       }
@@ -3606,7 +3606,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备需要重新加入群组才能阅读新消息。"
+            "value": "本设备需要重新加入群组才能阅读新消息。"
           }
         }
       }
@@ -3638,7 +3638,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld 条消息无法在此设备上阅读。"
+                  "value": "%lld 条消息无法在本设备上阅读。"
                 }
               }
             }
@@ -3690,7 +3690,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld 条消息无法在此设备上阅读"
+                  "value": "%lld 条消息无法在本设备上阅读"
                 }
               }
             }
@@ -3716,18 +3716,18 @@
       }
     },
     "group.warning.hostUnusual": {
-      "comment": "MLS groups (group chat and group info). English: \"The group's server is behaving unusually. Messages may be delayed.\"",
+      "comment": "MLS groups (group chat and group info). English: \"The group's node is behaving unusually. Messages may be delayed.\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The group's server is behaving unusually. Messages may be delayed."
+            "value": "The group's node is behaving unusually. Messages may be delayed."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "群组服务器行为异常。消息可能会延迟。"
+            "value": "群组节点行为异常。消息可能会延迟。"
           }
         }
       }
@@ -3915,7 +3915,7 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备今天还可进行 %1$lld 次群组更改，共 %2$lld 次"
+            "value": "本设备今天还可进行 %1$lld 次群组更改，共 %2$lld 次"
           }
         }
       }

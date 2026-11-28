@@ -111,7 +111,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 条消息无法在此设备上阅读</string>
+			<string>%lld 条消息无法在本设备上阅读</string>
 		</dict>
 	</dict>
 	<key>group.warning.more</key>
@@ -139,7 +139,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 条消息无法在此设备上阅读。</string>
+			<string>%lld 条消息无法在本设备上阅读。</string>
 		</dict>
 	</dict>
 	<key>security.devices</key>

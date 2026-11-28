@@ -10,7 +10,7 @@ struct MlsChatM3Tests {
 
     @Test func theSkipDialogBodyIsTheFixedSentenceInEnglishAndTheAgreedChinese() {
         #expect(FeatureChatStrings.text("group.skip.body", locale: en) == "Messages in the skipped range can never be read on this device.")
-        #expect(FeatureChatStrings.text("group.skip.body", locale: zh) == "被跳过范围内的消息永远无法在此设备上阅读。")
+        #expect(FeatureChatStrings.text("group.skip.body", locale: zh) == "被跳过范围内的消息永远无法在本设备上阅读。")
         #expect(FeatureChatStrings.text("group.skip.cancel", locale: en) == "Keep catching up")
         #expect(FeatureChatStrings.text("group.skip.confirm", locale: en) == "Skip")
     }

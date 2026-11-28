@@ -12,6 +12,7 @@ public struct MlsMembersScreen: View {
     @Environment(\.rfTheme) private var theme
     @Bindable var model: MlsGroupModel
     @State private var confirmation: MlsAdminConfirmation?
+    @ScaledMetric(relativeTo: .body) private var avatarSize: CGFloat = 36
     public init(model: MlsGroupModel) { self.model = model }
     public var body: some View {
         RFPage { VStack(spacing: 0) {
@@ -21,10 +22,7 @@ public struct MlsMembersScreen: View {
                 Text(FeatureMlsGroupsStrings.format("group.members.loadingAll", model.members.rows.count, model.info?.members ?? model.members.rows.count, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap).accessibilityIdentifier("mls-members-progress")
             }
             VStack(alignment: .leading, spacing: theme.gap / 2) {
-                if let notice = model.admin.notice {
-                    HStack { Text(MlsChatText.error(notice.error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-member-error")
-                        Button(FeatureMlsGroupsStrings.text("group.common.close", locale: locale)) { model.clearNotice() }.rfFont(.caption) }
-                }
+                if let notice = model.admin.notice, !noticeIsAtRow(notice) { noticeView(notice, id: "mls-member-error") }
                 if let until = model.admin.pacedUntil { Text(MlsChatText.error(.paced(retryAt: until), locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-member-paced") }
                 else if model.admin.busy != nil, model.isAdmin { Text(FeatureMlsGroupsStrings.text("group.member.action.busy", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-member-busy") }
             }.padding(.horizontal, theme.gap).frame(maxWidth: .infinity, alignment: .leading)
@@ -50,6 +48,17 @@ public struct MlsMembersScreen: View {
         .onChange(of: model.search) { _, _ in model.searchChanged() }
         .mlsAdminConfirm($confirmation) { model.perform($0) }
     }
+    /// A refusal that names a member shows under that member's row; any other shows above the list.
+    private func noticeIsAtRow(_ notice: MlsAdminNotice) -> Bool {
+        if case .member(let anchor)? = notice.target { return model.members.rows.contains { $0.anchor == anchor } }
+        return false
+    }
+    private func noticeView(_ notice: MlsAdminNotice, id: String) -> some View {
+        HStack(spacing: theme.gap / 2) {
+            Text(MlsChatText.error(notice.error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier(id)
+            Button(FeatureMlsGroupsStrings.text("group.common.close", locale: locale)) { model.clearNotice() }.buttonStyle(MlsButtonStyle(.banner)).accessibilityIdentifier("mls-member-error-close")
+        }
+    }
     private var sections: [(String, [MlsMemberRow])] {
         let rows = model.filteredMembers
         let parts: [(String, [MlsMemberRow])] = [("group.members.section.owner", rows.filter { $0.role == .owner }), ("group.members.section.admins", rows.filter { $0.role == .admin }), ("group.members.section.members", rows.filter { $0.role != .owner && $0.role != .admin })]
@@ -58,13 +67,19 @@ public struct MlsMembersScreen: View {
     /// The rows in the order they show (owner, admins, members): the menu id is the position in it.
     private var shownOrder: [MlsMemberRow] { sections.flatMap(\.1) }
     private func row(_ member: MlsMemberRow) -> some View {
+        VStack(alignment: .leading, spacing: theme.gap / 2) {
+            memberLine(member)
+            if let notice = model.admin.notice, case .member(let anchor)? = notice.target, anchor == member.anchor { noticeView(notice, id: "mls-member-error-row") }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+    private func memberLine(_ member: MlsMemberRow) -> some View {
         HStack(spacing: theme.gap) {
-            KitAvatar(String(MlsChatText.displayName(MlsAuthor(anchor: member.anchor, display: member.display, isMe: member.isMe), locale: locale).prefix(1)), size: 36, kind: member.aiFlag ? .agent : .person)
+            KitAvatar(String(MlsChatText.displayName(MlsAuthor(anchor: member.anchor, display: member.display, isMe: member.isMe), locale: locale).prefix(1)), size: avatarSize, kind: member.aiFlag ? .agent : .person)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: theme.gap / 2) {
-                    if member.isMe { Text(FeatureMlsGroupsStrings.text("group.members.you", locale: locale)).rfFont(.body) }
+                    if member.isMe { Text(FeatureChatStrings.text("group.members.you", locale: locale)).rfFont(.body) }
                     else if let display = member.display, !display.isEmpty { Text(untrusted: display).rfFont(.body) }
-                    else { Text(FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary) }
+                    else { Text(FeatureChatStrings.text("group.member.unnamed", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary) }
                     if member.aiFlag { KitAIMarker(tag: "mls-member-ai") }
                 }
                 Text(FeatureMlsGroupsStrings.format("group.members.devices", member.devices, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)

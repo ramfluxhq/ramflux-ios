@@ -148,6 +148,14 @@ struct MlsGroupAdminTests {
         #expect(snapshot.busy == nil && snapshot.requests.rows.isEmpty && snapshot.notice == nil)
         #expect(await s.group("g") == nil)
     }
+    @Test func aRefusalNamesTheMemberItWasAimedAt() async {
+        let fake = AdminFake()
+        let s = await ready(fake, rows: [member("ana")])
+        fake.state.withLock { $0.admin["remove"] = [.failure(.notAdmin)] }
+        _ = await s.removeMember("g", anchor: "ana")
+        let notice = await s.adminSnapshot("g").notice
+        #expect(notice?.error == .notAdmin && notice?.target == .member("ana"))
+    }
     @Test func aStaleInfoReadDoesNotBringBackAClearedWarning() async {
         let fake = AdminFake()
         let s = await ready(fake)
@@ -250,7 +258,7 @@ struct MlsGroupAdminTests {
         let s = await ready(fake, requests: [request("ben"), request("chen")])
         fake.state.withLock { $0.admin["approve"] = [.failure(.requestNotFound)] }
         _ = await s.approve("g", requestID: "ben")
-        #expect(await s.adminSnapshot("g").notice == MlsAdminNotice(error: .requestNotFound, isToast: true, kind: .approve))
+        #expect(await s.adminSnapshot("g").notice == MlsAdminNotice(error: .requestNotFound, isToast: true, kind: .approve, target: .request("ben")))
         #expect(await s.adminSnapshot("g").requests.rows.map(\.id) == ["chen"])
         await s.decline("g", requestID: "chen")
         let after = await s.adminSnapshot("g")
@@ -374,7 +382,7 @@ struct MlsGroupAdminTests {
         fake.state.withLock { $0.admin["void"] = [.failure(.voidNotHead(headLogSeq: 252))] }
         _ = await s.void("g", logSeq: 250)
         #expect(fake.count("void") == 1)
-        #expect(await s.adminSnapshot("g").notice == MlsAdminNotice(error: .voidNotHead(headLogSeq: 252), kind: .void))
+        #expect(await s.adminSnapshot("g").notice == MlsAdminNotice(error: .voidNotHead(headLogSeq: 252), kind: .void, target: .logSeq(250)))
         // A member makes no call at all.
         let plain = AdminFake()
         let regular = await ready(plain, role: .member)

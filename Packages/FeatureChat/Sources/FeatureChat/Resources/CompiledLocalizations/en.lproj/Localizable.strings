@@ -213,7 +213,7 @@
 	<key>group.error.groupFull</key>
 	<string>This group is full.</string>
 	<key>group.error.hostUnreachable</key>
-	<string>Can't reach the group's server.</string>
+	<string>Can't reach the group's node.</string>
 	<key>group.error.messageNotFound</key>
 	<string>This message no longer exists.</string>
 	<key>group.error.notAdmin</key>
@@ -285,7 +285,7 @@
 	<key>group.send.queued.generic</key>
 	<string>Waiting to send</string>
 	<key>group.send.queued.hostUnreachable</key>
-	<string>Waiting for the group's server</string>
+	<string>Waiting for the group's node</string>
 	<key>group.send.rateLimited</key>
 	<string>Daily limit reached. You can send again at %1$@.</string>
 	<key>group.send.rateLimited.noReset</key>
@@ -367,7 +367,7 @@
 	<key>group.warning.hide</key>
 	<string>Hide</string>
 	<key>group.warning.hostUnusual</key>
-	<string>The group's server is behaving unusually. Messages may be delayed.</string>
+	<string>The group's node is behaving unusually. Messages may be delayed.</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
 	<string>This device couldn't apply a group change. It is rejoining the group.</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>

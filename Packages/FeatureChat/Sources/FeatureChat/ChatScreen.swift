@@ -16,7 +16,7 @@ public struct ChatScreen: View {
     public init(state: ChatState, onAction: @escaping (ChatAction) -> Void) { self.state = state; self.onAction = onAction }
     public var body: some View {
         RFPage { VStack(spacing: 0) {
-            KitChatHeader(state.displayTitle, subtitle: nil, onBack: { dismiss() }, onCall: { onAction(.callRequested) }, onMore: { onAction(.detailsRequested) }, moreLabel: state.mls == nil ? nil : FeatureChatStrings.text("group.info.entry", locale: locale), moreTag: state.mls == nil ? nil : "mls-group-info-entry", aiMarker: state.peerIsAgent, tag: state.conversationID) {
+            KitChatHeader(state.displayTitle, subtitle: nil, onBack: { dismiss() }, onCall: state.mls == nil ? { onAction(.callRequested) } : nil, onMore: { onAction(.detailsRequested) }, moreLabel: state.mls == nil ? nil : FeatureChatStrings.text("group.info.entry", locale: locale), moreTag: state.mls == nil ? nil : "mls-group-info-entry", aiMarker: state.peerIsAgent, tag: state.conversationID) {
                 KitAvatar(String(state.displayTitle.prefix(1)), size: 36, kind: state.isGroup ? .channel : .person, tag: state.conversationID + "-avatar")
             }
             if !state.isGroup && state.identity.isChanged {
@@ -298,10 +298,11 @@ struct MlsComposerArea<Composer: View>: View {
             Button(FeatureChatStrings.text("group.skip.confirm", locale: locale), role: .destructive) { onAction(.mlsConfirmSkip) }.accessibilityIdentifier("mls-skip-confirm")
             Button(FeatureChatStrings.text("group.skip.cancel", locale: locale), role: .cancel) { onAction(.mlsCancelSkip) }.accessibilityIdentifier("mls-skip-cancel")
         } message: { Text(verbatim: "\(FeatureChatStrings.text("group.skip.body", locale: locale))\n\n\(FeatureChatStrings.text("group.skip.bodyMore", locale: locale))") }
-        .confirmationDialog(FeatureChatStrings.text("group.void.title", locale: locale), isPresented: Binding(get: { mls.voidTarget != nil }, set: { if !$0 { onAction(.mlsCancelVoid) } }), titleVisibility: .visible) {
-            Button(FeatureChatStrings.text("group.void.confirm", locale: locale), role: .destructive) { onAction(.mlsConfirmVoid) }.accessibilityIdentifier("mls-void-confirm")
-            Button(FeatureChatStrings.text("chat.composer.cancel", locale: locale), role: .cancel) { onAction(.mlsCancelVoid) }
-        } message: { Text(FeatureChatStrings.text("group.void.body", locale: locale)) }
+        .sheet(isPresented: Binding(get: { mls.voidTarget != nil }, set: { if !$0 { onAction(.mlsCancelVoid) } })) {
+            MlsConfirmSheet(title: FeatureChatStrings.text("group.void.title", locale: locale), message: FeatureChatStrings.text("group.void.body", locale: locale),
+                            confirmLabel: FeatureChatStrings.text("group.void.confirm", locale: locale), cancelLabel: FeatureChatStrings.text("chat.composer.cancel", locale: locale),
+                            destructive: true, confirmTag: "mls-void-confirm", onConfirm: { onAction(.mlsConfirmVoid) }, onCancel: { onAction(.mlsCancelVoid) })
+        }
         .confirmationDialog(FeatureChatStrings.text("group.delete.title", locale: locale), isPresented: Binding(get: { mls.deleteTarget != nil }, set: { if !$0 { onAction(.mlsCancelDelete) } }), titleVisibility: .visible) {
             Button(FeatureChatStrings.text("group.delete.confirm", locale: locale), role: .destructive) { onAction(.mlsConfirmDelete) }.accessibilityIdentifier("mls-delete-confirm")
             Button(FeatureChatStrings.text("chat.composer.cancel", locale: locale), role: .cancel) { onAction(.mlsCancelDelete) }

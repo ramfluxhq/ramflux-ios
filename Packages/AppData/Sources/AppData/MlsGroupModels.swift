@@ -483,5 +483,7 @@ public struct MlsAdminNotice: Equatable, Sendable {
     public let isToast: Bool
     /// The commit-producing action it came from (the chat shows only a void refusal).
     public let kind: MlsAdminKind?
-    public init(error: MlsGroupError, isToast: Bool = false, kind: MlsAdminKind? = nil) { self.error = error; self.isToast = isToast; self.kind = kind }
+    /// The member or request the refused action was aimed at: the screen shows the text next to that row.
+    public let target: MlsAdminTarget?
+    public init(error: MlsGroupError, isToast: Bool = false, kind: MlsAdminKind? = nil, target: MlsAdminTarget? = nil) { self.error = error; self.isToast = isToast; self.kind = kind; self.target = target }
 }
