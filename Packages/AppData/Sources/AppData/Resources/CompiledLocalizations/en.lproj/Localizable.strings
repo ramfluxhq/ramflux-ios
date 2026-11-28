@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>account.unnamed</key>
+	<string>Account</string>
 	<key>accountCode.failure.attemptsExhausted</key>
 	<string>Too many wrong account codes. Restore the account with its recovery phrase.</string>
 	<key>accountCode.failure.deviceUnlockUnavailable</key>
