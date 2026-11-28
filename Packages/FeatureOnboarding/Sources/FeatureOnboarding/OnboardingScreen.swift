@@ -252,6 +252,7 @@ public struct OnboardingScreen: View {
                 }
                 // The form scrolls with the keyboard: the helper line and the button stay reachable.
                 .scrollDismissesKeyboard(.interactively)
+                .scrollBounceBehavior(.always, axes: .vertical)
                 #if os(iOS)
                 // The scroll area ends above the pinned actions and the keyboard (the safe area), so the operator-key field is
                 // scrolled into that area whenever the keyboard comes up or the field appears: it is never under the buttons.

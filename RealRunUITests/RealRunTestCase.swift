@@ -196,15 +196,73 @@ class RealRunTestCase: XCTestCase {
         try tap(element("s02-change-node"), "change node row", timeout: 30)
     }
 
+    /// Whether the on-screen keyboard covers the centre of `element` (a coordinate tap there would press a key).
+    func keyboardCovers(_ element: XCUIElement) -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        return keyboard.exists && keyboard.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY))
+    }
+    /// Dismisses the keyboard with a downward drag from the page above it through it (the pages dismiss the keyboard
+    /// interactively when scrolled). It uses no key, so it works for the number pad (no Return key) and in every language.
+    /// Returns whether the keyboard is gone.
+    @discardableResult
+    func dismissKeyboardByDrag() -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return true }
+        let screen = app.windows.firstMatch.frame
+        guard screen.height > 0 else { return false }
+        // The drag starts on plain text (never on a button or field: a drag that starts on a control can activate it) that
+        // lies between the header and the keyboard.
+        let top = screen.height * 0.25, bottom = keyboard.frame.minY - 20
+        let anchor = app.staticTexts.allElementsBoundByIndex.prefix(40).first {
+            $0.exists && $0.frame.height > 0 && $0.frame.minY >= top && $0.frame.maxY <= bottom && $0.frame.width > 40
+        }
+        if let anchor {
+            anchor.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99)))
+            if keyboard.waitForNonExistence(timeout: 2) { return true }
+        }
+        // No plain text above the keyboard, or the drag did not dismiss it: a drag that starts at the keyboard's top edge
+        // (a key press that moves away is cancelled, so no character is typed).
+        let edge = min((keyboard.frame.minY + 6) / screen.height, 0.95)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: edge))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99)))
+        return keyboard.waitForNonExistence(timeout: 3)
+    }
+    /// Taps a field and waits for it to hold the keyboard focus, tapping again (after a short pause) when it does not;
+    /// `typeText` into a field without focus aborts the test.
+    func focus(_ field: XCUIElement, _ what: String) throws {
+        for _ in 0..<4 {
+            field.tap()
+            let focused = NSPredicate(format: "hasKeyboardFocus == true")
+            if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: focused, object: field)], timeout: 3) == .completed { return }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        throw FlowStop.fail("\(what) did not take the keyboard focus")
+    }
+
     func tap(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 20) throws {
         dismissPrompts()
         try require(element, what, timeout: timeout)
         let deadline = Date().addingTimeInterval(timeout)
         let started = Date()
+        var dismissed = false
         while !element.isEnabled || !element.isHittable {
+            // A control under the keyboard (the footer of a page at the largest text size scrolls with the content and
+            // ends below it) is never tapped at its centre: that would press a key. The keyboard is dragged away, then the
+            // page scrolled, so the control is hittable.
+            if keyboardCovers(element) || (app.keyboards.firstMatch.exists && !element.isHittable && Date().timeIntervalSince(started) > 2) {
+                if !dismissed { dismissed = true; dismissKeyboardByDrag() }
+                else { app.swipeUp(); Thread.sleep(forTimeInterval: 0.5) }
+            }
+            // A control scrolled off the screen (at the largest text size most of a page is below the fold) is scrolled
+            // into view before it is queried further: swipe toward it by the side it is on.
+            else if element.isEnabled, !app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)) {
+                if element.frame.midY >= app.frame.maxY { app.swipeUp() } else if element.frame.midY <= app.frame.minY { app.swipeDown() }
+                Thread.sleep(forTimeInterval: 0.5)
+            }
             // XCUITest sometimes reports an enabled, visible control as not hittable (seen with the keyboard
-            // up under an overlay); after a few seconds an enabled control on screen is tapped at its centre.
-            if element.isEnabled, Date().timeIntervalSince(started) > 4, app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)) {
+            // up under an overlay); after a few seconds an enabled control on screen, clear of the keyboard, is tapped at its centre.
+            else if element.isEnabled, Date().timeIntervalSince(started) > 4, app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)) {
                 element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); return
             }
             guard Date() < deadline else { throw FlowStop.fail("\(what) never became enabled and hittable") }

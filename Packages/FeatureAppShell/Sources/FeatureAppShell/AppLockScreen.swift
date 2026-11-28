@@ -214,6 +214,7 @@ struct AppLockForm: View {
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
+        .scrollBounceBehavior(.always, axes: .vertical)
         .accessibilityIdentifier("app-lock-screen")
         // Every cover show reads the state again: the exhausted page and the wait come from the SDK.
         .task { await model.refresh() }

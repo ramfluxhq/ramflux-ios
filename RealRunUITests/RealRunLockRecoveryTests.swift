@@ -62,7 +62,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try openRecoverForm()
             Self.sensitive = true
             let phrase = try require(element("secure-entry-phrase"), "recovery phrase field")
-            phrase.tap(); phrase.typeText(words[0])
+            try focus(phrase, "recovery phrase field"); phrase.typeText(words[0])
             XCUIDevice.shared.press(.home)
             Thread.sleep(forTimeInterval: 2)
             app.activate()
@@ -445,9 +445,9 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try openRecoverForm()
         Self.sensitive = true
         let phrase = element("secure-entry-phrase")
-        phrase.tap(); phrase.typeText((Array(words.dropFirst()) + [words[0]]).joined(separator: " "))
+        try focus(phrase, "recovery phrase field"); phrase.typeText((Array(words.dropFirst()) + [words[0]]).joined(separator: " "))
         let codeField = try require(element("secure-entry-passphrase"), "account code field of the recover form")
-        codeField.tap(); codeField.typeText(wrongCode(not: code))
+        try focus(codeField, "account code field"); codeField.typeText(wrongCode(not: code))
         try tap(element("secure-entry-submit"), "submit the recovery with a wrong phrase")
         _ = eventually(60, { !self.element("secure-entry-phrase").exists || self.element("secure-entry-status").exists })
         Self.sensitive = false
@@ -465,9 +465,9 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try openRecoverForm()
         Self.sensitive = true
         let phrase = element("secure-entry-phrase")
-        phrase.tap(); phrase.typeText(words.joined(separator: " "))
+        try focus(phrase, "recovery phrase field"); phrase.typeText(words.joined(separator: " "))
         let codeField = try require(element("secure-entry-passphrase"), "account code field of the recover form")
-        codeField.tap(); codeField.typeText(code)
+        try focus(codeField, "account code field"); codeField.typeText(code)
         try tap(element("secure-entry-submit"), "submit the recovery")
         guard eventually(60, { !self.element("secure-entry-phrase").exists }) else { throw FlowStop.fail("the recover form stayed after the submit") }
         // The secret fields are gone: screenshots are allowed again.
@@ -624,15 +624,13 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
     }
 
     /// `captureMasked` for a screen reached by typing into a secure field: iOS briefly echoes the last typed character of a
-    /// focused secure field, so the focus is moved away first (a tap on the header area, then the keyboard's Return key or
-    /// a downward swipe) and the capture waits until the keyboard is gone and the echo has timed out. If the keyboard
+    /// focused secure field, so the focus is moved away first (a downward drag through the keyboard, which needs no key) and the capture waits until the keyboard is gone and the echo has timed out. If the keyboard
     /// cannot be dismissed the capture is skipped and logged, never taken with a field still focused.
     func captureMaskedWithoutFocus(_ state: String) {
         guard Self.variant.capture else { return }
+        // The number pad has no Return key, and key labels differ by language: the keyboard is dragged away instead.
         let keyboard = app.keyboards.firstMatch
-        if keyboard.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap() }
-        if keyboard.exists, keyboard.buttons["Return"].exists { keyboard.buttons["Return"].tap() }
-        if keyboard.exists { app.swipeDown() }
+        if keyboard.exists { dismissKeyboardByDrag() }
         guard keyboard.waitForNonExistence(timeout: 5) else {
             control.log("capture \(state) skipped: the keyboard stayed up, so a secure field may still echo its last character")
             return
