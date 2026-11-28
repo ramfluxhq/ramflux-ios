@@ -110,9 +110,13 @@ final class RealRunLifecycleTests: RealRunTestCase {
             }
             RunSecrets.accountCode = fresh
             snap("10b-code-changed")
-            try tap(element("settings-lock"), "Lock account")
+            // The one manual lock is "Lock now" on the App lock page (decision 10.12).
+            for _ in 0..<4 where !element("tab-more").isHittable { back(); Thread.sleep(forTimeInterval: 0.5) }
+            let turnedOn = try lockNowFromSettings()
+            try require(knownAccountUnlock(), "lock page after Lock now", timeout: 30)
             try unlockIfNeeded()
             guard element("tab-messages").waitForExistence(timeout: 20), !element("secure-entry-passphrase").exists else { throw FlowStop.fail("unlock with the new code failed: \(visibleFailure())") }
+            if turnedOn { try restoreAppLockOff() }
             return "account.passphrase.rotate accepted; lock and unlock with the new code work"
         }
     }

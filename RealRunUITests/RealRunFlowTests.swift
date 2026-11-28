@@ -8,6 +8,8 @@ final class RealRunFlowTests: RealRunTestCase {
     // MARK: Flow 1: custom node, account, recovery phrase, account code, lock, unlock
 
     func test01_onboardingCustomNodeAccountLockUnlock() {
+        // A second pass after the operator re-keyed the node (RAMFLUX_REALRUN_KEY_CHANGED=1) captures the key-changed states.
+        if Self.variant.nodeKeyChanged { keyChangedCapturePass(); return }
         flow("01-onboarding") {
             try tap(element("shell-accounts"), "Accounts button on the empty shell")
             try tap(button("Add account"), "Add account")
@@ -21,9 +23,13 @@ final class RealRunFlowTests: RealRunTestCase {
             try tap(button("Continue"), "Continue (connect to the origin)", timeout: 30)
             // Trust this node: the details hold the operator key entry and the key fingerprint.
             try tap(element("onboarding-node-details"), "node details", timeout: 40)
+            capture("trust-details-open")
             try tap(element("onboarding-operator-key-action"), "Enter operator key")
             let keyInput = try require(textField("onboarding-operator-key"), "operator key field", timeout: 20)
-            keyInput.tap(); keyInput.typeText(config.operatorKey)
+            keyInput.tap()
+            // P1-5: with the keyboard up the operator-key field is in view, above the pinned Trust and Cancel.
+            Thread.sleep(forTimeInterval: 1); snap("01-operator-key-keyboard")
+            keyInput.typeText(config.operatorKey)
             let print = try require(element("onboarding-node-fingerprint"), "node fingerprint", timeout: 30)
             let shown = (print.label + " " + (print.value as? String ?? "")).lowercased().filter { $0.isHexDigit }
             snap("01-fingerprint")
@@ -33,6 +39,7 @@ final class RealRunFlowTests: RealRunTestCase {
             // N01: display name, then create.
             let nameInput = try require(textField("n01-name"), "display name field")
             nameInput.tap(); nameInput.typeText(RunSecrets.displayName)
+            snap("01-create-n01")
             try tap(button("Create account"), "Create account")
             Self.sensitive = true
             try tap(button("Show recovery phrase once"), "Show recovery phrase once", timeout: 60)
@@ -64,10 +71,15 @@ final class RealRunFlowTests: RealRunTestCase {
             guard app.secureTextFields.matching(identifier: "secure-entry-passphrase").firstMatch.exists else {
                 throw FlowStop.fail("the account code field is not exposed as a secure text field")
             }
-            code.tap(); code.typeText(RunSecrets.accountCode)
+            // G-3: step 1 (labelled Account code and Repeat) with the keyboard up, before anything is typed.
+            code.tap(); Thread.sleep(forTimeInterval: 1); snap("01-create-step1-keyboard")
+            code.typeText(RunSecrets.accountCode)
             let repeatCode = try require(element("secure-entry-passphraseRepeat"), "repeat account code")
             repeatCode.tap(); repeatCode.typeText(RunSecrets.accountCode)
             try tap(element("secure-entry-submit"), "Continue to the recovery words")
+            // G-3: step 2, the masked word fields and the single-try line, keyboard up, nothing typed yet.
+            let firstWord = try require(element("secure-entry-word1"), "word field 1")
+            firstWord.tap(); Thread.sleep(forTimeInterval: 1); snap("01-create-step2-keyboard")
             for (index, position) in ordered.enumerated() {
                 let wordField = try require(element("secure-entry-word\(index + 1)"), "word field \(index + 1)")
                 wordField.tap(); wordField.typeText(words[position - 1])
@@ -91,19 +103,21 @@ final class RealRunFlowTests: RealRunTestCase {
             try require(element("app-shell"), "app shell", timeout: 30)
             RunSecrets.accountID = try readAccountID()
             control.log("phone account \(RunSecrets.accountID ?? "?") named \(RunSecrets.displayName)")
-            // Lock through Settings: the locked Messages tab offers the account by name; unlock asks only for the code.
-            try lockAccount()
+            // Lock with "Lock now" on the App lock page (the one manual lock); the lock page names the account; unlock asks only for the code.
+            let turnedOn = try lockAccount()
             guard knownAccountUnlock().waitForExistence(timeout: 20) else { throw FlowStop.fail("after lock the lock page does not name the account: \(visibleFailure())") }
             snap("01-locked")
             try unlockIfNeeded()
             try require(element("tab-messages"), "Messages tab after unlock", timeout: 30)
             guard !element("secure-entry-passphrase").waitForExistence(timeout: 3) else { throw FlowStop.fail("unlock form still visible after submit: \(visibleFailure())") }
+            // Later flows run with the app lock off, as before.
+            if turnedOn { try restoreAppLockOff() }
             // The Messages header names the account by its display name, not its id.
             try openTab("messages")
             guard text(containing: RunSecrets.displayName).waitForExistence(timeout: 20) else { throw FlowStop.fail("Messages header does not show the display name: \(visibleFailure())") }
             if let id = RunSecrets.accountID, !id.isEmpty, text(containing: id).exists { throw FlowStop.fail("the raw account id is still shown on Messages") }
             snap("01-header-name")
-            return "node \(config.origin) accepted as typed, fingerprint matched, 24 words confirmed, code set, \(networking); secret fields are secure text fields; after an explicit lock the locked tab offers \(RunSecrets.displayName) by name, the locked account's row in Accounts opens its unlock step and it asks only for the code; Messages shows the display name (relaunch without a prompt: flow 04d)"
+            return "node \(config.origin) accepted as typed, fingerprint matched, 24 words confirmed, code set, \(networking); secret fields are secure text fields; after Lock now on the App lock page the lock page names \(RunSecrets.displayName) and asks only for the code; Messages shows the display name (relaunch without a prompt: flow 04d)"
         }
     }
 
@@ -819,12 +833,74 @@ final class RealRunFlowTests: RealRunTestCase {
         control.rf("alice", ["contact", "list"]).json?["contacts"] as? [[String: Any]] ?? []
     }
 
-    func lockAccount() throws {
-        try openMore()
-        try tap(element("more-settings"), "Settings in More")
-        try tap(element("settings-account"), "Account and security")
-        try tap(element("settings-lock"), "Lock account")
-        // A locked account shows its lock page in place of the tabs, so there is no Messages tab to open.
-        try require(knownAccountUnlock(), "lock page of the account after lock", timeout: 20)
+    /// "Lock now" on the App lock page (`account.app_lock.lock`; Account and security has no separate lock any more). Returns
+    /// whether the app lock had to be turned on for it, so the caller turns it off again after the unlock.
+    @discardableResult
+    func lockAccount() throws -> Bool {
+        let turnedOn = try lockNowFromSettings()
+        // The locked account shows its lock page in place of the tabs, so there is no Messages tab to open.
+        try require(knownAccountUnlock(), "lock page of the account after Lock now", timeout: 30)
+        return turnedOn
+    }
+
+    // MARK: Key-changed capture pass (G-4)
+
+    /// Precondition (operator): flow 1 pinned the local node on this app, then the node was restarted with a new identity key
+    /// at the same discovery origin, and the node facts (node_public_key, node_key_fingerprint) now name the new key. The pass
+    /// runs with RAMFLUX_REALRUN_KEY_CHANGED=1 on the same app (`run`, no reset) and only takes screenshots; it trusts nothing.
+    func keyChangedCapturePass() {
+        flow("01k-key-changed-captures") {
+            try ensureReady()
+            // The node list as a new account sees it: the key-changed row ("Key changed", not selectable), the warning naming the node.
+            try openMore()
+            try tap(element("more-accounts"), "Accounts in More")
+            try tap(element("picker-add-account"), "Add another account")
+            if element("s02-continue").waitForExistence(timeout: 8) { snap("01k-node-step-s02"); try tap(element("s02-continue"), "Continue on the node step") }
+            try tap(element("s18-create"), "Create an account", timeout: 30)
+            try require(textField("n01-name"), "display name field", timeout: 30)
+            let warning = element("onboarding-listed-node-key-changed")
+            guard warning.waitForExistence(timeout: 30) else {
+                throw FlowStop.blocked("no key-changed node is listed: re-key the node after flow 1 pinned it (see the pass's precondition): \(visibleFailure())")
+            }
+            scrollIntoView(element("onboarding-listed-node-operator-key"))
+            snap("01k-onboarding-node-list")
+            // The way on: "Enter operator key" opens the address step prefilled with that node, then the key-changed trust step.
+            try tap(element("onboarding-listed-node-operator-key"), "Enter operator key under the warning")
+            let address = try require(textField("onboarding-address"), "prefilled address field", timeout: 20)
+            guard (address.value as? String ?? "").contains(URLComponents(string: config.origin)?.host ?? config.origin) else {
+                throw FlowStop.fail("the address step is not prefilled with the node's address (value: \(address.value ?? "nil"))")
+            }
+            snap("01k-address-prefilled")
+            try tap(button("Continue"), "Continue (check address)")
+            Thread.sleep(forTimeInterval: 1)
+            try tap(button("Continue"), "Continue (connect to the origin)", timeout: 30)
+            try require(element("onboarding-node-key-changed"), "key-changed warning on the trust step", timeout: 40)
+            snap("01k-trust-key-changed")
+            let keyInput = try require(textField("onboarding-operator-key"), "operator key field", timeout: 20)
+            keyInput.tap(); Thread.sleep(forTimeInterval: 1)
+            snap("01k-trust-key-changed-keyboard")
+            keyInput.typeText(config.operatorKey)
+            Thread.sleep(forTimeInterval: 1)
+            snap("01k-trust-key-changed-typed")
+            // Nothing is trusted in this pass: Cancel, then leave the setup.
+            try tap(button("Cancel"), "Cancel on the key-changed trust step")
+            for _ in 0..<4 where !element("tab-messages").isHittable { back(); Thread.sleep(forTimeInterval: 0.6) }
+            // Settings › Nodes: the row says "Key changed"; the node page shows the warning and why "Use as default" is unavailable.
+            try openMore()
+            try tap(element("more-settings"), "Settings in More")
+            try tap(element("settings-nodes"), "Nodes")
+            // The row's accessibility label is the address; its "Key changed" subtitle is on screen.
+            let host = URLComponents(string: config.origin)?.host ?? config.origin
+            let row = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'settings-node-' AND label CONTAINS %@", host)).firstMatch
+            try require(row, "the node row of \(host)", timeout: 30)
+            snap("01k-settings-nodes")
+            try tap(row, "the key-changed node")
+            try require(element("settings-node-key-changed"), "key-changed warning on the node page", timeout: 20)
+            try require(element("settings-node-use-default-reason"), "reason under the disabled Use as default", timeout: 10)
+            guard !element("settings-node-use-default").isEnabled else { throw FlowStop.fail("Use as default is enabled for a node whose key changed") }
+            snap("01k-settings-node-page")
+            for _ in 0..<3 { back(); Thread.sleep(forTimeInterval: 0.6) }
+            return "key-changed node: onboarding row and warning with Enter operator key, prefilled address, key-changed trust step with the operator-key field above the keyboard, Settings › Nodes row and node page with the reason; nothing trusted"
+        }
     }
 }
