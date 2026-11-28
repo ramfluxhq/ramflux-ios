@@ -96,8 +96,9 @@ public struct SettingsScreen: View {
                 } label: {
                     Text(copy("settings.details.accountId")).rfFont(.size(theme.size_body)).foregroundStyle(theme.text)
                 }
+                // No identifier on the disclosure: one on a container replaces the identifiers of the id text and the Copy
+                // button inside it. The header is reached by its label.
                 .tint(theme.text)
-                .accessibilityIdentifier("settings-account-id-disclosure")
             }
         case .nodes:
             // Another account's app lock withholds the device's node list: say why, and offer no "Add node" that would act on a list it cannot see.
