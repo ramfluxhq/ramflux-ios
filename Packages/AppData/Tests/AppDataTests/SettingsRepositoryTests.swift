@@ -29,8 +29,37 @@ import RamfluxCore
         guard case .success = await repository.changeCode(account: "a", credentials: valid, operationID: "c3") else { Issue.record("valid change refused"); return }
         #expect(transport.calls.withLock { $0.last?.method } == "account.passphrase.rotate")
     }
+    /// The device-wide node list is refused while another account on the device is app-locked; the open account's page still reads.
+    @Test func anotherAccountsAppLockDoesNotLockThisAccountsSettings() async {
+        let siblingLock = AppFailure.map(CoreFailure(code: 5, effect: .refused, reasonCode: "app_locked"))
+        #expect(siblingLock == .locked)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "device.list": .object(["devices": .array([.object(["device_id": .string("d1"), "is_local": .bool(true), "capability_scope": .array([])])])])
+            case "account.config.get": .object(["offline_retention_secs": .number(86_400)])
+            default: .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: ProxyTransport { _ in .object([:]) })
+        let repository = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: RefusedNodes(failure: siblingLock), updates: NativeUpdateSource(client: client))
+        guard case .success(let snapshot) = await repository.snapshot(account: "b") else { Issue.record("the open account's settings were refused"); return }
+        #expect(snapshot.accountID == "b")
+        #expect(snapshot.devices.map(\.id) == ["d1"])
+        #expect(snapshot.nodes.isEmpty)
+        #expect(transport.calls.withLock { $0.allSatisfy { $0.accountID == "b" } })
+        // With no account the node list is the page: its refusal is shown.
+        guard case .failure(.locked) = await repository.snapshot(account: nil) else { Issue.record("a refused node list was hidden"); return }
+    }
     @Test func attendedFrontendIsAnExplicitOptIn() throws {
         #expect(try SubscriptionFilter(topics: []).body["attended_frontend"] == nil)
         #expect(try SubscriptionFilter(topics: [], attendedFrontend: true).body["attended_frontend"] == .bool(true))
     }
+}
+
+private struct RefusedNodes: NodeRepository {
+    let failure: AppFailure
+    func list() async -> RepositoryResult<[NodeRecord]> { .failure(failure) }
+    func inspect(_ origin: String) async -> RepositoryResult<NodeRecord> { .failure(failure) }
+    func save(_ node: NodeRecord, expectedPublicKey: String, operationID: String) async -> RepositoryResult<Void> { .failure(failure) }
+    func setDefault(_ node: NodeRecord, operationID: String) async -> RepositoryResult<Void> { .failure(failure) }
 }

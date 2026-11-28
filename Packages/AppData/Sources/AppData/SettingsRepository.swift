@@ -75,7 +75,14 @@ public struct NativeSettingsRepository: SettingsRepository {
     }
     public func snapshot(account: String?) async -> RepositoryResult<SettingsSnapshot> {
         let savedNodes: [NodeRecord]
-        switch await nodes.list() { case .success(let rows): savedNodes = rows; case .failure(let failure): return .failure(failure) }
+        switch await nodes.list() {
+        case .success(let rows): savedNodes = rows
+        // The node list belongs to the device, not to an account: the core refuses it while any account on this device has its
+        // app lock engaged. For an open account that is another account's lock, so its pages read on without the node list;
+        // the account-scoped reads below say whether this account itself is locked.
+        case .failure(.locked) where account != nil: savedNodes = []
+        case .failure(let failure): return .failure(failure)
+        }
         guard let account else { return .success(SettingsSnapshot(nodes: savedNodes)) }
         do {
             let status = try await gateway.call(.accountStatus, account: account)
