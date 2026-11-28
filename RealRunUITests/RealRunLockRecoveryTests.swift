@@ -318,7 +318,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         if Self.variant.capture {
             // A different repeat shows the mismatch line (both fields masked), then the repeat is typed again.
             repeatCode.tap(); repeatCode.typeText(wrongCode(not: code))
-            if eventually(10, { self.element("secure-entry-status").exists && !self.element("secure-entry-status").label.isEmpty }) { captureMasked("create-step1-mismatch") }
+            if eventually(10, { self.element("secure-entry-status").exists && !self.element("secure-entry-status").label.isEmpty }) { captureMaskedWithoutFocus("create-step1-mismatch") }
             repeatCode.replaceText(code)
         } else {
             repeatCode.tap(); repeatCode.typeText(code)
@@ -329,19 +329,20 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         Thread.sleep(forTimeInterval: 1); captureMasked("create-step2-masked-keyboard")
         if Self.variant.capture, element("secure-entry-show-word1").exists {
             // Show is demonstrated with a placeholder that is not a recovery word, then the field is cleared.
-            firstWord.typeText("sample")
+            firstWord.typeText("zzzz")
             element("secure-entry-show-word1").tap()
             if element("secure-entry-reveal-word1").waitForExistence(timeout: 5) { captureMasked("create-step2-show-placeholder") }
             element("secure-entry-show-word1").tap()
             _ = element("secure-entry-reveal-word1").waitForNonExistence(timeout: 5)
-            firstWord.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "sample".count))
+            firstWord.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "zzzz".count))
         }
         for (index, position) in ordered.enumerated() {
             let wordField = try require(element("secure-entry-word\(index + 1)"), "word field \(index + 1)")
             wordField.tap(); wordField.typeText(words[position - 1])
         }
-        // Every word is masked: the single-try line and the enabled Create account, keyboard up.
-        captureMasked("create-step2-ready-keyboard")
+        // Every word is masked: the single-try line and the enabled Create account. iOS echoes the last typed character
+        // of a secure field while it has focus, so the capture is taken only once the focus has left the field.
+        captureMaskedWithoutFocus("create-step2-ready")
         try tap(element("secure-entry-submit"), "Create account")
         let connected = text(containing: t("Connected", "已连接"))
         let pending = text(containing: t("Network connection has not been confirmed", "网络连接尚未确认"))
@@ -518,6 +519,15 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try require(element("settings-sign-out"), "Sign out row", timeout: 20)
         guard !element("settings-lock").exists else { throw FlowStop.fail("Account and security still offers a separate Lock account") }
         capture(prefix + "-account-security")
+        // Sign out asks first: Cancel keeps the account open.
+        if Self.variant.capture, prefix == "b-open" {
+            try tap(element("settings-sign-out"), "Sign out")
+            try require(element("settings-sign-out-confirm"), "sign-out confirmation", timeout: 15)
+            try require(element("confirm-sign-out"), "Sign out button of the confirmation")
+            capture("sign-out-confirmation")
+            try tap(element("cancel-sign-out"), "Cancel the sign-out")
+            guard element("settings-sign-out").waitForExistence(timeout: 10), !element("settings-sign-out-confirm").exists else { throw FlowStop.fail("the sign-out confirmation stayed after Cancel") }
+        }
         back(); Thread.sleep(forTimeInterval: 0.6)
         try tap(element("settings-devices"), "My devices")
         Thread.sleep(forTimeInterval: 2); capture(prefix + "-devices")
@@ -611,6 +621,24 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         let field = try require(element("secure-entry-passphrase"), what)
         field.replaceText(code)
         try tap(element("secure-entry-submit"), "submit \(what)")
+    }
+
+    /// `captureMasked` for a screen reached by typing into a secure field: iOS briefly echoes the last typed character of a
+    /// focused secure field, so the focus is moved away first (a tap on the header area, then the keyboard's Return key or
+    /// a downward swipe) and the capture waits until the keyboard is gone and the echo has timed out. If the keyboard
+    /// cannot be dismissed the capture is skipped and logged, never taken with a field still focused.
+    func captureMaskedWithoutFocus(_ state: String) {
+        guard Self.variant.capture else { return }
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap() }
+        if keyboard.exists, keyboard.buttons["Return"].exists { keyboard.buttons["Return"].tap() }
+        if keyboard.exists { app.swipeDown() }
+        guard keyboard.waitForNonExistence(timeout: 5) else {
+            control.log("capture \(state) skipped: the keyboard stayed up, so a secure field may still echo its last character")
+            return
+        }
+        Thread.sleep(forTimeInterval: 2.5)
+        captureMasked(state)
     }
 
     private func wrongCode(not code: String) -> String {
