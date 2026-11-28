@@ -100,14 +100,15 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             snap("22-lock-still-on")
             notes.append("account unlocked; app lock still on")
 
-            // 5. Exhaust again, then remove: no account name, Remove needs the acknowledgement, Cancel keeps the account.
+            // 5. Exhaust again, then remove: the account's own name and short id, Remove needs the acknowledgement, Cancel keeps the account.
             try lockNow()
             try exhaust(code: code, notes: &notes, label: "second exhaustion")
             try expectExhaustedPage("after the second exhaustion")
             try tap(element("app-lock-remove"), "Remove from this device")
             let idLine = try require(element("app-lock-remove-account"), "account line on the removal confirmation")
             let shown = idLine.label + " " + (idLine.value as? String ?? "")
-            guard !shown.contains(name), !text(containing: name).exists else { throw FlowStop.fail("the removal confirmation shows the account name") }
+            // The row is one combined accessibility element: its label carries the display name and the short id.
+            guard shown.contains(name) else { throw FlowStop.fail("the removal confirmation does not show the account name (row label: \(shown))") }
             guard !shown.trimmingCharacters(in: .whitespaces).isEmpty else { throw FlowStop.fail("the removal confirmation shows no account id line") }
             let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:'")).firstMatch
             try require(confirm, "Remove confirmation button")
@@ -116,7 +117,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try tap(button("Cancel"), "Cancel the removal")
             try require(element("app-lock-remove"), "exhausted page after Cancel")
             guard !element("app-lock-remove-account").exists else { throw FlowStop.fail("the removal confirmation stayed after Cancel") }
-            notes.append("removal confirmation shows the id line and no account name; Remove is disabled until the acknowledgement; Cancel keeps the account")
+            notes.append("removal confirmation shows the account name and the id line; Remove is disabled until the acknowledgement; Cancel keeps the account")
             try tap(element("app-lock-remove"), "Remove from this device (again)")
             let ack = try require(element("app-lock-remove-ack"), "acknowledgement switch")
             try setSwitch(ack, on: true)
@@ -127,10 +128,14 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             guard eventually(30, { !self.lockCoverUp() && !self.element("tab-messages").exists }) else {
                 throw FlowStop.fail("the lock cover or the account is still shown after the removal: \(visibleFailure())")
             }
-            guard !text(containing: name).exists, !text(containing: accountID).exists else { throw FlowStop.fail("the removed account is still shown") }
+            // The removal notice itself names the account ("<name> was removed from this device."), so it is not a leftover.
+            func nameShownOutsideNotice() -> Bool {
+                app.descendants(matching: .any).matching(NSPredicate(format: "(label CONTAINS %@ OR value CONTAINS %@) AND NOT (label CONTAINS 'was removed from this device')", name, name)).firstMatch.exists
+            }
+            guard !nameShownOutsideNotice(), !text(containing: accountID).exists else { throw FlowStop.fail("the removed account is still shown") }
             if element("shell-accounts").waitForExistence(timeout: 10) {
                 try tap(element("shell-accounts"), "Accounts after the removal")
-                guard !text(containing: accountID).waitForExistence(timeout: 3), !text(containing: name).exists else { throw FlowStop.fail("the removed account is still listed") }
+                guard !text(containing: accountID).waitForExistence(timeout: 3), !nameShownOutsideNotice() else { throw FlowStop.fail("the removed account is still listed") }
                 snap("22-accounts-after-removal")
             }
             notes.append("Remove: app-removed-notice shown, no account left")
