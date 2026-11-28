@@ -92,6 +92,20 @@ private actor SessionFake: SessionRepository {
         model.send(.unlockAccount("b"))
         #expect(events == [.navigate(.unlockAccount("b"))])
     }
+    /// P1-1: the lock page names its account with the short id line, so two locked accounts that both read "Account" (the core
+    /// withholds the name after a relaunch) differ; the full id is never the name.
+    @Test func lockPageRecordFallsBackToAccountWithTheShortID() {
+        let english = Locale(identifier: "en")
+        let first = AppLockModel(repository: UnavailableOnboardingRepository(), settings: UnavailableSettingsRepository(), account: "account-abcd1234efgh", onUnlocked: {}, onRestore: {})
+        let second = AppLockModel(repository: UnavailableOnboardingRepository(), settings: UnavailableSettingsRepository(), account: "account-wxyz9876qrst", onUnlocked: {}, onRestore: {})
+        #expect(first.record.title(locale: english) == "Account"); #expect(second.record.title(locale: english) == "Account")
+        #expect(first.record.shortID == "abcd 1234"); #expect(second.record.shortID == "wxyz 9876")
+        #expect(first.record.shortID != second.record.shortID)
+        #expect(!first.record.title(locale: english).contains("abcd"))
+        let named = AppLockModel(repository: UnavailableOnboardingRepository(), settings: UnavailableSettingsRepository(), account: "account-abcd1234efgh",
+                                 record: AccountRecord(id: "account-abcd1234efgh", displayName: "Lena", isLocked: true), onUnlocked: {}, onRestore: {})
+        #expect(named.record.title(locale: english) == "Lena"); #expect(named.record.shortID == "abcd 1234")
+    }
     @Test func addAccountDismissesPickerBeforeOpeningOnboarding() async {
         let coordinator = AppShellCoordinator(repository: SessionFake())
         coordinator.send(.appeared); await coordinator.viewModel.settle()

@@ -50,6 +50,10 @@ import AppData
             state.stage = .link
             state.failure = .unavailableResource("onboarding.failure.pairingUnavailable")
         case .customNode: state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.stage = .address
+        case .enterOperatorKey(let id):
+            guard let node = state.nodes.first(where: { $0.id == id && $0.keyChanged }) else { return }
+            state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.normalized = nil
+            state.address = String(node.origin.prefix(2048)); state.stage = .address
         case .checkAddress:
             do { state.normalized = try NodeAddress(state.address); state.stage = .normalizedAddress }
             catch { state.failure = .invalidInput }

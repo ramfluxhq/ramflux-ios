@@ -106,7 +106,8 @@ import RamfluxCore
             dispatch(PendingSettingsMutation(change: .revoke(device), operationID: UUID().uuidString))
         case .cancelRevoke: if !state.busy { state.pendingRevoke = nil }
         case .lock:
-            guard account != nil else { return }
+            // "Lock now" exists only while the app lock is on and usable; the core refuses it otherwise (`app_lock_disabled`).
+            guard account != nil, let record = state.appLock, record.enabled, record.state != .unavailable else { return }
             clearUsername()
             dispatch(PendingSettingsMutation(change: .lock, operationID: UUID().uuidString))
         case .signOut:

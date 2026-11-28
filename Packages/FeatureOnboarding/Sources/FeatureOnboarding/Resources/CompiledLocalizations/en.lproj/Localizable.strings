@@ -10,12 +10,20 @@
 	<string>Complete secure input in the iOS app.</string>
 	<key>node.details</key>
 	<string>Details</string>
+	<key>node.details.collapsed</key>
+	<string>Collapsed</string>
+	<key>node.details.expanded</key>
+	<string>Expanded</string>
 	<key>node.editOperatorKey</key>
 	<string>Enter operator key</string>
 	<key>node.fingerprint</key>
 	<string>Key fingerprint</string>
 	<key>node.keyChanged.body</key>
 	<string>Don't continue unless you expected this change.</string>
+	<key>node.keyChanged.listed</key>
+	<string>%@. Don't continue unless you expected this change. Enter the operator key to use this node again.</string>
+	<key>node.keyChanged.row</key>
+	<string>Key changed</string>
 	<key>node.keyChanged.title</key>
 	<string>This node's key has changed</string>
 	<key>node.operatorInstructions</key>

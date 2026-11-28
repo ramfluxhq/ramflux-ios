@@ -132,10 +132,6 @@
 	<string>新账户码</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>再次输入新账户码</string>
-	<key>settings.account.lock</key>
-	<string>锁定账户</string>
-	<key>settings.account.lock.detail</key>
-	<string>在本机关闭账户，直到再次输入账户码</string>
 	<key>settings.account.networkLive</key>
 	<string>网络已连接</string>
 	<key>settings.account.networkUnconfirmed</key>
@@ -161,11 +157,11 @@
 	<key>settings.account.signOut.detail</key>
 	<string>在此关闭账户；输入账户码即可再次打开</string>
 	<key>settings.account.thisPhone</key>
-	<string>在此手机上</string>
+	<string>在此设备上</string>
 	<key>settings.account.title</key>
 	<string>账户与安全</string>
 	<key>settings.appLock.biometric</key>
-	<string>使用面容 ID 或指纹解锁</string>
+	<string>使用面容 ID 解锁</string>
 	<key>settings.appLock.biometric.detail</key>
 	<string>暂不可用</string>
 	<key>settings.appLock.biometric.section</key>
@@ -190,6 +186,14 @@
 	<string>错误的账户码次数过多。请在 %@ 后再试。</string>
 	<key>settings.appLock.explanation</key>
 	<string>开启后，离开应用超过所选时间时，Ramflux 会要求输入账户码。</string>
+	<key>settings.appLock.lockNow</key>
+	<string>立即锁定</string>
+	<key>settings.appLock.lockNow.detail</key>
+	<string>下次使用前要求输入账户码</string>
+	<key>settings.appLock.lockNow.off</key>
+	<string>开启应用锁后才能使用。</string>
+	<key>settings.appLock.lockNow.section</key>
+	<string>锁定</string>
 	<key>settings.appLock.noAccount</key>
 	<string>打开账户后即可设置应用锁。</string>
 	<key>settings.appLock.off</key>
@@ -343,7 +347,7 @@
 	<key>settings.details.title</key>
 	<string>详细信息</string>
 	<key>settings.devices.link</key>
-	<string>关联新设备</string>
+	<string>关联设备</string>
 	<key>settings.devices.linked</key>
 	<string>已关联的设备</string>
 	<key>settings.devices.missing</key>
@@ -406,10 +410,22 @@
 	<string>未返回已保存的节点。</string>
 	<key>settings.nodes.enabled</key>
 	<string>已启用</string>
+	<key>settings.nodes.keyChanged.body</key>
+	<string>除非你预期此变化，否则请勿继续。</string>
+	<key>settings.nodes.keyChanged.row</key>
+	<string>密钥已更改</string>
+	<key>settings.nodes.keyChanged.title</key>
+	<string>此节点的密钥已更改</string>
 	<key>settings.nodes.title</key>
 	<string>节点</string>
 	<key>settings.nodes.useAsDefault</key>
 	<string>设为默认</string>
+	<key>settings.nodes.useAsDefault.disabled</key>
+	<string>此节点已停用。</string>
+	<key>settings.nodes.useAsDefault.keyChanged</key>
+	<string>此节点的密钥已更改。要再次使用，请在“节点”页面选择“添加节点”，然后输入此地址和运营者密钥。</string>
+	<key>settings.nodes.withheld.title</key>
+	<string>节点已隐藏</string>
 	<key>settings.nodes.withheldByAppLock</key>
 	<string>此设备上的另一个账户已锁定，暂时无法显示节点。解锁该账户后即可查看或添加节点。</string>
 	<key>settings.pending</key>

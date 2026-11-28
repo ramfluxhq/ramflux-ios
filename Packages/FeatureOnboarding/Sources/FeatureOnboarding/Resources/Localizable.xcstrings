@@ -2225,6 +2225,74 @@
           }
         }
       }
+    },
+    "node.keyChanged.row": {
+      "comment": "Subtitle of a listed node whose key has changed; the row cannot be chosen.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key changed"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密钥已更改"
+          }
+        }
+      }
+    },
+    "node.keyChanged.listed": {
+      "comment": "Body of the key-changed warning under the node list. %@ is the node address.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Don't continue unless you expected this change. Enter the operator key to use this node again."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。除非你预期此变化，否则请勿继续。输入运营者密钥后才能再次使用此节点。"
+          }
+        }
+      }
+    },
+    "node.details.expanded": {
+      "comment": "Accessibility value of the node Details disclosure when open.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展开"
+          }
+        }
+      }
+    },
+    "node.details.collapsed": {
+      "comment": "Accessibility value of the node Details disclosure when closed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsed"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收起"
+          }
+        }
+      }
     }
   }
 }

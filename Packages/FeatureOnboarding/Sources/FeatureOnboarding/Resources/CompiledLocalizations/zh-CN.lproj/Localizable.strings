@@ -10,12 +10,20 @@
 	<string>请在 iOS 应用中完成安全输入。</string>
 	<key>node.details</key>
 	<string>详细信息</string>
+	<key>node.details.collapsed</key>
+	<string>已收起</string>
+	<key>node.details.expanded</key>
+	<string>已展开</string>
 	<key>node.editOperatorKey</key>
 	<string>输入运营者密钥</string>
 	<key>node.fingerprint</key>
 	<string>密钥指纹</string>
 	<key>node.keyChanged.body</key>
 	<string>除非你预期此变化，否则请勿继续。</string>
+	<key>node.keyChanged.listed</key>
+	<string>%@。除非你预期此变化，否则请勿继续。输入运营者密钥后才能再次使用此节点。</string>
+	<key>node.keyChanged.row</key>
+	<string>密钥已更改</string>
 	<key>node.keyChanged.title</key>
 	<string>此节点的密钥已更改</string>
 	<key>node.operatorInstructions</key>

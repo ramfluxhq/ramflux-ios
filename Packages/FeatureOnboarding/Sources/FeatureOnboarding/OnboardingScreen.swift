@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 import AppData
 import RFDesign
 import RFLocalization
@@ -231,25 +234,45 @@ public struct OnboardingScreen: View {
     private func page(title: String, heading: String? = nil, contentTop: CGFloat = OnboardingMetrics.contentTop, spacing: CGFloat = KitMetrics.headerGap,
                       footerBottom: CGFloat = OnboardingMetrics.footerBottom, back: (() -> Void)? = nil,
                       @ViewBuilder _ content: () -> some View, @ViewBuilder footer: () -> some View) -> some View {
-        VStack(spacing: 0) {
-            KitPageHeader(title, onBack: back ?? { onAction(.cancel) }, tag: "onboarding-header")
-            ScrollView {
-                VStack(alignment: .leading, spacing: spacing) {
-                    if let heading { Text(heading).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader).fixedSize(horizontal: false, vertical: true) }
-                    content()
-                    status
-                    if typeSize.isAccessibilitySize { footer() }
+        // Built once here: the scroll reader below takes an escaping closure.
+        let pageContent = content(), pageFooter = footer()
+        return VStack(spacing: 0) {
+            // "Account is ready" has no back (D-13): the account exists, and going back into the code or word steps means nothing.
+            KitPageHeader(title, onBack: state.stage == .complete ? nil : back ?? { onAction(.cancel) }, tag: "onboarding-header")
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: spacing) {
+                        if let heading { Text(heading).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader).fixedSize(horizontal: false, vertical: true) }
+                        pageContent
+                        status
+                        if typeSize.isAccessibilitySize { pageFooter }
+                    }
+                    .padding(.horizontal, KitMetrics.gutter).padding(.top, contentTop).padding(.bottom, KitMetrics.gutter)
+                    .frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, KitMetrics.gutter).padding(.top, contentTop).padding(.bottom, KitMetrics.gutter)
-                .frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity)
+                // The form scrolls with the keyboard: the helper line and the button stay reachable.
+                .scrollDismissesKeyboard(.interactively)
+                #if os(iOS)
+                // The scroll area ends above the pinned actions and the keyboard (the safe area), so the operator-key field is
+                // scrolled into that area whenever the keyboard comes up or the field appears: it is never under the buttons.
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in revealOperatorKey(proxy) }
+                #endif
+                .onChange(of: operatorKeyOpen) { _, open in if open { revealOperatorKey(proxy) } }
+                .onChange(of: detailsOpen) { _, open in if open { revealOperatorKey(proxy) } }
             }
-            // The form scrolls with the keyboard: the helper line and the button stay reachable.
-            .scrollDismissesKeyboard(.interactively)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !typeSize.isAccessibilitySize { footer().padding(.horizontal, KitMetrics.gutter).padding(.bottom, footerBottom).frame(maxWidth: theme.column_max) }
+            if !typeSize.isAccessibilitySize { pageFooter.padding(.horizontal, KitMetrics.gutter).padding(.bottom, footerBottom).frame(maxWidth: theme.column_max) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.nav.ignoresSafeArea())
+    }
+    /// The scroll anchor of the operator-key field on the trust step.
+    static let operatorKeyAnchor = "onboarding-operator-key-anchor"
+    /// The trust step needs the operator-key field (the key-changed variant, or the field opened under Details): it is scrolled
+    /// to the bottom of the visible area, after the layout that inserts it.
+    private func revealOperatorKey(_ proxy: ScrollViewProxy) {
+        guard state.stage == .identity, state.candidateKeyChanged || (detailsOpen && operatorKeyOpen && !state.candidateAlreadyTrusted) else { return }
+        DispatchQueue.main.async { withAnimation { proxy.scrollTo(Self.operatorKeyAnchor, anchor: .bottom) } }
     }
     @ViewBuilder private var status: some View {
         if state.busy { ProgressView(copy("onboarding.busy")) }
@@ -378,8 +401,13 @@ public struct OnboardingScreen: View {
         case .confirmPhrase:
             Text(copy("onboarding.confirmPhrase.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
             card {
+                // A plain list of the positions asked for, in body text: these are not fields, so nothing invites typing here.
                 ForEach(state.positions, id: \.self) { position in
-                    KitRow(FeatureOnboardingStrings.format("recovery.word.position", position.formatted(.number.locale(locale)), locale: locale), trailing: .none, enabled: false, tag: "onboarding-word-\(position)")
+                    Text(FeatureOnboardingStrings.format("recovery.word.position", position.formatted(.number.locale(locale)), locale: locale))
+                        .rfFont(.size(theme.size_mobile_body)).foregroundStyle(theme.text)
+                        .padding(.horizontal, KitMetrics.gutter).frame(maxWidth: .infinity, minHeight: KitMetrics.row, alignment: .leading)
+                        .kitHairlineDivider(theme.line)
+                        .accessibilityIdentifier("onboarding-word-\(position)")
                 }
             }
             KitTipBar(copy("onboarding.phrase.erased"), icon: "eye", tag: "onboarding-phrase-erased")
@@ -505,11 +533,23 @@ public struct OnboardingScreen: View {
             Text(copy("node.operatorInstructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
             KitTextField(value: Binding(get: { state.expectedNodeKey }, set: { onAction(.expectedNodeKeyChanged($0)) }), label: copy("node.operatorKey"), enabled: !state.busy, tag: "onboarding-operator-key")
                 .rfAddressInput()
+                .id(Self.operatorKeyAnchor)
         } else {
             Text(copy(state.candidateAlreadyTrusted ? "node.status.trusted" : state.canReviewFingerprint ? "node.status.confirmed" : "node.status.first")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
                 .accessibilityIdentifier("onboarding-node-status")
         }
-        KitButton(copy("node.details"), action: { detailsOpen.toggle() }, kind: .text, size: .compact, tag: "onboarding-node-details")
+        // A disclosure row: the chevron turns when the details open.
+        Button { withAnimation { detailsOpen.toggle() } } label: {
+            HStack(spacing: KitMetrics.headerGap) {
+                Text(copy("node.details")).rfFont(.size(theme.size_body), weight: .medium).foregroundStyle(theme.text)
+                KitIcon(name: "chevron-right", size: KitMetrics.chevron, tint: theme.control).rotationEffect(.degrees(detailsOpen ? 90 : 0))
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: KitMetrics.buttonCompact).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(copy(detailsOpen ? "node.details.expanded" : "node.details.collapsed"))
+        .accessibilityIdentifier("onboarding-node-details")
         if detailsOpen {
             card {
                 VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
@@ -522,6 +562,7 @@ public struct OnboardingScreen: View {
                         Text(copy("node.operatorInstructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
                         KitTextField(value: Binding(get: { state.expectedNodeKey }, set: { onAction(.expectedNodeKeyChanged($0)) }), label: copy("node.operatorKey"), enabled: !state.busy, tag: "onboarding-operator-key")
                             .rfAddressInput()
+                            .id(Self.operatorKeyAnchor)
                     }
                 }
                 .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
@@ -530,17 +571,24 @@ public struct OnboardingScreen: View {
     }
     @ViewBuilder private var nodeChoices: some View {
         if state.nodes.isEmpty { noNodeLine }
-        // A listed node whose key changed is never offered (its row is disabled); the D-5.3 warning says why. The way on is the
-        // node's address under "Other node", where only an operator key is accepted.
-        if state.nodes.contains(where: \.keyChanged) {
-            KitSecurityWarning(copy("node.keyChanged.title"), body: copy("node.keyChanged.body"), tone: .danger, icon: "shield-alert", tag: "onboarding-listed-node-key-changed")
-        }
+        // A listed node whose key changed is never offered for a new account: its row is disabled and says "Key changed". The D-5.3
+        // warning below names that node, and its one way on is "Enter operator key" (decision 10.8): the address step for that node,
+        // prefilled, then the trust step where only a matching operator key moves on.
         card {
             ForEach(state.nodes) { node in
-                KitRow(RFUntrustedText.clean(node.origin), action: { onAction(.nodeSelected(node.id)) }, icon: "server", trailing: state.selectedNodeID == node.id ? .check : .none,
+                KitRow(RFUntrustedText.clean(node.origin), action: { onAction(.nodeSelected(node.id)) }, icon: node.keyChanged ? "shield-alert" : "server",
+                       value: node.keyChanged ? copy("node.keyChanged.row") : nil, trailing: state.selectedNodeID == node.id ? .check : .none,
                        enabled: node.canCreateAccount && !state.busy, tag: "onboarding-node-" + node.id)
             }
             KitRow(copy("onboarding.node.other"), action: { onAction(.customNode) }, icon: "network", enabled: !state.busy, tag: "onboarding-node-other")
+        }
+        ForEach(state.nodes.filter(\.keyChanged)) { node in
+            VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                KitSecurityWarning(copy("node.keyChanged.title"), body: FeatureOnboardingStrings.sentence("node.keyChanged.listed", [.untrusted(node.origin)], locale: locale),
+                                   tone: .danger, icon: "shield-alert", tag: "onboarding-listed-node-key-changed")
+                KitButton(copy("node.editOperatorKey"), action: { onAction(.enterOperatorKey(nodeID: node.id)) }, kind: .secondary, enabled: !state.busy,
+                          tag: "onboarding-listed-node-operator-key")
+            }
         }
     }
     private func primary(_ title: String, _ action: OnboardingAction) -> some View {

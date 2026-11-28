@@ -330,13 +330,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Existing relationships and safety numbers"
+            "value": "People you've added"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "现有关系与安全号码"
+            "value": "你添加的联系人"
           }
         }
       }

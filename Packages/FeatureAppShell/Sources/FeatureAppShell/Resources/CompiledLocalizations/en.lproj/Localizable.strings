@@ -33,7 +33,7 @@
 	<key>settings.more.hub.access.preview</key>
 	<string>This device, group roles and this action</string>
 	<key>settings.more.hub.contacts.preview</key>
-	<string>Existing relationships and safety numbers</string>
+	<string>People you've added</string>
 	<key>settings.more.hub.settings.preview</key>
 	<string>Account, service and on-device preferences</string>
 	<key>settings.more.hub.tasks.preview</key>

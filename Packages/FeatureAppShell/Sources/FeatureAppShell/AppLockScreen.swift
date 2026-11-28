@@ -40,6 +40,9 @@ import RFDesign
         self.repository = repository; self.settings = settings; self.accountID = account; self.account = record; self.onUnlocked = onUnlocked; self.onRestore = onRestore; self.onRemoved = onRemoved
     }
     public var waiting: Bool { waitUntil != nil }
+    /// The account row every state of the page draws: the display name (or "Account" while the core withholds it) and
+    /// the short id line, which tells two locked accounts apart. Never the full id.
+    public var record: AccountRecord { account ?? AccountRecord(id: accountID, displayName: "", isLocked: true) }
     public func submit(_ input: SensitiveSubmission) {
         guard !busy, !waiting, !exhausted else { input.erase(); return }
         if let issue = input.accountCodeIssue { input.erase(); failure = .accountCode(issue); return }
@@ -200,7 +203,7 @@ struct AppLockForm: View {
     @Environment(\.rfTheme) private var theme
     let model: AppLockModel
     let accountID: String
-    private var record: AccountRecord { model.account ?? AccountRecord(id: accountID, displayName: "", isLocked: true) }
+    private var record: AccountRecord { model.record }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: KitMetrics.rowGap) {
@@ -215,10 +218,11 @@ struct AppLockForm: View {
         // Every cover show reads the state again: the exhausted page and the wait come from the SDK.
         .task { await model.refresh() }
     }
-    /// The account the page is about, before any field: initial, display name and "Locked".
+    /// The account the page is about, before any field: initial, display name, "Locked" and the short id line (the same
+    /// `xxxx xxxx` the picker row shows), so two locked accounts that both read "Account" can be told apart.
     private var accountHeader: some View {
         KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale),
-                      status: FeatureAppShellStrings.text("shell.appLock.locked", locale: locale), large: true, tag: "app-lock-account")
+                      status: FeatureAppShellStrings.text("shell.appLock.locked", locale: locale), shortID: record.shortID, large: true, tag: "app-lock-account")
     }
     @ViewBuilder private var codeEntry: some View {
         accountHeader

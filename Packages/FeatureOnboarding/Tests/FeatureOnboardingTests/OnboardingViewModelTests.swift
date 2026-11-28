@@ -69,6 +69,13 @@ private struct ListedNodes: NodeRepository {
         let mixed = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [changedDefault, keyChanged, plainHTTP, disabled, trusted]), state: OnboardingState(), emit: { _ in })
         mixed.send(.appeared); await mixed.settle()
         #expect(mixed.state.selectedNodeID == "trusted")
+        // The key-changed row's way on (decision 10.8) is the address step for that node, prefilled with its address. The node is
+        // still not selected, and the action does nothing for a node whose key did not change.
+        mixed.send(.create); mixed.send(.enterOperatorKey(nodeID: "trusted")); #expect(mixed.state.stage == .create); #expect(mixed.state.address.isEmpty)
+        mixed.send(.enterOperatorKey(nodeID: "changed"))
+        #expect(mixed.state.stage == .address); #expect(mixed.state.address == "https://changed.example.org")
+        #expect(mixed.state.candidate == nil); #expect(mixed.state.expectedNodeKey.isEmpty); #expect(mixed.state.selectedNodeID == "trusted")
+        mixed.send(.checkAddress); #expect(mixed.state.stage == .normalizedAddress); #expect(mixed.state.normalized?.origin == "https://changed.example.org")
     }
     /// A listed node the core flagged `key_changed` is never "already trusted", even when discovery shows the pinned key again
     /// without the warning: the key-changed warning is shown and only an operator key moves on.

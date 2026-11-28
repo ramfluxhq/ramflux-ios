@@ -67,6 +67,11 @@ struct AppLockService: Sendable {
             return try await state(account: account)
         }
     }
+    /// "Lock now" (`account.app_lock.lock`): engages the enabled app lock at once. The core refuses it with
+    /// `app_lock_disabled` while the app lock is off. The reply is the lock as the core now holds it.
+    func lock(account: String, operationID: String) async throws -> AppLockRecord {
+        try await leased(account) { try AppLockRecord.decode(try await gateway.call(.accountAppLockLock, account: account, operationID: operationID)) }
+    }
     /// The reply is the lock as the core holds it after the call: the foreground may engage an expired lock at once.
     func lifecycle(account: String, _ phase: AppLockPhase) async throws -> AppLockRecord {
         try await leased(account) { try AppLockRecord.decode(try await gateway.call(.accountAppLockLifecycle, account: account, body: .object(["state": .string(phase.rawValue)]), operationID: UUID().uuidString)) }

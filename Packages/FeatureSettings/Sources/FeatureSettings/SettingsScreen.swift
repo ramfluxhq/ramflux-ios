@@ -64,7 +64,9 @@ public struct SettingsScreen: View {
     @ViewBuilder private var content: some View {
         switch state.route {
         case .devices:
-            Button(FeatureSettingsStrings.text("settings.devices.link", locale: locale)) { onAction(state.snapshot.accountID == nil ? .unavailable(.pairing) : .open(.pairDevice)) }
+            group(copy("settings.devices.title"), [
+                KitRow(copy("settings.devices.link"), action: { onAction(state.snapshot.accountID == nil ? .unavailable(.pairing) : .open(.pairDevice)) }, icon: "link", tag: "settings-devices-link"),
+            ])
             if state.snapshot.accountID == nil { Text(FeatureSettingsStrings.text("settings.devices.noAccount", locale: locale)) }
             ForEach(Array(state.snapshot.devices.enumerated()), id: \.element.id) { index, device in
                 row(id: "settings-device-\(index)", title: deviceLabel(device), subtitle: "", route: .device(device.id))
@@ -103,17 +105,33 @@ public struct SettingsScreen: View {
         case .nodes:
             // Another account's app lock withholds the device's node list: say why, and offer no "Add node" that would act on a list it cannot see.
             if state.snapshot.nodesWithheldByAppLock {
-                Text(FeatureSettingsStrings.text("settings.nodes.withheldByAppLock", locale: locale)).accessibilityIdentifier("settings-nodes-withheld")
+                VStack(spacing: theme.gap) {
+                    KitStatusHero(icon: "network")
+                    Text(copy("settings.nodes.withheld.title")).rfFont(.body, weight: .semibold)
+                    Text(copy("settings.nodes.withheldByAppLock")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                }
+                .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, theme.gap)
+                .accessibilityElement(children: .combine).accessibilityIdentifier("settings-nodes-withheld")
             } else {
                 if state.snapshot.nodes.isEmpty { Text(FeatureSettingsStrings.text("settings.nodes.empty", locale: locale)) }
-                ForEach(Array(state.snapshot.nodes.enumerated()), id: \.element.id) { index, node in row(id: "settings-node-\(index)", title: node.origin, subtitle: node.isDefault ? FeatureSettingsStrings.text("settings.nodes.default", locale: locale) : "", route: .node(node.id)) }
+                ForEach(Array(state.snapshot.nodes.enumerated()), id: \.element.id) { index, node in row(id: "settings-node-\(index)", title: node.origin, subtitle: nodeSubtitle(node), route: .node(node.id)) }
                 Button(FeatureSettingsStrings.text("settings.nodes.add", locale: locale)) { onAction(.open(.onboarding)) }
             }
         case .node(let id):
             if let node = state.snapshot.nodes.first(where: { $0.id == id }) {
                 Text(untrusted: node.origin).textSelection(.enabled)
                 Text(node.enabled ? FeatureSettingsStrings.text("settings.nodes.enabled", locale: locale) : FeatureSettingsStrings.text("settings.nodes.disabled", locale: locale))
+                // The D-5.3 warning is always shown for a node whose key changed (decision 10.8). Settings has no operator-key entry
+                // of its own: the reason under the disabled button says where the operator key is entered (Add node).
+                if node.keyChanged {
+                    KitSecurityWarning(copy("settings.nodes.keyChanged.title"), body: copy("settings.nodes.keyChanged.body"), tone: .danger, icon: "shield-alert", tag: "settings-node-key-changed")
+                }
                 Button(FeatureSettingsStrings.text("settings.nodes.useAsDefault", locale: locale)) { onAction(.setDefault(node.id)) }.disabled(state.busy || state.unknownMutation || !node.enabled || node.keyChanged)
+                    .accessibilityIdentifier("settings-node-use-default")
+                if let reason = Self.useAsDefaultReason(node) {
+                    Text(copy(reason)).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("settings-node-use-default-reason")
+                }
             }
         case .appearance:
             Picker(copy("settings.appearance.theme"), selection: Binding(get: { state.appearance }, set: { onAction(.appearance($0)) })) {
@@ -137,7 +155,6 @@ public struct SettingsScreen: View {
                 KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), large: true, tag: "settings-account-row")
                 Text(state.snapshot.networking == .live ? copy("settings.account.networkLive") : copy("settings.account.networkUnconfirmed")).foregroundStyle(theme.secondary)
                 group(copy("settings.account.security"), [
-                    KitRow(copy("settings.account.lock"), action: { onAction(.lock) }, icon: "lock", value: copy("settings.account.lock.detail"), trailing: .none, enabled: !state.busy && !state.unknownMutation, tag: "settings-lock"),
                     KitRow(copy("settings.account.changeCode"), action: { onAction(.startChangeCode) }, icon: "lock-keyhole", value: copy("settings.account.changeCode.detail"), enabled: !state.busy, tag: "settings-change-code"),
                     KitRow(copy("settings.privacy.title"), action: { onAction(.open(.privacy)) }, icon: "shield", value: copy("settings.index.privacy.detail"), tag: "settings-privacy"),
                     KitRow(copy("settings.details.title"), action: { onAction(.open(.accountDetails)) }, icon: "info", tag: "settings-account-details"),
@@ -315,13 +332,23 @@ public struct SettingsScreen: View {
         Toggle(copy("settings.appLock.toggle"), isOn: Binding(get: { record.enabled }, set: { onAction(.configureAppLock(enabled: $0, timeoutMilliseconds: record.timeoutMilliseconds)) }))
             .disabled(controlsDisabled || (record.enabled && weakeningBlocked))
         if record.enabled {
-            Picker(copy("settings.appLock.timeout"), selection: Binding(get: { record.timeoutMilliseconds }, set: { onAction(.configureAppLock(enabled: true, timeoutMilliseconds: $0)) })) {
-                ForEach(AppLockTimeout.allCases) { Text(appLockTimeoutLabel($0)).tag($0.rawValue) }
+            // A labelled row with the value trailing ("Lock after … Immediately").
+            LabeledContent(copy("settings.appLock.timeout")) {
+                Picker(copy("settings.appLock.timeout"), selection: Binding(get: { record.timeoutMilliseconds }, set: { onAction(.configureAppLock(enabled: true, timeoutMilliseconds: $0)) })) {
+                    ForEach(AppLockTimeout.allCases) { Text(appLockTimeoutLabel($0)).tag($0.rawValue) }
+                }.labelsHidden()
             }.disabled(controlsDisabled)
         }
             Text(copy("settings.appLock.explanation")).rfFont(.caption).foregroundStyle(theme.secondary)
+            // The one manual lock (one lock concept): it engages the app lock, so it works only while the app lock is on and
+            // says why when it is off.
+            group(copy("settings.appLock.lockNow.section"), [
+                KitRow(copy("settings.appLock.lockNow"), action: { onAction(.lock) }, icon: "lock",
+                       value: copy(record.enabled ? "settings.appLock.lockNow.detail" : "settings.appLock.lockNow.off"), trailing: .none,
+                       enabled: record.enabled && !controlsDisabled, tag: "settings-app-lock-lock-now"),
+            ])
             group(copy("settings.appLock.biometric.section"), [
-                KitRow(copy("settings.appLock.biometric"), icon: "scan-face", value: copy("settings.appLock.biometric.detail"), enabled: false, tag: "settings-app-lock-biometric"),
+                KitRow(copy("settings.appLock.biometric"), icon: "scan-face", value: copy("settings.appLock.biometric.detail"), trailing: .none, enabled: false, tag: "settings-app-lock-biometric"),
             ])
     }
     /// The remaining wait as `m:ss`, rounded up so the last second still shows.
@@ -359,6 +386,17 @@ public struct SettingsScreen: View {
         #if canImport(UIKit)
         KitButton(copy("settings.details.copy"), action: { UIPasteboard.general.setItems([[UTType.plainText.identifier: value]], options: [.localOnly: true]) }, kind: .secondary, tag: tag)
         #endif
+    }
+    /// The node row subtitle: the key-changed state outranks the default-node line, since such a node cannot be used until its operator key is entered.
+    private func nodeSubtitle(_ node: NodeRecord) -> String {
+        if node.keyChanged { return copy("settings.nodes.keyChanged.row") }
+        return node.isDefault ? copy("settings.nodes.default") : ""
+    }
+    /// The one-line reason under a disabled "Use as default" (D-15), or nil when the button works (or the node is already the default).
+    static func useAsDefaultReason(_ node: NodeRecord) -> String? {
+        if node.keyChanged { return "settings.nodes.useAsDefault.keyChanged" }
+        if !node.enabled { return "settings.nodes.useAsDefault.disabled" }
+        return nil
     }
     private func row(id: String, title: String, subtitle: String, route: AppRoute) -> some View {
         KitRow(title, action: { onAction(.open(route)) }, value: subtitle.isEmpty ? nil : subtitle, tag: id)

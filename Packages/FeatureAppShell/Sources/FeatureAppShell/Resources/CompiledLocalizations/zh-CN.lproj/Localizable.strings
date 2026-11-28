@@ -33,7 +33,7 @@
 	<key>settings.more.hub.access.preview</key>
 	<string>本设备、群组角色和本次操作</string>
 	<key>settings.more.hub.contacts.preview</key>
-	<string>现有关系与安全号码</string>
+	<string>你添加的联系人</string>
 	<key>settings.more.hub.settings.preview</key>
 	<string>账户、服务和本机偏好</string>
 	<key>settings.more.hub.tasks.preview</key>

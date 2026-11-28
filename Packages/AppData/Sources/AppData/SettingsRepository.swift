@@ -22,6 +22,7 @@ public protocol SettingsRepository: Sendable {
     func mutate(account: String?, change: SettingsMutation, operationID: String) async -> RepositoryResult<Void>
     func snapshot(account: String?) async -> RepositoryResult<SettingsSnapshot>
     func revoke(account: String, device: DeviceRecord, operationID: String) async -> RepositoryResult<Void>
+    /// "Lock now": engages the account's app lock (`account.app_lock.lock`). Refused while the app lock is off.
     func lock(account: String) async -> RepositoryResult<Void>
     func retention(account: String, seconds: Int64, operationID: String) async -> RepositoryResult<Void>
     func setRequestPolicy(account: String, autoAccept: Bool, operationID: String) async -> RepositoryResult<Void>
@@ -122,9 +123,10 @@ public struct NativeSettingsRepository: SettingsRepository {
                     _ = try await gateway.call(.accountConfigSet, account: account, body: .object(["offline_retention_secs": .number(Double(seconds))]), operationID: operationID)
                 case .requestPolicy(let autoAccept): _ = try await gateway.call(.contactRequestsPolicySet, account: account, body: .object(["contact_requests": .string(autoAccept ? "auto_accept" : "manual")]), operationID: operationID)
                 case .lock:
-                    // Account-scoped stores drop decoded plaintext before the SDK closes the account.
+                    // "Lock now" engages the app lock (`account.app_lock.lock`); the client offers no other lock (one lock
+                    // concept). Account-scoped stores drop decoded plaintext before the SDK closes the account.
                     await lifecycle.notify(.willLock(account: account))
-                    _ = try await gateway.call(.accountLock, account: account, operationID: operationID)
+                    _ = try await AppLockService(gateway: gateway, stream: updates).lock(account: account, operationID: operationID)
                 case .signOut:
                     await lifecycle.notify(.willLeave(account: account))
                     await lifecycle.notify(.willLock(account: account))

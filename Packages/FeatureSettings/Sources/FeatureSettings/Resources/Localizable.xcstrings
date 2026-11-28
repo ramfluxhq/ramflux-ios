@@ -3,18 +3,18 @@
   "version": "1.0",
   "strings": {
     "settings.devices.link": {
-      "comment": "Button that starts linking a new device to this account.",
+      "comment": "Row that starts linking a new device to this account.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Link new device"
+            "value": "Link a device"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "关联新设备"
+            "value": "关联设备"
           }
         }
       }
@@ -83,23 +83,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "设为默认"
-          }
-        }
-      }
-    },
-    "settings.account.lock": {
-      "comment": "Button that locks the account now.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lock account"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "锁定账户"
           }
         }
       }
@@ -1938,23 +1921,6 @@
         }
       }
     },
-    "settings.account.lock.detail": {
-      "comment": "Detail of the lock row: what locking does.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close the account on this phone until the code is entered"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在本机关闭账户，直到再次输入账户码"
-          }
-        }
-      }
-    },
     "settings.account.changeCode": {
       "comment": "Row and sheet title: change the six-digit account code.",
       "localizations": {
@@ -3146,18 +3112,18 @@
       }
     },
     "settings.account.thisPhone": {
-      "comment": "Section title on the account screen for actions that only affect this phone.",
+      "comment": "Section title above Sign out and Remove from this device.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On this phone"
+            "value": "On this device"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "在此手机上"
+            "value": "在此设备上"
           }
         }
       }
@@ -3537,18 +3503,18 @@
       }
     },
     "settings.appLock.biometric": {
-      "comment": "Disabled row for unlocking with Face ID or a fingerprint; not available in this build.",
+      "comment": "Disabled row for biometric unlock of the app lock.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock with Face ID / fingerprint"
+            "value": "Unlock with Face ID"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用面容 ID 或指纹解锁"
+            "value": "使用面容 ID 解锁"
           }
         }
       }
@@ -4202,6 +4168,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂不可用。"
+          }
+        }
+      }
+    },
+    "settings.appLock.lockNow": {
+      "comment": "Row on the App lock page that engages the app lock now.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock now"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即锁定"
+          }
+        }
+      }
+    },
+    "settings.appLock.lockNow.detail": {
+      "comment": "Subtitle of Lock now while app lock is on: what it does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for the account code before the next use"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下次使用前要求输入账户码"
+          }
+        }
+      }
+    },
+    "settings.appLock.lockNow.off": {
+      "comment": "Reason under the disabled Lock now row while app lock is off.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on app lock to use this."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启应用锁后才能使用。"
+          }
+        }
+      }
+    },
+    "settings.appLock.lockNow.section": {
+      "comment": "Section title above the Lock now row.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定"
+          }
+        }
+      }
+    },
+    "settings.nodes.keyChanged.row": {
+      "comment": "Subtitle of a saved node whose key has changed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key changed"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密钥已更改"
+          }
+        }
+      }
+    },
+    "settings.nodes.keyChanged.title": {
+      "comment": "Warning title on the page of a node whose key has changed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This node's key has changed"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此节点的密钥已更改"
+          }
+        }
+      }
+    },
+    "settings.nodes.keyChanged.body": {
+      "comment": "Warning body on the page of a node whose key has changed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't continue unless you expected this change."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除非你预期此变化，否则请勿继续。"
+          }
+        }
+      }
+    },
+    "settings.nodes.useAsDefault.keyChanged": {
+      "comment": "Reason under the disabled Use as default button of a node whose key has changed: where the operator key is entered.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This node's key has changed. To use it again, choose Add node on the Nodes page and enter this address and the operator key."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此节点的密钥已更改。要再次使用，请在“节点”页面选择“添加节点”，然后输入此地址和运营者密钥。"
+          }
+        }
+      }
+    },
+    "settings.nodes.useAsDefault.disabled": {
+      "comment": "Reason under the disabled Use as default button of a disabled node.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This node is disabled."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此节点已停用。"
+          }
+        }
+      }
+    },
+    "settings.nodes.withheld.title": {
+      "comment": "Title of the empty state shown instead of the node list while another account is app-locked.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes are hidden"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "节点已隐藏"
           }
         }
       }
