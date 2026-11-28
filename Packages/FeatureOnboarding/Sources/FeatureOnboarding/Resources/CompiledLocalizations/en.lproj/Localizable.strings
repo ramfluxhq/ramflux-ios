@@ -139,7 +139,7 @@
 	<key>onboarding.localUnlock.accountID</key>
 	<string>Local account ID</string>
 	<key>onboarding.n01.create</key>
-	<string>Create the account</string>
+	<string>Create account</string>
 	<key>onboarding.n01.header</key>
 	<string>Create an account</string>
 	<key>onboarding.n01.name</key>

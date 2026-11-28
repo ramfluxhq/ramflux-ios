@@ -1097,6 +1097,40 @@
           }
         }
       }
+    },
+    "shell.accounts.yours": {
+      "comment": "Title of the account picker sheet that lists the accounts on this device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your accounts"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的账户"
+          }
+        }
+      }
+    },
+    "account.addAnother": {
+      "comment": "Secondary button under the account picker rows: create, link or recover one more account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add another account"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加其他账户"
+          }
+        }
+      }
     }
   }
 }

@@ -33,7 +33,7 @@ final class RealRunFlowTests: RealRunTestCase {
             // N01: display name, then create.
             let nameInput = try require(textField("n01-name"), "display name field")
             nameInput.tap(); nameInput.typeText(RunSecrets.displayName)
-            try tap(button("Create the account"), "Create the account")
+            try tap(button("Create account"), "Create account")
             Self.sensitive = true
             try tap(button("Show recovery phrase once"), "Show recovery phrase once", timeout: 60)
             let phrase = try require(app.otherElements["Private recovery phrase display"], "recovery phrase display", timeout: 30)

@@ -222,11 +222,11 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
 
     /// Flow 1's creation path with this flow's own name and code. Returns the 24 words and the account id.
     /// With `additional`, another account is created while an account is open: the node is already saved, so the
-    /// flow goes from More > Accounts > Add account straight to the creation choice.
+    /// flow goes from More > Accounts > Add another account straight to the creation choice.
     private func createAccount(name: String, code: String, additional: Bool = false) throws -> ([String], String) {
         if additional {
             try openAccountPicker()
-            try tap(button("Add account"), "Add account")
+            try tap(button("Add another account"), "Add another account")
             if element("s02-continue").waitForExistence(timeout: 8) { try tap(element("s02-continue"), "Continue on the node step") }
             try tap(button("Create an account"), "Create an account (node already saved)", timeout: 30)
         } else {
@@ -257,7 +257,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
                 format: "identifier BEGINSWITH 'onboarding-node-' AND NOT (identifier BEGINSWITH 'onboarding-node-other') AND NOT (identifier BEGINSWITH 'onboarding-node-fingerprint') AND NOT (identifier BEGINSWITH 'onboarding-node-saved')")).firstMatch
             if saved.waitForExistence(timeout: 10) { try tap(saved, "saved node choice") }
         }
-        try tap(button("Create the account"), "Create the account")
+        try tap(button("Create account"), "Create account")
         Self.sensitive = true
         defer { Self.sensitive = false }
         try tap(button("Show recovery phrase once"), "Show recovery phrase once", timeout: 60)

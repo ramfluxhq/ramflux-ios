@@ -4,6 +4,8 @@
 <dict>
 	<key>account.add</key>
 	<string>添加账户</string>
+	<key>account.addAnother</key>
+	<string>添加其他账户</string>
 	<key>banner.accessibility.dismiss</key>
 	<string>关闭</string>
 	<key>banner.accessibility.from</key>
@@ -50,6 +52,8 @@
 	<string>切换账户</string>
 	<key>shell.accounts.title</key>
 	<string>账户</string>
+	<key>shell.accounts.yours</key>
+	<string>你的账户</string>
 	<key>shell.appLock.code</key>
 	<string>账户码</string>
 	<key>shell.appLock.dismiss</key>

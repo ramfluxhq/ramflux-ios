@@ -4,6 +4,8 @@
 <dict>
 	<key>account.add</key>
 	<string>Add account</string>
+	<key>account.addAnother</key>
+	<string>Add another account</string>
 	<key>banner.accessibility.dismiss</key>
 	<string>Dismiss</string>
 	<key>banner.accessibility.from</key>
@@ -50,6 +52,8 @@
 	<string>Switch account</string>
 	<key>shell.accounts.title</key>
 	<string>Accounts</string>
+	<key>shell.accounts.yours</key>
+	<string>Your accounts</string>
 	<key>shell.appLock.code</key>
 	<string>Account code</string>
 	<key>shell.appLock.dismiss</key>
