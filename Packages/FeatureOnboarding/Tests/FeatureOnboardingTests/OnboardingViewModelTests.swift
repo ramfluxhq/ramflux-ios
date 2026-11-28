@@ -53,6 +53,34 @@ private struct ListedNodes: NodeRepository {
         let none = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [pending]), state: OnboardingState(), emit: { _ in })
         none.send(.appeared); await none.settle()
         #expect(none.state.selectedNodeID == nil)
+        // Decision 10.8: a node whose key changed, a plain http node without an operator pin and a disabled node are never selected,
+        // neither as the default nor as the fallback, nor by tapping their row, and creation refuses them.
+        let keyChanged = NodeRecord(id: "changed", origin: "https://changed.example.org", publicKey: "key", isConfirmed: true, pinSource: "tofu", safetyWarnings: ["key_changed"])
+        let changedDefault = NodeRecord(id: "changed-default", origin: "https://default.example.org", publicKey: "key", isDefault: true, isConfirmed: true, pinSource: "operator", safetyWarnings: ["key_changed"])
+        let plainHTTP = NodeRecord(id: "http", origin: "http://plain.example.org", publicKey: "key", isConfirmed: true, pinSource: "tofu")
+        let disabled = NodeRecord(id: "disabled", origin: "https://disabled.example.org", publicKey: "key", enabled: false, isConfirmed: true, pinSource: "operator")
+        let refused = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [changedDefault, keyChanged, plainHTTP, disabled]), state: OnboardingState(), emit: { _ in })
+        refused.send(.appeared); await refused.settle()
+        #expect(refused.state.selectedNodeID == nil)
+        for id in ["changed-default", "changed", "http", "disabled"] { refused.send(.nodeSelected(id)); #expect(refused.state.selectedNodeID == nil) }
+        refused.send(.create); refused.send(.nameChanged("Account")); refused.send(.beginCreation); await refused.settle()
+        #expect(refused.state.failure == .nodeRequired); #expect(refused.state.stage == .create)
+        // Next to a usable node the refused ones are passed over.
+        let mixed = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [changedDefault, keyChanged, plainHTTP, disabled, trusted]), state: OnboardingState(), emit: { _ in })
+        mixed.send(.appeared); await mixed.settle()
+        #expect(mixed.state.selectedNodeID == "trusted")
+    }
+    /// A listed node the core flagged `key_changed` is never "already trusted", even when discovery shows the pinned key again
+    /// without the warning: the key-changed warning is shown and only an operator key moves on.
+    @Test func aListedKeyChangedNodeIsNeverTrustedAgainOnFirstUse() async {
+        let fake = FlowFake(); var state = OnboardingState(stage: .identity)
+        state.nodes = [NodeRecord(id: "node", origin: "https://example.org", publicKey: "key", isConfirmed: true, pinSource: "tofu", safetyWarnings: ["key_changed"])]
+        state.candidate = NodeRecord(id: "node", origin: "https://example.org", fingerprint: "fp", publicKey: "key", pinSource: "tofu")
+        #expect(state.candidateKeyChanged); #expect(!state.candidateAlreadyTrusted); #expect(state.pinnedCandidate == nil)
+        let vm = OnboardingViewModel(repository: fake, nodes: fake, state: state, emit: { _ in })
+        vm.send(.continueTrusted); #expect(vm.state.stage == .identity)
+        vm.send(.trustNode); await vm.settle()
+        #expect(vm.state.failure == .nodeKeyMismatch); #expect(await fake.trusts == 0); #expect(await fake.saved.isEmpty); #expect(vm.state.selectedNodeID == nil)
     }
     @Test func concealAfterConfirmationDispatchKeepsRepositoryFenceAfterCleanup() async {
         let gate = MutationGate(), fake = FlowFake(gate: gate)

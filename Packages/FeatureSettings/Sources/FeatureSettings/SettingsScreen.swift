@@ -100,14 +100,19 @@ public struct SettingsScreen: View {
                 .accessibilityIdentifier("settings-account-id-disclosure")
             }
         case .nodes:
-            if state.snapshot.nodes.isEmpty { Text(FeatureSettingsStrings.text("settings.nodes.empty", locale: locale)) }
-            ForEach(Array(state.snapshot.nodes.enumerated()), id: \.element.id) { index, node in row(id: "settings-node-\(index)", title: node.origin, subtitle: node.isDefault ? FeatureSettingsStrings.text("settings.nodes.default", locale: locale) : "", route: .node(node.id)) }
-            Button(FeatureSettingsStrings.text("settings.nodes.add", locale: locale)) { onAction(.open(.onboarding)) }
+            // Another account's app lock withholds the device's node list: say why, and offer no "Add node" that would act on a list it cannot see.
+            if state.snapshot.nodesWithheldByAppLock {
+                Text(FeatureSettingsStrings.text("settings.nodes.withheldByAppLock", locale: locale)).accessibilityIdentifier("settings-nodes-withheld")
+            } else {
+                if state.snapshot.nodes.isEmpty { Text(FeatureSettingsStrings.text("settings.nodes.empty", locale: locale)) }
+                ForEach(Array(state.snapshot.nodes.enumerated()), id: \.element.id) { index, node in row(id: "settings-node-\(index)", title: node.origin, subtitle: node.isDefault ? FeatureSettingsStrings.text("settings.nodes.default", locale: locale) : "", route: .node(node.id)) }
+                Button(FeatureSettingsStrings.text("settings.nodes.add", locale: locale)) { onAction(.open(.onboarding)) }
+            }
         case .node(let id):
             if let node = state.snapshot.nodes.first(where: { $0.id == id }) {
                 Text(untrusted: node.origin).textSelection(.enabled)
                 Text(node.enabled ? FeatureSettingsStrings.text("settings.nodes.enabled", locale: locale) : FeatureSettingsStrings.text("settings.nodes.disabled", locale: locale))
-                Button(FeatureSettingsStrings.text("settings.nodes.useAsDefault", locale: locale)) { onAction(.setDefault(node.id)) }.disabled(state.busy || state.unknownMutation || !node.enabled)
+                Button(FeatureSettingsStrings.text("settings.nodes.useAsDefault", locale: locale)) { onAction(.setDefault(node.id)) }.disabled(state.busy || state.unknownMutation || !node.enabled || node.keyChanged)
             }
         case .appearance:
             Picker(copy("settings.appearance.theme"), selection: Binding(get: { state.appearance }, set: { onAction(.appearance($0)) })) {

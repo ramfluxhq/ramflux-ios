@@ -32,6 +32,19 @@ private actor SettingsFake: SettingsRepository {
         vm.send(.confirmRevoke("peer")); await vm.settle(); #expect(await fake.revoked == ["peer"])
         vm.send(.disappeared); #expect(vm.state.pendingRevoke == nil)
     }
+    /// Decision 10.8: a node whose key changed (or a disabled one) is never made the default from Settings.
+    @Test func aKeyChangedOrDisabledNodeIsNeverMadeTheDefault() async {
+        var state = SettingsState()
+        state.snapshot = SettingsSnapshot(nodes: [
+            NodeRecord(id: "changed", origin: "https://changed.example", publicKey: "key", isConfirmed: true, pinSource: "tofu", safetyWarnings: ["key_changed"]),
+            NodeRecord(id: "disabled", origin: "https://disabled.example", publicKey: "key", enabled: false, isConfirmed: true, pinSource: "operator"),
+            NodeRecord(id: "usable", origin: "https://usable.example", publicKey: "key", isConfirmed: true, pinSource: "operator"),
+        ])
+        let vm = model(SettingsFake(), state: state)
+        for id in ["changed", "disabled"] { vm.send(.setDefault(id)); await vm.settle(); #expect(!vm.state.busy); #expect(vm.state.failure == nil) }
+        // The usable node reaches the repository (the fake refuses the change, which proves it was dispatched).
+        vm.send(.setDefault("usable")); await vm.settle(); #expect(vm.state.failure == .unsupported)
+    }
     @Test func removingTheAccountNeedsTheAcknowledgement() async {
         let vm = model(SettingsFake())
         vm.send(.acknowledgeRemoveLocal(true)); #expect(!vm.state.removalAcknowledged)

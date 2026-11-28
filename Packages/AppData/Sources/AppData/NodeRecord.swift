@@ -13,8 +13,10 @@ public struct NodeRecord: Identifiable, Sendable, Equatable {
     public let safetyWarnings: [String]
     /// The node was pinned before with another key: the SDK refuses a trust-on-first-use repin and only an operator key can replace it.
     public var keyChanged: Bool { safetyWarnings.contains("key_changed") }
+    /// The node can take a new account: enabled, pinned, no key-changed warning (only an operator key moves such a node on),
+    /// and https unless an operator, invitation or built-in key pins plain http.
     public var canCreateAccount: Bool {
-        guard enabled, isConfirmed, let scheme = URLComponents(string: origin)?.scheme?.lowercased(), ["http", "https"].contains(scheme) else { return false }
+        guard enabled, isConfirmed, !keyChanged, let scheme = URLComponents(string: origin)?.scheme?.lowercased(), ["http", "https"].contains(scheme) else { return false }
         return scheme != "http" || ["operator", "invitation", "builtin"].contains(pinSource ?? "")
     }
     public let enabled: Bool

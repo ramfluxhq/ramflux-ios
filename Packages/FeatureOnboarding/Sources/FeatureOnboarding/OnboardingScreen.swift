@@ -530,6 +530,11 @@ public struct OnboardingScreen: View {
     }
     @ViewBuilder private var nodeChoices: some View {
         if state.nodes.isEmpty { noNodeLine }
+        // A listed node whose key changed is never offered (its row is disabled); the D-5.3 warning says why. The way on is the
+        // node's address under "Other node", where only an operator key is accepted.
+        if state.nodes.contains(where: \.keyChanged) {
+            KitSecurityWarning(copy("node.keyChanged.title"), body: copy("node.keyChanged.body"), tone: .danger, icon: "shield-alert", tag: "onboarding-listed-node-key-changed")
+        }
         card {
             ForEach(state.nodes) { node in
                 KitRow(RFUntrustedText.clean(node.origin), action: { onAction(.nodeSelected(node.id)) }, icon: "server", trailing: state.selectedNodeID == node.id ? .check : .none,

@@ -20,12 +20,13 @@ public struct OnboardingState: Equatable, Sendable {
     /// The node this device already pinned under the candidate's id, when the key is the one just discovered.
     public var pinnedCandidate: NodeRecord? {
         guard let candidate else { return nil }
-        return nodes.first { $0.id == candidate.id && $0.isConfirmed && $0.publicKey != nil && $0.publicKey == candidate.publicKey }
+        return nodes.first { $0.id == candidate.id && $0.isConfirmed && !$0.keyChanged && $0.publicKey != nil && $0.publicKey == candidate.publicKey }
     }
-    /// The node was pinned with another key (the SDK's warning, or the stored pin differs): only an operator key moves on.
+    /// The node was pinned with another key (the SDK's warning on the discovery or on the listed node, or the stored pin
+    /// differs): only an operator key moves on.
     public var candidateKeyChanged: Bool {
         guard let candidate else { return false }
-        if candidate.keyChanged { return true }
+        if candidate.keyChanged || nodes.contains(where: { $0.id == candidate.id && $0.keyChanged }) { return true }
         return nodes.contains { $0.id == candidate.id && $0.isConfirmed && $0.publicKey != nil && $0.publicKey != candidate.publicKey }
     }
     /// An equal or stronger pin with the same key already exists: nothing to trust again.

@@ -410,6 +410,8 @@
 	<string>Nodes</string>
 	<key>settings.nodes.useAsDefault</key>
 	<string>Use as default</string>
+	<key>settings.nodes.withheldByAppLock</key>
+	<string>Nodes can't be shown while another account on this device is locked. Unlock that account to see or add nodes.</string>
 	<key>settings.pending</key>
 	<string>An earlier Settings action is unresolved.</string>
 	<key>settings.privacy.autoAccept</key>

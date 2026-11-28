@@ -41,14 +41,25 @@ import RamfluxCore
             }
         }
         let client = RamfluxClient(transport: ProxyTransport { _ in .object([:]) })
-        let repository = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: RefusedNodes(failure: siblingLock), updates: NativeUpdateSource(client: client))
+        let nodes = NativeNodeRepository(client: RamfluxClient(transport: ProxyTransport { _ in throw CoreFailure(code: 5, effect: .refused, reasonCode: "app_locked") }))
+        let repository = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: nodes, updates: NativeUpdateSource(client: client))
         guard case .success(let snapshot) = await repository.snapshot(account: "b") else { Issue.record("the open account's settings were refused"); return }
         #expect(snapshot.accountID == "b")
         #expect(snapshot.devices.map(\.id) == ["d1"])
-        #expect(snapshot.nodes.isEmpty)
+        #expect(snapshot.nodes.isEmpty); #expect(snapshot.nodesWithheldByAppLock)
         #expect(transport.calls.withLock { $0.allSatisfy { $0.accountID == "b" } })
         // With no account the node list is the page: its refusal is shown.
         guard case .failure(.locked) = await repository.snapshot(account: nil) else { Issue.record("a refused node list was hidden"); return }
+    }
+    /// A node-list refusal that is not `app_locked` (here the same `.locked` mapping without the reason) is shown, never read as a sibling lock.
+    @Test func aNodeListRefusalOtherThanAnAppLockIsShown() async {
+        let transport = ProxyTransport { _ in .object([:]) }, client = RamfluxClient(transport: ProxyTransport { _ in .object([:]) })
+        let repository = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: RefusedNodes(failure: .locked), updates: NativeUpdateSource(client: client))
+        guard case .failure(.locked) = await repository.snapshot(account: "b") else { Issue.record("a refusal other than app_locked was swallowed"); return }
+        #expect(transport.calls.withLock { $0.isEmpty })
+        let open = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: NativeNodeRepository(client: RamfluxClient(transport: ProxyTransport { _ in .object(["nodes": .array([])]) })), updates: NativeUpdateSource(client: client))
+        guard case .success(let snapshot) = await open.snapshot(account: nil) else { Issue.record("an open node list was refused"); return }
+        #expect(!snapshot.nodesWithheldByAppLock)
     }
     @Test func attendedFrontendIsAnExplicitOptIn() throws {
         #expect(try SubscriptionFilter(topics: []).body["attended_frontend"] == nil)

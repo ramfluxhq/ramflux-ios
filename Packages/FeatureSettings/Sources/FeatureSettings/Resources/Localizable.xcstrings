@@ -36,6 +36,23 @@
         }
       }
     },
+    "settings.nodes.withheldByAppLock": {
+      "comment": "Shown on the Nodes page instead of the list when another account on this device has its app lock engaged: the device's node list cannot be read until that account is unlocked.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes can't be shown while another account on this device is locked. Unlock that account to see or add nodes."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备上的另一个账户已锁定，暂时无法显示节点。解锁该账户后即可查看或添加节点。"
+          }
+        }
+      }
+    },
     "settings.nodes.empty": {
       "comment": "Shown when the account service returned no saved nodes (servers).",
       "localizations": {

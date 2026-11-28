@@ -37,4 +37,36 @@ import RamfluxCore
         guard case .success(let rows) = await repository.list() else { Issue.record("Expected profile list"); return }
         #expect(rows.first?.isConfirmed == false); #expect(rows.first?.canCreateAccount == false)
     }
+    /// The core's `safety_warnings` reach every listed node: a pinned node flagged `key_changed` cannot take a new account.
+    @Test func listCarriesTheKeyChangedWarningAndSuchANodeCannotTakeAnAccount() async {
+        func row(_ id: String, _ url: String, pin: String, enabled: Bool = true, warnings: [String] = []) -> JSONValue {
+            .object(["node_id": .string(id), "discovery_url": .string(url), "node_public_key": .string("key"), "pin_source": .string(pin), "enabled": .bool(enabled),
+                     "safety_warnings": .array(warnings.map(JSONValue.string))])
+        }
+        let body: JSONValue = .object(["default_node_id": .string("changed"), "nodes": .array([
+            row("changed", "https://changed.example", pin: "tofu", warnings: ["key_changed"]),
+            row("http", "http://plain.example", pin: "tofu"),
+            row("disabled", "https://disabled.example", pin: "operator", enabled: false),
+            row("trusted", "https://trusted.example", pin: "tofu", warnings: ["tofu_unverified"]),
+        ])])
+        let repository = NativeNodeRepository(client: RamfluxClient(transport: ProxyTransport { _ in body }))
+        guard case .success(let rows) = await repository.list() else { Issue.record("Expected profile list"); return }
+        let byID = Dictionary(uniqueKeysWithValues: rows.map { ($0.id, $0) })
+        #expect(byID["changed"]?.keyChanged == true); #expect(byID["changed"]?.isConfirmed == true); #expect(byID["changed"]?.isDefault == true)
+        #expect(byID["changed"]?.canCreateAccount == false)
+        #expect(byID["http"]?.canCreateAccount == false)
+        #expect(byID["disabled"]?.canCreateAccount == false)
+        #expect(byID["trusted"]?.safetyWarnings == ["tofu_unverified"]); #expect(byID["trusted"]?.keyChanged == false); #expect(byID["trusted"]?.canCreateAccount == true)
+    }
+    /// Only `app_locked` withholds the node list; any other refusal stays a failure.
+    @Test func onlyAnAppLockRefusalWithholdsTheList() async {
+        let locked = NativeNodeRepository(client: RamfluxClient(transport: ProxyTransport { _ in throw CoreFailure(code: 5, effect: .refused, reasonCode: "app_locked") }))
+        guard case .success(nil) = await locked.listUnlessAppLocked() else { Issue.record("an app-lock refusal was not read as withheld"); return }
+        guard case .failure(.locked) = await locked.list() else { Issue.record("list() must keep reporting the refusal"); return }
+        let revoked = NativeNodeRepository(client: RamfluxClient(transport: ProxyTransport { _ in throw CoreFailure(code: 5, effect: .refused, reasonCode: "device_revoked") }))
+        guard case .failure = await revoked.listUnlessAppLocked() else { Issue.record("a refusal other than app_locked was hidden"); return }
+        let open = NativeNodeRepository(client: RamfluxClient(transport: ProxyTransport { _ in .object(["nodes": .array([])]) }))
+        guard case .success(let rows?) = await open.listUnlessAppLocked() else { Issue.record("an open list was withheld"); return }
+        #expect(rows.isEmpty)
+    }
 }

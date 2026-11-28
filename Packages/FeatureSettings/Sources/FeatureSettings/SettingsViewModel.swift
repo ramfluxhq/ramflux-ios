@@ -120,7 +120,8 @@ import RamfluxCore
             clearUsername()
             dispatch(PendingSettingsMutation(change: .removeLocal, operationID: UUID().uuidString))
         case .setDefault(let id):
-            guard let node = state.snapshot.nodes.first(where: { $0.id == id }) else { return }
+            // A node whose key changed is never made the default: only an operator key moves it on (onboarding's trust step).
+            guard let node = state.snapshot.nodes.first(where: { $0.id == id }), node.enabled, !node.keyChanged else { return }
             dispatch(PendingSettingsMutation(change: .setDefault(node), operationID: UUID().uuidString))
         case .unavailable(let capability): state.failure = repository.unavailable(capability)
         case .dismissModal:
