@@ -20,12 +20,12 @@ public actor NativeSessionRepository: SessionRepository {
     private let appLock: AppLockService
     /// Display names by account id. The core redacts the name of an account whose app lock is engaged
     /// (`account.list` then returns `{id, locked}` only), so the name seen while the account was open is kept
-    /// here, and on disk, to title the lock page, and is dropped with the account.
+    /// here, in memory only, to title the lock page, and is dropped with the account.
     private let names: AccountNameMemory
     public init(client: RamfluxClient, dataRoot: URL, updates: NativeUpdateSource? = nil, cards: CardSessionRegistry? = nil) {
         self.client = client; self.updates = updates; self.cards = cards; proxy = SDKProxy(client: client); lifecycle = PhoneLifecycle(client: client, dataRoot: dataRoot)
         appLock = AppLockService(gateway: ProxyGateway(proxy: proxy), stream: updates)
-        names = AccountNameMemory(file: dataRoot.appendingPathComponent("account-names.json"))
+        names = AccountNameMemory()
     }
     /// Queues the suspend of every card session without waiting for it: the card operations in flight finish first, and
     /// the caller (background, lock) is not held up by them.

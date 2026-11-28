@@ -5,23 +5,19 @@ import Testing
 @testable import AppData
 
 @Suite(.timeLimit(.minutes(1))) struct AccountNameMemoryTests {
-    private func file() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json") }
-
     @Test func redactedRowGetsTheNameSeenWhileOpen() {
-        let url = file(); defer { try? FileManager.default.removeItem(at: url) }
-        let memory = AccountNameMemory(file: url)
+        let memory = AccountNameMemory()
         _ = memory.remember([AccountRecord(id: "a", displayName: "Ana", isLocked: false)])
         let rows = memory.remember([AccountRecord(id: "a", displayName: "", isLocked: true)])
         #expect(rows.first?.displayName == "Ana")
     }
 
-    @Test func nameSurvivesARelaunchAndDiesWithTheAccount() {
-        let url = file(); defer { try? FileManager.default.removeItem(at: url) }
-        _ = AccountNameMemory(file: url).remember([AccountRecord(id: "a", displayName: "Ana", isLocked: false), AccountRecord(id: "b", displayName: "Bo", isLocked: false)])
-        let relaunched = AccountNameMemory(file: url)
-        #expect(relaunched.remember([AccountRecord(id: "a", displayName: "", isLocked: true), AccountRecord(id: "b", displayName: "", isLocked: true)]).map(\.displayName) == ["Ana", "Bo"])
-        _ = relaunched.remember([AccountRecord(id: "b", displayName: "", isLocked: true)])
-        #expect(relaunched.remember([AccountRecord(id: "a", displayName: "", isLocked: true)]).first?.displayName == "")
+    @Test func nameDiesWithTheAccountAndIsNotKeptByANewMemory() {
+        let memory = AccountNameMemory()
+        _ = memory.remember([AccountRecord(id: "a", displayName: "Ana", isLocked: false), AccountRecord(id: "b", displayName: "Bo", isLocked: false)])
+        _ = memory.remember([AccountRecord(id: "b", displayName: "", isLocked: true)])
+        #expect(memory.remember([AccountRecord(id: "a", displayName: "", isLocked: true)]).first?.displayName == "")
+        #expect(AccountNameMemory().remember([AccountRecord(id: "b", displayName: "", isLocked: true)]).first?.displayName == "")
     }
 
     @Test func unnamedAccountUsesTheGlossaryWordNotTheKey() {
