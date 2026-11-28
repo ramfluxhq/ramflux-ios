@@ -125,10 +125,20 @@ class RealRunTestCase: XCTestCase {
                 }
                 return
             }
-            let cancel = app.buttons["Cancel"].firstMatch
+            // The pre-prompt sheet declines with "Not now"; older confirmations used "Cancel".
+            let notNow = app.buttons["Not now"].firstMatch
+            let cancel = notNow.exists ? notNow : app.buttons["Cancel"].firstMatch
             if cancel.exists { cancel.tap(); _ = prompt.waitForNonExistence(timeout: 5) }
         }
     }
+    /// Reaches the node address field after Add account: a phone with no saved node opens the address step
+    /// directly; otherwise the node step shows its "change node" row first.
+    func openNodeAddress() throws {
+        let field = textField("onboarding-address")
+        if field.waitForExistence(timeout: 8) { return }
+        try tap(element("s02-change-node"), "change node row", timeout: 30)
+    }
+
     func tap(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 20) throws {
         dismissPrompts()
         try require(element, what, timeout: timeout)

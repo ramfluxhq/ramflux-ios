@@ -232,7 +232,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         } else {
             try tap(element("shell-accounts"), "Accounts button on the empty shell", timeout: 60)
             try tap(button("Add account"), "Add account")
-            try tap(element("s02-change-node"), "change node row", timeout: 30)
+            try openNodeAddress()
             let field = try require(textField("onboarding-address"), "node address field")
             field.tap(); field.typeText(config.origin)
             try tap(button("Continue"), "Continue (check address)")

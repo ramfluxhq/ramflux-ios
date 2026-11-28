@@ -12,7 +12,7 @@ final class RealRunFlowTests: RealRunTestCase {
             try tap(element("shell-accounts"), "Accounts button on the empty shell")
             try tap(button("Add account"), "Add account")
             // S02: change the node to the local origin, typed in full with its http scheme.
-            try tap(element("s02-change-node"), "change node row", timeout: 30)
+            try openNodeAddress()
             let field = try require(textField("onboarding-address"), "node address field")
             field.tap(); field.typeText(config.origin)
             snap("01-address-typed")
@@ -824,8 +824,7 @@ final class RealRunFlowTests: RealRunTestCase {
         try tap(element("more-settings"), "Settings in More")
         try tap(element("settings-account"), "Account and security")
         try tap(element("settings-lock"), "Lock account")
-        // A locked account is no longer active: Messages offers the account chooser instead of content.
-        try openTab("messages")
+        // A locked account shows its lock page in place of the tabs, so there is no Messages tab to open.
         try require(knownAccountUnlock(), "lock page of the account after lock", timeout: 20)
     }
 }
