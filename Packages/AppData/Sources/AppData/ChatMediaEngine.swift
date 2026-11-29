@@ -579,9 +579,37 @@ actor ChatMediaEngine {
     /// Test seam: stops (or allows again) every resume of a pause the SDK made on its own.
     func setSystemResumes(_ enabled: Bool) { systemResumes = enabled }
 
+    /// The answer of the commit point (`prepared`): the prepares and the request were stored with the
+    /// entry, or why nothing may be sent.
+    enum PrepareRecord: Equatable, Sendable {
+        case stored
+        /// The entry is gone or cancelled: the send stops as cancelled.
+        case cancelled
+        /// The entry is being deleted for everyone: the send stops for its delete.
+        case deleting
+        /// The account is sealed: nothing was stored or sent; the entry keeps its key.
+        case locked
+        /// The write did not complete: nothing is sent; "Not sent" with Retry under the same key.
+        case failed
+    }
+
+    /// The first two steps of a person's Cancel, in one step of this actor: the running send of the
+    /// entry (if it is still preparing) is told to stop, and the entry's lock is queued for. True when
+    /// a running send was told to stop. The caller stores the mark and then calls `endEntryRun`.
+    func beginLocalCancel(_ account: String, operationID: String) async -> Bool {
+        let flagged = requestCancel(account, operationID: operationID)
+        await beginEntryRun(account + "\u{0}" + operationID)
+        return flagged
+    }
+    /// Takes the entry's lock (one cancel sequence per send at a time); `endEntryRun` releases it.
+    func beginEntryRun(_ account: String, operationID: String) async { await beginEntryRun(account + "\u{0}" + operationID) }
+    func endEntryRun(_ account: String, operationID: String) { endEntryRun(account + "\u{0}" + operationID) }
+    /// Runs waiting for the entry's lock (tests).
+    func entryRunWaiting(_ account: String, operationID: String) -> Int { entryRuns[account + "\u{0}" + operationID]?.count ?? 0 }
+
     /// Asks a running media send to stop while it is still preparing. Returns false when the send
-    /// is not running here, is a replay, or has sealed its request (from then on its request may have
-    /// been sent, and its cancel is a delete for everyone).
+    /// is not running here, is a replay, or has passed its commit point (from then on its request may
+    /// have been sent, and its cancel is a delete for everyone).
     func requestCancel(_ account: String, operationID: String) -> Bool {
         let key = account + "\u{0}" + operationID
         guard cancellable.contains(key) else { return false }
@@ -616,7 +644,7 @@ actor ChatMediaEngine {
     /// is resumed or while the send waits for an earlier copy of itself. The staged files stay; the
     /// outbox erases them when it records the admitted send.
     func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool = false, recorded: [String] = [],
-              prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> Bool = { _, _ in true }, systemPaused: @escaping @Sendable () async -> Void = {}) async -> RepositoryResult<SendOutcome> {
+              prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> PrepareRecord = { _, _ in .stored }, systemPaused: @escaping @Sendable () async -> Void = {}) async -> RepositoryResult<SendOutcome> {
         // Not open (never unlocked, or locked since the flush began): nothing is called; the entry stays queued.
         guard let epoch = openEpoch(account) else { return .failure(.locked) }
         let first = await sendOnce(account, epoch: epoch, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay,
@@ -637,7 +665,7 @@ actor ChatMediaEngine {
     }
 
     private func sendOnce(_ account: String, epoch: UInt64, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool,
-                          recorded earlier: [String], prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> Bool,
+                          recorded earlier: [String], prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> PrepareRecord,
                           systemPaused: @escaping @Sendable () async -> Void) async -> RepositoryResult<SendOutcome> {
         guard (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
         guard isOpen(account, epoch) else { return .failure(.locked) }
@@ -672,14 +700,34 @@ actor ChatMediaEngine {
             // The prepares and the exact request object are sealed with the entry before
             // `conversation.send` is issued; a delete sends that object again, never one rebuilt.
             let body = Self.sendBody(conversation: conversation, caption: caption, prepares: running.map(\.id), groupID: groupID)
+            // The commit point, under the entry's lock (one cancel sequence per send at a time). A
+            // cancel already asked for stops here before the lock is queued for (no suspension between).
             try checkCancel(key)
-            // The gate right before the sealed write: a lock since the last call leaves nothing
-            // recorded and nothing issued, so the entry keeps its key for the next attempt.
-            guard isOpen(account, epoch) else { return .failure(.locked) }
-            // From the sealed request on, the send may have been issued: no local cancel any more.
-            cancellable.remove(key)
-            guard await prepared(begun[key] ?? [], body) else { return .failure(.locked) }
-            recorded = true
+            await beginEntryRun(key)
+            let record: PrepareRecord
+            // What changed while it waited for the lock: a cancel or a delete stops it, and the gate
+            // right before the sealed write leaves nothing recorded and nothing issued for a lock.
+            if cancelRequested.contains(key) || deleteRequested.contains(key) { record = .cancelled }
+            else if !isOpen(account, epoch) { record = .locked }
+            else {
+                // From here a Cancel finds the stored request, or the send stops: no local cancel any more.
+                cancellable.remove(key)
+                record = await prepared(begun[key] ?? [], body)
+            }
+            endEntryRun(key)
+            switch record {
+            case .stored: recorded = true
+            case .locked: return .failure(.locked)
+            // Nothing was stored, so nothing is issued; the prepares are kept, because a Retry under
+            // the same key finds them again (they cannot deliver without `conversation.send`).
+            case .failed:
+                EventDiagnostics.note("media send not stored stage=commit")
+                return .failure(.failed)
+            case .cancelled:
+                cancelRequested.insert(key); throw CancellationError()
+            case .deleting:
+                deleteRequested.insert(key); throw CancellationError()
+            }
             try checkCancel(key)
             laned = await acquireLane(key)
             if laneDropped.remove(key) != nil { return .failure(.locked) }
@@ -713,9 +761,13 @@ actor ChatMediaEngine {
                 return .failure(.typedRefusal(OutboxEntry.userDeleted))
             }
             if cancelRequested.contains(key) {
-                // Only a send that never sealed its request gets here. Read first: a prepare already
-                // `cleaning` or `fenced` is never cancelled again.
+                // Only a send that never stored its request gets here, after it stopped at a
+                // checkpoint. Under the entry's lock, after the person's Cancel stored its mark: every
+                // prepare it began (one whose begin answered after the Cancel included) is read first,
+                // and one already `cleaning` or `fenced` is never cancelled again.
+                await beginEntryRun(key)
                 for prepare in begun[key] ?? [] { _ = await cancelOnce(prepare.id, account: account, epoch: epoch) }
+                endEntryRun(key)
                 return .failure(.typedRefusal(OutboxEntry.userCancelled))
             }
             let failure = issued ? Self.issuedSendFailure(error) : MediaRefusal.sendFailure(Self.code(error), failure: AppFailure.map(error))
@@ -727,8 +779,10 @@ actor ChatMediaEngine {
                 let mayHaveBeenIssued = replay || recorded || issued || !earlier.isEmpty
                 guard mayHaveBeenIssued else {
                     // Nothing was sealed for this key and no request was issued: the prepares it began
-                    // are cancelled, and the send may go again under a new key.
+                    // are cancelled under the entry's lock, and the send may go again under a new key.
+                    await beginEntryRun(key)
                     for prepare in ids { _ = await cancelOnce(prepare, account: account, epoch: epoch) }
+                    endEntryRun(key)
                     return .failure(failure)
                 }
                 switch await decideNewKey(account, operationID: operationID, prepares: ids, epoch: epoch) {
@@ -807,6 +861,7 @@ actor ChatMediaEngine {
     }
 
     private func beginEntryRun(_ key: String) async {
+        // A run whose task was cancelled still takes and then releases the lock: the queue never stalls.
         guard entryRuns[key] != nil else { entryRuns[key] = []; return }
         await withCheckedContinuation { entryRuns[key, default: []].append($0) }
     }

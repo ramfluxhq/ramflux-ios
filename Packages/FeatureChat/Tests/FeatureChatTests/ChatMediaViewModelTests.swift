@@ -342,6 +342,46 @@ private func tinyPNG() throws -> URL {
         model.send(.disappeared)
     }
 
+    /// A Cancel that finds the send's request already stored (the commit point won the entry's lock)
+    /// opens the delete confirm instead; a stored cancel shows "Cancelled".
+    @Test func aCancelThatComesTooLateOpensTheDeleteConfirm() async throws {
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        let file = MediaUpload(file: fake.outboxDirectory.appendingPathComponent("clip"), fileName: "clip.mp4", mime: "video/mp4")
+        await fake.queue.enqueue("a", "c", entry: OutboxEntry(operationID: "late", text: "", created: 1, state: .queued, media: [file]))
+        await fake.queue.enqueue("a", "c", entry: OutboxEntry(operationID: "early", text: "", created: 2, state: .queued, media: [file]))
+        await model.mirrorOutbox([])
+        #expect(model.state.outbox.allSatisfy { $0.cancellable })
+        await fake.setCancelAnswer(.tooLate)
+        model.send(.cancelOutbox("late")); await model.settle()
+        #expect(model.state.pendingOutboxDelete == "late")
+        #expect(model.state.outbox.first { $0.operationID == "late" }?.state == .queued)
+        model.send(.cancelOutboxDelete)
+        await fake.setCancelAnswer(.cancelled)
+        model.send(.cancelOutbox("early")); await model.settle()
+        #expect(model.state.pendingOutboxDelete == nil)
+        #expect(model.state.outbox.first { $0.operationID == "early" }?.sendAgainOffered == true)
+        model.send(.disappeared)
+    }
+
+    /// The app lock drops the decoded unsent rows from the chat; the refresh after the unlock reads them again.
+    @Test func theAppLockDropsTheUnsentRowsUntilTheRefresh() async throws {
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        let file = MediaUpload(file: fake.outboxDirectory.appendingPathComponent("clip"), fileName: "secret-name.mp4", mime: "video/mp4")
+        await fake.queue.enqueue("a", "c", entry: OutboxEntry(operationID: "media", text: "caption", created: 1, state: .failed(.failed), media: [file]))
+        await model.mirrorOutbox([])
+        model.send(.requestOutboxDelete("media"))
+        #expect(model.state.outbox.count == 1)
+        model.send(.appLocked)
+        #expect(model.state.outbox.isEmpty); #expect(model.state.pendingOutboxDelete == nil)
+        model.send(.refresh); await model.settle()
+        #expect(model.state.outbox.map(\.operationID) == ["media"])
+        model.send(.disappeared)
+    }
+
     @Test func confirmingADeleteWhileSendingShowsItRunningAndAFailedDeleteIsNeverShownAsDone() async throws {
         let fake = ChatFake()
         let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })

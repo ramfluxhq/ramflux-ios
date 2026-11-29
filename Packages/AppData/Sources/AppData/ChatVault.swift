@@ -84,20 +84,32 @@ struct ChatVault: Sendable {
     }
     func file(_ account: String) -> URL { base.appendingPathComponent(MediaStore.hash(account) + ".sealed") }
 
-    /// The stored snapshot; empty when nothing was stored or the file cannot be opened (a key
-    /// lost with a reinstall makes the old file unreadable, and it is replaced on the next save).
-    func load(_ account: String) async -> ChatVaultSnapshot {
+    /// The sealed file exists but could not be read, opened or decoded.
+    struct Unreadable: Error {}
+
+    /// The stored snapshot; empty when nothing was stored. A file that exists but cannot be read,
+    /// opened or decoded (the device is locked, or its key is gone) throws: the outbox then never
+    /// writes over it.
+    func read(_ account: String) async throws(Unreadable) -> ChatVaultSnapshot {
         let url = file(account)
-        guard FileManager.default.fileExists(atPath: url.path), let sealed = try? Data(contentsOf: url),
-              let key = try? await keys.key(account: MediaStore.hash(account), sealedFile: url),
-              let box = try? AES.GCM.SealedBox(combined: sealed), let plain = try? AES.GCM.open(box, using: key, authenticating: Data(account.utf8)) else { return ChatVaultSnapshot() }
-        return (try? JSONDecoder().decode(ChatVaultSnapshot.self, from: plain)) ?? ChatVaultSnapshot()
+        guard FileManager.default.fileExists(atPath: url.path) else { return ChatVaultSnapshot() }
+        guard let sealed = try? Data(contentsOf: url), let key = try? await keys.key(account: MediaStore.hash(account), sealedFile: url),
+              let box = try? AES.GCM.SealedBox(combined: sealed), let plain = try? AES.GCM.open(box, using: key, authenticating: Data(account.utf8)),
+              let snapshot = try? JSONDecoder().decode(ChatVaultSnapshot.self, from: plain) else { throw Unreadable() }
+        return snapshot
     }
 
-    /// Seals and writes the snapshot, or erases the file when nothing is left to keep.
+    /// The stored snapshot, or an empty one when nothing was stored or it cannot be read.
+    func load(_ account: String) async -> ChatVaultSnapshot { (try? await read(account)) ?? ChatVaultSnapshot() }
+
+    /// Seals and writes the snapshot atomically (a temporary file renamed over the old one), or
+    /// erases the file when nothing is left to keep. It returns only once the file is in place.
     func save(_ account: String, _ snapshot: ChatVaultSnapshot) async throws {
         let url = file(account)
-        guard !snapshot.isEmpty else { try? FileManager.default.removeItem(at: url); return }
+        guard !snapshot.isEmpty else {
+            if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+            return
+        }
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         var root = base, values = URLResourceValues(); values.isExcludedFromBackup = true
         try? root.setResourceValues(values)

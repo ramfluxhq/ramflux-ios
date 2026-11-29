@@ -4,6 +4,8 @@ import AppData
 import FeatureCards
 public enum ChatAction: Equatable, Sendable, CustomStringConvertible {
     case callRequested, appeared, disappeared, conceal, refresh
+    /// The app lock engaged: the unsent rows (decoded from the sealed outbox) leave memory until `refresh` after the unlock.
+    case appLocked
     case loadOlder, jumpToLatest, displayed(String)
     case draftChanged(String), send, retrySameSend, cancelComposer
     case retryOutbox(String), discardOutbox(String)

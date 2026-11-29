@@ -88,6 +88,10 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     public var deleteMessage: String?
     /// How a delete for everyone that did not finish ended; nil while it is still running.
     public var deleteOutcome: DeleteOutcome?
+    /// The person cancelled this send but the cancelled mark could not be stored: the staged files
+    /// were erased instead (a copy restored later is dropped as inert), so the row shows "Cancelled"
+    /// without "Send again". Its Delete stores the removal again. Memory only, never sealed.
+    public var cancelUnsaved: Bool = false
     /// A delete for everyone that stopped without deleting the message.
     public enum DeleteOutcome: String, Sendable, Equatable {
         /// Core cannot say whether the message reached anyone.
@@ -111,6 +115,11 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
         default: return false
         }
     }
+    /// Never issued (no prepares and no request stored) and its staged files are gone: it can never be
+    /// sent, and a restore drops it with no core call.
+    var inert: Bool { !media.isEmpty && prepareIDs.isEmpty && sendBody == nil && !deleting && state == .failed(.localStorage) }
+    /// "Send again" is offered: a cancelled send whose staged files are still there.
+    public var sendAgainOffered: Bool { state == .cancelled && !cancelUnsaved }
     /// In flight inside `conversation.send`: the upload has started.
     public var uploading: Bool {
         guard !media.isEmpty, !deleting, state == .sending, case .uploading? = progress else { return false }
@@ -168,9 +177,34 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     }
 }
 
-/// The outbox refused to read or write an account: it is sealed (locked) and only the unlock pass
-/// opens it again. Nothing of it was decrypted or loaded.
-enum OutboxStoreRefusal: Error, Equatable { case sealed }
+/// The outbox refused to read or write an account, or a write did not reach the sealed file.
+enum OutboxStoreRefusal: Error, Equatable {
+    /// The account is sealed (locked) and only the unlock pass opens it again. Nothing of it was
+    /// decrypted or loaded.
+    case sealed
+    /// The account's sealed file exists but could not be read or opened: it is never overwritten.
+    case unreadable
+    /// The sealed write did not complete; memory keeps what it had before the write.
+    case storage
+    /// No entry of the account, conversation and operation is there.
+    case noMatch
+    /// The entry is cancelled: it is never sent.
+    case cancelled
+    /// The entry is being deleted for everyone: only its delete continues.
+    case deleting
+}
+
+/// What a person's Cancel of a send did to its entry (the local cancel sequence, under the entry's lock).
+enum CancelMark: Equatable, Sendable {
+    /// The entry is stored as cancelled (it was waiting or preparing, or was cancelled already).
+    case stored
+    /// The cancelled mark could not be stored: the entry is cancelled in memory and its staged files are erased.
+    case notStored
+    /// Its request may have been sent (prepares or the request are stored): its Cancel is a delete for everyone.
+    case issued
+    /// No such media entry, or nothing to cancel.
+    case unknown
+}
 
 /// What a cancel request did to an outbox entry.
 public enum OutboxCancel: Sendable, Equatable {
@@ -207,7 +241,15 @@ actor ChatOutbox {
     private let vault: ChatVault?
     private let draftPause: Duration
     private var accounts: [String: Account] = [:]
-    private var loading: [String: Task<Account, Never>] = [:]
+    private var loading: [String: Task<(Account, unreadable: Bool), Never>] = [:]
+    /// Accounts whose sealed file exists but could not be read or opened (for example while the device
+    /// is locked): they work in memory, and nothing is written over that file. The next load after a
+    /// seal reads it again.
+    private var unreadable: Set<String> = []
+    /// One write of an account's sealed file at a time, in order; each takes its snapshot of memory
+    /// when its turn comes, so a later write never carries an older state than an earlier one.
+    private var writing: Set<String> = []
+    private var writeWaiters: [String: [CheckedContinuation<Void, Never>]] = [:]
     /// The flush running per account and conversation; a seal forgets them so a send interrupted by a
     /// lock or by the SDK closing in the background cannot hold the queue after the next unlock.
     private var flushing: [String: UUID] = [:]
@@ -242,20 +284,23 @@ actor ChatOutbox {
     private func account(_ id: String, force: Bool = false) async -> Account? {
         if let known = accounts[id] { return known }
         guard force || !sealed.contains(id) else { return nil }
-        if let running = loading[id] { return await running.value }
-        let task = Task { [vault] in
-            guard let vault else { return Account() }
-            let snapshot = await vault.load(id)
+        if let running = loading[id] { return await running.value.0 }
+        let task = Task { [vault] () -> (Account, unreadable: Bool) in
+            guard let vault else { return (Account(), false) }
+            guard let snapshot = try? await vault.read(id) else { return (Account(), true) }
             var restored = Account(drafts: snapshot.drafts, revokes: snapshot.revokes)
-            for (conversation, entries) in snapshot.outbox { restored.queues[conversation] = entries.map { vault.decode($0, account: id) } }
-            return restored
+            // An entry that was never issued and whose staged files are gone is dropped with no core
+            // call (a cancel whose mark could not be stored erased them): it can never be sent.
+            for (conversation, entries) in snapshot.outbox { restored.queues[conversation] = entries.map { vault.decode($0, account: id) }.filter { !$0.inert } }
+            return (restored, false)
         }
         loading[id] = task
-        let value = await task.value
+        let (value, failed) = await task.value
         loading[id] = nil
         if let known = accounts[id] { return known }
         // Sealed while the vault was read: the copy is not kept.
         guard force || !sealed.contains(id) else { return nil }
+        if failed { unreadable.insert(id) }
         accounts[id] = value
         return value
     }
@@ -264,8 +309,7 @@ actor ChatOutbox {
         change(&accounts[id, default: Account()])
         if persist { await write(id) }
     }
-    private func snapshot(_ id: String) -> ChatVaultSnapshot {
-        guard let state = accounts[id] else { return ChatVaultSnapshot() }
+    private static func snapshot(_ state: Account) -> ChatVaultSnapshot {
         var outbox: [String: [ChatVaultSnapshot.Entry]] = [:]
         for (conversation, entries) in state.queues where !entries.isEmpty { outbox[conversation] = entries.map(ChatVault.encode) }
         return ChatVaultSnapshot(outbox: outbox, drafts: state.drafts, revokes: state.revokes)
@@ -274,9 +318,38 @@ actor ChatOutbox {
     /// the memory copy authoritative; the next change writes again.
     private func write(_ id: String) async {
         draftWrites[id]?.cancel(); draftWrites[id] = nil
-        // Not in memory (sealed, or never loaded): an empty snapshot would erase the sealed file.
-        guard let vault, accounts[id] != nil else { return }
-        try? await vault.save(id, snapshot(id))
+        try? await persist(id)
+    }
+    /// One write of the account's sealed file, in order with its other writes. `change` (when given)
+    /// is written with the snapshot and applied to memory only once the write has completed, so
+    /// memory never shows a stored state ahead of the store. A memory-only outbox (no vault) applies
+    /// it at once. Refused for an account not in memory (sealed, or never loaded: an empty snapshot
+    /// would erase the sealed file) and for one whose sealed file could not be read.
+    private func persist(_ id: String, _ change: ((inout Account) -> Void)? = nil) async throws(OutboxStoreRefusal) {
+        await beginWrite(id)
+        defer { endWrite(id) }
+        guard var next = accounts[id] else { throw .sealed }
+        guard let vault else { if let change { change(&accounts[id, default: Account()]) }; return }
+        guard !unreadable.contains(id) else { throw .unreadable }
+        change?(&next)
+        do { try await vault.save(id, Self.snapshot(next)) } catch { throw .storage }
+        if let change, accounts[id] != nil { change(&accounts[id, default: Account()]) }
+    }
+    private func beginWrite(_ id: String) async {
+        guard writing.insert(id).inserted else { return await withCheckedContinuation { writeWaiters[id, default: []].append($0) } }
+    }
+    private func endWrite(_ id: String) {
+        guard var waiters = writeWaiters[id], !waiters.isEmpty else { writing.remove(id); writeWaiters[id] = nil; return }
+        let next = waiters.removeFirst(); writeWaiters[id] = waiters
+        next.resume()
+    }
+    /// Applies `change` to the entry of the operation wherever it is now (indexes move while a write waits).
+    private static func entry(_ conversation: String, _ operationID: String, _ change: @escaping (inout OutboxEntry) -> Void) -> (inout Account) -> Void {
+        { state in
+            guard let index = state.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }), var item = state.queues[conversation]?[index] else { return }
+            change(&item)
+            state.queues[conversation]?[index] = item
+        }
     }
 
     // MARK: Queue
@@ -307,15 +380,16 @@ actor ChatOutbox {
     }
 
     /// Marks a media send that has started uploading as deleted for everyone and returns it; nil
-    /// when there is no such send (it may have just been admitted, see `admittedMessage`).
-    func markDeleting(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
-        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
-              let entry = accounts[account]?.queues[conversation]?[index], !entry.media.isEmpty else { return nil }
+    /// when there is no such send (it may have just been admitted, see `admittedMessage`). The mark is
+    /// stored before anything is sent for the delete: a write that does not complete throws and changes
+    /// nothing, so the delete makes no core call and can be confirmed again.
+    func markDeleting(_ account: String, _ conversation: String, operationID: String) async throws(OutboxStoreRefusal) -> OutboxEntry? {
+        guard let entry = await self.account(account)?.queues[conversation]?.first(where: { $0.operationID == operationID }), !entry.media.isEmpty else { return nil }
         if entry.deleting { return entry }
         guard entry.state == .sending || entry.state == .queued || entry.notSentAfterIssue else { return nil }
-        if entry.notSentAfterIssue { await update(account) { $0.queues[conversation]?[index].state = .queued } }
-        await update(account) { $0.queues[conversation]?[index].deleting = true }
-        return accounts[account]?.queues[conversation]?[index]
+        let wasNotSent = entry.notSentAfterIssue
+        try await persist(account, Self.entry(conversation, operationID) { if wasNotSent { $0.state = .queued }; $0.deleting = true })
+        return accounts[account]?.queues[conversation]?.first { $0.operationID == operationID }
     }
 
     /// The message a send admitted moments ago produced; nil once forgotten or never admitted here.
@@ -429,18 +503,29 @@ actor ChatOutbox {
         return accounts[account]?.queues[conversation]?[index]
     }
 
-    /// Records the prepares a media send has begun, with their generations, and the exact request
-    /// object it is about to issue (sealed with the entry before the call). Refused while the
-    /// account is sealed: the vault is not opened for it.
+    /// The commit point of a media send (with `body`): stores the prepares it has begun, with their
+    /// generations, and the exact request object it is about to issue in that entry, in one write,
+    /// before `conversation.send`. It succeeds only when exactly that entry is there, is not cancelled
+    /// or being deleted, and the sealed write completed; every other answer throws and nothing is
+    /// sent. Memory takes the prepares only from a completed write. Without `body` it records the
+    /// prepares of a send stopped by its delete for everyone, so that delete can cancel them. Refused
+    /// while the account is sealed: the vault is not opened for it.
     func recordPrepares(_ account: String, _ conversation: String, operationID: String, prepares: [(id: String, generation: UInt64)], body: JSONValue?) async throws(OutboxStoreRefusal) {
         guard !sealed.contains(account) else { throw .sealed }
-        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
-              let entry = accounts[account]?.queues[conversation]?[index],
-              entry.prepareIDs != prepares.map(\.id) || entry.prepareGenerations != prepares.map(\.generation) || (body != nil && entry.sendBody != body) else { return }
-        await update(account) {
-            $0.queues[conversation]?[index].prepareIDs = prepares.map(\.id); $0.queues[conversation]?[index].prepareGenerations = prepares.map(\.generation)
-            if let body { $0.queues[conversation]?[index].sendBody = body }
+        guard let state = await self.account(account) else { throw .sealed }
+        let matches = state.queues[conversation]?.filter { $0.operationID == operationID } ?? []
+        guard matches.count == 1, let entry = matches.first else { throw .noMatch }
+        if body != nil {
+            guard !entry.deleting else { throw .deleting }
+            guard entry.state != .cancelled else { throw .cancelled }
+        } else {
+            guard entry.deleting else { throw .noMatch }
         }
+        guard entry.prepareIDs != prepares.map(\.id) || entry.prepareGenerations != prepares.map(\.generation) || (body != nil && entry.sendBody != body) else { return }
+        try await persist(account, Self.entry(conversation, operationID) { stored in
+            stored.prepareIDs = prepares.map(\.id); stored.prepareGenerations = prepares.map(\.generation)
+            if let body { stored.sendBody = body }
+        })
     }
 
     func enqueue(_ account: String, _ conversation: String, entry: OutboxEntry) async {
@@ -459,30 +544,41 @@ actor ChatOutbox {
         await update(account) { $0.queues[conversation]?[index].prepareGenerations = updated }
     }
 
-    /// Marks a waiting media entry cancelled. Returns nil for an entry in flight (the caller asks
-    /// the media engine to stop it), `.tooLate` for an entry whose request may have been sent (its
-    /// cancel is a delete for everyone) and `.unknown` when there is nothing to cancel.
-    func cancel(_ account: String, _ conversation: String, operationID: String) async -> OutboxCancel? {
-        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
-              let entry = accounts[account]?.queues[conversation]?[index], !entry.media.isEmpty, !entry.deleting else { return .unknown }
-        if entry.mayHaveBeenIssued, entry.state != .cancelled { return .tooLate }
+    /// The stored step of a person's Cancel (run under the entry's lock, after the running send was
+    /// told to stop). A waiting or preparing entry that was never issued is stored as cancelled before
+    /// the row may read "Cancelled", and memory takes the mark only from the completed write. When
+    /// that write fails, the entry is cancelled in memory (this process never sends it) and its staged
+    /// files are erased, so a copy restored later is inert and dropped. An entry whose prepares or
+    /// request are stored answers `.issued`: its Cancel is a delete for everyone.
+    func markCancelled(_ account: String, _ conversation: String, operationID: String) async -> CancelMark {
+        guard let entry = await self.account(account)?.queues[conversation]?.first(where: { $0.operationID == operationID }), !entry.media.isEmpty, !entry.deleting else { return .unknown }
+        if entry.state == .cancelled, !entry.cancelUnsaved { return .stored }
+        if entry.mayHaveBeenIssued { return .issued }
         switch entry.state {
-        case .queued:
-            await update(account) { $0.queues[conversation]?[index].state = .cancelled }
-            return .cancelled
-        case .sending: return nil
-        case .cancelled: return .cancelled
+        case .queued, .sending, .cancelled:
+            do {
+                try await persist(account, Self.entry(conversation, operationID) { $0.state = .cancelled; $0.cancelUnsaved = false })
+                return .stored
+            } catch {
+                for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
+                if let index = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }) {
+                    accounts[account]?.queues[conversation]?[index].state = .cancelled
+                    accounts[account]?.queues[conversation]?[index].cancelUnsaved = true
+                }
+                return .notStored
+            }
         case .failed: return .unknown
         }
     }
 
     /// Removes an entry that is not in flight and returns it, so the caller can erase its files. A
     /// media send whose message may have been issued is never discarded: only its delete for
-    /// everyone (or "Remove from this phone" once that delete stopped) removes it.
+    /// everyone (or "Remove from this phone" once that delete stopped) removes it. The removal is
+    /// stored first; a write that does not complete keeps the entry and returns nil.
     func discard(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
         guard let entry = await self.account(account)?.queues[conversation]?.first(where: { $0.operationID == operationID }), entry.state != .sending,
               !entry.mayHaveBeenIssued else { return nil }
-        await update(account) { $0.queues[conversation]?.removeAll { $0.operationID == operationID } }
+        do { try await persist(account) { $0.queues[conversation]?.removeAll { $0.operationID == operationID } } } catch { return nil }
         return entry
     }
 
@@ -494,6 +590,8 @@ actor ChatOutbox {
         guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
               let entry = accounts[account]?.queues[conversation]?[index] else { return }
         if entry.needsNewKey {
+            // Its staged files were erased when its cancelled mark could not be stored: nothing to send.
+            guard !entry.cancelUnsaved else { return }
             guard entry.fencedProof || !entry.mayHaveBeenIssued else { return }
             await update(account) { $0.queues[conversation]?[index] = Self.fresh(entry, reprepared: false) }
             return
@@ -626,6 +724,13 @@ actor ChatOutbox {
             await write(account)
             return (nil, false)
         }
+        // Cancelled by the person and never issued: whatever the stopped send answers (an unknown
+        // outcome, the network, a lock), it is never sent again. A success cannot happen, because the
+        // commit point refuses a cancelled entry.
+        if let current = accounts[account]?.queues[conversation]?[position], current.state == .cancelled, !current.mayHaveBeenIssued, !entry.media.isEmpty, !Self.isSuccess(result) {
+            await write(account)
+            return (nil, false)
+        }
         // The media engine answers these three for a send whose request may have been sent only after
         // its own cancel-then-read found a prepare `fenced` (the message never went out under this
         // key); that proof is sealed first. Otherwise it answers `sendStopped` or keeps the send waiting.
@@ -672,6 +777,8 @@ actor ChatOutbox {
         return (nil, false)
     }
 
+    private static func isSuccess(_ result: RepositoryResult<SendOutcome>) -> Bool { if case .success = result { true } else { false } }
+
     // MARK: Drafts
 
     func draft(_ account: String, _ conversation: String) async -> String { await self.account(account)?.drafts[conversation] ?? "" }
@@ -704,6 +811,8 @@ actor ChatOutbox {
         sealed.insert(account)
         if accounts[account] != nil { await write(account) }
         accounts[account] = nil
+        // The next load reads the sealed file again.
+        unreadable.remove(account)
         for scope in flushing.keys where scope.hasPrefix(account + "\u{0}") { flushing[scope] = nil }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
     }
@@ -713,6 +822,9 @@ actor ChatOutbox {
 
     /// Whether the account is sealed (tests).
     func isSealed(_ account: String) -> Bool { sealed.contains(account) }
+
+    /// Writes of the account's sealed file waiting for their turn (tests).
+    func writersWaiting(_ account: String) -> Int { writeWaiters[account]?.count ?? 0 }
 
     /// Accounts whose decoded state is in memory.
     func loadedAccounts() -> [String] { Array(accounts.keys) }
@@ -734,6 +846,7 @@ actor ChatOutbox {
         let entries = await self.account(account, force: true)?.queues.values.flatMap { $0 } ?? []
         draftWrites[account]?.cancel(); draftWrites[account] = nil
         accounts[account] = nil
+        unreadable.remove(account)
         for key in deferred.keys where key.hasPrefix(account + "\u{0}") { deferred[key] = nil }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
         await vault?.erase(account)

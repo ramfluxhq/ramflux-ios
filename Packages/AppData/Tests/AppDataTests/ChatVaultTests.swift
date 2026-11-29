@@ -14,8 +14,11 @@ final class MemoryVaultKeys: ChatVaultKeys {
     private let counts = Mutex<[String: Int]>([:])
     /// How often the account's sealed outbox was loaded or written.
     func uses(_ account: String) -> Int { counts.withLock { $0[MediaStore.hash(account), default: 0] } }
+    /// Holds the next key request (a load or a write of the sealed file) until the gate opens.
+    let holdNext = Mutex<AsyncGate?>(nil)
     func key(account: String, sealedFile: URL) async throws -> SymmetricKey {
         counts.withLock { $0[account, default: 0] += 1 }
+        if let gate = holdNext.withLock({ held -> AsyncGate? in defer { held = nil }; return held }) { await gate.pass() }
         return keys.withLock { stored in
             if let key = stored[account], FileManager.default.fileExists(atPath: sealedFile.path) { return key }
             let key = SymmetricKey(size: .bits256); stored[account] = key; return key
@@ -23,6 +26,24 @@ final class MemoryVaultKeys: ChatVaultKeys {
     }
     func remove(account: String) async { _ = keys.withLock { $0.removeValue(forKey: account) } }
     var count: Int { keys.withLock { $0.count } }
+}
+
+/// A one-shot gate a test opens: `pass` waits until it is open.
+final class AsyncGate: Sendable {
+    private struct State { var entered = false; var open = false; var waiter: CheckedContinuation<Void, Never>? }
+    private let state = Mutex(State())
+    var entered: Bool { state.withLock { $0.entered } }
+    func pass() async {
+        await withCheckedContinuation { continuation in
+            let go = state.withLock { state -> Bool in
+                state.entered = true
+                if state.open { return true }
+                state.waiter = continuation; return false
+            }
+            if go { continuation.resume() }
+        }
+    }
+    func open() { state.withLock { state -> CheckedContinuation<Void, Never>? in state.open = true; defer { state.waiter = nil }; return state.waiter }?.resume() }
 }
 
 final class RecordingAssertion: MediaBackgroundAssertion {
@@ -313,13 +334,19 @@ final class RecordingAssertion: MediaBackgroundAssertion {
         let first = repository(transport, keys: keys)
         let outbox = try #require(await first.mediaOutbox(account: "a"))
         let staged = outbox.appendingPathComponent("gone"); try Data([1]).write(to: staged)
+        let issued = outbox.appendingPathComponent("gone2"); try Data([1]).write(to: issued)
         _ = await first.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: staged, fileName: "a.bin", mime: "application/octet-stream")], operationID: "op")
+        _ = await first.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: issued, fileName: "b.bin", mime: "application/octet-stream")], operationID: "op2")
+        // "op2" stored its prepares and request (it may have been sent); "op" was never issued.
+        try await first.queue.recordPrepares("a", "c", operationID: "op2", prepares: [(id: "p-1", generation: 2)], body: .object(["conversation_id": .string("c")]))
         await first.sealForLock(account: "a")
-        try FileManager.default.removeItem(at: staged)
+        try FileManager.default.removeItem(at: staged); try FileManager.default.removeItem(at: issued)
         let second = repository(transport, keys: keys)
+        // Never issued and its files gone: dropped at restore with no core call. Issued: kept, failed.
+        #expect(await second.outbox(account: "a", conversation: "c").map(\.operationID) == ["op2"])
         #expect(await second.outbox(account: "a", conversation: "c").first?.state == .failed(.localStorage))
-        // A failed entry whose files are gone cannot be retried, only discarded.
-        _ = await second.retryOutbox(account: "a", conversation: "c", operationID: "op")
+        // A failed entry whose files are gone cannot be retried.
+        _ = await second.retryOutbox(account: "a", conversation: "c", operationID: "op2")
         #expect(await second.outbox(account: "a", conversation: "c").first?.state == .failed(.localStorage))
         await keys.remove(account: MediaStore.hash("a"))
         #expect(await repository(transport, keys: keys).outbox(account: "a", conversation: "c").isEmpty)

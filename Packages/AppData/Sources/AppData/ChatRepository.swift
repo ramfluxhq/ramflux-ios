@@ -247,8 +247,19 @@ public struct NativeChatRepository: ChatRepository {
             return await MediaBackgroundTransfer.run(background, name: "ramflux.media.upload") {
                 await media.send(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, items: entry.media, operationID: entry.operationID,
                                  replay: entry.mayHaveBeenIssued, recorded: entry.prepareIDs) { prepares, body in
-                    // Refused while the account is sealed: nothing is recorded and nothing is issued.
-                    (try? await queue.recordPrepares(account, conversation, operationID: entry.operationID, prepares: prepares, body: body)) != nil
+                    // The commit point's store step: only a completed write lets the send go.
+                    do throws(OutboxStoreRefusal) {
+                        try await queue.recordPrepares(account, conversation, operationID: entry.operationID, prepares: prepares, body: body)
+                        return .stored
+                    } catch {
+                        switch error {
+                        // Refused while the account is sealed: nothing is recorded and nothing is issued.
+                        case .sealed: return .locked
+                        case .noMatch, .cancelled: return .cancelled
+                        case .deleting: return .deleting
+                        case .unreadable, .storage: return .failed
+                        }
+                    }
                 } systemPaused: {
                     await queue.stepAside(account, operationID: entry.operationID)
                 }
@@ -272,7 +283,10 @@ public struct NativeChatRepository: ChatRepository {
         if let entry = await queue.newKeyCandidate(account, conversation, operationID: operationID) {
             guard let epoch = await media.openEpoch(account), await decideNewKey(account: account, conversation: conversation, entry: entry, epoch: epoch) else { return [] }
         }
+        // The new key is minted (or the entry put back) under the old key's lock.
+        await media.beginEntryRun(account, operationID: operationID)
         await queue.requeue(account, conversation, operationID: operationID)
+        await media.endEntryRun(account, operationID: operationID)
         return await flushOutbox(account: account, conversation: conversation)
     }
     /// The new-key rule for a "Send again" or Retry: true when a prepare read `fenced` after the
@@ -309,15 +323,30 @@ public struct NativeChatRepository: ChatRepository {
             _ = await flushOutbox(account: account, conversation: conversation)
         }
     }
+    /// Discards an entry that was never issued (a cancelled or failed send), under its lock; a send
+    /// still stopping cancels its own prepares once it has stopped.
     public func discardOutbox(account: String, conversation: String, operationID: String) async -> Bool {
-        guard let entry = await queue.discard(account, conversation, operationID: operationID) else { return false }
+        await media.beginEntryRun(account, operationID: operationID)
+        let removed = await queue.discard(account, conversation, operationID: operationID)
+        await media.endEntryRun(account, operationID: operationID)
+        guard let entry = removed else { return false }
         for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
         return true
     }
+    /// The local cancel sequence: the running send is told to stop and the entry's lock is taken in
+    /// one step; under the lock the entry is read again and, when it was never issued, stored as
+    /// cancelled before this answers `.cancelled` (the row reads "Cancelled" only then). The running
+    /// send stops at its next checkpoint and cancels every prepare it began under the same lock. An
+    /// entry the commit point stored first answers `.tooLate`: its Cancel is a delete for everyone.
     public func cancelOutbox(account: String, conversation: String, operationID: String) async -> OutboxCancel {
-        if let settled = await queue.cancel(account, conversation, operationID: operationID) { return settled }
-        // In flight: the flush marks the entry cancelled when the engine answers `userCancelled`.
-        return await media.requestCancel(account, operationID: operationID) ? .cancelled : .tooLate
+        _ = await media.beginLocalCancel(account, operationID: operationID)
+        let mark = await queue.markCancelled(account, conversation, operationID: operationID)
+        await media.endEntryRun(account, operationID: operationID)
+        switch mark {
+        case .stored, .notStored: return .cancelled
+        case .issued: return .tooLate
+        case .unknown: return .unknown
+        }
     }
     public func sendProgress(account: String, conversation: String) async -> AsyncStream<MediaSendProgress> {
         await media.follow { [updates] in await updates.transferEvents() }
@@ -335,7 +364,17 @@ public struct NativeChatRepository: ChatRepository {
     public func deleteSendingOutbox(account: String, conversation: String, operationID: String) async -> Bool {
         // The person's action goes through the gate too: nothing for an account that is not open.
         guard await media.openEpoch(account) != nil else { return false }
-        guard let entry = await queue.markDeleting(account, conversation, operationID: operationID) else {
+        // A0 under the entry's lock: the intent is stored before any core call; a write that does not
+        // complete changes nothing and calls nothing, and the confirm can be repeated.
+        await media.beginEntryRun(account, operationID: operationID)
+        let marked: OutboxEntry?
+        do { marked = try await queue.markDeleting(account, conversation, operationID: operationID) } catch {
+            await media.endEntryRun(account, operationID: operationID)
+            return false
+        }
+        if marked != nil { await media.markDeleteRequested(account, operationID: operationID) }
+        await media.endEntryRun(account, operationID: operationID)
+        guard let entry = marked else {
             // Admitted moments before the request: delete the message its own call returned.
             guard let message = await queue.admittedMessage(account, operationID: operationID) else { return false }
             let result = await media.deleteAdmitted(account, conversation: conversation, operationID: operationID, message: message)
@@ -346,7 +385,6 @@ public struct NativeChatRepository: ChatRepository {
         // The intent is sealed: no `conversation.send` of this send is issued any more except the
         // delete's own replay. The staged files are not needed for the delete (the SDK holds what it
         // uploaded): they go now, whatever the delete's outcome.
-        await media.markDeleteRequested(account, operationID: operationID)
         for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
         // Still preparing here: the preparation stops before its message is issued and seals the
         // prepares it began; the flush then hands the entry to the delete.
@@ -361,7 +399,13 @@ public struct NativeChatRepository: ChatRepository {
     /// `beforeHide` runs between the removal and the scope-local delete (tests place a lock there).
     func removeOutboxLocally(account: String, conversation: String, operationID: String, beforeHide: @Sendable () async -> Void) async -> Bool {
         // The epoch of the tap: a lock after it sends nothing for the account.
-        guard let epoch = await media.openEpoch(account), let entry = await queue.removeStoppedDeletion(account, conversation, operationID: operationID) else { return false }
+        guard let epoch = await media.openEpoch(account) else { return false }
+        // Under the entry's lock, so it never runs inside another cancel sequence of the same send.
+        await media.beginEntryRun(account, operationID: operationID)
+        guard let entry = await queue.removeStoppedDeletion(account, conversation, operationID: operationID) else {
+            await media.endEntryRun(account, operationID: operationID)
+            return false
+        }
         for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
         // The message is known: hide it on this device the way "Delete from my devices" does, with
         // the scope-local delete (never scope everyone, never a prepare call), gated right before it.
@@ -369,6 +413,7 @@ public struct NativeChatRepository: ChatRepository {
             await beforeHide()
             await media.hideLocally(account, conversation: conversation, message: message, operationID: operationID, epoch: epoch)
         }
+        await media.endEntryRun(account, operationID: operationID)
         await media.publishEnd(account, conversation, operationID, admitted: nil)
         return true
     }

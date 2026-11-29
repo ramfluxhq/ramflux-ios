@@ -87,12 +87,24 @@ actor ChatFake: ChatRepository {
     func deleteSendingOutbox(account: String, conversation: String, operationID: String) async -> Bool {
         deleteSendingRequests.append(operationID)
         guard deleteSendingAccepted else { return false }
-        return await queue.markDeleting(account, conversation, operationID: operationID) != nil
+        return (try? await queue.markDeleting(account, conversation, operationID: operationID)) != nil
     }
     private(set) var removeLocalRequests: [String] = []
     func removeOutboxLocally(account: String, conversation: String, operationID: String) async -> Bool {
         removeLocalRequests.append(operationID)
         return await queue.removeStoppedDeletion(account, conversation, operationID: operationID) != nil
+    }
+    /// What `cancelOutbox` answers; `.tooLate` also stores a request for the entry, as the commit
+    /// point does when it wins the entry's lock first.
+    var cancelAnswer: OutboxCancel = .cancelled
+    func setCancelAnswer(_ answer: OutboxCancel) { cancelAnswer = answer }
+    func cancelOutbox(account: String, conversation: String, operationID: String) async -> OutboxCancel {
+        switch cancelAnswer {
+        case .tooLate: try? await queue.recordPrepares(account, conversation, operationID: operationID, prepares: [(id: "p", generation: 1)], body: .object([:]))
+        case .cancelled: _ = await queue.markCancelled(account, conversation, operationID: operationID)
+        case .unknown: break
+        }
+        return cancelAnswer
     }
     func discardOutbox(account: String, conversation: String, operationID: String) async -> Bool {
         guard let entry = await queue.discard(account, conversation, operationID: operationID) else { return false }

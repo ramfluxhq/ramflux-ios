@@ -63,6 +63,9 @@ import FeatureCards
         case .callRequested: if state.isGroup { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }
         case .appeared: restoreDraft(); reload(); observe(); followTyping(); followSendProgress(); loadCards(); loadAgentAuthors()
         case .refresh: reload(); observe()
+        case .appLocked:
+            outboxTask?.cancel(); outboxTask = nil
+            state.outbox = []; state.pendingOutboxDelete = nil; state.pendingOutboxRemove = nil
         case .loadOlder: loadOlder()
         case .jumpToLatest: reload()
         case .displayed(let id): markRead(id)
@@ -81,9 +84,14 @@ import FeatureCards
             }
         case .cancelOutbox(let id):
             guard state.outbox.first(where: { $0.operationID == id })?.cancellable == true else { return }
-            runOutbox { repository, account, conversation in
-                _ = await repository.cancelOutbox(account: account, conversation: conversation, operationID: id)
-                return []
+            let current = epoch
+            outboxTask = Task { [weak self, repository, account, conversation] in
+                let result = await repository.cancelOutbox(account: account, conversation: conversation, operationID: id)
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                await self.mirrorOutbox([])
+                // The send stored its request first (it may have been sent): its Cancel is the delete
+                // for everyone, so the confirm opens instead.
+                if result == .tooLate, self.state.outbox.first(where: { $0.operationID == id })?.deletableWhileSending == true { self.state.pendingOutboxDelete = id }
             }
         case .pauseOutbox(let id), .resumeOutbox(let id):
             let pausing = if case .pauseOutbox = action { true } else { false }

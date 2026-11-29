@@ -24,6 +24,8 @@ import RamfluxCore
 ///   of its prepares: there is no timed release (`abandonPaused` only ends it for the test's cleanup).
 /// - Any call for an account the test marked closed is recorded as a violation, also per account.
 /// - Rows carry their account, so two accounts keep separate rows (their sends use distinct keys).
+/// - With `chunked`, a new prepare starts `accepting` and takes its bytes through `chunk` and `finish`
+///   (both refused `cancelled` once the row is `cleaning` or `fenced`); otherwise begin accepts at once.
 final class MediaPeer: Sendable {
     struct Row: Sendable { var state: String; var generation: UInt64; let account: String }
     struct Journal: Sendable { let body: JSONValue; var completed: JSONValue? }
@@ -73,6 +75,8 @@ final class MediaPeer: Sendable {
     let cancelFailures = Mutex<[CoreFailure]>([])
     private let deleted = Mutex<Set<String>>([])
     let texts = Mutex<[String]>([])
+    /// New prepares take their bytes through chunks (see the type comment).
+    let chunked = Mutex(false)
     /// One-shot hooks run before a method is answered (for example to hold it, or to finish a twin).
     let hooks = Mutex<[String: @Sendable () -> Void]>([:])
     private let started = Mutex(0)
@@ -146,11 +150,18 @@ final class MediaPeer: Sendable {
             return .object([:])
         case "attachment.prepare.begin":
             let id = "p-" + (request.body["operation_id"]?.string ?? "")
+            let streamed = chunked.withLock { $0 }
             let row = rows.withLock { rows -> Row in
                 if let row = rows[id] { return row }
-                let row = Row(state: "accepted", generation: 2, account: account); rows[id] = row; return row
+                let row = Row(state: streamed ? "accepting" : "accepted", generation: 2, account: account); rows[id] = row; return row
             }
-            return .object(["prepare_id": .string(id), "generation": .unsigned(row.generation), "state": .string(row.state == "accepting" ? "accepted" : row.state)])
+            return .object(["prepare_id": .string(id), "generation": .unsigned(row.generation), "state": .string(row.state == "accepting" && !streamed ? "accepted" : row.state)])
+        case "attachment.prepare.chunk", "attachment.prepare.finish":
+            let id = request.body["prepare_id"]?.string ?? ""
+            guard let row = rows.withLock({ $0[id] }) else { throw Self.refusal("not_owner") }
+            if row.state == "cleaning" || row.state == "fenced" { throw Self.refusal("cancelled") }
+            if request.method.hasSuffix("finish") { rows.withLock { $0[id]?.state = "accepted" } }
+            return .object([:])
         case "attachment.prepare.status":
             let id = request.body["prepare_id"]?.string ?? ""
             guard let row = rows.withLock({ $0[id] }) else { throw Self.refusal("not_owner") }

@@ -326,6 +326,9 @@ import Push
             // The app lock seals every account open in the chat (not only the one on screen), queued in
             // order with the unlocks so a fast unlock never runs before it.
             chatLifecycle.seal(chat: repositories.chat)
+            // The chat drops its decoded unsent rows (captions, file names, prepare ids) while locked;
+            // it reads them again from the sealed store after the unlock.
+            currentChat?.3.send(.appLocked)
             notifier.follow(account: nil); bannerFeed.follow(account: nil); notifier.appLockEngaged(); lockWasEngaged = true; accountLocked(); return
         }
         if lockWasEngaged { lockWasEngaged = false; clearLockRecovery(); reloadScreensAfterAppLock() }

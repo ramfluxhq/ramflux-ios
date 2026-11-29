@@ -247,10 +247,13 @@ struct OutboxBubble: View {
         }
         if entry.state == .cancelled {
             // For a send whose request may have been sent, "Send again" first proves that the message
-            // never went out (or the row becomes "Sending stopped.").
-            Button(FeatureChatStrings.text("chat.outbox.sendAgain", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
-                .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
-                .accessibilityIdentifier("outbox-send-again-" + entry.operationID)
+            // never went out (or the row becomes "Sending stopped."). A cancel whose mark could not be
+            // stored erased the staged files, so there is nothing to send again.
+            if entry.sendAgainOffered {
+                Button(FeatureChatStrings.text("chat.outbox.sendAgain", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
+                    .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
+                    .accessibilityIdentifier("outbox-send-again-" + entry.operationID)
+            }
             if entry.notSentAfterIssue {
                 Button(FeatureChatStrings.text("chat.delete.everyone", locale: locale), role: .destructive) { onAction(.requestOutboxDelete(entry.operationID)) }
                     .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
