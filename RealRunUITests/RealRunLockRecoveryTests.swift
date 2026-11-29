@@ -222,7 +222,10 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             if Self.variant.capture && !coverAfterRelaunch { try captureSettings(prefix: "b-while-a-locked", nodesWithheld: true) }
 
             // R7: open A (cover code, or the picker and its unlock step), then B without a code.
-            if !coverAfterRelaunch { try pickAccount(named: nameA) }
+            // After a relaunch nothing names A: the core withholds the display name of an app-locked account and the app keeps
+            // names in memory only, so A's row reads "Account" (row 14) with its short id and "Locked" (rows 17b, 17c). The row
+            // is picked by the short id, as a person tells two accounts apart.
+            if !coverAfterRelaunch { try pickLockedAccount(shortID: Self.shortID(accountA)) }
             try typeCode(codeA, into: "code of A after the relaunch")
             if button("Continue").waitForExistence(timeout: 3), !element("tab-messages").isHittable { button("Continue").tap() }
             try expectOpen("after the code of A after the relaunch")
@@ -516,6 +519,17 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         guard current.waitForExistence(timeout: 10) else { throw FlowStop.fail("the account picker does not mark the open account Current: \(visibleFailure())") }
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-' AND label CONTAINS %@", name)).firstMatch
         try tap(row, "the row of \(name) in Accounts", timeout: 20)
+    }
+
+    /// Picks the locked row with the short id `shortID` in the picker: it reads "Locked" and opens that account's lock page.
+    private func pickLockedAccount(shortID: String) throws {
+        try openAccountPicker()
+        let current = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", t("Current", "当前"))).firstMatch
+        guard current.waitForExistence(timeout: 10) else { throw FlowStop.fail("the account picker does not mark the open account Current: \(visibleFailure())") }
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", shortID)).firstMatch
+        try require(row, "the row with the short id \(shortID) in Accounts", timeout: 20)
+        guard row.label.contains(t("Locked", "已锁定")) else { throw FlowStop.fail("the row with the short id \(shortID) is not marked Locked (label: \(row.label))") }
+        try tap(row, "the locked row with the short id \(shortID)")
     }
 
     // MARK: Capture pass (RAMFLUX_REALRUN_CAPTURE=1)
