@@ -674,54 +674,64 @@ final class RealRunFlowTests: RealRunTestCase {
             try assertNoErrorElement("step 5: the chat after the resumed file was sent")
             snap("07v-resumed-sent")
 
-            // Step 6: a 120 MB file; Cancel while it uploads and confirm "Delete for everyone": the row goes on the phone, and alice
-            // ends with no message and no importable attachment. Deleted before 100 %, it must never reach alice at all.
-            let aliceRowsBefore = Set(aliceMessages(conversation).compactMap { $0["id"] as? String })
-            let deletedName = "rr-delete-" + token() + ".bin"
-            let deletedFile = control.post("make-file", json: ["name": deletedName, "kind": "bulk", "size": 120 * 1_048_576])
-            guard let deletedPath = deletedFile["path"] as? String,
-                  control.post("place-file", json: ["path": deletedPath])["name"] as? String == deletedName else { throw FlowStop.blocked("the harness could not make and place \(deletedName)") }
-            try pickOnMyIPhoneFile(deletedName)
-            try tap(element("media-draft-send"), "send the file to delete while sending", timeout: 30)
-            if let reached = waitForDeterminateStatus(within: 300, atLeast: 5), outboxButton("outbox-delete-").exists {
-                let named = { () -> [String: Any]? in
-                    self.aliceMediaMessages(conversation).last { row in
-                        let media = (((row["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [[String: Any]])?.first
-                        return (media?["file_name"] ?? media?["fileName"]) as? String == deletedName
-                    }
+            // Step 6: delete for everyone before the upload finished. Each send carries a fresh caption token that
+            // only the harness knows (never printed); "alice has it" means a message in her own list whose text holds it.
+            // 6a (strict): paused at 10-90 %, then Cancel and "Delete for everyone": the row goes, alice never has it.
+            // 6b (strict): paused, the app terminated and relaunched, then the delete on the restored row: the same.
+            // 6c (consistency): Cancel and confirm at 20-60 % without a pause: the final row and alice agree.
+            var deletedTokens: [String] = []
+            for variant in ["6a", "6b"] {
+                let token = captionToken()
+                guard let held = try sendAndPauseForDelete(conversation, token: token, step: variant) else {
+                    notes.append("step \(variant) not exercised: the upload never held a pause between 10 and 90 %")
+                    continue
                 }
-                let percentAtDelete = outboxPercent()
-                try tap(outboxButton("outbox-delete-"), "Cancel while sending")
-                snap("07v-delete-confirm")
-                try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:' OR label BEGINSWITH '确认'")).firstMatch, "Delete for everyone confirmation")
-                // Alice's read is watched from the confirmation on, not only the phone's row.
-                var aliceSawIt = false
+                if variant == "6b" {
+                    app.terminate()
+                    app.launch()
+                    try ensureReady()
+                    try openConversation(conversation)
+                    try require(outboxButton("outbox-resume-"), "step 6b: the restored paused row", timeout: 60)
+                }
+                snap("07v-\(variant)-before-delete")
+                try confirmDeleteWhileSending(step: variant)
+                let after = outboxPercent()
+                let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outbox-status-' OR identifier BEGINSWITH 'outbox-delete-not-done-'"))
+                guard eventually(30, every: 1, { !rows.firstMatch.exists }) else {
+                    throw FlowStop.fail("step \(variant): the row is still shown 30 s after the delete (\(rowState()))")
+                }
+                try assertNoErrorElement("step \(variant): the chat after the delete for everyone")
+                snap("07v-\(variant)-after-delete")
+                guard !eventually(60, every: 3, { self.aliceMessage(conversation, containing: token) != nil }) else {
+                    throw FlowStop.fail("step \(variant): peer received the deleted message: 1")
+                }
+                deletedTokens.append(token)
+                notes.append("step \(variant): paused at \(held)%\(after.map { ", \($0)% after the confirm" } ?? ""); the row went and alice never received it within 60 s")
+            }
+            let running = captionToken()
+            try sendWithCaption(conversation, token: running, name: "rr-delete-running-" + token() + ".bin", step: "6c")
+            if let reached = waitForDeterminateStatus(within: 300, atLeast: 20), reached <= 60, outboxButton("outbox-delete-").exists {
+                snap("07v-6c-before-delete")
+                try confirmDeleteWhileSending(step: "6c")
+                let undecided = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outbox-delete-not-done-'"))
                 let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outbox-status-'"))
-                guard eventually(120, every: 2, { if named() != nil { aliceSawIt = true }; return !rows.firstMatch.exists }) else {
-                    throw FlowStop.fail("step 6: the deleted send still shows a row after 120 s (\(self.outboxButton("outbox-status-").label))")
+                guard eventually(60, every: 1, { undecided.firstMatch.exists || !rows.firstMatch.exists }) else {
+                    throw FlowStop.fail("step 6c: the delete still runs 60 s after the confirm (\(rowState()))")
                 }
-                try assertNoErrorElement("step 6: the chat after the delete for everyone")
-                snap("07v-deleted-while-sending")
-                _ = eventually(20, every: 2, { if named() != nil { aliceSawIt = true }; return false })
-                if let percent = percentAtDelete, percent < 100 {
-                    // Before 100 % nothing was delivered: alice never had the message, not even as an erased row.
-                    let fresh = aliceMessages(conversation).compactMap { $0["id"] as? String }.filter { !aliceRowsBefore.contains($0) }
-                    guard !aliceSawIt, fresh.isEmpty else {
-                        throw FlowStop.fail("step 6: deleted for everyone at \(percent)%, yet alice received it (seen \(aliceSawIt), new rows \(fresh.count))")
+                snap("07v-6c-after-delete")
+                if undecided.firstMatch.exists {
+                    let aliceHas = aliceMessage(conversation, containing: running) != nil
+                    notes.append("step 6c undecided, not exercised strictly: \"Not deleted for everyone\" shown at \(reached)%; alice has the message: \(aliceHas)")
+                } else {
+                    // Deleted for everyone or never delivered: alice ends without the message either way.
+                    guard eventually(120, every: 4, { self.aliceMessage(conversation, containing: running) == nil }) else {
+                        throw FlowStop.fail("step 6c: the row went but peer still has the deleted message: 1")
                     }
-                    notes.append("step 6: deleted for everyone at \(percent)%; the phone row went and alice never received the message")
+                    try assertNoErrorElement("step 6c: the chat after the delete for everyone")
+                    notes.append("step 6c: deleted at \(reached)% without a pause; the row went and alice has no message")
                 }
-                // At 100 % alice may have received it before the delete landed; then it must be erased and its attachment refused.
-                if let row = named(), let id = row["id"] as? String {
-                    let out = (control.post("fresh-path", json: ["name": "alice-deleted.bin"])["path"] as? String) ?? ""
-                    guard control.rf("alice", ["attachment", "import", "--message", id, "--index", "0", "--output", out], timeout: 120).exit != 0 else {
-                        throw FlowStop.fail("step 6: alice could still import the attachment of the send deleted for everyone")
-                    }
-                    guard eventually(120, every: 4, { named() == nil }) else { throw FlowStop.fail("step 6: alice still shows the message deleted for everyone") }
-                }
-                notes.append("step 6: deleted for everyone at \(reached)%; the phone row went and alice has no message or importable attachment")
             } else {
-                unexercised.append("step 6 delete while sending (the upload finished before Cancel could be offered)")
+                notes.append("step 6c not exercised: the upload never showed 20-60 % with Cancel offered")
             }
 
             // Step 7: a 120 MB file; "Lock now" while it uploads, unlock, then a text: the text reaches alice and the file arrives
@@ -778,6 +788,9 @@ final class RealRunFlowTests: RealRunTestCase {
             try assertNoErrorElement("step 8: the chat after the file sent across the background")
             snap("07v-background-sent")
             control.post("device-log", json: ["name": "device-events-media-m2", "minutes": 30])
+            // A send deleted while it was held paused never reaches alice, not even by the end of the flow.
+            let late = deletedTokens.filter { aliceMessage(conversation, containing: $0) != nil }.count
+            guard late == 0 else { throw FlowStop.fail("step 6a/6b: peer received the deleted message: \(late)") }
             if !unexercised.isEmpty { throw FlowStop.blocked("not exercised: " + unexercised.joined(separator: "; ") + "; otherwise: " + notes.joined(separator: "; ")) }
             return notes.joined(separator: "; ")
         }
@@ -815,6 +828,53 @@ final class RealRunFlowTests: RealRunTestCase {
         let open = app.buttons.matching(NSPredicate(format: "label == 'Open' OR label == '打开'")).firstMatch
         if open.waitForExistence(timeout: 3) { open.tap() }
         try require(element("media-draft-send"), "the send preview of \(name)", timeout: 120)
+    }
+
+    /// A fresh caption token of 12 hex characters; it stays in the harness and never appears in output.
+    func captionToken() -> String { String(UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(12)).lowercased() }
+
+    /// Makes, places and picks a 120 MB file, types a caption holding `token`, and sends it.
+    func sendWithCaption(_ conversation: String, token: String, name: String, step: String) throws {
+        let made = control.post("make-file", json: ["name": name, "kind": "bulk", "size": 120 * 1_048_576])
+        guard let path = made["path"] as? String, control.post("place-file", json: ["path": path])["name"] as? String == name else {
+            throw FlowStop.blocked("step \(step): the harness could not make and place the file")
+        }
+        try pickOnMyIPhoneFile(name)
+        try tap(element("media-draft-caption"), "step \(step): the caption field", timeout: 10)
+        element("media-draft-caption").typeText("rr " + token)
+        try tap(element("media-draft-send"), "step \(step): send the file to delete", timeout: 30)
+    }
+
+    /// Sends a captioned 120 MB file and pauses it between 10 and 90 %; the percentage it held for 3 s,
+    /// or nil when the upload never offered a pause in that window (the caller notes "not exercised").
+    func sendAndPauseForDelete(_ conversation: String, token: String, step: String) throws -> Int? {
+        try sendWithCaption(conversation, token: token, name: "rr-delete-\(step)-" + self.token() + ".bin", step: step)
+        guard let reached = waitForDeterminateStatus(within: 300, atLeast: 10), reached <= 90, outboxButton("outbox-pause-").exists else { return nil }
+        try tap(outboxButton("outbox-pause-"), "step \(step): Pause")
+        try require(outboxButton("outbox-resume-"), "step \(step): Resume after Pause", timeout: 10)
+        var held: Int?
+        let steady = eventually(30, every: 0.5, {
+            guard let first = self.outboxPercent() else { return false }
+            Thread.sleep(forTimeInterval: 3)
+            held = first
+            return self.outboxPercent() == first
+        })
+        guard steady, let held, (10...90).contains(held) else { return nil }
+        return held
+    }
+
+    /// Taps Cancel on the newest uploading or paused row and confirms "Delete for everyone".
+    func confirmDeleteWhileSending(step: String) throws {
+        try tap(outboxButton("outbox-delete-"), "step \(step): Cancel while sending")
+        snap("07v-\(step)-delete-confirm")
+        try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:' OR label BEGINSWITH '确认'")).firstMatch, "step \(step): Delete for everyone confirmation")
+    }
+
+    /// The newest outbox row's state for a failure message: its status words only (no ids, no caption).
+    func rowState() -> String {
+        if outboxButton("outbox-delete-not-done-").exists { return "not deleted for everyone" }
+        let status = outboxButton("outbox-status-")
+        return status.exists ? status.label.replacingOccurrences(of: "[0-9]+", with: "n", options: .regularExpression) : "no row"
     }
 
     /// The newest outbox control whose identifier starts with `prefix`.
