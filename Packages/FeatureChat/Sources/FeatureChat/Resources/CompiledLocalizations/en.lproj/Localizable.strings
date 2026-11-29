@@ -146,6 +146,10 @@
 	<string>Done</string>
 	<key>chat.offline.banner</key>
 	<string>Offline · messages will be sent when the connection returns</string>
+	<key>chat.outbox.cancel</key>
+	<string>Cancel</string>
+	<key>chat.outbox.cancelled</key>
+	<string>Cancelled</string>
 	<key>chat.outbox.details</key>
 	<string>Send details</string>
 	<key>chat.outbox.discard</key>
@@ -154,8 +158,12 @@
 	<string>Not sent</string>
 	<key>chat.outbox.pending</key>
 	<string>Pending</string>
+	<key>chat.outbox.preparingPercent</key>
+	<string>Preparing %@</string>
 	<key>chat.outbox.retry</key>
 	<string>Retry</string>
+	<key>chat.outbox.sendAgain</key>
+	<string>Send again</string>
 	<key>chat.outbox.sending</key>
 	<string>Sending</string>
 	<key>chat.reaction.add</key>

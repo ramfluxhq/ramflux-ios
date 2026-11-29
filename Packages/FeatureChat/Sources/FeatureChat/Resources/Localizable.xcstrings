@@ -1787,6 +1787,74 @@
           }
         }
       }
+    },
+    "chat.outbox.preparingPercent": {
+      "comment": "Status under an unsent photo or file while its bytes are handed to the account service; the argument is a locale-formatted percentage such as 42%.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing %@"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备 %@"
+          }
+        }
+      }
+    },
+    "chat.outbox.cancel": {
+      "comment": "Button under a photo or file that is waiting or still being prepared; stops the send before the message leaves the device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "chat.outbox.cancelled": {
+      "comment": "Status under a photo or file send the user cancelled; nothing was sent.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
+          }
+        }
+      }
+    },
+    "chat.outbox.sendAgain": {
+      "comment": "Button under a cancelled photo or file send that sends the same items again.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send again"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新发送"
+          }
+        }
+      }
     }
   }
 }

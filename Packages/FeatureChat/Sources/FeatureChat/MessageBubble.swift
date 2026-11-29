@@ -134,7 +134,14 @@ struct OutboxBubble: View {
             if !entry.text.isEmpty || entry.media.isEmpty {
                 HStack(alignment: .center, spacing: theme.gap) {
                     if failed { KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).accessibilityHidden(true) }
-                    KitBubble(entry.text, kind: .own, time: failed ? nil : FeatureChatStrings.text(entry.state == .sending ? "chat.outbox.sending" : "chat.outbox.pending", locale: locale), pending: !failed, failed: failed, tag: "outbox-" + entry.operationID)
+                    KitBubble(entry.text, kind: .own, time: failed || !entry.media.isEmpty ? nil : FeatureChatStrings.text(entry.state == .sending ? "chat.outbox.sending" : "chat.outbox.pending", locale: locale), pending: !failed && entry.state != .cancelled, failed: failed, tag: "outbox-" + entry.operationID)
+                }
+            }
+            if !entry.media.isEmpty, let status = mediaStatus {
+                // One line when it fits; long translations stack the actions under the status.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: theme.gap) { mediaStatusLine(status) }
+                    VStack(alignment: .trailing, spacing: theme.gap / 2) { mediaStatusLine(status) }
                 }
             }
             if case .failed(let failure) = entry.state {
@@ -159,10 +166,40 @@ struct OutboxBubble: View {
         .accessibilityElement(children: .contain)
     }
     private var failed: Bool { if case .failed = entry.state { true } else { false } }
+    @ViewBuilder private func mediaStatusLine(_ status: String) -> some View {
+        Text(status).rfFont(.caption).foregroundStyle(theme.secondary)
+            .accessibilityIdentifier("outbox-status-" + entry.operationID)
+        if entry.cancellable {
+            Button(FeatureChatStrings.text("chat.outbox.cancel", locale: locale)) { onAction(.cancelOutbox(entry.operationID)) }
+                .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
+                .accessibilityIdentifier("outbox-cancel-" + entry.operationID)
+        }
+        if entry.state == .cancelled {
+            Button(FeatureChatStrings.text("chat.outbox.sendAgain", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
+                .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
+                .accessibilityIdentifier("outbox-send-again-" + entry.operationID)
+            Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
+                .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                .accessibilityIdentifier("outbox-discard-" + entry.operationID)
+        }
+    }
+    /// The line under a media send's tiles: waiting, preparing with a percentage, sending, or
+    /// cancelled. A failure has its own line below.
+    private var mediaStatus: String? {
+        switch (entry.state, entry.progress) {
+        case (.queued, _): FeatureChatStrings.text("chat.outbox.pending", locale: locale)
+        case (.sending, .preparing(let fraction)?):
+            FeatureChatStrings.format("chat.outbox.preparingPercent", fraction.formatted(.percent.precision(.fractionLength(0)).locale(locale)), locale: locale)
+        case (.sending, _): FeatureChatStrings.text("chat.outbox.sending", locale: locale)
+        case (.cancelled, _): FeatureChatStrings.text("chat.outbox.cancelled", locale: locale)
+        case (.failed, _): nil
+        }
+    }
 }
 
-/// The staged items of an unadmitted media send, each with its state: a clock while queued, an
-/// indeterminate ring while sending (the SDK reports no upload bytes), an alert when failed.
+/// The staged items of an unadmitted media send, each with its state: a clock while queued, a
+/// ring while sending (filled with the prepared fraction, indeterminate once the SDK uploads, as
+/// it reports no upload bytes), an alert when failed, a stop mark when cancelled.
 struct OutboxMediaTiles: View {
     let entry: OutboxEntry
     @Environment(\.locale) private var locale
@@ -187,8 +224,14 @@ struct OutboxMediaTiles: View {
     @ViewBuilder private var badge: some View {
         switch entry.state {
         case .queued: KitIcon(name: "clock-3", size: KitMetrics.iconInfo, tint: theme.text).padding(2).background(theme.overlay, in: Circle())
-        case .sending: ProgressView().controlSize(.small).padding(2).background(theme.overlay, in: Circle())
+        case .sending:
+            if case .preparing(let fraction)? = entry.progress {
+                ProgressView(value: fraction).progressViewStyle(.circular).controlSize(.small).padding(2).background(theme.overlay, in: Circle())
+            } else {
+                ProgressView().controlSize(.small).padding(2).background(theme.overlay, in: Circle())
+            }
         case .failed: KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).padding(2).background(theme.overlay, in: Circle())
+        case .cancelled: KitIcon(name: "ban", size: KitMetrics.iconInfo, tint: theme.secondary).padding(2).background(theme.overlay, in: Circle())
         }
     }
 }

@@ -230,6 +230,10 @@ extension ChatViewModel {
     func enqueueMedia(_ uploads: [MediaUpload], caption: String, operationID: String) {
         let current = epoch
         let groupID = self.groupID
+        // The send shows as a local row at once; progress events fill in how far it is.
+        if !state.outbox.contains(where: { $0.operationID == operationID }) {
+            state.outbox.append(OutboxEntry(operationID: operationID, text: caption, created: Int64(now().timeIntervalSince1970), state: .sending, groupID: groupID, media: uploads))
+        }
         mediaTasks["queue:" + operationID] = Task { [weak self, repository, account, conversation] in
             let result = await repository.enqueueMedia(account: account, conversation: conversation, groupID: groupID, caption: caption, items: uploads, operationID: operationID)
             if case .failure = result { for upload in uploads { try? FileManager.default.removeItem(at: upload.file) } }
@@ -237,9 +241,30 @@ extension ChatViewModel {
             self.mediaTasks["queue:" + operationID] = nil
             switch result {
             case .success(let admitted): await self.mirrorOutbox(admitted)
-            case .failure(let error): self.state.failure = error
+            case .failure(let error): self.state.outbox.removeAll { $0.operationID == operationID }; self.state.failure = error
             }
         }
+    }
+
+    /// Follows the progress of this conversation's media sends into their outbox rows while the
+    /// chat is on screen.
+    func followSendProgress() {
+        guard mediaTasks["progress"] == nil else { return }
+        let current = epoch
+        mediaTasks["progress"] = Task { [weak self, repository, account, conversation] in
+            let updates = await repository.sendProgress(account: account, conversation: conversation)
+            for await update in updates {
+                guard let self, self.epoch == current, !Task.isCancelled else { return }
+                self.applySendProgress(update)
+            }
+        }
+    }
+
+    func applySendProgress(_ update: MediaSendProgress) {
+        guard let index = state.outbox.firstIndex(where: { $0.operationID == update.operationID }) else { return }
+        guard state.outbox[index].state == .sending || state.outbox[index].state == .queued else { return }
+        state.outbox[index].state = .sending
+        state.outbox[index].progress = update.progress
     }
 
     /// Opens the share sheet with a temporary copy named after the original file (sanitised).

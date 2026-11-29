@@ -61,7 +61,7 @@ import FeatureCards
     public func send(_ action: ChatAction) {
         switch action {
         case .callRequested: if state.isGroup { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }
-        case .appeared: restoreDraft(); reload(); observe(); followTyping(); loadCards(); loadAgentAuthors()
+        case .appeared: restoreDraft(); reload(); observe(); followTyping(); followSendProgress(); loadCards(); loadAgentAuthors()
         case .refresh: reload(); observe()
         case .loadOlder: loadOlder()
         case .jumpToLatest: reload()
@@ -78,6 +78,12 @@ import FeatureCards
                 let entries = await repository.outbox(account: account, conversation: conversation)
                 guard let self, !Task.isCancelled else { return }
                 self.state.outbox = entries
+            }
+        case .cancelOutbox(let id):
+            guard state.outbox.first(where: { $0.operationID == id })?.cancellable == true else { return }
+            runOutbox { repository, account, conversation in
+                _ = await repository.cancelOutbox(account: account, conversation: conversation, operationID: id)
+                return []
             }
         case .openActions(let id): if visible(id) { state.actionTarget = id }
         case .closeActions: state.actionTarget = nil
@@ -196,7 +202,13 @@ import FeatureCards
         let current = epoch
         let entries = await repository.outbox(account: account, conversation: conversation)
         guard epoch == current else { return }
-        state.outbox = entries
+        // Progress is the chat's own view of an in-flight send; the queue does not keep it.
+        let progress = Dictionary(state.outbox.compactMap { entry in entry.progress.map { (entry.operationID, $0) } }, uniquingKeysWith: { first, _ in first })
+        state.outbox = entries.map { entry in
+            var entry = entry
+            if entry.state == .sending { entry.progress = progress[entry.operationID] }
+            return entry
+        }
         state.offline = entries.contains { $0.state == .queued }
         for outcome in admitted { emit(.messageSubmitted(outcome.messageID)) }
         if !admitted.isEmpty { refresh() }

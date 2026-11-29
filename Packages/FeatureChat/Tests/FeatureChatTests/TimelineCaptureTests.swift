@@ -57,6 +57,51 @@ struct TimelineCaptureTests {
         try data.write(to: root.appendingPathComponent("\(variant).png"))
     }
 
+    struct MediaVariant: Sendable, CustomStringConvertible {
+        var locale: String
+        var dark: Bool
+        var direction: LayoutDirection = .leftToRight
+        var width: CGFloat = 393
+        var description: String { "chat-media-send-\(locale)-\(dark ? "dark" : "light")-\(direction == .rightToLeft ? "rtl" : "ltr")-\(Int(width))" }
+    }
+    nonisolated static let mediaVariants: [MediaVariant] = [
+        MediaVariant(locale: "en", dark: false), MediaVariant(locale: "zh-CN", dark: false), MediaVariant(locale: "en", dark: true),
+        MediaVariant(locale: "zh-CN", dark: true), MediaVariant(locale: "ar", dark: false, direction: .rightToLeft, width: 320),
+    ]
+
+    /// The media send states: sent photo and file bubbles, then the unadmitted sends (waiting,
+    /// preparing with a percentage and cancel, uploading, refused, cancelled), and the viewer.
+    @Test(arguments: mediaVariants)
+    func captureMediaSendStates(_ variant: MediaVariant) throws {
+        let state = ChatPreviews.mediaSend
+        let theme: RFTheme = variant.dark ? .dark : .light
+        let rows = TimelineProjection.items(state.messages, outbox: state.outbox, calendar: Calendar(identifier: .gregorian), unreadAnchorID: nil, media: state.media)
+        let timeline = VStack(spacing: 8) {
+            ForEach(rows, id: \.id) { TimelineRow(item: $0, isGroup: false, onAction: { _ in }) }
+        }
+        try capture(timeline.padding(.vertical, 8).frame(width: variant.width), name: "\(variant)", theme: theme, variant: variant)
+        let viewer = MediaViewer(preview: MediaPreview(attachmentID: "s1#0", file: URL(fileURLWithPath: "/dev/null"), kind: .image), saved: nil, shareFile: nil, onAction: { _ in })
+        try capture(viewer.frame(width: variant.width, height: 700), name: "\(variant)".replacingOccurrences(of: "media-send", with: "media-viewer"), theme: theme, variant: variant)
+    }
+
+    private func capture(_ content: some View, name: String, theme: RFTheme, variant: MediaVariant) throws {
+        let view = content
+            .background(theme.bg)
+            .environment(\.rfTheme, theme)
+            .environment(\.colorScheme, variant.dark ? .dark : .light)
+            .environment(\.locale, Locale(identifier: variant.locale))
+            .environment(\.layoutDirection, variant.direction)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        renderer.isOpaque = true
+        let data = try png(renderer)
+        #expect(!data.isEmpty)
+        guard let dir = ProcessInfo.processInfo.environment["CHAT_CAPTURE_DIR"], !dir.isEmpty else { return }
+        let root = URL(fileURLWithPath: dir, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try data.write(to: root.appendingPathComponent(name + ".png"))
+    }
+
     private func png(_ renderer: ImageRenderer<some View>) throws -> Data {
         #if canImport(AppKit)
         guard let image = renderer.nsImage, let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),

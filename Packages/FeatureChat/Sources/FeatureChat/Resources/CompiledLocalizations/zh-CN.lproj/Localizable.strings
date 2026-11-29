@@ -146,6 +146,10 @@
 	<string>完成</string>
 	<key>chat.offline.banner</key>
 	<string>当前离线 · 消息将在恢复连接后发送</string>
+	<key>chat.outbox.cancel</key>
+	<string>取消</string>
+	<key>chat.outbox.cancelled</key>
+	<string>已取消</string>
 	<key>chat.outbox.details</key>
 	<string>发送详情</string>
 	<key>chat.outbox.discard</key>
@@ -154,8 +158,12 @@
 	<string>未发送</string>
 	<key>chat.outbox.pending</key>
 	<string>待发送</string>
+	<key>chat.outbox.preparingPercent</key>
+	<string>正在准备 %@</string>
 	<key>chat.outbox.retry</key>
 	<string>重试</string>
+	<key>chat.outbox.sendAgain</key>
+	<string>重新发送</string>
 	<key>chat.outbox.sending</key>
 	<string>发送中</string>
 	<key>chat.reaction.add</key>
