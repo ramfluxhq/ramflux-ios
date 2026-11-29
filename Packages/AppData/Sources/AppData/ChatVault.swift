@@ -10,7 +10,7 @@ import RamfluxCore
 /// Media items are stored by their outbox file name only; the directory is resolved again on load
 /// because the app container path can change between launches.
 struct ChatVaultSnapshot: Codable, Equatable, Sendable {
-    struct Item: Codable, Equatable, Sendable { var name: String; var fileName: String; var mime: String }
+    struct Item: Codable, Equatable, Sendable { var name: String; var fileName: String; var mime: String; var metadata: MediaMetadata? = nil }
     struct Entry: Codable, Equatable, Sendable {
         var operationID: String
         var text: String
@@ -114,14 +114,14 @@ struct ChatVault: Sendable {
         case .failed: "f"
         }
         return ChatVaultSnapshot.Entry(operationID: entry.operationID, text: entry.text, created: entry.created, failure: failure, groupID: entry.groupID,
-                                       media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime) })
+                                       media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) })
     }
 
     /// A media entry whose staged files are gone cannot be sent again: it comes back failed.
     func decode(_ entry: ChatVaultSnapshot.Entry, account: String) -> OutboxEntry {
         let directory = outbox(account)
         let unsafe = entry.media.contains { $0.name.contains("/") || $0.name == "." || $0.name == ".." || $0.name.isEmpty }
-        let media = unsafe ? [] : entry.media.map { MediaUpload(file: directory.appendingPathComponent($0.name), fileName: $0.fileName, mime: $0.mime) }
+        let media = unsafe ? [] : entry.media.map { MediaUpload(file: directory.appendingPathComponent($0.name), fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) }
         var state: OutboxEntry.State = switch entry.failure {
         case nil: .queued
         case "c"?: .cancelled

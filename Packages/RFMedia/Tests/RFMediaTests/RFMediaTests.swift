@@ -51,6 +51,21 @@ private func photo(width: Int, height: Int, in folder: URL) throws -> URL {
         #expect(bytes.range(of: Data("secret place".utf8)) == nil); #expect(bytes.range(of: Data("GPS".utf8)) == nil)
     }
 
+    @Test func finishMetadataCarriesTheSentSizeAndABoundedJPEGPreviewWithoutMetadata() throws {
+        let folder = try directory(); defer { try? FileManager.default.removeItem(at: folder) }
+        let source = try photo(width: 3_000, height: 2_000, in: folder)
+        let result = try ImageNormalizer.normalize(source: source, into: folder)
+        let metadata = try #require(MediaMetadataExtractor.image(file: result.file, animated: false))
+        #expect(metadata.width == result.width); #expect(metadata.height == result.height); #expect(metadata.animated == false); #expect(metadata.durationMs == nil)
+        let thumbnail = try #require(metadata.thumbnail)
+        #expect(max(thumbnail.width, thumbnail.height) == 320); #expect(thumbnail.jpeg.count <= 16_384)
+        // Baseline JPEG that ends at its EOI marker and carries no EXIF/XMP segment (APP1).
+        #expect(thumbnail.jpeg.prefix(2) == Data([0xFF, 0xD8])); #expect(thumbnail.jpeg.suffix(2) == Data([0xFF, 0xD9]))
+        #expect(thumbnail.jpeg.range(of: Data([0xFF, 0xE1])) == nil); #expect(thumbnail.jpeg.range(of: Data("GPS".utf8)) == nil)
+        let decoded = try #require(CGImageSourceCreateWithData(thumbnail.jpeg as CFData, nil).flatMap { MediaSniffer.header($0) })
+        #expect(decoded.width == thumbnail.width); #expect(decoded.height == thumbnail.height)
+    }
+
     @Test func nonImagesAreRefusedByTheirBytesNotTheirName() throws {
         let folder = try directory(); defer { try? FileManager.default.removeItem(at: folder) }
         let fake = folder.appendingPathComponent("picture.jpg"); try Data("not an image".utf8).write(to: fake)

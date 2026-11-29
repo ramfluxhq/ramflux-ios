@@ -92,6 +92,10 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
                 return .object(["accepted_through": .number(0)])
             case "attachment.prepare.finish":
                 #expect(request.body["plaintext_length"] == .unsigned(600_000)); #expect(request.body["plaintext_digest"] == .string(expected))
+                // The staged item's metadata travels with finish: size together, duration as a decimal string, unpadded base64url preview.
+                #expect(request.body["width"] == .number(2_560)); #expect(request.body["height"] == .number(1_920)); #expect(request.body["animated"] == .bool(false))
+                #expect(request.body["duration_ms"] == .string("1500"))
+                #expect(request.body["thumbnail"] == .object(["mime_type": .string("image/jpeg"), "width": .number(320), "height": .number(240), "encoded_image_base64": .string(base64URL(Data([0xFF, 0xD8, 0xFB, 0xFF, 0xD9])))]))
                 return .object(["state": .string("staged")])
             case "conversation.send":
                 #expect(request.body["prepares"] == .array([.object(["prepare_id": .string("p1")])])); #expect(request.body["text"] == .string("Caption"))
@@ -106,7 +110,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         try bytes.write(to: file)
         let outside = root.appendingPathComponent("elsewhere"); try bytes.write(to: outside)
         #expect(await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "Caption", items: [MediaUpload(file: outside, fileName: "x", mime: "image/jpeg")], operationID: "send-op") == .failure(.invalidInput))
-        #expect(await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "Caption", items: [MediaUpload(file: file, fileName: "IMG_1.jpg", mime: "image/jpeg")], operationID: "send-op") == .success([SendOutcome(messageID: "event", state: .submitted)]))
+        #expect(await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "Caption", items: [MediaUpload(file: file, fileName: "IMG_1.jpg", mime: "image/jpeg", metadata: MediaMetadata(width: 2_560, height: 1_920, durationMs: 1_500, animated: false, thumbnail: .init(width: 320, height: 240, jpeg: Data([0xFF, 0xD8, 0xFB, 0xFF, 0xD9]))))], operationID: "send-op") == .success([SendOutcome(messageID: "event", state: .submitted)]))
         #expect(await repo.outbox(account: "a", conversation: "c").isEmpty)
         #expect(received.withLock { $0 } == bytes)
         #expect(!FileManager.default.fileExists(atPath: file.path))

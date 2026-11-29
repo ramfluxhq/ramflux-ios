@@ -185,7 +185,10 @@ public struct NativeChatRepository: ChatRepository {
         let outbox = media.store.outbox(account).standardizedFileURL.path
         guard items.allSatisfy({ $0.file.standardizedFileURL.deletingLastPathComponent().path == outbox && FileManager.default.fileExists(atPath: $0.file.path)
             && (1...256).contains($0.fileName.utf8.count) && (1...256).contains($0.mime.utf8.count) }) else { return .failure(.invalidInput) }
-        await queue.enqueue(account, conversation, entry: OutboxEntry(operationID: operationID, text: caption, created: Int64(Date().timeIntervalSince1970), state: .queued, groupID: groupID, media: items))
+        // Previews are fitted to the message budget once, here: the sealed entry then finishes every
+        // retry with the same body.
+        let fitted = MediaMetadata.fitThumbnails(items, caption: caption)
+        await queue.enqueue(account, conversation, entry: OutboxEntry(operationID: operationID, text: caption, created: Int64(Date().timeIntervalSince1970), state: .queued, groupID: groupID, media: fitted))
         return .success(await flushOutbox(account: account, conversation: conversation))
     }
     public func flushOutbox(account: String, conversation: String) async -> [SendOutcome] {

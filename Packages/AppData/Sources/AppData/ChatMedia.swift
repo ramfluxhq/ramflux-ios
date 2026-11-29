@@ -22,6 +22,48 @@ public enum MediaTransferState: Sendable, Equatable {
     case notAvailable
 }
 
+/// What `attachment.prepare.finish` carries besides the digest (media design 5.3): the pixel size
+/// that is sent, a video's duration, whether an image is animated, and a small JPEG preview. It is
+/// derived on this device from the sender's own staged file, sealed with the outbox entry, and sent
+/// unchanged on every retry because the SDK refuses a changed finish.
+public struct MediaMetadata: Sendable, Equatable, Codable, CustomStringConvertible {
+    public struct Thumbnail: Sendable, Equatable, Codable {
+        public let width: Int
+        public let height: Int
+        /// Baseline JPEG, at most 16,384 bytes.
+        public let jpeg: Data
+        public init(width: Int, height: Int, jpeg: Data) { self.width = width; self.height = height; self.jpeg = jpeg }
+    }
+    public var description: String { "MediaMetadata(<redacted>)" }
+    public var width: Int?
+    public var height: Int?
+    public var durationMs: UInt64?
+    /// True for an animated image, false for a still one, nil for video and files.
+    public var animated: Bool?
+    public var thumbnail: Thumbnail?
+    public init(width: Int? = nil, height: Int? = nil, durationMs: UInt64? = nil, animated: Bool? = nil, thumbnail: Thumbnail? = nil) {
+        self.width = width; self.height = height; self.durationMs = durationMs; self.animated = animated; self.thumbnail = thumbnail
+    }
+    /// The SDK's limits for a preview: long edge 1-320 px, 1-16,384 bytes.
+    var validThumbnail: Thumbnail? {
+        guard let thumbnail, (1...320).contains(thumbnail.width), (1...320).contains(thumbnail.height), (1...16_384).contains(thumbnail.jpeg.count) else { return nil }
+        return thumbnail
+    }
+    /// Budget for all previews of one message while the node publishes no limit of its own.
+    static let thumbnailCeiling = 98_304
+    /// Drops previews, largest first, until the previews of the message fit the budget: the
+    /// ceiling minus the caption's UTF-8 bytes minus 1,024 bytes per item.
+    static func fitThumbnails(_ items: [MediaUpload], caption: String, ceiling: Int = thumbnailCeiling) -> [MediaUpload] {
+        var items = items
+        let budget = ceiling - caption.utf8.count - 1_024 * items.count
+        func total() -> Int { items.reduce(0) { $0 + ($1.metadata?.thumbnail?.jpeg.count ?? 0) } }
+        while total() > max(0, budget), let largest = items.indices.filter({ items[$0].metadata?.thumbnail != nil }).max(by: { (items[$0].metadata?.thumbnail?.jpeg.count ?? 0) < (items[$1].metadata?.thumbnail?.jpeg.count ?? 0) }) {
+            items[largest].metadata?.thumbnail = nil
+        }
+        return items
+    }
+}
+
 /// A normalised file in the account's media outbox, ready to stream into `attachment.prepare`.
 public struct MediaUpload: Sendable, Equatable, CustomStringConvertible {
     public var description: String { "MediaUpload(<redacted>)" }
@@ -29,7 +71,9 @@ public struct MediaUpload: Sendable, Equatable, CustomStringConvertible {
     /// The name the recipient sees: generated for compressed images, the original for files.
     public let fileName: String
     public let mime: String
-    public init(file: URL, fileName: String, mime: String) { self.file = file; self.fileName = fileName; self.mime = mime }
+    /// Sent with `attachment.prepare.finish`; nil for files sent as they are.
+    public var metadata: MediaMetadata?
+    public init(file: URL, fileName: String, mime: String, metadata: MediaMetadata? = nil) { self.file = file; self.fileName = fileName; self.mime = mime; self.metadata = metadata }
 }
 
 /// Bytes this device holds in its private media store.

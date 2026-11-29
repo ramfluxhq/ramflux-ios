@@ -321,10 +321,28 @@ actor ChatMediaEngine {
         }
         try checkCancel(key)
         stage = "attachment.prepare.finish"
-        _ = try await gateway.call(.attachmentPrepareFinish, account: account, body: .object([
-            "prepare_id": .string(prepareID), "generation": .unsigned(generation), "plaintext_length": .unsigned(offset), "plaintext_digest": .string(digest.hex()),
-        ]), operationID: operationID + ":f")
+        var finish: [String: JSONValue] = ["prepare_id": .string(prepareID), "generation": .unsigned(generation), "plaintext_length": .unsigned(offset), "plaintext_digest": .string(digest.hex())]
+        finish.merge(Self.finishMetadata(item.metadata)) { current, _ in current }
+        _ = try await gateway.call(.attachmentPrepareFinish, account: account, body: .object(finish), operationID: operationID + ":f")
         return (prepareID, offset)
+    }
+
+    /// The optional fields of `attachment.prepare.finish` (`width`/`height` together, `duration_ms`
+    /// as a decimal string, `animated`, `thumbnail` as unpadded base64url JPEG). Values outside the
+    /// SDK's bounds are left out rather than sent and refused.
+    static func finishMetadata(_ metadata: MediaMetadata?) -> [String: JSONValue] {
+        guard let metadata else { return [:] }
+        var fields: [String: JSONValue] = [:]
+        if let width = metadata.width, let height = metadata.height, (1...32_768).contains(width), (1...32_768).contains(height) {
+            fields["width"] = .number(Double(width)); fields["height"] = .number(Double(height))
+        }
+        if let duration = metadata.durationMs { fields["duration_ms"] = .string(String(duration)) }
+        if let animated = metadata.animated { fields["animated"] = .bool(animated) }
+        if let thumbnail = metadata.validThumbnail {
+            fields["thumbnail"] = .object(["mime_type": .string("image/jpeg"), "width": .number(Double(thumbnail.width)), "height": .number(Double(thumbnail.height)),
+                                           "encoded_image_base64": .string(base64URLEncoded(thumbnail.jpeg))])
+        }
+        return fields
     }
 
     /// Retires the message's grants on the relay. Until `message.delete` with scope everyone
