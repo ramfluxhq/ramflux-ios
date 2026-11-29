@@ -158,6 +158,20 @@ import RamfluxCore
         snapshot = try #require(await repository.activate().value)
         #expect(snapshot.activeAccountID == "a" && !snapshot.appLocked)
         #expect(snapshot.accounts.first { $0.id == "a" }?.isLocked == false)
+        // The shape the core lists for an engaged app lock: A's row reads locked while A is still named active. The cover
+        // binds to A again, and leaving it gives the same list with nothing sent.
+        core.set(["a": .closedLockOn, "b": .open], active: "a")
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "a" && snapshot.appLocked)
+        core.clearMethods()
+        snapshot = try #require(await repository.leaveAppLock(account: "a").value)
+        #expect(snapshot.activeAccountID == nil && !snapshot.appLocked && snapshot.phase == .ready)
+        #expect(snapshot.accounts.first { $0.id == "a" }?.isLocked == true)
+        #expect(snapshot.accounts.first { $0.id == "b" }?.isLocked == false)
+        #expect(core.methods.isEmpty)
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "b" && !snapshot.appLocked)
+        #expect(snapshot.accounts.first { $0.id == "a" }?.isLocked == true)
     }
 
     /// With only the held account open in the core, leaving its cover lands on the picker (two listed) and stays there.
