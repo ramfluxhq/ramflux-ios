@@ -187,26 +187,28 @@ extension ChatViewModel {
                 var uploads: [MediaUpload] = []
                 var files: Set<URL> = []
                 defer { for item in picked { try? FileManager.default.removeItem(at: item.url) } }
+                // A file over the limit was refused before it was copied.
+                if picked.contains(where: \.tooLarge) { return .failure(.typedRefusal("file_too_large")) }
                 for item in picked.prefix(16) {
                     do {
                         let size = Int64((try? item.url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? Int.max)
                         let animated = item.kind == .photo ? ChatMediaLimits.animatedFormat(item.url) : nil
                         switch item.kind {
-                        case .photo where animated != nil && size > ChatMediaLimits.animatedBytes:
-                            // An animated image over 15 MB is sent as a file with its exact bytes.
-                            let target = outbox.appendingPathComponent(UUID().uuidString)
-                            try FileManager.default.copyItem(at: item.url, to: target)
-                            uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: animated?.ext ?? "bin"), mime: animated?.mime ?? "application/octet-stream"))
-                            files.insert(target)
                         case .photo where animated != nil:
                             // Animated images are not re-encoded: metadata blocks or chunks are removed
-                            // and every frame is kept byte for byte.
-                            let data = try Data(contentsOf: item.url)
-                            guard let format = animated, let clean = format.mime == "image/gif" ? GIFSanitizer.strip(data) : AnimatedSanitizer.strip(data) else { throw ImageNormalizer.Failure.notAnImage }
+                            // file to file (bounded memory at any size) and every frame is kept byte for
+                            // byte. One that cannot be cleaned is never sent as it is. Over 15 MB the
+                            // cleaned image goes as a file.
+                            guard let format = animated else { throw ImageNormalizer.Failure.notAnImage }
                             let target = outbox.appendingPathComponent(UUID().uuidString)
-                            try clean.write(to: target, options: .atomic)
-                            uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: format.ext), mime: format.mime,
-                                                       metadata: MediaMetadataExtractor.image(file: target, animated: true).map(MediaMetadata.init)))
+                            guard MediaSanitizer.strip(file: item.url, to: target) else { throw ChatMediaLimits.Refusal.metadata }
+                            if size > ChatMediaLimits.animatedBytes {
+                                uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: format.ext), mime: format.mime))
+                                files.insert(target)
+                            } else {
+                                uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: format.ext), mime: format.mime,
+                                                           metadata: MediaMetadataExtractor.image(file: target, animated: true).map(MediaMetadata.init)))
+                            }
                         case .photo:
                             let result = try ImageNormalizer.normalize(source: item.url, into: outbox)
                             // The preview comes from the normalised file, which carries no metadata.
@@ -228,6 +230,9 @@ extension ChatViewModel {
                     } catch ImageNormalizer.Failure.tooLarge, VideoMedia.Failure.tooLarge, VideoMedia.Failure.tooLong {
                         for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
                         return .failure(.typedRefusal("file_too_large"))
+                    } catch ChatMediaLimits.Refusal.metadata {
+                        for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
+                        return .failure(.unavailableResource("chat.media.metadataNotRemoved"))
                     } catch {
                         for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
                         return .failure(.invalidInput)
@@ -361,7 +366,9 @@ extension MediaMetadata {
 
 /// Send-side caps for media.
 enum ChatMediaLimits {
-    /// Animated images keep their bytes up to 15 MB; larger ones are sent as files.
+    /// Why staging refused a picked item.
+    enum Refusal: Error { case metadata }
+    /// Animated images keep their bytes up to 15 MB; larger ones are sent as files (still cleaned).
     static let animatedBytes: Int64 = 15 * 1_048_576
     /// Files ("send as file") up to 2 GiB.
     static let fileBytes: Int64 = 2 * 1_073_741_824

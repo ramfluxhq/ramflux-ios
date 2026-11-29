@@ -81,6 +81,14 @@ actor ChatFake: ChatRepository {
     func retryOutbox(account: String, conversation: String, operationID: String) async -> [SendOutcome] {
         await queue.requeue(account, conversation, operationID: operationID); return await flushOutbox(account: account, conversation: conversation)
     }
+    var deleteSendingAccepted = true
+    private(set) var deleteSendingRequests: [String] = []
+    func setDeleteSendingAccepted(_ value: Bool) { deleteSendingAccepted = value }
+    func deleteSendingOutbox(account: String, conversation: String, operationID: String) async -> Bool {
+        deleteSendingRequests.append(operationID)
+        guard deleteSendingAccepted else { return false }
+        return await queue.markDeleting(account, conversation, operationID: operationID) != nil
+    }
     func discardOutbox(account: String, conversation: String, operationID: String) async -> Bool {
         guard let entry = await queue.discard(account, conversation, operationID: operationID) else { return false }
         for item in entry.media { try? FileManager.default.removeItem(at: item.file) }

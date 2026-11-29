@@ -3378,6 +3378,40 @@
           }
         }
       }
+    },
+    "chat.media.metadataNotRemoved": {
+      "comment": "Shown when a picked animated image is refused because its hidden details (location and similar) could not be removed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This image was not sent. Its location and other details could not be removed."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此图片未发送。无法移除其中的位置和其他信息。"
+          }
+        }
+      }
+    },
+    "chat.media.deleteFailed": {
+      "comment": "Shown when deleting for everyone a photo, video or file that had just been sent did not go through.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not deleted for everyone. Try again."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能为所有人删除。请重试。"
+          }
+        }
+      }
     }
   }
 }

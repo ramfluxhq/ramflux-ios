@@ -80,6 +80,8 @@
 	<string>%1$@, %2$@</string>
 	<key>chat.media.cancelDownload</key>
 	<string>Cancel download</string>
+	<key>chat.media.deleteNotDone</key>
+	<string>Not deleted for everyone.</string>
 	<key>chat.media.deviceFull</key>
 	<string>Not enough storage on this device.</string>
 	<key>chat.media.download</key>
@@ -166,6 +168,8 @@
 	<string>The upload stops and the message is removed for everyone in the chat.</string>
 	<key>chat.outbox.deleteSending.title</key>
 	<string>Delete for everyone?</string>
+	<key>chat.outbox.deleting</key>
+	<string>Deleting for everyone</string>
 	<key>chat.outbox.details</key>
 	<string>Send details</string>
 	<key>chat.outbox.discard</key>

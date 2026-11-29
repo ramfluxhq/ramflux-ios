@@ -222,10 +222,81 @@ private func tinyPNG() throws -> URL {
         try Data(header + comment + frame).write(to: picked)
         model.send(.attachPicked([PickedMedia(url: picked, kind: .photo, name: "anim.gif")]))
         try await settleMedia(model, fake) { model.state.mediaDraft != nil }
+        // The staged bytes (the outbox erases them once the send is admitted).
+        let staged = try #require(model.state.mediaDraft?.items.first)
+        #expect(try Data(contentsOf: staged.file) == Data(header + frame))
         model.send(.sendMediaDraft)
         try await settleMedia(model, fake) { false }
         let sent = try #require(await fake.mediaSends.first?.1.first)
-        #expect(sent.mime == "image/gif"); #expect(try Data(contentsOf: sent.file) == Data(header + frame))
+        #expect(sent.mime == "image/gif"); #expect(sent.file == staged.file)
+        model.send(.disappeared)
+    }
+
+    @Test func animatedImagesOverTheInlineLimitAreCleanedTooAndRefusedWhenTheyCannotBe() async throws {
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        // Over 15 MB: one frame of 255-byte sub-blocks, with a comment and an XMP packet that must not travel.
+        let header: [UInt8] = Array("GIF89a".utf8) + [1, 0, 1, 0, 0x80, 0, 0] + [0, 0, 0, 255, 255, 255]
+        let comment: [UInt8] = [0x21, 0xFE, 9] + Array("31.2,121.5".utf8.prefix(9)) + [0]
+        let xmp: [UInt8] = [0x21, 0xFF, 11] + Array("XMP DataXMP".utf8) + [3] + Array("gps".utf8) + [0]
+        var data = [UInt8](repeating: 7, count: 256 * 66_000)
+        for index in stride(from: 0, to: data.count, by: 256) { data[index] = 255 }
+        let frame: [UInt8] = [0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2] + data + [0, 0x3B]
+        let picked = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try Data(header + comment + xmp + frame).write(to: picked)
+        model.send(.attachPicked([PickedMedia(url: picked, kind: .photo, name: "big.gif")]))
+        try await settleMedia(model, fake) { model.state.mediaDraft != nil || model.state.failure != nil }
+        let draft = try #require(model.state.mediaDraft)
+        let staged = try #require(draft.items.first)
+        // Sent as a file, but cleaned: frames byte for byte, no comment, no XMP.
+        #expect(draft.fileItems.contains(staged.file)); #expect(staged.mime == "image/gif")
+        let cleaned = try Data(contentsOf: staged.file)
+        #expect(cleaned == Data(header + frame)); #expect(cleaned.count > 15 * 1_048_576)
+        model.send(.cancelMediaDraft)
+        // A large animated image that does not parse is not sent as it is.
+        let broken = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try Data(header + comment + frame.dropLast(2)).write(to: broken)
+        model.send(.attachPicked([PickedMedia(url: broken, kind: .photo, name: "broken.gif")]))
+        try await settleMedia(model, fake) { model.state.failure != nil }
+        #expect(model.state.failure == .unavailableResource("chat.media.metadataNotRemoved")); #expect(model.state.mediaDraft == nil)
+        let leftovers = try FileManager.default.contentsOfDirectory(atPath: fake.outboxDirectory.path)
+        #expect(leftovers.isEmpty)
+        model.send(.disappeared)
+    }
+
+    @Test func aFileOverTheLimitIsRefusedBeforeAnythingIsStaged() async throws {
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        model.send(.attachPicked([PickedMedia(url: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), kind: .file, name: "huge.bin", tooLarge: true)]))
+        try await settleMedia(model, fake) { model.state.failure != nil }
+        #expect(model.state.failure == .typedRefusal("file_too_large")); #expect(model.state.mediaDraft == nil)
+        #expect(((try? FileManager.default.contentsOfDirectory(atPath: fake.outboxDirectory.path)) ?? []).isEmpty)
+        model.send(.disappeared)
+    }
+
+    @Test func confirmingADeleteWhileSendingShowsItRunningAndAFailedDeleteIsNeverShownAsDone() async throws {
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        let upload = OutboxEntry(operationID: "media", text: "", created: 1, state: .queued, media: [MediaUpload(file: fake.outboxDirectory.appendingPathComponent("clip"), fileName: "clip.mp4", mime: "video/mp4")], paused: true)
+        await fake.queue.enqueue("a", "c", entry: upload)
+        await model.mirrorOutbox([])
+        #expect(model.state.outbox.first?.deletableWhileSending == true)
+        model.send(.requestOutboxDelete("media")); model.send(.confirmOutboxDelete)
+        // The row stays and says the delete is running; no action is offered meanwhile.
+        let running = try #require(model.state.outbox.first)
+        #expect(running.deletingNow); #expect(!running.deletableWhileSending); #expect(!running.resumable)
+        await model.settle()
+        #expect(await fake.deleteSendingRequests == ["media"]); #expect(model.state.outbox.first?.deletingNow == true); #expect(model.state.failure == nil)
+        // A delete the repository could not do is reported, never shown as done.
+        await fake.setDeleteSendingAccepted(false)
+        let other = OutboxEntry(operationID: "other", text: "", created: 2, state: .queued, media: [MediaUpload(file: fake.outboxDirectory.appendingPathComponent("b"), fileName: "b.mp4", mime: "video/mp4")], paused: true)
+        await fake.queue.enqueue("a", "c", entry: other)
+        await model.mirrorOutbox([])
+        model.send(.requestOutboxDelete("other")); model.send(.confirmOutboxDelete); await model.settle()
+        #expect(model.state.failure == .unavailableResource("chat.media.deleteFailed"))
         model.send(.disappeared)
     }
 

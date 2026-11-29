@@ -140,7 +140,21 @@ actor ChatMediaEngine {
     private let laneLimit: Int
     private var laneHeld = 0
     private var laneWaiters: [(key: String, continuation: CheckedContinuation<Bool, Never>)] = []
+    /// Waiters dropped because their account locked or left; they end as locked and stay queued.
+    private var laneDropped: Set<String> = []
+    /// Running sends the user paused (`account NUL operation`). Any other pause the SDK reports is
+    /// its own (a lock drained the upload and the replay started paused) and is resumed at once.
+    private var userPaused: Set<String> = []
+    /// Per running send: lets its flush go on with the messages behind it while a pause the SDK made
+    /// on its own is being resumed; called once per send.
+    private var stepAside: [String: @Sendable () async -> Void] = [:]
+    /// Checks after a replay has started that resume a pause the SDK carried over from a drain.
+    private var nudges: [String: Task<Void, Never>] = [:]
+    /// Prepares `attachment.transfer.list` reported paused at unlock.
+    private var listedPaused: Set<String> = []
     static let mediaSendLane = 16
+    /// Waits (ms) after a replay starts before each check for a pause the SDK carried over.
+    static let replayChecks = [1_000, 3_000, 8_000, 20_000]
     init(gateway: ProxyGateway, store: MediaStore, pause: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .milliseconds($0)) },
          clock: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }, laneLimit: Int = ChatMediaEngine.mediaSendLane) {
         self.gateway = gateway; self.store = store; self.pause = pause; self.clock = clock; self.laneLimit = max(1, laneLimit)
@@ -188,8 +202,10 @@ actor ChatMediaEngine {
 
     /// Applies one `attachment.transfer.changed` body: an upload snapshot of a running send moves
     /// its fraction (never backwards within a generation) and is published at most four times a
-    /// second; a phase change is published at once. Download snapshots are not used yet.
-    func transferChanged(_ body: JSONValue) {
+    /// second; a phase change is published at once. A paused snapshot of a send the user did not
+    /// pause is resumed at once, and the send stops holding the messages behind it. Download
+    /// snapshots are not used yet.
+    func transferChanged(_ body: JSONValue) async {
         guard body["direction"]?.string == "upload", let prepare = body["prepare_id"]?.string, let key = prepareOwner[prepare], var upload = uploads[key],
               let generation = MessagePage.unsigned(body["generation"]) else { return }
         let total = MessagePage.unsigned(body["total_bytes"]) ?? 0
@@ -203,6 +219,37 @@ actor ChatMediaEngine {
         let phaseChanged = previous?.paused != paused
         uploads[key] = upload
         publishUpload(key, force: phaseChanged)
+        if paused { await resumeSystemPause(key, prepares: [prepare]) }
+    }
+
+    /// Resumes prepares of a running send that the SDK paused on its own; nothing when the user
+    /// paused the send or deleted it.
+    private func resumeSystemPause(_ key: String, prepares: [String]) async {
+        guard let upload = uploads[key], !userPaused.contains(key), !deleteRequested.contains(key), !prepares.isEmpty else { return }
+        if let aside = stepAside.removeValue(forKey: key) { await aside() }
+        for prepare in prepares {
+            // The user may have paused while the previous call ran.
+            guard !userPaused.contains(key), uploads[key] != nil else { return }
+            do { _ = try await gateway.call(.attachmentTransferResume, account: upload.account, body: .object(["prepare_id": .string(prepare)])) }
+            catch { EventDiagnostics.note("media transfer resume refused code=\(Self.code(error) ?? "none")") }
+        }
+    }
+
+    /// After a replay starts, the SDK may start its upload paused (a lock drained it); if the one
+    /// paused snapshot is missed, these few checks of `attachment.transfer.list` find it.
+    private func checkReplayPauses(_ key: String, account: String) async {
+        for wait in Self.replayChecks {
+            try? await pause(wait)
+            guard !Task.isCancelled, let upload = uploads[key] else { return }
+            guard !userPaused.contains(key), let body = try? await gateway.call(.attachmentTransferList, account: account),
+                  case .array(let rows)? = body["transfers"] else { continue }
+            let mine = Set(upload.prepares.map(\.id))
+            let paused = rows.prefix(1_024).compactMap { row -> String? in
+                guard let prepare = row["prepare_id"]?.string, mine.contains(prepare), row["paused"] == .bool(true) else { return nil }
+                return prepare
+            }
+            await resumeSystemPause(key, prepares: paused)
+        }
     }
 
     private func publishUpload(_ key: String, force: Bool) {
@@ -220,10 +267,22 @@ actor ChatMediaEngine {
     func refreshListed(_ account: String) async {
         guard let body = try? await gateway.call(.attachmentTransferList, account: account),
               case .array(let rows)? = body["transfers"] else { return }
+        listedPaused = []
         for row in rows.prefix(1_024) {
-            guard let prepare = row["prepare_id"]?.string, !prepare.isEmpty, prepare.utf8.count <= 256,
-                  let total = MessagePage.unsigned(row["total_bytes"]), let unique = MessagePage.unsigned(row["unique_bytes"]) else { continue }
+            guard let prepare = row["prepare_id"]?.string, !prepare.isEmpty, prepare.utf8.count <= 256 else { continue }
+            if row["paused"] == .bool(true) { listedPaused.insert(prepare) }
+            guard let total = MessagePage.unsigned(row["total_bytes"]), let unique = MessagePage.unsigned(row["unique_bytes"]) else { continue }
             listed[prepare] = (unique, total)
+        }
+    }
+
+    /// Resumes listed paused uploads of sends the user did not pause. A lock drains every upload
+    /// and leaves it paused; one that never stopped would refuse the replay of its send.
+    func resumeListedPauses(_ account: String, prepares: [String]) async {
+        for prepare in prepares where listedPaused.contains(prepare) {
+            listedPaused.remove(prepare)
+            do { _ = try await gateway.call(.attachmentTransferResume, account: account, body: .object(["prepare_id": .string(prepare)])) }
+            catch { EventDiagnostics.note("media transfer resume refused code=\(Self.code(error) ?? "none")") }
         }
     }
 
@@ -255,23 +314,13 @@ actor ChatMediaEngine {
     /// The message a deleted send produced, once; nil when it never got one.
     func takeDeletedMessage(_ account: String, operationID: String) -> String? { deletedMessages.removeValue(forKey: account + "\u{0}" + operationID) }
 
-    /// Cancels the prepares of a send that is not running here (a paused send after a relaunch):
-    /// the current generation comes from `attachment.prepare.status`. Best effort.
-    func cancelPrepares(_ account: String, prepares: [String]) async {
-        for prepare in prepares {
-            do {
-                let status = try await gateway.call(.attachmentPrepareStatus, account: account, body: .object(["prepare_id": .string(prepare)]))
-                guard let generation = MessagePage.unsigned(status["generation"]) else { continue }
-                _ = try await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare), "generation": .unsigned(generation)]))
-            } catch { EventDiagnostics.note("media delete cancel refused code=\(Self.code(error) ?? "none")") }
-        }
-    }
-
     /// Pauses (or resumes) every prepare of a send that is uploading in this process
     /// (`attachment.transfer.pause/resume {prepare_id}`). False when the send is not uploading here,
     /// for example after a relaunch; the caller then only keeps the user's choice.
     func setPaused(_ account: String, operationID: String, paused: Bool) async -> Bool {
-        guard let upload = uploads[account + "\u{0}" + operationID] else { return false }
+        let key = account + "\u{0}" + operationID
+        guard let upload = uploads[key] else { return false }
+        if paused { userPaused.insert(key) } else { userPaused.remove(key) }
         for prepare in upload.prepares {
             do { _ = try await gateway.call(paused ? .attachmentTransferPause : .attachmentTransferResume, account: account, body: .object(["prepare_id": .string(prepare.id)])) }
             catch { EventDiagnostics.note("media transfer \(paused ? "pause" : "resume") refused code=\(Self.code(error) ?? "none")") }
@@ -441,18 +490,23 @@ actor ChatMediaEngine {
     /// so a retry with the same operation resumes instead of uploading twice. Progress is the
     /// fraction of staged bytes handed to the SDK; a cancel before `conversation.send` cancels
     /// every prepare this send began (`attachment.prepare.cancel`) and answers `userCancelled`.
-    func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String,
-              prepared: @Sendable ([String]) async -> Void = { _ in }) async -> RepositoryResult<SendOutcome> {
-        let first = await sendOnce(account, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, prepared: prepared)
+    ///
+    /// `replay` marks a send resent with its key after a lock, relaunch or background: the SDK may
+    /// start its upload paused, which is resumed unless the user paused it. `systemPaused` lets the
+    /// queue go on with later messages while such a pause is resumed. The staged files stay; the
+    /// outbox erases them when it records the admitted send.
+    func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool = false,
+              prepared: @Sendable ([String]) async -> Void = { _ in }, systemPaused: @escaping @Sendable () async -> Void = {}) async -> RepositoryResult<SendOutcome> {
+        let first = await sendOnce(account, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay, prepared: prepared, systemPaused: systemPaused)
         // `large_attachments`: the account has not enabled attachments with its node yet. Enable once
         // and send again with the same key; a second refusal is shown.
         guard first == .failure(.typedRefusal("large_attachments")) else { return first }
         enabled.remove(account)
-        return await sendOnce(account, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, prepared: prepared)
+        return await sendOnce(account, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay, prepared: prepared, systemPaused: systemPaused)
     }
 
-    private func sendOnce(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String,
-                          prepared: @Sendable ([String]) async -> Void) async -> RepositoryResult<SendOutcome> {
+    private func sendOnce(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool,
+                          prepared: @Sendable ([String]) async -> Void, systemPaused: @escaping @Sendable () async -> Void) async -> RepositoryResult<SendOutcome> {
         guard (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
         let key = account + "\u{0}" + operationID
         cancellable.insert(key); begun[key] = []
@@ -460,6 +514,7 @@ actor ChatMediaEngine {
         defer {
             if laned { releaseLane() }
             cancellable.remove(key); cancelRequested.remove(key); begun[key] = nil; deleteRequested.remove(key)
+            userPaused.remove(key); stepAside[key] = nil; nudges.removeValue(forKey: key)?.cancel()
             if let upload = uploads.removeValue(forKey: key) { for prepare in upload.prepares { prepareOwner[prepare.id] = nil; listed[prepare.id] = nil } }
         }
         let total = items.reduce(UInt64(0)) { $0 + UInt64(max(0, (try? $1.file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)) }
@@ -484,24 +539,24 @@ actor ChatMediaEngine {
             if let groupID { body["group_id"] = .string(groupID) }
             try checkCancel(key)
             laned = await acquireLane(key)
+            if laneDropped.remove(key) != nil { return .failure(.locked) }
             guard laned else { throw CancellationError() }
             try checkCancel(key)
             // From here the message may reach the peer; a cancel is a delete for everyone.
             cancellable.remove(key)
             uploads[key] = Upload(account: account, conversation: conversation, operationID: operationID, prepares: running)
             for prepare in running { prepareOwner[prepare.id] = key }
+            stepAside[key] = systemPaused
             publishUpload(key, force: true)
+            if replay { nudges[key] = Task { [weak self] in await self?.checkReplayPauses(key, account: account) } }
             stage = "conversation.send"
-            // Polled without a bridge worker: a long or paused upload never delays other calls.
-            let result = try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID,
-                                                deadline: ProxyGateway.mediaSendDeadlineMilliseconds, long: true)
+            let result = try await admit(key, account: account, body: body, operationID: operationID)
             let outcome = try NativeChatRepository.outcome(result, conversation: conversation)
             if deleteRequested.contains(key) {
                 // Admitted before the cancel landed: the caller deletes the message for everyone.
                 deletedMessages[key] = outcome.messageID
                 return .failure(.typedRefusal(OutboxEntry.userDeleted))
             }
-            if outcome.state == .submitted { for item in items { try? FileManager.default.removeItem(at: item.file) } }
             return .success(outcome)
         } catch {
             if deleteRequested.contains(key) {
@@ -514,6 +569,14 @@ actor ChatMediaEngine {
                 }
                 return .failure(.typedRefusal(OutboxEntry.userCancelled))
             }
+            if Self.code(error) == "upload_rejected" {
+                // The SDK refused to upload these prepares, for example because an upload of them that
+                // a lock left paused is still registered. They are cancelled (nothing was granted yet) and
+                // the outbox prepares the send once more under a new key.
+                for prepare in begun[key] ?? [] {
+                    _ = try? await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare.id), "generation": .unsigned(prepare.generation)]))
+                }
+            }
             let failure = MediaRefusal.sendFailure(Self.code(error), failure: AppFailure.map(error))
             EventDiagnostics.note("media send failed stage=\(stage) code=\(Self.code(error) ?? "none") mapped=\(failure) raw=\(EventDiagnostics.describe(error))")
             return .failure(failure)
@@ -521,6 +584,83 @@ actor ChatMediaEngine {
     }
 
     static func fraction(_ done: UInt64, of total: UInt64) -> Double { total == 0 ? 1 : min(1, Double(done) / Double(total)) }
+
+    /// `conversation.send` of a prepared send, polled without a bridge worker so a long or paused
+    /// upload never delays other calls. While the SDK still runs an earlier call with the same key
+    /// (the app was suspended in the background and the call ended as suspended while the upload went
+    /// on), the replay is refused as a live twin; it is asked again until that upload ends, and its
+    /// snapshots keep the row's progress meanwhile.
+    private func admit(_ key: String, account: String, body: [String: JSONValue], operationID: String) async throws -> JSONValue {
+        var waits = 0
+        while true {
+            do {
+                return try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID,
+                                              deadline: ProxyGateway.mediaSendDeadlineMilliseconds, long: true)
+            } catch where Self.liveTwin(error) && !deleteRequested.contains(key) && !cancelRequested.contains(key) && waits < Self.liveTwinWaits {
+                waits += 1
+                try await pause(min(1_000 * waits, 5_000))
+                // Deleted or cancelled while it waited: no further call.
+                if deleteRequested.contains(key) || cancelRequested.contains(key) { throw CancellationError() }
+            }
+        }
+    }
+    /// About an hour of five-second waits for an upload that outlived its call.
+    static let liveTwinWaits = 720
+
+    /// Whether the SDK refused a call because the same operation key is still running
+    /// (`OperationReconciliationRequired`).
+    static func liveTwin(_ error: any Error) -> Bool {
+        guard let failure = error as? CoreFailure else { return false }
+        let candidates = [failure.typedName, failure.reasonCode, failure.reason, failure.statusName, failure.response?["error"]?["code"]?.string, failure.response?["error"]?["name"]?.string]
+        return candidates.contains { $0?.caseInsensitiveCompare("OperationReconciliationRequired") == .orderedSame || $0 == "operation_reconciliation_required" }
+    }
+
+    /// The state and generation of each prepare (`attachment.prepare.status`); nil when one cannot be read.
+    func prepareStatuses(_ account: String, prepares: [String]) async -> [(id: String, state: String, generation: UInt64)]? {
+        var statuses: [(id: String, state: String, generation: UInt64)] = []
+        for prepare in prepares {
+            guard let status = try? await gateway.call(.attachmentPrepareStatus, account: account, body: .object(["prepare_id": .string(prepare)])),
+                  let state = status["state"]?.string, let generation = MessagePage.unsigned(status["generation"]) else { return nil }
+            statuses.append((prepare, state, generation))
+        }
+        return statuses
+    }
+
+    /// Prepare states after which the message may have reached the recipients: every upload was
+    /// committed (and possibly granted and sent), or cancelled only after that.
+    static let mayBeSent: Set<String> = ["committed", "granted", "admitted", "cleaning"]
+
+    /// Cancels prepares that are not cancelled yet (`attachment.prepare.cancel`, which after commit
+    /// retires the grants). Best effort.
+    func cancel(_ account: String, statuses: [(id: String, state: String, generation: UInt64)]) async {
+        for status in statuses where status.state != "cleaning" && status.state != "fenced" {
+            do { _ = try await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(status.id), "generation": .unsigned(status.generation)])) }
+            catch { EventDiagnostics.note("media delete cancel refused code=\(Self.code(error) ?? "none")") }
+        }
+    }
+
+    /// Sends the same `conversation.send` again with the stored key and prepares, to learn the message
+    /// a send that is not running here produced (the SDK answers a finished key with its result).
+    func replaySend(_ account: String, conversation: String, groupID: String?, caption: String, prepares: [String], operationID: String) async -> RepositoryResult<SendOutcome> {
+        var body: [String: JSONValue] = ["conversation_id": .string(conversation), "text": .string(caption), "prepares": .array(prepares.map { .object(["prepare_id": .string($0)]) })]
+        if let groupID { body["group_id"] = .string(groupID) }
+        do {
+            let result = try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID, deadline: ProxyGateway.mediaSendDeadlineMilliseconds, long: true)
+            return .success(try NativeChatRepository.outcome(result, conversation: conversation))
+        } catch {
+            if Self.liveTwin(error) { return .failure(.outcomeUnknown) }
+            return .failure(MediaRefusal.sendFailure(Self.code(error), failure: AppFailure.map(error)))
+        }
+    }
+
+    /// Drops the account's sends waiting for a lane slot (lock, sign-out, removal): each ends as
+    /// locked and stays queued for the next unlock.
+    func dropLaneWaiters(_ account: String) {
+        let prefix = account + "\u{0}"
+        let (dropped, kept) = (laneWaiters.filter { $0.key.hasPrefix(prefix) }, laneWaiters.filter { !$0.key.hasPrefix(prefix) })
+        laneWaiters = kept
+        for waiter in dropped { laneDropped.insert(waiter.key); waiter.continuation.resume(returning: false) }
+    }
 
     /// Streams one staged file; `progress` maps the bytes of this file to the send's fraction.
     private func prepare(_ account: String, conversation: String, groupID: String?, item: MediaUpload, operationID: String, sendID: String, key: String, progress: @Sendable (UInt64) -> Double) async throws -> (id: String, length: UInt64) {

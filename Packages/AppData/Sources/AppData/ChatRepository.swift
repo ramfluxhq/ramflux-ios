@@ -59,8 +59,11 @@ public protocol ChatRepository: Sendable {
     /// is not resumed after a relaunch or unlock until the user resumes it. Returns the entry.
     func setOutboxPaused(account: String, conversation: String, operationID: String, paused: Bool) async -> OutboxEntry?
     /// Stops a media send whose upload has started (sending or paused) and deletes it for everyone:
-    /// its prepares are cancelled, the message is deleted with scope everyone once its
-    /// id is known, and the row and its staged files are removed. False when there is no such send.
+    /// its prepares are cancelled, the message is deleted with scope everyone once its id is known
+    /// (learned from the SDK by the send's key when needed), its grants are revoked, and the row and
+    /// its staged files are removed. Until then the row shows the delete running; a delete that does
+    /// not go through stays as "not deleted" with Retry. A send admitted just before the request is
+    /// deleted directly. False when there was nothing to delete or that direct delete failed.
     func deleteSendingOutbox(account: String, conversation: String, operationID: String) async -> Bool
     /// `expectedRevision` is the edit revision the caller saw (`MessageRecord.revision`); the SDK requires it.
     func edit(account: String, conversation: String, message: String, text: String, expectedRevision: Int64, operationID: String) async -> RepositoryResult<Void>
@@ -108,8 +111,8 @@ public protocol ChatRepository: Sendable {
     func removeShareCopy(account: String) async
     /// Forwards a message to another conversation: text is queued as text; attachments are
     /// imported when not on this device, copied into the outbox and queued as a new media send,
-    /// so the SDK uploads them again with new keys for the new recipients. Each item carries the
-    /// original's preview, pixel size, duration and animation flag from the received message.
+    /// so the SDK uploads them again with new keys for the new recipients. Each item's preview and
+    /// metadata are derived on this device from its bytes; nothing the original declared is relayed.
     func forward(account: String, text: String, attachments: [AttachmentRecord], to conversation: String, groupID: String?, operationID: String) async -> RepositoryResult<[SendOutcome]>
     func mediaUsage(account: String) async -> MediaUsage
     func observe(account: String) async -> RepositoryObservation
@@ -210,25 +213,35 @@ public struct NativeChatRepository: ChatRepository {
     }
     public func flushOutbox(account: String, conversation: String) async -> [SendOutcome] {
         await retryRevokes(account)
-        return await queue.flush(account, conversation) { [media, background, queue] entry in
+        let admitted = await queue.flush(account, conversation) { [media, background, queue] entry in
             guard !entry.media.isEmpty else { return await send(account: account, conversation: conversation, text: entry.text, operationID: entry.operationID) }
             let result = await MediaBackgroundTransfer.run(background, name: "ramflux.media.upload") {
-                await media.send(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, items: entry.media, operationID: entry.operationID) { prepares in
+                await media.send(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, items: entry.media, operationID: entry.operationID,
+                                 replay: !entry.prepareIDs.isEmpty) { prepares in
                     await queue.recordPrepares(account, conversation, operationID: entry.operationID, prepares: prepares)
+                } systemPaused: {
+                    await queue.stepAside(account, operationID: entry.operationID)
                 }
             }
-            if case .failure(.typedRefusal(OutboxEntry.userDeleted)) = result {
-                for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
-                if let message = await media.takeDeletedMessage(account, operationID: entry.operationID) { await deleteForEveryone(account: account, conversation: conversation, message: message) }
+            if case .failure(.typedRefusal(OutboxEntry.userDeleted)) = result, let message = await media.takeDeletedMessage(account, operationID: entry.operationID) {
+                await queue.recordDeleteMessage(account, conversation, operationID: entry.operationID, message: message)
             }
             return result
         } settled: { [media] entry, admitted, retry in
-            // A send that was paused while it uploaded ended after later messages went out.
+            // A send that stepped out of the order (paused) ended after later messages went out.
+            await finishDeletes(account: account, conversation: conversation)
             await media.publishEnd(account, conversation, entry.operationID, admitted: admitted)
             if retry { _ = await flushOutbox(account: account, conversation: conversation) }
         }
+        await finishDeletes(account: account, conversation: conversation)
+        return admitted
     }
     public func retryOutbox(account: String, conversation: String, operationID: String) async -> [SendOutcome] {
+        // A delete for everyone that did not go through is tried again as a delete.
+        if await queue.retryDeletion(account, conversation, operationID: operationID) {
+            await finishDeletes(account: account, conversation: conversation)
+            return []
+        }
         await queue.requeue(account, conversation, operationID: operationID)
         return await flushOutbox(account: account, conversation: conversation)
     }
@@ -246,6 +259,8 @@ public struct NativeChatRepository: ChatRepository {
         await media.follow { [updates] in await updates.transferEvents() }
         return await media.progressUpdates(account: account, conversation: conversation)
     }
+    /// Applies one `attachment.transfer.changed` body, as the subscription feed does.
+    func transferChanged(_ body: JSONValue) async { await media.transferChanged(body) }
     public func setOutboxPaused(account: String, conversation: String, operationID: String, paused: Bool) async -> OutboxEntry? {
         guard let entry = await queue.setPaused(account, conversation, operationID: operationID, paused: paused) else { return nil }
         let inFlight = await media.setPaused(account, operationID: operationID, paused: paused)
@@ -254,35 +269,93 @@ public struct NativeChatRepository: ChatRepository {
         return entry
     }
     public func deleteSendingOutbox(account: String, conversation: String, operationID: String) async -> Bool {
-        guard let entry = await queue.entries(account, conversation).first(where: { $0.operationID == operationID }), !entry.media.isEmpty,
-              entry.state == .sending || (entry.state == .queued && entry.paused) else { return false }
-        // Uploading here: the flush removes the row and deletes the message when the send ends.
+        guard let entry = await queue.markDeleting(account, conversation, operationID: operationID) else {
+            // Admitted moments before the request: delete the message it produced.
+            guard let message = await queue.admittedMessage(account, operationID: operationID) else { return false }
+            return await deleteForEveryone(account: account, conversation: conversation, message: message, operationID: operationID)
+        }
+        // The staged files are not needed for the delete (the SDK holds what it uploaded): they go now,
+        // whatever the delete's outcome.
+        for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
+        // Uploading here: its prepares are cancelled now; the flush hands the entry to the delete when
+        // the send ends. Still preparing here: the preparation stops the same way.
         if await media.requestDelete(account, operationID: operationID) { return true }
-        // Still preparing here: that is a plain cancel, never a removal under a running send.
-        guard entry.state == .queued else { return false }
-        // Paused after a relaunch: nothing runs, so stop the prepares and drop the row now. The
-        // message was never sent (its upload had not finished), so there is nothing to delete.
-        guard let removed = await queue.remove(account, conversation, operationID: operationID) else { return false }
-        await media.cancelPrepares(account, prepares: removed.prepareIDs)
-        for item in removed.media { try? FileManager.default.removeItem(at: item.file) }
+        if entry.state == .sending, await media.requestCancel(account, operationID: operationID) { return true }
+        // Ending right now: the flush sees the mark and hands the entry to the delete.
+        if entry.state == .sending { return true }
+        // Not running here (paused after a relaunch, or waiting after a lock): finish it now.
+        await finishDeletes(account: account, conversation: conversation)
         return true
     }
-    /// Delete for everyone of a send stopped while it uploaded, plus the grant revoke the chat
-    /// does for every erased message with media (kept and retried when it fails).
-    private func deleteForEveryone(account: String, conversation: String, message: String) async {
-        guard case .success = await delete(account: account, conversation: conversation, message: message, scope: .everyone, operationID: UUID().uuidString) else { return }
-        _ = await revokeMedia(account: account, message: message)
+    /// Finishes the conversation's deletes for everyone that are not in flight; the chat showing the
+    /// conversation hears each end and reads its outbox again.
+    private func finishDeletes(account: String, conversation: String) async {
+        for entry in await queue.claimDeletions(account, conversation) {
+            await finishDelete(account: account, conversation: conversation, entry: entry)
+            await media.publishEnd(account, conversation, entry.operationID, admitted: nil)
+        }
     }
+    /// One delete for everyone of a send that started uploading. When the message is not known it is
+    /// learned: if every prepare may have been sent (committed or later), the same `conversation.send`
+    /// is sent again with the stored key, which answers with the message (a send that had not gone
+    /// out yet goes out now and is deleted at once); if any prepare never committed, the message was
+    /// never sent. Then the prepares still open are cancelled (after commit that retires the grants),
+    /// the message is deleted with scope everyone and its grants revoked. Any step whose outcome is
+    /// unknown leaves the entry as "not deleted" with Retry.
+    private func finishDelete(account: String, conversation: String, entry: OutboxEntry) async {
+        var message = entry.deleteMessage
+        if message == nil, !entry.prepareIDs.isEmpty {
+            guard let statuses = await media.prepareStatuses(account, prepares: entry.prepareIDs) else {
+                return await queue.finishDeletion(account, conversation, operationID: entry.operationID, done: false, message: nil)
+            }
+            if statuses.allSatisfy({ ChatMediaEngine.mayBeSent.contains($0.state) }) {
+                switch await media.replaySend(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, prepares: entry.prepareIDs, operationID: entry.operationID) {
+                case .success(let outcome): message = outcome.messageID
+                case .failure(let failure) where [.offline, .outcomeUnknown, .busy, .locked, .sdkUnavailable].contains(failure):
+                    return await queue.finishDeletion(account, conversation, operationID: entry.operationID, done: false, message: nil)
+                // A definite refusal: the send never went out (its prepares were cancelled first).
+                case .failure: break
+                }
+            }
+            await media.cancel(account, statuses: statuses)
+        }
+        guard let message else { return await queue.finishDeletion(account, conversation, operationID: entry.operationID, done: true, message: nil) }
+        let deleted = await deleteForEveryone(account: account, conversation: conversation, message: message, operationID: entry.operationID)
+        await queue.finishDeletion(account, conversation, operationID: entry.operationID, done: deleted, message: message)
+    }
+    /// Delete for everyone of a send stopped while it uploaded, plus the grant revoke the chat
+    /// does for every erased message with media (kept and retried when it fails). True when the
+    /// delete went through (a message already gone counts). The key is derived from the send's, so a
+    /// retry after an unknown outcome reconciles the same delete.
+    private func deleteForEveryone(account: String, conversation: String, message: String, operationID: String) async -> Bool {
+        switch await delete(account: account, conversation: conversation, message: message, scope: .everyone, operationID: "delete:" + operationID) {
+        case .success, .failure(.typedRefusal("target_deleted")), .failure(.typedRefusal("target_not_found")): break
+        case .failure: return false
+        }
+        _ = await revokeMedia(account: account, message: message)
+        return true
+    }
+    /// Also after a return to the foreground. Order: uploads the SDK left paused for sends the user
+    /// did not pause are resumed first (a lock drains and pauses them; one still registered would
+    /// refuse the replay), deletes for everyone interrupted by the lock are finished, then the
+    /// queued sends are replayed with their keys (a replay the SDK starts paused is resumed too).
     public func resumeAfterUnlock(account: String) async -> [SendOutcome] {
         var admitted: [SendOutcome] = []
         await retryRevokes(account)
         await media.refreshListed(account)
+        let automatic = await queue.allEntries(account).filter { !$0.media.isEmpty && !$0.paused && !$0.deleting }.flatMap(\.prepareIDs)
+        await media.resumeListedPauses(account, prepares: automatic)
+        for conversation in await queue.deletionConversations(account) { await finishDeletes(account: account, conversation: conversation) }
         for conversation in await queue.pendingConversations(account) { admitted += await flushOutbox(account: account, conversation: conversation) }
         media.store.sweepOutbox(account, keeping: Set(await queue.allEntries(account).flatMap { $0.media.map(\.file.lastPathComponent) }))
         return admitted
     }
-    public func sealForLock(account: String) async { await queue.seal(account) }
+    public func sealForLock(account: String) async {
+        await media.dropLaneWaiters(account)
+        await queue.seal(account)
+    }
     public func purgeAccount(account: String) async {
+        await media.dropLaneWaiters(account)
         for entry in await queue.purge(account) { for item in entry.media { try? FileManager.default.removeItem(at: item.file) } }
         await media.cancelAll(account)
         media.store.purgeAccount(account)
@@ -319,8 +392,8 @@ public struct NativeChatRepository: ChatRepository {
                 return .failure(.localStorage)
             }
             let mime = attachment.mime.flatMap { (1...256).contains($0.utf8.count) ? $0 : nil } ?? "application/octet-stream"
-            // The original's preview and metadata go along as the message declared them.
-            items.append(MediaUpload(file: target, fileName: MediaFileName.sanitized(attachment.name), mime: mime, metadata: MediaMetadata(forwarding: attachment)))
+            // Preview and metadata come from the bytes on this device, never from what the original declared.
+            items.append(MediaUpload(file: target, fileName: MediaFileName.sanitized(attachment.name), mime: mime, metadata: await MediaMetadata.forwarding(file: target, mime: mime)))
         }
         let result = await enqueueMedia(account: account, conversation: conversation, groupID: groupID, caption: text, items: items, operationID: operationID)
         if case .failure = result { for item in items { try? FileManager.default.removeItem(at: item.file) } }

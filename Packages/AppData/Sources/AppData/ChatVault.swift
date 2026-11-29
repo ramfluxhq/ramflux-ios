@@ -23,6 +23,9 @@ struct ChatVaultSnapshot: Codable, Equatable, Sendable {
         var paused: Bool? = nil
         var prepareIDs: [String]? = nil
         var reprepared: Bool? = nil
+        /// The user deleted the send for everyone; the delete is finished after unlock.
+        var deleting: Bool? = nil
+        var deleteMessage: String? = nil
     }
     var outbox: [String: [Entry]] = [:]
     var drafts: [String: String] = [:]
@@ -119,10 +122,12 @@ struct ChatVault: Sendable {
         }
         return ChatVaultSnapshot.Entry(operationID: entry.operationID, text: entry.text, created: entry.created, failure: failure, groupID: entry.groupID,
                                        media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) },
-                                       paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs, reprepared: entry.reprepared ? true : nil)
+                                       paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs, reprepared: entry.reprepared ? true : nil,
+                                       deleting: entry.deleting ? true : nil, deleteMessage: entry.deleting ? entry.deleteMessage : nil)
     }
 
-    /// A media entry whose staged files are gone cannot be sent again: it comes back failed.
+    /// A media entry whose staged files are gone cannot be sent again: it comes back failed. A send
+    /// deleted for everyone needs no files to finish its delete and keeps its state.
     func decode(_ entry: ChatVaultSnapshot.Entry, account: String) -> OutboxEntry {
         let directory = outbox(account)
         let unsafe = entry.media.contains { $0.name.contains("/") || $0.name == "." || $0.name == ".." || $0.name.isEmpty }
@@ -134,9 +139,12 @@ struct ChatVault: Sendable {
         case let value? where value.hasPrefix("u:"): .failed(.unavailableResource(String(value.dropFirst(2))))
         default: .failed(.failed)
         }
-        if unsafe || media.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) { state = .failed(.localStorage) }
+        let deleting = entry.deleting == true && !entry.media.isEmpty
+        if !deleting, unsafe || media.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) { state = .failed(.localStorage) }
         let prepares = (entry.prepareIDs ?? []).filter { !$0.isEmpty && $0.utf8.count <= 256 }.prefix(MessagePage.maxAttachments)
+        let message = entry.deleteMessage.flatMap { !$0.isEmpty && $0.utf8.count <= 256 ? $0 : nil }
         return OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media,
-                           paused: entry.paused == true && state == .queued, prepareIDs: Array(prepares), reprepared: entry.reprepared == true)
+                           paused: entry.paused == true && state == .queued && !deleting, prepareIDs: Array(prepares), reprepared: entry.reprepared == true,
+                           deleting: deleting, deleteMessage: deleting ? message : nil)
     }
 }

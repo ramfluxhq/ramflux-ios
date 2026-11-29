@@ -202,6 +202,7 @@ struct OutboxBubble: View {
     /// The line under a media send's tiles: waiting, preparing or sending with a percentage, paused
     /// at its percentage, or cancelled. A failure has its own line below.
     private var mediaStatus: String? {
+        if entry.deletingNow { return FeatureChatStrings.text("chat.outbox.deleting", locale: locale) }
         if entry.resumable {
             guard case .uploading(let fraction?, _)? = entry.progress else { return FeatureChatStrings.text("chat.outbox.paused", locale: locale) }
             return FeatureChatStrings.format("chat.outbox.pausedPercent", ChatMediaText.percent(fraction, locale: locale), locale: locale)
@@ -247,7 +248,7 @@ struct OutboxMediaTiles: View {
     }
     @ViewBuilder private func badge(_ index: Int) -> some View {
         let tile: OutboxEntry.UploadTile? = if case .uploading(let fraction, let tiles)? = entry.progress { tiles.indices.contains(index) ? tiles[index] : OutboxEntry.UploadTile(fraction: fraction) } else { nil }
-        if entry.resumable || tile?.paused == true {
+        if !entry.deleting, entry.resumable || tile?.paused == true {
             ZStack {
                 TransferRing(fraction: tile?.fraction ?? 0)
                 KitIcon(name: "pause", size: KitMetrics.iconInfo * 0.6, tint: theme.text)
@@ -257,6 +258,13 @@ struct OutboxMediaTiles: View {
         }
     }
     @ViewBuilder private func stateBadge(_ tile: OutboxEntry.UploadTile?) -> some View {
+        if entry.deletingNow {
+            ProgressView().controlSize(.small).padding(2).background(theme.overlay, in: Circle())
+        } else {
+            stateMark(tile)
+        }
+    }
+    @ViewBuilder private func stateMark(_ tile: OutboxEntry.UploadTile?) -> some View {
         switch entry.state {
         case .queued: KitIcon(name: "clock-3", size: KitMetrics.iconInfo, tint: theme.text).padding(2).background(theme.overlay, in: Circle())
         case .sending:

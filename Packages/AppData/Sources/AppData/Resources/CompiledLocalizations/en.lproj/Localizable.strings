@@ -86,6 +86,10 @@
 	<string>This request changed. Review it again.</string>
 	<key>cards.unavailable</key>
 	<string>Interactive cards are not available on this device yet. You can continue using messages and your account.</string>
+	<key>chat.media.deleteFailed</key>
+	<string>Not deleted for everyone. Try again.</string>
+	<key>chat.media.metadataNotRemoved</key>
+	<string>This image was not sent. Its location and other details could not be removed.</string>
 	<key>chat.message.unsupported</key>
 	<string>This message can't be shown.</string>
 	<key>chat.send.deliveryFailed</key>

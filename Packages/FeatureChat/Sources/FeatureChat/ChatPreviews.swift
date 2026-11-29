@@ -86,6 +86,10 @@ public enum ChatPreviews {
             // An album: one item paused by the SDK, one sending.
             OutboxEntry(operationID: "al", text: "Site photos", created: day + 180, state: .sending, media: [photo, photo],
                         progress: .uploading(0.45, tiles: [.init(fraction: 0.3, paused: true), .init(fraction: 0.6)])),
+            // Deleted for everyone while it uploaded: the delete is running.
+            OutboxEntry(operationID: "dl", text: "", created: day + 200, state: .sending, media: [clip], deleting: true),
+            // That delete did not go through: said so, with Retry.
+            OutboxEntry(operationID: "df", text: "", created: day + 220, state: .failed(.typedRefusal(OutboxEntry.deleteFailed)), media: [file], deleting: true, deleteMessage: "m"),
         ] + ["peer_upgrade_required", "recipient_limit", "manifest_too_large", "quota_exceeded"].enumerated().map { index, code in
             // Not sent, each with the reason the SDK gave.
             OutboxEntry(operationID: "f-" + code, text: "", created: day + 240 + Int64(index), state: .failed(.typedRefusal(code)), media: [photo])

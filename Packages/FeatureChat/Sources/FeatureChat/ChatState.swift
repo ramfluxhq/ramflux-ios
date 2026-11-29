@@ -35,7 +35,9 @@ public struct PickedMedia: Equatable, Sendable {
     public let kind: Kind
     /// The original file name; sent unchanged only for files, never for compressed photos.
     public let name: String
-    public init(url: URL, kind: Kind, name: String) { self.url = url; self.kind = kind; self.name = name }
+    /// The picked file is over the send limit; it was not copied (`url` names no file).
+    public let tooLarge: Bool
+    public init(url: URL, kind: Kind, name: String, tooLarge: Bool = false) { self.url = url; self.kind = kind; self.name = name; self.tooLarge = tooLarge }
 }
 /// Picked media staged in the outbox and shown in the send preview; nothing is queued until the
 /// user sends. Cancel, removal and leaving the chat erase the staged files.

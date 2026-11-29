@@ -346,7 +346,11 @@ struct PickedFile: Transferable {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let target = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        guard (try? FileManager.default.copyItem(at: url, to: target)) != nil else { return nil }
+        // Checked before the copy, so a file over the limit never fills the device.
+        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, Int64(size) > ChatMediaLimits.fileBytes {
+            return PickedMedia(url: target, kind: .file, name: url.lastPathComponent, tooLarge: true)
+        }
+        guard (try? FileManager.default.copyItem(at: url, to: target)) != nil else { try? FileManager.default.removeItem(at: target); return nil }
         return PickedMedia(url: target, kind: .file, name: url.lastPathComponent)
     }
 }
@@ -476,6 +480,7 @@ enum ChatMediaText {
         case .typedRefusal("disk_full"): FeatureChatStrings.text("chat.media.deviceFull", locale: locale)
         case .typedRefusal("expired"): FeatureChatStrings.text("chat.media.expired", locale: locale)
         case .typedRefusal("large_attachments"): FeatureChatStrings.text("chat.media.notEnabled", locale: locale)
+        case .typedRefusal(OutboxEntry.deleteFailed): FeatureChatStrings.text("chat.media.deleteNotDone", locale: locale)
         case .offline: FeatureChatStrings.text("chat.offline.banner", locale: locale)
         case .localStorage: failure.message(locale: locale)
         default: FeatureChatStrings.text("chat.media.sendFailed", locale: locale)

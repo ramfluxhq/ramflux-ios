@@ -101,11 +101,15 @@ import FeatureCards
         case .confirmOutboxDelete:
             guard let id = state.pendingOutboxDelete else { return }
             state.pendingOutboxDelete = nil
-            // The row goes at once; the repository stops the upload and deletes the message for everyone.
-            state.outbox.removeAll { $0.operationID == id }
-            runOutbox { repository, account, conversation in
-                _ = await repository.deleteSendingOutbox(account: account, conversation: conversation, operationID: id)
-                return []
+            // The row shows the delete running until the repository has deleted the message for
+            // everyone (the row goes) or the delete failed (the row says so and offers Retry).
+            if let index = state.outbox.firstIndex(where: { $0.operationID == id }) { state.outbox[index].deleting = true }
+            let current = epoch
+            outboxTask = Task { [weak self, repository, account, conversation] in
+                let accepted = await repository.deleteSendingOutbox(account: account, conversation: conversation, operationID: id)
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                await self.mirrorOutbox([])
+                if !accepted { self.state.failure = .unavailableResource("chat.media.deleteFailed") }
             }
         case .openActions(let id): if visible(id) { state.actionTarget = id }
         case .closeActions: state.actionTarget = nil
@@ -231,7 +235,7 @@ import FeatureCards
             if entry.state == .sending, let known = progress[entry.operationID] ?? entry.progress { entry.progress = known } else if entry.state == .sending { entry.progress = nil }
             return entry
         }
-        state.offline = entries.contains { $0.state == .queued && !$0.paused }
+        state.offline = entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
         for outcome in admitted { emit(.messageSubmitted(outcome.messageID)) }
         if !admitted.isEmpty { refresh() }
     }

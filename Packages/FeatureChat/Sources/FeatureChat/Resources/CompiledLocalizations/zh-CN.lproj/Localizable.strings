@@ -80,6 +80,8 @@
 	<string>%1$@，%2$@</string>
 	<key>chat.media.cancelDownload</key>
 	<string>取消下载</string>
+	<key>chat.media.deleteNotDone</key>
+	<string>未能为所有人删除。</string>
 	<key>chat.media.deviceFull</key>
 	<string>此设备存储空间不足。</string>
 	<key>chat.media.download</key>
@@ -166,6 +168,8 @@
 	<string>上传将停止，该消息将为聊天中的所有人移除。</string>
 	<key>chat.outbox.deleteSending.title</key>
 	<string>要为所有人删除吗？</string>
+	<key>chat.outbox.deleting</key>
+	<string>正在为所有人删除</string>
 	<key>chat.outbox.details</key>
 	<string>发送详情</string>
 	<key>chat.outbox.discard</key>

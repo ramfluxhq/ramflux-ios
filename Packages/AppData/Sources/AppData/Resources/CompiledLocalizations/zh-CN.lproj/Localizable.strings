@@ -86,6 +86,10 @@
 	<string>此请求已变更。请重新查看。</string>
 	<key>cards.unavailable</key>
 	<string>本设备暂不支持交互卡片。你可以继续使用消息和账户功能。</string>
+	<key>chat.media.deleteFailed</key>
+	<string>未能为所有人删除。请重试。</string>
+	<key>chat.media.metadataNotRemoved</key>
+	<string>此图片未发送。无法移除其中的位置和其他信息。</string>
 	<key>chat.message.unsupported</key>
 	<string>无法显示此消息。</string>
 	<key>chat.send.deliveryFailed</key>

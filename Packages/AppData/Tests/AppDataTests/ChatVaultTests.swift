@@ -130,6 +130,327 @@ final class RecordingAssertion: MediaBackgroundAssertion {
         #expect(calls.withLock { $0 }.filter { $0 == "conversation.send" }.count == 2)
     }
 
+    /// Polls until `condition` holds (bounded), for steps that end in a task the test does not await.
+    private func eventually(_ condition: @Sendable () async -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(10)
+        while !(await condition()), ContinuousClock.now < deadline { await Task.yield() }
+        try #require(await condition())
+    }
+    private func methods(_ transport: ProxyTransport, _ method: String) -> [CoreRequest] { transport.calls.withLock { $0 }.filter { $0.method == method } }
+    private func stage(_ repo: NativeChatRepository, _ name: String = "big") async throws -> URL {
+        let outbox = try #require(await repo.mediaOutbox(account: "a"))
+        let file = outbox.appendingPathComponent(name); try Data(count: 2_000).write(to: file)
+        return file
+    }
+    private func snapshot(_ phase: String, message: String? = nil) -> JSONValue {
+        var body: [String: JSONValue] = ["direction": .string("upload"), "prepare_id": .string("p-op:0"), "generation": .number(1), "phase": .string(phase), "total_bytes": .number(2_032), "uploaded_bytes": .number(500)]
+        if let message { body["message_id"] = .string(message) }
+        return .object(body)
+    }
+
+    @Test func aLockDuringAnUploadIsResumedAfterUnlockAndATextSentMeanwhileIsDelivered() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(), first = DispatchSemaphore(value: 0), second = DispatchSemaphore(value: 0)
+        // The lock drains the running send: its call ends with an unknown outcome. The replay after unlock runs until the test lets it end.
+        peer.sends.withLock { $0 = [{ first.wait(); throw CoreFailure(code: 30, effect: .unknown, operationID: "op") },
+                                    { second.wait(); return .object(["message_id": .string("m-op"), "conversation_id": .string("c"), "delivery_state": .string("submitted")]) }] }
+        // At unlock the drained upload is listed paused; later checks find it running.
+        peer.listPaused.withLock { $0 = [true, false] }
+        let transport = ProxyTransport(peer.handle)
+        let repo = repository(transport, keys: MemoryVaultKeys())
+        let file = try await stage(repo)
+        let media = Task { await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") }
+        try await eventually { peer.mediaSends == 1 }
+        await repo.sealForLock(account: "a")
+        first.signal()
+        #expect(await media.value == .success([]))
+        #expect(FileManager.default.fileExists(atPath: file.path))
+
+        let unlock = Task { await repo.resumeAfterUnlock(account: "a") }
+        try await eventually { peer.mediaSends == 2 }
+        // The upload the lock left paused was resumed before the replay.
+        #expect(methods(transport, "attachment.transfer.resume").map { $0.body["prepare_id"] } == [.string("p-op:0")])
+        // A text sent now waits behind the replay.
+        #expect(await repo.enqueue(account: "a", conversation: "c", text: "meanwhile", operationID: "text-1") == .success([]))
+        #expect(peer.texts.withLock { $0 }.isEmpty)
+        // The SDK started the replay paused (the user never paused it): it is resumed, and the text goes.
+        await repo.transferChanged(snapshot("paused"))
+        #expect(methods(transport, "attachment.transfer.resume").count == 2)
+        #expect(await unlock.value == [SendOutcome(messageID: "m-text-1", state: .submitted)])
+        #expect(peer.texts.withLock { $0 } == ["text-1"])
+        let waiting = try #require(await repo.outbox(account: "a", conversation: "c").first)
+        #expect(waiting.operationID == "op"); #expect(!waiting.paused); #expect(waiting.state == .sending)
+        second.signal()
+        try await eventually { await repo.outbox(account: "a", conversation: "c").isEmpty }
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(methods(transport, "attachment.transfer.pause").isEmpty)
+    }
+
+    @Test func aUserPauseIsNeverResumedByThePausedSnapshotItCauses() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(), gate = DispatchSemaphore(value: 0)
+        peer.sends.withLock { $0 = [{ gate.wait(); return .object(["message_id": .string("m-op"), "conversation_id": .string("c"), "delivery_state": .string("submitted")]) }] }
+        let transport = ProxyTransport(peer.handle)
+        let repo = repository(transport, keys: MemoryVaultKeys())
+        let file = try await stage(repo)
+        var progress = await repo.sendProgress(account: "a", conversation: "c").makeAsyncIterator()
+        let media = Task { await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") }
+        while let update = await progress.next() { if !update.isEnd, case .uploading = update.progress { break } }
+        _ = await repo.setOutboxPaused(account: "a", conversation: "c", operationID: "op", paused: true)
+        await repo.transferChanged(snapshot("paused"))
+        #expect(methods(transport, "attachment.transfer.resume").isEmpty)
+        _ = await repo.setOutboxPaused(account: "a", conversation: "c", operationID: "op", paused: false)
+        gate.signal()
+        #expect(await media.value == .success([]))
+        try await eventually { await repo.outbox(account: "a", conversation: "c").isEmpty }
+    }
+
+    @Test func aReplayRefusedBecauseItsUploadNeverStoppedIsPreparedOnceMoreUnderANewKey() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer()
+        peer.sends.withLock { $0 = [{ throw CoreFailure(code: 1, effect: .none, typedName: "upload_rejected") },
+                                    { .object(["message_id": .string("m-new"), "conversation_id": .string("c"), "delivery_state": .string("submitted")]) }] }
+        let transport = ProxyTransport(peer.handle)
+        let repo = repository(transport, keys: MemoryVaultKeys())
+        let file = try await stage(repo)
+        let admitted = await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op")
+        #expect(admitted == .success([SendOutcome(messageID: "m-new", state: .submitted)]))
+        // The refused prepares were cancelled; the second send used a new key and prepared again.
+        #expect(methods(transport, "attachment.prepare.cancel").map { $0.body["prepare_id"] } == [.string("p-op:0")])
+        let keys = methods(transport, "attachment.prepare.begin").compactMap { $0.body["operation_id"]?.string }
+        #expect(keys.count == 2); #expect(keys.first == "op:0"); #expect(keys.last != "op:0")
+        #expect(await repo.outbox(account: "a", conversation: "c").isEmpty)
+    }
+
+    @Test func aReplayOfAnUploadThatOutlivedItsCallWaitsForItInsteadOfFailing() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer()
+        // Back from the background: the suspended call ended, the upload went on, and the replay is a live twin until it ends.
+        let twin: @Sendable () throws -> JSONValue = { throw CoreFailure(code: 1, effect: .none, typedName: "OperationReconciliationRequired") }
+        peer.sends.withLock { $0 = [{ throw CoreFailure(code: 30, effect: .unknown, operationID: "op") }, twin, twin,
+                                    { .object(["message_id": .string("m-op"), "conversation_id": .string("c"), "delivery_state": .string("submitted")]) }] }
+        let transport = ProxyTransport(peer.handle)
+        let repo = repository(transport, keys: MemoryVaultKeys())
+        let file = try await stage(repo)
+        #expect(await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") == .success([]))
+        #expect(await repo.outbox(account: "a", conversation: "c").first?.state == .queued)
+        #expect(await repo.resumeAfterUnlock(account: "a") == [SendOutcome(messageID: "m-op", state: .submitted)])
+        #expect(peer.mediaSends == 4)
+        #expect(await repo.outbox(account: "a", conversation: "c").isEmpty)
+    }
+
+    @Test func aSuccessThatLandsWhileSealedIsReconciledWithTheSameKeyAfterUnlock() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(), gate = DispatchSemaphore(value: 0)
+        let sent: @Sendable () throws -> JSONValue = { .object(["message_id": .string("m-op"), "conversation_id": .string("c"), "delivery_state": .string("submitted")]) }
+        peer.sends.withLock { $0 = [{ gate.wait(); return try sent() }, sent] }
+        let transport = ProxyTransport(peer.handle)
+        let keys = MemoryVaultKeys()
+        let repo = repository(transport, keys: keys)
+        let file = try await stage(repo)
+        let media = Task { await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") }
+        try await eventually { peer.mediaSends == 1 }
+        await repo.sealForLock(account: "a")
+        gate.signal()
+        _ = await media.value
+        // Dropped while sealed, but the staged file is still there: after a relaunch the entry is queued, never "not sent".
+        let relaunched = repository(transport, keys: keys)
+        #expect(await relaunched.outbox(account: "a", conversation: "c").first?.state == .queued)
+        #expect(await relaunched.resumeAfterUnlock(account: "a") == [SendOutcome(messageID: "m-op", state: .submitted)])
+        #expect(methods(transport, "conversation.send").last?.operationID?.rawValue == "op")
+        #expect(await relaunched.outbox(account: "a", conversation: "c").isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
+    // MARK: Delete for everyone while sending
+
+    /// Everything a finished delete for everyone must have done: scope-everyone delete and revoke of
+    /// the message, no staged file, and no entry left in memory or in the sealed vault.
+    private func expectDeleted(_ transport: ProxyTransport, _ file: URL, message: String, keys: MemoryVaultKeys) async {
+        let deletes = methods(transport, "conversation.delete")
+        #expect(deletes.last?.body["scope"] == .string("everyone")); #expect(deletes.last?.body["message_id"] == .string(message))
+        #expect(methods(transport, "attachment.revoke").last?.body["message_id"] == .string(message))
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(await repository(transport, keys: keys).outbox(account: "a", conversation: "c").isEmpty)
+    }
+
+    @Test func deleteWhileUploadingBeforeTheMessageIsKnownLearnsItByTheSendKey() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(), gate = DispatchSemaphore(value: 0)
+        // The cancelled upload ends the call with an unknown outcome and no snapshot named the message.
+        peer.sends.withLock { $0 = [{ gate.wait(); throw CoreFailure(code: 25, effect: .unknown, operationID: "op") },
+                                    { .object(["message_id": .string("m-op"), "conversation_id": .string("c"), "delivery_state": .string("submitted")]) }] }
+        peer.status.withLock { $0 = "cleaning" }
+        let transport = ProxyTransport(peer.handle)
+        let keys = MemoryVaultKeys()
+        let repo = repository(transport, keys: keys)
+        let file = try await stage(repo)
+        var progress = await repo.sendProgress(account: "a", conversation: "c").makeAsyncIterator()
+        let media = Task { await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") }
+        while let update = await progress.next() { if !update.isEnd, case .uploading = update.progress { break } }
+        #expect(await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(await repo.outbox(account: "a", conversation: "c").first?.deletingNow == true)
+        #expect(methods(transport, "attachment.prepare.cancel").map { $0.body } == [.object(["prepare_id": .string("p-op:0"), "generation": .unsigned(2)])])
+        gate.signal()
+        #expect(await media.value == .success([]))
+        // The replay with the same key named the message; the cancelled prepare was not cancelled twice.
+        #expect(methods(transport, "conversation.send").last?.operationID?.rawValue == "op")
+        #expect(methods(transport, "attachment.prepare.cancel").count == 1)
+        await expectDeleted(transport, file, message: "m-op", keys: keys)
+    }
+
+    @Test func deleteWhileUploadingAfterCommitUsesTheMessageFromTheSnapshot() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(), gate = DispatchSemaphore(value: 0)
+        peer.sends.withLock { $0 = [{ gate.wait(); throw CoreFailure(code: 9, effect: .none, typedName: "cancelled") }] }
+        let transport = ProxyTransport(peer.handle)
+        let keys = MemoryVaultKeys()
+        let repo = repository(transport, keys: keys)
+        let file = try await stage(repo)
+        var progress = await repo.sendProgress(account: "a", conversation: "c").makeAsyncIterator()
+        let media = Task { await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") }
+        while let update = await progress.next() { if !update.isEnd, case .uploading = update.progress { break } }
+        await repo.transferChanged(snapshot("uploading", message: "sealed-m"))
+        #expect(await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        gate.signal()
+        #expect(await media.value == .success([]))
+        #expect(methods(transport, "attachment.prepare.status").isEmpty)
+        #expect(methods(transport, "conversation.send").count == 1)
+        await expectDeleted(transport, file, message: "sealed-m", keys: keys)
+    }
+
+    @Test func deleteWhilePausedStopsTheParkedUploadAndDeletesTheMessage() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(), gate = DispatchSemaphore(value: 0)
+        peer.sends.withLock { $0 = [{ gate.wait(); throw CoreFailure(code: 9, effect: .none, typedName: "cancelled") }] }
+        let transport = ProxyTransport(peer.handle)
+        let keys = MemoryVaultKeys()
+        let repo = repository(transport, keys: keys)
+        let file = try await stage(repo)
+        var progress = await repo.sendProgress(account: "a", conversation: "c").makeAsyncIterator()
+        let media = Task { await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") }
+        while let update = await progress.next() { if !update.isEnd, case .uploading = update.progress { break } }
+        await repo.transferChanged(snapshot("uploading", message: "paused-m"))
+        _ = await repo.setOutboxPaused(account: "a", conversation: "c", operationID: "op", paused: true)
+        #expect(await media.value == .success([]))
+        #expect(await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        #expect(methods(transport, "attachment.prepare.cancel").count == 1)
+        gate.signal()
+        try await eventually { await repo.outbox(account: "a", conversation: "c").isEmpty }
+        await expectDeleted(transport, file, message: "paused-m", keys: keys)
+    }
+
+    @Test func deleteOfAPausedSendAfterARelaunchLearnsTheCommittedMessageAndDeletesIt() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer()
+        peer.sends.withLock { $0 = [{ throw CoreFailure(code: 9, effect: .none, typedName: "authority_unavailable") },
+                                    { .object(["message_id": .string("m-op"), "conversation_id": .string("c"), "delivery_state": .string("submitted")]) }] }
+        let transport = ProxyTransport(peer.handle)
+        let keys = MemoryVaultKeys()
+        let first = repository(transport, keys: keys)
+        let file = try await stage(first)
+        _ = await first.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "Caption", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op")
+        _ = await first.setOutboxPaused(account: "a", conversation: "c", operationID: "op", paused: true)
+        await first.sealForLock(account: "a")
+        // After the relaunch the upload had in fact finished before the app ended: every prepare is committed.
+        peer.status.withLock { $0 = "committed" }
+        let second = repository(transport, keys: keys)
+        #expect(await second.outbox(account: "a", conversation: "c").first?.deletableWhileSending == true)
+        #expect(await second.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        let replay = try #require(methods(transport, "conversation.send").last)
+        #expect(replay.operationID?.rawValue == "op"); #expect(replay.body["text"] == .string("Caption")); #expect(replay.body["prepares"] == .array([.object(["prepare_id": .string("p-op:0")])]))
+        #expect(methods(transport, "attachment.prepare.cancel").map { $0.body } == [.object(["prepare_id": .string("p-op:0"), "generation": .unsigned(2)])])
+        await expectDeleted(transport, file, message: "m-op", keys: keys)
+    }
+
+    @Test func deleteOfAPausedSendAfterARelaunchThatNeverCommittedOnlyStopsIt() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer()
+        peer.sends.withLock { $0 = [{ throw CoreFailure(code: 9, effect: .none, typedName: "authority_unavailable") }] }
+        let transport = ProxyTransport(peer.handle)
+        let keys = MemoryVaultKeys()
+        let first = repository(transport, keys: keys)
+        let file = try await stage(first)
+        _ = await first.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op")
+        _ = await first.setOutboxPaused(account: "a", conversation: "c", operationID: "op", paused: true)
+        await first.sealForLock(account: "a")
+        let second = repository(transport, keys: keys)
+        #expect(await second.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        #expect(methods(transport, "conversation.send").count == 1)
+        #expect(methods(transport, "attachment.prepare.cancel").count == 1)
+        #expect(methods(transport, "conversation.delete").isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(await repository(transport, keys: keys).outbox(account: "a", conversation: "c").isEmpty)
+    }
+
+    @Test func aDeleteInterruptedByTheLockIsFinishedAfterUnlockWithoutOpeningTheSealedAccount() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(), gate = DispatchSemaphore(value: 0)
+        peer.sends.withLock { $0 = [{ gate.wait(); throw CoreFailure(code: 30, effect: .unknown, operationID: "op") },
+                                    { .object(["message_id": .string("m-op"), "conversation_id": .string("c"), "delivery_state": .string("submitted")]) }] }
+        peer.status.withLock { $0 = "cleaning" }
+        let transport = ProxyTransport(peer.handle)
+        let keys = MemoryVaultKeys()
+        let repo = repository(transport, keys: keys)
+        let file = try await stage(repo)
+        var progress = await repo.sendProgress(account: "a", conversation: "c").makeAsyncIterator()
+        let media = Task { await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") }
+        while let update = await progress.next() { if !update.isEnd, case .uploading = update.progress { break } }
+        #expect(await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        await repo.sealForLock(account: "a")
+        gate.signal()
+        _ = await media.value
+        // Nothing ran against the locked account.
+        #expect(methods(transport, "attachment.prepare.status").isEmpty); #expect(methods(transport, "conversation.delete").isEmpty)
+        #expect(await repo.resumeAfterUnlock(account: "a").isEmpty)
+        await expectDeleted(transport, file, message: "m-op", keys: keys)
+    }
+
+    @Test func aFailedDeleteForEveryoneIsShownWithRetryAndRetriedAsADelete() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(), gate = DispatchSemaphore(value: 0)
+        peer.sends.withLock { $0 = [{ gate.wait(); throw CoreFailure(code: 9, effect: .none, typedName: "cancelled") }] }
+        peer.deleteFails.withLock { $0 = true }
+        let transport = ProxyTransport(peer.handle)
+        let keys = MemoryVaultKeys()
+        let repo = repository(transport, keys: keys)
+        let file = try await stage(repo)
+        var progress = await repo.sendProgress(account: "a", conversation: "c").makeAsyncIterator()
+        let media = Task { await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") }
+        while let update = await progress.next() { if !update.isEnd, case .uploading = update.progress { break } }
+        await repo.transferChanged(snapshot("uploading", message: "m-op"))
+        #expect(await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        gate.signal()
+        _ = await media.value
+        // Not done: the row says so and offers Retry; the staged file is already gone, and nothing is sent again.
+        let failed = try #require(await repo.outbox(account: "a", conversation: "c").first)
+        #expect(failed.state == .failed(.typedRefusal(OutboxEntry.deleteFailed))); #expect(failed.deleting)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(methods(transport, "attachment.revoke").isEmpty)
+        // It survives a relaunch as the same failed delete.
+        let relaunched = repository(transport, keys: keys)
+        #expect(await relaunched.outbox(account: "a", conversation: "c").first?.state == .failed(.typedRefusal(OutboxEntry.deleteFailed)))
+        peer.deleteFails.withLock { $0 = false }
+        #expect(await relaunched.retryOutbox(account: "a", conversation: "c", operationID: "op").isEmpty)
+        #expect(methods(transport, "conversation.send").count == 1)
+        #expect(Set(methods(transport, "conversation.delete").compactMap { $0.operationID?.rawValue }) == ["delete:op"])
+        await expectDeleted(transport, file, message: "m-op", keys: keys)
+    }
+
+    @Test func aDeleteThatLandsJustAfterTheSendWasAdmittedDeletesTheAdmittedMessage() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer()
+        peer.sends.withLock { $0 = [{ .object(["message_id": .string("m-op"), "conversation_id": .string("c"), "delivery_state": .string("submitted")]) }] }
+        let transport = ProxyTransport(peer.handle)
+        let keys = MemoryVaultKeys()
+        let repo = repository(transport, keys: keys)
+        let file = try await stage(repo)
+        #expect(await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") == .success([SendOutcome(messageID: "m-op", state: .submitted)]))
+        #expect(await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        await expectDeleted(transport, file, message: "m-op", keys: keys)
+    }
+
     @Test func aMissingKeyOrStagedFileNeverInventsState() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let keys = MemoryVaultKeys()
@@ -311,5 +632,40 @@ final class FakeTransients: ChatTransientSource {
         var none = 0
         for await _ in await silent.typing(account: "a", conversation: "c") { none += 1 }
         #expect(none == 0)
+    }
+}
+
+/// A scripted SDK for the send, lock and delete paths: media sends take their answers in order (an
+/// answer may wait for the test), prepare states, listed pauses and delete failures are set by the test.
+final class MediaPeer: Sendable {
+    let sends = Mutex<[@Sendable () throws -> JSONValue]>([])
+    let status = Mutex("uploading")
+    let listPaused = Mutex<[Bool]>([])
+    let deleteFails = Mutex(false)
+    let texts = Mutex<[String]>([])
+    private let started = Mutex(0)
+    var mediaSends: Int { started.withLock { $0 } }
+    @Sendable func handle(_ request: CoreRequest) throws -> JSONValue {
+        switch request.method {
+        case "attachment.enable", "attachment.revoke", "attachment.transfer.pause", "attachment.transfer.resume": return .object([:])
+        case "attachment.prepare.begin": return .object(["prepare_id": .string("p-" + (request.body["operation_id"]?.string ?? "")), "generation": .number(2), "state": .string("staged")])
+        case "attachment.prepare.status": return .object(["state": .string(status.withLock { $0 }), "generation": .number(2)])
+        case "attachment.prepare.cancel": return .object(["state": .string("cancelled")])
+        case "attachment.transfer.list":
+            let paused = listPaused.withLock { flags in flags.count > 1 ? flags.removeFirst() : (flags.first ?? false) }
+            return .object(["transfers": .array([.object(["prepare_id": .string("p-op:0"), "paused": .bool(paused), "total_bytes": .number(2_032), "unique_bytes": .number(500)])])])
+        case "conversation.delete":
+            if deleteFails.withLock({ $0 }) { throw CoreFailure(code: 9, effect: .none, typedName: "not_connected") }
+            return .object(["conversation_id": request.body["conversation_id"] ?? .null, "delivery_state": .string("submitted"), "target_message_id": request.body["message_id"] ?? .null])
+        case "conversation.send":
+            guard request.body["prepares"] != nil else {
+                texts.withLock { $0.append(request.operationID?.rawValue ?? "") }
+                return .object(["message_id": .string("m-" + (request.operationID?.rawValue ?? "")), "conversation_id": .string("c"), "delivery_state": .string("submitted")])
+            }
+            started.withLock { $0 += 1 }
+            guard let answer = sends.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) else { Issue.record("Unscripted media send"); return .null }
+            return try answer()
+        default: Issue.record("Unexpected \(request.method)"); return .null
+        }
     }
 }

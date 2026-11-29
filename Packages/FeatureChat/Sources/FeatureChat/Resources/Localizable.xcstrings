@@ -2076,6 +2076,40 @@
           }
         }
       }
+    },
+    "chat.outbox.deleting": {
+      "comment": "Status under a photo, video or file the user deleted for everyone while it uploaded, while that delete is still running.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting for everyone"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在为所有人删除"
+          }
+        }
+      }
+    },
+    "chat.media.deleteNotDone": {
+      "comment": "Line under a photo, video or file the user deleted for everyone while it uploaded, when that delete did not go through. A Retry button follows.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not deleted for everyone."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能为所有人删除。"
+          }
+        }
+      }
     }
   }
 }

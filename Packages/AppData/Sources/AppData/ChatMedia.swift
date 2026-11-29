@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import Foundation
+import RFMedia
 
 /// Where one attachment stands on this device. The SDK reports no byte progress today, so a
 /// running import is indeterminate.
@@ -30,10 +31,10 @@ public struct MediaMetadata: Sendable, Equatable, Codable, CustomStringConvertib
     public struct Thumbnail: Sendable, Equatable, Codable {
         public let width: Int
         public let height: Int
-        /// The encoded preview, at most 16,384 bytes: a baseline JPEG made on this device, or the
-        /// original's preview carried unchanged by a forward (JPEG or WebP, see `mime`).
+        /// The encoded preview, at most 16,384 bytes: a baseline JPEG made on this device.
         public let jpeg: Data
-        /// nil for a JPEG made on this device; the declared type of a forwarded preview.
+        /// nil for a JPEG made on this device (also for forwards); kept so sealed entries of an
+        /// earlier build that carried another type still decode.
         public let mime: String?
         public init(width: Int, height: Int, jpeg: Data, mime: String? = nil) { self.width = width; self.height = height; self.jpeg = jpeg; self.mime = mime }
         public var mimeType: String { mime ?? "image/jpeg" }
@@ -54,18 +55,22 @@ public struct MediaMetadata: Sendable, Equatable, Codable, CustomStringConvertib
               (1...16_384).contains(thumbnail.jpeg.count) else { return nil }
         return thumbnail
     }
-    /// What a forward sends for one item: the original's declared pixel size, duration, animation
-    /// flag and preview exactly as the message carried them. Nothing is derived from the file, so
-    /// forwarding never decodes or inspects media the user has not opened; out-of-bounds values are
-    /// left out. Nil when the original declared none of them.
-    init?(forwarding original: AttachmentRecord) {
-        var metadata = MediaMetadata(width: original.width, height: original.height, durationMs: original.durationMs.flatMap { UInt64(exactly: $0) }, animated: original.animated)
-        if let preview = original.thumbnail {
-            metadata.thumbnail = Thumbnail(width: preview.width, height: preview.height, jpeg: preview.data, mime: preview.mime.lowercased())
-            metadata.thumbnail = metadata.validThumbnail
-        }
-        guard metadata != MediaMetadata() else { return nil }
-        self = metadata
+    /// What a forward sends for one item, derived on this device from the original's bytes (which a
+    /// forward always holds before it uploads) through the same extractor as the user's own media:
+    /// pixel size from the header, a preview drawn again into a bounded JPEG without metadata, a
+    /// video's duration and poster. Nothing the original sender declared (preview, size, duration)
+    /// is relayed. Nil for files and for bytes the extractor cannot read.
+    static func forwarding(file: URL, mime: String) async -> MediaMetadata? {
+        let format = MediaSniffer.format(of: file)
+        let extracted: ExtractedMetadata?
+        if format.isVideo { extracted = await MediaMetadataExtractor.video(file: file) }
+        else if format.isImage, mime.lowercased().hasPrefix("image/") {
+            extracted = MediaMetadataExtractor.image(file: file, animated: (MediaSniffer.header(of: file)?.frames ?? 1) > 1)
+        } else { extracted = nil }
+        guard let extracted else { return nil }
+        let metadata = MediaMetadata(width: extracted.width, height: extracted.height, durationMs: extracted.durationMs, animated: extracted.animated,
+                                     thumbnail: extracted.thumbnail.map { Thumbnail(width: $0.width, height: $0.height, jpeg: $0.jpeg) })
+        return metadata == MediaMetadata() ? nil : metadata
     }
     /// Budget for all previews of one message while the node publishes no limit of its own.
     static let thumbnailCeiling = 98_304
@@ -148,7 +153,7 @@ enum MediaRefusal {
     /// `stale_generation` is retried quietly on the next flush.
     static func sendFailure(_ code: String?, failure: AppFailure) -> AppFailure {
         switch code {
-        case "peer_upgrade_required"?, "recipient_limit"?, "file_too_large"?, "manifest_too_large"?, "disk_full"?, "quota_exceeded"?, "expired"?, "large_attachments"?: .typedRefusal(code ?? "")
+        case "peer_upgrade_required"?, "recipient_limit"?, "file_too_large"?, "manifest_too_large"?, "disk_full"?, "quota_exceeded"?, "expired"?, "large_attachments"?, "upload_rejected"?: .typedRefusal(code ?? "")
         case "authority_unavailable"?, "stream_closed"?, "not_ready"?: .offline
         case "cancelled"?: .typedRefusal(OutboxEntry.userCancelled)
         case "stale_generation"?: .outcomeUnknown
