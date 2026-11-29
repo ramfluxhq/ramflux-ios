@@ -151,6 +151,9 @@ class RealRunTestCase: XCTestCase {
 
     func textField(_ id: String) -> XCUIElement { app.textFields.matching(identifier: id).firstMatch }
     func element(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+    /// A button by its label or identifier. The keyboard's keys are buttons of the same application, so a label that a key
+    /// also carries (the Return key of a field with a submit label reads "Continue" or "继续") can resolve to the key: such
+    /// steps use the control's own identifier instead.
     func button(_ label: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label == %@ OR identifier == %@", label, label)).firstMatch }
     func text(containing fragment: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", fragment, fragment)).firstMatch
@@ -200,13 +203,27 @@ class RealRunTestCase: XCTestCase {
 
     /// The control's and the keyboard's vertical extent in points, for the failure detail.
     func keyboardGeometry(_ element: XCUIElement) -> String {
-        let keyboard = app.keyboards.firstMatch.frame
-        return " (control y \(Int(element.frame.minY))-\(Int(element.frame.maxY)), keyboard top \(Int(keyboard.minY)), window height \(Int(app.frame.height)))"
+        let top = keyboardTop() ?? app.keyboards.firstMatch.frame.minY
+        return " (control y \(Int(element.frame.minY))-\(Int(element.frame.maxY)), keyboard top \(Int(top)), window height \(Int(app.frame.height)))"
+    }
+    /// The top edge of the area the keyboard covers, or nil when no keyboard is up. The keyboard element holds the keys only;
+    /// when the system shows its suggestion bar above them (for example with more than one input language), the bar covers
+    /// the page as well, so its top counts.
+    func keyboardTop() -> CGFloat? {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return nil }
+        var top = keyboard.frame.minY
+        let bar = app.otherElements.matching(identifier: "SystemInputAssistantView").firstMatch
+        if bar.exists {
+            let frame = bar.frame
+            if frame.height > 0, frame.minY < top, frame.maxY >= top - 1 { top = frame.minY }
+        }
+        return top
     }
     /// Whether the keyboard is up and the centre of `element` lies at or below its top edge (under it or scrolled past it).
     func keyboardBelowOrCovers(_ element: XCUIElement) -> Bool {
-        let keyboard = app.keyboards.firstMatch
-        return keyboard.exists && element.frame.height > 0 && element.frame.midY >= keyboard.frame.minY
+        guard let top = keyboardTop() else { return false }
+        return element.frame.height > 0 && element.frame.midY >= top
     }
     /// Scrolls the page upward in the area above the keyboard (at most eight drags) until `element` sits above the keyboard.
     /// Each drag starts on plain text that lies outside every button and field (a page scrolls only from its content, and a
@@ -216,7 +233,7 @@ class RealRunTestCase: XCTestCase {
         let keyboard = app.keyboards.firstMatch
         for _ in 0..<8 where keyboardBelowOrCovers(element) {
             let screen = app.windows.firstMatch.frame
-            let top = screen.height * 0.25, bottom = keyboard.frame.minY - 12
+            let top = screen.height * 0.25, bottom = (keyboardTop() ?? keyboard.frame.minY) - 12
             guard screen.height > 0, bottom - top > 60 else { return }
             // One snapshot of the page (the live queries race with the keyboard's keys): the controls, then plain text clear of them.
             guard let page = try? app.snapshot() else { return }

@@ -12,16 +12,16 @@ final class RealRunFlowTests: RealRunTestCase {
         if Self.variant.nodeKeyChanged { keyChangedCapturePass(); return }
         flow("01-onboarding") {
             try tap(element("shell-accounts"), "Accounts button on the empty shell")
-            try tap(button("Add account"), "Add account")
+            try tap(element("picker-add-account"), "Add account")
             // S02: change the node to the local origin, typed in full with its http scheme.
             try openNodeAddress()
             let field = try require(textField("onboarding-address"), "node address field")
             field.tap(); field.typeText(config.origin)
             snap("01-address-typed")
             // Strict (no opt-in): the address step keeps its primary above the keyboard at every text size (D-3.6).
-            try tap(button("Continue"), "Continue (check address)")
+            try tap(element("onboarding-address-check-hit"), "Continue (check address)")
             Thread.sleep(forTimeInterval: 1)
-            try tap(button("Continue"), "Continue (connect to the origin)", timeout: 30)
+            try tap(element("onboarding-address-connect-hit"), "Continue (connect to the origin)", timeout: 30)
             // Trust this node: the details hold the operator key entry and the key fingerprint.
             try tap(element("onboarding-node-details"), "node details", timeout: 40)
             capture("trust-details-open")
@@ -42,14 +42,14 @@ final class RealRunFlowTests: RealRunTestCase {
             snap("01-fingerprint")
             guard shown.contains(config.fingerprint) else { throw FlowStop.fail("fingerprint shown (\(shown)) differs from node-facts \(config.fingerprint)") }
             // The page itself brings the confirmation above the keyboard once the typed key matches (D-3.6): no driver scrolling.
-            try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:'")).firstMatch, "fingerprint confirmation")
-            try tap(button("Create an account"), "Create an account (node saved)", timeout: 30)
+            try tap(hostConfirm(), "fingerprint confirmation")
+            try tap(button(t("Create an account", "创建账户")), "Create an account (node saved)", timeout: 30)
             // N01: display name, then create.
             let nameInput = try require(textField("n01-name"), "display name field")
             nameInput.tap(); nameInput.typeText(RunSecrets.displayName)
             snap("01-create-n01")
             // Opt-in: at accessibility text sizes the name step's actions scroll with the content, below the name field.
-            try tap(button("Create account"), "Create account", scrollAboveKeyboard: true)
+            try tap(element("n01-create"), "Create account", scrollAboveKeyboard: true)
             Self.sensitive = true
             try tap(button("Show recovery phrase once"), "Show recovery phrase once", timeout: 60)
             let phrase = try require(app.otherElements["Private recovery phrase display"], "recovery phrase display", timeout: 30)
@@ -881,9 +881,9 @@ final class RealRunFlowTests: RealRunTestCase {
             }
             snap("01k-address-prefilled")
             // Strict (no opt-in): the address step keeps its primary above the keyboard at every text size (D-3.6).
-            try tap(button("Continue"), "Continue (check address)")
+            try tap(element("onboarding-address-check-hit"), "Continue (check address)")
             Thread.sleep(forTimeInterval: 1)
-            try tap(button("Continue"), "Continue (connect to the origin)", timeout: 30)
+            try tap(element("onboarding-address-connect-hit"), "Continue (connect to the origin)", timeout: 30)
             try require(element("onboarding-node-key-changed"), "key-changed warning on the trust step", timeout: 40)
             snap("01k-trust-key-changed")
             let keyInput = try require(textField("onboarding-operator-key"), "operator key field", timeout: 20)

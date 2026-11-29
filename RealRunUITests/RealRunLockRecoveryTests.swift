@@ -270,9 +270,9 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             let field = try require(textField("onboarding-address"), "node address field")
             field.tap(); field.typeText(config.origin)
             // Strict (no opt-in): the address step keeps its primary above the keyboard at every text size (D-3.6).
-            try tap(button(t("Continue", "继续")), "Continue (check address)")
+            try tap(element("onboarding-address-check-hit"), "Continue (check address)")
             Thread.sleep(forTimeInterval: 1)
-            try tap(button(t("Continue", "继续")), "Continue (connect to the origin)", timeout: 30)
+            try tap(element("onboarding-address-connect-hit"), "Continue (connect to the origin)", timeout: 30)
             // Trust this node: the details hold the operator key entry and the key fingerprint.
             try tap(element("onboarding-node-details"), "node details", timeout: 40)
             capture("trust-details-open")
