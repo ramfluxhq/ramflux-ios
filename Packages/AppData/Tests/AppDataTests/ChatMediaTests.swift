@@ -171,6 +171,43 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         #expect(!(await engine.setPaused("a", operationID: "op", paused: true)))
     }
 
+    @Test func cancelWhileUploadingCancelsEveryPrepareAndHandsBackTheMessageToDelete() async throws {
+        let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
+        let release = DispatchSemaphore(value: 0)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "attachment.enable": return .object([:])
+            case "attachment.prepare.begin": return .object(["prepare_id": .string("p" + String(request.body["operation_id"]?.string?.last ?? "?")), "generation": .number(3), "state": .string("staged")])
+            case "attachment.prepare.cancel": return .object(["state": .string("cancelled")])
+            case "conversation.send":
+                release.wait()
+                // The cancelled prepares end the upload inside the call.
+                throw CoreFailure(code: 9, effect: .none, typedName: "cancelled")
+            default: Issue.record("Unexpected \(request.method)"); return .null
+            }
+        }
+        let engine = ChatMediaEngine(gateway: ProxyGateway(proxy: SDKProxy(client: RamfluxClient(transport: transport))), store: MediaStore(base: root))
+        let store = MediaStore(base: root); try store.prepare(store.outbox("a"))
+        let items = try (0..<2).map { index in
+            let file = store.outbox("a").appendingPathComponent("f\(index)"); try Data(count: 10).write(to: file)
+            return MediaUpload(file: file, fileName: "IMG_\(index).jpg", mime: "image/jpeg")
+        }
+        var updates = await engine.progressUpdates(account: "a", conversation: "c").makeAsyncIterator()
+        let sending = Task { await engine.send("a", conversation: "c", groupID: nil, caption: "", items: items, operationID: "op") }
+        while let update = await updates.next() { if case .uploading = update.progress { break } }
+        // Not uploading yet in another send: nothing to stop.
+        #expect(!(await engine.requestDelete("a", operationID: "other")))
+        await engine.transferChanged(.object(["direction": .string("upload"), "prepare_id": .string("p0"), "generation": .number(3), "phase": .string("uploading"),
+                                              "message_id": .string("sealed-message"), "total_bytes": .number(26), "uploaded_bytes": .number(5)]))
+        #expect(await engine.requestDelete("a", operationID: "op"))
+        let cancels = transport.calls.withLock { $0 }.filter { $0.method == "attachment.prepare.cancel" }
+        #expect(cancels.map(\.body) == [.object(["prepare_id": .string("p0"), "generation": .unsigned(3)]), .object(["prepare_id": .string("p1"), "generation": .unsigned(3)])])
+        release.signal()
+        #expect(await sending.value == .failure(.typedRefusal(OutboxEntry.userDeleted)))
+        #expect(await engine.takeDeletedMessage("a", operationID: "op") == "sealed-message")
+        #expect(await engine.takeDeletedMessage("a", operationID: "op") == nil)
+    }
+
     @Test func sendRefusalsThatARetryCannotFixAreTyped() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in

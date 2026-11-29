@@ -94,6 +94,19 @@ import FeatureCards
                 _ = await repository.setOutboxPaused(account: account, conversation: conversation, operationID: id, paused: pausing)
                 return []
             }
+        case .requestOutboxDelete(let id):
+            guard state.outbox.first(where: { $0.operationID == id })?.deletableWhileSending == true else { return }
+            state.pendingOutboxDelete = id
+        case .cancelOutboxDelete: state.pendingOutboxDelete = nil
+        case .confirmOutboxDelete:
+            guard let id = state.pendingOutboxDelete else { return }
+            state.pendingOutboxDelete = nil
+            // The row goes at once; the repository stops the upload and deletes the message for everyone.
+            state.outbox.removeAll { $0.operationID == id }
+            runOutbox { repository, account, conversation in
+                _ = await repository.deleteSendingOutbox(account: account, conversation: conversation, operationID: id)
+                return []
+            }
         case .openActions(let id): if visible(id) { state.actionTarget = id }
         case .closeActions: state.actionTarget = nil
         case .selectText(let id): state.actionTarget = nil; if visible(id) { state.textSelectionTarget = id }

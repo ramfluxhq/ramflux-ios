@@ -68,6 +68,9 @@ public struct ChatScreen: View {
                     }.padding(theme.gap) }
                 }
             }
+            .sheet(isPresented: Binding(get: { state.pendingOutboxDelete != nil }, set: { if !$0 { onAction(.cancelOutboxDelete) } })) {
+                if let id = state.pendingOutboxDelete { OutboxDeleteConfirmation(operationID: id, onAction: onAction) }
+            }
             .sheet(isPresented: Binding(get: { state.reactionTarget != nil }, set: { if !$0 { onAction(.cancelReaction) } })) {
                 RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
                     Text(FeatureChatStrings.text("chat.reaction.title", locale: locale)).rfFont(.page)

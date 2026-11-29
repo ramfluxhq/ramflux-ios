@@ -1940,6 +1940,40 @@
           }
         }
       }
+    },
+    "chat.outbox.deleteSending.title": {
+      "comment": "Title of the confirmation shown when the user cancels a photo, video or file that is already uploading.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete for everyone?"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要为所有人删除吗？"
+          }
+        }
+      }
+    },
+    "chat.outbox.deleteSending.fact": {
+      "comment": "Body of the confirmation shown when the user cancels an uploading photo, video or file: stopping it deletes the message for everyone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The upload stops and the message is removed for everyone in the chat."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传将停止，该消息将为聊天中的所有人移除。"
+          }
+        }
+      }
     }
   }
 }

@@ -150,6 +150,10 @@
 	<string>Cancel</string>
 	<key>chat.outbox.cancelled</key>
 	<string>Cancelled</string>
+	<key>chat.outbox.deleteSending.fact</key>
+	<string>The upload stops and the message is removed for everyone in the chat.</string>
+	<key>chat.outbox.deleteSending.title</key>
+	<string>Delete for everyone?</string>
 	<key>chat.outbox.details</key>
 	<string>Send details</string>
 	<key>chat.outbox.discard</key>

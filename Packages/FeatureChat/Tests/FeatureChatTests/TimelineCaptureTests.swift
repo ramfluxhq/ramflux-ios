@@ -95,6 +95,9 @@ struct TimelineCaptureTests {
             ForEach(rows, id: \.id) { TimelineRow(item: $0, isGroup: false, onAction: { _ in }) }
         }
         try capture(timeline.padding(.vertical, 8).frame(width: variant.width), name: "\(variant)".replacingOccurrences(of: "media-send", with: "media-transfer"), theme: theme, variant: variant)
+        // Cancel of an uploading send asks first: it deletes the message for everyone.
+        let confirmation = OutboxDeleteConfirmation(operationID: "s2", onAction: { _ in })
+        try capture(confirmation.frame(width: variant.width, height: 360), name: "\(variant)".replacingOccurrences(of: "media-send", with: "media-delete-sending"), theme: theme, variant: variant)
     }
 
     private func capture(_ content: some View, name: String, theme: RFTheme, variant: MediaVariant) throws {

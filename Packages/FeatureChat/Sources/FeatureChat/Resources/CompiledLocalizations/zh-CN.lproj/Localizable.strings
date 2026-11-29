@@ -150,6 +150,10 @@
 	<string>取消</string>
 	<key>chat.outbox.cancelled</key>
 	<string>已取消</string>
+	<key>chat.outbox.deleteSending.fact</key>
+	<string>上传将停止，该消息将为聊天中的所有人移除。</string>
+	<key>chat.outbox.deleteSending.title</key>
+	<string>要为所有人删除吗？</string>
 	<key>chat.outbox.details</key>
 	<string>发送详情</string>
 	<key>chat.outbox.discard</key>

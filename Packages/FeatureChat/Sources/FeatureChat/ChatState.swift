@@ -88,6 +88,8 @@ public struct ChatState: Equatable, Sendable {
     public var offline = false
     public var failure: AppFailure?
     public var pendingDelete: PendingMessageDelete?
+    /// The uploading media send the user asked to stop; the delete-for-everyone confirmation is open.
+    public var pendingOutboxDelete: String?
     public var composer: ComposerIntent?
     /// The message whose action menu (reactions, reply, copy, edit, delete) is open.
     public var actionTarget: String?

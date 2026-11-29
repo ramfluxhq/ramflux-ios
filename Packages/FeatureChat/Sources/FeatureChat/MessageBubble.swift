@@ -184,6 +184,11 @@ struct OutboxBubble: View {
                 .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
                 .accessibilityIdentifier("outbox-resume-" + entry.operationID)
         }
+        if entry.deletableWhileSending {
+            Button(FeatureChatStrings.text("chat.outbox.cancel", locale: locale)) { onAction(.requestOutboxDelete(entry.operationID)) }
+                .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                .accessibilityIdentifier("outbox-delete-" + entry.operationID)
+        }
         if entry.state == .cancelled {
             Button(FeatureChatStrings.text("chat.outbox.sendAgain", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
                 .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
@@ -264,6 +269,23 @@ struct OutboxMediaTiles: View {
         case .failed: KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).padding(2).background(theme.overlay, in: Circle())
         case .cancelled: KitIcon(name: "ban", size: KitMetrics.iconInfo, tint: theme.secondary).padding(2).background(theme.overlay, in: Circle())
         }
+    }
+}
+
+/// The confirmation before an uploading media send is stopped: once the upload has started the
+/// message may already be sealed for the recipients, so stopping it deletes it for everyone.
+struct OutboxDeleteConfirmation: View {
+    let operationID: String
+    let onAction: (ChatAction) -> Void
+    @Environment(\.locale) private var locale
+    @Environment(\.rfTheme) private var theme
+    var body: some View {
+        RFPage { VStack(alignment: .leading, spacing: theme.gap) {
+            Text(FeatureChatStrings.text("chat.outbox.deleteSending.title", locale: locale)).rfFont(.page)
+            Text(FeatureChatStrings.text("chat.outbox.deleteSending.fact", locale: locale))
+            RFHostConfirmationActions(summary: FeatureChatStrings.text("chat.delete.everyone.summary", locale: locale), enabled: true, destructive: true,
+                                      confirm: { onAction(.confirmOutboxDelete) }, cancel: { onAction(.cancelOutboxDelete) }).id(operationID)
+        }.padding(theme.gap) }
     }
 }
 

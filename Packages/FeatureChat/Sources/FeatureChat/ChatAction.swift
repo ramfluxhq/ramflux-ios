@@ -11,6 +11,8 @@ public enum ChatAction: Equatable, Sendable, CustomStringConvertible {
     case cancelOutbox(String)
     /// Pauses or resumes a media send while it uploads.
     case pauseOutbox(String), resumeOutbox(String)
+    /// Cancel of a media send whose upload has started: asks first, then deletes it for everyone.
+    case requestOutboxDelete(String), confirmOutboxDelete, cancelOutboxDelete
     case openActions(String), closeActions
     /// Shows a message's text with system selection (from the message actions); a long press on a bubble opens the actions.
     case selectText(String), closeTextSelection

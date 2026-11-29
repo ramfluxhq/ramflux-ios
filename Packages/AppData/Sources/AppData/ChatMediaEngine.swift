@@ -122,6 +122,11 @@ actor ChatMediaEngine {
     /// snapshot of a resumed send arrives.
     private var listed: [String: (unique: UInt64, total: UInt64)] = [:]
     private var feed: Task<Void, Never>?
+    /// Sends the user deleted for everyone while they uploaded.
+    private var deleteRequested: Set<String> = []
+    /// The message each deleted send produced (from a snapshot or the send's completion), for the
+    /// caller's delete for everyone. Never logged.
+    private var deletedMessages: [String: String] = [:]
     private let clock: @Sendable () -> ContinuousClock.Instant
     init(gateway: ProxyGateway, store: MediaStore, pause: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .milliseconds($0)) },
          clock: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }) {
@@ -216,6 +221,37 @@ actor ChatMediaEngine {
         var done: UInt64 = 0, total: UInt64 = 0
         for prepare in prepares { guard let seed = listed[prepare], seed.total > 0 else { return nil }; done += min(seed.unique, seed.total); total += seed.total }
         return total > 0 ? Double(done) / Double(total) : nil
+    }
+
+    /// Stops a send that is uploading in this process because the user deleted it for everyone:
+    /// every prepare it began is cancelled (`attachment.prepare.cancel`, which after commit retires
+    /// the grants), so `conversation.send` ends and the send answers `userDeleted`. False when the
+    /// send is not uploading here.
+    func requestDelete(_ account: String, operationID: String) async -> Bool {
+        let key = account + "\u{0}" + operationID
+        guard uploads[key] != nil, !deleteRequested.contains(key) else { return uploads[key] != nil }
+        deleteRequested.insert(key)
+        if let message = uploads[key]?.messageID { deletedMessages[key] = message }
+        for prepare in begun[key] ?? [] {
+            do { _ = try await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare.id), "generation": .unsigned(prepare.generation)])) }
+            catch { EventDiagnostics.note("media delete cancel refused code=\(Self.code(error) ?? "none")") }
+        }
+        return true
+    }
+
+    /// The message a deleted send produced, once; nil when it never got one.
+    func takeDeletedMessage(_ account: String, operationID: String) -> String? { deletedMessages.removeValue(forKey: account + "\u{0}" + operationID) }
+
+    /// Cancels the prepares of a send that is not running here (a paused send after a relaunch):
+    /// the current generation comes from `attachment.prepare.status`. Best effort.
+    func cancelPrepares(_ account: String, prepares: [String]) async {
+        for prepare in prepares {
+            do {
+                let status = try await gateway.call(.attachmentPrepareStatus, account: account, body: .object(["prepare_id": .string(prepare)]))
+                guard let generation = MessagePage.unsigned(status["generation"]) else { continue }
+                _ = try await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare), "generation": .unsigned(generation)]))
+            } catch { EventDiagnostics.note("media delete cancel refused code=\(Self.code(error) ?? "none")") }
+        }
     }
 
     /// Pauses (or resumes) every prepare of a send that is uploading in this process
@@ -354,7 +390,7 @@ actor ChatMediaEngine {
         let key = account + "\u{0}" + operationID
         cancellable.insert(key); begun[key] = []
         defer {
-            cancellable.remove(key); cancelRequested.remove(key); begun[key] = nil
+            cancellable.remove(key); cancelRequested.remove(key); begun[key] = nil; deleteRequested.remove(key)
             if let upload = uploads.removeValue(forKey: key) { for prepare in upload.prepares { prepareOwner[prepare.id] = nil; listed[prepare.id] = nil } }
         }
         let total = items.reduce(UInt64(0)) { $0 + UInt64(max(0, (try? $1.file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)) }
@@ -386,9 +422,18 @@ actor ChatMediaEngine {
             stage = "conversation.send"
             let result = try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID, deadline: ProxyGateway.mediaSendDeadlineMilliseconds)
             let outcome = try NativeChatRepository.outcome(result, conversation: conversation)
+            if deleteRequested.contains(key) {
+                // Admitted before the cancel landed: the caller deletes the message for everyone.
+                deletedMessages[key] = outcome.messageID
+                return .failure(.typedRefusal(OutboxEntry.userDeleted))
+            }
             if outcome.state == .submitted { for item in items { try? FileManager.default.removeItem(at: item.file) } }
             return .success(outcome)
         } catch {
+            if deleteRequested.contains(key) {
+                if let message = uploads[key]?.messageID { deletedMessages[key] = message }
+                return .failure(.typedRefusal(OutboxEntry.userDeleted))
+            }
             if cancelRequested.contains(key) {
                 for prepare in begun[key] ?? [] {
                     _ = try? await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare.id), "generation": .unsigned(prepare.generation)]))
