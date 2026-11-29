@@ -11,10 +11,22 @@
             "value": "Card content unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードの内容を表示できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "卡片内容不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片內容無法使用"
           }
         }
       }
@@ -28,10 +40,22 @@
             "value": "This card is closed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このカードは終了しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此卡片已关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此卡片已關閉"
           }
         }
       }
@@ -45,10 +69,22 @@
             "value": "This card is out of sync; actions are paused"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このカードは同期されていないため、操作を停止しています"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此卡片未同步，操作已暂停"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此卡片未同步，操作已暫停"
           }
         }
       }
@@ -62,10 +98,22 @@
             "value": "Sending…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信中…"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在发送…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在傳送…"
           }
         }
       }
@@ -79,10 +127,22 @@
             "value": "Still writing"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "仍在输入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍在輸入"
           }
         }
       }
@@ -96,10 +156,22 @@
             "value": "Not shown in this app"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリでは表示されません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此应用无法显示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 App 無法顯示"
           }
         }
       }
@@ -113,10 +185,22 @@
             "value": "This part of the card is not supported in this app"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードのこの部分は、このアプリでは対応していません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此应用不支持卡片的这一部分"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 App 不支援卡片的這個部分"
           }
         }
       }
@@ -130,10 +214,22 @@
             "value": "This link cannot be opened"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリンクは開けません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法打开此链接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開啟此連結"
           }
         }
       }
@@ -147,10 +243,22 @@
             "value": "Decide in tasks"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクで判断"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请在任务中决定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在任務中決定"
           }
         }
       }
@@ -164,10 +272,22 @@
             "value": "Request"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエスト"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求"
           }
         }
       }
@@ -181,10 +301,22 @@
             "value": "Open a page on %@?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ のページを開きますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "要打开 %@ 上的网页吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要開啟 %@ 上的網頁嗎？"
           }
         }
       }
@@ -198,10 +330,22 @@
             "value": "The agent chose this link. It opens in your browser; check the address before you continue."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリンクはエージェントが選びました。ブラウザで開きます。続行する前にアドレスを確認してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此链接由智能体提供，将在浏览器中打开。继续前请核对网址。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此連結由智慧代理提供，將在瀏覽器中開啟。繼續前請先確認網址。"
           }
         }
       }
@@ -215,10 +359,22 @@
             "value": "Open"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開く"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟"
           }
         }
       }
@@ -232,7 +388,19 @@
             "value": "Cancel"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "取消"
@@ -249,10 +417,22 @@
             "value": "Generating"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "生成中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "產生中"
           }
         }
       }
@@ -266,7 +446,19 @@
             "value": "Submitting..."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信中..."
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提交中..."
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "提交中..."
@@ -283,10 +475,22 @@
             "value": "Waiting for confirmation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認待ち"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "等待确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待確認"
           }
         }
       }
@@ -300,10 +504,22 @@
             "value": "Waiting for you"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作待ち"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "等待你处理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待你處理"
           }
         }
       }
@@ -317,10 +533,22 @@
             "value": "Closed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已關閉"
           }
         }
       }
@@ -334,7 +562,19 @@
             "value": "Updated"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新済み"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已更新"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已更新"
@@ -351,10 +591,22 @@
             "value": "Could not send"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信できませんでした"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "发送失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法傳送"
           }
         }
       }
@@ -368,10 +620,22 @@
             "value": "Could not send. Your input is kept."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信できませんでした。入力内容は保持されています。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "发送失败，你的输入已保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法傳送，你的輸入已保留。"
           }
         }
       }
@@ -385,10 +649,22 @@
             "value": "Content updated"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容が更新されました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "内容已更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "內容已更新"
           }
         }
       }
@@ -402,10 +678,22 @@
             "value": "The version you saw has changed. Review the new version before deciding."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示していたバージョンが変更されました。判断する前に新しいバージョンを確認してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "你看到的版本已变化。请先查看新版本再做决定。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你看到的版本已有變更。請先查看新版本再做決定。"
           }
         }
       }
@@ -419,7 +707,19 @@
             "value": "Resync"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再同期"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新同步"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "重新同步"
@@ -436,10 +736,22 @@
             "value": "Nothing to show"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示する項目はありません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "没有内容"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有內容"
           }
         }
       }
@@ -453,10 +765,22 @@
             "value": "Show all (%lld)"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて表示（%lld）"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "显示全部（%lld）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示全部（%lld）"
           }
         }
       }
@@ -470,10 +794,22 @@
             "value": "Close"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉"
           }
         }
       }
@@ -487,10 +823,22 @@
             "value": "Image unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像を表示できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "图片不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圖片無法使用"
           }
         }
       }
@@ -504,10 +852,22 @@
             "value": "Approval request"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認リクエスト"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审批请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核准請求"
           }
         }
       }
@@ -521,10 +881,22 @@
             "value": "The agent says:"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントからのメッセージ:"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "智能体说："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智慧代理說："
           }
         }
       }
@@ -538,10 +910,22 @@
             "value": "Allow"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "允许"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許"
           }
         }
       }
@@ -555,10 +939,22 @@
             "value": "Deny"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒絕"
           }
         }
       }
@@ -572,10 +968,22 @@
             "value": "Confirm"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確定"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認"
           }
         }
       }
@@ -589,10 +997,22 @@
             "value": "Confirm this approval"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この承認を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "确认此审批"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認此核准"
           }
         }
       }
@@ -606,10 +1026,22 @@
             "value": "Requested by %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエスト元: %@"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请求人：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求者：%@"
           }
         }
       }
@@ -623,10 +1055,22 @@
             "value": "Risk: %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リスク: %@"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "风险：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "風險：%@"
           }
         }
       }
@@ -640,10 +1084,22 @@
             "value": "From %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提供元: %@"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "来自 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自 %@"
           }
         }
       }
@@ -657,10 +1113,22 @@
             "value": "Waiting to start"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始待ち"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "等待开始"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待開始"
           }
         }
       }
@@ -674,10 +1142,22 @@
             "value": "Delivered"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配信済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已送达"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已送達"
           }
         }
       }
@@ -691,10 +1171,22 @@
             "value": "Running"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "运行中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行中"
           }
         }
       }
@@ -708,7 +1200,19 @@
             "value": "Completed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已完成"
@@ -725,10 +1229,22 @@
             "value": "Refused"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否されました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕"
           }
         }
       }
@@ -742,7 +1258,19 @@
             "value": "Cancelled"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル済み"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已取消"
@@ -759,10 +1287,22 @@
             "value": "Steps (%1$lld of %2$lld)"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ（%1$lld / %2$lld）"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "步骤（%1$lld / %2$lld）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步驟（%1$lld / %2$lld）"
           }
         }
       }
@@ -776,10 +1316,22 @@
             "value": "The task ended. Steps are kept."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクは終了しました。ステップは保持されています。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务已结束，步骤已保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務已結束，步驟已保留。"
           }
         }
       }
@@ -793,10 +1345,22 @@
             "value": "Chart"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グラフ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "图表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圖表"
           }
         }
       }
@@ -810,7 +1374,19 @@
             "value": "Table"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表格"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "表格"
@@ -827,10 +1403,22 @@
             "value": "No data for this period"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この期間のデータはありません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此时段没有数据"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此時段沒有資料"
           }
         }
       }
@@ -844,10 +1432,22 @@
             "value": "No rows"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行がありません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "没有行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有資料列"
           }
         }
       }
@@ -861,10 +1461,22 @@
             "value": "Showing %1$lld of %2$lld"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld 件中 %1$lld 件を表示"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "显示 %1$lld / 共 %2$lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示 %1$lld / 共 %2$lld"
           }
         }
       }
@@ -878,7 +1490,19 @@
             "value": "Yes"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はい"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "是"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "是"
@@ -895,7 +1519,19 @@
             "value": "No"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いいえ"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "否"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "否"
@@ -912,10 +1548,22 @@
             "value": "Too many cards are active. Try again in a moment."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効なカードが多すぎます。しばらくしてからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "活动的卡片过多。请稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟用中的卡片過多。請稍後再試。"
           }
         }
       },
@@ -930,10 +1578,22 @@
             "value": "Your edit was replaced by a newer version."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの編集は、新しいバージョンに置き換えられました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "你的修改已被较新的版本替换。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的編輯已被較新的版本取代。"
           }
         }
       },
@@ -948,10 +1608,22 @@
             "value": "This content changed. Check it and try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この内容は変更されました。確認してからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此内容已更改。请检查后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此內容已變更。請檢查後再試一次。"
           }
         }
       },
@@ -966,10 +1638,22 @@
             "value": "Opens the image full screen"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像を全画面で開きます"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "全屏打开图片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以全螢幕開啟圖片"
           }
         }
       },
@@ -984,7 +1668,19 @@
             "value": "%lld %%"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld %%"
@@ -1001,7 +1697,19 @@
             "value": "%1$@ · %2$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -1018,7 +1726,19 @@
             "value": "%1$@: %2$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：%2$@"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@：%2$@"
@@ -1035,10 +1755,22 @@
             "value": "Run conformance"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適合性チェックを実行"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "运行一致性检查"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行一致性檢查"
           }
         }
       }
@@ -1052,10 +1784,22 @@
             "value": "Card gallery"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードギャラリー"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "卡片样例库"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片範例庫"
           }
         }
       }

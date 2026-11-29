@@ -150,7 +150,7 @@ targets:
         RamfluxAppGroup: $(RAMFLUX_APP_GROUP)
         RamfluxKeychainGroup: $(RAMFLUX_KEYCHAIN_GROUP)
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, zh-CN]
+        CFBundleLocalizations: [en, ja, zh-CN, zh-Hant]
         RamfluxUsernameDirectoryURL: $(RAMFLUX_USERNAME_DIRECTORY_URL)
         RamfluxUsernameDirectoryID: $(RAMFLUX_USERNAME_DIRECTORY_ID)
         RamfluxUsernameDirectoryPublicKey: $(RAMFLUX_USERNAME_DIRECTORY_PUBLIC_KEY)
@@ -199,7 +199,7 @@ targets:
       path: build/NotificationService-Info.plist
       properties:
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, zh-CN]
+        CFBundleLocalizations: [en, ja, zh-CN, zh-Hant]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

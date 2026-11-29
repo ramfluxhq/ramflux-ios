@@ -16,6 +16,18 @@
             "state": "translated",
             "value": "表情回应"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアクション"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表情回應"
+          }
         }
       }
     },
@@ -32,6 +44,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "消息"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊息"
           }
         }
       }
@@ -50,6 +74,18 @@
             "state": "translated",
             "value": "此聊天的消息将在这里显示。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このチャットのメッセージがここに表示されます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此聊天的訊息會顯示在這裡。"
+          }
         }
       }
     },
@@ -66,6 +102,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯"
           }
         }
       }
@@ -84,6 +132,18 @@
             "state": "translated",
             "value": "此操作不会删除他人设备上的副本。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "他の人のデバイスにあるコピーは消去されません。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此操作不會刪除其他人裝置上的副本。"
+          }
         }
       }
     },
@@ -100,6 +160,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "此消息已删除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメッセージは削除されました"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此訊息已刪除"
           }
         }
       }
@@ -118,6 +190,18 @@
             "state": "translated",
             "value": "通话记录"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話履歴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話記錄"
+          }
         }
       }
     },
@@ -134,6 +218,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "重试原始发送操作"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の送信を再試行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重試原始傳送操作"
           }
         }
       }
@@ -152,6 +248,18 @@
             "state": "translated",
             "value": "删除消息"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージを削除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除訊息"
+          }
         }
       }
     },
@@ -168,6 +276,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "要从你自己的设备中删除吗？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のデバイスから削除しますか？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要從你自己的裝置中刪除嗎？"
           }
         }
       }
@@ -186,6 +306,18 @@
             "state": "translated",
             "value": "正在加载消息"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージを読み込み中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入訊息"
+          }
         }
       }
     },
@@ -202,6 +334,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "回复"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返信"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回覆"
           }
         }
       }
@@ -220,6 +364,18 @@
             "state": "translated",
             "value": "暂无消息"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージはまだありません"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無訊息"
+          }
         }
       }
     },
@@ -236,6 +392,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "从我的设备中删除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のデバイスから削除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從我的裝置中刪除"
           }
         }
       }
@@ -254,6 +422,18 @@
             "state": "translated",
             "value": "为所有人删除"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全員から削除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為所有人刪除"
+          }
         }
       }
     },
@@ -269,6 +449,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "这将为聊天中的所有人移除该消息。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットの全員からこのメッセージが削除されます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這會為聊天中的所有人移除該訊息。"
           }
         }
       }
@@ -287,6 +479,18 @@
             "state": "translated",
             "value": "为所有人删除"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全員から削除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為所有人刪除"
+          }
         }
       }
     },
@@ -303,6 +507,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在回复"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返信中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在回覆"
           }
         }
       }
@@ -321,6 +537,18 @@
             "state": "translated",
             "value": "正在编辑"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在編輯"
+          }
         }
       }
     },
@@ -334,6 +562,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "取消"
@@ -354,6 +594,18 @@
             "state": "translated",
             "value": "添加表情"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアクションを追加"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增表情回應"
+          }
         }
       }
     },
@@ -369,6 +621,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除表情"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアクションを削除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除表情回應"
           }
         }
       }
@@ -387,6 +651,18 @@
             "state": "translated",
             "value": "表情回应"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアクション"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表情回應"
+          }
         }
       }
     },
@@ -403,6 +679,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已编辑"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集済み"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已編輯"
           }
         }
       }
@@ -421,6 +709,18 @@
             "state": "translated",
             "value": "回复"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返信"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回覆"
+          }
         }
       }
     },
@@ -437,6 +737,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "以下为未读消息"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以下に未読メッセージ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以下為未讀訊息"
           }
         }
       }
@@ -455,6 +767,18 @@
             "state": "translated",
             "value": "待发送"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待傳送"
+          }
         }
       }
     },
@@ -471,6 +795,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "发送中"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送中"
           }
         }
       }
@@ -489,6 +825,18 @@
             "state": "translated",
             "value": "未发送"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未送信"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未傳送"
+          }
         }
       }
     },
@@ -505,6 +853,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "重试"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重試"
           }
         }
       }
@@ -523,6 +883,18 @@
             "state": "translated",
             "value": "删除未发送的消息"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未送信メッセージを削除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除未傳送的訊息"
+          }
         }
       }
     },
@@ -539,6 +911,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "发送详情"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信の詳細"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送詳細資料"
           }
         }
       }
@@ -557,6 +941,18 @@
             "state": "translated",
             "value": "当前离线 · 消息将在恢复连接后发送"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフライン・接続が戻るとメッセージが送信されます"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前離線 · 訊息將在恢復連線後傳送"
+          }
         }
       }
     },
@@ -573,6 +969,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "复制文字"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テキストをコピー"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝文字"
           }
         }
       }
@@ -591,6 +999,18 @@
             "state": "translated",
             "value": "消息操作"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージの操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊息操作"
+          }
         }
       }
     },
@@ -607,6 +1027,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在加载更早的消息"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前のメッセージを読み込み中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入較早的訊息"
           }
         }
       }
@@ -625,6 +1057,18 @@
             "state": "translated",
             "value": "回到最新"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新へ移動"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳到最新"
+          }
         }
       }
     },
@@ -638,6 +1082,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -659,6 +1115,18 @@
             "state": "translated",
             "value": "聊天详情"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットの詳細"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天詳細資料"
+          }
         }
       }
     },
@@ -672,6 +1140,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天 ID"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャット ID"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "聊天 ID"
@@ -693,6 +1173,18 @@
             "state": "translated",
             "value": "成员"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバー"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成員"
+          }
         }
       }
     },
@@ -706,6 +1198,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなた"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "你"
@@ -727,6 +1231,18 @@
             "state": "translated",
             "value": "请在群组中管理成员和角色。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバーと役割を管理するには、グループを開いてください。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在群組中管理成員和角色。"
+          }
         }
       }
     },
@@ -743,6 +1259,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "消息免打扰"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知をミュート"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將通知設為靜音"
           }
         }
       }
@@ -761,6 +1289,18 @@
             "state": "translated",
             "value": "此聊天暂时没有免打扰状态。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このチャットのミュート状態はまだ利用できません。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此聊天目前沒有靜音狀態。"
+          }
         }
       }
     },
@@ -777,6 +1317,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "安全码"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全番号"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全碼"
           }
         }
       }
@@ -795,6 +1347,18 @@
             "state": "translated",
             "value": "对方成为联系人并给你发过消息后，才能查看安全码。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全番号は、この相手が連絡先になり、あなたにメッセージを送ると利用できます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對方成為聯絡人並傳訊息給你後，才能查看安全碼。"
+          }
         }
       }
     },
@@ -808,6 +1372,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "完成"
@@ -829,6 +1405,18 @@
             "state": "translated",
             "value": "来自非联系人"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先にない相手からです"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自不在你聯絡人中的人"
+          }
         }
       }
     },
@@ -845,6 +1433,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示"
           }
         }
       }
@@ -863,6 +1463,18 @@
             "state": "translated",
             "value": "下载"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載"
+          }
         }
       }
     },
@@ -879,6 +1491,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "点按下载，%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップしてダウンロード（%@）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下以下載，%@"
           }
         }
       }
@@ -897,6 +1521,18 @@
             "state": "translated",
             "value": "正在下载"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下載"
+          }
         }
       }
     },
@@ -913,6 +1549,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "下载失败，点按重试"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードに失敗しました。タップして再試行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載失敗，點一下以重試"
           }
         }
       }
@@ -931,6 +1579,18 @@
             "state": "translated",
             "value": "已不可用"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用できなくなりました"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已無法使用"
+          }
         }
       }
     },
@@ -947,6 +1607,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已被发送者删除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信者が削除しました"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已被傳送者移除"
           }
         }
       }
@@ -965,6 +1637,18 @@
             "state": "translated",
             "value": "在本设备上不可用"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスでは利用できません"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此裝置上無法使用"
+          }
         }
       }
     },
@@ -982,6 +1666,18 @@
             "state": "translated",
             "value": "点按打开"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップして開く"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下以開啟"
+          }
         }
       }
     },
@@ -995,6 +1691,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照片"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "照片"
@@ -1016,6 +1724,18 @@
             "state": "translated",
             "value": "%1$@，%2$@"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，%2$@"
+          }
         }
       }
     },
@@ -1029,6 +1749,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "分享"
@@ -1050,6 +1782,18 @@
             "state": "translated",
             "value": "存储到照片"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真に保存"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存到「照片」"
+          }
         }
       }
     },
@@ -1066,6 +1810,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已存储到照片"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真に保存しました"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已儲存到「照片」"
           }
         }
       }
@@ -1084,6 +1840,18 @@
             "state": "translated",
             "value": "无法存储到照片"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真に保存できませんでした"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存到「照片」"
+          }
         }
       }
     },
@@ -1100,6 +1868,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "对方需要更新 Ramflux 才能接收附件。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添付ファイルを受信するには、相手が Ramflux をアップデートする必要があります。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對方需要更新 Ramflux 才能接收附件。"
           }
         }
       }
@@ -1118,6 +1898,18 @@
             "state": "translated",
             "value": "接收设备过多，无法发送媒体（上限 %@）。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メディアを送信できるデバイス数の上限（%@）を超えています。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接收裝置過多，無法傳送媒體（上限 %@）。"
+          }
         }
       }
     },
@@ -1134,6 +1926,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "文件过大，无法发送。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルは大きすぎて送信できません。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案過大，無法傳送。"
           }
         }
       }
@@ -1152,6 +1956,18 @@
             "state": "translated",
             "value": "添加附件"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添付"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附加"
+          }
         }
       }
     },
@@ -1165,6 +1981,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照片"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "照片"
@@ -1186,6 +2014,18 @@
             "state": "translated",
             "value": "相机"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相機"
+          }
         }
       }
     },
@@ -1202,6 +2042,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "文件"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイル"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案"
           }
         }
       }
@@ -1220,6 +2072,18 @@
             "state": "translated",
             "value": "视频"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影片"
+          }
         }
       }
     },
@@ -1237,6 +2101,18 @@
             "state": "translated",
             "value": "转发"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "転送"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉傳"
+          }
         }
       }
     },
@@ -1253,6 +2129,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在准备附件…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添付ファイルを準備中…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在準備附件…"
           }
         }
       }
@@ -1285,6 +2173,30 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "未发送的消息，含 %lld 个附件"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "添付ファイル %lld 件の未送信メッセージ"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "未傳送的訊息，含 %lld 個附件"
                 }
               }
             }
@@ -1324,6 +2236,30 @@
               }
             }
           }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "さらに %lld 件を表示"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "再顯示 %lld 個項目"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1355,6 +2291,30 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld 项"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 件"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 個項目"
                 }
               }
             }
@@ -1394,6 +2354,30 @@
               }
             }
           }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 件を送信"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "傳送 %lld 個項目"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1407,6 +2391,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "移除"
@@ -1428,6 +2424,18 @@
             "state": "translated",
             "value": "添加说明"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャプションを追加"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增說明"
+          }
         }
       }
     },
@@ -1444,6 +2452,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "发送"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送"
           }
         }
       }
@@ -1462,6 +2482,18 @@
             "state": "translated",
             "value": "媒体和文件"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メディアとファイル"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒體和檔案"
+          }
         }
       }
     },
@@ -1478,6 +2510,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "媒体"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メディア"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒體"
           }
         }
       }
@@ -1496,6 +2540,18 @@
             "state": "translated",
             "value": "文件"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイル"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案"
+          }
         }
       }
     },
@@ -1509,6 +2565,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到最新"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新に戻る"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "回到最新"
@@ -1530,6 +2598,18 @@
             "state": "translated",
             "value": "暂无内容"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ何もありません"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無內容"
+          }
         }
       }
     },
@@ -1546,6 +2626,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "加载更早的内容"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古い項目を読み込む"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "載入較早的項目"
           }
         }
       }
@@ -1564,6 +2656,18 @@
             "state": "translated",
             "value": "本设备上的媒体"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイス上のメディア"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置上的媒體"
+          }
         }
       }
     },
@@ -1580,6 +2684,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "清除已下载的媒体"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード済みメディアを消去"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除已下載的媒體"
           }
         }
       }
@@ -1598,6 +2714,18 @@
             "state": "translated",
             "value": "清除全部已下载的媒体"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード済みメディアをすべて消去"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除所有已下載的媒體"
+          }
         }
       }
     },
@@ -1614,6 +2742,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已下载的照片、视频和文件将从本设备移除。超过一天的内容可能无法再次下载。等待发送的消息会保留。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード済みの写真、動画、ファイルがこのデバイスから削除されます。1日以上前の項目は、再度ダウンロードできない場合があります。送信待ちのメッセージは保持されます。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已下載的照片、影片和檔案將從此裝置移除。超過一天的項目可能無法再次下載。等待傳送的訊息會保留。"
           }
         }
       }
@@ -1632,6 +2772,18 @@
             "state": "translated",
             "value": "媒体存储"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メディアストレージ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒體儲存空間"
+          }
         }
       }
     },
@@ -1648,6 +2800,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已下载的媒体"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード済みメディア"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已下載的媒體"
           }
         }
       }
@@ -1666,6 +2830,18 @@
             "state": "translated",
             "value": "等待发送"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信待ち"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待傳送"
+          }
         }
       }
     },
@@ -1682,6 +2858,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已下载的媒体会保留在本设备上，直到你或发送者删除，或你在此处清除。不会自动删除任何内容。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード済みのメディアは、あなたまたは送信者が削除するか、ここで消去するまで、このデバイスに残ります。自動的に削除されることはありません。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已下載的媒體會保留在此裝置上，直到你或傳送者刪除，或你在此處清除。系統不會自動移除任何內容。"
           }
         }
       }
@@ -1700,6 +2888,18 @@
             "state": "translated",
             "value": "正在输入…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力中…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在輸入…"
+          }
         }
       }
     },
@@ -1716,6 +2916,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择文本"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テキストを選択"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選取文字"
           }
         }
       }
@@ -1734,6 +2946,18 @@
             "state": "translated",
             "value": "取消下载"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードをキャンセル"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消下載"
+          }
         }
       }
     },
@@ -1751,6 +2975,18 @@
             "state": "translated",
             "value": "你删除了此消息"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメッセージを削除しました"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你刪除了此訊息"
+          }
         }
       }
     },
@@ -1764,6 +3000,18 @@
           }
         },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "完成"
@@ -1785,6 +3033,18 @@
             "state": "translated",
             "value": "正在准备 %@"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備中 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備中 %@"
+          }
         }
       }
     },
@@ -1801,6 +3061,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
           }
         }
       }
@@ -1819,6 +3091,18 @@
             "state": "translated",
             "value": "已取消"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセルしました"
+          }
         }
       }
     },
@@ -1835,6 +3119,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新发送"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新傳送"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再送信"
           }
         }
       }
@@ -1853,6 +3149,18 @@
             "state": "translated",
             "value": "正在发送 %@"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送中 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信中 %@"
+          }
         }
       }
     },
@@ -1869,6 +3177,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已暂停"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暫停"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時停止中"
           }
         }
       }
@@ -1887,6 +3207,18 @@
             "state": "translated",
             "value": "已暂停于 %@"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暫停於 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で一時停止中"
+          }
         }
       }
     },
@@ -1903,6 +3235,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂停"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫停"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時停止"
           }
         }
       }
@@ -1921,6 +3265,18 @@
             "state": "translated",
             "value": "继续"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再開"
+          }
         }
       }
     },
@@ -1937,6 +3293,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "要为所有人删除吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要為所有人刪除嗎？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全員から削除しますか？"
           }
         }
       }
@@ -1955,6 +3323,18 @@
             "state": "translated",
             "value": "上传将停止，该消息将为聊天中的所有人移除。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上傳將停止，該訊息會為聊天中的所有人移除。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップロードは停止し、チャット内の全員からメッセージが削除されます。"
+          }
         }
       }
     },
@@ -1971,6 +3351,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 需要更新 Ramflux 才能接收媒体。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 需要更新 Ramflux 才能接收媒體。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は Ramflux を更新すると、メディアを受信できます。"
           }
         }
       }
@@ -1989,6 +3381,18 @@
             "state": "translated",
             "value": "一次发送的项目过多，请分批发送。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次傳送的項目太多。請分次傳送。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一度に送信するには項目が多すぎます。数回に分けて送信してください。"
+          }
         }
       }
     },
@@ -2005,6 +3409,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "你在服务器上的存储空间已满。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在伺服器上的儲存空間已滿。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバー上のストレージがいっぱいです。"
           }
         }
       }
@@ -2023,6 +3439,18 @@
             "state": "translated",
             "value": "此设备存储空间不足。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置的儲存空間不足。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスのストレージに空きがありません。"
+          }
         }
       }
     },
@@ -2039,6 +3467,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "此账户暂时无法使用媒体。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳號暫時無法使用媒體。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントではまだメディアを利用できません。"
           }
         }
       }
@@ -2057,6 +3497,18 @@
             "state": "translated",
             "value": "无法验证此文件，请重试。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法驗證檔案。請再試一次。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを検証できませんでした。もう一度お試しください。"
+          }
         }
       }
     },
@@ -2073,6 +3525,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法发送。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法傳送。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信できませんでした。"
           }
         }
       }
@@ -2091,6 +3555,18 @@
             "state": "translated",
             "value": "正在为所有人删除"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在為所有人刪除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全員からの削除中"
+          }
         }
       }
     },
@@ -2107,6 +3583,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "未能为所有人删除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能為所有人刪除。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全員からは削除されませんでした。"
           }
         }
       }
@@ -2125,6 +3613,18 @@
             "state": "translated",
             "value": "继续发送"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續傳送"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信を続ける"
+          }
         }
       }
     },
@@ -2141,6 +3641,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "发送已中止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送已中止。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信が中止されました。"
           }
         }
       }
@@ -2159,6 +3671,18 @@
             "state": "translated",
             "value": "聊天中的其他人可能已收到。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天中的其他人可能已收到。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットの他のメンバーに届いている可能性があります。"
+          }
         }
       }
     },
@@ -2175,6 +3699,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "从此手机移除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從此手機移除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスから削除"
           }
         }
       }
@@ -2193,6 +3729,18 @@
             "state": "translated",
             "value": "要从此手机移除吗？"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要從此手機移除嗎？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスから削除しますか？"
+          }
         }
       }
     },
@@ -2209,6 +3757,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已收到的人仍会保留它。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收到的人仍會保留它。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでに受け取った人は引き続き保持します。"
           }
         }
       }
@@ -2227,6 +3787,18 @@
             "state": "translated",
             "value": "移除"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
         }
       }
     },
@@ -2243,6 +3815,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開く"
           }
         }
       }

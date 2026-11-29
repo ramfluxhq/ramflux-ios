@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>background.late</key>
+	<string>別のデバイスで既読にした通知の消去が遅れる場合があります。</string>
+	<key>background.lowPower</key>
+	<string>低電力モード</string>
+	<key>background.refresh</key>
+	<string>App のバックグラウンド更新</string>
+	<key>calls.interim</key>
+	<string>iPhone で通話が利用できるようになるまで、着信は通知として表示されます。</string>
+	<key>guidance.focus</key>
+	<string>集中モード: Ramflux を許可するか、時間指定の通知をオンにしてください。</string>
+	<key>guidance.swipe</key>
+	<string>Ramflux をスワイプして終了しても、メッセージの通知は届きますが、通知の消去はアプリを開くまで保留されます。</string>
+	<key>late</key>
+	<string>iPhone の設定や、ノードのプッシュ制限が原因で、通知が遅れることがあります。</string>
+	<key>phone.allowed</key>
+	<string>通知を許可</string>
+	<key>phone.badges</key>
+	<string>バッジ</string>
+	<key>phone.banners</key>
+	<string>バナー</string>
+	<key>phone.lockScreen</key>
+	<string>ロック画面</string>
+	<key>phone.notificationCenter</key>
+	<string>通知センター</string>
+	<key>phone.previews</key>
+	<string>プレビューを表示</string>
+	<key>phone.scheduledSummary</key>
+	<string>時刻指定の要約</string>
+	<key>phone.sounds</key>
+	<string>サウンド</string>
+	<key>phone.summaryOn</key>
+	<string>メッセージは要約の時刻まで保留される場合があります。</string>
+	<key>phone.timeSensitive</key>
+	<string>時間指定の通知</string>
+	<key>previews.always</key>
+	<string>常に</string>
+	<key>previews.never</key>
+	<string>しない</string>
+	<key>previews.whenUnlocked</key>
+	<string>ロック解除時のみ</string>
+	<key>refresh.disabled</key>
+	<string>オフ</string>
+	<key>refresh.enabled</key>
+	<string>オン</string>
+	<key>refresh.restricted</key>
+	<string>制限あり</string>
+	<key>section.background</key>
+	<string>バックグラウンド</string>
+	<key>section.calls</key>
+	<string>通話</string>
+	<key>section.guidance</key>
+	<string>Ramflux では確認できない項目</string>
+	<key>section.lastWake</key>
+	<string>最後の起動</string>
+	<key>section.phone</key>
+	<string>この iPhone</string>
+	<key>section.selfTest</key>
+	<string>セルフテスト</string>
+	<key>section.status</key>
+	<string>状態</string>
+	<key>selfTest.action</key>
+	<string>テスト通知を送信</string>
+	<key>selfTest.failed</key>
+	<string>通知がオフのため、テストを表示できませんでした。</string>
+	<key>selfTest.hint</key>
+	<string>iPhone をロックしてください。5秒後に通知が届きます。</string>
+	<key>selfTest.sent</key>
+	<string>送信しました。今すぐ iPhone をロックしてください。</string>
+	<key>status.appleFailed</key>
+	<string>Apple に登録できませんでした</string>
+	<key>status.notConfigured</key>
+	<string>このビルドでは未設定です</string>
+	<key>status.notificationsOff</key>
+	<string>通知はオフです</string>
+	<key>status.pending</key>
+	<string>ノードへの登録を待っています</string>
+	<key>status.ready</key>
+	<string>準備完了</string>
+	<key>status.retrying</key>
+	<string>登録に失敗しました。再試行しています</string>
+	<key>status.serverNoPush</key>
+	<string>お使いのノードはプッシュ通知を送信しません</string>
+	<key>status.waitingForCentre</key>
+	<string>セントラルサービスを待っています</string>
+	<key>title</key>
+	<string>メッセージの配信</string>
+	<key>value.notSupported</key>
+	<string>非対応</string>
+	<key>value.off</key>
+	<string>オフ</string>
+	<key>value.on</key>
+	<string>オン</string>
+	<key>wake.call</key>
+	<string>通話</string>
+	<key>wake.clear</key>
+	<string>消去</string>
+	<key>wake.justNow</key>
+	<string>たった今</string>
+	<key>wake.message</key>
+	<string>メッセージ</string>
+	<key>wake.never</key>
+	<string>なし</string>
+	<key>wake.test</key>
+	<string>テスト</string>
+</dict>
+</plist>

@@ -10,10 +10,22 @@
             "value": "Tasks and permissions"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクと権限"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务与权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務與權限"
           }
         }
       }
@@ -26,10 +38,22 @@
             "value": "Choose a chat"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットを選択"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "选择聊天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇聊天"
           }
         }
       }
@@ -42,10 +66,22 @@
             "value": "Tasks belong to a chat. Select its actual local history."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクはチャットに属します。実際のローカル履歴を選択してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务属于特定聊天。请选择其本地记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務屬於特定聊天。請選擇其本機記錄。"
           }
         }
       }
@@ -58,10 +94,22 @@
             "value": "Permissions and approvals"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "権限と承認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "权限与审批"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "權限與核准"
           }
         }
       }
@@ -74,10 +122,22 @@
             "value": "No records in this context"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この文脈に記録はありません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此上下文中暂无记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此情境中沒有記錄"
           }
         }
       }
@@ -91,10 +151,22 @@
             "value": "Loading"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込み中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在加载"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入"
           }
         }
       }
@@ -107,10 +179,22 @@
             "value": "Refresh"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理"
           }
         }
       }
@@ -123,10 +207,22 @@
             "value": "Accept task"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクを承諾"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "接受任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接受任務"
           }
         }
       }
@@ -139,10 +235,22 @@
             "value": "Decline task"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクを辞退"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒絕任務"
           }
         }
       }
@@ -155,10 +263,22 @@
             "value": "Cancel task"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクをキャンセル"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "取消任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消任務"
           }
         }
       }
@@ -171,10 +291,22 @@
             "value": "Review this task action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このタスクの操作を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核此任务操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核此任務操作"
           }
         }
       }
@@ -188,10 +320,22 @@
             "value": "Confirm"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確定"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認"
           }
         }
       }
@@ -205,10 +349,22 @@
             "value": "Dismiss"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉"
           }
         }
       }
@@ -222,10 +378,22 @@
             "value": "Observed revision"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認したリビジョン"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已观察版本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已觀察到的版本"
           }
         }
       }
@@ -239,10 +407,22 @@
             "value": "Task"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスク"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務"
           }
         }
       }
@@ -256,7 +436,19 @@
             "value": "Chat"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャット"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "聊天"
@@ -273,10 +465,22 @@
             "value": "Requester"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依頼者"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请求者"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求者"
           }
         }
       }
@@ -290,10 +494,22 @@
             "value": "Assignee"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "担当者"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "执行者"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行者"
           }
         }
       }
@@ -307,10 +523,22 @@
             "value": "Unresolved task action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未解決のタスク操作"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务操作结果未定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務操作結果尚未確認"
           }
         }
       }
@@ -324,10 +552,22 @@
             "value": "Reconcile original action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の操作を照合"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "核对原始操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核對原始操作"
           }
         }
       }
@@ -340,10 +580,22 @@
             "value": "Task action sent; delivery is not confirmed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクの操作を送信しました。配信は確認されていません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务操作已发送；尚未确认送达"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務操作已傳送；尚未確認送達"
           }
         }
       },
@@ -357,10 +609,22 @@
             "value": "Task decision pending acknowledgement"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクの判断は受領確認待ちです"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务决策待确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務決定等待確認"
           }
         }
       }
@@ -373,10 +637,22 @@
             "value": "Last confirmed data; refresh before acting"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後に確認されたデータです。操作する前に更新してください"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "上次确认的数据；操作前请刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次確認的資料；操作前請先重新整理"
           }
         }
       }
@@ -390,10 +666,22 @@
             "value": "Result summary"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果の概要"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "结果摘要"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果摘要"
           }
         }
       }
@@ -406,10 +694,22 @@
             "value": "Review intervention on a trusted client"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信頼できるクライアントで介入を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请在受信任客户端审核干预"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在受信任的用戶端審核介入操作"
           }
         }
       }
@@ -422,10 +722,22 @@
             "value": "Start a new Agent task"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいエージェントタスクを開始"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "启动新的智能体任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動新的智慧代理任務"
           }
         }
       }
@@ -439,10 +751,22 @@
             "value": "Progress stalled by assignee"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "担当者により進行が停止されています"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "执行者进度停滞"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行者的進度停滯"
           }
         }
       }
@@ -456,10 +780,22 @@
             "value": "Proposed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提案済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已提议"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已提議"
           }
         }
       }
@@ -473,10 +809,22 @@
             "value": "Running"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "进行中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進行中"
           }
         }
       }
@@ -490,10 +838,22 @@
             "value": "Needs your input"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力が必要です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "需要你的输入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要你的輸入"
           }
         }
       }
@@ -507,7 +867,19 @@
             "value": "Done"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已完成"
@@ -524,10 +896,22 @@
             "value": "Failed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
           }
         }
       }
@@ -541,7 +925,19 @@
             "value": "Cancelled"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル済み"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已取消"
@@ -558,10 +954,22 @@
             "value": "Unknown status"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不明な状態"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未知状态"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知狀態"
           }
         }
       }
@@ -575,10 +983,22 @@
             "value": "Approval request"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認リクエスト"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审批请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核准請求"
           }
         }
       }
@@ -592,10 +1012,22 @@
             "value": "Existing grant"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既存の許可"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "现有授权"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現有授權"
           }
         }
       }
@@ -609,10 +1041,22 @@
             "value": "Service"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サービス"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "服务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服務"
           }
         }
       }
@@ -626,7 +1070,19 @@
             "value": "Tool"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ツール"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工具"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "工具"
@@ -643,7 +1099,19 @@
             "value": "Capability"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "機能"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "能力"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "能力"
@@ -660,10 +1128,22 @@
             "value": "Tool scope"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ツールの範囲"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "工具范围"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工具範圍"
           }
         }
       }
@@ -677,10 +1157,22 @@
             "value": "Arguments hash"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引数のハッシュ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "参数哈希"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "參數雜湊值"
           }
         }
       }
@@ -694,10 +1186,22 @@
             "value": "Expires"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効期限"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "到期时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期時間"
           }
         }
       }
@@ -711,10 +1215,22 @@
             "value": "Account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號"
           }
         }
       }
@@ -728,10 +1244,22 @@
             "value": "Status"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状態"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "状态"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "狀態"
           }
         }
       }
@@ -744,10 +1272,22 @@
             "value": "No approval can be given on this phone."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンでは承認できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机上无法进行审批。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機上無法進行核准。"
           }
         }
       },
@@ -762,10 +1302,22 @@
             "value": "Start task"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクを開始"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "开始任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始任務"
           }
         }
       }
@@ -778,10 +1330,22 @@
             "value": "View pending items"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留中の項目を表示"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "查看待处理事项"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看待處理事項"
           }
         }
       }
@@ -794,10 +1358,22 @@
             "value": "Allowing one step does not mean the whole task has completed."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1つのステップを許可しても、タスク全体が完了したことにはなりません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "允许某一步，不代表整项任务已经完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許某一個步驟，並不代表整項任務已經完成。"
           }
         }
       }
@@ -811,10 +1387,22 @@
             "value": "Decision receipt"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判断の受領証"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "决策回执"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "決定回條"
           }
         }
       }
@@ -828,10 +1416,22 @@
             "value": "Decision delivery"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判断の配信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "决策传递状态"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "決定傳遞狀態"
           }
         }
       }
@@ -845,10 +1445,22 @@
             "value": "Decision"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判断"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "决策"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "決定"
           }
         }
       }
@@ -862,10 +1474,22 @@
             "value": "Task step"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクのステップ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务步骤"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務步驟"
           }
         }
       }
@@ -879,10 +1503,22 @@
             "value": "Revoked"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り消し済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已撤销"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已撤銷"
           }
         }
       }
@@ -896,10 +1532,22 @@
             "value": "Not marked revoked"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り消されていません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未标记撤销"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未標記為已撤銷"
           }
         }
       }
@@ -913,10 +1561,22 @@
             "value": "Pending"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "待处理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待處理"
           }
         }
       }
@@ -930,10 +1590,22 @@
             "value": "Approved"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已批准"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已核准"
           }
         }
       }
@@ -947,10 +1619,22 @@
             "value": "Denied"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕"
           }
         }
       }
@@ -964,10 +1648,22 @@
             "value": "Sent"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已发送"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已傳送"
           }
         }
       }
@@ -981,10 +1677,22 @@
             "value": "Applied"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適用済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已套用"
           }
         }
       }
@@ -998,10 +1706,22 @@
             "value": "Rejected"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "却下"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已拒收"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已駁回"
           }
         }
       }
@@ -1015,10 +1735,22 @@
             "value": "Failed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
           }
         }
       }
@@ -1031,10 +1763,22 @@
             "value": "Decision delivery retries exhausted"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判断の配信の再試行回数が上限に達しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "决策传递重试次数已用尽"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "決定傳遞的重試次數已用盡"
           }
         }
       }
@@ -1047,10 +1791,22 @@
             "value": "Transport unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "転送を利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "传输不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳輸無法使用"
           }
         }
       }
@@ -1063,10 +1819,22 @@
             "value": "Intervention closed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "介入は終了しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "干预已关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "介入已關閉"
           }
         }
       }
@@ -1079,10 +1847,22 @@
             "value": "Invalid decision"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無効な判断"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "决策无效"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "決定無效"
           }
         }
       }
@@ -1095,10 +1875,22 @@
             "value": "Decision submission conflict"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判断の送信が競合しています"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "决策提交冲突"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "決定提交衝突"
           }
         }
       }
@@ -1112,7 +1904,19 @@
             "value": "%1$@ · %2$@ · %3$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@・%3$@"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@ · %3$@"
@@ -1129,10 +1933,22 @@
             "value": "Scope"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "範囲"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "范围"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "範圍"
           }
         }
       }
@@ -1146,10 +1962,22 @@
             "value": "Approve"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "批准"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核准"
           }
         }
       }
@@ -1163,10 +1991,22 @@
             "value": "Deny"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒絕"
           }
         }
       }
@@ -1180,10 +2020,22 @@
             "value": "Approving this request needs an app signature this phone cannot make yet. You can still deny it."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストを承認するには、このスマートフォンではまだ作成できないアプリ署名が必要です。拒否することは可能です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "批准此请求需要本机暂时无法生成的应用签名。你仍可拒绝。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核准此請求需要此手機目前無法產生的 App 簽章。你仍可拒絕。"
           }
         }
       }
@@ -1197,10 +2049,22 @@
             "value": "Approve this request?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストを承認しますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "批准此请求？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要核准此請求嗎？"
           }
         }
       }
@@ -1214,10 +2078,22 @@
             "value": "Deny this request?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストを拒否しますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝此请求？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要拒絕此請求嗎？"
           }
         }
       }
@@ -1231,10 +2107,22 @@
             "value": "Approve %1$@ from %2$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ の %1$@ を承認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "批准来自 %2$@ 的 %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核准來自 %2$@ 的 %1$@"
           }
         }
       }
@@ -1248,10 +2136,22 @@
             "value": "Deny %1$@ from %2$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ の %1$@ を拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝来自 %2$@ 的 %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒絕來自 %2$@ 的 %1$@"
           }
         }
       }

@@ -11,10 +11,22 @@
             "value": "Open this account before reading contacts."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先を表示するには、先にこのアカウントを開いてください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请先打开此账户，再查看联系人。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先開啟此帳號，再查看聯絡人。"
           }
         }
       }
@@ -28,10 +40,22 @@
             "value": "Release account storage"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントストレージの解放"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "释放账户存储"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "釋放帳號儲存空間"
           }
         }
       }
@@ -45,10 +69,22 @@
             "value": "Open this account before reading a chat."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットを表示するには、先にこのアカウントを開いてください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请先打开此账户，再查看聊天。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先開啟此帳號，再查看聊天。"
           }
         }
       }
@@ -62,10 +98,22 @@
             "value": "New message"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新着メッセージ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "新消息"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新訊息"
           }
         }
       }
@@ -79,10 +127,22 @@
             "value": "Incoming call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "着信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來電"
           }
         }
       }
@@ -96,10 +156,22 @@
             "value": "Test notification"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テスト通知"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "测试通知"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試通知"
           }
         }
       }
@@ -113,10 +185,22 @@
             "value": "%@ was removed from this device."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をこのデバイスから削除しました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已从本设备移除 %@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已從此裝置移除 %@。"
           }
         }
       },

@@ -10,10 +10,22 @@
             "value": "Calls"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話"
           }
         }
       }
@@ -26,10 +38,22 @@
             "value": "Call history"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話履歴"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話記錄"
           }
         }
       }
@@ -42,10 +66,22 @@
             "value": "No call records"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話記録はありません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂无通话记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有通話記錄"
           }
         }
       }
@@ -58,10 +94,22 @@
             "value": "Call records from this account will appear here."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントの通話記録がここに表示されます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此账户的通话记录将在这里显示。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳號的通話記錄會顯示在這裡。"
           }
         }
       }
@@ -74,10 +122,22 @@
             "value": "Loading calls"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を読み込み中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在加载通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入通話"
           }
         }
       }
@@ -90,10 +150,22 @@
             "value": "Refresh"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理"
           }
         }
       }
@@ -106,10 +178,22 @@
             "value": "Filter call history"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話履歴を絞り込む"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "筛选通话记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "篩選通話記錄"
           }
         }
       }
@@ -123,10 +207,22 @@
             "value": "Outgoing call · ringing"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発信中・呼び出し中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在呼叫 · 响铃中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撥出 · 響鈴中"
           }
         }
       }
@@ -139,10 +235,22 @@
             "value": "Incoming call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "着信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來電"
           }
         }
       }
@@ -156,10 +264,22 @@
             "value": "Signaling is connecting"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリングに接続中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在建立信令连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在建立訊令連線"
           }
         }
       }
@@ -173,10 +293,22 @@
             "value": "Signaling is active"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリングは有効です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "信令连接已建立"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊令連線已建立"
           }
         }
       }
@@ -189,10 +321,22 @@
             "value": "Call ended"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話終了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话已结束"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話已結束"
           }
         }
       }
@@ -205,10 +349,22 @@
             "value": "Call status unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話の状態を取得できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话状态不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得通話狀態"
           }
         }
       }
@@ -222,10 +378,22 @@
             "value": "Incoming"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "着信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "呼入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來電"
           }
         }
       }
@@ -239,10 +407,22 @@
             "value": "Outgoing"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "呼出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撥出"
           }
         }
       }
@@ -255,10 +435,22 @@
             "value": "Start voice call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声通話を開始"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "发起语音通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撥打語音通話"
           }
         }
       }
@@ -271,10 +463,22 @@
             "value": "Answer"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応答"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接聽"
           }
         }
       }
@@ -288,10 +492,22 @@
             "value": "Decline call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒接來電"
           }
         }
       }
@@ -304,10 +520,22 @@
             "value": "End call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を終了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "结束通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束通話"
           }
         }
       }
@@ -320,10 +548,22 @@
             "value": "Microphone access"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクへのアクセス"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "麦克风权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風權限"
           }
         }
       }
@@ -337,10 +577,22 @@
             "value": "Not requested"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未リクエスト"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "尚未请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未要求"
           }
         }
       }
@@ -354,10 +606,22 @@
             "value": "Allowed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已允许"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允許"
           }
         }
       }
@@ -371,10 +635,22 @@
             "value": "Denied"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕"
           }
         }
       }
@@ -387,10 +663,22 @@
             "value": "Permission status unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "権限の状態を取得できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "权限状态不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得權限狀態"
           }
         }
       }
@@ -403,10 +691,22 @@
             "value": "System permissions"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムの権限"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "系统权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統權限"
           }
         }
       }
@@ -419,10 +719,22 @@
             "value": "Open iOS Settings"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS の設定を開く"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "打开 iOS 设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 iOS 設定"
           }
         }
       }
@@ -435,10 +747,22 @@
             "value": "Microphone access is managed in iOS Settings. This screen reads the current permission without requesting access."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクへのアクセスは iOS の設定で管理します。この画面では、アクセスを要求せずに現在の権限を表示します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "麦克风权限由 iOS 设置管理。此页面仅查看当前权限，不会请求访问。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風權限由 iOS 設定管理。此頁面僅讀取目前的權限狀態，不會要求存取權限。"
           }
         }
       }
@@ -451,10 +775,22 @@
             "value": "Mute microphone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクをミュート"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "麦克风静音"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風靜音"
           }
         }
       }
@@ -468,10 +804,22 @@
             "value": "Speaker"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スピーカー"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "扬声器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喇叭"
           }
         }
       }
@@ -485,10 +833,22 @@
             "value": "Share screen"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面を共有"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "共享屏幕"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享螢幕"
           }
         }
       }
@@ -502,10 +862,22 @@
             "value": "Peer account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手のアカウント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "对方账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對方帳號"
           }
         }
       }
@@ -519,10 +891,22 @@
             "value": "Call ID"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話 ID"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话 ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話 ID"
           }
         }
       }
@@ -536,10 +920,22 @@
             "value": "Started"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "开始时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始時間"
           }
         }
       }
@@ -553,10 +949,22 @@
             "value": "Answered"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応答済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "接听时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接聽時間"
           }
         }
       }
@@ -570,10 +978,22 @@
             "value": "Ended"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "结束时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束時間"
           }
         }
       }
@@ -587,10 +1007,22 @@
             "value": "End reason"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了の理由"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "结束原因"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束原因"
           }
         }
       }
@@ -604,10 +1036,22 @@
             "value": "This device’s failure"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスでの障害"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "本设备上的故障"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置發生故障"
           }
         }
       }
@@ -621,10 +1065,22 @@
             "value": "Peer-reported failure"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手側が報告した障害"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "对方报告的故障"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對方回報故障"
           }
         }
       }
@@ -638,10 +1094,22 @@
             "value": "Declined"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕"
           }
         }
       }
@@ -655,7 +1123,19 @@
             "value": "Completed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已完成"
@@ -672,7 +1152,19 @@
             "value": "Cancelled"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル済み"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已取消"
@@ -689,10 +1181,22 @@
             "value": "Missed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不在着信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未接"
           }
         }
       }
@@ -706,10 +1210,22 @@
             "value": "Busy"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話し中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "忙线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忙線中"
           }
         }
       }
@@ -723,10 +1239,22 @@
             "value": "No answer"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応答なし"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无人接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無人接聽"
           }
         }
       }
@@ -740,10 +1268,22 @@
             "value": "Failed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
           }
         }
       }
@@ -757,10 +1297,22 @@
             "value": "Answered on another device"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のデバイスで応答済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已在其他设备接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在其他裝置接聽"
           }
         }
       }
@@ -774,10 +1326,22 @@
             "value": "Reason unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "理由を取得できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "原因不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得原因"
           }
         }
       }
@@ -791,10 +1355,22 @@
             "value": "Current identity authority is unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の ID 認証機関を利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "当前身份授权不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前的身分授權機構無法使用"
           }
         }
       }
@@ -808,10 +1384,22 @@
             "value": "Identity authority refused the call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID 認証機関が通話を拒否しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "身份授权拒绝了通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身分授權機構拒絕了通話"
           }
         }
       }
@@ -825,10 +1413,22 @@
             "value": "Voice relay unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声リレーを利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "语音中继不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音中繼無法使用"
           }
         }
       }
@@ -842,10 +1442,22 @@
             "value": "Media authorization expired"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メディアの認可の有効期限が切れました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "媒体授权已到期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒體授權已過期"
           }
         }
       }
@@ -859,10 +1471,22 @@
             "value": "Something went wrong. Try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました。もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "出了点问题，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題，請再試一次。"
           }
         }
       }
@@ -876,10 +1500,22 @@
             "value": "Signaling unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリングを利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "信令不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊令無法使用"
           }
         }
       }
@@ -892,10 +1528,22 @@
             "value": "Last confirmed call status. Refresh before applying an action."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後に確認された通話の状態です。操作を行う前に更新してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这是上次已确认的通话状态。执行操作前请刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是上次確認的通話狀態。執行操作前請先重新整理。"
           }
         }
       }
@@ -909,10 +1557,22 @@
             "value": "A signaling action is unresolved"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未解決のシグナリング操作があります"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "信令操作的结果尚未确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有訊令操作的結果尚未確認"
           }
         }
       }
@@ -926,10 +1586,22 @@
             "value": "Reconcile original signaling action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元のシグナリング操作を照合"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "核实原始信令操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核對原始訊令操作"
           }
         }
       }
@@ -943,10 +1615,22 @@
             "value": "Review signaling action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリング操作を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核信令操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核訊令操作"
           }
         }
       }
@@ -960,10 +1644,22 @@
             "value": "Account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號"
           }
         }
       }
@@ -977,10 +1673,22 @@
             "value": "Observed call version"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認した通話バージョン"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已观察到的通话版本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已觀察到的通話版本"
           }
         }
       }
@@ -993,10 +1701,22 @@
             "value": "Confirm this call action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この通話操作を確定"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "确认此通话操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認此通話操作"
           }
         }
       }
@@ -1010,7 +1730,19 @@
             "value": "Cancel"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "取消"
@@ -1027,10 +1759,22 @@
             "value": "Applying signaling action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリング操作を適用中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在执行信令操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在執行訊令操作"
           }
         }
       }
@@ -1043,10 +1787,22 @@
             "value": "Audio controls are unavailable on this phone. No microphone or speaker state is implied by signaling status."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンでは音声コントロールを利用できません。シグナリングの状態から、マイクやスピーカーの状態は分かりません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机上的音频控制不可用。信令状态不表示麦克风或扬声器已启用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機上的音訊控制無法使用。訊令狀態並不表示麥克風或喇叭已啟用。"
           }
         }
       }
@@ -1060,10 +1816,22 @@
             "value": "Voice call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声通話"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "语音通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音通話"
           }
         }
       }
@@ -1077,7 +1845,19 @@
             "value": "Chat"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャット"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "聊天"
@@ -1094,10 +1874,22 @@
             "value": "Duration"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話時間"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "时长"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時長"
           }
         }
       }
@@ -1123,7 +1915,31 @@
             }
           }
         },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 秒"
+                }
+              }
+            }
+          }
+        },
         "zh-CN": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 秒"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
           "variations": {
             "plural": {
               "other": {
@@ -1146,7 +1962,19 @@
             "value": "%1$@ · %2$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -1163,10 +1991,22 @@
             "value": "Trying to reconnect. The call ends if the connection does not come back."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再接続しています。接続が戻らない場合、通話は終了します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在尝试重新连接。如果连接无法恢复，通话将结束。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在嘗試重新連線。若連線無法恢復，通話將會結束。"
           }
         }
       }
@@ -1180,10 +2020,22 @@
             "value": "Connection lost"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続が切れました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "连接已中断"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線中斷"
           }
         }
       }
@@ -1197,10 +2049,22 @@
             "value": "Camera"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "摄像头"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相機"
           }
         }
       }
@@ -1214,10 +2078,22 @@
             "value": "Camera off"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラをオフ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "关闭摄像头"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉相機"
           }
         }
       }
@@ -1231,10 +2107,22 @@
             "value": "Mute"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュート"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "静音"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靜音"
           }
         }
       }
@@ -1248,10 +2136,22 @@
             "value": "Speaker"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スピーカー"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "扬声器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喇叭"
           }
         }
       }
@@ -1265,10 +2165,22 @@
             "value": "Flip"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切り替え"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "翻转"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻轉"
           }
         }
       }
@@ -1282,10 +2194,22 @@
             "value": "Unmute"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュート解除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "取消静音"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消靜音"
           }
         }
       }
@@ -1299,10 +2223,22 @@
             "value": "Not supported on this phone."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンでは対応していません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机不支持。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機不支援。"
           }
         }
       }
@@ -1316,10 +2252,22 @@
             "value": "The call could not be completed."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を完了できませんでした。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法完成此次通话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法完成此次通話。"
           }
         }
       }
@@ -1333,10 +2281,22 @@
             "value": "Call failed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話に失敗しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話失敗"
           }
         }
       }
@@ -1350,10 +2310,22 @@
             "value": "This phone cannot answer calls in this build. You can decline the call or answer it on another device."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドでは、このスマートフォンで通話に応答できません。通話を拒否するか、別のデバイスで応答してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机版本无法接听通话。你可以拒绝来电，或在其他设备上接听。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機版本無法接聽通話。你可以拒接來電，或在其他裝置上接聽。"
           }
         }
       }
@@ -1367,10 +2339,22 @@
             "value": "Calls need a connection to your node. Try again when you are back online."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話にはノードへの接続が必要です。オンラインに戻ってからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话需要连接到你的节点。恢复联网后请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話需要連線到你的節點。恢復連線後請再試一次。"
           }
         }
       }
@@ -1384,10 +2368,22 @@
             "value": "You are offline"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフラインです"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "你已离线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你目前離線"
           }
         }
       }
@@ -1401,10 +2397,22 @@
             "value": "Allow camera access in Settings to share your video in calls."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話で映像を共有するには、設定でカメラへのアクセスを許可してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请在设置中允许访问摄像头，以便在通话中共享视频。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在設定中允許存取相機，以便在通話中分享你的影像。"
           }
         }
       }
@@ -1418,10 +2426,22 @@
             "value": "Camera access needed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラへのアクセスが必要です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "需要摄像头权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要相機權限"
           }
         }
       }
@@ -1435,10 +2455,22 @@
             "value": "Allow microphone access in Settings so the other person can hear you."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手に声が届くように、設定でマイクへのアクセスを許可してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请在设置中允许访问麦克风，以便对方能听到你。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在設定中允許存取麥克風，對方才能聽到你的聲音。"
           }
         }
       }
@@ -1452,10 +2484,22 @@
             "value": "Microphone access needed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクへのアクセスが必要です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "需要麦克风权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要麥克風權限"
           }
         }
       }
@@ -1469,10 +2513,22 @@
             "value": "Not now"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今はしない"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時不要"
           }
         }
       }
@@ -1486,7 +2542,19 @@
             "value": "%1$@ · %2$@ · %3$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@・%3$@"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@ · %3$@"
@@ -1503,10 +2571,22 @@
             "value": "Connecting…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続中…"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在连接…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在連線…"
           }
         }
       }
@@ -1520,10 +2600,22 @@
             "value": "Reconnecting…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再接続中…"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在重新连接…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重新連線…"
           }
         }
       }
@@ -1537,10 +2629,22 @@
             "value": "Call ended"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話終了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话已结束"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話已結束"
           }
         }
       }
@@ -1554,10 +2658,22 @@
             "value": "Call failed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話に失敗しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話失敗"
           }
         }
       }
@@ -1571,10 +2687,22 @@
             "value": "In call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話中"
           }
         }
       }
@@ -1588,10 +2716,22 @@
             "value": "Incoming voice call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声通話の着信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "语音来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音來電"
           }
         }
       }
@@ -1605,10 +2745,22 @@
             "value": "Calling…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "呼び出し中…"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在呼叫…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在撥號…"
           }
         }
       }
@@ -1622,10 +2774,22 @@
             "value": "Video call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオ通話"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "视频通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視訊通話"
           }
         }
       }
@@ -1639,10 +2803,22 @@
             "value": "Voice call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声通話"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "语音通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音通話"
           }
         }
       }
@@ -1656,10 +2832,22 @@
             "value": "Voice and video calls are not available in this build. You can see your call history and decline or end calls."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドでは、音声通話とビデオ通話は利用できません。通話履歴の確認と、通話の拒否や終了は可能です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此版本暂不支持语音和视频通话。你可以查看通话记录，并拒绝或结束通话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本尚不支援語音和視訊通話。你可以查看通話記錄，並拒接或結束通話。"
           }
         }
       }
@@ -1673,10 +2861,22 @@
             "value": "Calls are not available"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話は利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚不支援通話"
           }
         }
       }
@@ -1690,10 +2890,22 @@
             "value": "Video calls are not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオ通話はまだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持视频通话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援視訊通話。"
           }
         }
       }
@@ -1707,10 +2919,22 @@
             "value": "Ramflux call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux の通話"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "Ramflux 来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 來電"
           }
         }
       }

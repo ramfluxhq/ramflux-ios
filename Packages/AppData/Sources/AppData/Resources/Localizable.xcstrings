@@ -11,10 +11,22 @@
             "value": "Account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號"
           }
         }
       }
@@ -28,7 +40,19 @@
             "value": "Chats"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャット"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "聊天"
@@ -45,10 +69,22 @@
             "value": "Attachment transfer requires the phone file-storage integration. No file has been downloaded."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添付ファイルの転送には、スマートフォンのファイルストレージとの連携が必要です。ファイルはダウンロードされていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "附件传输需要手机文件存储集成。尚未下载任何文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳輸附件需要手機檔案儲存整合功能。尚未下載任何檔案。"
           }
         }
       }
@@ -62,10 +98,22 @@
             "value": "Account setup requires the phone's protected key provider."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントの設定には、スマートフォンの保護されたキープロバイダが必要です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户设置需要手机的受保护密钥服务。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定帳號需要手機的受保護金鑰服務。"
           }
         }
       }
@@ -79,10 +127,22 @@
             "value": "The action may have completed. Check its current status before starting another attempt."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作は完了している可能性があります。もう一度試す前に、現在の状態を確認してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此操作可能已完成。请先核实当前状态，再开始其他操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此操作可能已完成。請先確認目前狀態，再重新嘗試。"
           }
         }
       }
@@ -96,10 +156,22 @@
             "value": "This message can't be shown."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメッセージは表示できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法显示此消息。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法顯示此訊息。"
           }
         }
       }
@@ -113,10 +185,22 @@
             "value": "Agents"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智慧代理"
           }
         }
       }
@@ -130,10 +214,22 @@
             "value": "Check your input"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力内容を確認してください"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请检查输入内容"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查輸入內容"
           }
         }
       }
@@ -147,10 +243,22 @@
             "value": "Groups"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組"
           }
         }
       }
@@ -164,10 +272,22 @@
             "value": "Reporting is not available yet. You can still decline or block."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通報はまだ利用できません。拒否またはブロックは引き続き可能です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持举报。你仍可拒绝或屏蔽请求。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援檢舉。你仍可拒絕或封鎖。"
           }
         }
       }
@@ -181,10 +301,22 @@
             "value": "Unable to read this information"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この情報を読み取れません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法读取此信息"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取此資訊"
           }
         }
       }
@@ -198,10 +330,22 @@
             "value": "Something went wrong"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "出了点问题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題"
           }
         }
       }
@@ -215,7 +359,19 @@
             "value": "An update is required"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートが必要です"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要更新"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "需要更新"
@@ -232,10 +388,22 @@
             "value": "Local message search is not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルメッセージ検索はまだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持本地消息搜索。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援本機訊息搜尋。"
           }
         }
       }
@@ -249,10 +417,22 @@
             "value": "Unlock this account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントのロックを解除してください"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "解锁此账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖此帳號"
           }
         }
       }
@@ -266,10 +446,22 @@
             "value": "This feature module is not installed yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この機能モジュールはまだインストールされていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "尚未安装此功能模块。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未安裝此功能模組。"
           }
         }
       }
@@ -283,10 +475,22 @@
             "value": "Batch decisions are not available yet. Review each request separately."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一括での判断はまだ利用できません。リクエストを1件ずつ確認してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持批量处理。请逐条审核请求。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援批次處理。請逐一審核請求。"
           }
         }
       }
@@ -300,10 +504,22 @@
             "value": "Linking a new device is not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいデバイスのリンクはまだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持关联新设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援連結新裝置。"
           }
         }
       }
@@ -317,10 +533,22 @@
             "value": "Unlock this device before opening your local records."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルの記録を開く前に、このデバイスのロックを解除してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请先解锁本设备，再打开本地记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先解鎖此裝置，再開啟本機記錄。"
           }
         }
       }
@@ -334,10 +562,22 @@
             "value": "Not available yet"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時無法使用"
           }
         }
       }
@@ -351,10 +591,22 @@
             "value": "Something went wrong. Try again. Saved data has not been changed."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました。もう一度お試しください。保存済みのデータは変更されていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "出了点问题，请重试。已保存的数据未被更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題，請再試一次。已儲存的資料未被變更。"
           }
         }
       }
@@ -368,10 +620,22 @@
             "value": "Something went wrong. Try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました。もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "出了点问题，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題，請再試一次。"
           }
         }
       }
@@ -385,10 +649,22 @@
             "value": "Complete the required fields before continuing."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続行する前に、必須項目を入力してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请填写必填项后再继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請填寫必填欄位後再繼續。"
           }
         }
       }
@@ -402,10 +678,22 @@
             "value": "Group calls are not available. Calls are one to one."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループ通話は利用できません。通話は1対1のみです。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持群组通话，通话仅限一对一。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援群組通話。通話僅限一對一。"
           }
         }
       }
@@ -419,10 +707,22 @@
             "value": "Refresh your local records"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルの記録を更新してください"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "刷新本地记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理本機記錄"
           }
         }
       }
@@ -436,10 +736,22 @@
             "value": "Not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時無法使用。"
           }
         }
       }
@@ -453,10 +765,22 @@
             "value": "Please try again shortly"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しばらくしてからもう一度お試しください"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请稍后重试"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請稍後再試"
           }
         }
       }
@@ -470,10 +794,22 @@
             "value": "Not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時無法使用。"
           }
         }
       }
@@ -487,10 +823,22 @@
             "value": "Outcome not confirmed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果を確認できませんでした"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "结果尚未确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果尚未確認"
           }
         }
       }
@@ -504,10 +852,22 @@
             "value": "Not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時無法使用。"
           }
         }
       }
@@ -521,10 +881,22 @@
             "value": "Check your connection. Your local records and drafts are kept."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続を確認してください。ローカルの記録と下書きは保持されます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请检查连接。本地记录和草稿已保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查網路連線。本機記錄和草稿已保留。"
           }
         }
       }
@@ -538,10 +910,22 @@
             "value": "Try again. Your saved data has not been changed."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度お試しください。保存済みのデータは変更されていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请重试。已保存的数据未被更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請再試一次。已儲存的資料未被變更。"
           }
         }
       }
@@ -555,10 +939,22 @@
             "value": "Advanced connected-service configuration is managed on your desktop."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携サービスの詳細設定は、デスクトップで管理します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请在桌面端管理已连接服务的高级配置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已連接服務的進階設定請在桌面版管理。"
           }
         }
       }
@@ -572,7 +968,19 @@
             "value": "More"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "更多"
@@ -589,10 +997,22 @@
             "value": "Another operation is still running. Try again in a moment."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の操作が実行中です。しばらくしてからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "另一项操作仍在进行。请稍后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一項操作仍在進行中。請稍後再試。"
           }
         }
       }
@@ -606,10 +1026,22 @@
             "value": "Some updates were missed. Reopen this screen to load the latest."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部の更新を受信できませんでした。この画面を開き直して最新の状態を読み込んでください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "部分更新未收到。请重新打开此页面以加载最新内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分更新未收到。請重新開啟此頁面以載入最新內容。"
           }
         }
       }
@@ -623,10 +1055,22 @@
             "value": "Sanitized diagnostic export is not available in this build. No private account data has been shared."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドでは、匿名化した診断情報の書き出しは利用できません。アカウントの非公開データは共有されていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此版本暂不支持脱敏诊断导出。未共享任何账户隐私数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本尚不支援匯出已去識別化的診斷資料。未分享任何帳號私密資料。"
           }
         }
       }
@@ -640,10 +1084,22 @@
             "value": "Unable to connect"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線"
           }
         }
       }
@@ -657,10 +1113,22 @@
             "value": "Not available yet. No contact has been accepted."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ利用できません。連絡先は承認されていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不可用。未接受任何联系人请求。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時無法使用。未接受任何聯絡人請求。"
           }
         }
       }
@@ -674,10 +1142,22 @@
             "value": "Not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時無法使用。"
           }
         }
       }
@@ -691,10 +1171,22 @@
             "value": "Update Ramflux before continuing with this account."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントを引き続き使うには、Ramflux をアップデートしてください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请更新 Ramflux 后再继续使用此账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先更新 Ramflux，再繼續使用此帳號。"
           }
         }
       }
@@ -708,10 +1200,22 @@
             "value": "Backup"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "备份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備份"
           }
         }
       }
@@ -725,10 +1229,22 @@
             "value": "Restore"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復元"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還原"
           }
         }
       }
@@ -742,10 +1258,22 @@
             "value": "Preparing"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在准备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備中"
           }
         }
       }
@@ -759,10 +1287,22 @@
             "value": "Writing"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書き込み中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在写入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寫入中"
           }
         }
       }
@@ -776,10 +1316,22 @@
             "value": "Verifying"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検証中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在验证"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證中"
           }
         }
       }
@@ -793,10 +1345,22 @@
             "value": "Verified"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検証済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已验证"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已驗證"
           }
         }
       }
@@ -810,10 +1374,22 @@
             "value": "Installing"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在安装"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝中"
           }
         }
       }
@@ -827,7 +1403,19 @@
             "value": "Done"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已完成"
@@ -844,10 +1432,22 @@
             "value": "Failed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
           }
         }
       }
@@ -861,7 +1461,19 @@
             "value": "Cancelled"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル済み"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已取消"
@@ -878,10 +1490,22 @@
             "value": "Pending"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "待处理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待處理"
           }
         }
       }
@@ -895,7 +1519,19 @@
             "value": "Accepted"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認済み"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已接受"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "已接受"
@@ -912,10 +1548,22 @@
             "value": "Declined"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕"
           }
         }
       }
@@ -929,10 +1577,22 @@
             "value": "Blocked"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブロック済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已屏蔽"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已封鎖"
           }
         }
       }
@@ -946,10 +1606,22 @@
             "value": "Manual approval"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動で承認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "手动批准"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動核准"
           }
         }
       }
@@ -963,10 +1635,22 @@
             "value": "Automatic acceptance"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動で承認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "自动接受"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動接受"
           }
         }
       }
@@ -980,7 +1664,19 @@
             "value": "Accept"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接受"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "接受"
@@ -997,10 +1693,22 @@
             "value": "Decline"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒絕"
           }
         }
       }
@@ -1014,10 +1722,22 @@
             "value": "Block"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブロック"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "屏蔽"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封鎖"
           }
         }
       }
@@ -1031,10 +1751,22 @@
             "value": "Sent"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已发送"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已傳送"
           }
         }
       }
@@ -1048,10 +1780,22 @@
             "value": "Delivered"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配信済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已送达"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已送達"
           }
         }
       }
@@ -1065,10 +1809,22 @@
             "value": "Read"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既読"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已读"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已讀"
           }
         }
       }
@@ -1082,10 +1838,22 @@
             "value": "Unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用不可"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用"
           }
         }
       }
@@ -1098,10 +1866,22 @@
             "value": "Group threads and forum posts are not available in this phone build."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォン版では、グループスレッドとフォーラム投稿は利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机版本暂不支持群组线程和论坛帖子。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機版本尚不支援群組討論串和論壇貼文。"
           }
         }
       }
@@ -1114,10 +1894,22 @@
             "value": "Ownership transfer requires the new owner’s authenticated acceptance and certificate. This phone integration does not provide that flow yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オーナー権限の譲渡には、新しいオーナーの認証済みの承諾と証明書が必要です。このスマートフォン版では、まだこの手順に対応していません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "转让群主身份需要新群主的已认证接受操作和证书。此手机集成暂不支持该流程。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉讓擁有者身分需要新擁有者經過驗證的接受操作與憑證。此手機整合功能目前尚不支援該流程。"
           }
         }
       }
@@ -1130,10 +1922,22 @@
             "value": "Changing new-member history policy is not available in the current SDK."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規メンバーの履歴ポリシーの変更は、現在の SDK では利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "当前 SDK 暂不支持更改新成员的历史记录策略。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前的 SDK 尚不支援變更新成員的歷史記錄政策。"
           }
         }
       }
@@ -1146,10 +1950,22 @@
             "value": "Group archive is not available in the current SDK."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループのアーカイブは、現在の SDK では利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "当前 SDK 暂不支持归档群组。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前的 SDK 尚不支援封存群組。"
           }
         }
       }
@@ -1162,10 +1978,22 @@
             "value": "This device has no current root-qualified permission to manage this group. No management change has been submitted."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスには、このグループを管理するための有効なルート権限がありません。管理に関する変更は送信されていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此设备当前没有与根身份绑定的群组管理权限。未提交任何管理变更。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置目前沒有與根身分綁定的群組管理權限。未提交任何管理變更。"
           }
         }
       }
@@ -1178,10 +2006,22 @@
             "value": "Voice audio is unavailable in this build. Starting or answering a call is not supported. You can review call history and end an existing call."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドでは音声が利用できません。通話の開始や応答には対応していません。通話履歴の確認と、進行中の通話の終了は可能です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此版本暂不支持语音音频，无法发起或接听通话。你可以查看通话记录并结束现有通话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本尚不支援語音音訊，無法撥打或接聽通話。你可以查看通話記錄並結束現有通話。"
           }
         }
       }
@@ -1194,10 +2034,22 @@
             "value": "Agent task creation and mobile approval/intervention decisions require additional verified context. Review these actions on a trusted client; no permission has been granted."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントのタスク作成と、モバイルでの承認・介入の判断には、確認済みの追加情報が必要です。これらの操作は信頼できるクライアントで確認してください。権限は付与されていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "智能体任务创建及移动端审批和干预决策需要额外的已验证上下文。请在受信任客户端审核；尚未授予任何权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立智慧代理任務以及在行動裝置上進行核准或介入決定，需要額外的已驗證背景資訊。請在受信任的用戶端審核；尚未授予任何權限。"
           }
         }
       }
@@ -1211,10 +2063,22 @@
             "value": "Not sent. Try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信できませんでした。もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未发送。请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未傳送。請再試一次。"
           }
         }
       }
@@ -1228,10 +2092,22 @@
             "value": "Setup expired. Start again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定の有効期限が切れました。最初からやり直してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "设置已过期。请重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定已逾時。請重新開始。"
           }
         }
       }
@@ -1245,10 +2121,22 @@
             "value": "Linking a new device is not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいデバイスのリンクはまだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持关联新设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援連結新裝置。"
           }
         }
       }
@@ -1261,10 +2149,22 @@
             "value": "Interactive cards are not available on this device yet. You can continue using messages and your account."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インタラクティブなカードは、このデバイスではまだ利用できません。メッセージとアカウントは引き続き使えます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "本设备暂不支持交互卡片。你可以继续使用消息和账户功能。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置目前尚不支援互動式卡片。你仍可繼續使用訊息和帳號功能。"
           }
         }
       }
@@ -1278,10 +2178,22 @@
             "value": "Account setup needs attention"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントの設定を確認してください"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请检查账户设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號設定需要注意"
           }
         }
       }
@@ -1294,10 +2206,22 @@
             "value": "Select a confirmed node before preparing your account."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを準備する前に、確認済みのノードを選択してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请先选择已确认的节点，再准备账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先選擇已確認的節點，再準備帳號。"
           }
         }
       }
@@ -1310,10 +2234,22 @@
             "value": "The operator key does not match this node."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オペレーターキーがこのノードのキーと一致しません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "运营者密钥与此节点不匹配。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "營運者金鑰與此節點不符。"
           }
         }
       },
@@ -1327,10 +2263,22 @@
             "value": "This app cannot access its private Keychain. Install a correctly signed build with the app’s Keychain entitlement."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリは非公開のキーチェーンにアクセスできません。アプリのキーチェーン権限を含む、正しく署名されたビルドをインストールしてください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此应用无法访问其私有钥匙串。请安装包含应用钥匙串权限且正确签名的版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 App 無法存取其私有鑰匙圈。請安裝已正確簽署並具備 App 鑰匙圈權限的版本。"
           }
         }
       }
@@ -1343,10 +2291,22 @@
             "value": "The private Keychain is locked. Unlock this device and try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非公開のキーチェーンはロックされています。このデバイスのロックを解除して、もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "私有钥匙串已锁定。请解锁本设备后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私有鑰匙圈已鎖定。請解鎖此裝置後再試一次。"
           }
         }
       }
@@ -1359,10 +2319,22 @@
             "value": "Required account credentials are missing from the private Keychain. Recover the account before continuing."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必要なアカウントの認証情報が非公開のキーチェーンにありません。続行する前にアカウントを復旧してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "私有钥匙串中缺少所需账户凭据。请先恢复账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私有鑰匙圈中缺少必要的帳號憑證。請先復原帳號再繼續。"
           }
         }
       }
@@ -1375,10 +2347,22 @@
             "value": "The private Keychain credentials could not be verified. Recover the account before continuing."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非公開のキーチェーンの認証情報を検証できませんでした。続行する前にアカウントを復旧してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法验证私有钥匙串中的凭据。请先恢复账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法驗證私有鑰匙圈中的憑證。請先復原帳號再繼續。"
           }
         }
       }
@@ -1391,10 +2375,22 @@
             "value": "The private Keychain is busy. Finish the current account operation and try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非公開のキーチェーンはビジー状態です。現在のアカウント操作を終えてから、もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "私有钥匙串正忙。请完成当前账户操作后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私有鑰匙圈忙碌中。請完成目前的帳號操作後再試一次。"
           }
         }
       }
@@ -1407,10 +2403,22 @@
             "value": "The private Keychain provider is unavailable on this device."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非公開のキーチェーンプロバイダは、このデバイスでは利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "本设备上的私有钥匙串提供程序不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置上的私有鑰匙圈提供者無法使用。"
           }
         }
       }
@@ -1424,10 +2432,22 @@
             "value": "Something went wrong. Try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました。もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "出了点问题，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題，請再試一次。"
           }
         }
       }
@@ -1440,10 +2460,22 @@
             "value": "Something went wrong. Try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました。もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "出了点问题，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題，請再試一次。"
           }
         }
       },
@@ -1458,10 +2490,22 @@
             "value": "Request could not complete"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエストを完了できませんでした"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请求未能完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求無法完成"
           }
         }
       }
@@ -1474,10 +2518,22 @@
             "value": "The local file operation failed. Check available storage and file access before trying again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルのファイル操作に失敗しました。空き容量とファイルへのアクセスを確認してから、もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "本地文件操作失败。请检查可用存储空间和文件访问权限后再重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機檔案操作失敗。請檢查可用儲存空間和檔案存取權限後再試一次。"
           }
         }
       }
@@ -1490,10 +2546,22 @@
             "value": "A local system operation could not complete. Keep the current state; reopen the screen to review it before retrying."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルのシステム操作を完了できませんでした。現在の状態は保持されます。画面を開き直して内容を確認してから、もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "本地系统操作未能完成。请保留当前状态；重新打开页面核对后再决定是否重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機系統操作無法完成。請保留目前狀態；重新開啟此頁面確認後，再決定是否重試。"
           }
         }
       }
@@ -1506,10 +2574,22 @@
             "value": "Message not accepted"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージが受け付けられませんでした"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "消息未接受"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊息未被接受"
           }
         }
       }
@@ -1522,10 +2602,22 @@
             "value": "That message could not be accepted."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのメッセージは受け付けられませんでした。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这条消息无法接受。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法接受這則訊息。"
           }
         }
       }
@@ -1538,10 +2630,22 @@
             "value": "Message not read"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージを読み取れません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "消息未读取"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊息無法讀取"
           }
         }
       }
@@ -1554,10 +2658,22 @@
             "value": "That message could not be read."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのメッセージを読み取れませんでした。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这条消息无法读取。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取這則訊息。"
           }
         }
       }
@@ -1570,7 +2686,19 @@
             "value": "Update required"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートが必要です"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要更新"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "需要更新"
@@ -1586,10 +2714,22 @@
             "value": "The other side needs a newer app before this can continue."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続行するには、相手側のアプリを新しいバージョンにする必要があります。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "对方需要更新应用后才能继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對方需要更新 App 後才能繼續。"
           }
         }
       }
@@ -1602,10 +2742,22 @@
             "value": "Not enough room"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空き容量が足りません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "空间不足"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空間不足"
           }
         }
       }
@@ -1618,10 +2770,22 @@
             "value": "There is not enough room to save this."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存するための空き容量が足りません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "没有足够的空间保存。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有足夠的空間可儲存。"
           }
         }
       }
@@ -1634,10 +2798,22 @@
             "value": "Reset required"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセットが必要です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "需要重置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要重設"
           }
         }
       }
@@ -1650,10 +2826,22 @@
             "value": "This chat needs a reset before it can continue."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続行するには、このチャットのリセットが必要です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此聊天需要重置后才能继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此聊天需要重設後才能繼續。"
           }
         }
       }
@@ -1666,7 +2854,19 @@
             "value": "Sync required"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同期が必要です"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要同步"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "需要同步"
@@ -1682,7 +2882,19 @@
             "value": "This chat needs to sync again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このチャットを再度同期する必要があります。"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此聊天需要重新同步。"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "此聊天需要重新同步。"
@@ -1698,10 +2910,22 @@
             "value": "Edit conflict"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集の競合"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "编辑冲突"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯衝突"
           }
         }
       }
@@ -1714,10 +2938,22 @@
             "value": "That message changed before the edit was saved."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集が保存される前に、そのメッセージが変更されました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "消息在保存编辑前已发生变化。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該訊息在儲存編輯前已有變更。"
           }
         }
       }
@@ -1730,10 +2966,22 @@
             "value": "Not allowed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可されていません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无权更改"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無權變更"
           }
         }
       }
@@ -1746,10 +2994,22 @@
             "value": "You cannot change that message."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのメッセージは変更できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "你无法更改这条消息。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你無法變更這則訊息。"
           }
         }
       }
@@ -1762,10 +3022,22 @@
             "value": "Message unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージを利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "消息不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊息無法使用"
           }
         }
       }
@@ -1778,10 +3050,22 @@
             "value": "That message is no longer available."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのメッセージはもう利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这条消息已不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這則訊息已無法使用。"
           }
         }
       }
@@ -1794,10 +3078,22 @@
             "value": "Message deleted"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージが削除されました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "消息已删除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊息已刪除"
           }
         }
       }
@@ -1810,10 +3106,22 @@
             "value": "That message was deleted."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのメッセージは削除されました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这条消息已被删除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這則訊息已被刪除。"
           }
         }
       }
@@ -1826,10 +3134,22 @@
             "value": "Message too large"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージが大きすぎます"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "消息过大"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊息過大"
           }
         }
       }
@@ -1842,10 +3162,22 @@
             "value": "That message is too large."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのメッセージは大きすぎます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这条消息过大。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這則訊息過大。"
           }
         }
       }
@@ -1858,10 +3190,22 @@
             "value": "Too many attempts"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試行回数が多すぎます"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "尝试过多"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "嘗試次數過多"
           }
         }
       }
@@ -1874,10 +3218,22 @@
             "value": "Too many attempts. Wait and try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試行回数が多すぎます。しばらく待ってからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "尝试次数过多，请稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "嘗試次數過多。請稍後再試。"
           }
         }
       }
@@ -1891,10 +3247,22 @@
             "value": "Not available"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用"
           }
         }
       }
@@ -1907,10 +3275,22 @@
             "value": "Disappearing messages are not available here."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "消えるメッセージはここでは利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此处无法使用阅后即焚。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此處無法使用自動銷毀訊息。"
           }
         }
       }
@@ -1923,10 +3303,22 @@
             "value": "Protection failed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保護に失敗しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "保护失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保護失敗"
           }
         }
       }
@@ -1939,10 +3331,22 @@
             "value": "This message could not be protected."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメッセージを保護できませんでした。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法保护这条消息。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法保護這則訊息。"
           }
         }
       }
@@ -1955,10 +3359,22 @@
             "value": "Not connected"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未接続"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未連線"
           }
         }
       }
@@ -1971,10 +3387,22 @@
             "value": "You are not connected."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続されていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "当前未连接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你目前未連線。"
           }
         }
       }
@@ -1988,10 +3416,22 @@
             "value": "Something went wrong"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "出现问题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題"
           }
         }
       }
@@ -2004,10 +3444,22 @@
             "value": "Something went wrong. Try again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました。もう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "出现问题，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題，請再試一次。"
           }
         }
       }
@@ -2021,10 +3473,22 @@
             "value": "Account code"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號代碼"
           }
         }
       }
@@ -2038,10 +3502,22 @@
             "value": "The account code must be exactly 6 digits (0–9)."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードは、0〜9の数字ちょうど6桁にしてください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户码必须正好是 6 位数字（0–9）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號代碼必須剛好是 6 位數字（0–9）。"
           }
         }
       }
@@ -2055,10 +3531,22 @@
             "value": "This code is too easy to guess (repeated digits or a straight run). Choose another."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコードは推測されやすいです（同じ数字の繰り返しや連続した数字）。別のコードを選んでください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此账户码太容易被猜到（重复数字或连续数字），请另选一个。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳號代碼太容易被猜到（重複數字或連續數字），請另選一組。"
           }
         }
       }
@@ -2072,10 +3560,22 @@
             "value": "The two account codes do not match. Enter them again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2つのアカウントコードが一致しません。もう一度入力してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "两次输入的账户码不一致，请重新输入。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兩次輸入的帳號代碼不一致，請重新輸入。"
           }
         }
       }
@@ -2089,10 +3589,22 @@
             "value": "Too many wrong account codes. Wait a while before the next try."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードの誤入力が多すぎます。しばらく待ってからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "错误的账户码次数过多。请稍候再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入錯誤的帳號代碼次數過多。請稍候再試。"
           }
         }
       }
@@ -2106,10 +3618,22 @@
             "value": "Too many wrong account codes. Restore the account with its recovery phrase."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードの誤入力が多すぎます。復旧フレーズでアカウントを復元してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "错误的账户码次数过多。请用恢复短语恢复此账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入錯誤的帳號代碼次數過多。請使用復原詞組還原此帳號。"
           }
         }
       }
@@ -2123,10 +3647,22 @@
             "value": "This account is locked. Enter its account code."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントはロックされています。アカウントコードを入力してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此账户已锁定。请输入账户码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳號已鎖定。請輸入帳號代碼。"
           }
         }
       }
@@ -2140,10 +3676,22 @@
             "value": "This phone no longer holds the key that unlocks this account. Restore the account with its recovery phrase."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンには、このアカウントのロックを解除するキーがなくなりました。復旧フレーズでアカウントを復元してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机已不再保存解锁此账户的密钥。请用恢复短语恢复此账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機已不再保存解鎖此帳號的金鑰。請使用復原詞組還原此帳號。"
           }
         }
       }
@@ -2157,10 +3705,22 @@
             "value": "That account code is not right."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードが正しくありません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户码不正确。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號代碼不正確。"
           }
         }
       }
@@ -2197,6 +3757,30 @@
               }
             }
           }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "帳號代碼不正確。還可嘗試 %lld 次。"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "アカウントコードが正しくありません。あと %lld 回試行できます。"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2209,10 +3793,22 @@
             "value": "This contact no longer exists."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この連絡先は存在しません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "该联系人已不存在。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此聯絡人已不存在。"
           }
         }
       }
@@ -2226,10 +3822,22 @@
             "value": "Changing who can reach this agent is not available on this phone yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このエージェントに連絡できる相手の変更は、このスマートフォンではまだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机暂不支持更改谁可以联系此智能体。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機目前尚不支援變更誰可以聯絡此智慧代理。"
           }
         }
       }
@@ -2243,10 +3851,22 @@
             "value": "Approving or declining this agent creation is not available on this phone yet. Decide on the desktop that started it."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このエージェント作成の承認または拒否は、このスマートフォンではまだ利用できません。開始したデスクトップで判断してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机暂不支持批准或拒绝此智能体创建。请在发起创建的桌面端处理。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機目前尚不支援核准或拒絕建立此智慧代理。請在發起建立的桌面版處理。"
           }
         }
       }
@@ -2260,10 +3880,22 @@
             "value": "Pausing an agent is not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントの一時停止はまだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持暂停智能体。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援暫停智慧代理。"
           }
         }
       }
@@ -2277,10 +3909,22 @@
             "value": "Hiding an agent is not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントの非表示はまだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持隐藏智能体。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援隱藏智慧代理。"
           }
         }
       }
@@ -2294,10 +3938,22 @@
             "value": "Goal settings are not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標の設定はまだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持目标设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援目標設定。"
           }
         }
       }
@@ -2311,10 +3967,22 @@
             "value": "Backup or restore did not go ahead"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップまたは復元を実行できませんでした"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "备份或恢复未能进行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備份或還原未能進行"
           }
         }
       }
@@ -2328,10 +3996,22 @@
             "value": "Enter the archive passphrase."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブのパスフレーズを入力してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请输入归档密码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入封存密碼。"
           }
         }
       }
@@ -2345,10 +4025,22 @@
             "value": "Use at least 15 characters for the archive passphrase."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブのパスフレーズは15文字以上にしてください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "归档密码至少需要 15 个字符。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封存密碼至少需要 15 個字元。"
           }
         }
       }
@@ -2362,10 +4054,22 @@
             "value": "This passphrase is too common. Choose a less predictable one."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパスフレーズはよく使われています。より推測されにくいものを選んでください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此密码过于常见，请换一个更难猜到的密码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此密碼過於常見，請選擇較難猜到的密碼。"
           }
         }
       }
@@ -2379,10 +4083,22 @@
             "value": "The two passphrases do not match."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2つのパスフレーズが一致しません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "两次输入的密码不一致。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兩次輸入的密碼不一致。"
           }
         }
       }
@@ -2396,10 +4112,22 @@
             "value": "This passphrase does not open the archive."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパスフレーズではアーカイブを開けません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此密码无法打开该归档。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此密碼無法開啟該封存檔。"
           }
         }
       }
@@ -2413,10 +4141,22 @@
             "value": "This archive exceeds the 256 MiB import limit of this phone."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアーカイブは、このスマートフォンのインポート上限である 256 MiB を超えています。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此归档超过本机 256 MiB 的导入上限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此封存檔超過本手機 256 MiB 的匯入上限。"
           }
         }
       }
@@ -2430,10 +4170,22 @@
             "value": "Keep this screen open and try again once it is connected."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この画面を開いたまま、接続されてからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请保持此页面打开，连接后再试一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請保持此頁面開啟，連線後再試一次。"
           }
         }
       }
@@ -2447,10 +4199,22 @@
             "value": "Unlock the account first."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先にアカウントのロックを解除してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请先解锁账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先解鎖帳號。"
           }
         }
       }
@@ -2464,10 +4228,22 @@
             "value": "Set a six-digit account code for the restored account."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復元するアカウント用に、6桁のアカウントコードを設定してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请为恢复的账户设置六位数账户码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請為還原的帳號設定六位數帳號代碼。"
           }
         }
       }
@@ -2481,10 +4257,22 @@
             "value": "There is not enough free storage on this phone."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンの空き容量が足りません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "本机可用存储空间不足。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機的可用儲存空間不足。"
           }
         }
       }
@@ -2498,10 +4286,22 @@
             "value": "The archive is damaged or was changed after it was written."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブが破損しているか、書き込み後に変更されました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "该归档已损坏或在写入后被更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該封存檔已損毀，或在寫入後被變更。"
           }
         }
       }
@@ -2515,10 +4315,22 @@
             "value": "This archive needs a newer version of the app."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアーカイブには、より新しいバージョンのアプリが必要です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此归档需要更新版本的应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此封存檔需要較新版本的 App。"
           }
         }
       }
@@ -2532,10 +4344,22 @@
             "value": "The archive could not be read."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブを読み取れませんでした。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法读取该归档。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取該封存檔。"
           }
         }
       }
@@ -2549,10 +4373,22 @@
             "value": "The archive could not be written."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブを書き込めませんでした。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法写入该归档。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法寫入該封存檔。"
           }
         }
       }
@@ -2566,10 +4402,22 @@
             "value": "Some attachments are not on this phone."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部の添付ファイルがこのスマートフォンにありません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "部分附件不在本机上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分附件不在此手機上。"
           }
         }
       }
@@ -2583,10 +4431,22 @@
             "value": "The job stopped before it finished. Start it again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "処理が完了する前に停止しました。もう一度開始してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务在完成前中断，请重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作在完成前中斷。請重新開始。"
           }
         }
       }
@@ -2600,10 +4460,22 @@
             "value": "The archive conflicts with account data on this phone."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブが、このスマートフォンにあるアカウントデータと競合しています。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "该归档与本机已有的账户数据冲突。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該封存檔與此手機上的帳號資料衝突。"
           }
         }
       }
@@ -2617,10 +4489,22 @@
             "value": "The account is still waiting for its node. Try again when it is connected."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントはまだノードを待っています。接続されてからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户仍在等待节点，请在连接后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號仍在等待節點。請在連線後再試一次。"
           }
         }
       }
@@ -2639,6 +4523,18 @@
             "state": "translated",
             "value": "请先解锁其他账户，再从备份恢复。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先解鎖其他帳號，再從備份還原。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先に他のアカウントのロックを解除してから、バックアップから復元してください。"
+          }
         }
       }
     },
@@ -2651,10 +4547,22 @@
             "value": "The account did not authorise this restore."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントがこの復元を承認しませんでした。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "该账户未授权此次恢复。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該帳號未授權此次還原。"
           }
         }
       }
@@ -2668,10 +4576,22 @@
             "value": "The job could not finish."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "処理を完了できませんでした。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "任务未能完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作無法完成。"
           }
         }
       }
@@ -2685,10 +4605,22 @@
             "value": "Approving this request needs an app signature this phone cannot make yet. You can still deny it."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストを承認するには、このスマートフォンではまだ作成できないアプリ署名が必要です。拒否することは可能です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "批准此请求需要本机暂时无法生成的应用签名。你仍可拒绝。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核准此請求需要此手機目前無法產生的 App 簽章。你仍可拒絕。"
           }
         }
       }
@@ -2702,10 +4634,22 @@
             "value": "A chat with this agent cannot be opened from this phone."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このエージェントとのチャットは、このスマートフォンでは開けません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法在本机打开与此智能体的聊天。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法從此手機開啟與此智慧代理的聊天。"
           }
         }
       }
@@ -2719,10 +4663,22 @@
             "value": "Linking did not complete"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクを完了できませんでした"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "关联未完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連結未完成"
           }
         }
       }
@@ -2736,10 +4692,22 @@
             "value": "Another linking step is still running. Try again in a moment."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のリンク手順が実行中です。しばらくしてからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "另一个关联步骤仍在进行，请稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一個連結步驟仍在進行中。請稍後再試。"
           }
         }
       }
@@ -2753,10 +4721,22 @@
             "value": "The linking request was not valid. Start again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクのリクエストが無効でした。最初からやり直してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "关联请求无效，请重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連結請求無效。請重新開始。"
           }
         }
       }
@@ -2770,10 +4750,22 @@
             "value": "The invitation expired. Start again to create a new one."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "招待の有効期限が切れました。最初からやり直して、新しい招待を作成してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "邀请已过期。请重新开始以生成新邀请。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邀請已過期。請重新開始以產生新的邀請。"
           }
         }
       }
@@ -2787,10 +4779,22 @@
             "value": "This linking session was closed. Start again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリンクセッションは終了しました。最初からやり直してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此次关联已关闭，请重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此連結流程已關閉。請重新開始。"
           }
         }
       }
@@ -2804,10 +4808,22 @@
             "value": "This device cannot do this step of linking."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスでは、リンクのこの手順を実行できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此设备无法执行这一步关联。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置無法執行連結的這個步驟。"
           }
         }
       }
@@ -2821,10 +4837,22 @@
             "value": "The other device does not belong to this account or node."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手のデバイスは、このアカウントまたはノードに属していません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "另一台设备不属于此账户或节点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一部裝置不屬於此帳號或節點。"
           }
         }
       }
@@ -2838,10 +4866,22 @@
             "value": "A repeated message was detected, so linking stopped for safety. Start again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繰り返されたメッセージを検出したため、安全のためリンクを中止しました。最初からやり直してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "检测到重复消息，为安全起见已停止关联。请重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偵測到重複的訊息，為安全起見已停止連結。請重新開始。"
           }
         }
       }
@@ -2855,10 +4895,22 @@
             "value": "The account's device list changed while linking. Start again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンク中にアカウントのデバイスリストが変更されました。最初からやり直してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "关联期间账户的设备列表发生了变化。请重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連結期間帳號的裝置清單已變更。請重新開始。"
           }
         }
       }
@@ -2872,10 +4924,22 @@
             "value": "Only the account's primary device can link new devices."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいデバイスをリンクできるのは、アカウントのプライマリデバイスだけです。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "只有账户的主设备可以关联新设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有帳號的主要裝置可以連結新裝置。"
           }
         }
       }
@@ -2889,10 +4953,22 @@
             "value": "The symbols did not match, so linking was stopped on both devices."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記号が一致しなかったため、両方のデバイスでリンクを中止しました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "符号不一致，两台设备上的关联均已停止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "符號不一致，兩部裝置上的連結均已停止。"
           }
         }
       }
@@ -2906,10 +4982,22 @@
             "value": "The change is still being published to the node. Check again in a moment."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更はまだノードに公開されている途中です。しばらくしてからもう一度確認してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "变更仍在发布到节点，请稍后再查看。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "變更仍在發布到節點。請稍後再查看。"
           }
         }
       }
@@ -2923,10 +5011,22 @@
             "value": "The node or the other device needs an update before linking."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクする前に、ノードまたは相手のデバイスのアップデートが必要です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "节点或另一台设备需要更新后才能关联。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "節點或另一部裝置需要更新後才能連結。"
           }
         }
       }
@@ -2940,10 +5040,22 @@
             "value": "This phone's protected key storage is not available right now."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンの保護されたキーストレージは、現在利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机的受保护密钥存储目前不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機的受保護金鑰儲存空間目前無法使用。"
           }
         }
       }
@@ -2957,10 +5069,22 @@
             "value": "Linking is not available on this node, or this linking session no longer exists."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このノードではリンクを利用できないか、このリンクセッションはすでに存在しません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此节点未提供关联功能，或此次关联已不存在。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此節點未提供連結功能，或此連結流程已不存在。"
           }
         }
       }
@@ -2974,10 +5098,22 @@
             "value": "There is not enough capacity to move the account data."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントデータを移行するための容量が足りません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "没有足够的容量来迁移账户数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "容量不足，無法移轉帳號資料。"
           }
         }
       }
@@ -2991,10 +5127,22 @@
             "value": "The account data to move is too large."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移行するアカウントデータが大きすぎます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "需要迁移的账户数据过大。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要移轉的帳號資料過大。"
           }
         }
       }
@@ -3008,10 +5156,22 @@
             "value": "Enter a device name of up to 128 bytes without control characters."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制御文字を含まない、128バイト以内のデバイス名を入力してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请输入不超过 128 字节、不含控制字符的设备名称。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入不超過 128 位元組、且不含控制字元的裝置名稱。"
           }
         }
       }
@@ -3025,10 +5185,22 @@
             "value": "The invitation is too large to show as a QR code, so linking was cancelled."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "招待が大きすぎて QR コードとして表示できないため、リンクをキャンセルしました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "邀请过大，无法显示为二维码，已取消关联。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邀請過大，無法顯示為 QR Code，已取消連結。"
           }
         }
       }
@@ -3042,10 +5214,22 @@
             "value": "The symbols changed. Compare them again before confirming."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記号が変わりました。確定する前に、もう一度照合してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "符号已变化。请重新比对后再确认。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "符號已變更。請重新比對後再確認。"
           }
         }
       }
@@ -3059,10 +5243,22 @@
             "value": "Linking stopped for a reason this app does not recognise."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリが認識できない理由で、リンクが停止しました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "关联因本应用无法识别的原因而停止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連結因此 App 無法辨識的原因而停止。"
           }
         }
       }
@@ -3076,10 +5272,22 @@
             "value": "New message"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新着メッセージ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "新消息"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新訊息"
           }
         }
       }
@@ -3093,10 +5301,22 @@
             "value": "Already a contact"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでに連絡先です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已是联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已是聯絡人"
           }
         }
       }
@@ -3110,10 +5330,22 @@
             "value": "This account is already one of your contacts. Its card was not applied."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントはすでに連絡先に登録されています。カードは適用されませんでした。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此账户已是你的联系人，未应用其名片。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳號已是你的聯絡人，未套用其名片。"
           }
         }
       }
@@ -3127,10 +5359,22 @@
             "value": "Too many wrong account codes. Try again in %@."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードの誤入力が多すぎます。%@ 後にもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "错误的账户码次数过多。请在 %@ 后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入錯誤的帳號代碼次數過多。請在 %@ 後再試。"
           }
         }
       }
@@ -3144,10 +5388,22 @@
             "value": "Usernames are not available on this node right now."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在、このノードではユーザー名を利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此节点暂时无法使用用户名。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此節點目前無法使用使用者名稱。"
           }
         }
       }
@@ -3161,10 +5417,22 @@
             "value": "No one with that username"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのユーザー名のユーザーは見つかりません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "没有使用该用户名的人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到使用該使用者名稱的人"
           }
         }
       }
@@ -3178,10 +5446,22 @@
             "value": "Something went wrong. Try again. Nothing was changed."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました。もう一度お試しください。変更は行われていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "出了点问题，请重试。未做任何更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題，請再試一次。未做任何變更。"
           }
         }
       }
@@ -3195,10 +5475,22 @@
             "value": "Not available yet."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ利用できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時無法使用。"
           }
         }
       }
@@ -3212,10 +5504,22 @@
             "value": "Usernames are not available on this node right now. Try again later."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在、このノードではユーザー名を利用できません。しばらくしてからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此节点暂时无法使用用户名。请稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此節點目前無法使用使用者名稱。請稍後再試。"
           }
         }
       }
@@ -3229,10 +5533,22 @@
             "value": "Try again in %@ s"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 秒後に再試行"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ 秒后重试"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 秒後再試"
           }
         }
       }
@@ -3246,10 +5562,22 @@
             "value": "Recovery phrase does not match this account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズがこのアカウントと一致しません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复短语与此账户不符"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原詞組與此帳號不符"
           }
         }
       }
@@ -3263,10 +5591,22 @@
             "value": "That username is already taken"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのユーザー名はすでに使われています"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "该用户名已被占用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該使用者名稱已被使用"
           }
         }
       }
@@ -3280,10 +5620,22 @@
             "value": "That username is not valid"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのユーザー名は無効です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "用户名格式不正确"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該使用者名稱無效"
           }
         }
       }
@@ -3298,10 +5650,22 @@
             "value": "App lock was not changed. The change needs your account code."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリロックは変更されませんでした。変更にはアカウントコードが必要です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "应用锁未更改。此更改需要账户码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 鎖定未變更。此變更需要帳號代碼。"
           }
         }
       }
@@ -3315,10 +5679,22 @@
             "value": "Recover this account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントを復旧"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复此账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原此帳號"
           }
         }
       },
@@ -3333,10 +5709,22 @@
             "value": "The recovery phrase does not match this account."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズがこのアカウントと一致しません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复短语与此账户不匹配。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原詞組與此帳號不符。"
           }
         }
       },
@@ -3351,10 +5739,22 @@
             "value": "The recovery took too long. Start again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧に時間がかかりすぎました。最初からやり直してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复超时，请重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原耗時過長。請重新開始。"
           }
         }
       },
@@ -3369,10 +5769,22 @@
             "value": "This request changed. Review it again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストは変更されました。もう一度確認してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此请求已变更。请重新查看。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此請求已變更。請重新查看。"
           }
         }
       },
@@ -3387,7 +5799,19 @@
             "value": "Cards"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カード"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "卡片"
@@ -3405,10 +5829,22 @@
             "value": "Too many cards are active. Try again in a moment."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効なカードが多すぎます。しばらくしてからもう一度お試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "活动的卡片过多。请稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟用中的卡片過多。請稍後再試。"
           }
         }
       },
@@ -3423,7 +5859,19 @@
             "value": "Attachment"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添付ファイル"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附件"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "附件"
@@ -3445,6 +5893,18 @@
             "state": "translated",
             "value": "此图片未发送。无法移除其中的位置和其他信息。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此圖片未傳送。無法移除其中的位置等其他隱藏資訊。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この画像は送信されませんでした。位置情報などの付随情報を削除できませんでした。"
+          }
         }
       }
     },
@@ -3461,6 +5921,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "未能为所有人删除。请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能為所有人刪除。請再試一次。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全員からの削除に失敗しました。もう一度お試しください。"
           }
         }
       }

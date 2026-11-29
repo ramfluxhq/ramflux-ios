@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>confirmation.action</key>
+	<string>確認：%@</string>
+	<key>confirmation.cancel</key>
+	<string>取消</string>
+	<key>confirmation.confirm</key>
+	<string>確認</string>
+	<key>kit.ai.marker</key>
+	<string>AI</string>
+	<key>kit.ai.marker.accessibility</key>
+	<string>AI 智慧代理</string>
+	<key>kit.attach</key>
+	<string>附加</string>
+	<key>kit.back</key>
+	<string>返回</string>
+	<key>kit.call</key>
+	<string>通話</string>
+	<key>kit.clear</key>
+	<string>清除</string>
+	<key>kit.close</key>
+	<string>關閉</string>
+	<key>kit.copy</key>
+	<string>拷貝</string>
+	<key>kit.info</key>
+	<string>資訊</string>
+	<key>kit.load.loading</key>
+	<string>正在載入</string>
+	<key>kit.load.readingRecords</key>
+	<string>正在讀取本機記錄</string>
+	<key>kit.load.retry</key>
+	<string>重試</string>
+	<key>kit.more</key>
+	<string>更多</string>
+	<key>kit.receipt.delivered</key>
+	<string>已送達</string>
+	<key>kit.receipt.pending</key>
+	<string>傳送中</string>
+	<key>kit.receipt.read</key>
+	<string>已讀</string>
+	<key>kit.receipt.sent</key>
+	<string>已傳送</string>
+	<key>kit.search</key>
+	<string>搜尋</string>
+	<key>kit.secret.hide</key>
+	<string>隱藏</string>
+	<key>kit.secret.show</key>
+	<string>顯示</string>
+	<key>kit.send</key>
+	<string>傳送</string>
+	<key>theme.dark</key>
+	<string>深色</string>
+	<key>theme.light</key>
+	<string>淺色</string>
+</dict>
+</plist>

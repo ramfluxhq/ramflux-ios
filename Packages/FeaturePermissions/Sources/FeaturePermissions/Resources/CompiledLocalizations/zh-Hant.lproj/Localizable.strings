@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>background</key>
+	<string>背景傳送</string>
+	<key>background.detail</key>
+	<string>遠端通知是唯一的背景模式。此列反映系統的背景重新整理限制。</string>
+	<key>camera</key>
+	<string>相機</string>
+	<key>camera.detail</key>
+	<string>僅在拍照或掃描 QR Code 時詢問。不會為尚無法使用的功能要求權限。</string>
+	<key>camera.needed</key>
+	<string>需要相機權限</string>
+	<key>camera.scope</key>
+	<string>僅在相機或掃描器開啟時使用相機。</string>
+	<key>camera.title</key>
+	<string>要允許存取相機嗎？</string>
+	<key>camera.why</key>
+	<string>使用相機拍照或掃描 QR Code。</string>
+	<key>camera.without</key>
+	<string>相關功能可用時，你仍可手動輸入配對碼，或透過系統選擇器選取照片。</string>
+	<key>cancel</key>
+	<string>取消</string>
+	<key>continue</key>
+	<string>繼續</string>
+	<key>denied</key>
+	<string>此權限無法使用或已關閉，Ramflux 不會自動再次詢問。如果「設定」開啟在首頁，請前往「設定 › App › Ramflux」，再選擇要變更的權限。</string>
+	<key>files</key>
+	<string>檔案與儲存空間</string>
+	<key>files.detail</key>
+	<string>系統的文件選擇器和匯出功能不需要儲存空間權限。不會要求廣泛的儲存空間存取權限。</string>
+	<key>incomingCalls</key>
+	<string>來電介面</string>
+	<key>incomingCalls.detail</key>
+	<string>來電會使用系統通話畫面，不需要權限。在此版本具備通話媒體之前，語音和視訊通話仍無法使用，因此通話畫面暫時無法接聽。</string>
+	<key>intro</key>
+	<string>權限狀態僅保存在此裝置上，不會同步或傳送給節點。返回 Ramflux 時會重新讀取。</string>
+	<key>loading</key>
+	<string>正在讀取系統權限</string>
+	<key>microphone</key>
+	<string>麥克風</string>
+	<key>microphone.detail</key>
+	<string>此版本尚不提供語音媒體。支援語音通話後，才會在需要時要求麥克風權限。</string>
+	<key>microphone.needed</key>
+	<string>需要麥克風權限</string>
+	<key>microphone.scope</key>
+	<string>僅在通話期間使用，通話結束後即停止。</string>
+	<key>microphone.title</key>
+	<string>要允許存取麥克風嗎？</string>
+	<key>microphone.why</key>
+	<string>麥克風讓對方在語音通話中聽到你的聲音。</string>
+	<key>microphone.without</key>
+	<string>即使不允許存取麥克風，仍可收發訊息和查看通話記錄。</string>
+	<key>notNow</key>
+	<string>稍後再說</string>
+	<key>notifications</key>
+	<string>通知</string>
+	<key>notifications.detail</key>
+	<string>僅顯示通用提醒，不含傳送者或訊息內容。「受限」表示暫時授權或靜音送達。</string>
+	<key>notifications.needed</key>
+	<string>通知已關閉</string>
+	<key>notifications.off</key>
+	<string>通知已關閉。你將不會收到新訊息的提醒。</string>
+	<key>notifications.scope</key>
+	<string>提醒只會顯示「新訊息」，不含傳送者或訊息內容。</string>
+	<key>notifications.title</key>
+	<string>要開啟通知嗎？</string>
+	<key>notifications.why</key>
+	<string>通知會提醒你有新訊息和來電。</string>
+	<key>notifications.without</key>
+	<string>若不開啟通知，開啟 Ramflux 時仍會收到訊息，只是不會有提醒。</string>
+	<key>openSettings</key>
+	<string>開啟設定</string>
+	<key>photoAdd</key>
+	<string>儲存到「照片」</string>
+	<key>photoAdd.detail</key>
+	<string>僅限新增權限。選取照片不需要存取整個照片圖庫。</string>
+	<key>photoAdd.needed</key>
+	<string>無法儲存到「照片」</string>
+	<key>photoAdd.scope</key>
+	<string>僅限新增：Ramflux 無法查看你的照片圖庫。</string>
+	<key>photoAdd.title</key>
+	<string>要將圖片儲存到「照片」嗎？</string>
+	<key>photoAdd.why</key>
+	<string>將你選擇的圖片新增到照片圖庫。</string>
+	<key>photoAdd.without</key>
+	<string>圖片仍會保留在聊天中。分享功能可用時，你也可以將其儲存到「檔案」。</string>
+	<key>photoPicker</key>
+	<string>選擇照片</string>
+	<key>photoPicker.detail</key>
+	<string>系統照片選擇器只會授權你所選取的項目，不需要整個照片圖庫的權限。</string>
+	<key>promptBoundary</key>
+	<string>點一下「繼續」會開啟系統提示；點一下「稍後再說」則不會要求權限。</string>
+	<key>status.allowed</key>
+	<string>已允許</string>
+	<key>status.denied</key>
+	<string>已拒絕</string>
+	<key>status.limited</key>
+	<string>受限</string>
+	<key>status.notAsked</key>
+	<string>尚未詢問</string>
+	<key>status.notRequired</key>
+	<string>不需要權限</string>
+	<key>status.restricted</key>
+	<string>受系統限制</string>
+	<key>status.unavailable</key>
+	<string>無法使用</string>
+	<key>title</key>
+	<string>權限</string>
+</dict>
+</plist>
