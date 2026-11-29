@@ -18,6 +18,7 @@ public extension AccountRecord {
     }
     /// The one-line short id (`xxxx xxxx`) that separates two accounts that share a name.
     var shortID: String { RFIdentifier.shortAccountID(id) }
-    /// The first letter of the shown name, for the avatar.
-    func initial(locale: Locale = .current) -> String { String(title(locale: locale).prefix(1)).uppercased() }
+    /// The first letter of the display name, for the avatar; empty when the account has no name, so the avatar draws a generic
+    /// person glyph instead of the first letter of the fallback word (which would read like the account's own initial).
+    func initial(locale: Locale = .current) -> String { displayName.isEmpty ? "" : String(displayName.prefix(1)).uppercased(with: locale) }
 }
