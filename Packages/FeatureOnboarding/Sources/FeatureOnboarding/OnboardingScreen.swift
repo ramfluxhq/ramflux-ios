@@ -284,7 +284,24 @@ public struct OnboardingScreen: View {
     }
     @ViewBuilder private var status: some View {
         if state.busy { ProgressView(copy("onboarding.busy")) }
-        if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+        if let failure = state.failure {
+            // The recovery stage shows a refusal as a status line under the phrase form, not as a headed block (it is drawn there
+            // already when the form is on screen).
+            if state.stage != .recover { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+            else if state.metadata == nil { recoveryRefusal(failure.message(locale: locale)) }
+        }
+    }
+    /// A recovery refusal: one status line in the error colour with a leading icon and no heading, announced as an error.
+    private func recoveryRefusal(_ message: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: KitMetrics.headerGap) {
+            KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).accessibilityHidden(true)
+            Text(message).rfFont(.size(theme.size_body)).foregroundStyle(theme.danger).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(message)
+        .accessibilityIdentifier("onboarding-recover-failure")
+        .onAppear { AccessibilityNotification.Announcement(message).post() }
     }
     private func card(@ViewBuilder _ rows: () -> some View) -> some View {
         VStack(spacing: 0) { rows() }
@@ -441,6 +458,7 @@ public struct OnboardingScreen: View {
                 SecureOnboardingForm(fields: [RFSecureEntryField(id: "phrase", label: copy("onboarding.recover.phrase")), RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.existing"), kind: .accountCode)],
                                      submitLabel: copy("onboarding.recover.action"), helper: copy("onboarding.accountCode.helper"), accountCode: .existing, enabled: !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
                 #endif
+                if let failure = state.failure { recoveryRefusal(failure.message(locale: locale)) }
                 if let anchor = metadata.anchor { recoveryDetails(anchor) }
             } else {
                 Text(copy("onboarding.recover.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
