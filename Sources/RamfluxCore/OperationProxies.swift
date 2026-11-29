@@ -216,6 +216,9 @@ public extension AttachmentProxy {
     func attachmentImportCancel(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.attachmentImportCancel, context: context, body: body, secrets: secrets)
     }
+    func attachmentImportExport(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.attachmentImportExport, context: context, body: body, secrets: secrets)
+    }
     func attachmentImportFinish(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.attachmentImportFinish, context: context, body: body, secrets: secrets)
     }
@@ -224,6 +227,9 @@ public extension AttachmentProxy {
     }
     func attachmentImportStatus(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.attachmentImportStatus, context: context, body: body)
+    }
+    func attachmentLimits(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
+        try await perform(.attachmentLimits, context: context, body: body)
     }
     func attachmentPrepareBegin(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.attachmentPrepareBegin, context: context, body: body, secrets: secrets)
@@ -290,6 +296,24 @@ public extension CallProxy {
     }
     func callList(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.callList, context: context, body: body)
+    }
+    func callMediaAudioActive(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callMediaAudioActive, context: context, body: body, secrets: secrets)
+    }
+    func callMediaAudioRoute(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callMediaAudioRoute, context: context, body: body, secrets: secrets)
+    }
+    func callMediaClose(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callMediaClose, context: context, body: body, secrets: secrets)
+    }
+    func callMediaOpen(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callMediaOpen, context: context, body: body, secrets: secrets)
+    }
+    func callMediaSetMuted(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callMediaSetMuted, context: context, body: body, secrets: secrets)
+    }
+    func callMediaStatus(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callMediaStatus, context: context, body: body, secrets: secrets)
     }
     func callReject(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.callReject, context: context, body: body, secrets: secrets)
@@ -470,6 +494,9 @@ public extension DeviceProxy {
     }
     func deviceRefresh(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.deviceRefresh, context: context, body: body, secrets: secrets)
+    }
+    func deviceRename(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.deviceRename, context: context, body: body, secrets: secrets)
     }
     func deviceRevoke(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.deviceRevoke, context: context, body: body, secrets: secrets)

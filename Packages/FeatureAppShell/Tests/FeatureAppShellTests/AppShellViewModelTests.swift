@@ -92,8 +92,8 @@ private actor SessionFake: SessionRepository {
         model.send(.unlockAccount("b"))
         #expect(events == [.navigate(.unlockAccount("b"))])
     }
-    /// P1-1: the lock page names its account with the short id line, so two locked accounts that both read "Account" (the core
-    /// withholds the name after a relaunch) differ; the full id is never the name.
+    /// P1-1: the lock page names its account with the short id line, so two locked accounts that both read "Account" (no name
+    /// known) differ; the full id is never the name.
     @Test func lockPageRecordFallsBackToAccountWithTheShortID() {
         let english = Locale(identifier: "en")
         let first = AppLockModel(repository: UnavailableOnboardingRepository(), settings: UnavailableSettingsRepository(), account: "account-abcd1234efgh", onUnlocked: {}, onRestore: {})

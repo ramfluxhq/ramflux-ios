@@ -66,6 +66,10 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
         let valid = try seal(.object(["accounts": .array([row("account"), row("held", locked: true)])]))
         #expect(try NativeSessionRepository.decodeAccounts(valid).accounts.map(\.isLocked) == [false, true])
         #expect(throws: BridgeError.secretConsumed) { try NativeSessionRepository.decodeAccounts(valid) }
+        // The pinned core lists the display name of an app-locked account too; the locked row keeps it.
+        let named = try seal(.object(["accounts": .array([.object(["id": .string("held"), "display_name": .string("Lena"), "locked": .bool(true)])])]))
+        let heldRow = try NativeSessionRepository.decodeAccounts(named).accounts.first
+        #expect(heldRow?.isLocked == true); #expect(heldRow?.displayName == "Lena")
         for body: JSONValue in [
             .object([:]), .object(["accounts": .array([row("a"), row("a")])]), .object(["accounts": .array([.string("a")])]),
             .object(["accounts": .array([row("a")]), "active_account_id": .string("other")]),

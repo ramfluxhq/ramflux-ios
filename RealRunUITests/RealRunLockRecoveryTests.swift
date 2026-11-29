@@ -228,9 +228,8 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             if Self.variant.capture { try captureSettings(prefix: "b-while-a-locked", nodesWithheld: true) }
 
             // R7: open A from its Locked row and its own lock page, then B without a code.
-            // After a relaunch nothing names A: the core withholds the display name of an app-locked account and the app keeps
-            // names in memory only, so A's row reads "Account" with its short id and "Locked". The row
-            // is picked by the short id, as a person tells two accounts apart.
+            // After a relaunch A's row shows the name the core lists for an app-locked account (or "Account" when it has
+            // none) with its short id and "Locked". The row is picked by the short id, as a person tells two accounts apart.
             try pickLockedAccount(shortID: Self.shortID(accountA))
             try typeCode(codeA, into: "code of A after the relaunch")
             if button("Continue").waitForExistence(timeout: 3), !element("tab-messages").isHittable { button("Continue").tap() }

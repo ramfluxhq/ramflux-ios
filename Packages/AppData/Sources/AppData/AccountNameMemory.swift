@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Span Brain
 import Foundation
 
-/// The display name last seen for each account, kept in memory only. The core withholds the name of an account whose
-/// app lock is engaged, and the lock page names its own account, so the name read while the account was open is given
-/// back for the redacted row. Nothing is written to disk: an account name never leaves the vault in plaintext. With no
+/// The display name last seen for each account, kept in memory only. The core lists the display name of an app-locked
+/// account as well; a row that still arrives without a name (an unnamed account, or a name the core could not read) gets
+/// the name read earlier in this process, since the lock page names its own account. Nothing is written to disk: an account name never leaves the vault in plaintext. With no
 /// name known the row stays unnamed and the cover shows the glossary word. Accounts that are no longer listed are forgotten.
 final class AccountNameMemory: @unchecked Sendable {
     private let lock = NSLock()
