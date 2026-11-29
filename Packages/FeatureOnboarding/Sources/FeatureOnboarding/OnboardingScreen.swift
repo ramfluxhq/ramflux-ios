@@ -18,7 +18,8 @@ public struct OnboardingScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var detailsOpen = false
     @State private var operatorKeyOpen = false
-    /// Bumped when Return is pressed in the operator-key field: the trust actions are scrolled into view.
+    /// Bumped when the typed operator key turns into a match and when Return is pressed in the operator-key field: the trust
+    /// actions are scrolled into view once per bump. Reset on every stage change, so a request never reaches another page.
     @State private var trustActionsRequest = 0
     public let securePresentation: AnyView?
     public let state: OnboardingState
@@ -263,10 +264,13 @@ public struct OnboardingScreen: View {
                 #endif
                 .onChange(of: operatorKeyOpen) { _, open in if open { revealOperatorKey(proxy) } }
                 .onChange(of: detailsOpen) { _, open in if open { revealOperatorKey(proxy) } }
-                // At accessibility text sizes the trust actions scroll with the content, below the operator-key field: once the
-                // typed key matches the node's (or Return is pressed) they are scrolled above the keyboard (D-3.6).
-                .task(id: "\(state.canReviewFingerprint)-\(trustActionsRequest)") {
-                    if state.canReviewFingerprint || trustActionsRequest > 0 { await revealTrustActions(proxy, pinned: pinned) }
+                // At accessibility text sizes the trust actions scroll with the content, below the operator-key field: when the
+                // typed key turns into a match (not on every later keystroke) and when Return is pressed, they are scrolled above
+                // the keyboard (D-3.6). The stage is part of the task's id, so leaving the step cancels a scroll still pending.
+                .onChange(of: state.canReviewFingerprint) { _, matches in if matches { trustActionsRequest += 1 } }
+                .onChange(of: state.stage) { _, _ in trustActionsRequest = 0 }
+                .task(id: "\(state.stage)-\(trustActionsRequest)") {
+                    if trustActionsRequest > 0 { await revealTrustActions(proxy, pinned: pinned) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
