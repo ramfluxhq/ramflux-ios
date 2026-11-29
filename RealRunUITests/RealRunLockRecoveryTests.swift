@@ -112,7 +112,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             let shown = idLine.label + " " + (idLine.value as? String ?? "")
             // The row is one combined accessibility element: its label carries the display name and the short id.
             guard shown.contains(name) else { throw FlowStop.fail("the removal confirmation does not show the account name (row label: \(shown))") }
-            guard !shown.trimmingCharacters(in: .whitespaces).isEmpty else { throw FlowStop.fail("the removal confirmation shows no account id line") }
+            guard shown.contains(Self.shortID(accountID)) else { throw FlowStop.fail("the removal confirmation does not show the account's short id (row label: \(shown))") }
             let confirm = hostConfirm()
             try require(confirm, "Remove confirmation button")
             guard !confirm.isEnabled else { throw FlowStop.fail("Remove is enabled before the acknowledgement") }
@@ -122,7 +122,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try tap(button(t("Cancel", "取消")), "Cancel the removal")
             try require(element("app-lock-remove"), "exhausted page after Cancel")
             guard !element("app-lock-remove-account").exists else { throw FlowStop.fail("the removal confirmation stayed after Cancel") }
-            notes.append("removal confirmation shows the account name and the id line; Remove is disabled until the acknowledgement; Cancel keeps the account")
+            notes.append("removal confirmation shows the account name and its short id; Remove is disabled until the acknowledgement; Cancel keeps the account")
             try tap(element("app-lock-remove"), "Remove from this device (again)")
             let ack = try require(element("app-lock-remove-ack"), "acknowledgement switch")
             try setSwitch(ack, on: true)
