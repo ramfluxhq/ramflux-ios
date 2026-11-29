@@ -43,7 +43,10 @@ public struct MediaDraft: Equatable, Sendable {
     public let operationID: String
     public var items: [MediaUpload]
     public var caption: String
-    public init(operationID: String, items: [MediaUpload], caption: String = "") { self.operationID = operationID; self.items = items; self.caption = caption }
+    /// Staged files of the items sent as files (exact bytes). Each goes as its own message; the
+    /// other items go together as one message (an album when there are several).
+    public var fileItems: Set<URL>
+    public init(operationID: String, items: [MediaUpload], caption: String = "", fileItems: Set<URL> = []) { self.operationID = operationID; self.items = items; self.caption = caption; self.fileItems = fileItems }
 }
 /// What the full-screen viewer or Quick Look shows.
 public struct MediaPreview: Equatable, Sendable {

@@ -66,6 +66,33 @@ private func photo(width: Int, height: Int, in folder: URL) throws -> URL {
         #expect(decoded.width == thumbnail.width); #expect(decoded.height == thumbnail.height)
     }
 
+    @Test func animatedPNGAndWebPLoseTextAndEXIFChunksButKeepTheirFrames() throws {
+        func chunk(_ type: String, _ data: [UInt8]) -> [UInt8] {
+            let length = UInt32(data.count)
+            return [UInt8(length >> 24), UInt8(length >> 16 & 0xFF), UInt8(length >> 8 & 0xFF), UInt8(length & 0xFF)] + Array(type.utf8) + data + [0, 0, 0, 0]
+        }
+        let signature: [UInt8] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
+        let header = chunk("IHDR", [0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]), animation = chunk("acTL", [0, 0, 0, 2, 0, 0, 0, 0])
+        let pixels = chunk("IDAT", [1, 2, 3]), end = chunk("IEND", [])
+        let png = signature + header + chunk("tEXt", Array("Comment\0secret".utf8)) + animation + chunk("eXIf", Array("gps!".utf8)) + pixels + end + Array("junk".utf8)
+        #expect(AnimatedSanitizer.strip(Data(png)) == Data(signature + header + animation + pixels + end))
+        func riff(_ chunks: [UInt8]) -> [UInt8] {
+            let size = UInt32(chunks.count + 4)
+            return Array("RIFF".utf8) + [UInt8(size & 0xFF), UInt8(size >> 8 & 0xFF), UInt8(size >> 16 & 0xFF), UInt8(size >> 24)] + Array("WEBP".utf8) + chunks
+        }
+        func webChunk(_ fourCC: String, _ data: [UInt8]) -> [UInt8] {
+            let size = UInt32(data.count)
+            return Array(fourCC.utf8) + [UInt8(size & 0xFF), UInt8(size >> 8 & 0xFF), UInt8(size >> 16 & 0xFF), UInt8(size >> 24)] + data + (data.count % 2 == 1 ? [0] : [])
+        }
+        let flags: UInt8 = 0x02 | 0x04 | 0x08
+        let extended = webChunk("VP8X", [flags, 0, 0, 0, 0, 0, 0, 0, 0, 0]), anim = webChunk("ANIM", [0, 0, 0, 0, 0, 0]), frame = webChunk("ANMF", [1, 2, 3])
+        let webp = riff(extended + anim + webChunk("EXIF", Array("gps!".utf8)) + frame + webChunk("XMP ", Array("xmp".utf8)))
+        let cleaned = try #require(AnimatedSanitizer.strip(Data(webp)))
+        #expect(cleaned == Data(riff(webChunk("VP8X", [0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0]) + anim + frame)))
+        #expect(cleaned.range(of: Data("gps!".utf8)) == nil)
+        #expect(AnimatedSanitizer.strip(Data(png.prefix(30))) == nil); #expect(AnimatedSanitizer.strip(Data("GIF89a".utf8)) == nil)
+    }
+
     @Test func nonImagesAreRefusedByTheirBytesNotTheirName() throws {
         let folder = try directory(); defer { try? FileManager.default.removeItem(at: folder) }
         let fake = folder.appendingPathComponent("picture.jpg"); try Data("not an image".utf8).write(to: fake)

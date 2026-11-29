@@ -48,7 +48,9 @@ extension ChatViewModel {
         case .forwardTo(let id, let target, let group): forward(id, to: target, groupID: group)
         case .removeDraftItem(let index):
             guard var draft = state.mediaDraft, draft.items.indices.contains(index) else { return }
-            try? FileManager.default.removeItem(at: draft.items.remove(at: index).file)
+            let removed = draft.items.remove(at: index).file
+            draft.fileItems.remove(removed)
+            try? FileManager.default.removeItem(at: removed)
             state.mediaDraft = draft.items.isEmpty ? nil : draft
         case .draftCaptionChanged(let text):
             guard text.utf8.count <= 65_536 else { return }
@@ -56,7 +58,16 @@ extension ChatViewModel {
         case .sendMediaDraft:
             guard let draft = state.mediaDraft, !draft.items.isEmpty else { return }
             state.mediaDraft = nil
-            enqueueMedia(draft.items, caption: draft.caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : draft.caption, operationID: draft.operationID)
+            let caption = draft.caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : draft.caption
+            // Photos and videos go together (one album); every file is a message of its own. The
+            // caption travels with the album, or with the first file when there is no album.
+            let visual = draft.items.filter { !draft.fileItems.contains($0.file) }
+            let files = draft.items.filter { draft.fileItems.contains($0.file) }
+            if !visual.isEmpty { enqueueMedia(visual, caption: caption, operationID: draft.operationID) }
+            for (index, file) in files.enumerated() {
+                let first = visual.isEmpty && index == 0
+                enqueueMedia([file], caption: first ? caption : "", operationID: first ? draft.operationID : UUID().uuidString)
+            }
         case .cancelMediaDraft: discardDraft()
         case .openAlbum(let id): if state.messages.contains(where: { $0.id == id && $0.attachments.count > 1 }) { state.album = id }
         case .closeAlbum: state.album = nil
@@ -172,30 +183,47 @@ extension ChatViewModel {
                 self.state.failure = repository.unavailable(.attachmentTransfer); self.mediaTasks["send"] = nil; self.state.staging = false
                 return
             }
-            let staged = await Task.detached { () -> Result<[MediaUpload], AppFailure> in
+            let staged = await Task.detached { () -> Result<(uploads: [MediaUpload], files: Set<URL>), AppFailure> in
                 var uploads: [MediaUpload] = []
+                var files: Set<URL> = []
                 defer { for item in picked { try? FileManager.default.removeItem(at: item.url) } }
                 for item in picked.prefix(16) {
                     do {
+                        let size = Int64((try? item.url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? Int.max)
+                        let animated = item.kind == .photo ? ChatMediaLimits.animatedFormat(item.url) : nil
                         switch item.kind {
-                        case .photo where MediaSniffer.format(of: item.url) == .gif:
-                            // Animated images are not re-encoded (15 MB cap): metadata blocks are
-                            // removed and every frame is kept byte for byte.
-                            guard ((try? item.url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? .max) <= 15 * 1_048_576 else { throw ImageNormalizer.Failure.tooLarge }
-                            guard let clean = GIFSanitizer.strip(try Data(contentsOf: item.url)) else { throw ImageNormalizer.Failure.notAnImage }
+                        case .photo where animated != nil && size > ChatMediaLimits.animatedBytes:
+                            // An animated image over 15 MB is sent as a file with its exact bytes.
+                            let target = outbox.appendingPathComponent(UUID().uuidString)
+                            try FileManager.default.copyItem(at: item.url, to: target)
+                            uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: animated?.ext ?? "bin"), mime: animated?.mime ?? "application/octet-stream"))
+                            files.insert(target)
+                        case .photo where animated != nil:
+                            // Animated images are not re-encoded: metadata blocks or chunks are removed
+                            // and every frame is kept byte for byte.
+                            let data = try Data(contentsOf: item.url)
+                            guard let format = animated, let clean = format.mime == "image/gif" ? GIFSanitizer.strip(data) : AnimatedSanitizer.strip(data) else { throw ImageNormalizer.Failure.notAnImage }
                             let target = outbox.appendingPathComponent(UUID().uuidString)
                             try clean.write(to: target, options: .atomic)
-                            uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: "gif"), mime: "image/gif"))
+                            uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: format.ext), mime: format.mime,
+                                                       metadata: MediaMetadataExtractor.image(file: target, animated: true).map(MediaMetadata.init)))
                         case .photo:
                             let result = try ImageNormalizer.normalize(source: item.url, into: outbox)
-                            uploads.append(MediaUpload(file: result.file, fileName: result.fileName, mime: result.mime))
+                            // The preview comes from the normalised file, which carries no metadata.
+                            var metadata = MediaMetadataExtractor.image(file: result.file, animated: false).map(MediaMetadata.init) ?? MediaMetadata(animated: false)
+                            metadata.width = result.width; metadata.height = result.height
+                            uploads.append(MediaUpload(file: result.file, fileName: result.fileName, mime: result.mime, metadata: metadata))
                         case .video:
                             let result = try await VideoMedia.transcode(source: item.url, into: outbox)
-                            uploads.append(MediaUpload(file: result.file, fileName: result.fileName, mime: result.mime))
+                            uploads.append(MediaUpload(file: result.file, fileName: result.fileName, mime: result.mime,
+                                                       metadata: await MediaMetadataExtractor.video(file: result.file).map(MediaMetadata.init)))
                         case .file:
+                            // Checked before the copy, so an oversized file never fills the outbox.
+                            guard size <= ChatMediaLimits.fileBytes else { throw ImageNormalizer.Failure.tooLarge }
                             let target = outbox.appendingPathComponent(UUID().uuidString)
                             try FileManager.default.copyItem(at: item.url, to: target)
                             uploads.append(MediaUpload(file: target, fileName: ChatFileNames.sendable(item.name), mime: ChatFileNames.mime(for: target, name: item.name)))
+                            files.insert(target)
                         }
                     } catch ImageNormalizer.Failure.tooLarge, VideoMedia.Failure.tooLarge, VideoMedia.Failure.tooLong {
                         for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
@@ -205,15 +233,15 @@ extension ChatViewModel {
                         return .failure(.invalidInput)
                     }
                 }
-                return .success(uploads)
+                return .success((uploads, files))
             }.value
             guard let self, self.epoch == current else {
-                if case .success(let uploads) = staged { for upload in uploads { try? FileManager.default.removeItem(at: upload.file) } }
+                if case .success(let staged) = staged { for upload in staged.uploads { try? FileManager.default.removeItem(at: upload.file) } }
                 return
             }
             self.mediaTasks["send"] = nil; self.state.staging = false
             switch staged {
-            case .success(let uploads): self.state.mediaDraft = MediaDraft(operationID: operationID, items: uploads)
+            case .success(let staged): self.state.mediaDraft = MediaDraft(operationID: operationID, items: staged.uploads, fileItems: staged.files)
             case .failure(let error): self.state.failure = error
             }
         }
@@ -307,6 +335,31 @@ extension ChatViewModel {
             guard let self, self.epoch == current else { return }
             self.mediaTasks["save"] = nil
             self.state.photoSaved = saved
+        }
+    }
+}
+
+extension MediaMetadata {
+    /// The finish fields of a staged item as the media library derived them.
+    init(_ extracted: ExtractedMetadata) {
+        self.init(width: extracted.width, height: extracted.height, durationMs: extracted.durationMs, animated: extracted.animated,
+                  thumbnail: extracted.thumbnail.map { Thumbnail(width: $0.width, height: $0.height, jpeg: $0.jpeg) })
+    }
+}
+
+/// Send-side caps for media.
+enum ChatMediaLimits {
+    /// Animated images keep their bytes up to 15 MB; larger ones are sent as files.
+    static let animatedBytes: Int64 = 15 * 1_048_576
+    /// Files ("send as file") up to 2 GiB.
+    static let fileBytes: Int64 = 2 * 1_073_741_824
+    /// GIF always, and PNG or WebP with more than one frame: kept as bytes, never re-encoded.
+    static func animatedFormat(_ url: URL) -> (mime: String, ext: String)? {
+        switch MediaSniffer.format(of: url) {
+        case .gif: ("image/gif", "gif")
+        case .png where (MediaSniffer.header(of: url)?.frames ?? 1) > 1: ("image/png", "png")
+        case .webp where (MediaSniffer.header(of: url)?.frames ?? 1) > 1: ("image/webp", "webp")
+        default: nil
         }
     }
 }
