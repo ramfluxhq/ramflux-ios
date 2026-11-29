@@ -11,7 +11,8 @@ private actor SettingsFake: SettingsRepository {
     init(unknown: Bool = false) { self.unknown = unknown }
     func snapshot(account: String?) -> RepositoryResult<SettingsSnapshot> { .success(SettingsSnapshot(accountID: account)) }
     func revoke(account: String, device: DeviceRecord, operationID: String) -> RepositoryResult<Void> { revoked.append(device.id); return unknown ? .failure(.outcomeUnknown) : .success(()) }
-    func lock(account: String) -> RepositoryResult<Void> { .success(()) }
+    private(set) var locks = 0
+    func lock(account: String) -> RepositoryResult<Void> { locks += 1; return .success(()) }
     func retention(account: String, seconds: Int64, operationID: String) -> RepositoryResult<Void> { .success(()) }
     func setRequestPolicy(account: String, autoAccept: Bool, operationID: String) -> RepositoryResult<Void> { .success(()) }
     func changeCode(account: String, credentials: SensitiveSubmission, operationID: String) -> RepositoryResult<Void> { credentials.erase(); return .success(()) }
@@ -31,6 +32,70 @@ private actor SettingsFake: SettingsRepository {
         vm.send(.requestRevoke("peer")); vm.send(.confirmRevoke("other")); await vm.settle(); #expect(await fake.revoked.isEmpty)
         vm.send(.confirmRevoke("peer")); await vm.settle(); #expect(await fake.revoked == ["peer"])
         vm.send(.disappeared); #expect(vm.state.pendingRevoke == nil)
+    }
+    /// Decision 10.8: a node whose key changed (or a disabled one) is never made the default from Settings.
+    @Test func aKeyChangedOrDisabledNodeIsNeverMadeTheDefault() async {
+        var state = SettingsState()
+        state.snapshot = SettingsSnapshot(nodes: [
+            NodeRecord(id: "changed", origin: "https://changed.example", publicKey: "key", isConfirmed: true, pinSource: "tofu", safetyWarnings: ["key_changed"]),
+            NodeRecord(id: "disabled", origin: "https://disabled.example", publicKey: "key", enabled: false, isConfirmed: true, pinSource: "operator"),
+            NodeRecord(id: "usable", origin: "https://usable.example", publicKey: "key", isConfirmed: true, pinSource: "operator"),
+        ])
+        let vm = model(SettingsFake(), state: state)
+        for id in ["changed", "disabled"] { vm.send(.setDefault(id)); await vm.settle(); #expect(!vm.state.busy); #expect(vm.state.failure == nil) }
+        // The usable node reaches the repository (the fake refuses the change, which proves it was dispatched).
+        vm.send(.setDefault("usable")); await vm.settle(); #expect(vm.state.failure == .unsupported)
+        // The disabled "Use as default" carries its reason (D-15): a changed key says where the operator key is entered.
+        let nodes = state.snapshot.nodes
+        #expect(SettingsScreen.useAsDefaultReason(nodes[0]) == "settings.nodes.useAsDefault.keyChanged")
+        #expect(SettingsScreen.useAsDefaultReason(nodes[1]) == "settings.nodes.useAsDefault.disabled")
+        #expect(SettingsScreen.useAsDefaultReason(nodes[2]) == nil)
+        let english = Locale(identifier: "en")
+        #expect(FeatureSettingsStrings.text("settings.nodes.keyChanged.row", locale: english) == "Key changed")
+        #expect(FeatureSettingsStrings.text("settings.nodes.useAsDefault.keyChanged", locale: english).contains("Add node"))
+    }
+    /// Decision 10.12: the one manual lock is "Lock now" (`account.app_lock.lock`), sent only while the app lock is on.
+    @Test func lockNowNeedsTheAppLockOn() async {
+        let fake = SettingsFake()
+        var events: [SettingsEvent] = []
+        var state = SettingsState(route: .appLock)
+        let vm = SettingsViewModel(repository: fake, nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+                                   account: "account", state: state, emit: { events.append($0) })
+        vm.send(.lock); await vm.settle(); #expect(await fake.locks == 0)
+        state.appLock = AppLockRecord(enabled: false, timeoutMilliseconds: 0, state: .unlocked, remainingMilliseconds: nil)
+        let off = SettingsViewModel(repository: fake, nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+                                    account: "account", state: state, emit: { events.append($0) })
+        off.send(.lock); await off.settle(); #expect(await fake.locks == 0); #expect(events.isEmpty)
+        state.appLock = AppLockRecord(enabled: true, timeoutMilliseconds: 0, state: .unlocked, remainingMilliseconds: nil)
+        let on = SettingsViewModel(repository: fake, nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+                                   account: "account", state: state, emit: { events.append($0) })
+        on.send(.lock); await on.settle(); #expect(await fake.locks == 1); #expect(events == [.locked])
+        // Account and security no longer offers a separate "Lock account".
+        #expect(FeatureSettingsStrings.text("settings.account.lock", locale: Locale(identifier: "en")) == "settings.account.lock")
+        #expect(FeatureSettingsStrings.text("settings.appLock.lockNow", locale: Locale(identifier: "en")) == "Lock now")
+    }
+    @Test func removingTheAccountNeedsTheAcknowledgement() async {
+        let vm = model(SettingsFake())
+        vm.send(.acknowledgeRemoveLocal(true)); #expect(!vm.state.removalAcknowledged)
+        vm.send(.requestRemoveLocal); #expect(vm.state.confirmingRemoval); #expect(!vm.state.removalAcknowledged)
+        vm.send(.confirmRemoveLocal); await vm.settle(); #expect(vm.state.pendingMutation == nil); #expect(vm.state.confirmingRemoval)
+        vm.send(.acknowledgeRemoveLocal(true)); #expect(vm.state.removalAcknowledged)
+        vm.send(.dismissModal); #expect(!vm.state.confirmingRemoval); #expect(!vm.state.removalAcknowledged)
+        vm.send(.requestRemoveLocal); #expect(!vm.state.removalAcknowledged)
+    }
+    /// Decision 15: signing out asks first; nothing is sent until the confirmation's Sign out button.
+    @Test func signingOutNeedsTheConfirmation() async {
+        var events: [SettingsEvent] = []
+        let vm = SettingsViewModel(repository: SettingsFake(), nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+                                   account: "account", state: SettingsState(), emit: { events.append($0) })
+        vm.send(.signOut); await vm.settle(); #expect(!vm.state.busy); #expect(vm.state.failure == nil); #expect(events.isEmpty)
+        vm.send(.requestSignOut); #expect(vm.state.confirmingSignOut); #expect(events.isEmpty)
+        vm.send(.dismissModal); #expect(!vm.state.confirmingSignOut)
+        vm.send(.signOut); await vm.settle(); #expect(vm.state.failure == nil); #expect(events.isEmpty)
+        // Confirmed: the change reaches the repository (the fake refuses it, which proves it was dispatched).
+        vm.send(.requestSignOut); vm.send(.signOut); await vm.settle(); #expect(vm.state.failure == .unsupported)
+        let english = Locale(identifier: "en")
+        #expect(FeatureSettingsStrings.text("settings.account.signOut.confirm.title", locale: english) == "Sign out of this account?")
     }
     @Test func unknownMutationSurvivesConcealmentAndPreventsAnotherRevocation() async {
         let fake = SettingsFake(unknown: true); var state = SettingsState()

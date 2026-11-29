@@ -17,9 +17,66 @@ class RealRunTestCase: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = true
         if Self.config == nil { Self.config = try RealRunConfig.load(); RunSecrets.load(from: control) }
-        // -RFRealRunPhraseAccess: the debug-only accessibility seam of the recovery phrase display (flow 1).
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-RFRealRunPhraseAccess", "YES"]
+        // -RFRealRunPhraseAccess: the debug-only accessibility seam of the recovery phrase display (flow 1). Language,
+        // appearance and text size come from the capture variant scripts/realrun.sh passes through (default en, light, default size).
+        app.launchArguments = Self.variant.launchArguments + ["-RFRealRunPhraseAccess", "YES"]
         if app.state == .notRunning || app.state == .unknown { app.launch() } else { app.activate() }
+    }
+
+    // MARK: Capture variant
+
+    /// The launch configuration of a capture pass, from `TEST_RUNNER_RF_APP_*` (scripts/realrun.sh passes
+    /// RAMFLUX_REALRUN_LANGUAGE, _APPEARANCE, _CONTENT_SIZE, _CAPTURE and _KEY_CHANGED through).
+    struct Variant {
+        /// `en` or `zh-CN`.
+        let language: String
+        /// `light`, `dark` or nil (the app follows the system).
+        let appearance: String?
+        /// A simctl content size name (`extra-small` … `accessibility-extra-extra-extra-large`), or nil for the device setting.
+        let contentSize: String?
+        /// The capture-only detours run (screens the review asks for that a flow does not need).
+        let capture: Bool
+        /// The operator re-keyed the local node after the phone pinned it: flow 1 runs its key-changed capture pass.
+        let nodeKeyChanged: Bool
+        var chinese: Bool { language == "zh-CN" }
+        static func load() -> Variant {
+            let env = ProcessInfo.processInfo.environment
+            let language = env["RF_APP_LANGUAGE"] == "zh-CN" ? "zh-CN" : "en"
+            let appearance = ["light", "dark"].contains(env["RF_APP_APPEARANCE"] ?? "") ? env["RF_APP_APPEARANCE"] : nil
+            let size = env["RF_APP_CONTENT_SIZE"].flatMap { contentSizes[$0] == nil ? nil : $0 }
+            return Variant(language: language, appearance: appearance, contentSize: size, capture: env["RF_CAPTURE"] == "1", nodeKeyChanged: env["RF_NODE_KEY_CHANGED"] == "1")
+        }
+        /// simctl content size names and the UIKit category each one sets.
+        static let contentSizes = [
+            "extra-small": "UICTContentSizeCategoryXS", "small": "UICTContentSizeCategoryS", "medium": "UICTContentSizeCategoryM",
+            "large": "UICTContentSizeCategoryL", "extra-large": "UICTContentSizeCategoryXL", "extra-extra-large": "UICTContentSizeCategoryXXL",
+            "extra-extra-extra-large": "UICTContentSizeCategoryXXXL", "accessibility-medium": "UICTContentSizeCategoryAccessibilityM",
+            "accessibility-large": "UICTContentSizeCategoryAccessibilityL", "accessibility-extra-large": "UICTContentSizeCategoryAccessibilityXL",
+            "accessibility-extra-extra-large": "UICTContentSizeCategoryAccessibilityXXL", "accessibility-extra-extra-extra-large": "UICTContentSizeCategoryAccessibilityXXXL",
+        ]
+        var launchArguments: [String] {
+            var arguments = chinese ? ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] : ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+            // The app reads its appearance from the `appearance` default (Settings › Appearance); the argument domain overrides it.
+            if let appearance { arguments += ["-appearance", appearance] }
+            if let contentSize, let category = Self.contentSizes[contentSize] { arguments += ["-UIPreferredContentSizeCategoryName", category] }
+            return arguments
+        }
+        /// Appended to every screenshot name, so the variant is clear from the file name (`-zh`, `-dark`, `-xl`).
+        var suffix: String {
+            (chinese ? "-zh" : "") + (appearance == "dark" ? "-dark" : "") + ((contentSize ?? "").hasPrefix("accessibility") ? "-xl" : "")
+        }
+    }
+    nonisolated(unsafe) static var variant = Variant.load()
+    /// The visible text in the pass's language: the flows that run in zh-CN (22, 23 and the helpers they use) find
+    /// controls by these labels where no identifier exists.
+    func t(_ english: String, _ chinese: String) -> String { Self.variant.chinese ? chinese : english }
+    /// A screenshot the UI review asked for, taken only in a capture pass (RAMFLUX_REALRUN_CAPTURE=1).
+    func capture(_ state: String) { if Self.variant.capture { snap("cap-" + state) } }
+    /// A capture of a screen whose secret fields are empty or masked (no recovery word or code is readable on it): it is
+    /// taken even while the flow marks the run sensitive. Never call it while the recovery phrase is shown or a field is revealed.
+    func captureMasked(_ state: String) {
+        guard Self.variant.capture else { return }
+        let was = Self.sensitive; Self.sensitive = false; snap("cap-" + state); Self.sensitive = was
     }
 
     /// Runs one flow: records PASS when `body` returns, FAIL or BLOCKED with the reason when it throws.
@@ -69,7 +126,7 @@ class RealRunTestCase: XCTestCase {
         guard !Self.sensitive else { return }
         Self.shots += 1
         // Phased runs start a new test process per phase; the time prefix keeps their shots apart and in order.
-        let safe = Self.stamp() + String(format: "-%03d-", Self.shots) + name.map { $0.isLetter || $0.isNumber || $0 == "-" ? $0 : "-" }
+        let safe = Self.stamp() + String(format: "-%03d-", Self.shots) + (name + Self.variant.suffix).map { $0.isLetter || $0.isNumber || $0 == "-" ? $0 : "-" }
         let shot = XCUIScreen.main.screenshot()
         control.screenshot(String(safe.prefix(80)), png: shot.pngRepresentation)
     }
@@ -113,7 +170,7 @@ class RealRunTestCase: XCTestCase {
     /// system prompt instead.
     func dismissPrompts() {
         dismissBanner()
-        let prompt = app.staticTexts["Turn on notifications?"]
+        let prompt = app.staticTexts[t("Turn on notifications?", "开启通知？")]
         if prompt.exists {
             if ProcessInfo.processInfo.environment["RF_ALLOW_NOTIFICATIONS"] == "1" {
                 let proceed = app.descendants(matching: .any).matching(identifier: "Continue").firstMatch
@@ -125,19 +182,87 @@ class RealRunTestCase: XCTestCase {
                 }
                 return
             }
-            let cancel = app.buttons["Cancel"].firstMatch
+            // The pre-prompt sheet declines with "Not now"; older confirmations used "Cancel".
+            let notNow = app.buttons[t("Not now", "以后再说")].firstMatch
+            let cancel = notNow.exists ? notNow : app.buttons[t("Cancel", "取消")].firstMatch
             if cancel.exists { cancel.tap(); _ = prompt.waitForNonExistence(timeout: 5) }
         }
     }
+    /// Reaches the node address field after Add account: a phone with no saved node opens the address step
+    /// directly; otherwise the node step shows its "change node" row first.
+    func openNodeAddress() throws {
+        let field = textField("onboarding-address")
+        if field.waitForExistence(timeout: 8) { return }
+        try tap(element("s02-change-node"), "change node row", timeout: 30)
+    }
+
+    /// Whether the on-screen keyboard covers the centre of `element` (a coordinate tap there would press a key).
+    func keyboardCovers(_ element: XCUIElement) -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        return keyboard.exists && keyboard.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY))
+    }
+    /// Dismisses the keyboard with a downward drag from the page above it through it (the pages dismiss the keyboard
+    /// interactively when scrolled). It uses no key, so it works for the number pad (no Return key) and in every language.
+    /// Returns whether the keyboard is gone.
+    @discardableResult
+    func dismissKeyboardByDrag() -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return true }
+        let screen = app.windows.firstMatch.frame
+        guard screen.height > 0 else { return false }
+        // The drag starts on plain text (never on a button or field: a drag that starts on a control can activate it) that
+        // lies between the header and the keyboard.
+        let top = screen.height * 0.25, bottom = keyboard.frame.minY - 20
+        let anchor = app.staticTexts.allElementsBoundByIndex.prefix(40).first {
+            $0.exists && $0.frame.height > 0 && $0.frame.minY >= top && $0.frame.maxY <= bottom && $0.frame.width > 40
+        }
+        if let anchor {
+            anchor.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99)))
+            if keyboard.waitForNonExistence(timeout: 2) { return true }
+        }
+        // No plain text above the keyboard, or the drag did not dismiss it: a drag that starts at the keyboard's top edge
+        // (a key press that moves away is cancelled, so no character is typed).
+        let edge = min((keyboard.frame.minY + 6) / screen.height, 0.95)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: edge))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99)))
+        return keyboard.waitForNonExistence(timeout: 3)
+    }
+    /// Taps a field and waits for it to hold the keyboard focus, tapping again (after a short pause) when it does not;
+    /// `typeText` into a field without focus aborts the test.
+    func focus(_ field: XCUIElement, _ what: String) throws {
+        for _ in 0..<4 {
+            field.tap()
+            let focused = NSPredicate(format: "hasKeyboardFocus == true")
+            if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: focused, object: field)], timeout: 3) == .completed { return }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        throw FlowStop.fail("\(what) did not take the keyboard focus")
+    }
+
     func tap(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 20) throws {
         dismissPrompts()
         try require(element, what, timeout: timeout)
         let deadline = Date().addingTimeInterval(timeout)
         let started = Date()
+        var dismissed = false
         while !element.isEnabled || !element.isHittable {
+            // A control under the keyboard (the footer of a page at the largest text size scrolls with the content and
+            // ends below it) is never tapped at its centre: that would press a key. The keyboard is dragged away, then the
+            // page scrolled, so the control is hittable.
+            if keyboardCovers(element) || (app.keyboards.firstMatch.exists && !element.isHittable && Date().timeIntervalSince(started) > 2) {
+                if !dismissed { dismissed = true; dismissKeyboardByDrag() }
+                else { app.swipeUp(); Thread.sleep(forTimeInterval: 0.5) }
+            }
+            // A control scrolled off the screen (at the largest text size most of a page is below the fold) is scrolled
+            // into view before it is queried further: swipe toward it by the side it is on.
+            else if element.isEnabled, !app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)) {
+                if element.frame.midY >= app.frame.maxY { app.swipeUp() } else if element.frame.midY <= app.frame.minY { app.swipeDown() }
+                Thread.sleep(forTimeInterval: 0.5)
+            }
             // XCUITest sometimes reports an enabled, visible control as not hittable (seen with the keyboard
-            // up under an overlay); after a few seconds an enabled control on screen is tapped at its centre.
-            if element.isEnabled, Date().timeIntervalSince(started) > 4, app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)) {
+            // up under an overlay); after a few seconds an enabled control on screen, clear of the keyboard, is tapped at its centre.
+            else if element.isEnabled, Date().timeIntervalSince(started) > 4, app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)) {
                 element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); return
             }
             guard Date() < deadline else { throw FlowStop.fail("\(what) never became enabled and hittable") }
@@ -147,8 +272,10 @@ class RealRunTestCase: XCTestCase {
         element.tap()
     }
     /// Taps the host confirmation ("Confirm: ..."); a long review sheet keeps it below the fold, so scroll first.
+    /// The affirmative button of a host confirmation; its accessibility label starts with "Confirm:" ("确认：").
+    func hostConfirm() -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t("Confirm:", "确认："))).firstMatch }
     func confirmHost(_ what: String, timeout: TimeInterval = 30) throws {
-        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:'")).firstMatch
+        let confirm = hostConfirm()
         try require(confirm, what, timeout: timeout)
         for _ in 0..<4 where !(confirm.isHittable && app.frame.contains(CGPoint(x: confirm.frame.midX, y: confirm.frame.midY))) {
             app.swipeUp(); Thread.sleep(forTimeInterval: 0.5)
@@ -179,22 +306,18 @@ class RealRunTestCase: XCTestCase {
 
     // MARK: Session helpers
 
-    /// The "Unlock <name>" action the locked Messages tab offers for this run's account (from `account.list`).
-    func knownAccountUnlock() -> XCUIElement {
-        // A Kit button's hit target carries the tag with "-hit"; its label holds the isolated display name.
-        app.buttons.matching(NSPredicate(format: "identifier == 'shell-unlock-account-hit' AND label CONTAINS %@", RunSecrets.displayName)).firstMatch
-    }
-    /// Unlocks the run account: the locked Messages tab offers it by display name (`account.list` lists
-    /// locked accounts); the unlock step shows the name and asks only for the six-digit code.
+    /// The account row of the lock page ("<name>" with "Locked" under it): present while a locked account shows its lock page
+    /// (the app-lock cover and the locked-account page draw the same row).
+    func knownAccountUnlock() -> XCUIElement { element("app-lock-account") }
+    /// Unlocks the run account: a locked account shows its lock page in place of the tabs, naming the account and asking only
+    /// for the six-digit code.
     func unlockIfNeeded() throws {
         let code = element("secure-entry-passphrase")
         if !code.waitForExistence(timeout: 3) {
-            if element("tab-messages").exists && !knownAccountUnlock().exists { element("tab-messages").tap() }
-            guard element("shell-accounts").waitForExistence(timeout: 3) else { return }
-            try tap(knownAccountUnlock(), "Unlock \(RunSecrets.displayName) on the locked Messages tab", timeout: 10)
-            let shown = try require(element("a02-known-account"), "known account name on the unlock step", timeout: 15)
-            guard shown.label.contains(RunSecrets.displayName), !textField("a02-account").exists else {
-                throw FlowStop.fail("unlock step does not show the account by name only (label: \(shown.label))")
+            guard knownAccountUnlock().waitForExistence(timeout: 3) else { return }
+            let shown = knownAccountUnlock()
+            guard shown.label.contains(RunSecrets.displayName), shown.label.contains(t("Locked", "已锁定")) else {
+                throw FlowStop.fail("the lock page does not name the account with Locked (label: \(shown.label))")
             }
             guard code.waitForExistence(timeout: 15) else { throw FlowStop.fail("no unlock form: \(visibleFailure())") }
         }
@@ -202,17 +325,102 @@ class RealRunTestCase: XCTestCase {
         try tap(element("secure-entry-submit"), "unlock submit")
         guard code.waitForNonExistence(timeout: 30) else { throw FlowStop.fail("unlock form still shown after submit: \(visibleFailure())") }
         // A completion page may follow the unlock.
-        let done = button("Continue")
+        let done = button(t("Continue", "继续"))
         if done.waitForExistence(timeout: 5) && !element("tab-messages").isHittable { done.tap() }
+    }
+    /// The account id from Settings > Account > Details, the one place it is shown (inside its disclosure, with a Copy action).
+    func readAccountID() throws -> String {
+        try openMore()
+        try tap(element("more-settings"), "Settings in More")
+        try tap(element("settings-account"), "Account and security")
+        try tap(element("settings-account-details"), "Account details")
+        capture("account-details-collapsed")
+        try tap(button(t("Account ID", "账户 ID")), "Account ID disclosure", timeout: 15)
+        let id = try require(element("settings-account-id"), "account id on the details page", timeout: 15)
+        capture("account-details-expanded")
+        let shown = String(id.label.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") })
+        for _ in 0..<3 { back(); Thread.sleep(forTimeInterval: 0.6) }
+        return shown
     }
 
     func openMore() throws { try openTab("more") }
     /// Tabs by their hit tags: messages, groups, agents, more.
     func openTab(_ name: String) throws { try tap(element("tab-" + name), "\(name) tab") }
-    /// Kit page headers and the system bar both label their back control "Back".
+    /// Kit page headers and the system bar both label their back control "Back" ("返回").
     func back() {
         dismissBanner()
-        let backButton = app.buttons.matching(NSPredicate(format: "label == 'Back'")).allElementsBoundByIndex.first { $0.isHittable }
+        let backButton = app.buttons.matching(NSPredicate(format: "label == 'Back' OR label == %@", t("Back", "返回"))).allElementsBoundByIndex.first { $0.isHittable }
         backButton?.tap()
+    }
+
+    // MARK: App lock
+
+    /// Settings › Account › Privacy › App lock; returns the App lock switch.
+    @discardableResult
+    func openAppLockPage() throws -> XCUIElement {
+        try openMore()
+        try tap(element("more-settings"), "Settings in More")
+        try tap(element("settings-account"), "Account and security")
+        try tap(element("settings-privacy"), "Privacy")
+        try tap(element("settings-app-lock"), "App lock row", timeout: 30)
+        return try require(app.switches[t("App lock", "应用锁")], "App lock switch", timeout: 30)
+    }
+    /// The one manual lock (decision 10.12): "Lock now" on the App lock page, `account.app_lock.lock`. The app lock is turned
+    /// on first when it is off (a strengthening change asks for no code); `restoreAppLockOff` turns it off again afterwards.
+    /// Returns whether this call turned the app lock on.
+    @discardableResult
+    func lockNowFromSettings() throws -> Bool {
+        let toggle = try openAppLockPage()
+        let lockNow = element("settings-app-lock-lock-now")
+        try require(lockNow, "Lock now row", timeout: 20)
+        capture("app-lock-page-" + ((toggle.value as? String) == "1" ? "on" : "off"))
+        var turnedOn = false
+        if (toggle.value as? String) != "1" {
+            guard eventually(20, { toggle.isEnabled }) else { throw FlowStop.fail("the App lock switch never became enabled") }
+            try setSwitch(toggle, on: true); turnedOn = true
+        }
+        guard eventually(20, { lockNow.isEnabled }) else { throw FlowStop.fail("Lock now stayed disabled with the app lock on") }
+        capture("app-lock-page-on")
+        try tap(lockNow, "Lock now")
+        return turnedOn
+    }
+    /// Turns the app lock off again after `lockNowFromSettings` turned it on, so later flows are not covered at every background.
+    /// Core may ask for the account code for this weakening change; the sheet then takes it.
+    func restoreAppLockOff() throws {
+        let toggle = try openAppLockPage()
+        guard (toggle.value as? String) == "1" else { return }
+        guard eventually(20, { toggle.isEnabled }) else { throw FlowStop.fail("the App lock switch never became enabled to turn it off") }
+        heldTap(toggle)
+        let code = element("secure-entry-passphrase")
+        if code.waitForExistence(timeout: 8) {
+            Self.sensitive = true; defer { Self.sensitive = false }
+            code.tap(); code.typeText(RunSecrets.accountCode)
+            try tap(element("secure-entry-submit"), "turn off app lock with the code")
+        }
+        guard eventually(30, every: 0.5, { (toggle.value as? String) == "0" }) else { throw FlowStop.fail("the app lock did not turn off: \(visibleFailure())") }
+        for _ in 0..<4 { back(); Thread.sleep(forTimeInterval: 0.5) }
+    }
+
+    // MARK: Switches
+
+    /// A held touch: switches and pickers on the simulator ignore an instant tap.
+    func heldTap(_ element: XCUIElement, dx: CGFloat = 0.93) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.5)).press(forDuration: 0.4)
+    }
+    func setSwitch(_ element: XCUIElement, on: Bool) throws {
+        let want = on ? "1" : "0"
+        if (element.value as? String) == want { return }
+        heldTap(element)
+        if eventually(5, every: 0.5, { (element.value as? String) == want }) { return }
+        heldTap(element, dx: 0.5)
+        guard eventually(5, every: 0.5, { (element.value as? String) == want }) else {
+            throw FlowStop.fail("the switch '\(element.label)' did not turn \(on ? "on" : "off")")
+        }
+    }
+    /// The short id line of an account id as the app shows it (`xxxx xxxx`: the first eight characters after the prefix).
+    static func shortID(_ account: String) -> String {
+        let parts = account.split(separator: "-", maxSplits: 1)
+        let head = Array((parts.count == 2 ? String(parts[1]) : account).prefix(8))
+        return head.count > 4 ? String(head[0..<4]) + " " + String(head[4...]) : String(head)
     }
 }

@@ -31,7 +31,7 @@ final class RealRunScreenFlowTests: RealRunTestCase {
             try ensureShell()
             try openSettings()
             try tap(element("settings-devices"), "My devices")
-            try tap(button("Link new device"), "Link new device")
+            try tap(element("settings-devices-link"), "Link a device")
             let name = app.textFields.firstMatch
             if name.waitForExistence(timeout: 10) { name.tap(); name.typeText("Realrun second device") }
             try tap(button("Create invitation"), "Create invitation")
@@ -39,7 +39,20 @@ final class RealRunScreenFlowTests: RealRunTestCase {
             snap("02-pairing")
             let qr = app.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS[c] 'qr' OR label CONTAINS[c] 'QR'")).firstMatch
             let shown = visibleFailure()
-            if qr.exists { return "pairing invitation shown (\(qr.identifier.isEmpty ? qr.label : qr.identifier))" }
+            if qr.exists {
+                // G-8, capture pass only: an operator who joins a second device to this invitation within two minutes brings up
+                // the approval review; its confirmation grants authority, so focus must start on Cancel. Nothing is approved.
+                if Self.variant.capture, element("pairing-approve").waitForExistence(timeout: 120) {
+                    try tap(element("pairing-approve"), "Review the joining device")
+                    let cancel = button("Cancel")
+                    try require(cancel, "Cancel on the approval confirmation", timeout: 20)
+                    Thread.sleep(forTimeInterval: 1)
+                    capture("pairing-approval-confirmation")
+                    control.log("pairing approval confirmation: Cancel has keyboard focus = \(cancel.hasFocus)")
+                    try tap(cancel, "Cancel the approval")
+                }
+                return "pairing invitation shown (\(qr.identifier.isEmpty ? qr.label : qr.identifier))"
+            }
             throw FlowStop.blocked("no invitation after Create invitation; screen says: \(shown). Node note: device_pairing_v2 needs an HTTPS public discovery origin; a plain-HTTP test node does not offer it")
         }
     }

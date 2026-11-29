@@ -9,12 +9,28 @@ public struct OnboardingState: Equatable, Sendable {
     public var recoveryAccount = ""
     public var normalized: NodeAddress?
     public var nodes: [NodeRecord] = []
+    /// The node list has been read at least once; until then no "no node" card is drawn.
+    public var nodesLoaded = false
     public var selectedNodeID: String?
     public var expectedNodeKey = ""
     public var candidate: NodeRecord?
     public var visibleNodeFingerprint: String? { reviewedNode == candidate && canReviewFingerprint ? candidate?.fingerprint : nil }
     public var reviewedNode: NodeRecord?
     public var canReviewFingerprint: Bool { candidate?.publicKey != nil && !expectedNodeKey.isEmpty && expectedNodeKey == candidate?.publicKey }
+    /// The node this device already pinned under the candidate's id, when the key is the one just discovered.
+    public var pinnedCandidate: NodeRecord? {
+        guard let candidate else { return nil }
+        return nodes.first { $0.id == candidate.id && $0.isConfirmed && !$0.keyChanged && $0.publicKey != nil && $0.publicKey == candidate.publicKey }
+    }
+    /// The node was pinned with another key (the SDK's warning on the discovery or on the listed node, or the stored pin
+    /// differs): only an operator key moves on.
+    public var candidateKeyChanged: Bool {
+        guard let candidate else { return false }
+        if candidate.keyChanged || nodes.contains(where: { $0.id == candidate.id && $0.keyChanged }) { return true }
+        return nodes.contains { $0.id == candidate.id && $0.isConfirmed && $0.publicKey != nil && $0.publicKey != candidate.publicKey }
+    }
+    /// An equal or stronger pin with the same key already exists: nothing to trust again.
+    public var candidateAlreadyTrusted: Bool { !candidateKeyChanged && pinnedCandidate != nil }
     public var busy = false
     public var failure: AppFailure?
     public var metadata: CeremonyMetadata?
@@ -45,9 +61,9 @@ public struct OnboardingState: Equatable, Sendable {
         return state
     }
     /// The recovery step for the locked account `account`, bound to that account only.
-    public static func recoverLockedAccount(_ account: String) -> OnboardingState {
+    public static func recoverLockedAccount(_ account: String, name: String = "") -> OnboardingState {
         var state = OnboardingState(stage: .recover)
-        state.recoveryAccount = account; state.recoversLockedAccount = true
+        state.recoveryAccount = account; state.recoversLockedAccount = true; state.knownAccountName = name
         return state
     }
 }

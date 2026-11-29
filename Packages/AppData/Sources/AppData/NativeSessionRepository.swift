@@ -18,9 +18,14 @@ public actor NativeSessionRepository: SessionRepository {
     /// the chain, so no suspend can land after the resume that brings the cards back.
     private var cardSuspend: Task<Void, Never>?
     private let appLock: AppLockService
+    /// Display names by account id. The core redacts the name of an account whose app lock is engaged
+    /// (`account.list` then returns `{id, locked}` only), so the name seen while the account was open is kept
+    /// here, in memory only, to title the lock page, and is dropped with the account.
+    private let names: AccountNameMemory
     public init(client: RamfluxClient, dataRoot: URL, updates: NativeUpdateSource? = nil, cards: CardSessionRegistry? = nil) {
         self.client = client; self.updates = updates; self.cards = cards; proxy = SDKProxy(client: client); lifecycle = PhoneLifecycle(client: client, dataRoot: dataRoot)
         appLock = AppLockService(gateway: ProxyGateway(proxy: proxy), stream: updates)
+        names = AccountNameMemory()
     }
     /// Queues the suspend of every card session without waiting for it: the card operations in flight finish first, and
     /// the caller (background, lock) is not held up by them.
@@ -162,7 +167,10 @@ public actor NativeSessionRepository: SessionRepository {
         return value
     }
     private func accounts() async throws -> (value: SessionSnapshot, restorePending: Bool) {
-        try Self.decodeAccountList(try await proxy.accountList(context: context()))
+        let list = try Self.decodeAccountList(try await proxy.accountList(context: context()))
+        let rows = names.remember(list.value.accounts)
+        let value = SessionSnapshot(phase: list.value.phase, accounts: rows, activeAccountID: list.value.activeAccountID)
+        return (value, list.restorePending)
     }
     /// The app went to the background: live updates pause (observers stay registered) and the SDK
     /// suspends. The session snapshot is kept, so nothing is torn down or asked for on return.
@@ -236,7 +244,7 @@ public actor NativeSessionRepository: SessionRepository {
             let active = body["active_account_id"]?.string
             let accounts = try values.map { value in
                 guard let id = value["id"]?.string, !id.isEmpty, id.utf8.count <= 256, let locked = value["locked"]?.bool else { throw AppFailure.invalidData }
-                let name = value["display_name"]?.string.flatMap { $0.isEmpty || $0.utf8.count > 1024 ? nil : $0 } ?? id
+                let name = value["display_name"]?.string.flatMap { $0.isEmpty || $0.utf8.count > 1024 ? nil : $0 } ?? ""
                 return AccountRecord(id: id, displayName: name, isLocked: locked && id != active)
             }
             guard Set(accounts.map(\.id)).count == accounts.count else { throw AppFailure.invalidData }

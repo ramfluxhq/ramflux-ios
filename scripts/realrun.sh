@@ -28,6 +28,14 @@
 #   RAMFLUX_REALRUN_BUNDLE_ID    optional: bundle id of the Debug build (default org.ramflux.ios.dev)
 #   RAMFLUX_REALRUN_ALLOW_NOTIFICATIONS optional: 1 makes the suite accept the notification prompt instead of declining it
 #                                (the one-time preparation of a simulator for scripts/push/inject.sh; default 0)
+#   RAMFLUX_REALRUN_LANGUAGE     optional: app language of the run, en (default) or zh-CN (flows 22 and 23 run in either)
+#   RAMFLUX_REALRUN_APPEARANCE   optional: light or dark (the app's appearance setting for the run; default: follow the system)
+#   RAMFLUX_REALRUN_CONTENT_SIZE optional: a simctl content size name for the app, for example
+#                                accessibility-extra-extra-extra-large (the largest text size); default: the device setting
+#   RAMFLUX_REALRUN_CAPTURE      optional: 1 adds the UI review's capture steps (screenshots named cap-<state>[-zh][-dark][-xl])
+#   RAMFLUX_REALRUN_KEY_CHANGED  optional: 1 runs flow 1 as its key-changed capture pass; only after the node was re-keyed
+#                                following flow 1 (see RealRunFlowTests.keyChangedCapturePass)
+#                                These five are read at run time: with phases, set them on the `run` command.
 #   RAMFLUX_MOBILE_ENV           optional: a shell file sourced before building (toolchain paths)
 #   RAMFLUX_CORE_XCFRAMEWORK     optional: the native SDK artifact (default build/RamfluxSDKBinary.xcframework)
 #   RAMFLUX_USERNAME_DIRECTORY_URL, _ID, _PUBLIC_KEY, _GENERATION  optional: the independently provisioned username
@@ -244,6 +252,12 @@ run_suite() {
     export TEST_RUNNER_RF_PEER_CAROL_NAME="$(peer carol display_name)"
   fi
   [ "${RAMFLUX_REALRUN_ALLOW_NOTIFICATIONS:-0}" = 1 ] && export TEST_RUNNER_RF_ALLOW_NOTIFICATIONS=1
+  # The capture variant: language, appearance and text size the app is launched with, and the capture-only steps.
+  case "${RAMFLUX_REALRUN_LANGUAGE:-en}" in en|zh-CN) export TEST_RUNNER_RF_APP_LANGUAGE="${RAMFLUX_REALRUN_LANGUAGE:-en}" ;; *) die "RAMFLUX_REALRUN_LANGUAGE must be en or zh-CN" ;; esac
+  case "${RAMFLUX_REALRUN_APPEARANCE:-}" in ''|light|dark) export TEST_RUNNER_RF_APP_APPEARANCE="${RAMFLUX_REALRUN_APPEARANCE:-}" ;; *) die "RAMFLUX_REALRUN_APPEARANCE must be light or dark" ;; esac
+  export TEST_RUNNER_RF_APP_CONTENT_SIZE="${RAMFLUX_REALRUN_CONTENT_SIZE:-}"
+  [ "${RAMFLUX_REALRUN_CAPTURE:-0}" = 1 ] && export TEST_RUNNER_RF_CAPTURE=1
+  [ "${RAMFLUX_REALRUN_KEY_CHANGED:-0}" = 1 ] && export TEST_RUNNER_RF_NODE_KEY_CHANGED=1
   export TEST_RUNNER_RF_PHONE_PHOTO="$(cat "$OUT/phone-photo.path")"
   FILTER=""
   for test in $(printf '%s' "$ONLY" | tr ',' ' '); do

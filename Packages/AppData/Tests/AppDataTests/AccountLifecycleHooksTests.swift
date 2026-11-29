@@ -13,7 +13,7 @@ struct AccountLifecycleHooksTests {
         let repo = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: UnavailableNodeRepository(),
                                             updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), lifecycle: hooks)
         _ = await repo.lock(account: "a")
-        #expect(order.withLock { $0 } == ["purge:a", "account.lock"])
+        #expect(order.withLock { $0 } == ["purge:a", "account.app_lock.lock"])
         hooks.unregister(token); _ = await repo.lock(account: "a")
         #expect(order.withLock { $0 }.filter { $0.hasPrefix("purge") }.count == 1)
     }

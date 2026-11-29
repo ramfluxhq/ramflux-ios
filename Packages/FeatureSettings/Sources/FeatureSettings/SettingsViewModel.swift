@@ -106,25 +106,30 @@ import RamfluxCore
             dispatch(PendingSettingsMutation(change: .revoke(device), operationID: UUID().uuidString))
         case .cancelRevoke: if !state.busy { state.pendingRevoke = nil }
         case .lock:
-            guard account != nil else { return }
+            // "Lock now" exists only while the app lock is on and usable; the core refuses it otherwise (`app_lock_disabled`).
+            guard account != nil, let record = state.appLock, record.enabled, record.state != .unavailable else { return }
             clearUsername()
             dispatch(PendingSettingsMutation(change: .lock, operationID: UUID().uuidString))
+        case .requestSignOut: if account != nil, !state.busy, !state.unknownMutation { state.failure = nil; state.confirmingSignOut = true }
         case .signOut:
-            guard account != nil else { return }
+            // Only the confirmation's Sign out button sends this; the row itself sends `requestSignOut`.
+            guard account != nil, state.confirmingSignOut else { return }
             clearUsername()
             dispatch(PendingSettingsMutation(change: .signOut, operationID: UUID().uuidString))
-        case .requestRemoveLocal: if account != nil, !state.busy, !state.unknownMutation { state.failure = nil; state.confirmingRemoval = true }
+        case .requestRemoveLocal: if account != nil, !state.busy, !state.unknownMutation { state.failure = nil; state.confirmingRemoval = true; state.removalAcknowledged = false }
+        case .acknowledgeRemoveLocal(let value): if state.confirmingRemoval, !state.busy { state.removalAcknowledged = value }
         case .confirmRemoveLocal:
-            guard account != nil, state.confirmingRemoval else { return }
+            guard account != nil, state.confirmingRemoval, state.removalAcknowledged else { return }
             clearUsername()
             dispatch(PendingSettingsMutation(change: .removeLocal, operationID: UUID().uuidString))
         case .setDefault(let id):
-            guard let node = state.snapshot.nodes.first(where: { $0.id == id }) else { return }
+            // A node whose key changed is never made the default: only an operator key moves it on (onboarding's trust step).
+            guard let node = state.snapshot.nodes.first(where: { $0.id == id }), node.enabled, !node.keyChanged else { return }
             dispatch(PendingSettingsMutation(change: .setDefault(node), operationID: UUID().uuidString))
         case .unavailable(let capability): state.failure = repository.unavailable(capability)
         case .dismissModal:
             if state.codePrompt { userDismissedCode = true; finishAccountCode(nil) }
-            state.pendingRevoke = nil; if !state.busy { state.changingCode = false; state.confirmingRemoval = false; state.claim = nil }
+            state.pendingRevoke = nil; if !state.busy { state.confirmingSignOut = false; state.changingCode = false; state.confirmingRemoval = false; state.removalAcknowledged = false; state.claim = nil }
         case .startClaimUsername:
             guard account != nil, !state.busy else { return }
             state.failure = nil; state.claim = UsernameClaim()
@@ -192,7 +197,7 @@ import RamfluxCore
     /// Stores the SDK's app-lock state and the monotonic moment its account-code wait ends. Nothing else is kept.
     private func apply(_ record: AppLockRecord) {
         state.appLock = record
-        state.codeRetryDeadline = record.codeRetryAfterMilliseconds.map { ContinuousClock.now.advanced(by: .milliseconds(Int(min($0, 86_400_000)))) }
+        state.codeRetryDeadline = record.codeRetryAfterSeconds.map { ContinuousClock.now.advanced(by: .seconds(Int(min($0, 86_400)))) }
     }
     /// A change that lowers the lock's strength: the lock is on and it is turned off, or its timeout gets longer.
     private func weakensAppLock(enabled: Bool, timeout: UInt64) -> Bool {
@@ -263,6 +268,8 @@ import RamfluxCore
     private func dispatch(_ attempt: PendingSettingsMutation, reconciling: Bool = false) {
         guard !state.busy, reconciling || !state.unknownMutation else { return }
         readID &+= 1; read?.cancel(); state.loading = false; state.busy = true; let current = epoch
+        // The name for the removal toast is read before the call: the account is gone afterwards.
+        let removedName = (state.account ?? AccountRecord(id: account ?? "", displayName: "", isLocked: false)).title()
         mutation = Task { [weak self, repository, account] in
             let result = await repository.mutate(account: account, change: attempt.change, operationID: attempt.operationID)
             let pending = await repository.pending(account: account)
@@ -270,8 +277,9 @@ import RamfluxCore
             self.state.busy = false; self.state.pendingMutation = pending; self.state.unknownMutation = pending != nil
             switch result {
             case .success:
-                self.state.pendingRevoke = nil; self.state.confirmingRemoval = false
-                if [.lock, .signOut, .removeLocal].contains(attempt.change) { self.emit(.locked) } else { self.refresh() }
+                self.state.pendingRevoke = nil; self.state.confirmingRemoval = false; self.state.removalAcknowledged = false
+                if attempt.change == .removeLocal { self.emit(.removed(removedName)) }
+                else if [.lock, .signOut].contains(attempt.change) { self.emit(.locked) } else { self.refresh() }
             case .failure(let failure): self.state.failure = failure; self.state.unknownMutation = pending != nil || failure == .outcomeUnknown || failure == .offline
             }
         }

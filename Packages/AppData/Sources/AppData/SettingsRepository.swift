@@ -9,8 +9,11 @@ public struct SettingsSnapshot: Equatable, Sendable {
     public let nodes: [NodeRecord]
     public let retentionSeconds: Int64?
     public let requestPolicy: String?
-    public init(accountID: String? = nil, networking: AccountNetworking? = nil, devices: [DeviceRecord] = [], nodes: [NodeRecord] = [], retentionSeconds: Int64? = nil, requestPolicy: String? = nil) {
+    /// The device's node list was withheld because another account on this device has its app lock engaged.
+    public let nodesWithheldByAppLock: Bool
+    public init(accountID: String? = nil, networking: AccountNetworking? = nil, devices: [DeviceRecord] = [], nodes: [NodeRecord] = [], retentionSeconds: Int64? = nil, requestPolicy: String? = nil, nodesWithheldByAppLock: Bool = false) {
         self.accountID = accountID; self.networking = networking; self.devices = devices; self.nodes = nodes; self.retentionSeconds = retentionSeconds; self.requestPolicy = requestPolicy
+        self.nodesWithheldByAppLock = nodesWithheldByAppLock
     }
 }
 public enum SettingsUnavailable: Sendable, Equatable { case openAccount, pairing, connectedServices, diagnosticExport }
@@ -19,6 +22,7 @@ public protocol SettingsRepository: Sendable {
     func mutate(account: String?, change: SettingsMutation, operationID: String) async -> RepositoryResult<Void>
     func snapshot(account: String?) async -> RepositoryResult<SettingsSnapshot>
     func revoke(account: String, device: DeviceRecord, operationID: String) async -> RepositoryResult<Void>
+    /// "Lock now": engages the account's app lock (`account.app_lock.lock`). Refused while the app lock is off.
     func lock(account: String) async -> RepositoryResult<Void>
     func retention(account: String, seconds: Int64, operationID: String) async -> RepositoryResult<Void>
     func setRequestPolicy(account: String, autoAccept: Bool, operationID: String) async -> RepositoryResult<Void>
@@ -74,8 +78,17 @@ public struct NativeSettingsRepository: SettingsRepository {
         catch { return .failure(AppFailure.map(error)) }
     }
     public func snapshot(account: String?) async -> RepositoryResult<SettingsSnapshot> {
-        let savedNodes: [NodeRecord]
-        switch await nodes.list() { case .success(let rows): savedNodes = rows; case .failure(let failure): return .failure(failure) }
+        let savedNodes: [NodeRecord], withheld: Bool
+        switch await nodes.listUnlessAppLocked() {
+        case .success(let rows?): savedNodes = rows; withheld = false
+        // The node list belongs to the device, not to an account: the core refuses it (`app_locked`) while any account on this
+        // device has its app lock engaged. For an open account that is another account's lock, so its pages read on without
+        // the node list; the account-scoped reads below say whether this account itself is locked. Only that reason is read
+        // this way: any other refusal (a revoked device, a fenced account) is shown.
+        case .success(nil) where account != nil: savedNodes = []; withheld = true
+        case .success(nil): return .failure(.locked)
+        case .failure(let failure): return .failure(failure)
+        }
         guard let account else { return .success(SettingsSnapshot(nodes: savedNodes)) }
         do {
             let status = try await gateway.call(.accountStatus, account: account)
@@ -89,7 +102,7 @@ public struct NativeSettingsRepository: SettingsRepository {
             }
             guard Set(devices.map(\.id)).count == devices.count else { throw AppFailure.invalidData }
             return .success(SettingsSnapshot(accountID: account, networking: status["networking"]?.string.flatMap(AccountNetworking.init(rawValue:)), devices: devices, nodes: savedNodes,
-                retentionSeconds: ProxyGateway.integer(config["offline_retention_secs"]), requestPolicy: policy["contact_requests"]?.string))
+                retentionSeconds: ProxyGateway.integer(config["offline_retention_secs"]), requestPolicy: policy["contact_requests"]?.string, nodesWithheldByAppLock: withheld))
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func pending(account: String?) async -> PendingSettingsMutation? {
@@ -110,9 +123,10 @@ public struct NativeSettingsRepository: SettingsRepository {
                     _ = try await gateway.call(.accountConfigSet, account: account, body: .object(["offline_retention_secs": .number(Double(seconds))]), operationID: operationID)
                 case .requestPolicy(let autoAccept): _ = try await gateway.call(.contactRequestsPolicySet, account: account, body: .object(["contact_requests": .string(autoAccept ? "auto_accept" : "manual")]), operationID: operationID)
                 case .lock:
-                    // Account-scoped stores drop decoded plaintext before the SDK closes the account.
+                    // "Lock now" engages the app lock (`account.app_lock.lock`); the client offers no other lock (one lock
+                    // concept). Account-scoped stores drop decoded plaintext before the SDK closes the account.
                     await lifecycle.notify(.willLock(account: account))
-                    _ = try await gateway.call(.accountLock, account: account, operationID: operationID)
+                    _ = try await AppLockService(gateway: gateway, stream: updates).lock(account: account, operationID: operationID)
                 case .signOut:
                     await lifecycle.notify(.willLeave(account: account))
                     await lifecycle.notify(.willLock(account: account))
