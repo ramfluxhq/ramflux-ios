@@ -215,17 +215,23 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             guard !text(containing: "code 16").exists, !text(containing: "refused this request").exists else {
                 throw FlowStop.fail("an SDK refusal is shown after the relaunch: \(visibleFailure())")
             }
-            let coverAfterRelaunch = lockCoverUp()
+            // A closed account never covers an open one: a relaunch starts with no presented account, so A (closed, app lock
+            // on) must not cover B (open, app lock off). The shell shows B; a cover here fails the flow. The check is repeated
+            // after a pause, since a cover would be raised only once the activation has read the accounts.
+            Thread.sleep(forTimeInterval: 3)
+            guard element("tab-messages").exists, !lockCoverUp() else {
+                throw FlowStop.fail("after the relaunch the open account B is not shown, or a lock cover is up: \(visibleFailure())")
+            }
             snap("23-r6-relaunch")
-            notes.append("R6: relaunch with A engaged showed \(coverAfterRelaunch ? "the lock cover" : "the shell")")
-            // With the shell up, B is open while A is app-locked: the review's Settings screens of B in that state.
-            if Self.variant.capture && !coverAfterRelaunch { try captureSettings(prefix: "b-while-a-locked", nodesWithheld: true) }
+            notes.append("R6: relaunch with A engaged showed B's shell, no cover")
+            // B is open while A is app-locked: the review's Settings screens of B in that state.
+            if Self.variant.capture { try captureSettings(prefix: "b-while-a-locked", nodesWithheld: true) }
 
-            // R7: open A (cover code, or the picker and its unlock step), then B without a code.
+            // R7: open A from its Locked row and its own lock page, then B without a code.
             // After a relaunch nothing names A: the core withholds the display name of an app-locked account and the app keeps
             // names in memory only, so A's row reads "Account" with its short id and "Locked". The row
             // is picked by the short id, as a person tells two accounts apart.
-            if !coverAfterRelaunch { try pickLockedAccount(shortID: Self.shortID(accountA)) }
+            try pickLockedAccount(shortID: Self.shortID(accountA))
             try typeCode(codeA, into: "code of A after the relaunch")
             if button("Continue").waitForExistence(timeout: 3), !element("tab-messages").isHittable { button("Continue").tap() }
             try expectOpen("after the code of A after the relaunch")
