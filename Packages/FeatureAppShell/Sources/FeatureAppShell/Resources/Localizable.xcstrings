@@ -1064,23 +1064,6 @@
         }
       }
     },
-    "shell.accounts.switch": {
-      "comment": "Quiet action on the lock page that opens the account picker.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Switch account"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切换账户"
-          }
-        }
-      }
-    },
     "shell.conversation.title": {
       "comment": "Title of a chat screen.",
       "localizations": {
@@ -1128,6 +1111,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加其他账户"
+          }
+        }
+      }
+    },
+    "shell.accounts.backToAccounts": {
+      "comment": "Quiet action on a locked account's lock page opened from the account list: returns to the list of accounts.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to accounts"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回账户列表"
+          }
+        }
+      }
+    },
+    "shell.accounts.current": {
+      "comment": "Trailing caption of an account row in the account list: the open account the app shows now.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前"
           }
         }
       }

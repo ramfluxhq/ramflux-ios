@@ -48,7 +48,8 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
         #expect(await iterator.next()?.phase == .stopped)
         guard case .success(let ready) = await repository.activate() else { Issue.record("Activation failed"); return }
         #expect(ready.accounts.map(\.id) == ["account"])
-        #expect(ready.activeAccountID == nil)
+        // The SDK names no active account but one is open: it becomes the presented account (lead decision 10.17, row 5).
+        #expect(ready.activeAccountID == "account")
         #expect(await iterator.next()?.phase == .ready)
         #expect(transport.calls.first?.method == "account.list")
         #expect(transport.calls.first?.operationID == nil)

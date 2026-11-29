@@ -277,12 +277,16 @@ private struct ListedNodes: NodeRepository {
         model.send(.submit(SensitiveSubmission(values: [:]))); await model.settle()
         #expect(await fake.confirmations == 1)
     }
-    @Test func recoveryRequiresExplicitFingerprintConfirmation() async {
+    /// Decision 18: no fingerprint ceremony. Nothing is submitted before the recovery began (no SDK anchor yet); once it began,
+    /// the form submits with the SDK's own anchor and nothing to tick or compare.
+    @Test func recoveryNeedsNoFingerprintCeremony() async {
         let fake = FlowFake(); let model = OnboardingViewModel(repository: fake, nodes: fake, emit: { _ in })
-        model.send(.recover); model.send(.recoveryAccountChanged("existing-account")); model.send(.beginRecovery); await model.settle()
+        model.send(.recover); model.send(.recoveryAccountChanged("existing-account"))
         model.send(.submit(SensitiveSubmission(values: [:]))); await model.settle()
         #expect(await fake.confirmations == 0)
-        model.send(.checkAnchor(true)); model.send(.submit(SensitiveSubmission(values: [:]))); await model.settle()
+        model.send(.beginRecovery); await model.settle()
+        model.send(.submit(SensitiveSubmission(values: [:]))); await model.settle()
+        #expect(await fake.confirmations == 1)
         #expect(model.state.stage == .complete)
         model.send(.conceal); await model.settle()
         #expect(model.state.metadata == nil); #expect(model.state.displayID == nil)

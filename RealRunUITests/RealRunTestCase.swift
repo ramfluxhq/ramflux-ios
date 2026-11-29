@@ -245,18 +245,13 @@ class RealRunTestCase: XCTestCase {
         try require(element, what, timeout: timeout)
         let deadline = Date().addingTimeInterval(timeout)
         let started = Date()
-        var dismissed = false
         while !element.isEnabled || !element.isHittable {
-            // A control under the keyboard (the footer of a page at the largest text size scrolls with the content and
-            // ends below it) is never tapped at its centre: that would press a key. The keyboard is dragged away, then the
-            // page scrolled, so the control is hittable.
-            if keyboardCovers(element) || (app.keyboards.firstMatch.exists && !element.isHittable && Date().timeIntervalSince(started) > 2) {
-                if !dismissed { dismissed = true; dismissKeyboardByDrag() }
-                else { app.swipeUp(); Thread.sleep(forTimeInterval: 0.5) }
-            }
+            // A control under the keyboard is a layout defect of the page (its primary action must stay above the keyboard at
+            // every text size, D-3.6): the flow fails here instead of moving the keyboard out of the way.
+            if keyboardCovers(element) { throw FlowStop.fail("\(what) lies under the keyboard") }
             // A control scrolled off the screen (at the largest text size most of a page is below the fold) is scrolled
-            // into view before it is queried further: swipe toward it by the side it is on.
-            else if element.isEnabled, !app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)) {
+            // into view before it is queried further: swipe toward it by the side it is on. Not while the keyboard is up.
+            if !app.keyboards.firstMatch.exists, element.isEnabled, !app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)) {
                 if element.frame.midY >= app.frame.maxY { app.swipeUp() } else if element.frame.midY <= app.frame.minY { app.swipeDown() }
                 Thread.sleep(forTimeInterval: 0.5)
             }
@@ -269,6 +264,7 @@ class RealRunTestCase: XCTestCase {
             dismissPrompts()
             Thread.sleep(forTimeInterval: 0.3)
         }
+        if keyboardCovers(element) { throw FlowStop.fail("\(what) lies under the keyboard") }
         element.tap()
     }
     /// Taps the host confirmation ("Confirm: ..."); a long review sheet keeps it below the fold, so scroll first.

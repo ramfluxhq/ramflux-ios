@@ -109,7 +109,6 @@ import AppData
             guard !state.recoveryAccount.isEmpty else { state.failure = .invalidInput; return }
             let id = state.recoveryAccount
             run { [repository] in .recovery(await repository.beginRecovery(accountID: id)) }
-        case .checkAnchor(let value): state.anchorChecked = value
         case .continueUnlock: if state.stage == .confirmPhrase { state.stage = .localUnlock }
         case .submit(let input):
             guard !state.confirmationConsumed else { input.erase(); return }
@@ -120,7 +119,8 @@ import AppData
                 let id = state.recoveryAccount
                 run { [repository] in .confirmed(await repository.unlock(accountID: id, submission: input)) }
             } else if state.stage == .recover {
-                guard state.anchorChecked, let anchor = state.metadata?.anchor else { input.erase(); state.failure = .invalidInput; return }
+                // The anchor is the SDK's own (from `account.recover.begin`): nothing the user ticks or compares gates it (decision 18).
+                guard let anchor = state.metadata?.anchor else { input.erase(); state.failure = .invalidInput; return }
                 state.confirmationConsumed = true
                 run { [repository] in .confirmed(await repository.confirmRecovery(anchor: anchor, submission: input)) }
             } else {
@@ -190,7 +190,7 @@ import AppData
     /// accepted phrase, a wrong code, exhausted checks) hand over to the host, which closes the recovery and reads the state.
     private func recoveryRefused(_ error: AppFailure) {
         expiry?.cancel(); expiry = nil
-        state.confirmationConsumed = false; state.metadata = nil; state.anchorChecked = false
+        state.confirmationConsumed = false; state.metadata = nil
         state.failure = error
         guard state.recoversLockedAccount else { return }
         switch error {

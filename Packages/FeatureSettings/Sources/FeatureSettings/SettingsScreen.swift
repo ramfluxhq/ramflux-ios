@@ -17,18 +17,25 @@ public struct SettingsScreen: View {
     @Environment(\.dismiss) private var dismiss
     public let state: SettingsState
     public let onAction: (SettingsAction) -> Void
-    public init(state: SettingsState, onAction: @escaping (SettingsAction) -> Void) { self.state = state; self.onAction = onAction }
+    /// Review captures only: draw the open confirmation or form itself instead of the page under its sheet (a host snapshot
+    /// does not render presented sheets).
+    private let modalOnly: Bool
+    public init(state: SettingsState, onAction: @escaping (SettingsAction) -> Void, modalOnly: Bool = false) { self.state = state; self.onAction = onAction; self.modalOnly = modalOnly }
     public var body: some View {
-        page
-            .privacySensitive().rfHidesNavigationBar()
-            .sheet(item: Binding(get: { modal }, set: { if $0 == nil { onAction(.dismissModal) } })) { modal in
-                NavigationStack { RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-                    modalContent(modal)
-                    if state.busy { ProgressView(FeatureSettingsStrings.text("settings.busy", locale: locale)) }
-                    if let failure = state.failure, !state.codePrompt { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-                }.padding(theme.gap) } } }.interactiveDismissDisabled(state.busy)
-            }
-
+        if modalOnly, let modal {
+            sheet(modal)
+        } else {
+            page
+                .privacySensitive().rfHidesNavigationBar()
+                .sheet(item: Binding(get: { modal }, set: { if $0 == nil { onAction(.dismissModal) } })) { modal in sheet(modal) }
+        }
+    }
+    private func sheet(_ modal: SettingsModal) -> some View {
+        NavigationStack { RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+            modalContent(modal)
+            if state.busy { ProgressView(FeatureSettingsStrings.text("settings.busy", locale: locale)) }
+            if let failure = state.failure, !state.codePrompt { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+        }.padding(theme.gap) } } }.interactiveDismissDisabled(state.busy)
     }
     /// The page: its header (no manual refresh control; the event stream keeps it current), then its content. Only the
     /// devices list pulls to refresh.
@@ -277,12 +284,13 @@ public struct SettingsScreen: View {
             }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-sign-out-confirm")
         case .removeLocal(let account):
             let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
-            Text(copy("settings.account.removeLocal.title")).rfFont(.page).accessibilityAddTraits(.isHeader)
+            // Decision 19: the same confirmation as on the lock page (title, account row, body, "I understand", Remove, Cancel focused).
+            Text(copy("settings.account.removeLocal.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
             KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-remove-account")
-            Text(copy("settings.account.removeLocal.fact"))
+            Text(copy("settings.account.removeLocal.fact")).foregroundStyle(theme.secondary)
             Toggle(copy("settings.account.removeLocal.ack"), isOn: Binding(get: { state.removalAcknowledged }, set: { onAction(.acknowledgeRemoveLocal($0)) }))
                 .disabled(state.busy).accessibilityIdentifier("settings-remove-ack")
-            RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.account.removeLocal.summary", [.untrusted(record.title(locale: locale))], locale: locale), enabled: state.removalAcknowledged && !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, destructive: true, confirm: { onAction(.confirmRemoveLocal) }, cancel: { onAction(.dismissModal) }).id(account)
+            RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.account.removeLocal.summary", [.untrusted(record.title(locale: locale))], locale: locale), confirmLabel: copy("settings.account.removeLocal.confirm"), enabled: state.removalAcknowledged && !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, destructive: true, confirm: { onAction(.confirmRemoveLocal) }, cancel: { onAction(.dismissModal) }).id(account)
         }
     }
     private func copy(_ key: String) -> String { FeatureSettingsStrings.text(key, locale: locale) }

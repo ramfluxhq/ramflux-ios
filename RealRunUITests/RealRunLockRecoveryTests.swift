@@ -42,8 +42,10 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             snap("22-exhausted")
             app.terminate(); app.launch()
             try expectExhaustedPage("after a relaunch")
+            // Rule 17, row 7: after the relaunch the only account's lock page is the root, with a quiet "Add another account".
+            try require(element("locked-add-account"), "Add another account on the only account's lock page after the relaunch", timeout: 20)
             snap("22-exhausted-relaunch")
-            notes.append("exhausted page (restore and remove, no code field) after the tenth wrong code and after a relaunch")
+            notes.append("exhausted page (restore and remove, no code field) after the tenth wrong code and after a relaunch, with Add another account")
 
             // 3. Recover with the phrase and a WRONG code once the wait of the tenth failure is over, so the granted try
             // reaches the code check: the wrong-code line, back on the exhausted page.
@@ -424,20 +426,27 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
 
     // MARK: Recovery
 
-    /// Restore on the exhausted page, read the fingerprint, tick the fingerprint check; the form is then open.
-    /// In a capture pass the three recovery steps are taken, each with the locked account's row at the top (G-8).
+    /// Restore on the exhausted page, then Continue on the neutral first step; the form is then open. There is no fingerprint to
+    /// read, tick or compare (decision 18): the form must not ask for one, and the fingerprint is only inside the collapsed details.
+    /// In a capture pass the recovery steps are taken, each with the locked account's row at the top (G-8).
     private func openRecoverForm() throws {
         try tap(element("app-lock-restore"), "Recover with recovery phrase")
-        let read = button(t("Read account fingerprint", "读取账户指纹"))
-        try require(read, "Read account fingerprint", timeout: 30)
+        let next = element("onboarding-recover-continue")
+        try require(next, "Continue on the first recovery step", timeout: 30)
+        try require(element("onboarding-recover-locked-account"), "account row on the first recovery step")
         capture("recover-step1")
-        try tap(read, "Read account fingerprint", timeout: 30)
-        try require(element("onboarding-recover-fingerprint"), "account fingerprint", timeout: 30)
+        try tap(next, "Continue on the first recovery step", timeout: 30)
+        try require(element("secure-entry-phrase"), "recovery phrase field", timeout: 30)
+        try require(element("onboarding-recover-locked-account"), "account row on the recovery form")
+        guard !element("onboarding-recover-fingerprint").exists else { throw FlowStop.fail("the recovery form shows the account fingerprint outside the technical details") }
+        guard !app.switches[t("I checked this account fingerprint", "我已核对此账户指纹")].exists else { throw FlowStop.fail("the recovery form still asks to check the account fingerprint") }
         capture("recover-step2")
-        let checked = try require(app.switches[t("I checked this account fingerprint", "我已核对此账户指纹")], "fingerprint check switch")
-        try setSwitch(checked, on: true)
-        try require(element("secure-entry-phrase"), "recovery phrase field")
-        capture("recover-step3-empty")
+        if Self.variant.capture, element("onboarding-recover-details").exists {
+            try tap(element("onboarding-recover-details"), "Technical details on the recovery form")
+            _ = element("onboarding-recover-fingerprint").waitForExistence(timeout: 5)
+            capture("recover-step2-details-open")
+            try tap(element("onboarding-recover-details"), "close the technical details")
+        }
     }
     /// G-8, capture pass only: a recovery with a wrong phrase (the right words in another order, typed into the masked
     /// field) shows the phrase refusal, then the flow returns to the exhausted page.
@@ -500,8 +509,11 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
     }
 
     /// Picks the account named `name` in the picker. A locked row opens its unlock step, so the caller types the code.
+    /// The open account's row is marked Current (decision 20).
     private func pickAccount(named name: String) throws {
         try openAccountPicker()
+        let current = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", t("Current", "当前"))).firstMatch
+        guard current.waitForExistence(timeout: 10) else { throw FlowStop.fail("the account picker does not mark the open account Current: \(visibleFailure())") }
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-' AND label CONTAINS %@", name)).firstMatch
         try tap(row, "the row of \(name) in Accounts", timeout: 20)
     }
@@ -539,7 +551,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
     }
 
     /// After R7 (both accounts open, A's app lock on): the node step after the cold relaunch (G-2), B's Settings, both
-    /// accounts app-locked across a cold relaunch (G-7: the cover and the picker tell them apart by the short id), and a
+    /// accounts app-locked across a cold relaunch (G-7: no cover, the root picker tells them apart by the short id), and a
     /// removal from Settings with another account left (G-6).
     private func captureTail(accounts: (String, String), codes: (String, String)) throws -> String {
         var notes: [String] = []
@@ -561,27 +573,40 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
         app.terminate(); app.launch()
-        let header = element("app-lock-account")
-        guard header.waitForExistence(timeout: 90) else { throw FlowStop.fail("no lock page after the relaunch with both accounts app-locked: \(visibleFailure())") }
-        capture("two-locked-cover")
+        // Rule 17, row 6: after a relaunch no account is presented, so neither covers: the picker is the root, every row reads
+        // Locked, and each opens only on its own lock page (with Back to accounts).
+        guard element("account-picker-header").waitForExistence(timeout: 90), !lockCoverUp() else {
+            throw FlowStop.fail("no account picker after the relaunch with both accounts app-locked: \(visibleFailure())")
+        }
+        guard !element("account-picker-header-action").exists, !button(t("Done", "完成")).exists else { throw FlowStop.fail("the root picker offers Done") }
+        try require(element("picker-add-account"), "Add another account on the root picker")
+        capture("two-locked-root-picker")
         let shortA = Self.shortID(accounts.0), shortB = Self.shortID(accounts.1)
-        // P1-1: the cover names its account by the short id line, whatever name the core still gives.
-        let onCover = header.label.contains(shortA) ? 0 : header.label.contains(shortB) ? 1 : -1
-        guard onCover >= 0 else { throw FlowStop.fail("the lock page after the relaunch shows neither account's short id (label: \(header.label))") }
-        try typeCode(onCover == 0 ? codes.0 : codes.1, into: "code of the account on the cover")
+        // P1-1: the rows name their accounts by the short id line, whatever name the core still gives.
+        let rowA = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", shortA)).firstMatch
+        try tap(rowA, "the locked row of the first account (by its short id)", timeout: 20)
+        try require(element("secure-entry-passphrase"), "lock page of the first account", timeout: 30)
+        try require(element("locked-back-to-accounts"), "Back to accounts on the lock page")
+        let header = element("app-lock-account")
+        guard header.label.contains(shortA) else { throw FlowStop.fail("the lock page opened from the row does not name that account (label: \(header.label))") }
+        capture("two-locked-row-lock-page")
+        try tap(element("locked-back-to-accounts"), "Back to accounts")
+        try require(element("account-picker-header"), "root picker after Back to accounts", timeout: 20)
+        try tap(rowA, "the locked row of the first account again", timeout: 20)
+        try typeCode(codes.0, into: "code of the first account")
         if button(t("Continue", "继续")).waitForExistence(timeout: 3), !element("tab-messages").isHittable { button(t("Continue", "继续")).tap() }
-        try expectOpen("after the code on the cover with both accounts app-locked")
+        try expectOpen("after the code of the first account picked on the root picker")
         try openAccountPicker()
         capture("two-locked-picker")
-        let otherShort = onCover == 0 ? shortB : shortA
+        let otherShort = shortB
         let otherRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-' AND label CONTAINS %@", otherShort)).firstMatch
         try tap(otherRow, "the locked row of the other account (by its short id)", timeout: 20)
         try require(element("secure-entry-passphrase"), "lock page of the other account", timeout: 30)
         capture("two-locked-other-lock-page")
-        try typeCode(onCover == 0 ? codes.1 : codes.0, into: "code of the other account")
+        try typeCode(codes.1, into: "code of the other account")
         if button(t("Continue", "继续")).waitForExistence(timeout: 3), !element("tab-messages").isHittable { button(t("Continue", "继续")).tap() }
         try expectOpen("after the code of the other account")
-        notes.append("G-7: both accounts app-locked after a relaunch; the cover and the picker named them by short id; both opened with their codes")
+        notes.append("G-7: both accounts app-locked after a relaunch: no cover, the root picker named them by short id, each opened only on its own lock page with its code")
 
         // G-6: Settings › Account and security › Remove from this device with another account left.
         try returnToTabs()

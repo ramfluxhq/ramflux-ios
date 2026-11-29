@@ -237,23 +237,6 @@
         }
       }
     },
-    "onboarding.recover.warning": {
-      "comment": "Security warning on the recovery screen. Must not be shortened.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirm this account fingerprint through a trusted channel. Recovery revokes all other devices. Enter your phrase only for recovery you started yourself."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请通过可信渠道确认此账户指纹。恢复操作会撤销所有其他设备。仅在由你主动发起的恢复操作中输入恢复短语。"
-          }
-        }
-      }
-    },
     "onboarding.recover.scope": {
       "comment": "Note that recovery only resumes an account already stored on this phone.",
       "localizations": {
@@ -594,23 +577,6 @@
         }
       }
     },
-    "onboarding.recover.readFingerprint": {
-      "comment": "Button that reads the account's fingerprint so the user can compare it.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read account fingerprint"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "读取账户指纹"
-          }
-        }
-      }
-    },
     "onboarding.busy": {
       "comment": "Progress label while a setup step runs.",
       "localizations": {
@@ -896,23 +862,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复账户"
-          }
-        }
-      }
-    },
-    "onboarding.recover.fingerprintChecked": {
-      "comment": "Toggle the user turns on after comparing the account fingerprint.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I checked this account fingerprint"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我已核对此账户指纹"
           }
         }
       }
@@ -1733,23 +1682,6 @@
         }
       }
     },
-    "onboarding.recover.fingerprint": {
-      "comment": "Title of the warning above the account fingerprint during recovery.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check the account fingerprint"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "核对账户指纹"
-          }
-        }
-      }
-    },
     "onboarding.welcome.headline.first": {
       "comment": "First line of the two-line headline on the first screens; the second line follows below it. Split the sentence where the language breaks naturally.",
       "localizations": {
@@ -2290,6 +2222,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "已收起"
+          }
+        }
+      }
+    },
+    "onboarding.recover.instructions": {
+      "comment": "First step of account recovery: what the user needs. Neutral wording, not a warning.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To recover this account you need its recovery phrase and its account code. After recovery, the account's other devices are removed."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复此账户需要它的恢复短语和账户码。恢复后，此账户的其他设备将被移除。"
+          }
+        }
+      }
+    },
+    "onboarding.recover.details": {
+      "comment": "Disclosure on the recovery step that shows technical details (the account fingerprint).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Technical details"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "技术详情"
+          }
+        }
+      }
+    },
+    "onboarding.recover.fingerprintLabel": {
+      "comment": "Label of the account fingerprint inside the technical details of the recovery step.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account fingerprint"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户指纹"
           }
         }
       }

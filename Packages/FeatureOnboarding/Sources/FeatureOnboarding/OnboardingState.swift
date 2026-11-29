@@ -36,7 +36,6 @@ public struct OnboardingState: Equatable, Sendable {
     public var metadata: CeremonyMetadata?
     public var displayID: UUID?
     public var positions: [Int] = []
-    public var anchorChecked = false
     public var unlockingSavedAccount = false
     public var creatingAccount = false
     public var confirmationConsumed = false

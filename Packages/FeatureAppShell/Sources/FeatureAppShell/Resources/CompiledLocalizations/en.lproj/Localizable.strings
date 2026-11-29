@@ -40,6 +40,10 @@
 	<string>View tasks and pending items</string>
 	<key>settings.title</key>
 	<string>Settings</string>
+	<key>shell.accounts.backToAccounts</key>
+	<string>Back to accounts</string>
+	<key>shell.accounts.current</key>
+	<string>Current</string>
 	<key>shell.accounts.empty.message</key>
 	<string>Account setup and unlock belong to the onboarding module.</string>
 	<key>shell.accounts.empty.title</key>
@@ -48,8 +52,6 @@
 	<string>Locked</string>
 	<key>shell.accounts.preview</key>
 	<string>Switch the account on this phone</string>
-	<key>shell.accounts.switch</key>
-	<string>Switch account</string>
 	<key>shell.accounts.title</key>
 	<string>Accounts</string>
 	<key>shell.accounts.yours</key>

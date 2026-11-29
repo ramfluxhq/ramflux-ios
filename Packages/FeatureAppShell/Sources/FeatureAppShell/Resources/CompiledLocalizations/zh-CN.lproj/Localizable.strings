@@ -40,6 +40,10 @@
 	<string>查看任务与待处理事项</string>
 	<key>settings.title</key>
 	<string>设置</string>
+	<key>shell.accounts.backToAccounts</key>
+	<string>返回账户列表</string>
+	<key>shell.accounts.current</key>
+	<string>当前</string>
 	<key>shell.accounts.empty.message</key>
 	<string>请在账户设置中创建或解锁账户。</string>
 	<key>shell.accounts.empty.title</key>
@@ -48,8 +52,6 @@
 	<string>已锁定</string>
 	<key>shell.accounts.preview</key>
 	<string>切换本机账户</string>
-	<key>shell.accounts.switch</key>
-	<string>切换账户</string>
 	<key>shell.accounts.title</key>
 	<string>账户</string>
 	<key>shell.accounts.yours</key>
