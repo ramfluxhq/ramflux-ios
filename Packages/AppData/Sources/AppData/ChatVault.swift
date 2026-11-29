@@ -26,6 +26,8 @@ struct ChatVaultSnapshot: Codable, Equatable, Sendable {
         /// The user deleted the send for everyone; the delete is finished after unlock.
         var deleting: Bool? = nil
         var deleteMessage: String? = nil
+        /// The deleted send is known never to have gone out; nil reads as false.
+        var neverSent: Bool? = nil
     }
     var outbox: [String: [Entry]] = [:]
     var drafts: [String: String] = [:]
@@ -123,7 +125,8 @@ struct ChatVault: Sendable {
         return ChatVaultSnapshot.Entry(operationID: entry.operationID, text: entry.text, created: entry.created, failure: failure, groupID: entry.groupID,
                                        media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) },
                                        paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs, reprepared: entry.reprepared ? true : nil,
-                                       deleting: entry.deleting ? true : nil, deleteMessage: entry.deleting ? entry.deleteMessage : nil)
+                                       deleting: entry.deleting ? true : nil, deleteMessage: entry.deleting ? entry.deleteMessage : nil,
+                                       neverSent: entry.deleting && entry.neverSent ? true : nil)
     }
 
     /// A media entry whose staged files are gone cannot be sent again: it comes back failed. A send
@@ -145,6 +148,6 @@ struct ChatVault: Sendable {
         let message = entry.deleteMessage.flatMap { !$0.isEmpty && $0.utf8.count <= 256 ? $0 : nil }
         return OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media,
                            paused: entry.paused == true && state == .queued && !deleting, prepareIDs: Array(prepares), reprepared: entry.reprepared == true,
-                           deleting: deleting, deleteMessage: deleting ? message : nil)
+                           deleting: deleting, deleteMessage: deleting ? message : nil, neverSent: deleting && entry.neverSent == true)
     }
 }

@@ -68,10 +68,14 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     public var deleting: Bool
     /// The message the send produced, once known, for the delete for everyone. Never logged.
     public var deleteMessage: String?
+    /// For a send deleted for everyone: it is known never to have gone out (its call ended with a
+    /// definite refusal, or its prepares were seen before their grants), so once its prepares are
+    /// cancelled the row goes without a delete. False when nothing or only an unknown outcome is known.
+    public var neverSent: Bool
     public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil, paused: Bool = false, prepareIDs: [String] = [], reprepared: Bool = false,
-                deleting: Bool = false, deleteMessage: String? = nil) {
+                deleting: Bool = false, deleteMessage: String? = nil, neverSent: Bool = false) {
         self.operationID = operationID; self.text = text; self.created = created; self.state = state; self.groupID = groupID; self.media = media; self.progress = progress
-        self.paused = paused; self.prepareIDs = prepareIDs; self.reprepared = reprepared; self.deleting = deleting; self.deleteMessage = deleteMessage
+        self.paused = paused; self.prepareIDs = prepareIDs; self.reprepared = reprepared; self.deleting = deleting; self.deleteMessage = deleteMessage; self.neverSent = neverSent
     }
     /// A media send the user may still cancel: waiting in the queue, or in flight while its bytes
     /// are being prepared.
@@ -96,6 +100,17 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     /// Past the point where a cancel only stops preparation: stopping now deletes the message for
     /// everyone.
     public var deletableWhileSending: Bool { uploading || resumable }
+}
+
+extension OutboxEntry {
+    /// Applies what a send deleted for everyone left behind.
+    mutating func record(_ deleted: DeletedSend) {
+        switch deleted {
+        case .message(let message): deleteMessage = message
+        case .notSent: neverSent = deleteMessage == nil
+        case .unknown: neverSent = false
+        }
+    }
 }
 
 /// What a cancel request did to an outbox entry.
@@ -150,6 +165,9 @@ actor ChatOutbox {
     /// lands just after the send ended still reaches it. Bounded; never logged or persisted.
     private var admitted: [String: String] = [:]
     private var admittedOrder: [String] = []
+    /// What deleted sends left behind while their account was sealed (`account NUL operation`): the
+    /// sealed file is not opened for it; it is applied when the next unlock claims the delete. Memory only.
+    private var deferred: [String: DeletedSend] = [:]
     init(vault: ChatVault? = nil, draftPause: Duration = .milliseconds(400)) { self.vault = vault; self.draftPause = draftPause }
 
     private func account(_ id: String) async -> Account {
@@ -230,22 +248,28 @@ actor ChatOutbox {
         while admittedOrder.count > 64 { admitted[admittedOrder.removeFirst()] = nil }
     }
 
-    /// Records the message a deleted send produced. Only while the account is open: a sealed
-    /// account is not loaded again for it (the delete learns the message again after unlock).
-    func recordDeleteMessage(_ account: String, _ conversation: String, operationID: String, message: String) async {
-        guard accounts[account] != nil, let index = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }) else { return }
-        await update(account) { $0.queues[conversation]?[index].deleteMessage = message }
+    /// Records what a deleted send left behind: its message, or whether its call ended never sent
+    /// or unknown. While the account is sealed it is kept in memory only (the sealed file is not
+    /// opened for it) and applied when the next unlock claims the delete.
+    func recordDeleted(_ account: String, _ conversation: String, operationID: String, _ deleted: DeletedSend) async {
+        guard accounts[account] != nil else { deferred[account + "\u{0}" + operationID] = deleted; return }
+        guard let index = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }) else { return }
+        await update(account) { $0.queues[conversation]?[index].record(deleted) }
     }
 
     /// The deletes for everyone of the conversation that are waiting, claimed for one run: each is
     /// marked in flight so a second run does not take it too. Nothing while the account is sealed (it
-    /// is not loaded again for this; the next unlock finishes them).
+    /// is not loaded again for this; the next unlock finishes them). What a send left behind while
+    /// the account was sealed is applied first.
     func claimDeletions(_ account: String, _ conversation: String) -> [OutboxEntry] {
         let entries = accounts[account]?.queues[conversation] ?? []
-        let claimed = entries.filter { $0.deleting && $0.state == .queued }
-        guard !claimed.isEmpty else { return [] }
-        let ids = Set(claimed.map(\.operationID))
-        for index in entries.indices where ids.contains(entries[index].operationID) { accounts[account]?.queues[conversation]?[index].state = .sending }
+        guard entries.contains(where: { $0.deleting && $0.state == .queued }) else { return [] }
+        var claimed: [OutboxEntry] = []
+        for index in entries.indices where entries[index].deleting && entries[index].state == .queued {
+            if let deleted = deferred.removeValue(forKey: account + "\u{0}" + entries[index].operationID) { accounts[account]?.queues[conversation]?[index].record(deleted) }
+            accounts[account]?.queues[conversation]?[index].state = .sending
+            if let entry = accounts[account]?.queues[conversation]?[index] { claimed.append(entry) }
+        }
         return claimed
     }
 
@@ -260,17 +284,13 @@ actor ChatOutbox {
     }
 
     /// Ends a delete for everyone: done removes the entry and erases its staged files; failed keeps
-    /// it as "not deleted" with Retry and the message, when known. While the account is sealed a
-    /// done delete is removed from the sealed file without loading the account again, and a failed
-    /// one stays waiting there for the next unlock.
-    func finishDeletion(_ account: String, _ conversation: String, operationID: String, done: Bool, message: String?) async {
+    /// it as "not deleted" with Retry, the message when known, and `undecided` clears what was known
+    /// about the send never going out. While the account is sealed nothing is read or written: the
+    /// entry stays in the sealed file and the next unlock repeats the delete under the same key (a
+    /// message already deleted counts as done); a message learned meanwhile is kept in memory for it.
+    func finishDeletion(_ account: String, _ conversation: String, operationID: String, done: Bool, message: String?, undecided: Bool = false) async {
         guard accounts[account] != nil else {
-            guard done, let vault else { return }
-            var stored = await vault.load(account)
-            guard let entry = stored.outbox[conversation]?.first(where: { $0.operationID == operationID }) else { return }
-            for item in vault.decode(entry, account: account).media { try? FileManager.default.removeItem(at: item.file) }
-            stored.outbox[conversation]?.removeAll { $0.operationID == operationID }
-            try? await vault.save(account, stored)
+            if let message { deferred[account + "\u{0}" + operationID] = .message(message) }
             return
         }
         guard let index = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
@@ -282,6 +302,7 @@ actor ChatOutbox {
             await update(account) {
                 $0.queues[conversation]?[index].state = .failed(.typedRefusal(OutboxEntry.deleteFailed))
                 if let message { $0.queues[conversation]?[index].deleteMessage = message }
+                if undecided { $0.queues[conversation]?[index].neverSent = false }
             }
         }
     }
@@ -415,7 +436,16 @@ actor ChatOutbox {
         // (with the message when the send produced one) and is never shown as sent.
         if accounts[account]?.queues[conversation]?[position].deleting == true {
             accounts[account]?.queues[conversation]?[position].state = .queued
-            if case .success(let outcome) = result, outcome.state == .submitted { accounts[account]?.queues[conversation]?[position].deleteMessage = outcome.messageID }
+            switch result {
+            case .success(let outcome): accounts[account]?.queues[conversation]?[position].record(.message(outcome.messageID))
+            // The engine recorded what the deleted send left behind (`recordDeleted`).
+            case .failure(.typedRefusal(OutboxEntry.userDeleted)): break
+            // Stopped while it was still preparing: `conversation.send` was never called.
+            case .failure(.typedRefusal(OutboxEntry.userCancelled)): accounts[account]?.queues[conversation]?[position].record(.notSent)
+            case .failure(let error) where [.offline, .outcomeUnknown, .busy, .locked, .sdkUnavailable].contains(error):
+                accounts[account]?.queues[conversation]?[position].record(.unknown)
+            case .failure: accounts[account]?.queues[conversation]?[position].record(.notSent)
+            }
             await write(account)
             return (nil, false)
         }
@@ -493,6 +523,7 @@ actor ChatOutbox {
         let entries = await self.account(account).queues.values.flatMap { $0 }
         draftWrites[account]?.cancel(); draftWrites[account] = nil
         accounts[account] = nil
+        for key in deferred.keys where key.hasPrefix(account + "\u{0}") { deferred[key] = nil }
         await vault?.erase(account)
         return entries
     }

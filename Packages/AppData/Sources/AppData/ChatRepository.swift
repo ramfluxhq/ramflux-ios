@@ -60,9 +60,10 @@ public protocol ChatRepository: Sendable {
     func setOutboxPaused(account: String, conversation: String, operationID: String, paused: Bool) async -> OutboxEntry?
     /// Stops a media send whose upload has started (sending or paused) and deletes it for everyone:
     /// its prepares are cancelled, the message is deleted with scope everyone once its id is known
-    /// (learned from the SDK by the send's key when needed), its grants are revoked, and the row and
-    /// its staged files are removed. Until then the row shows the delete running; a delete that does
-    /// not go through stays as "not deleted" with Retry. A send admitted just before the request is
+    /// (learned from the SDK by the send's key only when every prepare was admitted), its grants are
+    /// revoked, and the row and its staged files are removed; a send never delivered is only stopped.
+    /// Until then the row shows the delete running; a delete that does not go through, or whose send
+    /// may or may not have been delivered, stays as "not deleted" with Retry. A send admitted just before the request is
     /// deleted directly. False when there was nothing to delete or that direct delete failed.
     func deleteSendingOutbox(account: String, conversation: String, operationID: String) async -> Bool
     /// `expectedRevision` is the edit revision the caller saw (`MessageRecord.revision`); the SDK requires it.
@@ -212,6 +213,8 @@ public struct NativeChatRepository: ChatRepository {
         return .success(await flushOutbox(account: account, conversation: conversation))
     }
     public func flushOutbox(account: String, conversation: String) async -> [SendOutcome] {
+        // Locked since: the sealed outbox is not opened again; the unlock flushes.
+        guard await media.usable(account) else { return [] }
         await retryRevokes(account)
         let admitted = await queue.flush(account, conversation) { [media, background, queue] entry in
             guard !entry.media.isEmpty else { return await send(account: account, conversation: conversation, text: entry.text, operationID: entry.operationID) }
@@ -223,8 +226,8 @@ public struct NativeChatRepository: ChatRepository {
                     await queue.stepAside(account, operationID: entry.operationID)
                 }
             }
-            if case .failure(.typedRefusal(OutboxEntry.userDeleted)) = result, let message = await media.takeDeletedMessage(account, operationID: entry.operationID) {
-                await queue.recordDeleteMessage(account, conversation, operationID: entry.operationID, message: message)
+            if let deleted = await media.takeDeletedSend(account, operationID: entry.operationID) {
+                await queue.recordDeleted(account, conversation, operationID: entry.operationID, deleted)
             }
             return result
         } settled: { [media] entry, admitted, retry in
@@ -295,29 +298,41 @@ public struct NativeChatRepository: ChatRepository {
             await media.publishEnd(account, conversation, entry.operationID, admitted: nil)
         }
     }
-    /// One delete for everyone of a send that started uploading. When the message is not known it is
-    /// learned: if every prepare may have been sent (committed or later), the same `conversation.send`
-    /// is sent again with the stored key, which answers with the message (a send that had not gone
-    /// out yet goes out now and is deleted at once); if any prepare never committed, the message was
-    /// never sent. Then the prepares still open are cancelled (after commit that retires the grants),
-    /// the message is deleted with scope everyone and its grants revoked. Any step whose outcome is
-    /// unknown leaves the entry as "not deleted" with Retry.
+    /// One delete for everyone of a send that started uploading. When the message is not known, the
+    /// prepare states decide (`ChatMediaEngine.deleteStep`):
+    /// - any prepare before its grants: never delivered; the prepares are cancelled and the row goes,
+    ///   with no replay and no delete;
+    /// - every prepare `admitted`: the same `conversation.send` is replayed with the stored key, which
+    ///   returns the stored message without sending anything; that message is deleted with scope
+    ///   everyone and its grants revoked;
+    /// - `cleaning` after this client's cancel of a send whose call ended with a definite refusal:
+    ///   never sent; the row goes;
+    /// - anything else (`granted`, or `cleaning` after an unknown outcome): the prepares are cancelled,
+    ///   which retires the grants, nothing is replayed, and the row stays as "not deleted" with Retry;
+    ///   Retry reads the states again.
+    /// Any step whose outcome is unknown leaves the entry as "not deleted" with Retry.
     private func finishDelete(account: String, conversation: String, entry: OutboxEntry) async {
         var message = entry.deleteMessage
         if message == nil, !entry.prepareIDs.isEmpty {
             guard let statuses = await media.prepareStatuses(account, prepares: entry.prepareIDs) else {
                 return await queue.finishDeletion(account, conversation, operationID: entry.operationID, done: false, message: nil)
             }
-            if statuses.allSatisfy({ ChatMediaEngine.mayBeSent.contains($0.state) }) {
-                switch await media.replaySend(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, prepares: entry.prepareIDs, operationID: entry.operationID) {
-                case .success(let outcome): message = outcome.messageID
-                case .failure(let failure) where [.offline, .outcomeUnknown, .busy, .locked, .sdkUnavailable].contains(failure):
+            switch ChatMediaEngine.deleteStep(statuses.map(\.state), knownNotSent: entry.neverSent) {
+            case .neverSent:
+                // Sealed before the cancel, so a relaunch in between still knows it never went out.
+                await queue.recordDeleted(account, conversation, operationID: entry.operationID, .notSent)
+                await media.cancel(account, statuses: statuses)
+                return await queue.finishDeletion(account, conversation, operationID: entry.operationID, done: true, message: nil)
+            case .replay:
+                guard case .success(let outcome) = await media.replaySend(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, prepares: entry.prepareIDs, operationID: entry.operationID) else {
                     return await queue.finishDeletion(account, conversation, operationID: entry.operationID, done: false, message: nil)
-                // A definite refusal: the send never went out (its prepares were cancelled first).
-                case .failure: break
                 }
+                message = outcome.messageID
+                await media.cancel(account, statuses: statuses)
+            case .undecided:
+                await media.cancel(account, statuses: statuses)
+                return await queue.finishDeletion(account, conversation, operationID: entry.operationID, done: false, message: nil, undecided: true)
             }
-            await media.cancel(account, statuses: statuses)
         }
         guard let message else { return await queue.finishDeletion(account, conversation, operationID: entry.operationID, done: true, message: nil) }
         let deleted = await deleteForEveryone(account: account, conversation: conversation, message: message, operationID: entry.operationID)
@@ -327,20 +342,26 @@ public struct NativeChatRepository: ChatRepository {
     /// does for every erased message with media (kept and retried when it fails). True when the
     /// delete went through (a message already gone counts). The key is derived from the send's, so a
     /// retry after an unknown outcome reconciles the same delete.
+    /// Nothing is called once the account locked; the delete is then repeated after unlock.
     private func deleteForEveryone(account: String, conversation: String, message: String, operationID: String) async -> Bool {
+        guard await media.usable(account) else { return false }
         switch await delete(account: account, conversation: conversation, message: message, scope: .everyone, operationID: "delete:" + operationID) {
         case .success, .failure(.typedRefusal("target_deleted")), .failure(.typedRefusal("target_not_found")): break
         case .failure: return false
         }
+        // Locked while the delete ran: the revoke list is not opened now; the delete is repeated after
+        // unlock under the same key (an already deleted message counts as done) and revokes then.
+        guard await media.usable(account) else { return false }
         _ = await revokeMedia(account: account, message: message)
         return true
     }
-    /// Also after a return to the foreground. Order: uploads the SDK left paused for sends the user
-    /// did not pause are resumed first (a lock drains and pauses them; one still registered would
+    /// Also after a return to the foreground. Order: the account is open again in the media engine,
+    /// then uploads the SDK left paused for sends the user did not pause are resumed (a lock drains and pauses them; one still registered would
     /// refuse the replay), deletes for everyone interrupted by the lock are finished, then the
     /// queued sends are replayed with their keys (a replay the SDK starts paused is resumed too).
     public func resumeAfterUnlock(account: String) async -> [SendOutcome] {
         var admitted: [SendOutcome] = []
+        await media.openAccount(account)
         await retryRevokes(account)
         await media.refreshListed(account)
         let automatic = await queue.allEntries(account).filter { !$0.media.isEmpty && !$0.paused && !$0.deleting }.flatMap(\.prepareIDs)
@@ -350,12 +371,14 @@ public struct NativeChatRepository: ChatRepository {
         media.store.sweepOutbox(account, keeping: Set(await queue.allEntries(account).flatMap { $0.media.map(\.file.lastPathComponent) }))
         return admitted
     }
+    /// The media engine stops everything automatic for the account at once (resumes, checks after a
+    /// replay, waiting sends) and calls nothing for it until unlock.
     public func sealForLock(account: String) async {
-        await media.dropLaneWaiters(account)
+        await media.closeAccount(account)
         await queue.seal(account)
     }
     public func purgeAccount(account: String) async {
-        await media.dropLaneWaiters(account)
+        await media.closeAccount(account)
         for entry in await queue.purge(account) { for item in entry.media { try? FileManager.default.removeItem(at: item.file) } }
         await media.cancelAll(account)
         media.store.purgeAccount(account)

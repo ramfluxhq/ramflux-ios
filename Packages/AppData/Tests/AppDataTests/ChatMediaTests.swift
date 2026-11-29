@@ -239,8 +239,29 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         #expect(cancels.map(\.body) == [.object(["prepare_id": .string("p0"), "generation": .unsigned(3)]), .object(["prepare_id": .string("p1"), "generation": .unsigned(3)])])
         release.signal()
         #expect(await sending.value == .failure(.typedRefusal(OutboxEntry.userDeleted)))
-        #expect(await engine.takeDeletedMessage("a", operationID: "op") == "sealed-message")
-        #expect(await engine.takeDeletedMessage("a", operationID: "op") == nil)
+        #expect(await engine.takeDeletedSend("a", operationID: "op") == .message("sealed-message"))
+        #expect(await engine.takeDeletedSend("a", operationID: "op") == nil)
+    }
+
+    @Test func aDeleteForEveryoneReplaysOnlyWhenEveryPrepareWasAdmitted() {
+        // Before the grants nothing was delivered, whatever else is known.
+        for states in [["uploading"], ["committed"], ["committed", "granted"], ["cleaning", "committed"], ["accepting", "admitted"]] {
+            #expect(ChatMediaEngine.deleteStep(states, knownNotSent: false) == .neverSent)
+        }
+        #expect(ChatMediaEngine.deleteStep(["admitted"], knownNotSent: false) == .replay)
+        #expect(ChatMediaEngine.deleteStep(["admitted", "admitted"], knownNotSent: true) == .replay)
+        // Granted, or cancelled after an unknown outcome: never replayed, never shown as deleted.
+        for states in [["granted"], ["granted", "admitted"], ["cleaning"], ["fenced"], ["cleaning", "admitted"], ["unknown_state"], []] {
+            #expect(ChatMediaEngine.deleteStep(states, knownNotSent: false) == .undecided)
+        }
+        #expect(ChatMediaEngine.deleteStep(["granted"], knownNotSent: true) == .undecided)
+        // Cancelled by this client after a definite refusal: never sent.
+        #expect(ChatMediaEngine.deleteStep(["cleaning", "fenced"], knownNotSent: true) == .neverSent)
+        // What a deleted send's call left behind.
+        #expect(ChatMediaEngine.definite(CoreFailure(code: 9, effect: .none, typedName: "cancelled")))
+        #expect(!ChatMediaEngine.definite(CoreFailure(code: 25, effect: .unknown, operationID: "op")))
+        #expect(!ChatMediaEngine.definite(CoreFailure(code: 30, effect: .unknown, operationID: "op")))
+        #expect(!ChatMediaEngine.definite(CancellationError()))
     }
 
     @Test func aPausedUploadLetsLaterMessagesGoAndIsSentWhenResumed() async throws {
