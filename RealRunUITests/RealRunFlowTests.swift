@@ -675,7 +675,8 @@ final class RealRunFlowTests: RealRunTestCase {
             snap("07v-resumed-sent")
 
             // Step 6: a 120 MB file; Cancel while it uploads and confirm "Delete for everyone": the row goes on the phone, and alice
-            // ends with no message and no importable attachment.
+            // ends with no message and no importable attachment. Deleted before 100 %, it must never reach alice at all.
+            let aliceRowsBefore = Set(aliceMessages(conversation).compactMap { $0["id"] as? String })
             let deletedName = "rr-delete-" + token() + ".bin"
             let deletedFile = control.post("make-file", json: ["name": deletedName, "kind": "bulk", "size": 120 * 1_048_576])
             guard let deletedPath = deletedFile["path"] as? String,
@@ -683,23 +684,34 @@ final class RealRunFlowTests: RealRunTestCase {
             try pickOnMyIPhoneFile(deletedName)
             try tap(element("media-draft-send"), "send the file to delete while sending", timeout: 30)
             if let reached = waitForDeterminateStatus(within: 300, atLeast: 5), outboxButton("outbox-delete-").exists {
-                try tap(outboxButton("outbox-delete-"), "Cancel while sending")
-                snap("07v-delete-confirm")
-                try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:' OR label BEGINSWITH '确认'")).firstMatch, "Delete for everyone confirmation")
-                let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outbox-status-'"))
-                guard eventually(120, every: 2, { !rows.firstMatch.exists }) else {
-                    throw FlowStop.fail("step 6: the deleted send still shows a row after 120 s (\(self.outboxButton("outbox-status-").label))")
-                }
-                try assertNoErrorElement("step 6: the chat after the delete for everyone")
-                snap("07v-deleted-while-sending")
                 let named = { () -> [String: Any]? in
                     self.aliceMediaMessages(conversation).last { row in
                         let media = (((row["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [[String: Any]])?.first
                         return (media?["file_name"] ?? media?["fileName"]) as? String == deletedName
                     }
                 }
-                // Alice may have received it before the delete landed; then it must be erased and its attachment refused.
-                Thread.sleep(forTimeInterval: 20)
+                let percentAtDelete = outboxPercent()
+                try tap(outboxButton("outbox-delete-"), "Cancel while sending")
+                snap("07v-delete-confirm")
+                try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:' OR label BEGINSWITH '确认'")).firstMatch, "Delete for everyone confirmation")
+                // Alice's read is watched from the confirmation on, not only the phone's row.
+                var aliceSawIt = false
+                let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outbox-status-'"))
+                guard eventually(120, every: 2, { if named() != nil { aliceSawIt = true }; return !rows.firstMatch.exists }) else {
+                    throw FlowStop.fail("step 6: the deleted send still shows a row after 120 s (\(self.outboxButton("outbox-status-").label))")
+                }
+                try assertNoErrorElement("step 6: the chat after the delete for everyone")
+                snap("07v-deleted-while-sending")
+                _ = eventually(20, every: 2, { if named() != nil { aliceSawIt = true }; return false })
+                if let percent = percentAtDelete, percent < 100 {
+                    // Before 100 % nothing was delivered: alice never had the message, not even as an erased row.
+                    let fresh = aliceMessages(conversation).compactMap { $0["id"] as? String }.filter { !aliceRowsBefore.contains($0) }
+                    guard !aliceSawIt, fresh.isEmpty else {
+                        throw FlowStop.fail("step 6: deleted for everyone at \(percent)%, yet alice received it (seen \(aliceSawIt), new rows \(fresh.count))")
+                    }
+                    notes.append("step 6: deleted for everyone at \(percent)%; the phone row went and alice never received the message")
+                }
+                // At 100 % alice may have received it before the delete landed; then it must be erased and its attachment refused.
                 if let row = named(), let id = row["id"] as? String {
                     let out = (control.post("fresh-path", json: ["name": "alice-deleted.bin"])["path"] as? String) ?? ""
                     guard control.rf("alice", ["attachment", "import", "--message", id, "--index", "0", "--output", out], timeout: 120).exit != 0 else {
