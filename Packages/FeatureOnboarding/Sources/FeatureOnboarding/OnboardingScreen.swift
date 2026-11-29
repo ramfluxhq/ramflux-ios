@@ -522,8 +522,10 @@ public struct OnboardingScreen: View {
     /// The pinned action of each step without a board; the same action the step offered before.
     @ViewBuilder private var footer: some View {
         switch state.stage {
-        case .address, .defaultNode: primary(copy("onboarding.address.check"), .checkAddress)
-        case .normalizedAddress, .checkingAddress: if state.normalized != nil { primary(copy("onboarding.address.connect"), .inspectOrigin) }
+        // Both actions read "Continue", the label the address field's Return key also carries (`.submitLabel(.continue)`): in
+        // some languages the keyboard's key has exactly the same accessibility label, so these two carry fixed identifiers.
+        case .address, .defaultNode: primary(copy("onboarding.address.check"), .checkAddress, tag: "onboarding-address-check")
+        case .normalizedAddress, .checkingAddress: if state.normalized != nil { primary(copy("onboarding.address.connect"), .inspectOrigin, tag: "onboarding-address-connect") }
         case .identity:
             if let candidate = state.candidate {
                 if state.candidateKeyChanged {
@@ -674,8 +676,8 @@ public struct OnboardingScreen: View {
             }
         }
     }
-    private func primary(_ title: String, _ action: OnboardingAction) -> some View {
-        KitButton(title, action: { onAction(action) }, enabled: !state.busy, tag: title)
+    private func primary(_ title: String, _ action: OnboardingAction, tag: String? = nil) -> some View {
+        KitButton(title, action: { onAction(action) }, enabled: !state.busy, tag: tag ?? title)
     }
     private func secondary(_ title: String, _ action: OnboardingAction) -> some View {
         KitButton(title, action: { onAction(action) }, kind: .secondary, enabled: !state.busy, tag: title)
