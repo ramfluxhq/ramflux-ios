@@ -221,6 +221,10 @@ public struct NativeChatRepository: ChatRepository {
                 if let message = await media.takeDeletedMessage(account, operationID: entry.operationID) { await deleteForEveryone(account: account, conversation: conversation, message: message) }
             }
             return result
+        } settled: { [media] entry, admitted, retry in
+            // A send that was paused while it uploaded ended after later messages went out.
+            await media.publishEnd(account, conversation, entry.operationID, admitted: admitted)
+            if retry { _ = await flushOutbox(account: account, conversation: conversation) }
         }
     }
     public func retryOutbox(account: String, conversation: String, operationID: String) async -> [SendOutcome] {

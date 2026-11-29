@@ -100,9 +100,16 @@ public enum OutboxCancel: Sendable, Equatable {
 /// Per-account unsent chat state: the per-conversation FIFO of unadmitted sends, composer drafts
 /// and revokes to retry. It is restored from the sealed vault on first use (after unlock) and
 /// written back after every change; drafts are written after a short pause so typing does not
-/// write on every key. One entry per conversation is in flight at a time; the SDK makes
-/// `conversation.send` idempotent by operation id, so a retry or a resumed send reuses the key.
-/// Without a vault (tests, unavailable store) everything stays in process memory.
+/// write on every key. The SDK makes `conversation.send` idempotent by operation id, so a retry or
+/// a resumed send reuses the key. Without a vault (tests, unavailable store) everything stays in
+/// process memory.
+///
+/// Ordering: the sends of a conversation that are not paused leave one at a time, oldest first,
+/// each after the previous one ended. A media send the user pauses while it uploads steps out of
+/// that order: the flush stops waiting for it and goes on with the entries behind it, while the
+/// paused send stays in flight (its row keeps "Paused") and ends on its own once it is resumed,
+/// taking its place in the order in which messages actually left. A paused send waiting after a
+/// relaunch is skipped the same way until it is resumed.
 actor ChatOutbox {
     private struct Account {
         var queues: [String: [OutboxEntry]] = [:]
@@ -117,6 +124,14 @@ actor ChatOutbox {
     /// lock or by the SDK closing in the background cannot hold the queue after the next unlock.
     private var flushing: [String: UUID] = [:]
     private var draftWrites: [String: Task<Void, Never>] = [:]
+    /// The flush waiting for each in-flight send (`account NUL operation`), woken early when the user
+    /// pauses that send.
+    private var waiting: [String: CheckedContinuation<Settled, Never>] = [:]
+    /// Paused sends the flush stopped waiting for; their result is applied when they end. After a
+    /// seal it lands on the entry restored from the vault, or, while the account is sealed, is
+    /// dropped and the vault copy is resent later with the same key (the SDK answers it again).
+    private var detached: Set<String> = []
+    private enum Settled { case ended(RepositoryResult<SendOutcome>), paused }
     init(vault: ChatVault? = nil, draftPause: Duration = .milliseconds(400)) { self.vault = vault; self.draftPause = draftPause }
 
     private func account(_ id: String) async -> Account {
@@ -172,6 +187,8 @@ actor ChatOutbox {
         guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
               accounts[account]?.queues[conversation]?[index].media.isEmpty == false else { return nil }
         await update(account) { $0.queues[conversation]?[index].paused = paused }
+        // A flush waiting for this upload goes on with the entries behind it.
+        if paused { waiting.removeValue(forKey: account + "\u{0}" + operationID)?.resume(returning: .paused) }
         return accounts[account]?.queues[conversation]?[index]
     }
 
@@ -235,7 +252,11 @@ actor ChatOutbox {
     /// Sends queued entries oldest first until one cannot be admitted. An offline or unknown
     /// outcome stops the flush and keeps the entry queued; a definite failure marks the entry
     /// failed and lets the next one go. Admitted entries are removed and the vault rewritten.
-    func flush(_ account: String, _ conversation: String, send: @Sendable (OutboxEntry) async -> RepositoryResult<SendOutcome>) async -> [SendOutcome] {
+    /// A media send paused while it uploads no longer holds the flush: it goes on with the next
+    /// entry, and `settled` is called with the paused send's entry and admitted outcome once it ends
+    /// (`retry` when entries may be waiting for a flush).
+    func flush(_ account: String, _ conversation: String, send: @escaping @Sendable (OutboxEntry) async -> RepositoryResult<SendOutcome>,
+               settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void = { _, _, _ in }) async -> [SendOutcome] {
         let scope = account + "\u{0}" + conversation
         _ = await self.account(account)
         guard flushing[scope] == nil else { return [] }
@@ -244,37 +265,74 @@ actor ChatOutbox {
         var admitted: [SendOutcome] = []
         while let index = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.state == .queued && !$0.paused }), let entry = accounts[account]?.queues[conversation]?[index] {
             accounts[account]?.queues[conversation]?[index].state = .sending
-            let result = await send(entry)
-            guard let position = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == entry.operationID }) else { continue }
-            switch result {
-            case .failure(.typedRefusal(OutboxEntry.userCancelled)):
-                accounts[account]?.queues[conversation]?[position].state = .cancelled
-                await write(account)
-            case .failure(.typedRefusal(OutboxEntry.userDeleted)):
-                accounts[account]?.queues[conversation]?.remove(at: position)
-                await write(account)
-            // The prepares passed their deadline: prepare once more from the staged files under a new key.
-            case .failure(.typedRefusal("expired")) where !entry.media.isEmpty && !entry.reprepared:
-                accounts[account]?.queues[conversation]?[position] = OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued,
-                                                                                  groupID: entry.groupID, media: entry.media, reprepared: true)
-                await write(account)
-            case .success(let outcome) where outcome.state == .submitted:
-                accounts[account]?.queues[conversation]?.remove(at: position); admitted.append(outcome)
-                await write(account)
-            case .success:
-                accounts[account]?.queues[conversation]?[position].state = .failed(.unavailableResource("chat.send.deliveryFailed"))
-                await write(account)
-            // Not a refusal of this message: the network, an unknown outcome, or the account or SDK
-            // closing under the send (lock, background). The entry stays queued for the next flush.
-            case .failure(let error) where error == .offline || error == .outcomeUnknown || error == .busy || error == .locked || error == .sdkUnavailable:
-                accounts[account]?.queues[conversation]?[position].state = .queued
-                return admitted
-            case .failure(let error):
-                accounts[account]?.queues[conversation]?[position].state = .failed(error)
-                await write(account)
+            let key = account + "\u{0}" + entry.operationID
+            let running = Task { await send(entry) }
+            switch await settle(key, running) {
+            case .paused:
+                detached.insert(key)
+                Task { [weak self] in
+                    let result = await running.value
+                    guard let self else { return }
+                    let (outcome, retry) = await self.finishDetached(account, conversation, key: key, entry: entry, result: result)
+                    await settled(entry, outcome, retry)
+                }
+            case .ended(let result):
+                let step = await apply(account, conversation, entry: entry, result: result)
+                if let outcome = step.admitted { admitted.append(outcome) }
+                if step.stop { return admitted }
             }
         }
         return admitted
+    }
+
+    /// Waits for a send to end, or until the user pauses it while it uploads.
+    private func settle(_ key: String, _ running: Task<RepositoryResult<SendOutcome>, Never>) async -> Settled {
+        await withCheckedContinuation { continuation in
+            waiting[key] = continuation
+            Task { [weak self] in
+                let result = await running.value
+                await self?.wake(key, .ended(result))
+            }
+        }
+    }
+    private func wake(_ key: String, _ settled: Settled) { waiting.removeValue(forKey: key)?.resume(returning: settled) }
+
+    /// Applies the result of a paused send that ended after the flush moved on.
+    private func finishDetached(_ account: String, _ conversation: String, key: String, entry: OutboxEntry, result: RepositoryResult<SendOutcome>) async -> (SendOutcome?, Bool) {
+        guard detached.remove(key) != nil else { return (nil, false) }
+        let step = await apply(account, conversation, entry: entry, result: result)
+        return (step.admitted, !step.stop)
+    }
+
+    /// Records the result of one send in the queue. `stop` when the flush must end and keep the
+    /// entry queued (the network, an unknown outcome, or the account or SDK closing under it).
+    private func apply(_ account: String, _ conversation: String, entry: OutboxEntry, result: RepositoryResult<SendOutcome>) async -> (admitted: SendOutcome?, stop: Bool) {
+        guard let position = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == entry.operationID }) else { return (nil, false) }
+        switch result {
+        case .failure(.typedRefusal(OutboxEntry.userCancelled)):
+            accounts[account]?.queues[conversation]?[position].state = .cancelled
+        case .failure(.typedRefusal(OutboxEntry.userDeleted)):
+            accounts[account]?.queues[conversation]?.remove(at: position)
+        // The prepares passed their deadline: prepare once more from the staged files under a new key.
+        case .failure(.typedRefusal("expired")) where !entry.media.isEmpty && !entry.reprepared:
+            accounts[account]?.queues[conversation]?[position] = OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued,
+                                                                              groupID: entry.groupID, media: entry.media, reprepared: true)
+        case .success(let outcome) where outcome.state == .submitted:
+            accounts[account]?.queues[conversation]?.remove(at: position)
+            await write(account)
+            return (outcome, false)
+        case .success:
+            accounts[account]?.queues[conversation]?[position].state = .failed(.unavailableResource("chat.send.deliveryFailed"))
+        // Not a refusal of this message: the network, an unknown outcome, or the account or SDK
+        // closing under the send (lock, background). The entry stays queued for the next flush.
+        case .failure(let error) where error == .offline || error == .outcomeUnknown || error == .busy || error == .locked || error == .sdkUnavailable:
+            accounts[account]?.queues[conversation]?[position].state = .queued
+            return (nil, true)
+        case .failure(let error):
+            accounts[account]?.queues[conversation]?[position].state = .failed(error)
+        }
+        await write(account)
+        return (nil, false)
     }
 
     // MARK: Drafts

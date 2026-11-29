@@ -289,6 +289,17 @@ extension ChatViewModel {
     }
 
     func applySendProgress(_ update: MediaSendProgress) {
+        // A send that was paused while it uploaded ended out of the queue's order: mirror the queue
+        // and follow the message it produced.
+        if update.isEnd {
+            let current = epoch
+            mediaTasks["end:" + update.operationID] = Task { [weak self] in
+                guard let self, self.epoch == current else { return }
+                self.mediaTasks["end:" + update.operationID] = nil
+                await self.mirrorOutbox(update.ended.map { [$0] } ?? [])
+            }
+            return
+        }
         guard let index = state.outbox.firstIndex(where: { $0.operationID == update.operationID }) else { return }
         guard state.outbox[index].state == .sending || state.outbox[index].state == .queued else { return }
         state.outbox[index].state = .sending

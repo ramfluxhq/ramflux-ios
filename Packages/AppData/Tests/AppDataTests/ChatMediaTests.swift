@@ -240,6 +240,49 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         #expect(await engine.takeDeletedMessage("a", operationID: "op") == nil)
     }
 
+    @Test func aPausedUploadLetsLaterMessagesGoAndIsSentWhenResumed() async throws {
+        let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
+        let release = DispatchSemaphore(value: 0)
+        let sent = Mutex<[String]>([])
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "attachment.enable": return .object([:])
+            case "attachment.prepare.begin": return .object(["prepare_id": .string("p0"), "generation": .number(1), "state": .string("staged")])
+            case "attachment.transfer.pause", "attachment.transfer.resume": return .object(["prepare_id": .string("p0"), "paused": .bool(request.method.hasSuffix("pause"))])
+            case "conversation.send":
+                let operation = request.operationID?.rawValue ?? ""
+                // The media upload runs inside its call until the test lets it end; text goes at once.
+                if request.body["prepares"] != nil { release.wait() }
+                sent.withLock { $0.append(operation) }
+                return .object(["message_id": .string("m-" + operation), "conversation_id": .string("c"), "delivery_state": .string("submitted")])
+            default: Issue.record("Unexpected \(request.method)"); return .null
+            }
+        }
+        let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        let outbox = try #require(await repo.mediaOutbox(account: "a"))
+        let file = outbox.appendingPathComponent("video"); try Data(count: 64).write(to: file)
+        var progress = await repo.sendProgress(account: "a", conversation: "c").makeAsyncIterator()
+        let media = Task { await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: file, fileName: "clip.mp4", mime: "video/mp4")], operationID: "media") }
+        while let update = await progress.next() { if !update.isEnd, case .uploading = update.progress { break } }
+        // While the upload runs, a text keeps its place behind it.
+        #expect(await repo.enqueue(account: "a", conversation: "c", text: "first", operationID: "text-1") == .success([]))
+        #expect(sent.withLock { $0 }.isEmpty)
+        // Paused: the queue goes on with the waiting text, and a later text goes at once.
+        #expect(await repo.setOutboxPaused(account: "a", conversation: "c", operationID: "media", paused: true)?.paused == true)
+        #expect(await media.value == .success([SendOutcome(messageID: "m-text-1", state: .submitted)]))
+        #expect(await repo.enqueue(account: "a", conversation: "c", text: "second", operationID: "text-2") == .success([SendOutcome(messageID: "m-text-2", state: .submitted)]))
+        let waiting = await repo.outbox(account: "a", conversation: "c")
+        #expect(waiting.map(\.operationID) == ["media"]); #expect(waiting.first?.paused == true); #expect(waiting.first?.state == .sending)
+        // Resumed, the same upload finishes on its own; the chat hears that it ended and what it admitted.
+        _ = await repo.setOutboxPaused(account: "a", conversation: "c", operationID: "media", paused: false)
+        release.signal()
+        while let update = await progress.next() { if update.isEnd { #expect(update.ended == SendOutcome(messageID: "m-media", state: .submitted)); break } }
+        #expect(await repo.outbox(account: "a", conversation: "c").isEmpty)
+        #expect(sent.withLock { $0 } == ["text-1", "text-2", "media"])
+        #expect(transport.calls.withLock { $0 }.filter { $0.method.hasPrefix("attachment.transfer.") }.map(\.method) == ["attachment.transfer.pause", "attachment.transfer.resume"])
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
     @Test func mediaSendsBeyondTheLaneWaitCancellablyForASlot() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let release = DispatchSemaphore(value: 0)

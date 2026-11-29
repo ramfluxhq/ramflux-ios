@@ -183,6 +183,21 @@ private func tinyPNG() throws -> URL {
         model.send(.disappeared)
     }
 
+    @Test func aPausedSendThatEndsAfterLaterMessagesLeavesTheOutboxAndIsFollowed() async throws {
+        var events: [ChatEvent] = []
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { events.append($0) })
+        model.send(.appeared); await model.settle()
+        let paused = OutboxEntry(operationID: "media", text: "", created: 1, state: .sending, media: [MediaUpload(file: fake.outboxDirectory.appendingPathComponent("clip"), fileName: "clip.mp4", mime: "video/mp4")],
+                                 progress: .uploading(0.4), paused: true)
+        model.state.outbox = [paused]
+        // The end of a send that stepped out of the queue mirrors the queue and follows the message it produced.
+        model.applySendProgress(MediaSendProgress(endOf: "media", admitted: SendOutcome(messageID: "m-media", state: .submitted)))
+        try await settleMedia(model, fake) { events.contains(.messageSubmitted("m-media")) }
+        #expect(model.state.outbox.isEmpty)
+        model.send(.disappeared)
+    }
+
     @Test func retryingAFailedEraseForEveryoneRevokesTheMediaAgain() async throws {
         let fake = ChatFake(history: [photoMessage("mine", own: true)])
         await fake.setDeleteResult(.failure(.offline))

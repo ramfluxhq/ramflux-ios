@@ -91,7 +91,12 @@ struct MediaStore: Sendable {
 public struct MediaSendProgress: Sendable, Equatable {
     public let operationID: String
     public let progress: OutboxEntry.Progress
-    public init(operationID: String, progress: OutboxEntry.Progress) { self.operationID = operationID; self.progress = progress }
+    /// Set when a send that was paused while it uploaded ended after the queue moved on: the chat
+    /// reads its outbox again, and follows the message when the SDK admitted it.
+    public let ended: SendOutcome?
+    public let isEnd: Bool
+    public init(operationID: String, progress: OutboxEntry.Progress) { self.operationID = operationID; self.progress = progress; ended = nil; isEnd = false }
+    public init(endOf operationID: String, admitted: SendOutcome?) { self.operationID = operationID; progress = .uploading(nil); ended = admitted; isEnd = true }
 }
 
 /// Runs attachment imports and uploads through the SDK. One instance per repository; imports
@@ -396,6 +401,12 @@ actor ChatMediaEngine {
         return stream
     }
     private func dropListener(_ id: UUID) { listeners[id] = nil }
+    /// Tells the conversation's chat that a send which stepped out of the queue ended.
+    func publishEnd(_ account: String, _ conversation: String, _ operationID: String, admitted: SendOutcome?) {
+        for listener in listeners.values where listener.account == account && listener.conversation == conversation {
+            listener.continuation.yield(MediaSendProgress(endOf: operationID, admitted: admitted))
+        }
+    }
     private func publish(_ account: String, _ conversation: String, _ operationID: String, _ progress: OutboxEntry.Progress) {
         for listener in listeners.values where listener.account == account && listener.conversation == conversation {
             listener.continuation.yield(MediaSendProgress(operationID: operationID, progress: progress))
