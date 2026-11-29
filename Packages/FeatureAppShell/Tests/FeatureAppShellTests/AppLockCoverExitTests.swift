@@ -6,19 +6,22 @@ import AppData
 @testable import FeatureAppShell
 
 /// A session whose activation reports account "a" held by its app lock, with `accounts` listed. Leaving the cover answers the
-/// account list with "a" as a locked row and no account open; nothing else is asked of the session.
+/// account list with "a" as a locked row and no account open; nothing else is asked of the session. Once `next` is set, the
+/// activations that follow answer it instead (another account opened, or "a" unlocked).
 private actor CoverSession: SessionRepository {
     private let pair = AsyncStream<SessionSnapshot>.makeStream(bufferingPolicy: .bufferingNewest(1))
     let accounts: [String]
     let refuseLeave: Bool
     private(set) var left: [String] = []
     private(set) var selected: [String] = []
+    private var next: SessionSnapshot?
+    func answer(_ snapshot: SessionSnapshot) { next = snapshot }
     init(accounts: [String], refuseLeave: Bool = false) { self.accounts = accounts; self.refuseLeave = refuseLeave }
     func snapshots() -> AsyncStream<SessionSnapshot> { pair.stream }
     var covered: SessionSnapshot {
         SessionSnapshot(phase: .ready, accounts: accounts.map { AccountRecord(id: $0, displayName: $0.uppercased(), isLocked: false) }, activeAccountID: "a", appLocked: true, appLockEnabled: true)
     }
-    func activate() async -> RepositoryResult<SessionSnapshot> { pair.continuation.yield(covered); return .success(covered) }
+    func activate() async -> RepositoryResult<SessionSnapshot> { let value = next ?? covered; pair.continuation.yield(value); return .success(value) }
     func suspend() async -> RepositoryResult<Void> { .success(()) }
     func selectAccount(_ id: String) async -> RepositoryResult<SessionSnapshot> { selected.append(id); return .failure(.locked) }
     func leaveAppLock(account: String) async -> RepositoryResult<SessionSnapshot> {
@@ -160,6 +163,50 @@ private struct NoUnlockRepository: OnboardingRepository {
         #expect(shielded.featureAccount == nil)
         var open = covered(["a", "b"]); open.appLocked = false; open.privacyShield = false
         #expect(open.featureAccount == "a")
+    }
+
+    private func opened(_ account: String, of accounts: [String]) -> SessionSnapshot {
+        SessionSnapshot(phase: .ready, accounts: accounts.map { AccountRecord(id: $0, displayName: $0.uppercased(), isLocked: false) }, activeAccountID: account)
+    }
+
+    @Test func aTapQueuedUnderTheCoverOpensNothingOnLeavingOrInAnotherAccount() async {
+        let session = CoverSession(accounts: ["a", "b"])
+        let coordinator = AppShellCoordinator(repository: session)
+        coordinator.send(.appeared); await coordinator.viewModel.settle()
+        // A notification for the locked account tapped while its cover is up waits for the unlock.
+        coordinator.send(.openWhenReady(.conversation("thread"), account: "a"))
+        #expect(coordinator.path.isEmpty)
+        coordinator.send(.leaveAppLock(then: nil)); await coordinator.viewModel.settle()
+        #expect(!coordinator.viewModel.state.privacyShield && coordinator.viewModel.state.session.activeAccountID == nil)
+        #expect(coordinator.path.isEmpty)
+        // Another account opens: the tap is not for it, so it is dropped and nothing opens.
+        await session.answer(opened("b", of: ["a", "b"]))
+        coordinator.send(.retry); await coordinator.viewModel.settle()
+        #expect(coordinator.viewModel.state.session.activeAccountID == "b")
+        #expect(coordinator.path.isEmpty)
+        // It was dropped: the later unlock of "a" opens nothing either.
+        await session.answer(opened("a", of: ["a", "b"]))
+        coordinator.send(.retry); await coordinator.viewModel.settle()
+        #expect(coordinator.viewModel.state.session.activeAccountID == "a")
+        #expect(coordinator.path.isEmpty)
+        #expect(await session.selected.isEmpty)
+        coordinator.send(.disappeared); await coordinator.viewModel.settle()
+    }
+
+    @Test func aTapQueuedUnderTheCoverOpensOnceWhenItsAccountIsUnlocked() async {
+        let session = CoverSession(accounts: ["a", "b"])
+        let coordinator = AppShellCoordinator(repository: session)
+        coordinator.send(.appeared); await coordinator.viewModel.settle()
+        coordinator.send(.openWhenReady(.conversation("thread"), account: "a"))
+        coordinator.send(.leaveAppLock(then: nil)); await coordinator.viewModel.settle()
+        #expect(coordinator.path.isEmpty)
+        // The account's own code opens it again: the waiting tap opens its conversation, once.
+        await session.answer(opened("a", of: ["a", "b"]))
+        coordinator.send(.retry); await coordinator.viewModel.settle()
+        #expect(coordinator.path == [.conversation("thread")])
+        coordinator.send(.retry); await coordinator.viewModel.settle()
+        #expect(coordinator.path == [.conversation("thread")])
+        coordinator.send(.disappeared); await coordinator.viewModel.settle()
     }
 
     @Test func addAnotherAccountLeavesTheCoverForOnboarding() async {
