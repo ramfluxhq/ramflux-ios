@@ -55,6 +55,9 @@ public protocol ChatRepository: Sendable {
     func cancelOutbox(account: String, conversation: String, operationID: String) async -> OutboxCancel
     /// Progress of the conversation's in-flight media sends; ends when the caller stops reading.
     func sendProgress(account: String, conversation: String) async -> AsyncStream<MediaSendProgress>
+    /// Pauses or resumes a media upload. The choice is sealed with the entry: a paused send
+    /// is not resumed after a relaunch or unlock until the user resumes it. Returns the entry.
+    func setOutboxPaused(account: String, conversation: String, operationID: String, paused: Bool) async -> OutboxEntry?
     /// `expectedRevision` is the edit revision the caller saw (`MessageRecord.revision`); the SDK requires it.
     func edit(account: String, conversation: String, message: String, text: String, expectedRevision: Int64, operationID: String) async -> RepositoryResult<Void>
     func reply(account: String, conversation: String, message: String, text: String, operationID: String) async -> RepositoryResult<Void>
@@ -115,6 +118,7 @@ public extension ChatRepository {
     func agentAuthors(account: String) async -> Set<String> { [] }
     func cancelOutbox(account: String, conversation: String, operationID: String) async -> OutboxCancel { .unknown }
     func sendProgress(account: String, conversation: String) async -> AsyncStream<MediaSendProgress> { AsyncStream { $0.finish() } }
+    func setOutboxPaused(account: String, conversation: String, operationID: String, paused: Bool) async -> OutboxEntry? { nil }
 }
 public struct NativeChatRepository: ChatRepository {
     private let sends = RetainedMutation<String, SendOutcome>()
@@ -173,7 +177,14 @@ public struct NativeChatRepository: ChatRepository {
         } catch { return .failure(AppFailure.map(error)) }
         }
     }
-    public func outbox(account: String, conversation: String) async -> [OutboxEntry] { await queue.entries(account, conversation) }
+    /// A paused entry carries the fraction it had confirmed, so its frozen ring shows it.
+    public func outbox(account: String, conversation: String) async -> [OutboxEntry] {
+        var entries = await queue.entries(account, conversation)
+        for index in entries.indices where entries[index].paused && entries[index].progress == nil {
+            entries[index].progress = .uploading(await media.pausedFraction(account, operationID: entries[index].operationID, prepares: entries[index].prepareIDs))
+        }
+        return entries
+    }
     public func enqueue(account: String, conversation: String, text: String, operationID: String) async -> RepositoryResult<[SendOutcome]> {
         guard Self.usableText(text), Self.identity(conversation), Self.identity(operationID) else { return .failure(.invalidInput) }
         await queue.enqueue(account, conversation, entry: OutboxEntry(operationID: operationID, text: text, created: Int64(Date().timeIntervalSince1970), state: .queued))
@@ -193,10 +204,12 @@ public struct NativeChatRepository: ChatRepository {
     }
     public func flushOutbox(account: String, conversation: String) async -> [SendOutcome] {
         await retryRevokes(account)
-        return await queue.flush(account, conversation) { [media, background] entry in
+        return await queue.flush(account, conversation) { [media, background, queue] entry in
             guard !entry.media.isEmpty else { return await send(account: account, conversation: conversation, text: entry.text, operationID: entry.operationID) }
             return await MediaBackgroundTransfer.run(background, name: "ramflux.media.upload") {
-                await media.send(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, items: entry.media, operationID: entry.operationID)
+                await media.send(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, items: entry.media, operationID: entry.operationID) { prepares in
+                    await queue.recordPrepares(account, conversation, operationID: entry.operationID, prepares: prepares)
+                }
             }
         }
     }
@@ -215,11 +228,20 @@ public struct NativeChatRepository: ChatRepository {
         return await media.requestCancel(account, operationID: operationID) ? .cancelled : .tooLate
     }
     public func sendProgress(account: String, conversation: String) async -> AsyncStream<MediaSendProgress> {
-        await media.progressUpdates(account: account, conversation: conversation)
+        await media.follow { [updates] in await updates.transferEvents() }
+        return await media.progressUpdates(account: account, conversation: conversation)
+    }
+    public func setOutboxPaused(account: String, conversation: String, operationID: String, paused: Bool) async -> OutboxEntry? {
+        guard let entry = await queue.setPaused(account, conversation, operationID: operationID, paused: paused) else { return nil }
+        let inFlight = await media.setPaused(account, operationID: operationID, paused: paused)
+        // A paused send that was not uploading here (relaunch, unlock) goes back into the queue.
+        if !paused, !inFlight, entry.state == .queued { _ = await flushOutbox(account: account, conversation: conversation) }
+        return entry
     }
     public func resumeAfterUnlock(account: String) async -> [SendOutcome] {
         var admitted: [SendOutcome] = []
         await retryRevokes(account)
+        await media.refreshListed(account)
         for conversation in await queue.pendingConversations(account) { admitted += await flushOutbox(account: account, conversation: conversation) }
         media.store.sweepOutbox(account, keeping: Set(await queue.allEntries(account).flatMap { $0.media.map(\.file.lastPathComponent) }))
         return admitted

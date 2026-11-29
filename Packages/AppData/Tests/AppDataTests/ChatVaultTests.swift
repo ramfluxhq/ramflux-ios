@@ -46,6 +46,7 @@ final class RecordingAssertion: MediaBackgroundAssertion {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin": return .object(["prepare_id": .string("p"), "generation": .number(1), "state": .string("staged")])
             case "conversation.send": return .object(["message_id": .string("m-" + (request.operationID?.rawValue ?? "")), "conversation_id": request.body["conversation_id"] ?? .null, "delivery_state": .string("submitted")])
+            case "attachment.transfer.list": return .object(["transfers": .array([])])
             default: Issue.record("Unexpected \(request.method)"); return .null
             }
         }
@@ -86,6 +87,47 @@ final class RecordingAssertion: MediaBackgroundAssertion {
         #expect(((try? FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("vault").path)) ?? []).isEmpty)
         #expect(keys.count == 0)
         #expect(await repository(transport, keys: keys).draft(account: "a", conversation: "c") == "")
+    }
+
+    @Test func aPausedUploadStaysPausedAcrossRelaunchUntilTheUserResumesIt() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let keys = MemoryVaultKeys()
+        let online = Mutex(false)
+        let calls = Mutex<[String]>([])
+        let transport = ProxyTransport { request in
+            calls.withLock { $0.append(request.method) }
+            switch request.method {
+            case "attachment.enable": return .object([:])
+            case "attachment.prepare.begin": return .object(["prepare_id": .string("p-" + (request.operationID?.rawValue ?? "")), "generation": .number(1), "state": .string("staged")])
+            case "attachment.transfer.list":
+                return .object(["transfers": .array([.object(["prepare_id": .string("p-op:0"), "paused": .bool(false), "total_bytes": .number(2_000), "unique_bytes": .number(500)])])])
+            case "conversation.send":
+                guard online.withLock({ $0 }) else { throw CoreFailure(code: 9, effect: .none, typedName: "authority_unavailable") }
+                return .object(["message_id": .string("m"), "conversation_id": .string("c"), "delivery_state": .string("submitted")])
+            default: Issue.record("Unexpected \(request.method)"); return .null
+            }
+        }
+        let first = repository(transport, keys: keys)
+        let outbox = try #require(await first.mediaOutbox(account: "a"))
+        let staged = outbox.appendingPathComponent("big"); try Data(count: 1_900).write(to: staged)
+        #expect(await first.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: staged, fileName: "big.bin", mime: "application/octet-stream")], operationID: "op") == .success([]))
+        // Not uploading in this process (it went offline): the pause is only the user's sealed choice.
+        let paused = try #require(await first.setOutboxPaused(account: "a", conversation: "c", operationID: "op", paused: true))
+        #expect(paused.paused); #expect(paused.prepareIDs == ["p-op:0"]); #expect(!calls.withLock { $0 }.contains("attachment.transfer.pause"))
+        await first.sealForLock(account: "a")
+
+        // After a relaunch and unlock the entry is still paused, shows the listed fraction and is not sent.
+        online.withLock { $0 = true }
+        let second = repository(transport, keys: keys)
+        #expect(await second.resumeAfterUnlock(account: "a").isEmpty)
+        let restored = try #require(await second.outbox(account: "a", conversation: "c").first)
+        #expect(restored.paused); #expect(restored.resumable); #expect(restored.progress == .uploading(0.25))
+        #expect(await second.flushOutbox(account: "a", conversation: "c").isEmpty)
+        #expect(calls.withLock { $0 }.filter { $0 == "conversation.send" }.count == 1)
+        // Resume sends it with the same key.
+        #expect(await second.setOutboxPaused(account: "a", conversation: "c", operationID: "op", paused: false)?.paused == false)
+        #expect(await second.outbox(account: "a", conversation: "c").isEmpty)
+        #expect(calls.withLock { $0 }.filter { $0 == "conversation.send" }.count == 2)
     }
 
     @Test func aMissingKeyOrStagedFileNeverInventsState() async throws {

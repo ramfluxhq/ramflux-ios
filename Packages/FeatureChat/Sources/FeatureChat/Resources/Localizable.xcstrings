@@ -1855,6 +1855,91 @@
           }
         }
       }
+    },
+    "chat.outbox.sendingPercent": {
+      "comment": "Status under an unsent photo, video or file while the relay confirms its upload; the argument is a locale-formatted percentage such as 42%.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending %@"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在发送 %@"
+          }
+        }
+      }
+    },
+    "chat.outbox.paused": {
+      "comment": "Status under a photo, video or file whose upload the user paused, before any progress is known.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停"
+          }
+        }
+      }
+    },
+    "chat.outbox.pausedPercent": {
+      "comment": "Status under a photo, video or file whose upload the user paused; the argument is the locale-formatted percentage reached, such as 42%.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused at %@"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停于 %@"
+          }
+        }
+      }
+    },
+    "chat.outbox.pause": {
+      "comment": "Button under an uploading photo, video or file; stops the upload until Resume.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停"
+          }
+        }
+      }
+    },
+    "chat.outbox.resume": {
+      "comment": "Button under a paused photo, video or file upload; continues it from where it stopped.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        }
+      }
     }
   }
 }

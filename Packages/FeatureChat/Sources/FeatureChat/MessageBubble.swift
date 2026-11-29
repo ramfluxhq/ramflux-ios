@@ -174,6 +174,16 @@ struct OutboxBubble: View {
                 .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
                 .accessibilityIdentifier("outbox-cancel-" + entry.operationID)
         }
+        if entry.pausable {
+            Button(FeatureChatStrings.text("chat.outbox.pause", locale: locale)) { onAction(.pauseOutbox(entry.operationID)) }
+                .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
+                .accessibilityIdentifier("outbox-pause-" + entry.operationID)
+        }
+        if entry.resumable {
+            Button(FeatureChatStrings.text("chat.outbox.resume", locale: locale)) { onAction(.resumeOutbox(entry.operationID)) }
+                .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
+                .accessibilityIdentifier("outbox-resume-" + entry.operationID)
+        }
         if entry.state == .cancelled {
             Button(FeatureChatStrings.text("chat.outbox.sendAgain", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
                 .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
@@ -183,23 +193,30 @@ struct OutboxBubble: View {
                 .accessibilityIdentifier("outbox-discard-" + entry.operationID)
         }
     }
-    /// The line under a media send's tiles: waiting, preparing with a percentage, sending, or
-    /// cancelled. A failure has its own line below.
+    /// The line under a media send's tiles: waiting, preparing or sending with a percentage, paused
+    /// at its percentage, or cancelled. A failure has its own line below.
     private var mediaStatus: String? {
+        if entry.resumable {
+            guard case .uploading(let fraction?, _)? = entry.progress else { return FeatureChatStrings.text("chat.outbox.paused", locale: locale) }
+            return FeatureChatStrings.format("chat.outbox.pausedPercent", ChatMediaText.percent(fraction, locale: locale), locale: locale)
+        }
         switch (entry.state, entry.progress) {
-        case (.queued, _): FeatureChatStrings.text("chat.outbox.pending", locale: locale)
+        case (.queued, _): return FeatureChatStrings.text("chat.outbox.pending", locale: locale)
         case (.sending, .preparing(let fraction)?):
-            FeatureChatStrings.format("chat.outbox.preparingPercent", fraction.formatted(.percent.precision(.fractionLength(0)).locale(locale)), locale: locale)
-        case (.sending, _): FeatureChatStrings.text("chat.outbox.sending", locale: locale)
-        case (.cancelled, _): FeatureChatStrings.text("chat.outbox.cancelled", locale: locale)
-        case (.failed, _): nil
+            return FeatureChatStrings.format("chat.outbox.preparingPercent", ChatMediaText.percent(fraction, locale: locale), locale: locale)
+        case (.sending, .uploading(let fraction?, _)?):
+            return FeatureChatStrings.format("chat.outbox.sendingPercent", ChatMediaText.percent(fraction, locale: locale), locale: locale)
+        case (.sending, _): return FeatureChatStrings.text("chat.outbox.sending", locale: locale)
+        case (.cancelled, _): return FeatureChatStrings.text("chat.outbox.cancelled", locale: locale)
+        case (.failed, _): return nil
         }
     }
 }
 
 /// The staged items of an unadmitted media send, each with its state: a clock while queued, a
-/// ring while sending (filled with the prepared fraction, indeterminate once the SDK uploads, as
-/// it reports no upload bytes), an alert when failed, a stop mark when cancelled.
+/// ring while sending (filled with the prepared fraction, then with the item's confirmed upload
+/// fraction; indeterminate before the first transfer snapshot), a pause mark over the frozen ring
+/// while paused, an alert when failed, a stop mark when cancelled.
 struct OutboxMediaTiles: View {
     let entry: OutboxEntry
     @Environment(\.locale) private var locale
@@ -208,31 +225,61 @@ struct OutboxMediaTiles: View {
         HStack(spacing: theme.gap / 2) {
             ForEach(Array(entry.media.prefix(4).enumerated()), id: \.offset) { index, item in
                 ZStack {
-                    if item.mime.hasPrefix("image/") { PipelineImage(source: .file(item.file), maxPixel: ChatMediaText.tilePixels) } else { theme.surface }
+                    theme.surface
+                    if item.mime.hasPrefix("image/") { PipelineImage(source: .file(item.file), maxPixel: ChatMediaText.tilePixels) }
                     if index == 3 && entry.media.count > 4 {
                         Text(verbatim: "+" + (entry.media.count - 3).formatted(.number.locale(locale))).rfFont(.page).foregroundStyle(theme.text)
                     }
                 }
                 .frame(width: ChatMediaText.tileSide, height: ChatMediaText.tileSide)
                 .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
-                .overlay(alignment: .bottomTrailing) { badge.padding(theme.gap / 2) }
+                .overlay(alignment: .bottomTrailing) { badge(index).padding(theme.gap / 2) }
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(FeatureChatStrings.format("chat.outbox.media", entry.media.count, locale: locale)))
     }
-    @ViewBuilder private var badge: some View {
+    @ViewBuilder private func badge(_ index: Int) -> some View {
+        let tile: OutboxEntry.UploadTile? = if case .uploading(let fraction, let tiles)? = entry.progress { tiles.indices.contains(index) ? tiles[index] : OutboxEntry.UploadTile(fraction: fraction) } else { nil }
+        if entry.resumable || tile?.paused == true {
+            ZStack {
+                TransferRing(fraction: tile?.fraction ?? 0)
+                KitIcon(name: "pause", size: KitMetrics.iconInfo * 0.6, tint: theme.text)
+            }.padding(2).background(theme.overlay, in: Circle())
+        } else {
+            stateBadge(tile)
+        }
+    }
+    @ViewBuilder private func stateBadge(_ tile: OutboxEntry.UploadTile?) -> some View {
         switch entry.state {
         case .queued: KitIcon(name: "clock-3", size: KitMetrics.iconInfo, tint: theme.text).padding(2).background(theme.overlay, in: Circle())
         case .sending:
             if case .preparing(let fraction)? = entry.progress {
-                ProgressView(value: fraction).progressViewStyle(.circular).controlSize(.small).padding(2).background(theme.overlay, in: Circle())
+                TransferRing(fraction: fraction).padding(2).background(theme.overlay, in: Circle())
+            } else if let fraction = tile?.fraction {
+                TransferRing(fraction: fraction).padding(2).background(theme.overlay, in: Circle())
             } else {
                 ProgressView().controlSize(.small).padding(2).background(theme.overlay, in: Circle())
             }
         case .failed: KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).padding(2).background(theme.overlay, in: Circle())
         case .cancelled: KitIcon(name: "ban", size: KitMetrics.iconInfo, tint: theme.secondary).padding(2).background(theme.overlay, in: Circle())
         }
+    }
+}
+
+/// A determinate progress ring: a faint track and the filled arc from the top, clockwise in
+/// every language (progress is not text). The percentage is in the row's status line.
+struct TransferRing: View {
+    let fraction: Double
+    @Environment(\.rfTheme) private var theme
+    var body: some View {
+        ZStack {
+            Circle().stroke(theme.secondary.opacity(0.35), lineWidth: 2.5)
+            Circle().trim(from: 0, to: min(1, max(0, fraction))).stroke(theme.primary, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90))
+        }
+        .frame(width: KitMetrics.iconInfo, height: KitMetrics.iconInfo)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
     }
 }
 

@@ -292,6 +292,7 @@ extension ChatViewModel {
         guard let index = state.outbox.firstIndex(where: { $0.operationID == update.operationID }) else { return }
         guard state.outbox[index].state == .sending || state.outbox[index].state == .queued else { return }
         state.outbox[index].state = .sending
+        // The engine keeps the percentage from going back within one upload generation.
         state.outbox[index].progress = update.progress
     }
 

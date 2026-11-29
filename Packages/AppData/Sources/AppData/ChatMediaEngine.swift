@@ -113,8 +113,121 @@ actor ChatMediaEngine {
     /// Prepares begun by each running send, cancelled in the SDK when the user cancels.
     private var begun: [String: [(id: String, generation: UInt64)]] = [:]
     private var listeners: [UUID: (account: String, conversation: String, continuation: AsyncStream<MediaSendProgress>.Continuation)] = [:]
-    init(gateway: ProxyGateway, store: MediaStore, pause: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .milliseconds($0)) }) {
-        self.gateway = gateway; self.store = store; self.pause = pause
+    /// Sends inside `conversation.send`, by `account NUL operation`, with what their transfer
+    /// snapshots reported so far.
+    private var uploads: [String: Upload] = [:]
+    /// Which running send a prepare belongs to.
+    private var prepareOwner: [String: String] = [:]
+    /// Confirmed bytes per prepare from `attachment.transfer.list` at unlock, shown until the first
+    /// snapshot of a resumed send arrives.
+    private var listed: [String: (unique: UInt64, total: UInt64)] = [:]
+    private var feed: Task<Void, Never>?
+    private let clock: @Sendable () -> ContinuousClock.Instant
+    init(gateway: ProxyGateway, store: MediaStore, pause: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .milliseconds($0)) },
+         clock: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }) {
+        self.gateway = gateway; self.store = store; self.pause = pause; self.clock = clock
+    }
+
+    /// One send's upload as its transfer snapshots describe it. Counts are ciphertext bytes.
+    struct Upload {
+        let account: String
+        let conversation: String
+        let operationID: String
+        /// Prepares in item order with the plaintext size of each staged file.
+        let prepares: [(id: String, size: UInt64)]
+        var reported: [String: (generation: UInt64, uploaded: UInt64, total: UInt64, paused: Bool)] = [:]
+        /// The message the SDK sealed for this send, once a snapshot names it. Never logged.
+        var messageID: String?
+        var shown: Double?
+        var lastPublished: ContinuousClock.Instant?
+        /// Upload fraction: confirmed over total ciphertext of all prepares; a
+        /// prepare without a snapshot yet counts with its plaintext size and nothing confirmed.
+        func fraction(listed: [String: (unique: UInt64, total: UInt64)]) -> Double? {
+            var done: UInt64 = 0, total: UInt64 = 0, known = false
+            for prepare in prepares {
+                if let report = reported[prepare.id], report.total > 0 { done += min(report.uploaded, report.total); total += report.total; known = true }
+                else if let seed = listed[prepare.id], seed.total > 0 { done += min(seed.unique, seed.total); total += seed.total; known = true }
+                else { total += max(prepare.size, 1) }
+            }
+            return known && total > 0 ? min(1, Double(done) / Double(total)) : nil
+        }
+        func tiles(listed: [String: (unique: UInt64, total: UInt64)]) -> [OutboxEntry.UploadTile] {
+            prepares.map { prepare in
+                if let report = reported[prepare.id], report.total > 0 { return .init(fraction: min(1, Double(report.uploaded) / Double(report.total)), paused: report.paused) }
+                if let seed = listed[prepare.id], seed.total > 0 { return .init(fraction: min(1, Double(seed.unique) / Double(seed.total))) }
+                return .init(fraction: nil)
+            }
+        }
+    }
+
+    /// Starts reading the account subscription's transfer snapshots once per engine.
+    func follow(_ events: @escaping @Sendable () async -> AsyncStream<JSONValue>) {
+        guard feed == nil else { return }
+        feed = Task { [weak self] in
+            for await body in await events() { await self?.transferChanged(body) }
+        }
+    }
+
+    /// Applies one `attachment.transfer.changed` body: an upload snapshot of a running send moves
+    /// its fraction (never backwards within a generation) and is published at most four times a
+    /// second; a phase change is published at once. Download snapshots are not used yet.
+    func transferChanged(_ body: JSONValue) {
+        guard body["direction"]?.string == "upload", let prepare = body["prepare_id"]?.string, let key = prepareOwner[prepare], var upload = uploads[key],
+              let generation = MessagePage.unsigned(body["generation"]) else { return }
+        let total = MessagePage.unsigned(body["total_bytes"]) ?? 0
+        let uploaded = MessagePage.unsigned(body["uploaded_bytes"]) ?? MessagePage.unsigned(body["unique_bytes"]) ?? 0
+        let paused = body["phase"]?.string == "paused"
+        let previous = upload.reported[prepare]
+        let floor = previous.flatMap { $0.generation == generation ? $0.uploaded : nil } ?? 0
+        if previous.map({ $0.generation != generation }) == true { upload.shown = nil }
+        upload.reported[prepare] = (generation, max(floor, uploaded), total, paused)
+        if let message = body["message_id"]?.string, !message.isEmpty, message.utf8.count <= 256 { upload.messageID = message }
+        let phaseChanged = previous?.paused != paused
+        uploads[key] = upload
+        publishUpload(key, force: phaseChanged)
+    }
+
+    private func publishUpload(_ key: String, force: Bool) {
+        guard var upload = uploads[key] else { return }
+        let now = clock()
+        if !force, let last = upload.lastPublished, now - last < .milliseconds(250) { return }
+        let fraction = upload.fraction(listed: listed).map { max($0, upload.shown ?? 0) }
+        upload.shown = fraction; upload.lastPublished = now
+        uploads[key] = upload
+        publish(upload.account, upload.conversation, upload.operationID, .uploading(fraction, tiles: upload.tiles(listed: listed)))
+    }
+
+    /// Remembers the confirmed bytes of pending uploads (`attachment.transfer.list`, called after
+    /// unlock) so a resumed send starts from them instead of from zero.
+    func refreshListed(_ account: String) async {
+        guard let body = try? await gateway.call(.attachmentTransferList, account: account),
+              case .array(let rows)? = body["transfers"] else { return }
+        for row in rows.prefix(1_024) {
+            guard let prepare = row["prepare_id"]?.string, !prepare.isEmpty, prepare.utf8.count <= 256,
+                  let total = MessagePage.unsigned(row["total_bytes"]), let unique = MessagePage.unsigned(row["unique_bytes"]) else { continue }
+            listed[prepare] = (unique, total)
+        }
+    }
+
+    /// The fraction a paused send had confirmed, from the running upload or the listed bytes of
+    /// its prepares; nil when nothing is known.
+    func pausedFraction(_ account: String, operationID: String, prepares: [String]) -> Double? {
+        if let upload = uploads[account + "\u{0}" + operationID] { return upload.shown ?? upload.fraction(listed: listed) }
+        var done: UInt64 = 0, total: UInt64 = 0
+        for prepare in prepares { guard let seed = listed[prepare], seed.total > 0 else { return nil }; done += min(seed.unique, seed.total); total += seed.total }
+        return total > 0 ? Double(done) / Double(total) : nil
+    }
+
+    /// Pauses (or resumes) every prepare of a send that is uploading in this process
+    /// (`attachment.transfer.pause/resume {prepare_id}`). False when the send is not uploading here,
+    /// for example after a relaunch; the caller then only keeps the user's choice.
+    func setPaused(_ account: String, operationID: String, paused: Bool) async -> Bool {
+        guard let upload = uploads[account + "\u{0}" + operationID] else { return false }
+        for prepare in upload.prepares {
+            do { _ = try await gateway.call(paused ? .attachmentTransferPause : .attachmentTransferResume, account: account, body: .object(["prepare_id": .string(prepare.id)])) }
+            catch { EventDiagnostics.note("media transfer \(paused ? "pause" : "resume") refused code=\(Self.code(error) ?? "none")") }
+        }
+        return true
     }
 
     /// `attachment.enable {from_node: true}` once per account: the recipient needs the relay
@@ -235,17 +348,22 @@ actor ChatMediaEngine {
     /// so a retry with the same operation resumes instead of uploading twice. Progress is the
     /// fraction of staged bytes handed to the SDK; a cancel before `conversation.send` cancels
     /// every prepare this send began (`attachment.prepare.cancel`) and answers `userCancelled`.
-    func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String) async -> RepositoryResult<SendOutcome> {
+    func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String,
+              prepared: @Sendable ([String]) async -> Void = { _ in }) async -> RepositoryResult<SendOutcome> {
         guard (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
         let key = account + "\u{0}" + operationID
         cancellable.insert(key); begun[key] = []
-        defer { cancellable.remove(key); cancelRequested.remove(key); begun[key] = nil }
+        defer {
+            cancellable.remove(key); cancelRequested.remove(key); begun[key] = nil
+            if let upload = uploads.removeValue(forKey: key) { for prepare in upload.prepares { prepareOwner[prepare.id] = nil; listed[prepare.id] = nil } }
+        }
         let total = items.reduce(UInt64(0)) { $0 + UInt64(max(0, (try? $1.file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)) }
         var done: UInt64 = 0
         publish(account, conversation, operationID, .preparing(0))
         do {
             stage = "attachment.enable"; try await enable(account)
             var prepares: [JSONValue] = []
+            var running: [(id: String, size: UInt64)] = []
             for (index, item) in items.enumerated() {
                 try checkCancel(key)
                 let base = done
@@ -254,15 +372,19 @@ actor ChatMediaEngine {
                 }
                 done += prepared.length
                 prepares.append(.object(["prepare_id": .string(prepared.id)]))
+                running.append((prepared.id, prepared.length))
             }
+            await prepared(running.map(\.id))
             var body: [String: JSONValue] = ["conversation_id": .string(conversation), "text": .string(caption), "prepares": .array(prepares)]
             if let groupID { body["group_id"] = .string(groupID) }
             try checkCancel(key)
-            // From here the message may reach the peer; a cancel can no longer stop it.
+            // From here the message may reach the peer; a cancel is a delete for everyone.
             cancellable.remove(key)
-            publish(account, conversation, operationID, .uploading)
+            uploads[key] = Upload(account: account, conversation: conversation, operationID: operationID, prepares: running)
+            for prepare in running { prepareOwner[prepare.id] = key }
+            publishUpload(key, force: true)
             stage = "conversation.send"
-            let result = try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID)
+            let result = try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID, deadline: ProxyGateway.mediaSendDeadlineMilliseconds)
             let outcome = try NativeChatRepository.outcome(result, conversation: conversation)
             if outcome.state == .submitted { for item in items { try? FileManager.default.removeItem(at: item.file) } }
             return .success(outcome)

@@ -156,16 +156,26 @@
 	<string>Delete unsent message</string>
 	<key>chat.outbox.failed</key>
 	<string>Not sent</string>
+	<key>chat.outbox.pause</key>
+	<string>Pause</string>
+	<key>chat.outbox.paused</key>
+	<string>Paused</string>
+	<key>chat.outbox.pausedPercent</key>
+	<string>Paused at %@</string>
 	<key>chat.outbox.pending</key>
 	<string>Pending</string>
 	<key>chat.outbox.preparingPercent</key>
 	<string>Preparing %@</string>
+	<key>chat.outbox.resume</key>
+	<string>Resume</string>
 	<key>chat.outbox.retry</key>
 	<string>Retry</string>
 	<key>chat.outbox.sendAgain</key>
 	<string>Send again</string>
 	<key>chat.outbox.sending</key>
 	<string>Sending</string>
+	<key>chat.outbox.sendingPercent</key>
+	<string>Sending %@</string>
 	<key>chat.reaction.add</key>
 	<string>Add reaction</string>
 	<key>chat.reaction.remove</key>

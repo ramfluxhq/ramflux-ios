@@ -156,16 +156,26 @@
 	<string>删除未发送的消息</string>
 	<key>chat.outbox.failed</key>
 	<string>未发送</string>
+	<key>chat.outbox.pause</key>
+	<string>暂停</string>
+	<key>chat.outbox.paused</key>
+	<string>已暂停</string>
+	<key>chat.outbox.pausedPercent</key>
+	<string>已暂停于 %@</string>
 	<key>chat.outbox.pending</key>
 	<string>待发送</string>
 	<key>chat.outbox.preparingPercent</key>
 	<string>正在准备 %@</string>
+	<key>chat.outbox.resume</key>
+	<string>继续</string>
 	<key>chat.outbox.retry</key>
 	<string>重试</string>
 	<key>chat.outbox.sendAgain</key>
 	<string>重新发送</string>
 	<key>chat.outbox.sending</key>
 	<string>发送中</string>
+	<key>chat.outbox.sendingPercent</key>
+	<string>正在发送 %@</string>
 	<key>chat.reaction.add</key>
 	<string>添加表情</string>
 	<key>chat.reaction.remove</key>

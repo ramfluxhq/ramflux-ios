@@ -419,6 +419,10 @@ enum ChatMediaText {
     static let albumCell: CGFloat = 96
     static let bubblePixels = 720
     static let viewerPixels = 2_560
+    /// A whole percentage, rounded down: 99.9 % reads 99 %.
+    static func percent(_ fraction: Double, locale: Locale) -> String {
+        (floor(min(1, max(0, fraction)) * 100) / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+    }
     static func size(_ attachment: AttachmentRecord, locale: Locale) -> String? {
         attachment.size.map { $0.formatted(.byteCount(style: .file).locale(locale)) }
     }

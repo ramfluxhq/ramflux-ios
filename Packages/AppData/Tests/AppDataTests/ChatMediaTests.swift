@@ -116,6 +116,61 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
 
+    @Test func uploadSnapshotsDriveDeterminateProgressAndPauseReachesEveryPrepare() async throws {
+        let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
+        let release = DispatchSemaphore(value: 0)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "attachment.enable": return .object([:])
+            case "attachment.prepare.begin": return .object(["prepare_id": .string("p" + String(request.body["operation_id"]?.string?.last ?? "?")), "generation": .number(1), "state": .string("staged")])
+            case "attachment.transfer.pause", "attachment.transfer.resume": return .object(["prepare_id": request.body["prepare_id"] ?? .null, "paused": .bool(request.method.hasSuffix("pause"))])
+            case "conversation.send":
+                // The upload runs inside this call; it ends when the test lets it.
+                release.wait()
+                return .object(["message_id": .string("m1"), "conversation_id": .string("c"), "delivery_state": .string("submitted")])
+            default: Issue.record("Unexpected \(request.method)"); return .null
+            }
+        }
+        let ticks = Mutex(0)
+        let start = ContinuousClock.now
+        let engine = ChatMediaEngine(gateway: ProxyGateway(proxy: SDKProxy(client: RamfluxClient(transport: transport))), store: MediaStore(base: root),
+                                     clock: { start + .seconds(ticks.withLock { value in value += 1; return value }) })
+        let outbox = MediaStore(base: root).outbox("a"); try MediaStore(base: root).prepare(outbox)
+        let items = try (0..<2).map { index in
+            let file = outbox.appendingPathComponent("f\(index)"); try Data(count: 1_000).write(to: file)
+            return MediaUpload(file: file, fileName: "IMG_\(index).jpg", mime: "image/jpeg")
+        }
+        var updates = await engine.progressUpdates(account: "a", conversation: "c").makeAsyncIterator()
+        let sending = Task { await engine.send("a", conversation: "c", groupID: nil, caption: "", items: items, operationID: "op") }
+        func next(_ wanted: (OutboxEntry.Progress) -> Bool) async -> OutboxEntry.Progress? {
+            while let update = await updates.next() { if wanted(update.progress) { return update.progress } }
+            return nil
+        }
+        // Indeterminate until the first snapshot.
+        #expect(await next { if case .uploading = $0 { true } else { false } } == .uploading(nil, tiles: [.init(fraction: nil), .init(fraction: nil)]))
+        func snapshot(_ prepare: String, uploaded: Int, total: Int = 1_032, phase: String = "uploading", generation: Int = 1) -> JSONValue {
+            .object(["direction": .string("upload"), "prepare_id": .string(prepare), "generation": .number(Double(generation)), "phase": .string(phase), "message_id": .string("m1"),
+                     "total_bytes": .number(Double(total)), "uploaded_bytes": .number(Double(uploaded)), "unique_bytes": .number(Double(uploaded))])
+        }
+        // A prepare without a snapshot counts with its plaintext size: 516 of 1,032 + 1,000.
+        await engine.transferChanged(snapshot("p0", uploaded: 516))
+        #expect(await next { _ in true } == .uploading(516.0 / 2_032.0, tiles: [.init(fraction: 0.5), .init(fraction: nil)]))
+        // A stale lower count within the generation never moves the bar back.
+        await engine.transferChanged(snapshot("p0", uploaded: 100))
+        #expect(await next { _ in true } == .uploading(516.0 / 2_032.0, tiles: [.init(fraction: 0.5), .init(fraction: nil)]))
+        // Pause reaches every prepare of the send; the SDK's paused phase marks the item.
+        #expect(await engine.setPaused("a", operationID: "op", paused: true))
+        #expect(transport.calls.withLock { $0 }.filter { $0.method == "attachment.transfer.pause" }.map { $0.body["prepare_id"] } == [.string("p0"), .string("p1")])
+        await engine.transferChanged(snapshot("p1", uploaded: 0, phase: "paused"))
+        // The real ciphertext total of the second item lowers the exact fraction; the shown one holds.
+        #expect(await next { _ in true } == .uploading(516.0 / 2_032.0, tiles: [.init(fraction: 0.5), .init(fraction: 0, paused: true)]))
+        #expect(await engine.setPaused("a", operationID: "op", paused: false))
+        release.signal()
+        #expect(await sending.value == .success(SendOutcome(messageID: "m1", state: .submitted)))
+        // Once the send has ended, pause has nothing to reach.
+        #expect(!(await engine.setPaused("a", operationID: "op", paused: true)))
+    }
+
     @Test func sendRefusalsThatARetryCannotFixAreTyped() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in

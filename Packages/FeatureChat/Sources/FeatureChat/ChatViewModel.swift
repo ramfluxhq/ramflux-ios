@@ -85,6 +85,15 @@ import FeatureCards
                 _ = await repository.cancelOutbox(account: account, conversation: conversation, operationID: id)
                 return []
             }
+        case .pauseOutbox(let id), .resumeOutbox(let id):
+            let pausing = if case .pauseOutbox = action { true } else { false }
+            guard let index = state.outbox.firstIndex(where: { $0.operationID == id }), pausing ? state.outbox[index].pausable : state.outbox[index].resumable else { return }
+            // The row shows the choice at once; the repository seals it and tells the SDK.
+            state.outbox[index].paused = pausing
+            runOutbox { repository, account, conversation in
+                _ = await repository.setOutboxPaused(account: account, conversation: conversation, operationID: id, paused: pausing)
+                return []
+            }
         case .openActions(let id): if visible(id) { state.actionTarget = id }
         case .closeActions: state.actionTarget = nil
         case .selectText(let id): state.actionTarget = nil; if visible(id) { state.textSelectionTarget = id }
@@ -206,10 +215,10 @@ import FeatureCards
         let progress = Dictionary(state.outbox.compactMap { entry in entry.progress.map { (entry.operationID, $0) } }, uniquingKeysWith: { first, _ in first })
         state.outbox = entries.map { entry in
             var entry = entry
-            if entry.state == .sending { entry.progress = progress[entry.operationID] }
+            if entry.state == .sending, let known = progress[entry.operationID] ?? entry.progress { entry.progress = known } else if entry.state == .sending { entry.progress = nil }
             return entry
         }
-        state.offline = entries.contains { $0.state == .queued }
+        state.offline = entries.contains { $0.state == .queued && !$0.paused }
         for outcome in admitted { emit(.messageSubmitted(outcome.messageID)) }
         if !admitted.isEmpty { refresh() }
     }

@@ -18,15 +18,26 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
         case cancelled
     }
     /// How far an in-flight media send is (media design 5.5): staged bytes handed to the SDK, then
-    /// the upload inside `conversation.send`, for which the SDK reports no bytes. Never persisted.
+    /// the upload inside `conversation.send`, measured by the SDK's transfer snapshots. Never persisted.
     public enum Progress: Sendable, Equatable {
         /// Fraction (0...1) of the staged bytes streamed into `attachment.prepare`; cancel works here.
         case preparing(Double)
-        /// `conversation.send` is uploading and wrapping keys; it can no longer be cancelled.
-        case uploading
+        /// `conversation.send` is uploading: the fraction of the message's ciphertext the relay has
+        /// confirmed (nil before the first snapshot), and each item's own share. From here a cancel
+        /// is a delete for everyone.
+        case uploading(Double?, tiles: [UploadTile] = [])
+    }
+    /// One item of an uploading send: its confirmed fraction (nil before its first snapshot) and
+    /// whether the SDK reports it paused.
+    public struct UploadTile: Sendable, Equatable {
+        public let fraction: Double?
+        public let paused: Bool
+        public init(fraction: Double?, paused: Bool = false) { self.fraction = fraction; self.paused = paused }
     }
     /// The failure a media send answers when the user cancelled it; never an SDK refusal code.
     public static let userCancelled = "user_cancelled"
+    /// The failure a media send answers when the user deleted it for everyone while it uploaded.
+    public static let userDeleted = "user_deleted"
     public var description: String { "OutboxEntry(<redacted>)" }
     public var id: String { operationID }
     public let operationID: String
@@ -40,18 +51,37 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     public let media: [MediaUpload]
     /// Set by the chat while a media send of this entry is in flight; not part of the queue.
     public var progress: Progress?
-    public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil) {
+    /// The user paused the upload. Kept in the sealed entry: after a relaunch or unlock a paused
+    /// send stays paused and is not resumed automatically.
+    public var paused: Bool
+    /// The SDK prepares of this send in item order, recorded once begun, so a paused send can be
+    /// matched with `attachment.transfer.list` and stopped after a relaunch.
+    public var prepareIDs: [String]
+    public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil, paused: Bool = false, prepareIDs: [String] = []) {
         self.operationID = operationID; self.text = text; self.created = created; self.state = state; self.groupID = groupID; self.media = media; self.progress = progress
+        self.paused = paused; self.prepareIDs = prepareIDs
     }
     /// A media send the user may still cancel: waiting in the queue, or in flight while its bytes
     /// are being prepared.
     public var cancellable: Bool {
-        guard !media.isEmpty else { return false }
+        guard !media.isEmpty, !paused else { return false }
         switch (state, progress) {
         case (.queued, _), (.sending, .preparing?): return true
         default: return false
         }
     }
+    /// In flight inside `conversation.send`: the upload has started.
+    public var uploading: Bool {
+        guard !media.isEmpty, state == .sending, case .uploading? = progress else { return false }
+        return true
+    }
+    /// The upload can be paused.
+    public var pausable: Bool { uploading && !paused }
+    /// A paused upload, in flight or waiting after a relaunch.
+    public var resumable: Bool { !media.isEmpty && paused && (state == .sending || state == .queued) }
+    /// Past the point where a cancel only stops preparation: stopping now deletes the message for
+    /// everyone (media design 5.5).
+    public var deletableWhileSending: Bool { uploading || resumable }
 }
 
 /// What a cancel request did to an outbox entry.
@@ -128,9 +158,33 @@ actor ChatOutbox {
 
     func allEntries(_ account: String) async -> [OutboxEntry] { await self.account(account).queues.values.flatMap { $0 } }
 
-    /// Conversations with entries waiting to be sent automatically.
+    /// Conversations with entries waiting to be sent automatically (a paused entry waits for the user).
     func pendingConversations(_ account: String) async -> [String] {
-        await self.account(account).queues.filter { $0.value.contains { $0.state == .queued } }.keys.sorted()
+        await self.account(account).queues.filter { $0.value.contains { $0.state == .queued && !$0.paused } }.keys.sorted()
+    }
+
+    /// Marks a media entry paused or resumed; returns the entry as it is now, or nil when there is
+    /// no such media entry.
+    func setPaused(_ account: String, _ conversation: String, operationID: String, paused: Bool) async -> OutboxEntry? {
+        guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+              accounts[account]?.queues[conversation]?[index].media.isEmpty == false else { return nil }
+        await update(account) { $0.queues[conversation]?[index].paused = paused }
+        return accounts[account]?.queues[conversation]?[index]
+    }
+
+    /// Records the prepares a media send has begun (sealed with the entry).
+    func recordPrepares(_ account: String, _ conversation: String, operationID: String, prepares: [String]) async {
+        guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+              accounts[account]?.queues[conversation]?[index].prepareIDs != prepares else { return }
+        await update(account) { $0.queues[conversation]?[index].prepareIDs = prepares }
+    }
+
+    /// Removes an entry whatever its state (the user deleted it for everyone) and returns it, so
+    /// the caller can erase its files. An entry in flight is removed by its flush instead.
+    func remove(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
+        guard let entry = await self.account(account).queues[conversation]?.first(where: { $0.operationID == operationID }) else { return nil }
+        await update(account) { $0.queues[conversation]?.removeAll { $0.operationID == operationID } }
+        return entry
     }
 
     func enqueue(_ account: String, _ conversation: String, entry: OutboxEntry) async {
@@ -185,13 +239,16 @@ actor ChatOutbox {
         let token = UUID(); flushing[scope] = token
         defer { if flushing[scope] == token { flushing[scope] = nil } }
         var admitted: [SendOutcome] = []
-        while let index = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.state == .queued }), let entry = accounts[account]?.queues[conversation]?[index] {
+        while let index = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.state == .queued && !$0.paused }), let entry = accounts[account]?.queues[conversation]?[index] {
             accounts[account]?.queues[conversation]?[index].state = .sending
             let result = await send(entry)
             guard let position = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == entry.operationID }) else { continue }
             switch result {
             case .failure(.typedRefusal(OutboxEntry.userCancelled)):
                 accounts[account]?.queues[conversation]?[position].state = .cancelled
+                await write(account)
+            case .failure(.typedRefusal(OutboxEntry.userDeleted)):
+                accounts[account]?.queues[conversation]?.remove(at: position)
                 await write(account)
             case .success(let outcome) where outcome.state == .submitted:
                 accounts[account]?.queues[conversation]?.remove(at: position); admitted.append(outcome)

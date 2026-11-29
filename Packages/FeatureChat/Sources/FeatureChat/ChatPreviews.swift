@@ -58,7 +58,7 @@ public enum ChatPreviews {
         state.outbox = [
             OutboxEntry(operationID: "w", text: "", created: day + 60, state: .queued, media: [photo]),
             OutboxEntry(operationID: "p", text: "Site photos", created: day + 120, state: .sending, media: [photo, photo], progress: .preparing(0.42)),
-            OutboxEntry(operationID: "u", text: "", created: day + 180, state: .sending, media: [file], progress: .uploading),
+            OutboxEntry(operationID: "u", text: "", created: day + 180, state: .sending, media: [file], progress: .uploading(nil)),
             OutboxEntry(operationID: "f", text: "", created: day + 240, state: .failed(.typedRefusal("peer_upgrade_required")), media: [photo]),
             OutboxEntry(operationID: "c", text: "", created: day + 300, state: .cancelled, media: [file]),
         ]
@@ -74,6 +74,19 @@ public enum ChatPreviews {
         var state = ChatState(messages: [video])
         state.conversationID = "preview-media-transfer"; state.displayTitle = "Alex"
         state.media = ["v1#0": .idle]
+        let stored = URL(fileURLWithPath: "/dev/null")
+        let photo = MediaUpload(file: stored, fileName: "IMG_20260101_101600.jpg", mime: "image/jpeg")
+        let clip = MediaUpload(file: stored, fileName: "VID_20260101_101700.mp4", mime: "video/mp4")
+        let file = MediaUpload(file: stored, fileName: "Survey data.zip", mime: "application/zip")
+        state.outbox = [
+            // Sending at 60 % with Pause and Cancel.
+            OutboxEntry(operationID: "s2", text: "", created: day + 60, state: .sending, media: [clip], progress: .uploading(0.6, tiles: [.init(fraction: 0.6)])),
+            // Paused by the user at 35 %, frozen ring with Resume and Cancel.
+            OutboxEntry(operationID: "s3", text: "", created: day + 120, state: .sending, media: [file], progress: .uploading(0.35, tiles: [.init(fraction: 0.35, paused: true)]), paused: true),
+            // An album: one item paused by the SDK, one sending.
+            OutboxEntry(operationID: "al", text: "Site photos", created: day + 180, state: .sending, media: [photo, photo],
+                        progress: .uploading(0.45, tiles: [.init(fraction: 0.3, paused: true), .init(fraction: 0.6)])),
+        ]
         return state
     }()
 

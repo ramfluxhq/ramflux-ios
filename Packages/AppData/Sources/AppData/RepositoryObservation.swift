@@ -44,9 +44,13 @@ public actor NativeUpdateSource {
     /// `message.received` and `group.message.received` are what the SDK journal emits for an inbound row
     /// (`bus/journal/project.rs`); without them a new message reached an open chat only through
     /// `conversation.changed`.
-    static let topics = ["conversation.changed", "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "group.message.received", "message.changed", "message.updated", "group.changed", "group.invitation", "group.state.conflict", "group.state.delivery_failed", "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", "account.state", transientTopic]
+    static let topics = ["conversation.changed", "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "group.message.received", "message.changed", "message.updated", "group.changed", "group.invitation", "group.state.conflict", "group.state.delivery_failed", "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", "account.state", transientTopic, transferTopic]
     /// Live-only frames (typing indicators). They never invalidate read models.
     static let transientTopic = "message.transient"
+    /// Upload and download progress snapshots (up to four a second per transfer). They go to the
+    /// media engine only and never invalidate read models; their bodies carry message ids and are
+    /// never logged.
+    static let transferTopic = "attachment.transfer.changed"
     /// The only topic the SDK accepts on a subscription without an account.
     static let backupJobTopic = "account.backup.job.changed"
     /// Consecutive resubscriptions without a delivered event before the hub reports a failure.
@@ -55,6 +59,8 @@ public actor NativeUpdateSource {
     private var scope: Scope?
     private var observers: [UUID: AsyncStream<RepositoryUpdate>.Continuation] = [:]
     private var transients: [UUID: AsyncStream<TransientFrame>.Continuation] = [:]
+    /// Readers of transfer snapshots. They do not keep the subscription open and outlive scope changes.
+    private var transfers: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
     private var subscription: EventSubscription?
     private var pump: Task<Void, Never>?
     private var epoch: UInt64 = 0
@@ -113,6 +119,16 @@ public actor NativeUpdateSource {
         detached -= 1
         if detached == 0, !suspended, scope != nil, !observers.isEmpty, subscription == nil { await open() }
     }
+    /// The bodies of `attachment.transfer.changed` frames of whichever account is observed, while a
+    /// subscription is open. Reading does not open one; the stream ends when the caller stops.
+    public func transferEvents() -> AsyncStream<JSONValue> {
+        let id = UUID()
+        let pair = AsyncStream<JSONValue>.makeStream(bufferingPolicy: .bufferingNewest(64))
+        pair.continuation.onTermination = { [weak self] _ in Task { await self?.dropTransfer(id) } }
+        transfers[id] = pair.continuation
+        return pair.stream
+    }
+    private func dropTransfer(_ id: UUID) { transfers[id] = nil }
     /// Number of live observers; for tests and diagnostics.
     public var observerCount: Int { observers.count }
     /// Registers an observer. With `transientFrames`, the observation also carries the live
@@ -180,6 +196,10 @@ public actor NativeUpdateSource {
         resyncs = 0
         let topic = frame["method"]?.string ?? frame["topic"]?.string
         EventDiagnostics.note("frame topic=\(topic ?? "?") epoch=\(current) observers=\(observers.count)")
+        if topic == Self.transferTopic {
+            if let body = frame["body"], case .object = body { for continuation in transfers.values { continuation.yield(body) } }
+            return
+        }
         guard topic == Self.transientTopic else { broadcast(.invalidated); return }
         guard !transients.isEmpty, let body = frame["body"], let bytes = try? JSONEncoder().encode(body), bytes.count <= 65_536 else { return }
         let value = TransientFrame(topic: Self.transientTopic, body: bytes)

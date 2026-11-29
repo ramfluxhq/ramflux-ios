@@ -9,6 +9,8 @@ public enum ChatAction: Equatable, Sendable, CustomStringConvertible {
     case retryOutbox(String), discardOutbox(String)
     /// Cancels a media send that is waiting or still preparing its bytes.
     case cancelOutbox(String)
+    /// Pauses or resumes a media send while it uploads.
+    case pauseOutbox(String), resumeOutbox(String)
     case openActions(String), closeActions
     /// Shows a message's text with system selection (from the message actions); a long press on a bubble opens the actions.
     case selectText(String), closeTextSelection
