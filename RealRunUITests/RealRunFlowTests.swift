@@ -538,6 +538,208 @@ final class RealRunFlowTests: RealRunTestCase {
         }
     }
 
+    // MARK: Flow 7v, media M2: home-relay enable, album with metadata, video, pause and resume, resume after termination
+
+    func test04v_mediaM2() {
+        flow("07v-media-m2") {
+            try ensureReady()
+            guard let conversation = RunSecrets.aliceConversation else { throw FlowStop.blocked("needs flows 3, 6 and 7 (conversation with alice, cards exchanged)") }
+            var notes: [String] = []
+            var unexercised: [String] = []
+
+            // Step 1: the account enables attachments against its own home relay with its first media action; alice too.
+            let aliceEnable = control.rf("alice", ["attachment", "enable", "--from-node"])
+            notes.append("step 1: alice attachment enable exit \(aliceEnable.exit)")
+            try openConversation(conversation)
+            try assertNoErrorElement("step 1: the chat before the first media send")
+            snap("07v-chat")
+
+            // Step 2: an album of three photos (one with GPS) and an animated GIF, with a caption.
+            let added = control.post("add-media", json: ["kinds": ["photo-gps", "photo", "photo", "gif"]])["media"] as? [[String: Any]] ?? []
+            guard added.count == 4, let gif = added.first(where: { $0["kind"] as? String == "gif" }) else { throw FlowStop.blocked("the harness could not add the album fixtures to Photos") }
+            let mediaBefore = aliceMediaMessages(conversation).count
+            let caption = "rr-album-" + token()
+            guard try pickLibraryItems(4) else { throw FlowStop.blocked("the system photo picker did not offer four library items") }
+            try assertNoErrorElement("step 2: the send preview of the album")
+            snap("07v-album-preview")
+            let captionField = app.textFields.firstMatch.exists ? app.textFields.firstMatch : app.textViews.firstMatch
+            if captionField.waitForExistence(timeout: 5) { captionField.tap(); captionField.typeText(caption) }
+            try tap(element("media-draft-send"), "send the album", timeout: 20)
+            if let percent = waitForDeterminateStatus(within: 60) { notes.append("step 2: the album row showed \(percent)%") ; snap("07v-album-sending") }
+            try assertNoErrorElement("step 2: the chat while the album is sent")
+            guard eventually(240, every: 4, { self.aliceMediaMessages(conversation).count > mediaBefore }) else { throw FlowStop.fail("step 2: alice did not receive the album; " + notes.joined(separator: "; ")) }
+            guard let album = aliceMediaMessages(conversation).last, let id = album["id"] as? String else { throw FlowStop.fail("step 2: alice has no album row") }
+            let items = (((album["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [[String: Any]]) ?? []
+            guard items.count == 4 else { throw FlowStop.fail("step 2: alice's album has \(items.count) items, expected 4") }
+            for (index, item) in items.enumerated() {
+                let has = { (camel: String, snake: String) in item[camel] != nil || item[snake] != nil }
+                guard has("width", "width"), has("height", "height"), has("animated", "animated"), has("inlineThumbnail", "inline_thumbnail") else {
+                    throw FlowStop.fail("step 2: alice's item \(index) lacks width, height, animated or the thumbnail: keys \(item.keys.sorted())")
+                }
+                let out = (control.post("fresh-path", json: ["name": "alice-album-\(index).bin"])["path"] as? String) ?? ""
+                guard control.rf("alice", ["attachment", "import", "--message", id, "--index", String(index), "--output", out], timeout: 120).exit == 0 else { throw FlowStop.fail("step 2: alice could not import item \(index)") }
+                let info = control.post("file-info", json: ["path": out])
+                let mime = (item["mimeType"] ?? item["mime_type"]) as? String ?? ""
+                if mime == "image/gif" {
+                    guard info["sha256"] as? String == gif["sha256"] as? String else { throw FlowStop.fail("step 2: the GIF alice imported differs from the library GIF") }
+                } else {
+                    guard (info["image"] as? [String: Any]) != nil, info["jpeg_gps"] as? Bool != true else { throw FlowStop.fail("step 2: item \(index) (\(mime)) is not a clean decodable image (GPS \(info["jpeg_gps"] ?? "?"))") }
+                }
+            }
+            notes.append("step 2: alice imported all four: the GIF byte for byte, the photos re-encoded without GPS; every item carries width, height, animated and a thumbnail")
+            try assertNoErrorElement("step 2: the chat after the album was sent")
+            snap("07v-album-sent")
+
+            // Step 3: a 30 s video with a location item.
+            let videos = control.post("add-media", json: ["kinds": ["video-location"]])["media"] as? [[String: Any]] ?? []
+            guard !videos.isEmpty else { throw FlowStop.blocked("the harness could not add the video fixture to Photos") }
+            let videoBefore = aliceMediaMessages(conversation).count
+            guard try pickLibraryItems(1) else { throw FlowStop.blocked("the system photo picker did not offer the video") }
+            try tap(element("media-draft-send"), "send the video", timeout: 120)
+            if let percent = waitForDeterminateStatus(within: 120) { notes.append("step 3: the video row showed \(percent)%"); snap("07v-video-sending") }
+            guard eventually(300, every: 4, { self.aliceMediaMessages(conversation).count > videoBefore }) else { throw FlowStop.fail("step 3: alice did not receive the video; " + notes.joined(separator: "; ")) }
+            guard let clip = aliceMediaMessages(conversation).last, let clipID = clip["id"] as? String,
+                  let clipItem = ((((clip["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [[String: Any]]) ?? []).first else { throw FlowStop.fail("step 3: alice has no video row") }
+            guard clipItem["durationMs"] != nil || clipItem["duration_ms"] != nil, clipItem["inlineThumbnail"] != nil || clipItem["inline_thumbnail"] != nil else {
+                throw FlowStop.fail("step 3: alice's video lacks the duration or the thumbnail: keys \(clipItem.keys.sorted())")
+            }
+            let clipOut = (control.post("fresh-path", json: ["name": "alice-video.mp4"])["path"] as? String) ?? ""
+            guard control.rf("alice", ["attachment", "import", "--message", clipID, "--index", "0", "--output", clipOut], timeout: 300).exit == 0 else { throw FlowStop.fail("step 3: alice could not import the video") }
+            let mp4 = control.post("file-info", json: ["path": clipOut])["mp4"] as? [String: Any] ?? [:]
+            guard let edge = mp4["long_edge"] as? Int, (1...1_280).contains(edge), mp4["location"] as? Bool == false else { throw FlowStop.fail("step 3: alice's video is not a clean MP4 of at most 1,280 px: \(mp4)") }
+            notes.append("step 3: alice's video is an MP4 with a \(edge) px long edge and no location item; her read shows the duration and a thumbnail")
+            try assertNoErrorElement("step 3: the chat after the video was sent")
+            snap("07v-video-sent")
+
+            // Step 4: a 120 MB file, paused at 10 % or more for 5 s, then resumed.
+            let pausedName = "rr-pause-" + token() + ".bin"
+            let pausedFile = control.post("make-file", json: ["name": pausedName, "kind": "bulk", "size": 120 * 1_048_576])
+            guard let pausedPath = pausedFile["path"] as? String, let pausedDigest = pausedFile["sha256"] as? String,
+                  control.post("place-file", json: ["path": pausedPath])["name"] as? String == pausedName else { throw FlowStop.blocked("the harness could not make and place \(pausedName)") }
+            try pickOnMyIPhoneFile(pausedName)
+            try tap(element("media-draft-send"), "send the 120 MB file", timeout: 30)
+            if let reached = waitForDeterminateStatus(within: 300, atLeast: 10), outboxButton("outbox-pause-").exists {
+                try tap(outboxButton("outbox-pause-"), "Pause")
+                try require(outboxButton("outbox-resume-"), "Resume after Pause", timeout: 10)
+                let held = outboxPercent()
+                Thread.sleep(forTimeInterval: 5)
+                guard let held, outboxPercent() == held else { throw FlowStop.fail("step 4: the paused row did not hold its percentage (\(held.map(String.init) ?? "none") then \(outboxPercent().map(String.init) ?? "none"))") }
+                try assertNoErrorElement("step 4: the chat with a paused upload")
+                snap("07v-file-paused")
+                try tap(outboxButton("outbox-resume-"), "Resume")
+                notes.append("step 4: paused at \(held)% (reached \(reached)%), held for 5 s, resumed")
+            } else {
+                unexercised.append("step 4 pause (the upload finished before it reached a pausable 10 %)")
+            }
+            try requireAliceFile(conversation, name: pausedName, digest: pausedDigest, step: "step 4")
+            notes.append("step 4: alice imported \(pausedName) byte for byte")
+            try assertNoErrorElement("step 4: the chat after the file was sent")
+            snap("07v-file-sent")
+
+            // Step 5: a 120 MB file; terminate the app at about 30 %, relaunch, unlock: it continues, not from zero.
+            let resumedName = "rr-resume-" + token() + ".bin"
+            let resumedFile = control.post("make-file", json: ["name": resumedName, "kind": "bulk", "size": 120 * 1_048_576])
+            guard let resumedPath = resumedFile["path"] as? String, let resumedDigest = resumedFile["sha256"] as? String,
+                  control.post("place-file", json: ["path": resumedPath])["name"] as? String == resumedName else { throw FlowStop.blocked("the harness could not make and place \(resumedName)") }
+            try pickOnMyIPhoneFile(resumedName)
+            try tap(element("media-draft-send"), "send the second 120 MB file", timeout: 30)
+            if let before = waitForDeterminateStatus(within: 300, atLeast: 25) {
+                snap("07v-before-terminate")
+                app.terminate()
+                app.launch()
+                try ensureReady()
+                try openConversation(conversation)
+                guard let after = waitForDeterminateStatus(within: 120) else { throw FlowStop.fail("step 5: after the relaunch the row showed no percentage (it was at \(before)%)") }
+                guard after >= before - 5 else { throw FlowStop.fail("step 5: after the relaunch the upload restarted at \(after)% (it was at \(before)% before termination)") }
+                try assertNoErrorElement("step 5: the chat after the relaunch")
+                snap("07v-after-relaunch")
+                notes.append("step 5: terminated at \(before)%, continued at \(after)% after relaunch and unlock")
+            } else {
+                unexercised.append("step 5 termination (the upload finished before it reached 25 %)")
+            }
+            try requireAliceFile(conversation, name: resumedName, digest: resumedDigest, step: "step 5")
+            notes.append("step 5: alice imported \(resumedName) byte for byte")
+            try assertNoErrorElement("step 5: the chat after the resumed file was sent")
+            snap("07v-resumed-sent")
+            control.post("device-log", json: ["name": "device-events-media-m2", "minutes": 30])
+            if !unexercised.isEmpty { throw FlowStop.blocked("not exercised: " + unexercised.joined(separator: "; ") + "; otherwise: " + notes.joined(separator: "; ")) }
+            return notes.joined(separator: "; ")
+        }
+    }
+
+    /// Selects the newest `count` items in the system photo picker from the open chat and confirms; false when it shows too few.
+    func pickLibraryItems(_ count: Int) throws -> Bool {
+        try tap(element("chat-composer-attach"), "attach control")
+        try tap(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", t("Photos", "照片"))).firstMatch, "Photos in the attach sheet")
+        guard app.images.firstMatch.waitForExistence(timeout: 20) else { return false }
+        var thumbnails: [XCUIElement] = []
+        _ = eventually(10, every: 0.5, {
+            thumbnails = self.app.images.allElementsBoundByIndex.filter { $0.frame.width >= 60 && $0.frame.height >= 60 && $0.isHittable }
+            return thumbnails.count >= count
+        })
+        guard thumbnails.count >= count else { return false }
+        // The picker lists the newest first; the harness added the fixtures last.
+        for thumbnail in thumbnails.prefix(count) { thumbnail.tap() }
+        let add = app.buttons.matching(NSPredicate(format: "label == 'Add' OR label == 'Done' OR label == '添加' OR label == '完成'")).firstMatch
+        if add.waitForExistence(timeout: 5) { add.tap() }
+        return element("media-draft-send").waitForExistence(timeout: 120)
+    }
+
+    /// Picks a file the harness placed in On My iPhone with the system file picker.
+    func pickOnMyIPhoneFile(_ name: String) throws {
+        try tap(element("chat-composer-attach"), "attach control")
+        try tap(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", t("File", "文件"))).firstMatch, "File in the attach sheet")
+        let browse = app.buttons.matching(NSPredicate(format: "label == 'Browse' OR label == '浏览'")).firstMatch
+        if browse.waitForExistence(timeout: 10) { browse.tap() }
+        let onPhone = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'On My iPhone' OR label == '我的 iPhone'")).firstMatch
+        if onPhone.waitForExistence(timeout: 10) { onPhone.tap() }
+        let cell = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", String(name.dropLast(4)))).firstMatch
+        guard cell.waitForExistence(timeout: 20) else { throw FlowStop.blocked("the file picker did not list \(name) from On My iPhone") }
+        cell.tap()
+        let open = app.buttons.matching(NSPredicate(format: "label == 'Open' OR label == '打开'")).firstMatch
+        if open.waitForExistence(timeout: 3) { open.tap() }
+        try require(element("media-draft-send"), "the send preview of \(name)", timeout: 120)
+    }
+
+    /// The newest outbox control whose identifier starts with `prefix`.
+    func outboxButton(_ prefix: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).allElementsBoundByIndex.last ?? app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
+    }
+
+    /// The percentage on the newest outbox status line ("Sending 42%", "Paused at 42%"), if it shows one.
+    func outboxPercent() -> Int? {
+        let label = outboxButton("outbox-status-").label
+        guard let range = label.range(of: "[0-9]+(?=\\s?%)", options: .regularExpression) else { return nil }
+        return Int(label[range])
+    }
+
+    /// Waits until the newest outbox row shows "Sending n%" with n at least `atLeast`; nil when it never does.
+    func waitForDeterminateStatus(within seconds: TimeInterval, atLeast: Int = 0) -> Int? {
+        var seen: Int?
+        _ = eventually(seconds, every: 0.5, {
+            let label = self.outboxButton("outbox-status-").label
+            guard label.contains(self.t("Sending", "正在发送")) || label.contains(self.t("Paused", "已暂停")), let percent = self.outboxPercent() else { return false }
+            seen = percent
+            return percent >= atLeast
+        })
+        return seen.flatMap { $0 >= atLeast ? $0 : nil }
+    }
+
+    /// Alice receives the named file from the phone and imports it with the same SHA-256.
+    func requireAliceFile(_ conversation: String, name: String, digest: String, step: String) throws {
+        var imported: [String: Any] = [:]
+        guard eventually(600, every: 5, {
+            guard let row = self.aliceMediaMessages(conversation).last(where: { row in
+                let media = (((row["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [[String: Any]])?.first
+                return (media?["file_name"] ?? media?["fileName"]) as? String == name
+            }), let id = row["id"] as? String else { return false }
+            let out = (self.control.post("fresh-path", json: ["name": "alice-" + step.replacingOccurrences(of: " ", with: "-") + ".bin"])["path"] as? String) ?? ""
+            guard self.control.rf("alice", ["attachment", "import", "--message", id, "--index", "0", "--output", out], timeout: 600).exit == 0 else { return false }
+            imported = self.control.post("file-info", json: ["path": out]); return true
+        }) else { throw FlowStop.fail("\(step): alice never received an importable \(name)") }
+        guard imported["sha256"] as? String == digest else { throw FlowStop.fail("\(step): alice's copy of \(name) differs from the sent bytes (\(imported["size"] ?? "?") bytes)") }
+    }
+
     /// Alice's rows in the conversation that carry media and come from the phone.
     func aliceMediaMessages(_ conversation: String) -> [[String: Any]] {
         aliceMessages(conversation).filter { ($0["is_own"] as? Bool) == false && !((($0["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [Any] ?? []).isEmpty }
@@ -546,7 +748,10 @@ final class RealRunFlowTests: RealRunTestCase {
     /// No failure line, error banner, refusal text or "unavailable" placeholder on the current page.
     func assertNoErrorElement(_ page: String) throws {
         let markers = [t("Not sent", "未发送"), t("Download failed", "下载失败"), t("Request could not complete", "请求未能完成"), t("Not available yet", "暂不可用"),
-                       t("Unable to connect", "无法连接"), t("Check your input", "请检查输入内容"), t("Attachment transfer requires", "附件传输需要")]
+                       t("Unable to connect", "无法连接"), t("Check your input", "请检查输入内容"), t("Attachment transfer requires", "附件传输需要"),
+                       t("Could not send", "无法发送"), t("needs to update Ramflux", "需要更新 Ramflux"), t("Too many devices", "接收设备过多"), t("Too many items", "项目过多"),
+                       t("storage on the server", "服务器上的存储空间"), t("Not enough storage", "存储空间不足"), t("Media is not available", "暂时无法使用媒体"),
+                       t("Could not verify", "无法验证"), t("No longer available", "已不可用")]
         for marker in markers where text(containing: marker).exists {
             snap("error-on-page")
             throw FlowStop.fail("\(page) shows an error element: \(marker)")
