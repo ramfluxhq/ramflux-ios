@@ -128,6 +128,7 @@ struct OutboxBubble: View {
     let onAction: (ChatAction) -> Void
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.chatPeerName) private var peerName
     var body: some View {
         VStack(alignment: .trailing, spacing: theme.gap / 2) {
             if !entry.media.isEmpty { OutboxMediaTiles(entry: entry) }
@@ -146,7 +147,7 @@ struct OutboxBubble: View {
             }
             if case .failed(let failure) = entry.state {
                 HStack(spacing: theme.gap) {
-                    Text(entry.media.isEmpty ? FeatureChatStrings.text("chat.outbox.failed", locale: locale) : ChatMediaText.sendFailure(failure, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
+                    Text(entry.media.isEmpty ? FeatureChatStrings.text("chat.outbox.failed", locale: locale) : ChatMediaText.sendFailure(failure, peer: peerName, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
                     if failure != .localStorage {
                         Button(FeatureChatStrings.text("chat.outbox.retry", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
                             .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)

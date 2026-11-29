@@ -296,14 +296,41 @@ actor ChatMediaEngine {
     /// Cancels every running import of the account (account purge).
     func cancelAll(_ account: String) { for (key, task) in imports where key.hasPrefix(account + "\u{0}") { task.cancel() } }
 
-    private func runImport(_ account: String, _ attachment: AttachmentRecord) async -> MediaTransferState {
+    private func runImport(_ account: String, _ attachment: AttachmentRecord, now: @Sendable () -> Date = { Date() }) async -> MediaTransferState {
         await acquire(); defer { release() }
+        var restarts = 0, enabledAgain = false
+        while true {
+            switch await importOnce(account, attachment, restart: restarts) {
+            case .finished(let state): return state
+            case .refused(let code, let failure):
+                // Import lease rule: `expired` while the attachment's own window
+                // is open means the one-hour import handle lease ran out. Start once more under a new
+                // operation id from zero; a second `expired` in the window is a retryable failure.
+                if code == "expired", let until = attachment.availableUntil, Int64(now().timeIntervalSince1970) < until {
+                    if restarts == 0 { restarts = 1; continue }
+                    return .failed(.typedRefusal("expired"), retryable: true)
+                }
+                // The account has not enabled large attachments (yet): enable once and try again.
+                if code == "large_attachments", !enabledAgain { enabledAgain = true; enabled.remove(account); continue }
+                if code == "attachment_deleted" || code == "retirement_pending" { store.purge(account, message: attachment.messageID) }
+                return MediaRefusal.state(code, failure: failure)
+            }
+        }
+    }
+
+    private enum ImportAttempt { case finished(MediaTransferState), refused(String?, AppFailure) }
+
+    /// One `attachment.import.begin` to stored file. The first attempt uses the deterministic
+    /// operation id `import:<message hash>:<index>`, so a repeat resumes the same SDK record; a
+    /// lease restart appends `:<n>`.
+    private func importOnce(_ account: String, _ attachment: AttachmentRecord, restart: Int) async -> ImportAttempt {
         var importID: String?
         do {
             try await enable(account)
+            var operation = "import:" + MediaStore.hash(attachment.messageID) + ":" + String(attachment.index)
+            if restart > 0 { operation += ":" + String(restart) }
             let begun = try await gateway.call(.attachmentImportBegin, account: account, body: .object([
-                "message_id": .string(attachment.messageID), "index": .number(Double(attachment.index)),
-                "operation_id": .string("import:" + MediaStore.hash(attachment.messageID) + ":" + String(attachment.index)),
+                "message_id": .string(attachment.messageID), "index": .number(Double(attachment.index)), "operation_id": .string(operation),
             ]))
             let id = try ProxyGateway.text(begun, "import_id"); importID = id
             var generation = MessagePage.unsigned(begun["generation"]) ?? 1
@@ -343,13 +370,11 @@ actor ChatMediaEngine {
             try? FileManager.default.removeItem(at: final)
             try FileManager.default.moveItem(at: temporary, to: final)
             _ = try? await gateway.call(.attachmentImportFinish, account: account, body: .object(["import_id": .string(id)]))
-            return .ready(final)
+            return .finished(.ready(final))
         } catch {
             if let importID { _ = try? await gateway.call(.attachmentImportCancel, account: account, body: .object(["import_id": .string(importID)])) }
-            if error is CancellationError || Task.isCancelled { return .idle }
-            let code = Self.code(error)
-            if code == "attachment_deleted" { store.purge(account, message: attachment.messageID) }
-            return MediaRefusal.state(code, failure: AppFailure.map(error))
+            if error is CancellationError || Task.isCancelled { return .finished(.idle) }
+            return .refused(Self.code(error), AppFailure.map(error))
         }
     }
 
@@ -386,6 +411,16 @@ actor ChatMediaEngine {
     /// every prepare this send began (`attachment.prepare.cancel`) and answers `userCancelled`.
     func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String,
               prepared: @Sendable ([String]) async -> Void = { _ in }) async -> RepositoryResult<SendOutcome> {
+        let first = await sendOnce(account, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, prepared: prepared)
+        // `large_attachments`: the account has not enabled attachments with its node yet. Enable once
+        // and send again with the same key; a second refusal is shown.
+        guard first == .failure(.typedRefusal("large_attachments")) else { return first }
+        enabled.remove(account)
+        return await sendOnce(account, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, prepared: prepared)
+    }
+
+    private func sendOnce(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String,
+                          prepared: @Sendable ([String]) async -> Void) async -> RepositoryResult<SendOutcome> {
         guard (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
         let key = account + "\u{0}" + operationID
         cancellable.insert(key); begun[key] = []

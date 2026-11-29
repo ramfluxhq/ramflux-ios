@@ -52,6 +52,7 @@ public struct ChatScreen: View {
                 tag: "chat-composer"
             )
         } }.privacySensitive()
+            .environment(\.chatPeerName, state.isGroup ? nil : state.displayTitle)
             .overlay { if let target = actionMessage { ChatActionsOverlay(message: target, onAction: onAction) } }
             #if os(iOS)
             .navigationBarBackButtonHidden(true)

@@ -48,18 +48,50 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
 
     @Test func refusalsBecomeTypedStatesAndExpiredItemsAreNotRequested() async {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
-        for (code, expected) in [("attachment_deleted", MediaTransferState.removed), ("not_grantee", .notAvailable), ("expired", .expired)] {
+        let unbounded = AttachmentRecord(id: "msg#1", name: "photo.jpg", mime: "image/jpeg", messageID: "msg", index: 1)
+        let cases: [(String, AttachmentRecord, MediaTransferState)] = [
+            ("attachment_deleted", attachment, .removed), ("retirement_pending", attachment, .removed), ("not_grantee", attachment, .notAvailable),
+            ("integrity_failed", attachment, .failed(.typedRefusal("integrity_failed"), retryable: true)), ("disk_full", attachment, .failed(.typedRefusal("disk_full"), retryable: true)),
+            ("cancelled", attachment, .idle), ("expired", unbounded, .expired),
+        ]
+        for (code, item, expected) in cases {
             let transport = ProxyTransport { request in
                 if request.method == "attachment.enable" { return .object([:]) }
                 throw CoreFailure(code: 9, effect: .none, typedName: code)
             }
             let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
-            #expect(await repo.download(account: "a", attachment: attachment) == expected)
+            #expect(await repo.download(account: "a", attachment: item) == expected, "\(code)")
         }
         let silent = ProxyTransport { _ in Issue.record("An expired item must not reach the SDK"); return .null }
         let repo = NativeChatRepository(client: RamfluxClient(transport: silent), updates: NativeUpdateSource(client: RamfluxClient(transport: silent)), mediaRoot: root, pause: { _ in })
         let old = AttachmentRecord(id: "o#0", name: "old.pdf", mime: "application/pdf", messageID: "o", index: 0, availableUntil: 1)
         #expect(await repo.download(account: "a", attachment: old) == .expired)
+    }
+
+    @Test func anExpiredImportLeaseInsideTheWindowRestartsOnceUnderANewKey() async {
+        let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
+        let enables = Mutex(0)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "attachment.enable": enables.withLock { $0 += 1 }; return .object([:])
+            // The attachment is still within its window (availableUntil in the future), so `expired` is the 1-hour handle lease.
+            case "attachment.import.begin": throw CoreFailure(code: 9, effect: .none, typedName: "expired")
+            default: Issue.record("Unexpected \(request.method)"); return .null
+            }
+        }
+        let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        #expect(await repo.download(account: "a", attachment: attachment) == .failed(.typedRefusal("expired"), retryable: true))
+        let keys = transport.calls.withLock { $0 }.filter { $0.method == "attachment.import.begin" }.compactMap { $0.body["operation_id"]?.string }
+        let base = "import:" + MediaStore.hash("msg") + ":1"
+        #expect(keys == [base, base + ":1"])
+        // `large_attachments` enables once more and tries again before it is shown.
+        let gated = ProxyTransport { request in
+            if request.method == "attachment.enable" { return .object([:]) }
+            throw CoreFailure(code: 9, effect: .none, typedName: "large_attachments")
+        }
+        let second = NativeChatRepository(client: RamfluxClient(transport: gated), updates: NativeUpdateSource(client: RamfluxClient(transport: gated)), mediaRoot: root, pause: { _ in })
+        #expect(await second.download(account: "a", attachment: attachment) == .failed(.typedRefusal("large_attachments"), retryable: true))
+        #expect(gated.calls.withLock { $0 }.map(\.method) == ["attachment.enable", "attachment.import.begin", "attachment.enable", "attachment.import.begin"])
     }
 
     @Test func aRepeatedEnableCountsAsEnabled() async {
@@ -223,6 +255,26 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         #expect(FileManager.default.fileExists(atPath: file.path))
         #expect(await repo.discardOutbox(account: "a", conversation: "c", operationID: "op"))
         #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
+    @Test func expiredPreparesArePreparedOnceMoreUnderANewKeyAndLargeAttachmentsEnablesAgain() async throws {
+        let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
+        let transport = ProxyTransport { request in
+            if request.method == "attachment.enable" { return .object([:]) }
+            throw CoreFailure(code: 9, effect: .none, typedName: request.body["file_name"] == .string("late.bin") ? "expired" : "large_attachments")
+        }
+        let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        let outbox = try #require(await repo.mediaOutbox(account: "a"))
+        let late = outbox.appendingPathComponent("late"); try Data([1]).write(to: late)
+        _ = await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: late, fileName: "late.bin", mime: "application/octet-stream")], operationID: "op")
+        let entry = try #require(await repo.outbox(account: "a", conversation: "c").first)
+        #expect(entry.state == .failed(.typedRefusal("expired"))); #expect(entry.reprepared); #expect(entry.operationID != "op")
+        #expect(transport.calls.withLock { $0 }.filter { $0.method == "attachment.prepare.begin" }.compactMap { $0.body["operation_id"]?.string } == ["op:0", entry.operationID + ":0"])
+        let gated = outbox.appendingPathComponent("gated"); try Data([2]).write(to: gated)
+        _ = await repo.enqueueMedia(account: "a", conversation: "d", groupID: nil, caption: "", items: [MediaUpload(file: gated, fileName: "gated.bin", mime: "application/octet-stream")], operationID: "op2")
+        #expect(await repo.outbox(account: "a", conversation: "d").first?.state == .failed(.typedRefusal("large_attachments")))
+        // The account was enabled by the first send; the refusal makes it enable again before the one retry.
+        #expect(transport.calls.withLock { $0 }.suffix(3).map(\.method) == ["attachment.prepare.begin", "attachment.enable", "attachment.prepare.begin"])
     }
 
     @Test func revokeRetiresGrantsAndErasedRowsDropLocalCopies() async throws {

@@ -22,6 +22,7 @@ struct ChatVaultSnapshot: Codable, Equatable, Sendable {
         /// The user paused the upload; nil reads as false.
         var paused: Bool? = nil
         var prepareIDs: [String]? = nil
+        var reprepared: Bool? = nil
     }
     var outbox: [String: [Entry]] = [:]
     var drafts: [String: String] = [:]
@@ -118,7 +119,7 @@ struct ChatVault: Sendable {
         }
         return ChatVaultSnapshot.Entry(operationID: entry.operationID, text: entry.text, created: entry.created, failure: failure, groupID: entry.groupID,
                                        media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) },
-                                       paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs)
+                                       paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs, reprepared: entry.reprepared ? true : nil)
     }
 
     /// A media entry whose staged files are gone cannot be sent again: it comes back failed.
@@ -136,6 +137,6 @@ struct ChatVault: Sendable {
         if unsafe || media.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) { state = .failed(.localStorage) }
         let prepares = (entry.prepareIDs ?? []).filter { !$0.isEmpty && $0.utf8.count <= 256 }.prefix(MessagePage.maxAttachments)
         return OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media,
-                           paused: entry.paused == true && state == .queued, prepareIDs: Array(prepares))
+                           paused: entry.paused == true && state == .queued, prepareIDs: Array(prepares), reprepared: entry.reprepared == true)
     }
 }

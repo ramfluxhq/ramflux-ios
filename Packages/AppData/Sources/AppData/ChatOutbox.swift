@@ -57,9 +57,12 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     /// The SDK prepares of this send in item order, recorded once begun, so a paused send can be
     /// matched with `attachment.transfer.list` and stopped after a relaunch.
     public var prepareIDs: [String]
-    public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil, paused: Bool = false, prepareIDs: [String] = []) {
+    /// The send was prepared again under a new key after its prepares expired; a second expiry
+    /// is shown as a failure.
+    public var reprepared: Bool
+    public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil, paused: Bool = false, prepareIDs: [String] = [], reprepared: Bool = false) {
         self.operationID = operationID; self.text = text; self.created = created; self.state = state; self.groupID = groupID; self.media = media; self.progress = progress
-        self.paused = paused; self.prepareIDs = prepareIDs
+        self.paused = paused; self.prepareIDs = prepareIDs; self.reprepared = reprepared
     }
     /// A media send the user may still cancel: waiting in the queue, or in flight while its bytes
     /// are being prepared.
@@ -249,6 +252,11 @@ actor ChatOutbox {
                 await write(account)
             case .failure(.typedRefusal(OutboxEntry.userDeleted)):
                 accounts[account]?.queues[conversation]?.remove(at: position)
+                await write(account)
+            // The prepares passed their deadline: prepare once more from the staged files under a new key.
+            case .failure(.typedRefusal("expired")) where !entry.media.isEmpty && !entry.reprepared:
+                accounts[account]?.queues[conversation]?[position] = OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued,
+                                                                                  groupID: entry.groupID, media: entry.media, reprepared: true)
                 await write(account)
             case .success(let outcome) where outcome.state == .submitted:
                 accounts[account]?.queues[conversation]?.remove(at: position); admitted.append(outcome)

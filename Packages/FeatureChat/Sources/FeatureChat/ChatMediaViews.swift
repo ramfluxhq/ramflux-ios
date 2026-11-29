@@ -409,6 +409,15 @@ extension MediaTransferState {
     var isReady: Bool { if case .ready = self { true } else { false } }
 }
 
+/// The other person's display name in a direct chat, for sentences that name them; nil in groups.
+struct ChatPeerNameKey: EnvironmentKey { static let defaultValue: String? = nil }
+extension EnvironmentValues {
+    var chatPeerName: String? {
+        get { self[ChatPeerNameKey.self] }
+        set { self[ChatPeerNameKey.self] = newValue }
+    }
+}
+
 /// Display text for media states, sizes and accessibility.
 enum ChatMediaText {
     static let boxWidth: CGFloat = 240
@@ -430,6 +439,9 @@ enum ChatMediaText {
         switch state {
         case .idle: size(attachment, locale: locale).map { RFSentence.compose(FeatureChatStrings.text("chat.media.tapToDownload", locale: locale), [.localized($0)], locale: locale) } ?? FeatureChatStrings.text("chat.media.download", locale: locale)
         case .downloading: FeatureChatStrings.text("chat.media.downloading", locale: locale)
+        case .failed(.typedRefusal("integrity_failed"), _): FeatureChatStrings.text("chat.media.integrityFailed", locale: locale)
+        case .failed(.typedRefusal("disk_full"), _): FeatureChatStrings.text("chat.media.deviceFull", locale: locale)
+        case .failed(.typedRefusal("large_attachments"), _): FeatureChatStrings.text("chat.media.notEnabled", locale: locale)
         case .failed: FeatureChatStrings.text("chat.media.failed", locale: locale)
         case .expired: FeatureChatStrings.text("chat.media.expired", locale: locale)
         case .removed: FeatureChatStrings.text("chat.media.removed", locale: locale)
@@ -448,14 +460,25 @@ enum ChatMediaText {
         let kind = attachment.kind == .file ? RFUntrustedText.clean(attachment.name) : FeatureChatStrings.text("chat.media.photo", locale: locale)
         return RFSentence.compose(FeatureChatStrings.text("chat.media.accessibility", locale: locale), [.localized(kind), .localized(stateLine(attachment, state: state, locale: locale))], locale: locale)
     }
-    static func sendFailure(_ failure: AppFailure, locale: Locale) -> String {
+    /// Recipient devices per attachment until the node publishes its own limit.
+    static let maxDevices = 64
+    /// The "Not sent" line of a media send. `peer` is the other person's name in a
+    /// direct chat; without it the sentence names no one.
+    static func sendFailure(_ failure: AppFailure, peer: String? = nil, locale: Locale) -> String {
         switch failure {
-        case .typedRefusal("peer_upgrade_required"): FeatureChatStrings.text("chat.media.peerUpgrade", locale: locale)
-        case .typedRefusal("recipient_limit"): FeatureChatStrings.text("chat.media.recipientLimit", locale: locale)
+        case .typedRefusal("peer_upgrade_required"):
+            if let peer, !peer.isEmpty { RFSentence.compose(FeatureChatStrings.text("chat.media.peerUpgradeNamed", locale: locale), [.untrusted(peer)], locale: locale) }
+            else { FeatureChatStrings.text("chat.media.peerUpgrade", locale: locale) }
+        case .typedRefusal("recipient_limit"): RFSentence.compose(FeatureChatStrings.text("chat.media.recipientLimit", locale: locale), [.count(maxDevices)], locale: locale)
         case .typedRefusal("file_too_large"): FeatureChatStrings.text("chat.media.tooLarge", locale: locale)
-        case .typedRefusal("disk_full"), .typedRefusal("quota_exceeded"): FeatureChatStrings.text("chat.media.storageFull", locale: locale)
+        case .typedRefusal("manifest_too_large"): FeatureChatStrings.text("chat.media.tooManyItems", locale: locale)
+        case .typedRefusal("quota_exceeded"): FeatureChatStrings.text("chat.media.serverFull", locale: locale)
+        case .typedRefusal("disk_full"): FeatureChatStrings.text("chat.media.deviceFull", locale: locale)
+        case .typedRefusal("expired"): FeatureChatStrings.text("chat.media.expired", locale: locale)
+        case .typedRefusal("large_attachments"): FeatureChatStrings.text("chat.media.notEnabled", locale: locale)
         case .offline: FeatureChatStrings.text("chat.offline.banner", locale: locale)
-        default: failure.message(locale: locale)
+        case .localStorage: failure.message(locale: locale)
+        default: FeatureChatStrings.text("chat.media.sendFailed", locale: locale)
         }
     }
 }

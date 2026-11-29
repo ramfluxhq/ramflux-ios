@@ -1105,18 +1105,18 @@
       }
     },
     "chat.media.recipientLimit": {
-      "comment": "Send failure when the group has more devices than attachments support today.",
+      "comment": "Send failure when the people in the chat have more devices than one attachment can be sent to; the argument is the limit as a number.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This group is too large for attachments."
+            "value": "Too many devices to send media to (limit %@)."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此群组过大，暂不支持发送附件。"
+            "value": "接收设备过多，无法发送媒体（上限 %@）。"
           }
         }
       }
@@ -1134,23 +1134,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "文件过大，无法发送。"
-          }
-        }
-      }
-    },
-    "chat.media.storageFull": {
-      "comment": "Send failure when this device or the account has no storage left.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not enough storage to send this attachment."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "存储空间不足，无法发送此附件。"
           }
         }
       }
@@ -1971,6 +1954,125 @@
           "stringUnit": {
             "state": "translated",
             "value": "上传将停止，该消息将为聊天中的所有人移除。"
+          }
+        }
+      }
+    },
+    "chat.media.peerUpgradeNamed": {
+      "comment": "Send failure in a direct chat when the other person runs a version that cannot receive media; the argument is their display name.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ needs to update Ramflux to receive media."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 需要更新 Ramflux 才能接收媒体。"
+          }
+        }
+      }
+    },
+    "chat.media.tooManyItems": {
+      "comment": "Send failure when the photos and videos of one message are too many for the server to describe together.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many items to send together. Send fewer at a time."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次发送的项目过多，请分批发送。"
+          }
+        }
+      }
+    },
+    "chat.media.serverFull": {
+      "comment": "Send failure when the account has used up its storage on the server.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your storage on the server is full."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在服务器上的存储空间已满。"
+          }
+        }
+      }
+    },
+    "chat.media.deviceFull": {
+      "comment": "Send or download failure when this device has no storage left.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough storage on this device."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备存储空间不足。"
+          }
+        }
+      }
+    },
+    "chat.media.notEnabled": {
+      "comment": "Send or download failure when the account cannot use media with its server yet.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media is not available for this account yet."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此账户暂时无法使用媒体。"
+          }
+        }
+      }
+    },
+    "chat.media.integrityFailed": {
+      "comment": "Download failure when the received file did not pass its integrity check; tapping retries.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not verify the file. Try again."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法验证此文件，请重试。"
+          }
+        }
+      }
+    },
+    "chat.media.sendFailed": {
+      "comment": "Generic send failure of a photo, video or file.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not send."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法发送。"
           }
         }
       }

@@ -105,27 +105,35 @@ public enum MediaPolicy {
     }
 }
 
-/// Maps the SDK's attachment refusal codes (`attachment_send/codes.rs`) to user states.
+/// Maps the SDK's attachment refusal codes (`attachment_send/codes.rs`, plus `integrity_failed`)
+/// to user states, one table for uploads and downloads.
 enum MediaRefusal {
     static let known: Set<String> = ["path_refused", "file_too_large", "manifest_too_large", "stream_closed", "stream_offset", "digest_mismatch", "quota_exceeded", "disk_full",
                                      "peer_upgrade_required", "recipient_limit", "authority_unavailable", "recipient_empty", "not_grantee", "layout_invalid", "seal_failed",
                                      "upload_rejected", "expired", "stale_generation", "not_owner", "not_ready", "cancelled", "duplicate_operation", "attachment_deleted",
-                                     "retirement_pending", "large_attachments"]
+                                     "retirement_pending", "large_attachments", "integrity_failed"]
+    /// Download side. `expired` reaches here only once the attachment's own window has passed
+    /// (the lease rule runs first); `large_attachments` only after the one re-enable.
     static func state(_ code: String?, failure: AppFailure) -> MediaTransferState {
         switch code {
         case "expired"?: .expired
-        case "attachment_deleted"?: .removed
+        case "attachment_deleted"?, "retirement_pending"?: .removed
         case "not_grantee"?: .notAvailable
-        case "disk_full"?, "quota_exceeded"?: .failed(.typedRefusal(code ?? ""), retryable: false)
-        case "authority_unavailable"?, "not_ready"?, "stream_closed"?, "cancelled"?: .failed(.offline, retryable: true)
-        default: .failed(failure, retryable: failure.canRetry)
+        case "cancelled"?: .idle
+        case "disk_full"?, "integrity_failed"?, "large_attachments"?: .failed(.typedRefusal(code ?? ""), retryable: true)
+        case "authority_unavailable"?, "not_ready"?, "stream_closed"?: .failed(.offline, retryable: true)
+        default: .failed(failure, retryable: failure.canRetry || code != nil)
         }
     }
-    /// Send-side refusals that a retry cannot fix get their own typed failure.
+    /// Upload side. Refusals a retry of the same send cannot fix are typed (shown with their own
+    /// text); a lost connection keeps the send queued; `cancelled` makes it a cancelled row;
+    /// `stale_generation` is retried quietly on the next flush.
     static func sendFailure(_ code: String?, failure: AppFailure) -> AppFailure {
         switch code {
-        case "peer_upgrade_required"?, "recipient_limit"?, "file_too_large"?, "disk_full"?, "quota_exceeded"?: .typedRefusal(code ?? "")
-        case "authority_unavailable"?: .offline
+        case "peer_upgrade_required"?, "recipient_limit"?, "file_too_large"?, "manifest_too_large"?, "disk_full"?, "quota_exceeded"?, "expired"?, "large_attachments"?: .typedRefusal(code ?? "")
+        case "authority_unavailable"?, "stream_closed"?, "not_ready"?: .offline
+        case "cancelled"?: .typedRefusal(OutboxEntry.userCancelled)
+        case "stale_generation"?: .outcomeUnknown
         default: failure
         }
     }

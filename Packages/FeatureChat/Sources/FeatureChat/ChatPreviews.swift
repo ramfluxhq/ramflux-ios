@@ -86,7 +86,10 @@ public enum ChatPreviews {
             // An album: one item paused by the SDK, one sending.
             OutboxEntry(operationID: "al", text: "Site photos", created: day + 180, state: .sending, media: [photo, photo],
                         progress: .uploading(0.45, tiles: [.init(fraction: 0.3, paused: true), .init(fraction: 0.6)])),
-        ]
+        ] + ["peer_upgrade_required", "recipient_limit", "manifest_too_large", "quota_exceeded"].enumerated().map { index, code in
+            // Not sent, each with the reason the SDK gave.
+            OutboxEntry(operationID: "f-" + code, text: "", created: day + 240 + Int64(index), state: .failed(.typedRefusal(code)), media: [photo])
+        }
         return state
     }()
 
