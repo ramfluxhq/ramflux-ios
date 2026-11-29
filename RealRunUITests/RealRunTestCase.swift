@@ -196,10 +196,53 @@ class RealRunTestCase: XCTestCase {
         try tap(element("s02-change-node"), "change node row", timeout: 30)
     }
 
-    /// Whether the on-screen keyboard covers the centre of `element` (a coordinate tap there would press a key).
-    func keyboardCovers(_ element: XCUIElement) -> Bool {
+    /// The control's and the keyboard's vertical extent in points, for the failure detail.
+    func keyboardGeometry(_ element: XCUIElement) -> String {
+        let keyboard = app.keyboards.firstMatch.frame
+        return " (control y \(Int(element.frame.minY))-\(Int(element.frame.maxY)), keyboard top \(Int(keyboard.minY)), window height \(Int(app.frame.height)))"
+    }
+    /// Whether the keyboard is up and the centre of `element` lies at or below its top edge (under it or scrolled past it).
+    func keyboardBelowOrCovers(_ element: XCUIElement) -> Bool {
         let keyboard = app.keyboards.firstMatch
-        return keyboard.exists && keyboard.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY))
+        return keyboard.exists && element.frame.height > 0 && element.frame.midY >= keyboard.frame.minY
+    }
+    /// Scrolls the page upward in the area above the keyboard (at most eight drags) until `element` sits above the keyboard.
+    /// Each drag starts on plain text that lies outside every button and field (a page scrolls only from its content, and a
+    /// drag that starts on a control could act on it), moves up slowly and holds at its end so the page does not keep gliding;
+    /// the keyboard must still be up afterwards.
+    func scrollPageAboveKeyboard(toReach element: XCUIElement, _ what: String) throws {
+        let keyboard = app.keyboards.firstMatch
+        for _ in 0..<8 where keyboardBelowOrCovers(element) {
+            let screen = app.windows.firstMatch.frame
+            let top = screen.height * 0.25, bottom = keyboard.frame.minY - 12
+            guard screen.height > 0, bottom - top > 60 else { return }
+            // One snapshot of the page (the live queries race with the keyboard's keys): the controls, then plain text clear of them.
+            guard let page = try? app.snapshot() else { return }
+            var controls: [CGRect] = [], texts: [CGRect] = []
+            var pending: [XCUIElementSnapshot] = [page]
+            while let node = pending.popLast() {
+                if [.button, .textField, .secureTextField, .key, .keyboard, .switch].contains(node.elementType) { controls.append(node.frame) }
+                else if node.elementType == .staticText { texts.append(node.frame) }
+                pending.append(contentsOf: node.children)
+            }
+            // The press point: the lowest point of a text block above the keyboard that no control covers (the keyboard's
+            // suggestion bar sits above its top edge), so each drag moves the page as far as it can.
+            let points = texts.filter { $0.height > 0 && $0.width > 40 }.compactMap { text -> CGPoint? in
+                let lowest = min(text.maxY - 8, bottom), highest = max(text.minY + 8, top + 40)
+                guard lowest >= highest else { return nil }
+                return stride(from: lowest, through: highest, by: -8).lazy.map { CGPoint(x: text.midX, y: $0) }
+                    .first { point in !controls.contains { $0.contains(point) } }
+            }
+            guard let anchor = points.max(by: { $0.y < $1.y }) else { return }
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            origin.withOffset(CGVector(dx: anchor.x, dy: anchor.y))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: anchor.x, dy: top)),
+                       withVelocity: .slow, thenHoldForDuration: 0.3)
+            // The page has settled when the control stops moving.
+            var last = element.frame
+            for _ in 0..<6 { Thread.sleep(forTimeInterval: 0.25); let now = element.frame; if now == last { break }; last = now }
+            guard keyboard.exists else { throw FlowStop.fail("the keyboard went away while the page was scrolled to reach \(what)") }
+        }
     }
     /// Dismisses the keyboard with a downward drag from the page above it through it (the pages dismiss the keyboard
     /// interactively when scrolled). It uses no key, so it works for the number pad (no Return key) and in every language.
@@ -240,15 +283,22 @@ class RealRunTestCase: XCTestCase {
         throw FlowStop.fail("\(what) did not take the keyboard focus")
     }
 
-    func tap(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 20) throws {
+    /// With `scrollAboveKeyboard` false the control must already be above the keyboard when the keyboard is up (a page that
+    /// scrolls it into view by itself); otherwise the page may be scrolled above the keyboard, as a person would, to reach it.
+    func tap(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 20, scrollAboveKeyboard: Bool = true) throws {
         dismissPrompts()
         try require(element, what, timeout: timeout)
         let deadline = Date().addingTimeInterval(timeout)
         let started = Date()
         while !element.isEnabled || !element.isHittable {
-            // A control under the keyboard is a layout defect of the page (its primary action must stay above the keyboard at
-            // every text size, D-3.6): the flow fails here instead of moving the keyboard out of the way.
-            if keyboardCovers(element) { throw FlowStop.fail("\(what) lies under the keyboard") }
+            // A control at or below the keyboard's top, with the keyboard up: at the largest text size the actions of most pages
+            // scroll with the content, so the page is scrolled in the area above the keyboard (the keyboard stays up). A control
+            // that still lies under the keyboard is a layout defect of the page (D-3.6): the flow fails instead of moving the
+            // keyboard out of the way.
+            if keyboardBelowOrCovers(element) {
+                if scrollAboveKeyboard { try scrollPageAboveKeyboard(toReach: element, what) }
+                if keyboardBelowOrCovers(element) { throw FlowStop.fail("\(what) lies under the keyboard\(keyboardGeometry(element))") }
+            }
             // A control scrolled off the screen (at the largest text size most of a page is below the fold) is scrolled
             // into view before it is queried further: swipe toward it by the side it is on. Not while the keyboard is up.
             if !app.keyboards.firstMatch.exists, element.isEnabled, !app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)) {
@@ -264,7 +314,10 @@ class RealRunTestCase: XCTestCase {
             dismissPrompts()
             Thread.sleep(forTimeInterval: 0.3)
         }
-        if keyboardCovers(element) { throw FlowStop.fail("\(what) lies under the keyboard") }
+        if keyboardBelowOrCovers(element) {
+            if scrollAboveKeyboard { try scrollPageAboveKeyboard(toReach: element, what) }
+            if keyboardBelowOrCovers(element) { throw FlowStop.fail("\(what) lies under the keyboard\(keyboardGeometry(element))") }
+        }
         element.tap()
     }
     /// Taps the host confirmation ("Confirm: ..."); a long review sheet keeps it below the fold, so scroll first.
@@ -343,9 +396,16 @@ class RealRunTestCase: XCTestCase {
     /// Tabs by their hit tags: messages, groups, agents, more.
     func openTab(_ name: String) throws { try tap(element("tab-" + name), "\(name) tab") }
     /// Kit page headers and the system bar both label their back control "Back" ("返回").
+    /// A Settings page's header scrolls with its content, so on a page scrolled down (at the largest text size) the page is
+    /// scrolled back to the top first, as a person would, to reach its Back.
     func back() {
         dismissBanner()
-        let backButton = app.buttons.matching(NSPredicate(format: "label == 'Back' OR label == %@", t("Back", "返回"))).allElementsBoundByIndex.first { $0.isHittable }
+        let backs = app.buttons.matching(NSPredicate(format: "label == 'Back' OR label == %@", t("Back", "返回")))
+        var backButton = backs.allElementsBoundByIndex.first { $0.isHittable }
+        for _ in 0..<3 where backButton == nil && backs.firstMatch.exists && !app.keyboards.firstMatch.exists {
+            app.swipeDown(); Thread.sleep(forTimeInterval: 0.5)
+            backButton = backs.allElementsBoundByIndex.first { $0.isHittable }
+        }
         backButton?.tap()
     }
 
