@@ -57,7 +57,7 @@ import RFDesign
                 self.apply(error)
                 // A throttle that names no wait is read from the SDK's app-lock state, which carries it. A wrong code may be
                 // the one that starts the wait (or uses the checks up): the state is read then too, so the countdown shows at once.
-                if error == .accountCode(.retryLater) || error == .accountCode(.wrong) { await self.readState() }
+                if error == .accountCode(.retryLater) || error.isWrongCode { await self.readState() }
             }
         }
     }
@@ -67,14 +67,18 @@ import RFDesign
     public func dismissNotice() { codeNotice = false }
     /// Reads the app-lock state again (every cover show): the exhausted page and the wait come from the SDK, never from
     /// anything this model remembers.
-    public func refresh() async { await readState() }
+    public func refresh() async {
+        // The "attempts left" line describes the last try; a fresh read of the lock state replaces it.
+        if case .accountCodeWrong? = failure { failure = nil }
+        await readState()
+    }
     /// The recovery in the cover ended with a refusal that moves the lock screen. An accepted phrase leaves one code try
     /// under the wait that applies; a wrong code spends it. The state is read again either way.
     public func recoveryEnded(_ error: AppFailure) {
         switch error {
         case .accountCodeWait(_, let until): exhausted = false; phraseAccepted = true; failure = nil; startWait(until)
         case .accountCode(.retryLater): exhausted = false; phraseAccepted = true; failure = nil
-        case .accountCode(.wrong): phraseAccepted = false; failure = nil; codeNotice = true
+        case .accountCode(.wrong), .accountCodeWrong: phraseAccepted = false; failure = nil; codeNotice = true
         default: phraseAccepted = false; failure = nil
         }
         Task { await readState() }
@@ -309,5 +313,13 @@ struct AppLockForm<Trailing: View>: View {
     static func countdown(_ remaining: Duration) -> String {
         let seconds = max(0, Int((remaining / .seconds(1)).rounded(.up)))
         return "\(seconds / 60):\(seconds % 60 < 10 ? "0" : "")\(seconds % 60)"
+    }
+}
+
+private extension AppFailure {
+    /// A wrong account code, with or without the count of tries left.
+    var isWrongCode: Bool {
+        if case .accountCodeWrong = self { return true }
+        return self == .accountCode(.wrong)
     }
 }

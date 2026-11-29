@@ -10,6 +10,8 @@ public enum AppFailure: Error, Sendable, Equatable {
     /// A refusal the SDK named with a typed reason that has no screen of its own (a token of letters, digits and underscores).
     case sdkReason(String)
     case accountCode(AccountCodeIssue)
+    /// A wrong account code on the lock page, with the failures the SDK says are left before the checks are used up (always above zero).
+    case accountCodeWrong(attemptsLeft: Int)
     /// The recovery phrase is not the account's (`CustodyConfirmationFailed`); no counter changed.
     case recoveryPhraseMismatch
     /// The recovery ceremony ran out before it was confirmed (`CustodyExpired`).
@@ -38,7 +40,7 @@ public enum AppFailure: Error, Sendable, Equatable {
         case .outcomeUnknown: AppDataStrings.text("failure.outcomeUnknown.title", locale: locale)
         case .failed, .sdkReason: AppDataStrings.text("request.refusal.title", locale: locale)
         case .typedRefusal(let name): AppDataStrings.text(Self.refusalTitle(name), locale: locale)
-        case .accountCode, .accountCodeWait: AppDataStrings.text("accountCode.failure.title", locale: locale)
+        case .accountCode, .accountCodeWrong, .accountCodeWait: AppDataStrings.text("accountCode.failure.title", locale: locale)
         case .recoveryPhraseMismatch, .recoveryExpired: AppDataStrings.text("recovery.failure.title", locale: locale)
         case .usernameRetry: AppDataStrings.text("failure.unavailable.title", locale: locale)
         case .backup: AppDataStrings.text("backup.failure.title", locale: locale)
@@ -77,6 +79,7 @@ public enum AppFailure: Error, Sendable, Equatable {
         case .sdkReason: AppDataStrings.text("refusal.sdkReason", locale: locale)
         case .typedRefusal(let name): AppDataStrings.text(Self.refusalMessage(name), locale: locale)
         case .accountCode(let issue): AppDataStrings.text(Self.accountCodeMessage(issue), locale: locale)
+        case .accountCodeWrong(let left): AppDataStrings.attemptsLeft(left, locale: locale)
         case .recoveryPhraseMismatch: AppDataStrings.text("recovery.failure.phraseMismatch", locale: locale)
         case .recoveryExpired: AppDataStrings.text("recovery.failure.expired", locale: locale)
         case .accountCodeWait(let seconds, _):
@@ -89,6 +92,7 @@ public enum AppFailure: Error, Sendable, Equatable {
     /// A refusal of the typed account code itself (wrong, malformed, retry later), not of the account.
     public var isAccountCodeEntry: Bool {
         if case .accountCode = self { return true }
+        if case .accountCodeWrong = self { return true }
         if case .accountCodeWait = self { return true }
         return self == .invalidInput || self == .busy
     }
@@ -97,6 +101,26 @@ public enum AppFailure: Error, Sendable, Equatable {
         if case .sdkReason = self { return false }
         if case .accountCode(let issue) = self { return issue != .attemptsExhausted && issue != .deviceUnlockUnavailable }
         return self != .outcomeUnknown && self != .sdkUnavailable && self != .unsupported
+    }
+    /// A refusal of `account.unlock`: as `map`, but a wrong code carries the failures left before the checks are used up when the
+    /// SDK sent a sane count (a whole number from 1 to 100). Only that one number is read from the refusal; a missing, negative,
+    /// fractional or absurd value leaves the plain wrong-code failure.
+    public static func mapUnlock(_ error: any Error) -> Self {
+        let mapped = map(error)
+        guard mapped == .accountCode(.wrong), let failure = error as? CoreFailure, let left = attemptsLeft(failure) else { return mapped }
+        return .accountCodeWrong(attemptsLeft: left)
+    }
+    private static func attemptsLeft(_ failure: CoreFailure) -> Int? {
+        func count(_ frame: JSONValue?) -> Int? {
+            let value = frame?["error"]?["code_attempts_before_exhausted"] ?? frame?["response"]?["error"]?["code_attempts_before_exhausted"]
+            let number: Int64?
+            switch value { case .unsigned(let n)?: number = Int64(exactly: n); case .number(let n)?: number = Int64(exactly: n); default: number = nil }
+            guard let number, (1...100).contains(number) else { return nil }
+            return Int(number)
+        }
+        if let left = count(failure.response) { return left }
+        guard let sealed = failure.sealedResponse, let frame = try? sealed.consume({ try JSONDecoder().decode(JSONValue.self, from: Data($0)) }) else { return nil }
+        return count(frame)
     }
     /// A username directory call: the directory's typed refusals (`username_directory` codes) become an
     /// honest unavailable state; anything else maps as usual.

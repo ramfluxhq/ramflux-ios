@@ -84,7 +84,8 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: root) }
-        let names = ["open": "Ola", "held": "Lena", "bare": ""]
+        // "idle" is an open account that has no name: only locked rows may be asked for one.
+        let names = ["open": "Ola", "idle": "", "held": "Lena", "bare": ""]
         let transport = ProxyTransport { request in
             if request.method.hasPrefix("account.app_lock.") {
                 return .object(["enabled": .bool(false), "timeout_ms": .number(0), "state": .string("unlocked")])
@@ -92,8 +93,8 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
             guard request.method == "account.list" else { throw BridgeError.invalidInput }
             // The extra read for "fails" is refused; the list itself is not.
             if request.accountID == "fails" { throw BridgeError.invalidInput }
-            let rows: [JSONValue] = ["open", "held", "bare", "fails"].map { id in
-                let locked = id != "open"
+            let rows: [JSONValue] = ["open", "idle", "held", "bare", "fails"].map { id in
+                let locked = id != "open" && id != "idle"
                 let named = !locked || id == request.accountID
                 var row: [String: JSONValue] = ["id": .string(id), "locked": .bool(locked)]
                 if named, let name = names[id], !name.isEmpty { row["display_name"] = .string(name) }
@@ -107,18 +108,18 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
 
         guard case .success(let first) = await repository.activate() else { Issue.record("Activation failed"); return }
         // The failing extra read leaves the list intact and its row unnamed.
-        #expect(first.accounts.map(\.id) == ["open", "held", "bare", "fails"])
-        #expect(first.accounts.map(\.displayName) == ["Ola", "Lena", "", ""])
-        #expect(first.accounts.map(\.isLocked) == [false, true, true, true])
+        #expect(first.accounts.map(\.id) == ["open", "idle", "held", "bare", "fails"])
+        #expect(first.accounts.map(\.displayName) == ["Ola", "", "Lena", "", ""])
+        #expect(first.accounts.map(\.isLocked) == [false, false, true, true, true])
         #expect(first.activeAccountID == "open")
         // One plain list, then one extra read per nameless locked row; the open account is never asked this way.
         #expect(headerLists() == [nil, "held", "bare", "fails"])
 
         guard case .success(let second) = await repository.activate() else { Issue.record("Second activation failed"); return }
-        #expect(second.accounts.map(\.displayName) == ["Ola", "Lena", "", ""])
+        #expect(second.accounts.map(\.displayName) == ["Ola", "", "Lena", "", ""])
         // The name of "held" is known now: it is not asked again; the still nameless rows are asked once in this read.
         #expect(headerLists() == [nil, "held", "bare", "fails", nil, "bare", "fails"])
-        #expect(!headerLists().contains("open"))
+        #expect(!headerLists().contains("open")); #expect(!headerLists().contains("idle"))
     }
     @Test func lockedNameDecoderTakesOnlyTheNamedRowsName() throws {
         let rows: JSONValue = .object(["accounts": .array([
