@@ -67,7 +67,7 @@ public actor NativeSessionRepository: SessionRepository {
         observer = pair.continuation; observer?.yield(current)
         return pair.stream
     }
-    /// The presented account ("P" of lead decision 10.17): the one account the window shows, in memory only. It is set
+    /// The presented account ("P" of decision 10.17): the one account the window shows, in memory only. It is set
     /// from every published ready snapshot (the account a decision covers or shows, none for the picker), so it changes
     /// only when the user switches, unlocks a picked account or adds one, when P is removed, or when P is merely closed;
     /// never because P's app lock engaged. A relaunch starts without one.
@@ -146,7 +146,7 @@ public actor NativeSessionRepository: SessionRepository {
             return record
         }
     }
-    /// Lead decision 10.17 on the account list (`value`) and the presented account. Only P's own lock is read while P is
+    /// Decision 10.17 on the account list (`value`) and the presented account. Only P's own lock is read while P is
     /// closed (a refusal or a failed read fails closed: held), and the lock of the account that is to be shown; no other
     /// closed account is asked about, so a merely closed account never covers an open one.
     private func present(_ value: SessionSnapshot) async throws -> SessionSnapshot {

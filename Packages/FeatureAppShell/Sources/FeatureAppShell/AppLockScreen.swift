@@ -170,7 +170,7 @@ public struct AppShellCover: View {
     }
 }
 
-/// The lock page of a locked account (not the app lock): the same page as the app-lock cover, drawn in the shell (lead decision
+/// The lock page of a locked account (not the app lock): the same page as the app-lock cover, drawn in the shell (decision
 /// 10.17). Opened from the account picker or switcher it is pushed: a back control and a quiet "Back to accounts". As the root of
 /// the shell (the only account listed, none open) it has no back control and a quiet "Add another account", also on the
 /// exhausted page, so it is never a dead end.

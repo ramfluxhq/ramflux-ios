@@ -42,7 +42,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             snap("22-exhausted")
             app.terminate(); app.launch()
             try expectExhaustedPage("after a relaunch")
-            // Rule 17, row 7: after the relaunch the only account's lock page is the root, with a quiet "Add another account".
+            // After the relaunch the only account's lock page is the root, with a quiet "Add another account".
             try require(element("locked-add-account"), "Add another account on the only account's lock page after the relaunch", timeout: 20)
             snap("22-exhausted-relaunch")
             notes.append("exhausted page (restore and remove, no code field) after the tenth wrong code and after a relaunch, with Add another account")
@@ -223,7 +223,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
 
             // R7: open A (cover code, or the picker and its unlock step), then B without a code.
             // After a relaunch nothing names A: the core withholds the display name of an app-locked account and the app keeps
-            // names in memory only, so A's row reads "Account" (row 14) with its short id and "Locked" (rows 17b, 17c). The row
+            // names in memory only, so A's row reads "Account" with its short id and "Locked". The row
             // is picked by the short id, as a person tells two accounts apart.
             if !coverAfterRelaunch { try pickLockedAccount(shortID: Self.shortID(accountA)) }
             try typeCode(codeA, into: "code of A after the relaunch")
@@ -589,7 +589,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
         app.terminate(); app.launch()
-        // Rule 17, row 6: after a relaunch no account is presented, so neither covers: the picker is the root, every row reads
+        // After a relaunch no account is presented, so neither covers: the picker is the root, every row reads
         // Locked, and each opens only on its own lock page (with Back to accounts).
         guard element("account-picker-header").waitForExistence(timeout: 90), !lockCoverUp() else {
             throw FlowStop.fail("no account picker after the relaunch with both accounts app-locked: \(visibleFailure())")

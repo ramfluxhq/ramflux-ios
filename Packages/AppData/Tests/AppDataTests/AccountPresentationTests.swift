@@ -6,7 +6,7 @@ import Testing
 import RamfluxCore
 @testable import AppData
 
-/// Lead decision 10.17 (multi-account lock presentation): every cell of its state table, and the presented account kept
+/// Decision 10.17 (multi-account lock presentation): every cell of its state table, and the presented account kept
 /// through the activations of a running app and dropped by a relaunch.
 @Suite(.timeLimit(.minutes(1))) struct AccountPresentationTests {
     /// One account's facts: its session (`account.list` `locked`) and what its app lock reads.
@@ -28,12 +28,12 @@ import RamfluxCore
         // a closed account that is not presented never covers, whatever its lock says.
         typealias Cell = (Class, Class?, String?, String?, AccountPresentation)
         let cells: [Cell] = [
-            // Rows 3 and 5: open accounts; nothing closed covers.
+            // Open accounts; nothing closed covers.
             (.open, .open, "a", nil, .open("a")),
             (.open, .open, "b", nil, .open("b")),
             (.open, .open, nil, nil, .open("a")),
             (.openLockOn, .open, "a", nil, .open("a")),
-            // R3-M1 and 17b: a closed account with its app lock on never covers the open one when it is not presented
+            // A closed account with its app lock on never covers the open one when it is not presented
             // (a cold start, or the held account after a relaunch).
             (.closedLockOn, .openLockOn, "b", nil, .open("b")),
             (.closedLockOn, .openLockOn, nil, nil, .open("b")),
@@ -43,7 +43,7 @@ import RamfluxCore
             (.open, .engaged, "a", nil, .open("a")),
             // A presented account that is merely closed (app lock off) gives way to the open one.
             (.open, .closed, "b", nil, .open("a")),
-            // Row 1: the presented account is held, whatever the other account is. Without the core's reason a closed P
+            // The presented account is held, whatever the other account is. Without the core's reason a closed P
             // with its app lock on is held (the rule's fallback clause); an unreadable lock fails closed.
             (.open, .engaged, "b", nil, .cover("b")),
             (.open, .closedLockOn, "b", nil, .cover("b")),
@@ -52,11 +52,11 @@ import RamfluxCore
             (.engaged, .closedLockOn, "a", nil, .cover("a")),
             (.engaged, .engaged, "b", nil, .cover("b")),
             (.closedLockOn, .closedLockOn, "a", nil, .cover("a")),
-            // P never moves because P became held, also when the SDK names another open account active (R4-M1).
+            // P never moves because P became held, also when the SDK names another open account active.
             (.closedLockOn, .open, "a", "b", .cover("a")),
             // The account the SDK names active moved by the user's own act (switch, unlock of a picked account, add).
             (.open, .open, "a", "b", .open("b")),
-            // Rows 6 and 7: nothing open.
+            // Nothing open: the picker or the single lock page.
             (.closed, .closed, "a", nil, .closed(2)),
             (.closed, nil, "a", nil, .closed(1)),
             (.closed, .closed, nil, nil, .closed(2)),
@@ -74,7 +74,7 @@ import RamfluxCore
             let got = AccountPresentation.decide(accounts: accounts, active: active, presented: presented, locks: locks)
             #expect(got == expected, "A \(a), B \(String(describing: b)), presented \(presented ?? "none"), active \(active ?? "none")")
         }
-        // Row 8: nothing listed.
+        // Nothing listed.
         #expect(AccountPresentation.decide(accounts: [], active: nil, presented: "a", locks: [:]) == AccountPresentation.none)
         // What one app-lock read means to the rule; an unavailable lock fails closed.
         #expect(AccountPresentation.LockRead(AppLockRecord(enabled: false, timeoutMilliseconds: 0, state: .unlocked, remainingMilliseconds: nil)) == .off)

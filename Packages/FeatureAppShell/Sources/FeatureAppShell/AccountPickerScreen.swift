@@ -6,7 +6,7 @@ import RFDesign
 
 /// Navigation adapter only; all asynchronous work belongs to AppShellViewModel.
 /// Presented as a sheet from the workspace (the account switcher, with Done), or as the root of the shell while no account is
-/// open and two or more are listed (row 6 of lead decision 10.17, no Done: there is nothing under it to return to).
+/// open and two or more are listed (decision 10.17, no Done: there is nothing under it to return to).
 public struct AccountPickerScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme

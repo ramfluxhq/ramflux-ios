@@ -2,19 +2,19 @@
 // Copyright (c) 2026 Span Brain
 import Foundation
 
-/// Where the window stands for the accounts: lead decision 10.17 of UX-FIX-01, the one rule for which account the shell
+/// Where the window stands for the accounts: decision 10.17, the one rule for which account the shell
 /// shows, covers and binds a lock page to. Every lock routing question is answered from this value.
 ///
 /// The phone's native account list carries no account kind: it lists the accounts held on this phone, and an agent is never
 /// one of them (phones do not host agents), so there is no agent row to skip here.
 enum AccountPresentation: Equatable, Sendable {
-    /// Row 1: the presented account is held by its app lock. The cover over the whole window, bound to that account only.
+    /// The presented account is held by its app lock. The cover over the whole window, bound to that account only.
     case cover(String)
-    /// Rows 3-5: this account is open and shown (it is, or becomes, the presented account).
+    /// This account is open and shown (it is, or becomes, the presented account).
     case open(String)
-    /// Rows 6-7: no account is open; this many are listed (all closed): the picker for two or more, else that account's lock page.
+    /// No account is open; this many are listed (all closed): the picker for two or more, else that account's lock page.
     case closed(Int)
-    /// Row 8: no account is listed.
+    /// No account is listed.
     case none
 
     /// What one read of `account.app_lock.state` (or the foreground lifecycle) said about an account.

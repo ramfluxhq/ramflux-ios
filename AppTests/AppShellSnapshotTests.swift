@@ -34,7 +34,7 @@ import CoreText
             }
         }
     }
-    /// The account lock family of lead decision 10.17 and decisions 18-20 (UX-FIX-01): the cover of the presented account, the
+    /// The account lock family of decision 10.17 and decisions 18-20: the cover of the presented account, the
     /// picker as a sheet (current account marked) and as the root, the single account's lock page with "Add another account",
     /// a lock page opened from the picker, the exhausted page, both removal confirmations and the recovery steps, in en and
     /// zh-CN, light, dark and the largest accessibility text size. With `UX_SHOTS_DIR` set the PNGs are also written there.
