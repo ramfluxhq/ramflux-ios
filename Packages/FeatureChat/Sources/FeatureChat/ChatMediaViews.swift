@@ -75,7 +75,7 @@ struct MediaTile: View {
     @ViewBuilder private var content: some View {
         if case .ready(let url) = state {
             switch attachment.kind {
-            case .video: VideoPoster(file: url)
+            case .video: VideoPoster(file: url, declared: attachment.duration)
             case .animated: TimelineAnimation(id: attachment.id, file: url)
             default: PipelineImage(source: .file(url), maxPixel: compact ? ChatMediaText.bubblePixels / 2 : ChatMediaText.bubblePixels)
             }
@@ -86,6 +86,10 @@ struct MediaTile: View {
         }
     }
     @ViewBuilder private var status: some View {
+        // Before the download a video shows the duration the sender declared (bottom trailing).
+        if attachment.kind == .video, !compact, let duration = attachment.duration, !state.isReady, state != .blockedByPolicy || revealed, state != .removed {
+            DurationChip(seconds: duration).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
         switch state {
         case .ready: if attachment.kind == .video { KitIcon(name: "play", size: KitMetrics.iconInfo, tint: theme.text).padding(theme.gap).background(theme.overlay, in: Circle()) }
         case .downloading:
@@ -232,24 +236,32 @@ struct MediaViewer: View {
     }
 }
 
-/// A received video's first frame and duration, derived on this device after download because
-/// the message carries neither (request R2).
+/// A downloaded video's first frame, derived on this device, with its duration: the one the
+/// sender declared when the message carries it, else the stored file's.
 struct VideoPoster: View {
     let file: URL
-    @Environment(\.locale) private var locale
+    var declared: Double?
     @Environment(\.rfTheme) private var theme
     @State private var poster: (image: CGImage, duration: Double)?
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             if let poster { Image(decorative: poster.image, scale: 1).resizable().scaledToFill() } else { theme.surface }
-            if let duration = poster?.duration {
-                // Media time is not text: Western digits, left to right.
-                Text(Duration.seconds(duration).formatted(.time(pattern: duration >= 3600 ? .hourMinuteSecond : .minuteSecond)))
-                    .environment(\.locale, Locale(identifier: "en_US_POSIX")).environment(\.layoutDirection, .leftToRight)
-                    .rfFont(.caption).padding(.horizontal, theme.gap / 2).background(theme.overlay, in: Capsule()).padding(theme.gap / 2)
-            }
+            if let duration = declared ?? poster?.duration { DurationChip(seconds: duration) }
         }
         .task(id: file) { poster = await VideoMedia.poster(file: file, maxPixel: ChatMediaText.bubblePixels) }
+    }
+}
+
+/// A video duration on a poster. Media time is not text: Western digits, left to right, in every
+/// language.
+struct DurationChip: View {
+    let seconds: Double
+    @Environment(\.rfTheme) private var theme
+    var body: some View {
+        Text(Duration.seconds(seconds).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond)))
+            .environment(\.locale, Locale(identifier: "en_US_POSIX")).environment(\.layoutDirection, .leftToRight)
+            .rfFont(.caption).padding(.horizontal, theme.gap / 2).background(theme.overlay, in: Capsule()).padding(theme.gap / 2)
+            .accessibilityHidden(true)
     }
 }
 
@@ -392,6 +404,10 @@ struct CameraCapture: UIViewControllerRepresentable {
     }
 }
 #endif
+
+extension MediaTransferState {
+    var isReady: Bool { if case .ready = self { true } else { false } }
+}
 
 /// Display text for media states, sizes and accessibility.
 enum ChatMediaText {

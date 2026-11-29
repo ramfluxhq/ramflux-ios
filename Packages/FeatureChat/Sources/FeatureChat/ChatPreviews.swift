@@ -65,6 +65,18 @@ public enum ChatPreviews {
         return state
     }()
 
+    /// Media of the second release: a received video that is not downloaded yet, boxed and timed
+    /// from the sender's metadata (no thumbnail).
+    public static let mediaTransfer: ChatState = {
+        let day: Int64 = 1_767_258_000
+        let video = MessageRecord(id: "v1", sender: "Alex", kind: .text("Site walk"), isOwn: false, timestamp: day,
+                                  attachments: [AttachmentRecord(id: "v1#0", name: "VID_20260101_101500.mp4", mime: "video/mp4", messageID: "v1", index: 0, size: 48_200_000, width: 1_280, height: 720, durationMs: 30_500)])
+        var state = ChatState(messages: [video])
+        state.conversationID = "preview-media-transfer"; state.displayTitle = "Alex"
+        state.media = ["v1#0": .idle]
+        return state
+    }()
+
     /// Mixed-direction fixture: Arabic and English messages on both sides, a mention, a link, a
     /// reply excerpt, a spoofed file name, two calendar days and the unread divider.
     public static let mixedDirection: ChatState = {

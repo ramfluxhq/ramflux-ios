@@ -79,10 +79,15 @@ private func page(_ rows: [JSONValue], before: JSONValue = .null, snapshot: Doub
         ])
         let file: JSONValue = .object(["file_name": .string("notes.pdf"), "mime_type": .string("application/pdf"), "size": .number(2048)])
         let broken: JSONValue = .object(["fileName": .string("no type")])
-        let transport = ProxyTransport { _ in page([row("m", text: "", extra: ["content": .object(["message": .object(["text": .string(""), "media": .array([item, file, broken])])])])]) }
+        // Sender metadata: ProtoJSON camelCase with the uint64 duration as a decimal string, and snake_case.
+        let video: JSONValue = .object(["mimeType": .string("video/mp4"), "width": .number(720), "height": .number(1_280), "durationMs": .string("30500")])
+        let animated: JSONValue = .object(["mime_type": .string("image/webp"), "width": .number(400), "height": .number(100), "duration_ms": .number(0), "animated": .bool(true)])
+        let transport = ProxyTransport { _ in page([row("m", text: "", extra: ["content": .object(["message": .object(["text": .string(""), "media": .array([item, file, broken, video, animated])])])])]) }
         guard case .success(let result) = await repository(transport).messages(account: "a", conversation: "c", before: nil) else { Issue.record("Page must load"); return }
         let media = result.records[0].attachments
-        #expect(media.count == 2)
+        #expect(media.count == 4)
+        #expect(media[2].kind == .video); #expect(media[2].durationMs == 30_500); #expect(media[2].duration == 30.5); #expect(media[2].aspectRatio == 0.5625)
+        #expect(media[3].kind == .animated); #expect(media[3].animated == true); #expect(media[3].aspectRatio == 2.0)
         #expect(media[0].id == "m#0"); #expect(media[0].messageID == "m"); #expect(media[0].index == 0)
         #expect(media[0].mime == "image/jpeg"); #expect(media[0].kind == .image); #expect(media[0].size == 64)
         #expect(media[0].availableUntil == 4_000_000_000); #expect(media[0].thumbnail?.data == Data("thumb-bytes".utf8))

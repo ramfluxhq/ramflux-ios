@@ -84,6 +84,19 @@ struct TimelineCaptureTests {
         try capture(viewer.frame(width: variant.width, height: 700), name: "\(variant)".replacingOccurrences(of: "media-send", with: "media-viewer"), theme: theme, variant: variant)
     }
 
+    /// Media transfer states: a received video timed and boxed from the sender's metadata before
+    /// download, then the unadmitted sends of the conversation.
+    @Test(arguments: mediaVariants)
+    func captureMediaTransferStates(_ variant: MediaVariant) throws {
+        let state = ChatPreviews.mediaTransfer
+        let theme: RFTheme = variant.dark ? .dark : .light
+        let rows = TimelineProjection.items(state.messages, outbox: state.outbox, calendar: Calendar(identifier: .gregorian), unreadAnchorID: nil, media: state.media)
+        let timeline = VStack(spacing: 8) {
+            ForEach(rows, id: \.id) { TimelineRow(item: $0, isGroup: false, onAction: { _ in }) }
+        }
+        try capture(timeline.padding(.vertical, 8).frame(width: variant.width), name: "\(variant)".replacingOccurrences(of: "media-send", with: "media-transfer"), theme: theme, variant: variant)
+    }
+
     private func capture(_ content: some View, name: String, theme: RFTheme, variant: MediaVariant) throws {
         let view = content
             .background(theme.bg)
