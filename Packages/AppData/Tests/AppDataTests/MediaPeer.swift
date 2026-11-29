@@ -19,8 +19,11 @@ import RamfluxCore
 ///   `cleaning` or `fenced` `cancelled`; all rows `admitted` deliver again to every current device;
 ///   otherwise the rows go `committed` then `granted`, the message (one id per key) is delivered to
 ///   every current device, the rows go `admitted` and the journal completes. Steps scripted per call
-///   park, suspend, drain, interrupt the delivery, or fail after it.
-/// - Any call for an account the test marked closed is recorded as a violation.
+///   park, suspend, drain, interrupt the delivery, fail after it, or refuse it with a code.
+/// - A send the lock drained starts paused next time and stays paused until the client resumes each
+///   of its prepares: there is no timed release (`abandonPaused` only ends it for the test's cleanup).
+/// - Any call for an account the test marked closed is recorded as a violation, also per account.
+/// - Rows carry their account, so two accounts keep separate rows (their sends use distinct keys).
 final class MediaPeer: Sendable {
     struct Row: Sendable { var state: String; var generation: UInt64; let account: String }
     struct Journal: Sendable { let body: JSONValue; var completed: JSONValue? }
@@ -36,6 +39,8 @@ final class MediaPeer: Sendable {
         case interrupt(Int)
         /// Delivers to every device, then fails with `seal_failed`; the rows stay `granted` and the journal pending.
         case failAfterDelivery
+        /// Refused with this code; rows and journal are left as they are (for example after an interrupted delivery).
+        case refuse(String)
     }
     /// Scripted answers for the next media sends, consumed before `steps` (they bypass the state).
     let sends = Mutex<[@Sendable () throws -> JSONValue]>([])
@@ -53,6 +58,13 @@ final class MediaPeer: Sendable {
     let listPaused = Mutex<[Bool]>([])
     let closed = Mutex<Set<String>>([])
     let violations = Mutex<[String]>([])
+    /// Calls for a closed account, per account.
+    let accountViolations = Mutex<[String: [String]]>([:])
+    /// Operations whose paused start is waiting for the client's resume.
+    let pausedStarts = Mutex<Set<String>>([])
+    /// Ends every paused start with `shutdown_draining` (cleanup only; never a timed release).
+    let abandoned = Mutex(false)
+    func abandonPaused() { abandoned.withLock { $0 = true } }
     /// Set by the test when the user confirms the delete: deliveries of sends issued afterwards are the client's.
     let deleteConfirmed = Mutex(false)
     /// Refusals for the next `conversation.delete` calls, in order.
@@ -115,7 +127,10 @@ final class MediaPeer: Sendable {
     let refuseResume = Mutex(false)
 
     @Sendable func handle(_ request: CoreRequest) throws -> JSONValue {
-        if let account = request.accountID, closed.withLock({ $0.contains(account) }) { violations.withLock { $0.append(request.method) } }
+        if let account = request.accountID, closed.withLock({ $0.contains(account) }) {
+            violations.withLock { $0.append(request.method) }
+            accountViolations.withLock { $0[account, default: []].append(request.method) }
+        }
         if let hook = hooks.withLock({ $0.removeValue(forKey: request.method) }) { hook() }
         let account = request.accountID ?? "a"
         switch request.method {
@@ -199,11 +214,16 @@ final class MediaPeer: Sendable {
             complete(operation, conversation: conversation)
             return Self.answer(operation, conversation: conversation, state: "submitted")
         }
-        // A send the lock drained starts paused and waits until its prepares are resumed.
+        // A send the lock drained starts paused and waits, with no time limit, until the client resumes
+        // its prepares.
         if startPaused.withLock({ $0.remove(operation) != nil }) {
             transferPaused.withLock { $0.formUnion(ids) }
-            let deadline = Date().addingTimeInterval(10)
-            while transferPaused.withLock({ !$0.isDisjoint(with: ids) }), Date() < deadline { Thread.sleep(forTimeInterval: 0.005) }
+            _ = pausedStarts.withLock { $0.insert(operation) }
+            defer { _ = pausedStarts.withLock { $0.remove(operation) } }
+            while transferPaused.withLock({ !$0.isDisjoint(with: ids) }) {
+                if abandoned.withLock({ $0 }) { throw Self.refusal("shutdown_draining", effect: .unknown) }
+                Thread.sleep(forTimeInterval: 0.005)
+            }
         }
         let step = steps.withLock { $0.isEmpty ? nil : $0.removeFirst() }
         switch step {
@@ -233,6 +253,8 @@ final class MediaPeer: Sendable {
             rows.withLock { rows in for id in ids { rows[id]?.state = "granted" } }
             deliver(operation, to: targets, byClient: byClient)
             throw Self.refusal("seal_failed")
+        case .refuse(let code)?:
+            throw Self.refusal(code)
         case nil: break
         }
         rows.withLock { rows in for id in ids { rows[id]?.state = "granted" } }

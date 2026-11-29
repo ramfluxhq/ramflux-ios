@@ -10,8 +10,13 @@ import RamfluxCore
 /// Keys held in memory instead of the keychain (the test host has no keychain entitlement).
 final class MemoryVaultKeys: ChatVaultKeys {
     let keys = Mutex<[String: SymmetricKey]>([:])
+    /// Key uses per account: every load of an existing sealed file and every write asks for the key.
+    private let counts = Mutex<[String: Int]>([:])
+    /// How often the account's sealed outbox was loaded or written.
+    func uses(_ account: String) -> Int { counts.withLock { $0[MediaStore.hash(account), default: 0] } }
     func key(account: String, sealedFile: URL) async throws -> SymmetricKey {
-        keys.withLock { stored in
+        counts.withLock { $0[account, default: 0] += 1 }
+        return keys.withLock { stored in
             if let key = stored[account], FileManager.default.fileExists(atPath: sealedFile.path) { return key }
             let key = SymmetricKey(size: .bits256); stored[account] = key; return key
         }

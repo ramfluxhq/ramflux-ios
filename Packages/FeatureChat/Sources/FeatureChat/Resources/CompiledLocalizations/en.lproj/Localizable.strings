@@ -122,6 +122,8 @@
 	<string>Saved to Photos</string>
 	<key>chat.media.sendFailed</key>
 	<string>Could not send.</string>
+	<key>chat.media.sendStopped</key>
+	<string>Sending stopped.</string>
 	<key>chat.media.serverFull</key>
 	<string>Your storage on the server is full.</string>
 	<key>chat.media.share</key>

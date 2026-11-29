@@ -323,8 +323,9 @@ import Push
         // An engaged app lock: nothing of the account runs (notifications, banners, calls, sends) until the code is entered.
         // The delivered notifications go with the lock; while it is on, posts carry only the generic "New message".
         guard !session.appLocked else {
-            // The media engine closes the account the app lock covers again before anything else runs for it.
-            if let account = ChatLockFollow.sealing(session, unlocked: unlockedAccount) { Task { [chat = repositories.chat] in await chat.sealForLock(account: account) } }
+            // The app lock seals every account open in the chat (not only the one on screen), queued in
+            // order with the unlocks so a fast unlock never runs before it.
+            chatLifecycle.seal(chat: repositories.chat)
             notifier.follow(account: nil); bannerFeed.follow(account: nil); notifier.appLockEngaged(); lockWasEngaged = true; accountLocked(); return
         }
         if lockWasEngaged { lockWasEngaged = false; clearLockRecovery(); reloadScreensAfterAppLock() }
@@ -336,7 +337,7 @@ import Push
         callService.stop()
         guard let account = session.activeAccountID else { return }
         // After unlock: queued sends resume with their operation ids, and the system call UI follows the account.
-        Task { [chat = repositories.chat] in _ = await chat.resumeAfterUnlock(account: account) }
+        chatLifecycle.unlock(account: account, chat: repositories.chat)
         callService.start(account: account)
         Task { [routeRegistrar] in await routeRegistrar.register(account: account) }
     }
@@ -356,6 +357,8 @@ import Push
     }
     /// The account the composition last saw unlocked; calls and the outbox follow it.
     @ObservationIgnored private var unlockedAccount: String?
+    /// The chat's seals and unlocks, run in the order they were asked for.
+    @ObservationIgnored private let chatLifecycle = ChatLifecycleQueue()
     /// One system call integration per process (one CallKit provider). It reports nothing while the
     /// media engine refuses (see docs/app-shell.md, "Calls and the media engine boundary").
     @ObservationIgnored private(set) lazy var callService = CallSystemService(repository: repositories.calls, provider: CallKitProvider(supportsVideo: false), audio: CallAudioSession())
@@ -386,17 +389,22 @@ import Push
     func returnedToForeground() {
         Task { [weak self, chat = repositories.chat] in
             await self?.shell.viewModel.settle()
-            guard let account = self?.unlockedAccount else { return }
-            _ = await chat.resumeAfterUnlock(account: account)
+            guard let self, let account = self.unlockedAccount else { return }
+            self.chatLifecycle.unlock(account: account, chat: chat)
         }
     }
     /// Account-scoped stores react before the SDK locks or removes the account.
     private func registerLifecycle() {
-        repositories.lifecycle.register { [weak self, chat = repositories.chat] event in
+        repositories.lifecycle.register { [weak self, chat = repositories.chat, chatLifecycle = self.chatLifecycle] event in
             switch event {
             case .willLock(let account):
                 await MainActor.run { self?.accountLocked() }
-                await chat.sealForLock(account: account)
+                await chatLifecycle.seal(account: account, chat: chat).value
+                ImagePipeline.shared.purge()
+            case .willAppLock:
+                // "Lock now" engages the app lock: every account open in the chat is sealed.
+                await MainActor.run { self?.accountLocked() }
+                await chatLifecycle.seal(chat: chat).value
                 ImagePipeline.shared.purge()
             case .willLeave(let account):
                 await self?.routeRegistrar.deregister(account: account)

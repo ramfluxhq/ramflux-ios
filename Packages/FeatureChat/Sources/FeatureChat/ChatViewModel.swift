@@ -112,7 +112,7 @@ import FeatureCards
                 if !accepted { self.state.failure = .unavailableResource("chat.media.deleteFailed") }
             }
         case .requestOutboxRemove(let id):
-            guard state.outbox.first(where: { $0.operationID == id })?.deleteNotDone == true else { return }
+            guard state.outbox.first(where: { $0.operationID == id })?.removableLocally == true else { return }
             state.pendingOutboxRemove = id
         case .cancelOutboxRemove: state.pendingOutboxRemove = nil
         case .confirmOutboxRemove:

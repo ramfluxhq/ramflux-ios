@@ -6,8 +6,11 @@ import Synchronization
 /// A moment in an account's life that account-scoped stores (media caches, drafts, decoded images)
 /// must react to before the SDK closes the account.
 public enum AccountLifecycleEvent: Equatable, Sendable {
-    /// The account is about to be locked (`account.lock`): drop decoded plaintext held in memory.
+    /// The account is about to be locked, signed out or removed: drop decoded plaintext held in memory.
     case willLock(account: String)
+    /// "Lock now" is about to engage the app lock (`account.app_lock.lock` for this account): every
+    /// account open in the app is sealed, not only this one.
+    case willAppLock(account: String)
     /// The account is about to leave this device (sign-out or removal): purge everything it stored.
     case willRemove(account: String)
     /// The account is about to sign out or be removed from this device: clear what the node holds for it (push route).

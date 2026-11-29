@@ -14,8 +14,10 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
         case sending
         /// The SDK answered with a definite failure; only an explicit retry sends it again.
         case failed(AppFailure)
-        /// The user cancelled a media send before the SDK sent the message. The staged files stay
-        /// until the entry is sent again (with a new key) or discarded.
+        /// The user cancelled a media send before its request could have been sent. The staged files
+        /// stay until the entry is sent again (with a new key) or discarded. An entry from an older
+        /// build may be cancelled after its request was sealed: "Send again" then first proves that
+        /// the message never went out, or the row becomes "Sending stopped.".
         case cancelled
     }
     /// How far an in-flight media send is: staged bytes handed to the SDK, then
@@ -39,9 +41,11 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     public static let userCancelled = "user_cancelled"
     /// The failure a media send answers when the user deleted it for everyone while it uploaded.
     public static let userDeleted = "user_deleted"
-    /// The failure a media send answers when the SDK refused to upload its prepares and none of them
-    /// proved after the cancel that the message never went out: it becomes an undecided delete.
-    public static let uploadRejectedUndecided = "upload_rejected_undecided"
+    /// The state of a send the phone stopped after its request may have been sent, because it would
+    /// need a new key and no prepare proved after the phone's own cancel that the message never went
+    /// out ("Sending stopped.", "It may have reached the chat."). It keeps its key, body and prepares;
+    /// it offers "Delete for everyone" and "Remove from this phone", never Retry.
+    public static let sendStopped = "send_stopped"
     /// The state of a send the user deleted for everyone when that delete did not go through; Retry
     /// tries the delete again, never the send.
     public static let deleteFailed = "delete_failed"
@@ -73,6 +77,9 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     /// The send was prepared again under a new key after its prepares expired; a second expiry
     /// is shown as a failure.
     public var reprepared: Bool
+    /// After the phone's own cancel at least one prepare of this key read `fenced`, so the message
+    /// never went out under it: sealed before the entry is sent again under a new key.
+    public var fencedProof: Bool
     /// The user confirmed "Delete for everyone" while it uploaded. Kept in the sealed entry: the
     /// delete is finished after a lock or relaunch, and the entry is never sent again.
     public var deleting: Bool
@@ -89,15 +96,16 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
         case notDone
     }
     public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil, paused: Bool = false, prepareIDs: [String] = [],
-                prepareGenerations: [UInt64] = [], reprepared: Bool = false, deleting: Bool = false, deleteMessage: String? = nil, deleteOutcome: DeleteOutcome? = nil) {
+                prepareGenerations: [UInt64] = [], reprepared: Bool = false, fencedProof: Bool = false, deleting: Bool = false, deleteMessage: String? = nil, deleteOutcome: DeleteOutcome? = nil) {
         self.operationID = operationID; self.text = text; self.created = created; self.state = state; self.groupID = groupID; self.media = media; self.progress = progress
-        self.paused = paused; self.prepareIDs = prepareIDs; self.prepareGenerations = prepareGenerations; self.sendBody = nil; self.reprepared = reprepared; self.deleting = deleting
+        self.paused = paused; self.prepareIDs = prepareIDs; self.prepareGenerations = prepareGenerations; self.sendBody = nil; self.reprepared = reprepared; self.fencedProof = fencedProof; self.deleting = deleting
         self.deleteMessage = deleteMessage; self.deleteOutcome = deleteOutcome
     }
-    /// A media send the user may still cancel: waiting in the queue, or in flight while its bytes
-    /// are being prepared.
+    /// A media send the user may still cancel on this phone alone: waiting in the queue, or in flight
+    /// while its bytes are being prepared, and only until its request may have been sent. After that
+    /// its Cancel is a delete for everyone (`cancelDeletesForEveryone`).
     public var cancellable: Bool {
-        guard !media.isEmpty, !paused, !deleting else { return false }
+        guard !media.isEmpty, !paused, !deleting, !mayHaveBeenIssued else { return false }
         switch (state, progress) {
         case (.queued, _), (.sending, .preparing?): return true
         default: return false
@@ -120,9 +128,21 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     public var deleteNotDone: Bool { deleting && deleteOutcome != nil }
     /// Core could not say whether the message reached anyone ("It may have reached the chat.").
     public var deleteMayHaveReached: Bool { deleting && deleteOutcome == .undecided }
-    /// Its `conversation.send` may have been issued (the prepares are sealed just before): an earlier
-    /// attempt may have reached some devices, so the row is never discarded locally.
-    public var mayHaveBeenIssued: Bool { !media.isEmpty && !prepareIDs.isEmpty }
+    /// Its `conversation.send` may have been issued (the prepares and the request are sealed just
+    /// before): an earlier attempt may have reached some devices, so the row is never discarded or
+    /// cancelled locally, and it is sent again under a new key only after a `fenced` proof.
+    public var mayHaveBeenIssued: Bool { !media.isEmpty && (!prepareIDs.isEmpty || sendBody != nil) }
+    /// The phone stopped the send after its request may have been sent ("Sending stopped.").
+    public var stopped: Bool { !deleting && state == .failed(.typedRefusal(Self.sendStopped)) }
+    /// "Remove from this phone" is offered: a delete for everyone that stopped, or a stopped send.
+    public var removableLocally: Bool { deleteNotDone || stopped }
+    /// Waiting, preparing, uploading or paused after its request may have been sent: its Cancel asks
+    /// "Delete for everyone?" and runs the delete, never a local cancel.
+    public var cancelDeletesForEveryone: Bool {
+        guard !media.isEmpty, !deleting else { return false }
+        if uploading || resumable { return true }
+        return mayHaveBeenIssued && (state == .queued || state == .sending)
+    }
     /// "Not sent" after its message may have been issued: Retry, or "Delete for everyone"; no local discard.
     public var notSentAfterIssue: Bool {
         guard mayHaveBeenIssued, !deleting else { return false }
@@ -133,8 +153,24 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     }
     /// Past the point where a cancel only stops preparation: stopping now deletes the message for
     /// everyone.
-    public var deletableWhileSending: Bool { uploading || resumable || notSentAfterIssue }
+    public var deletableWhileSending: Bool { cancelDeletesForEveryone || notSentAfterIssue }
+    /// Sending it again needs a new key (a cancelled send, or one whose prepares the SDK refused or
+    /// let expire). Such an entry whose request may have been sent gets the new key only after a
+    /// `fenced` proof; otherwise it stays under its key.
+    var needsNewKey: Bool {
+        guard !media.isEmpty, !deleting else { return false }
+        switch state {
+        case .cancelled, .failed(.typedRefusal("upload_rejected")): return true
+        case .failed(.typedRefusal(Self.sendStopped)): return false
+        case .failed(let failure): return fencedProof && failure != .localStorage
+        case .queued, .sending: return false
+        }
+    }
 }
+
+/// The outbox refused to read or write an account: it is sealed (locked) and only the unlock pass
+/// opens it again. Nothing of it was decrypted or loaded.
+enum OutboxStoreRefusal: Error, Equatable { case sealed }
 
 /// What a cancel request did to an outbox entry.
 public enum OutboxCancel: Sendable, Equatable {
@@ -193,10 +229,19 @@ actor ChatOutbox {
     private var deferred: [String: String] = [:]
     /// Deletes for everyone running now (`account NUL operation`), so one runs at a time per send.
     private var deleteClaims: Set<String> = []
+    /// Accounts sealed by a lock: nothing of them is read, written, decrypted or loaded until the
+    /// unlock pass opens them (`open`). Only sign-out and removal still read them, to erase them.
+    private var sealed: Set<String> = []
+    /// Sends whose "Send again" needed a new key while the cancel-then-read could not decide
+    /// (`account NUL operation`); it runs again at the next open or connection. Memory only.
+    private var newKeyPending: Set<String> = []
     init(vault: ChatVault? = nil, draftPause: Duration = .milliseconds(400)) { self.vault = vault; self.draftPause = draftPause }
 
-    private func account(_ id: String) async -> Account {
+    /// The account's state, restored from the sealed vault on first use; nil while it is sealed
+    /// (`force` only for sign-out and removal, which erase it).
+    private func account(_ id: String, force: Bool = false) async -> Account? {
         if let known = accounts[id] { return known }
+        guard force || !sealed.contains(id) else { return nil }
         if let running = loading[id] { return await running.value }
         let task = Task { [vault] in
             guard let vault else { return Account() }
@@ -209,11 +254,13 @@ actor ChatOutbox {
         let value = await task.value
         loading[id] = nil
         if let known = accounts[id] { return known }
+        // Sealed while the vault was read: the copy is not kept.
+        guard force || !sealed.contains(id) else { return nil }
         accounts[id] = value
         return value
     }
-    private func update(_ id: String, persist: Bool = true, _ change: (inout Account) -> Void) async {
-        _ = await account(id)
+    private func update(_ id: String, persist: Bool = true, force: Bool = false, _ change: (inout Account) -> Void) async {
+        guard await account(id, force: force) != nil else { return }
         change(&accounts[id, default: Account()])
         if persist { await write(id) }
     }
@@ -227,24 +274,30 @@ actor ChatOutbox {
     /// the memory copy authoritative; the next change writes again.
     private func write(_ id: String) async {
         draftWrites[id]?.cancel(); draftWrites[id] = nil
-        guard let vault else { return }
+        // Not in memory (sealed, or never loaded): an empty snapshot would erase the sealed file.
+        guard let vault, accounts[id] != nil else { return }
         try? await vault.save(id, snapshot(id))
     }
 
     // MARK: Queue
 
-    func entries(_ account: String, _ conversation: String) async -> [OutboxEntry] { await self.account(account).queues[conversation] ?? [] }
+    func entries(_ account: String, _ conversation: String) async -> [OutboxEntry] { await self.account(account)?.queues[conversation] ?? [] }
 
-    func allEntries(_ account: String) async -> [OutboxEntry] { await self.account(account).queues.values.flatMap { $0 } }
+    func allEntries(_ account: String) async -> [OutboxEntry] { await self.account(account)?.queues.values.flatMap { $0 } ?? [] }
+
+    /// One entry, or nil (none, or the account is sealed).
+    func entry(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
+        await self.account(account)?.queues[conversation]?.first { $0.operationID == operationID }
+    }
 
     /// Conversations with entries waiting to be sent automatically (a paused entry waits for the user).
     func pendingConversations(_ account: String) async -> [String] {
-        await self.account(account).queues.filter { $0.value.contains { $0.state == .queued && !$0.paused && !$0.deleting } }.keys.sorted()
+        await self.account(account)?.queues.filter { $0.value.contains { $0.state == .queued && !$0.paused && !$0.deleting } }.keys.sorted() ?? []
     }
 
     /// Conversations with a delete for everyone waiting to be finished.
     func deletionConversations(_ account: String) async -> [String] {
-        await self.account(account).queues.filter { $0.value.contains { $0.deletingNow } }.keys.sorted()
+        await self.account(account)?.queues.filter { $0.value.contains { $0.deletingNow } }.keys.sorted() ?? []
     }
 
     /// The flush waiting for this send goes on with the entries behind it, while the send stays in
@@ -256,7 +309,7 @@ actor ChatOutbox {
     /// Marks a media send that has started uploading as deleted for everyone and returns it; nil
     /// when there is no such send (it may have just been admitted, see `admittedMessage`).
     func markDeleting(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
-        guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
               let entry = accounts[account]?.queues[conversation]?[index], !entry.media.isEmpty else { return nil }
         if entry.deleting { return entry }
         guard entry.state == .sending || entry.state == .queued || entry.notSentAfterIssue else { return nil }
@@ -316,7 +369,7 @@ actor ChatOutbox {
 
     /// Puts a delete for everyone that stopped back for another run. False when the entry is not one.
     func retryDeletion(_ account: String, _ conversation: String, operationID: String) async -> Bool {
-        guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
               accounts[account]?.queues[conversation]?[index].deleting == true else { return false }
         if accounts[account]?.queues[conversation]?[index].deleteOutcome != nil {
             await update(account) { $0.queues[conversation]?[index].deleteOutcome = nil; $0.queues[conversation]?[index].state = .queued }
@@ -356,10 +409,10 @@ actor ChatOutbox {
         }
     }
 
-    /// Removes a delete for everyone that stopped ("Remove from this phone") and returns it, so the
-    /// caller erases its staged files. Nil when the entry is not such a delete.
+    /// Removes a delete for everyone that stopped, or a stopped send ("Remove from this phone"), and
+    /// returns it, so the caller erases its staged files. Nil when the entry is neither.
     func removeStoppedDeletion(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
-        guard let entry = await self.account(account).queues[conversation]?.first(where: { $0.operationID == operationID }), entry.deleteNotDone,
+        guard let entry = await self.account(account)?.queues[conversation]?.first(where: { $0.operationID == operationID }), entry.removableLocally,
               !deleteClaims.contains(account + "\u{0}" + operationID) else { return nil }
         await update(account) { $0.queues[conversation]?.removeAll { $0.operationID == operationID } }
         return entry
@@ -368,7 +421,7 @@ actor ChatOutbox {
     /// Marks a media entry paused or resumed; returns the entry as it is now, or nil when there is
     /// no such media entry.
     func setPaused(_ account: String, _ conversation: String, operationID: String, paused: Bool) async -> OutboxEntry? {
-        guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
               accounts[account]?.queues[conversation]?[index].media.isEmpty == false else { return nil }
         await update(account) { $0.queues[conversation]?[index].paused = paused }
         // A flush waiting for this upload goes on with the entries behind it.
@@ -377,9 +430,11 @@ actor ChatOutbox {
     }
 
     /// Records the prepares a media send has begun, with their generations, and the exact request
-    /// object it is about to issue (sealed with the entry before the call).
-    func recordPrepares(_ account: String, _ conversation: String, operationID: String, prepares: [(id: String, generation: UInt64)], body: JSONValue?) async {
-        guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+    /// object it is about to issue (sealed with the entry before the call). Refused while the
+    /// account is sealed: the vault is not opened for it.
+    func recordPrepares(_ account: String, _ conversation: String, operationID: String, prepares: [(id: String, generation: UInt64)], body: JSONValue?) async throws(OutboxStoreRefusal) {
+        guard !sealed.contains(account) else { throw .sealed }
+        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
               let entry = accounts[account]?.queues[conversation]?[index],
               entry.prepareIDs != prepares.map(\.id) || entry.prepareGenerations != prepares.map(\.generation) || (body != nil && entry.sendBody != body) else { return }
         await update(account) {
@@ -389,15 +444,28 @@ actor ChatOutbox {
     }
 
     func enqueue(_ account: String, _ conversation: String, entry: OutboxEntry) async {
-        guard !(await self.account(account).queues[conversation] ?? []).contains(where: { $0.operationID == entry.operationID }) else { return }
+        guard !(await self.account(account)?.queues[conversation] ?? []).contains(where: { $0.operationID == entry.operationID }) else { return }
         await update(account) { $0.queues[conversation, default: []].append(entry) }
     }
 
+    /// Updates the generations stored for the entry's prepares from what the SDK answered last (the
+    /// purge cancels with them). Refused while the account is sealed.
+    func updateGenerations(_ account: String, _ conversation: String, operationID: String, _ generations: [String: UInt64]) async throws(OutboxStoreRefusal) {
+        guard !sealed.contains(account) else { throw .sealed }
+        guard !generations.isEmpty, let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+              let entry = accounts[account]?.queues[conversation]?[index], entry.prepareGenerations.count == entry.prepareIDs.count else { return }
+        let updated = zip(entry.prepareIDs, entry.prepareGenerations).map { generations[$0.0] ?? $0.1 }
+        guard updated != entry.prepareGenerations else { return }
+        await update(account) { $0.queues[conversation]?[index].prepareGenerations = updated }
+    }
+
     /// Marks a waiting media entry cancelled. Returns nil for an entry in flight (the caller asks
-    /// the media engine to stop it) and `.unknown` when there is nothing to cancel.
+    /// the media engine to stop it), `.tooLate` for an entry whose request may have been sent (its
+    /// cancel is a delete for everyone) and `.unknown` when there is nothing to cancel.
     func cancel(_ account: String, _ conversation: String, operationID: String) async -> OutboxCancel? {
-        guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
               let entry = accounts[account]?.queues[conversation]?[index], !entry.media.isEmpty, !entry.deleting else { return .unknown }
+        if entry.mayHaveBeenIssued, entry.state != .cancelled { return .tooLate }
         switch entry.state {
         case .queued:
             await update(account) { $0.queues[conversation]?[index].state = .cancelled }
@@ -412,31 +480,80 @@ actor ChatOutbox {
     /// media send whose message may have been issued is never discarded: only its delete for
     /// everyone (or "Remove from this phone" once that delete stopped) removes it.
     func discard(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
-        guard let entry = await self.account(account).queues[conversation]?.first(where: { $0.operationID == operationID }), entry.state != .sending,
+        guard let entry = await self.account(account)?.queues[conversation]?.first(where: { $0.operationID == operationID }), entry.state != .sending,
               !entry.mayHaveBeenIssued else { return nil }
         await update(account) { $0.queues[conversation]?.removeAll { $0.operationID == operationID } }
         return entry
     }
 
-    /// Puts a failed entry back with its key. A cancelled entry goes back under a new key: its
-    /// prepares were cancelled in the SDK, so the same item keys would not stream again.
+    /// Puts a failed entry back with its key. An entry whose prepares were cancelled, refused or let
+    /// expire goes back under a new key (the same item keys would not stream again), but one whose
+    /// request may have been sent only with a sealed `fenced` proof: without it nothing changes here
+    /// (the repository first runs the cancel-then-read). A stopped send is never sent again.
     func requeue(_ account: String, _ conversation: String, operationID: String) async {
-        guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
               let entry = accounts[account]?.queues[conversation]?[index] else { return }
+        if entry.needsNewKey {
+            guard entry.fencedProof || !entry.mayHaveBeenIssued else { return }
+            await update(account) { $0.queues[conversation]?[index] = Self.fresh(entry, reprepared: false) }
+            return
+        }
         switch entry.state {
-        // A failed delete for everyone is retried as a delete, never sent.
-        case .failed where entry.deleting: return
-        // The SDK refused the upload of these prepares; they were cancelled, so a retry prepares again.
-        case .failed(.typedRefusal("upload_rejected")):
-            let fresh = OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued, groupID: entry.groupID, media: entry.media)
-            await update(account) { $0.queues[conversation]?[index] = fresh }
+        // A failed delete for everyone is retried as a delete, never sent; a stopped send is not sent again.
+        case .failed where entry.deleting || entry.stopped: return
         case .failed(let failure) where failure != .localStorage:
             await update(account) { $0.queues[conversation]?[index].state = .queued }
-        case .cancelled:
-            let fresh = OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued, groupID: entry.groupID, media: entry.media)
-            await update(account) { $0.queues[conversation]?[index] = fresh }
         default: return
         }
+    }
+
+    /// The same send under a new key, with no prepares and no request.
+    private static func fresh(_ entry: OutboxEntry, reprepared: Bool) -> OutboxEntry {
+        OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued, groupID: entry.groupID, media: entry.media, reprepared: reprepared)
+    }
+
+    /// The entry whose "Send again" or Retry needs a new key while its request may have been sent and
+    /// no `fenced` proof is sealed: the repository runs the cancel-then-read before `requeue`.
+    func newKeyCandidate(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
+        guard let entry = await self.entry(account, conversation, operationID: operationID), entry.needsNewKey, entry.mayHaveBeenIssued, !entry.fencedProof else { return nil }
+        return entry
+    }
+
+    /// Seals the proof that the message never went out under this key (a prepare read `fenced` after
+    /// the phone's cancel), before the entry is sent again under a new key. Refused while sealed.
+    func sealFencedProof(_ account: String, _ conversation: String, operationID: String) async throws(OutboxStoreRefusal) {
+        guard !sealed.contains(account) else { throw .sealed }
+        newKeyPending.remove(account + "\u{0}" + operationID)
+        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+              accounts[account]?.queues[conversation]?[index].deleting == false else { return }
+        await update(account) { $0.queues[conversation]?[index].fencedProof = true }
+    }
+
+    /// Stops a send whose request may have been sent and that would need a new key without a proof:
+    /// it keeps its key, body and prepares as "Sending stopped.", or, when the person had confirmed
+    /// the delete for everyone, stays with that delete. Refused while sealed.
+    func stop(_ account: String, _ conversation: String, operationID: String) async throws(OutboxStoreRefusal) {
+        guard !sealed.contains(account) else { throw .sealed }
+        newKeyPending.remove(account + "\u{0}" + operationID)
+        guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+              accounts[account]?.queues[conversation]?[index].deleting == false else { return }
+        await update(account) { $0.queues[conversation]?[index].state = .failed(.typedRefusal(OutboxEntry.sendStopped)) }
+    }
+
+    /// The cancel-then-read of a "Send again" could not decide: it runs again at the next open or
+    /// connection. Nothing of the row changes.
+    func markNewKeyPending(_ account: String, operationID: String) { newKeyPending.insert(account + "\u{0}" + operationID) }
+
+    /// The entries whose undecided "Send again" runs again now.
+    func pendingNewKeys(_ account: String) async -> [(conversation: String, entry: OutboxEntry)] {
+        let prefix = account + "\u{0}"
+        let operations = Set(newKeyPending.filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) })
+        guard !operations.isEmpty, let state = await self.account(account) else { return [] }
+        var found: [(String, OutboxEntry)] = []
+        for (conversation, entries) in state.queues { for entry in entries where operations.contains(entry.operationID) && entry.needsNewKey && !entry.fencedProof { found.append((conversation, entry)) } }
+        let present = Set(found.map(\.1.operationID))
+        for operation in operations where !present.contains(operation) { newKeyPending.remove(prefix + operation) }
+        return found
     }
 
     /// Sends queued entries oldest first until one cannot be admitted. An offline or unknown
@@ -448,8 +565,7 @@ actor ChatOutbox {
     func flush(_ account: String, _ conversation: String, send: @escaping @Sendable (OutboxEntry) async -> RepositoryResult<SendOutcome>,
                settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void = { _, _, _ in }) async -> [SendOutcome] {
         let scope = account + "\u{0}" + conversation
-        _ = await self.account(account)
-        guard flushing[scope] == nil else { return [] }
+        guard await self.account(account) != nil, flushing[scope] == nil else { return [] }
         let token = UUID(); flushing[scope] = token
         defer { if flushing[scope] == token { flushing[scope] = nil } }
         var admitted: [SendOutcome] = []
@@ -510,23 +626,29 @@ actor ChatOutbox {
             await write(account)
             return (nil, false)
         }
+        // The media engine answers these three for a send whose request may have been sent only after
+        // its own cancel-then-read found a prepare `fenced` (the message never went out under this
+        // key); that proof is sealed first. Otherwise it answers `sendStopped` or keeps the send waiting.
+        let current = accounts[account]?.queues[conversation]?[position]
+        if current?.mayHaveBeenIssued == true, case .failure(.typedRefusal(let code)) = result, [OutboxEntry.userCancelled, "expired", "upload_rejected"].contains(code) {
+            // Kept in the same sealed write as the new key or the failure below.
+            accounts[account]?.queues[conversation]?[position].fencedProof = true
+        }
         switch result {
         case .failure(.typedRefusal(OutboxEntry.userCancelled)):
             accounts[account]?.queues[conversation]?[position].state = .cancelled
         case .failure(.typedRefusal(OutboxEntry.userDeleted)):
             accounts[account]?.queues[conversation]?.remove(at: position)
             for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
-        case .failure(.typedRefusal(OutboxEntry.uploadRejectedUndecided)):
-            accounts[account]?.queues[conversation]?[position].deleting = true
-            accounts[account]?.queues[conversation]?[position].deleteOutcome = .undecided
-            accounts[account]?.queues[conversation]?[position].state = .failed(.typedRefusal(OutboxEntry.deleteFailed))
+        // Stopped after its request may have been sent: it keeps its key, body and prepares.
+        case .failure(.typedRefusal(OutboxEntry.sendStopped)):
+            accounts[account]?.queues[conversation]?[position].state = .failed(.typedRefusal(OutboxEntry.sendStopped))
         // The prepares passed their deadline, or the SDK refused their upload (a replay after a lock
-        // can meet an upload that never stopped; its prepares were cancelled): prepare once more from
-        // the staged files under a new key.
+        // can meet an upload that never stopped): with the proof above, or when nothing was sealed
+        // for the key, prepare once more from the staged files under a new key.
         case .failure(.typedRefusal("expired")) where !entry.media.isEmpty && !entry.reprepared,
              .failure(.typedRefusal("upload_rejected")) where !entry.media.isEmpty && !entry.reprepared:
-            accounts[account]?.queues[conversation]?[position] = OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued,
-                                                                              groupID: entry.groupID, media: entry.media, reprepared: true)
+            accounts[account]?.queues[conversation]?[position] = Self.fresh(entry, reprepared: true)
         case .success(let outcome) where outcome.state == .submitted:
             // The staged files go only now: a result that lands while the account is sealed is
             // dropped, and the sealed copy resent after unlock still finds its files (the SDK answers
@@ -552,7 +674,7 @@ actor ChatOutbox {
 
     // MARK: Drafts
 
-    func draft(_ account: String, _ conversation: String) async -> String { await self.account(account).drafts[conversation] ?? "" }
+    func draft(_ account: String, _ conversation: String) async -> String { await self.account(account)?.drafts[conversation] ?? "" }
 
     func saveDraft(_ account: String, _ conversation: String, text: String) async {
         await update(account, persist: false) { $0.drafts[conversation] = text.isEmpty ? nil : text }
@@ -567,29 +689,41 @@ actor ChatOutbox {
 
     // MARK: Revokes
 
-    func revokes(_ account: String) async -> [String] { await self.account(account).revokes }
+    func revokes(_ account: String) async -> [String] { await self.account(account)?.revokes ?? [] }
     func addRevoke(_ account: String, message: String) async {
-        guard !(await self.account(account).revokes.contains(message)) else { return }
+        guard let state = await self.account(account), !state.revokes.contains(message) else { return }
         await update(account) { $0.revokes.append(message) }
     }
     func removeRevoke(_ account: String, message: String) async { await update(account) { $0.revokes.removeAll { $0 == message } } }
 
     // MARK: Lifecycle
 
-    /// Writes pending changes and drops the account from memory; the next use restores it.
+    /// Writes pending changes, drops the account from memory and refuses to load it again until the
+    /// unlock pass opens it (`open`).
     func seal(_ account: String) async {
+        sealed.insert(account)
         if accounts[account] != nil { await write(account) }
         accounts[account] = nil
         for scope in flushing.keys where scope.hasPrefix(account + "\u{0}") { flushing[scope] = nil }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
     }
 
+    /// The explicit open of the unlock pass: the account may be read and written again.
+    func open(_ account: String) { sealed.remove(account) }
+
+    /// Whether the account is sealed (tests).
+    func isSealed(_ account: String) -> Bool { sealed.contains(account) }
+
+    /// Accounts whose decoded state is in memory.
+    func loadedAccounts() -> [String] { Array(accounts.keys) }
+
     /// Sign-out: drops the account's media sends (and their deletes) from the queue and returns them,
-    /// so the caller cancels their prepares and erases their files. Text sends and drafts stay.
+    /// so the caller cancels their prepares and erases their files. Text sends and drafts stay. It
+    /// reads a sealed account too (to erase it); the lock that follows seals it again.
     func purgeMedia(_ account: String) async -> [OutboxEntry] {
-        let entries = await self.account(account).queues.values.flatMap { $0 }.filter { !$0.media.isEmpty }
+        let entries = (await self.account(account, force: true)?.queues.values.flatMap { $0 } ?? []).filter { !$0.media.isEmpty }
         guard !entries.isEmpty else { return [] }
-        await update(account) { state in for conversation in state.queues.keys { state.queues[conversation]?.removeAll { !$0.media.isEmpty } } }
+        await update(account, force: true) { state in for conversation in state.queues.keys { state.queues[conversation]?.removeAll { !$0.media.isEmpty } } }
         for key in deferred.keys where key.hasPrefix(account + "\u{0}") { deferred[key] = nil }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
         return entries
@@ -597,7 +731,7 @@ actor ChatOutbox {
 
     /// Drops everything of the account: memory, the sealed file and its keychain key.
     func purge(_ account: String) async -> [OutboxEntry] {
-        let entries = await self.account(account).queues.values.flatMap { $0 }
+        let entries = await self.account(account, force: true)?.queues.values.flatMap { $0 } ?? []
         draftWrites[account]?.cancel(); draftWrites[account] = nil
         accounts[account] = nil
         for key in deferred.keys where key.hasPrefix(account + "\u{0}") { deferred[key] = nil }

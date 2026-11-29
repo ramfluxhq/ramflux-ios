@@ -168,6 +168,18 @@ actor ChatMediaEngine {
     private var stepAside: [String: @Sendable () async -> Void] = [:]
     /// Checks after a replay has started that resume a pause the SDK carried over from a drain.
     private var nudges: [String: Task<Void, Never>] = [:]
+    /// Entries (`account NUL operation`) with a cancel-then-read running (a new-key decision or a
+    /// delete for everyone), and the runs waiting for it: one at a time per entry, because a cancel
+    /// does not move the generation and a read followed by a cancel is not atomic.
+    private var entryRuns: [String: [CheckedContinuation<Void, Never>]] = [:]
+    /// The last generation the SDK reported for each prepare (status and cancel replies), stored in
+    /// the entry for the purge.
+    private var knownGenerations: [String: UInt64] = [:]
+    /// Hides of known messages ("Remove from this phone") that met a closed account, per account:
+    /// sent at its next open. Memory only.
+    private var deferredHides: [String: [(conversation: String, message: String, operationID: String)]] = [:]
+    /// Test seam: when false, pauses the SDK made on its own are never resumed by this client.
+    private var systemResumes = true
     static let mediaSendLane = 16
     /// Waits (ms) after a replay starts before each check for a pause the SDK carried over.
     static let replayChecks = [1_000, 3_000, 8_000, 20_000]
@@ -210,6 +222,9 @@ actor ChatMediaEngine {
 
     /// The one gate: the account is open and has not been closed since `epoch` began.
     func isOpen(_ account: String, _ epoch: UInt64) -> Bool { open.contains(account) && epochs[account] == epoch }
+
+    /// The accounts open here (the app lock seals every one of them).
+    func openAccounts() -> [String] { open.sorted() }
 
     /// The account's current epoch while it is open; nil while it is not.
     func openEpoch(_ account: String) -> UInt64? {
@@ -289,7 +304,7 @@ actor ChatMediaEngine {
     /// paused the send or deleted it. A resume that returns after the user paused meanwhile is
     /// followed by the pause again, so the user's choice wins.
     private func resumeSystemPause(_ key: String, prepares: [String], epoch: UInt64) async {
-        guard let upload = uploads[key], isOpen(upload.account, epoch), !userPaused.contains(key), !deleteRequested.contains(key), !prepares.isEmpty else { return }
+        guard systemResumes, let upload = uploads[key], isOpen(upload.account, epoch), !userPaused.contains(key), !deleteRequested.contains(key), !prepares.isEmpty else { return }
         if let aside = stepAside.removeValue(forKey: key) { await aside() }
         for prepare in prepares {
             // The user may have paused, or the account locked, while the previous call ran.
@@ -360,6 +375,7 @@ actor ChatMediaEngine {
     /// and leaves it paused; one that never stopped would refuse the replay of its send. A resume
     /// that returns after the user paused that send meanwhile is followed by the pause again.
     func resumeListedPauses(_ account: String, prepares: [String], epoch: UInt64, userPaused: @Sendable (String) async -> Bool) async {
+        guard systemResumes else { return }
         for prepare in prepares where listedPaused[account]?.contains(prepare) == true {
             guard isOpen(account, epoch) else { return }
             listedPaused[account]?.remove(prepare)
@@ -397,7 +413,9 @@ actor ChatMediaEngine {
     func forgetDelete(_ account: String, operationID: String) {
         let key = account + "\u{0}" + operationID
         learned[key] = nil
-        if uploads[key] == nil, !cancellable.contains(key) { deleteRequested.remove(key) }
+        // A send of this key still running here (preparing, a replay included) keeps the ban, so it
+        // never issues its request after the delete ended.
+        if uploads[key] == nil, begun[key] == nil { deleteRequested.remove(key) }
     }
 
     /// Pauses (or resumes) every prepare of a send that is uploading in this process
@@ -558,8 +576,12 @@ actor ChatMediaEngine {
         }
     }
 
+    /// Test seam: stops (or allows again) every resume of a pause the SDK made on its own.
+    func setSystemResumes(_ enabled: Bool) { systemResumes = enabled }
+
     /// Asks a running media send to stop while it is still preparing. Returns false when the send
-    /// is not running here or has reached `conversation.send`, which cannot be taken back.
+    /// is not running here, is a replay, or has sealed its request (from then on its request may have
+    /// been sent, and its cancel is a delete for everyone).
     func requestCancel(_ account: String, operationID: String) -> Bool {
         let key = account + "\u{0}" + operationID
         guard cancellable.contains(key) else { return false }
@@ -593,16 +615,18 @@ actor ChatMediaEngine {
     /// the user paused it. `systemPaused` lets the queue go on with later messages while such a pause
     /// is resumed or while the send waits for an earlier copy of itself. The staged files stay; the
     /// outbox erases them when it records the admitted send.
-    func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool = false,
-              prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> Void = { _, _ in }, systemPaused: @escaping @Sendable () async -> Void = {}) async -> RepositoryResult<SendOutcome> {
+    func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool = false, recorded: [String] = [],
+              prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> Bool = { _, _ in true }, systemPaused: @escaping @Sendable () async -> Void = {}) async -> RepositoryResult<SendOutcome> {
         // Not open (never unlocked, or locked since the flush began): nothing is called; the entry stays queued.
         guard let epoch = openEpoch(account) else { return .failure(.locked) }
-        let first = await sendOnce(account, epoch: epoch, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay, prepared: prepared, systemPaused: systemPaused)
+        let first = await sendOnce(account, epoch: epoch, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay,
+                                   recorded: recorded, prepared: prepared, systemPaused: systemPaused)
         // `large_attachments`: the account has not enabled attachments with its node yet. Enable once
         // and send again with the same key; a second refusal is shown.
         guard first == .failure(.typedRefusal("large_attachments")) else { return first }
         enabled.remove(account)
-        return await sendOnce(account, epoch: epoch, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay, prepared: prepared, systemPaused: systemPaused)
+        return await sendOnce(account, epoch: epoch, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay,
+                              recorded: recorded, prepared: prepared, systemPaused: systemPaused)
     }
 
     /// The `conversation.send` body of a media send; the delete's replay sends it byte for byte again.
@@ -613,13 +637,16 @@ actor ChatMediaEngine {
     }
 
     private func sendOnce(_ account: String, epoch: UInt64, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool,
-                          prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> Void, systemPaused: @escaping @Sendable () async -> Void) async -> RepositoryResult<SendOutcome> {
+                          recorded earlier: [String], prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> Bool,
+                          systemPaused: @escaping @Sendable () async -> Void) async -> RepositoryResult<SendOutcome> {
         guard (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
         guard isOpen(account, epoch) else { return .failure(.locked) }
         let key = account + "\u{0}" + operationID
         // Deleted for everyone before it ran: never issued again.
         guard !deleteRequested.contains(key) else { return .failure(.typedRefusal(OutboxEntry.userDeleted)) }
-        cancellable.insert(key); begun[key] = []
+        // A replay's request may have been sent before: it is never cancelled locally.
+        if !replay { cancellable.insert(key) }
+        begun[key] = []
         var laned = false, issued = false, recorded = false
         defer {
             if laned { releaseLane() }
@@ -645,7 +672,14 @@ actor ChatMediaEngine {
             // The prepares and the exact request object are sealed with the entry before
             // `conversation.send` is issued; a delete sends that object again, never one rebuilt.
             let body = Self.sendBody(conversation: conversation, caption: caption, prepares: running.map(\.id), groupID: groupID)
-            await prepared(begun[key] ?? [], body); recorded = true
+            try checkCancel(key)
+            // The gate right before the sealed write: a lock since the last call leaves nothing
+            // recorded and nothing issued, so the entry keeps its key for the next attempt.
+            guard isOpen(account, epoch) else { return .failure(.locked) }
+            // From the sealed request on, the send may have been issued: no local cancel any more.
+            cancellable.remove(key)
+            guard await prepared(begun[key] ?? [], body) else { return .failure(.locked) }
+            recorded = true
             try checkCancel(key)
             laned = await acquireLane(key)
             if laneDropped.remove(key) != nil { return .failure(.locked) }
@@ -674,25 +708,39 @@ actor ChatMediaEngine {
                 // Stopped by the delete before its message was issued: the prepares it began are
                 // sealed with the entry so the delete can cancel them; whatever the call answered
                 // otherwise proves nothing about an earlier copy of this send.
-                if !issued, !recorded, let started = begun[key], !started.isEmpty { await prepared(started, nil) }
+                // The gate right before the sealed write: nothing is written for a closed account.
+                if !issued, !recorded, let started = begun[key], !started.isEmpty, isOpen(account, epoch) { _ = await prepared(started, nil) }
                 return .failure(.typedRefusal(OutboxEntry.userDeleted))
             }
             if cancelRequested.contains(key) {
-                // Read first: a prepare already `cleaning` or `fenced` is never cancelled again.
+                // Only a send that never sealed its request gets here. Read first: a prepare already
+                // `cleaning` or `fenced` is never cancelled again.
                 for prepare in begun[key] ?? [] { _ = await cancelOnce(prepare.id, account: account, epoch: epoch) }
                 return .failure(.typedRefusal(OutboxEntry.userCancelled))
             }
-            if Self.code(error) == "upload_rejected" {
-                // The SDK refused to upload these prepares, for example because an upload of them that a
-                // lock left paused is still registered. They are read and cancelled (never one already
-                // `cleaning` or `fenced`); only when one ends `fenced` (so the message never went out) does
-                // the outbox prepare the send once more under a new key. Otherwise nobody can say whether
-                // an earlier copy reached the chat, and the row becomes "Not deleted for everyone.".
-                var after: [CancelResult] = []
-                for prepare in begun[key] ?? [] { after.append(await cancelOnce(prepare.id, account: account, epoch: epoch)) }
-                if !after.contains(.state("fenced")) { return .failure(.typedRefusal(OutboxEntry.uploadRejectedUndecided)) }
-            }
             let failure = issued ? Self.issuedSendFailure(error) : MediaRefusal.sendFailure(Self.code(error), failure: AppFailure.map(error))
+            if case .typedRefusal(let code) = failure, Self.newKeyRefusals.contains(code) {
+                // Sending this again needs a new key (the prepares expired, their upload was refused, or
+                // they were cancelled). The new-key rule decides from the prepares after the phone's own
+                // cancel-then-read.
+                let ids = Self.ordered(earlier + (begun[key] ?? []).map(\.id))
+                let mayHaveBeenIssued = replay || recorded || issued || !earlier.isEmpty
+                guard mayHaveBeenIssued else {
+                    // Nothing was sealed for this key and no request was issued: the prepares it began
+                    // are cancelled, and the send may go again under a new key.
+                    for prepare in ids { _ = await cancelOnce(prepare, account: account, epoch: epoch) }
+                    return .failure(failure)
+                }
+                switch await decideNewKey(account, operationID: operationID, prepares: ids, epoch: epoch) {
+                // The message never went out under this key: the outbox seals that proof and goes on.
+                case .fenced: return .failure(failure)
+                case .stay:
+                    EventDiagnostics.note("media send stopped stage=\(stage) code=\(code)")
+                    return .failure(.typedRefusal(OutboxEntry.sendStopped))
+                // Undecided for now: the send waits under its key and is decided at the next attempt.
+                case .unknown: return .failure(.outcomeUnknown)
+                }
+            }
             EventDiagnostics.note("media send failed stage=\(stage) code=\(Self.code(error) ?? "none") mapped=\(failure) raw=\(EventDiagnostics.describe(error))")
             return .failure(failure)
         }
@@ -714,6 +762,59 @@ actor ChatMediaEngine {
     }
 
     static func fraction(_ done: UInt64, of total: UInt64) -> Double { total == 0 ? 1 : min(1, Double(done) / Double(total)) }
+
+    /// Refusals after which sending again needs a new key: they run the new-key rule.
+    static let newKeyRefusals: Set<String> = ["expired", "upload_rejected", OutboxEntry.userCancelled]
+    private static func ordered(_ ids: [String]) -> [String] {
+        var seen: Set<String> = []
+        return ids.filter { seen.insert($0).inserted }
+    }
+
+    // MARK: New-key rule
+
+    /// Whether a send whose request may have been issued may go again under a new key.
+    enum NewKeyDecision: Equatable, Sendable {
+        /// A prepare read `fenced` after the phone's cancel: the message never went out under the key.
+        case fenced
+        /// Every prepare `cleaning`, one the SDK does not know, or none recorded: the send keeps its key.
+        case stay
+        /// A state after the cancel is unknown: nothing changes; decided again at the next attempt.
+        case unknown
+    }
+
+    /// The cancel-then-read of the new-key rule: each prepare is read and cancelled unless it is
+    /// `cleaning` or `fenced` already (a wrong generation is read again once), then decided from the
+    /// states after the cancel. One run per entry at a time, also against a delete for everyone.
+    func decideNewKey(_ account: String, operationID: String, prepares: [String], epoch: UInt64) async -> NewKeyDecision {
+        let key = account + "\u{0}" + operationID
+        await beginEntryRun(key)
+        defer { endEntryRun(key) }
+        // A delete for everyone owns the entry (and never cancels after its delete): nothing here.
+        guard !deleteRequested.contains(key) else { return .unknown }
+        guard !prepares.isEmpty else { return .stay }
+        var after: [CancelResult] = []
+        for prepare in prepares { after.append(await cancelOnce(prepare, account: account, epoch: epoch)) }
+        if after.contains(.state("fenced")) { return .fenced }
+        if after.allSatisfy({ $0 == .state("cleaning") || $0 == .notOwner }) { return .stay }
+        return .unknown
+    }
+
+    /// The generations the SDK last reported for these prepares.
+    func reportedGenerations(_ prepares: [String]) -> [String: UInt64] {
+        var found: [String: UInt64] = [:]
+        for prepare in prepares { if let generation = knownGenerations[prepare] { found[prepare] = generation } }
+        return found
+    }
+
+    private func beginEntryRun(_ key: String) async {
+        guard entryRuns[key] != nil else { entryRuns[key] = []; return }
+        await withCheckedContinuation { entryRuns[key, default: []].append($0) }
+    }
+    private func endEntryRun(_ key: String) {
+        guard var waiting = entryRuns[key], !waiting.isEmpty else { entryRuns[key] = nil; return }
+        let next = waiting.removeFirst(); entryRuns[key] = waiting
+        next.resume()
+    }
 
     /// `conversation.send` of a prepared send, polled without a bridge worker so a long or paused
     /// upload never delays other calls. While the SDK still runs an earlier call with the same key
@@ -804,6 +905,8 @@ actor ChatMediaEngine {
         let key = request.account + "\u{0}" + request.operationID
         // No `conversation.send` of this send is issued any more except the replay below.
         deleteRequested.insert(key)
+        await beginEntryRun(key)
+        defer { endEntryRun(key) }
         var message = request.message ?? learned[key]
         if message == nil {
             guard !request.prepares.isEmpty else { return .undecided }
@@ -845,9 +948,11 @@ actor ChatMediaEngine {
             do { status = try await call(.attachmentPrepareStatus, account, epoch, body: .object(["prepare_id": .string(prepare)])) }
             catch { return Self.code(error) == "not_owner" ? .notOwner : .unknown }
             guard let state = status["state"]?.string, let generation = MessagePage.unsigned(status["generation"]) else { return .unknown }
+            knownGenerations[prepare] = generation
             if state == "cleaning" || state == "fenced" { return .state(state) }
             do {
                 let reply = try await call(.attachmentPrepareCancel, account, epoch, body: .object(["prepare_id": .string(prepare), "generation": .unsigned(generation)]))
+                if let replied = MessagePage.unsigned(reply["generation"]) { knownGenerations[prepare] = replied }
                 guard let after = reply["state"]?.string else { return .unknown }
                 return .state(after)
             } catch {
@@ -930,6 +1035,25 @@ actor ChatMediaEngine {
         }
     }
 
+    /// "Remove from this phone" of a row whose message is known: the scope-local delete under
+    /// `remove:<operation>`, gated right before the call (no await between the check and the call).
+    /// A closed account sends nothing: the hide waits in memory for the account's next open.
+    func hideLocally(_ account: String, conversation: String, message: String, operationID: String, epoch: UInt64) async {
+        guard isOpen(account, epoch) else { deferredHides[account, default: []].append((conversation, message, operationID)); return }
+        let body: JSONValue = .object(["conversation_id": .string(conversation), "message_id": .string(message), "scope": .string(MessageDeleteScope.local.rawValue)])
+        do { _ = try await call(.conversationDelete, account, epoch, body: body, operationID: "remove:" + operationID) }
+        catch {
+            if Self.transient(error) { deferredHides[account, default: []].append((conversation, message, operationID)) }
+            EventDiagnostics.note("media remove hide refused code=\(Self.code(error) ?? "none")")
+        }
+    }
+
+    /// Sends the hides that met a closed account (the unlock pass).
+    func applyDeferredHides(_ account: String, epoch: UInt64) async {
+        guard isOpen(account, epoch), let pending = deferredHides.removeValue(forKey: account) else { return }
+        for hide in pending { await hideLocally(account, conversation: hide.conversation, message: hide.message, operationID: hide.operationID, epoch: epoch) }
+    }
+
     /// Deletes for everyone a message core gave for a send admitted just before the request.
     func deleteAdmitted(_ account: String, conversation: String, operationID: String, message: String) async -> DeleteResult {
         guard let epoch = openEpoch(account) else { return .waiting }
@@ -946,6 +1070,7 @@ actor ChatMediaEngine {
     func purge(_ account: String, prepares: [(id: String, generation: UInt64)]) async {
         closeAccount(account)
         purged.insert(account)
+        deferredHides[account] = nil
         cancelAll(account)
         var handles = liveImports.removeValue(forKey: account) ?? []
         if let body = try? await gateway.call(.attachmentTransferList, account: account), case .array(let rows)? = body["transfers"] {

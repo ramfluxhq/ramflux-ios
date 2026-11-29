@@ -305,6 +305,43 @@ private func tinyPNG() throws -> URL {
         model.send(.disappeared)
     }
 
+    /// "Sending stopped." with "It may have reached the chat.": Delete for everyone and Remove, never
+    /// Retry, and not the first line of "Not deleted for everyone.". A waiting send whose request may
+    /// have been sent has no plain Cancel; its Cancel asks "Delete for everyone?".
+    @Test func stoppedRowOffersDeleteAndRemoveButNoRetry() async throws {
+        #expect(FeatureChatStrings.text("chat.media.sendStopped", locale: Locale(identifier: "en")) == "Sending stopped.")
+        #expect(FeatureChatStrings.text("chat.media.sendStopped", locale: Locale(identifier: "zh-CN")) == "发送已中止。")
+        #expect(FeatureChatStrings.text("chat.media.deleteMayHaveReached", locale: Locale(identifier: "en")) == "It may have reached the chat.")
+        #expect(FeatureChatStrings.text("chat.media.deleteMayHaveReached", locale: Locale(identifier: "zh-CN")) == "聊天中的其他人可能已收到。")
+        #expect(ChatMediaText.sendFailure(.typedRefusal(OutboxEntry.sendStopped), locale: Locale(identifier: "en")) == "Sending stopped.")
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        let file = MediaUpload(file: fake.outboxDirectory.appendingPathComponent("clip"), fileName: "clip.mp4", mime: "video/mp4")
+        let stopped = OutboxEntry(operationID: "stopped", text: "", created: 1, state: .failed(.typedRefusal(OutboxEntry.sendStopped)), media: [file], prepareIDs: ["p"])
+        let waiting = OutboxEntry(operationID: "waiting", text: "", created: 2, state: .queued, media: [file], prepareIDs: ["q"])
+        await fake.queue.enqueue("a", "c", entry: stopped); await fake.queue.enqueue("a", "c", entry: waiting)
+        await model.mirrorOutbox([])
+        let row = try #require(model.state.outbox.first { $0.operationID == "stopped" })
+        #expect(row.stopped); #expect(!row.deleteNotDone); #expect(!row.deleteMayHaveReached); #expect(row.removableLocally); #expect(row.deletableWhileSending)
+        // No Retry: the outbox does not send it again.
+        await fake.queue.requeue("a", "c", operationID: "stopped")
+        #expect(await fake.queue.entries("a", "c").first { $0.operationID == "stopped" }?.stopped == true)
+        model.send(.requestOutboxDelete("stopped"))
+        #expect(model.state.pendingOutboxDelete == "stopped")
+        model.send(.cancelOutboxDelete)
+        model.send(.requestOutboxRemove("stopped")); model.send(.confirmOutboxRemove); await model.settle()
+        #expect(await fake.removeLocalRequests == ["stopped"])
+        // The waiting send that may have been issued: no plain Cancel, its Cancel is the delete confirm.
+        let issued = try #require(model.state.outbox.first { $0.operationID == "waiting" })
+        #expect(!issued.cancellable); #expect(issued.cancelDeletesForEveryone)
+        model.send(.cancelOutbox("waiting"))
+        #expect(await fake.queue.entries("a", "c").first { $0.operationID == "waiting" }?.state == .queued)
+        model.send(.requestOutboxDelete("waiting"))
+        #expect(model.state.pendingOutboxDelete == "waiting")
+        model.send(.disappeared)
+    }
+
     @Test func confirmingADeleteWhileSendingShowsItRunningAndAFailedDeleteIsNeverShownAsDone() async throws {
         let fake = ChatFake()
         let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })

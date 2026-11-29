@@ -49,9 +49,10 @@ public protocol ChatRepository: Sendable {
     /// Puts a failed entry back into the queue with its original key and text, then flushes.
     func retryOutbox(account: String, conversation: String, operationID: String) async -> [SendOutcome]
     func discardOutbox(account: String, conversation: String, operationID: String) async -> Bool
-    /// Cancels a media send that has not reached `conversation.send`: a waiting entry at once, an
+    /// Cancels a media send whose request cannot have been sent yet: a waiting entry at once, an
     /// in-flight one after its current chunk (its prepares are cancelled in the SDK). The entry
-    /// stays as cancelled with its staged files until it is sent again or discarded.
+    /// stays as cancelled with its staged files until it is sent again or discarded. A send whose
+    /// request may have been sent is refused (`.tooLate`): its cancel is a delete for everyone.
     func cancelOutbox(account: String, conversation: String, operationID: String) async -> OutboxCancel
     /// Progress of the conversation's in-flight media sends; ends when the caller stops reading.
     func sendProgress(account: String, conversation: String) async -> AsyncStream<MediaSendProgress>
@@ -69,9 +70,10 @@ public protocol ChatRepository: Sendable {
     /// "Remove from this phone". A send admitted just before the request is deleted directly. False
     /// when there was nothing to delete or that direct delete failed.
     func deleteSendingOutbox(account: String, conversation: String, operationID: String) async -> Bool
-    /// "Remove from this phone" of a delete for everyone that stopped: the entry and its staged files
-    /// go, with no call for everyone (anyone who received the message keeps it). A known message is
-    /// also hidden here as "Delete from my devices" does. False when the entry is not such a delete.
+    /// "Remove from this phone" of a delete for everyone that stopped, or of a stopped send: the entry
+    /// and its staged files go, with no call for everyone (anyone who received the message keeps it).
+    /// A known message is also hidden here with the scope-local delete, as "Delete from my devices"
+    /// does. False when the entry is neither.
     func removeOutboxLocally(account: String, conversation: String, operationID: String) async -> Bool
     /// `expectedRevision` is the edit revision the caller saw (`MessageRecord.revision`); the SDK requires it.
     func edit(account: String, conversation: String, message: String, text: String, expectedRevision: Int64, operationID: String) async -> RepositoryResult<Void>
@@ -108,8 +110,15 @@ public protocol ChatRepository: Sendable {
     /// Restores the account's sealed unsent state after unlock and resumes queued sends in every
     /// conversation with their original operation ids, plus pending revokes.
     func resumeAfterUnlock(account: String) async -> [SendOutcome]
-    /// Writes unsent state to the sealed vault and drops it from memory (app lock).
+    /// Writes unsent state to the sealed vault and drops it from memory (a lock of this account).
     func sealForLock(account: String) async
+    /// The app lock: every account open here is sealed, not only the one on screen.
+    func sealAllForLock() async
+    /// The first step of `resumeAfterUnlock`: the account opens and its epoch is returned (nil when
+    /// the repository has no lock gate). The caller orders it with the seals.
+    func openForUnlock(account: String) async -> UInt64?
+    /// The rest of `resumeAfterUnlock` for that opening; nothing when the account closed since.
+    func continueUnlock(account: String, epoch: UInt64) async -> [SendOutcome]
     /// Sign-out or removal, before the SDK closes the account: cancels the account's imports and the
     /// prepares of its unsent media sends in the SDK, drops those sends, and erases their staged
     /// files and every stored original. Text sends and drafts stay.
@@ -141,11 +150,15 @@ public extension ChatRepository {
     func setOutboxPaused(account: String, conversation: String, operationID: String, paused: Bool) async -> OutboxEntry? { nil }
     func deleteSendingOutbox(account: String, conversation: String, operationID: String) async -> Bool { false }
     func removeOutboxLocally(account: String, conversation: String, operationID: String) async -> Bool { false }
+    func sealAllForLock() async {}
+    func openForUnlock(account: String) async -> UInt64? { nil }
+    func continueUnlock(account: String, epoch: UInt64) async -> [SendOutcome] { [] }
 }
 public struct NativeChatRepository: ChatRepository {
     private let sends = RetainedMutation<String, SendOutcome>()
     private let mutations = RetainedMutation<ChatMutationKey, Void>()
-    private let queue: ChatOutbox
+    /// Internal so tests can check what the outbox holds and refuses while sealed.
+    let queue: ChatOutbox
     private let background: any MediaBackgroundAssertion
     private let transients: (any ChatTransientSource)?
     private let devices = OwnDeviceCache()
@@ -233,8 +246,9 @@ public struct NativeChatRepository: ChatRepository {
             guard !entry.media.isEmpty else { return await send(account: account, conversation: conversation, text: entry.text, operationID: entry.operationID) }
             return await MediaBackgroundTransfer.run(background, name: "ramflux.media.upload") {
                 await media.send(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, items: entry.media, operationID: entry.operationID,
-                                 replay: !entry.prepareIDs.isEmpty) { prepares, body in
-                    await queue.recordPrepares(account, conversation, operationID: entry.operationID, prepares: prepares, body: body)
+                                 replay: entry.mayHaveBeenIssued, recorded: entry.prepareIDs) { prepares, body in
+                    // Refused while the account is sealed: nothing is recorded and nothing is issued.
+                    (try? await queue.recordPrepares(account, conversation, operationID: entry.operationID, prepares: prepares, body: body)) != nil
                 } systemPaused: {
                     await queue.stepAside(account, operationID: entry.operationID)
                 }
@@ -254,8 +268,46 @@ public struct NativeChatRepository: ChatRepository {
             await finishDeletes(account: account, conversation: conversation)
             return []
         }
+        // Sending again needs a new key while the request may have been sent: the new-key rule first.
+        if let entry = await queue.newKeyCandidate(account, conversation, operationID: operationID) {
+            guard let epoch = await media.openEpoch(account), await decideNewKey(account: account, conversation: conversation, entry: entry, epoch: epoch) else { return [] }
+        }
         await queue.requeue(account, conversation, operationID: operationID)
         return await flushOutbox(account: account, conversation: conversation)
+    }
+    /// The new-key rule for a "Send again" or Retry: true when a prepare read `fenced` after the
+    /// phone's cancel (the proof is sealed and the send may go under a new key). Every prepare
+    /// `cleaning`, or one the SDK does not know: "Sending stopped.". Unknown: nothing changes, and
+    /// it runs again at the next open or connection.
+    private func decideNewKey(account: String, conversation: String, entry: OutboxEntry, epoch: UInt64) async -> Bool {
+        let decision = await media.decideNewKey(account, operationID: entry.operationID, prepares: entry.prepareIDs, epoch: epoch)
+        await recordGenerations(account: account, conversation: conversation, entry: entry, epoch: epoch)
+        // The gate right before the sealed write; the outbox also refuses a sealed account.
+        guard await media.isOpen(account, epoch) else { return false }
+        switch decision {
+        case .fenced: return (try? await queue.sealFencedProof(account, conversation, operationID: entry.operationID)) != nil
+        case .stay:
+            try? await queue.stop(account, conversation, operationID: entry.operationID)
+            await media.publishEnd(account, conversation, entry.operationID, admitted: nil)
+            return false
+        case .unknown:
+            await queue.markNewKeyPending(account, operationID: entry.operationID)
+            return false
+        }
+    }
+    /// Stores the generations the SDK last reported for the entry's prepares (for the purge).
+    private func recordGenerations(account: String, conversation: String, entry: OutboxEntry, epoch: UInt64) async {
+        let generations = await media.reportedGenerations(entry.prepareIDs)
+        guard !generations.isEmpty, await media.isOpen(account, epoch) else { return }
+        try? await queue.updateGenerations(account, conversation, operationID: entry.operationID, generations)
+    }
+    /// "Send again" taps whose new-key rule could not decide run again (the unlock pass, a connection).
+    private func runPendingNewKeys(account: String, epoch: UInt64) async {
+        for (conversation, entry) in await queue.pendingNewKeys(account) where await media.isOpen(account, epoch) {
+            guard await decideNewKey(account: account, conversation: conversation, entry: entry, epoch: epoch) else { continue }
+            await queue.requeue(account, conversation, operationID: entry.operationID)
+            _ = await flushOutbox(account: account, conversation: conversation)
+        }
     }
     public func discardOutbox(account: String, conversation: String, operationID: String) async -> Bool {
         guard let entry = await queue.discard(account, conversation, operationID: operationID) else { return false }
@@ -304,11 +356,18 @@ public struct NativeChatRepository: ChatRepository {
         return true
     }
     public func removeOutboxLocally(account: String, conversation: String, operationID: String) async -> Bool {
-        guard await media.openEpoch(account) != nil, let entry = await queue.removeStoppedDeletion(account, conversation, operationID: operationID) else { return false }
+        await removeOutboxLocally(account: account, conversation: conversation, operationID: operationID, beforeHide: {})
+    }
+    /// `beforeHide` runs between the removal and the scope-local delete (tests place a lock there).
+    func removeOutboxLocally(account: String, conversation: String, operationID: String, beforeHide: @Sendable () async -> Void) async -> Bool {
+        // The epoch of the tap: a lock after it sends nothing for the account.
+        guard let epoch = await media.openEpoch(account), let entry = await queue.removeStoppedDeletion(account, conversation, operationID: operationID) else { return false }
         for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
-        // The message is known: hide it on this device the way "Delete from my devices" does.
-        if entry.deleteOutcome == .notDone, let message = entry.deleteMessage {
-            _ = await delete(account: account, conversation: conversation, message: message, scope: .local, operationID: "remove:" + operationID)
+        // The message is known: hide it on this device the way "Delete from my devices" does, with
+        // the scope-local delete (never scope everyone, never a prepare call), gated right before it.
+        if let message = entry.deleteMessage {
+            await beforeHide()
+            await media.hideLocally(account, conversation: conversation, message: message, operationID: operationID, epoch: epoch)
         }
         await media.publishEnd(account, conversation, operationID, admitted: nil)
         return true
@@ -332,6 +391,7 @@ public struct NativeChatRepository: ChatRepository {
         let result = await media.resolveDelete(request, epoch: epoch) { [queue] message in
             await queue.recordDeleteMessage(account, conversation, operationID: entry.operationID, message: message)
         }
+        await recordGenerations(account: account, conversation: conversation, entry: entry, epoch: epoch)
         if case .deleted(let message, revokePending: true) = result, await media.openEpoch(account) == epoch { await queue.addRevoke(account, message: message) }
         if result != .waiting { await media.forgetDelete(account, operationID: entry.operationID) }
         await queue.finishDeletion(account, conversation, operationID: entry.operationID, result: result)
@@ -345,14 +405,27 @@ public struct NativeChatRepository: ChatRepository {
     /// are swept. Every step stops when the account locks meanwhile. A later call for the same opening
     /// (a return to the foreground) replays queued sends only.
     public func resumeAfterUnlock(account: String) async -> [SendOutcome] {
-        var admitted: [SendOutcome] = []
+        guard let epoch = await openForUnlock(account: account) else { return [] }
+        return await continueUnlock(account: account, epoch: epoch)
+    }
+    /// The account opens in the media engine and in the outbox (the only path that opens a sealed
+    /// outbox again).
+    public func openForUnlock(account: String) async -> UInt64? {
         let epoch = await media.openAccount(account)
+        await queue.open(account)
+        return epoch
+    }
+    public func continueUnlock(account: String, epoch: UInt64) async -> [SendOutcome] {
+        var admitted: [SendOutcome] = []
+        guard await media.isOpen(account, epoch) else { return [] }
         guard await media.claimUnlockPass(account, epoch) else {
+            await runPendingNewKeys(account: account, epoch: epoch)
             for conversation in await queue.pendingConversations(account) where await media.isOpen(account, epoch) { admitted += await flushOutbox(account: account, conversation: conversation) }
             return admitted
         }
         await queue.applyDeferred(account)
         guard await media.isOpen(account, epoch) else { return admitted }
+        await media.applyDeferredHides(account, epoch: epoch)
         await retryRevokes(account, epoch: epoch)
         await media.refreshListed(account, epoch: epoch)
         let automatic = await queue.allEntries(account).filter { !$0.media.isEmpty && !$0.paused && !$0.deleting }.flatMap(\.prepareIDs)
@@ -360,6 +433,7 @@ public struct NativeChatRepository: ChatRepository {
             await queue.allEntries(account).contains { $0.paused && $0.prepareIDs.contains(prepare) }
         }
         for conversation in await queue.deletionConversations(account) where await media.isOpen(account, epoch) { await finishDeletes(account: account, conversation: conversation) }
+        await runPendingNewKeys(account: account, epoch: epoch)
         for conversation in await queue.pendingConversations(account) where await media.isOpen(account, epoch) { admitted += await flushOutbox(account: account, conversation: conversation) }
         guard await media.isOpen(account, epoch) else { return admitted }
         media.store.sweepOutbox(account, keeping: Set(await queue.allEntries(account).flatMap { $0.media.map(\.file.lastPathComponent) }))
@@ -370,6 +444,15 @@ public struct NativeChatRepository: ChatRepository {
     public func sealForLock(account: String) async {
         await media.closeAccount(account)
         await queue.seal(account)
+    }
+    /// The app lock: every account open in the media engine, and every account whose decoded outbox
+    /// is in memory, is closed and sealed. Each opens again only through its own unlock pass.
+    public func sealAllForLock() async {
+        let accounts = Set(await media.openAccounts()).union(await queue.loadedAccounts()).sorted()
+        // Every account closes in the engine first, so no step of any of them runs while the
+        // outboxes are written and dropped.
+        for account in accounts { await media.closeAccount(account) }
+        for account in accounts { await queue.seal(account) }
     }
     public func purgeMedia(account: String) async {
         let entries = await queue.purgeMedia(account)

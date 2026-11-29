@@ -9,7 +9,8 @@ struct AccountLifecycleHooksTests {
         let order = Mutex<[String]>([])
         let transport = ProxyTransport { request in order.withLock { $0.append(request.method) }; return .object([:]) }
         let hooks = AccountLifecycleHooks()
-        let token = hooks.register { event in if case .willLock(let account) = event { order.withLock { $0.append("purge:" + account) } } }
+        // "Lock now" engages the app lock: the stores hear it as the app lock (every open account is sealed).
+        let token = hooks.register { event in if case .willAppLock(let account) = event { order.withLock { $0.append("purge:" + account) } } }
         let repo = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: UnavailableNodeRepository(),
                                             updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), lifecycle: hooks)
         _ = await repo.lock(account: "a")

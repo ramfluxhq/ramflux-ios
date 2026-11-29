@@ -2128,8 +2128,25 @@
         }
       }
     },
+    "chat.media.sendStopped": {
+      "comment": "First line under a photo or file send the phone stopped after its message may already have been sent; followed by \"It may have reached the chat.\". The actions are Delete for everyone and Remove from this phone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending stopped."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送已中止。"
+          }
+        }
+      }
+    },
     "chat.media.deleteMayHaveReached": {
-      "comment": "Second line under \"Not deleted for everyone.\" when it is not known whether the media message reached the chat.",
+      "comment": "Second line under \"Not deleted for everyone.\" or \"Sending stopped.\" when it is not known whether the media message reached the chat.",
       "localizations": {
         "en": {
           "stringUnit": {

@@ -26,6 +26,8 @@ struct ChatVaultSnapshot: Codable, Equatable, Sendable {
         /// The exact `conversation.send` request object of a media send, sealed before it was issued.
         var sendBody: JSONValue? = nil
         var reprepared: Bool? = nil
+        /// A prepare read `fenced` after the phone's cancel: the send may go again under a new key.
+        var fencedProof: Bool? = nil
         /// The user deleted the send for everyone; the delete is finished after unlock.
         var deleting: Bool? = nil
         var deleteMessage: String? = nil
@@ -129,7 +131,8 @@ struct ChatVault: Sendable {
                                        media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) },
                                        paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs,
                                        prepareGenerations: entry.prepareGenerations.isEmpty ? nil : entry.prepareGenerations, sendBody: entry.sendBody, reprepared: entry.reprepared ? true : nil,
-                                       deleting: entry.deleting ? true : nil, deleteMessage: entry.deleting ? entry.deleteMessage : nil,
+                                       fencedProof: entry.fencedProof ? true : nil, deleting: entry.deleting ? true : nil,
+                                       deleteMessage: entry.deleting || entry.stopped ? entry.deleteMessage : nil,
                                        deleteOutcome: entry.deleting ? entry.deleteOutcome?.rawValue : nil)
     }
 
@@ -147,7 +150,9 @@ struct ChatVault: Sendable {
         default: .failed(.failed)
         }
         let deleting = entry.deleting == true && !entry.media.isEmpty
-        if !deleting, unsafe || media.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) { state = .failed(.localStorage) }
+        // A stopped send needs no files either: its only ways out are the delete and the removal.
+        let stopped = !deleting && !entry.media.isEmpty && entry.failure == "t:" + OutboxEntry.sendStopped
+        if !deleting, !stopped, unsafe || media.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) { state = .failed(.localStorage) }
         let prepares = (entry.prepareIDs ?? []).filter { !$0.isEmpty && $0.utf8.count <= 256 }.prefix(MessagePage.maxAttachments)
         let generations = (entry.prepareGenerations ?? []).prefix(MessagePage.maxAttachments)
         let message = entry.deleteMessage.flatMap { !$0.isEmpty && $0.utf8.count <= 256 ? $0 : nil }
@@ -157,7 +162,7 @@ struct ChatVault: Sendable {
         var restored = OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media,
                            paused: entry.paused == true && state == .queued && !deleting, prepareIDs: Array(prepares),
                            prepareGenerations: generations.count == prepares.count ? Array(generations) : [], reprepared: entry.reprepared == true,
-                           deleting: deleting, deleteMessage: deleting ? message : nil, deleteOutcome: outcome)
+                           fencedProof: entry.fencedProof == true, deleting: deleting, deleteMessage: deleting || stopped ? message : nil, deleteOutcome: outcome)
         restored.sendBody = entry.sendBody
         return restored
     }

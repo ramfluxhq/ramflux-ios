@@ -147,6 +147,8 @@ struct OutboxBubble: View {
             }
             if entry.deleteNotDone {
                 deleteNotDoneLine
+            } else if entry.stopped {
+                stoppedLine
             } else if case .failed(let failure) = entry.state {
                 HStack(spacing: theme.gap) {
                     Text(entry.media.isEmpty ? FeatureChatStrings.text("chat.outbox.failed", locale: locale) : ChatMediaText.sendFailure(failure, peer: peerName, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
@@ -197,9 +199,32 @@ struct OutboxBubble: View {
             }
         }
     }
+    /// A send the phone stopped after its request may have been sent: "Sending stopped." and "It may
+    /// have reached the chat." read as one element, then "Delete for everyone" and "Remove from this
+    /// phone" in visual order. There is no Retry.
+    @ViewBuilder private var stoppedLine: some View {
+        VStack(alignment: .trailing, spacing: theme.gap / 2) {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(FeatureChatStrings.text("chat.media.sendStopped", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
+                Text(FeatureChatStrings.text("chat.media.deleteMayHaveReached", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("outbox-send-stopped-" + entry.operationID)
+            HStack(spacing: theme.gap) {
+                Button(FeatureChatStrings.text("chat.delete.everyone", locale: locale), role: .destructive) { onAction(.requestOutboxDelete(entry.operationID)) }
+                    .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                    .accessibilityIdentifier("outbox-delete-" + entry.operationID)
+                Button(FeatureChatStrings.text("chat.outbox.removeLocal", locale: locale), role: .destructive) { onAction(.requestOutboxRemove(entry.operationID)) }
+                    .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                    .accessibilityIdentifier("outbox-remove-" + entry.operationID)
+            }
+        }
+    }
     @ViewBuilder private func mediaStatusLine(_ status: String) -> some View {
         Text(status).rfFont(.caption).foregroundStyle(theme.secondary)
             .accessibilityIdentifier("outbox-status-" + entry.operationID)
+        // A plain Cancel only until the request may have been sent; after that Cancel asks
+        // "Delete for everyone?" (below).
         if entry.cancellable {
             Button(FeatureChatStrings.text("chat.outbox.cancel", locale: locale)) { onAction(.cancelOutbox(entry.operationID)) }
                 .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
@@ -215,12 +240,14 @@ struct OutboxBubble: View {
                 .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
                 .accessibilityIdentifier("outbox-resume-" + entry.operationID)
         }
-        if entry.uploading || entry.resumable {
+        if entry.cancelDeletesForEveryone {
             Button(FeatureChatStrings.text("chat.outbox.cancel", locale: locale)) { onAction(.requestOutboxDelete(entry.operationID)) }
                 .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
                 .accessibilityIdentifier("outbox-delete-" + entry.operationID)
         }
         if entry.state == .cancelled {
+            // For a send whose request may have been sent, "Send again" first proves that the message
+            // never went out (or the row becomes "Sending stopped.").
             Button(FeatureChatStrings.text("chat.outbox.sendAgain", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
                 .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
                 .accessibilityIdentifier("outbox-send-again-" + entry.operationID)

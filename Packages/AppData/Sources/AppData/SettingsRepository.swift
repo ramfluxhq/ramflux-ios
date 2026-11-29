@@ -125,7 +125,7 @@ public struct NativeSettingsRepository: SettingsRepository {
                 case .lock:
                     // "Lock now" engages the app lock (`account.app_lock.lock`); the client offers no other lock (one lock
                     // concept). Account-scoped stores drop decoded plaintext before the SDK closes the account.
-                    await lifecycle.notify(.willLock(account: account))
+                    await lifecycle.notify(.willAppLock(account: account))
                     _ = try await AppLockService(gateway: gateway, stream: updates).lock(account: account, operationID: operationID)
                 case .signOut:
                     // Sign-out purges the account's media (transfers, imports, staged and stored files) like a removal.

@@ -299,13 +299,16 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         let (oneItem, twoItem, threeItem) = (try item("one"), try item("two"), try item("three"))
         let first = Task { await engine.send("a", conversation: "c", groupID: nil, caption: "", items: oneItem, operationID: "one") }
         let second = Task { await engine.send("a", conversation: "d", groupID: nil, caption: "", items: twoItem, operationID: "two") }
-        // One send holds the only slot; the other waits before `conversation.send`, still cancellable.
+        // One send holds the only slot; the other waits before `conversation.send`. Its request is
+        // sealed, so it is no longer cancelled locally: its cancel is a delete for everyone, which
+        // ends the wait with nothing issued.
         try await waitForLane(1, sends: 1)
         let third = Task { await engine.send("a", conversation: "e", groupID: nil, caption: "", items: threeItem, operationID: "three") }
         try await waitForLane(2, sends: 1)
-        #expect(await engine.requestCancel("a", operationID: "three"))
-        #expect(await third.value == .failure(.typedRefusal(OutboxEntry.userCancelled)))
-        #expect(transport.calls.withLock { $0 }.filter { $0.method == "attachment.prepare.cancel" }.map { $0.body["prepare_id"] } == [.string("p-three:0")])
+        #expect(!(await engine.requestCancel("a", operationID: "three")))
+        await engine.markDeleteRequested("a", operationID: "three")
+        #expect(await third.value == .failure(.typedRefusal(OutboxEntry.userDeleted)))
+        #expect(transport.calls.withLock { $0 }.filter { $0.method == "conversation.send" }.allSatisfy { $0.operationID?.rawValue != "three" })
         // The slot passes on when the holder ends.
         release.signal()
         try await waitForLane(0, sends: 2)

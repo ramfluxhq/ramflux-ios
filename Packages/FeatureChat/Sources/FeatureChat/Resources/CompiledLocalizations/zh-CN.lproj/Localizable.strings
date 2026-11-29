@@ -122,6 +122,8 @@
 	<string>已存储到照片</string>
 	<key>chat.media.sendFailed</key>
 	<string>无法发送。</string>
+	<key>chat.media.sendStopped</key>
+	<string>发送已中止。</string>
 	<key>chat.media.serverFull</key>
 	<string>你在服务器上的存储空间已满。</string>
 	<key>chat.media.share</key>
