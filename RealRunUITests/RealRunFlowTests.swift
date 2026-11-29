@@ -448,6 +448,111 @@ final class RealRunFlowTests: RealRunTestCase {
         }
     }
 
+    // MARK: Flow 7n, media M1 send: cancel while preparing, send again, a file byte for byte, the viewer
+
+    func test04n_mediaSendCancelAndFile() {
+        flow("07n-media-send") {
+            try ensureReady()
+            guard let conversation = RunSecrets.aliceConversation else { throw FlowStop.blocked("needs flows 3, 6 and 7 (conversation with alice, cards exchanged)") }
+            var notes: [String] = []
+            try openConversation(conversation)
+            try assertNoErrorElement("the chat with the composer")
+            capture("07n-composer")
+            let mediaBefore = aliceMediaMessages(conversation).count
+
+            // 1. A photo: cancel it while it is prepared when the row still offers Cancel, then send it again.
+            guard try sendLibraryPhoto() else { throw FlowStop.blocked("the system photo picker exposed no images to the UI test") }
+            try assertNoErrorElement("the chat after the photo picker returned")
+            let cancel = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outbox-cancel-'")).firstMatch
+            if cancel.waitForExistence(timeout: 5) && cancel.isHittable {
+                capture("07n-preparing")
+                cancel.tap()
+                let again = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outbox-send-again-'")).firstMatch
+                if again.waitForExistence(timeout: 20) {
+                    try require(text(containing: t("Cancelled", "已取消")), "the cancelled status", timeout: 5)
+                    try assertNoErrorElement("the chat with a cancelled photo")
+                    capture("07n-cancelled")
+                    // Nothing of a cancelled send may reach alice.
+                    Thread.sleep(forTimeInterval: 5)
+                    guard aliceMediaMessages(conversation).count == mediaBefore else { throw FlowStop.fail("alice received media from a cancelled send") }
+                    try tap(again, "Send again")
+                    notes.append("the photo was cancelled while it was prepared, nothing reached alice, then it was sent again")
+                } else {
+                    notes.append("the photo passed the preparing step before the cancel landed; it was sent as usual")
+                }
+            } else {
+                notes.append("the photo was prepared before Cancel could be tapped (small image); cancel not exercised")
+            }
+            guard eventually(120, every: 4, { self.aliceMediaMessages(conversation).count > mediaBefore }) else {
+                throw FlowStop.fail("alice did not receive the phone's photo; " + notes.joined(separator: "; "))
+            }
+            try assertNoErrorElement("the chat after the photo was sent")
+            capture("07n-photo-sent")
+
+            // 2. A file: placed in On My iPhone, picked with the system file picker, sent with its exact bytes.
+            let name = "rr-send-" + token() + ".txt"
+            let made = control.post("make-file", json: ["name": name, "kind": "text", "size": 1_200_000])
+            guard let path = made["path"] as? String, let digest = made["sha256"] as? String else { throw FlowStop.fail("could not create \(name)") }
+            guard control.post("place-file", json: ["path": path])["name"] as? String == name else { throw FlowStop.blocked("the harness could not place \(name) in On My iPhone") }
+            try tap(element("chat-composer-attach"), "attach control")
+            try tap(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", t("File", "文件"))).firstMatch, "File in the attach sheet")
+            let browse = app.buttons.matching(NSPredicate(format: "label == 'Browse' OR label == '浏览'")).firstMatch
+            if browse.waitForExistence(timeout: 10) { browse.tap() }
+            let onPhone = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'On My iPhone' OR label == '我的 iPhone'")).firstMatch
+            if onPhone.waitForExistence(timeout: 10) { onPhone.tap() }
+            let fileCell = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", String(name.dropLast(4)))).firstMatch
+            guard fileCell.waitForExistence(timeout: 20) else { throw FlowStop.blocked("the file picker did not list \(name) from On My iPhone") }
+            fileCell.tap()
+            let open = app.buttons.matching(NSPredicate(format: "label == 'Open' OR label == '打开'")).firstMatch
+            if open.waitForExistence(timeout: 3) { open.tap() }
+            try assertNoErrorElement("the send preview after the file picker returned")
+            try tap(element("media-draft-send").exists ? element("media-draft-send") : button(t("Send", "发送")), "send the file draft", timeout: 30)
+            var imported: [String: Any] = [:]
+            guard eventually(180, every: 4, {
+                guard let row = self.aliceMediaMessages(conversation).last(where: { (((($0["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [[String: Any]])?.first?["file_name"] as? String ?? "") == name
+                    || ((($0["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [[String: Any]])?.first?["fileName"] as? String == name }),
+                      let id = row["id"] as? String else { return false }
+                let out = (self.control.post("fresh-path", json: ["name": "alice-file.bin"])["path"] as? String) ?? ""
+                guard self.control.rf("alice", ["attachment", "import", "--message", id, "--index", "0", "--output", out], timeout: 120).exit == 0 else { return false }
+                imported = self.control.post("file-info", json: ["path": out]); return true
+            }) else { throw FlowStop.fail("alice never received an importable \(name); " + notes.joined(separator: "; ")) }
+            guard imported["sha256"] as? String == digest else { throw FlowStop.fail("alice's copy of \(name) differs from the sent bytes (\(imported["size"] ?? "?") bytes)") }
+            notes.append("alice imported \(name) byte for byte (\(imported["size"] ?? "?") bytes, SHA-256 equal)")
+            try assertNoErrorElement("the chat after the file was sent")
+            capture("07n-file-sent")
+
+            // 3. The phone opens its own sent photo in the viewer.
+            let photo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Photo' OR label BEGINSWITH '照片'")).allElementsBoundByIndex.last
+            if let photo, photo.exists {
+                photo.tap()
+                if app.buttons[t("Done", "完成")].firstMatch.waitForExistence(timeout: 30) {
+                    try assertNoErrorElement("the photo viewer")
+                    capture("07n-viewer")
+                    app.buttons[t("Done", "完成")].firstMatch.tap()
+                    notes.append("the sent photo opened in the viewer")
+                } else {
+                    notes.append("the sent photo did not open a viewer within 30 s (\(photo.label))")
+                }
+            }
+            return notes.joined(separator: "; ")
+        }
+    }
+
+    /// Alice's rows in the conversation that carry media and come from the phone.
+    func aliceMediaMessages(_ conversation: String) -> [[String: Any]] {
+        aliceMessages(conversation).filter { ($0["is_own"] as? Bool) == false && !((($0["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [Any] ?? []).isEmpty }
+    }
+
+    /// No failure line, error banner, refusal text or "unavailable" placeholder on the current page.
+    func assertNoErrorElement(_ page: String) throws {
+        let markers = [t("Not sent", "未发送"), t("Download failed", "下载失败"), t("Request could not complete", "请求未能完成"), t("Not available yet", "暂不可用"),
+                       t("Unable to connect", "无法连接"), t("Check your input", "请检查输入内容"), t("Attachment transfer requires", "附件传输需要")]
+        for marker in markers where text(containing: marker).exists {
+            snap("error-on-page")
+            throw FlowStop.fail("\(page) shows an error element: \(marker)")
+        }
+    }
+
     // MARK: Flow 4r: read receipts both ways (the SDK routes message.receipt.read itself)
 
     func test04r_readReceipts() {

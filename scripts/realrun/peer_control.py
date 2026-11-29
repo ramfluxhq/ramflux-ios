@@ -153,6 +153,27 @@ class Harness:
             info["image"] = image_info(target)
         return info
 
+    def place_file(self, path: str) -> dict:
+        """Copies a file made for this run into the simulator's "On My iPhone" so the system file picker lists it."""
+        source = Path(path).resolve()
+        if not str(source).startswith(str((self.out / "files").resolve())) or not source.is_file():
+            raise ValueError("path outside the run folder")
+        if not self.udid:
+            raise ValueError("placing a file needs --udid")
+        container = Path(self.simctl("get_app_container", self.udid, BUNDLE, "data"))
+        local = None
+        for group in (container.parents[2] / "Shared" / "AppGroup").iterdir():
+            meta = group / ".com.apple.mobile_container_manager.metadata.plist"
+            if meta.exists() and "group.com.apple.FileProvider.LocalStorage" in subprocess.run(
+                    ["plutil", "-extract", "MCMMetadataIdentifier", "raw", str(meta)], capture_output=True, text=True).stdout:
+                local = group / "File Provider Storage"
+        if local is None:
+            raise ValueError("the simulator has no On My iPhone storage")
+        local.mkdir(parents=True, exist_ok=True)
+        (local / source.name).write_bytes(source.read_bytes())
+        self.log(f"placed {source.name} ({source.stat().st_size} bytes) in On My iPhone")
+        return {"name": source.name, "size": source.stat().st_size}
+
     def simctl(self, *args, timeout: float = 120) -> str:
         return subprocess.run(["xcrun", "simctl", *args], capture_output=True, text=True, timeout=timeout, check=True).stdout.strip()
 
@@ -283,6 +304,8 @@ def handler_for(harness: Harness):
                     return self.reply(200, {"path": str(target)})
                 if self.path == "/file-info":
                     return self.reply(200, harness.file_info(body["path"]))
+                if self.path == "/place-file":
+                    return self.reply(200, harness.place_file(body["path"]))
                 if self.path == "/device-log":
                     return self.reply(200, harness.device_log(body.get("name", "device-events"), int(body.get("minutes", 5))))
                 if self.path == "/fresh-install":
