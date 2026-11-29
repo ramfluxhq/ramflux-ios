@@ -56,7 +56,8 @@ import CoreText
         let recoveryStart = OnboardingState.recoverLockedAccount(ada.id, name: ada.displayName)
         var recoveryForm = recoveryStart
         recoveryForm.metadata = CeremonyMetadata(id: "preview", expiresInMilliseconds: 60_000, anchor: "a1b2 c3d4 e5f6 0718 293a 4b5c 6d7e 8f90")
-        var recoveryRefused = recoveryStart
+        // A wrong phrase keeps the form (on a new ceremony) with the refusal line under it.
+        var recoveryRefused = recoveryForm
         recoveryRefused.failure = .recoveryPhraseMismatch
         var settingsRemoval = SettingsState(route: .account)
         settingsRemoval.snapshot = SettingsSnapshot(accountID: ada.id, devices: [], nodes: [], retentionSeconds: 604800, requestPolicy: "manual")

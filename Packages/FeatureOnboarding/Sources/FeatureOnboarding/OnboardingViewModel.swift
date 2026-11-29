@@ -140,6 +140,8 @@ import AppData
         case nodes(RepositoryResult<[NodeRecord]>), node(RepositoryResult<NodeRecord>), saved(RepositoryResult<Void>, String), defaultSet(RepositoryResult<Void>)
         case began(RepositoryResult<CeremonyMetadata>), display(RepositoryResult<RecoveryDisplay>), challenge(RepositoryResult<[Int]>)
         case recovery(RepositoryResult<CeremonyMetadata>), confirmed(RepositoryResult<AccountRecord>)
+        /// A new recovery ceremony started after a wrong phrase, while the form and its refusal line stay on screen.
+        case recoveryRestarted(RepositoryResult<CeremonyMetadata>)
     }
     private func run(_ operation: @escaping @Sendable () async -> Completion) {
         generation &+= 1; let epoch = generation; state.busy = true
@@ -178,6 +180,12 @@ import AppData
             let id = UUID(); state.displayID = id; emit(.presentRecovery(id, display))
         case .challenge(.success(let positions)): state.positions = positions; state.stage = .confirmPhrase
         case .recovery(.success(let metadata)): state.metadata = metadata; scheduleExpiry(metadata)
+        case .recoveryRestarted(.success(let metadata)):
+            state.metadata = metadata; state.confirmationConsumed = false; scheduleExpiry(metadata)
+        case .recoveryRestarted(.failure(let error)):
+            // No new ceremony: back to step 1, which shows why.
+            state.metadata = nil; state.confirmationConsumed = false
+            state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
         case .confirmed(.success(let account)):
             expiry?.cancel(); state.completedAccount = account; state.stage = .complete
             if account.networking != .live { watchNetwork(account) }
@@ -189,13 +197,21 @@ import AppData
             if state.stage == .saving { state.stage = .saveFailed }
         }
     }
-    /// A recovery confirmation the SDK refused with a named reason. The ceremony is gone, so the flow starts again at
-    /// step 1 with the reason shown. In the lock cover, the refusals that move the lock screen (the code wait after an
-    /// accepted phrase, a wrong code, exhausted checks) hand over to the host, which closes the recovery and reads the state.
+    /// A recovery confirmation the SDK refused with a named reason. The ceremony is gone. A wrong phrase changes no counter,
+    /// so a new ceremony starts at once and the form stays on screen (its fields erased) with the reason under it; any other
+    /// refusal starts again at step 1 with the reason shown. In the lock cover, the refusals that move the lock screen (the
+    /// code wait after an accepted phrase, a wrong code, exhausted checks) hand over to the host, which closes the recovery
+    /// and reads the state.
     private func recoveryRefused(_ error: AppFailure) {
         expiry?.cancel(); expiry = nil
-        state.confirmationConsumed = false; state.metadata = nil
         state.failure = error
+        if error == .recoveryPhraseMismatch, !state.recoveryAccount.isEmpty {
+            // The spent ceremony's metadata keeps the form mounted; the submit stays disabled until the new one arrives.
+            let id = state.recoveryAccount
+            run { [repository] in .recoveryRestarted(await repository.beginRecovery(accountID: id)) }
+            return
+        }
+        state.confirmationConsumed = false; state.metadata = nil
         guard state.recoversLockedAccount else { return }
         switch error {
         case .accountCodeWait, .accountCode(.retryLater), .accountCode(.wrong), .accountCode(.attemptsExhausted): emit(.lockRecoveryEnded(error))

@@ -68,13 +68,25 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
 }
 @Suite(.timeLimit(.minutes(1))) @MainActor struct OnboardingViewModelTests {
     /// The recovery inside the lock cover opens on a neutral step 1: it never asks for the device-wide node list, whose
-    /// app-lock refusal would otherwise show as a failure there.
-    @Test func lockRecoveryStartsNeutral() async {
+    /// app-lock refusal would otherwise show as a failure there. A wrong phrase keeps the form on screen with its reason
+    /// under it, on a new ceremony; when that new ceremony cannot start, step 1 shows why.
+    @Test func lockRecoveryStartsNeutralAndAWrongPhraseKeepsTheForm() async {
         let fake = LockedRecoveryFake()
         let model = OnboardingViewModel(repository: fake, nodes: fake, state: .recoverLockedAccount("account-a"), emit: { _ in })
         model.send(.appeared); await model.settle()
         #expect(await fake.nodeLists == 0)
         #expect(model.state.failure == nil); #expect(model.state.stage == .recover); #expect(model.state.metadata == nil)
+        model.send(.beginRecovery); await model.settle()
+        #expect(model.state.metadata?.anchor == "anchor-1")
+        model.send(.submit(SensitiveSubmission(values: ["phrase": "words", "passphrase": "135790"])))
+        await model.settle(); await model.settle()
+        #expect(await fake.confirmations == 1); #expect(await fake.begins == 2)
+        #expect(model.state.failure == .recoveryPhraseMismatch)
+        #expect(model.state.metadata?.anchor == "anchor-2"); #expect(!model.state.confirmationConsumed); #expect(!model.state.busy)
+        await fake.failNextBegin()
+        model.send(.submit(SensitiveSubmission(values: ["phrase": "words", "passphrase": "135790"])))
+        await model.settle(); await model.settle()
+        #expect(model.state.metadata == nil); #expect(model.state.failure == .offline); #expect(!model.state.confirmationConsumed)
         // The onboarding outside the lock cover still reads the node list (its refusal stays a failure there).
         let plain = OnboardingViewModel(repository: fake, nodes: fake, emit: { _ in })
         plain.send(.appeared); await plain.settle()
