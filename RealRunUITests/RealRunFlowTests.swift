@@ -18,6 +18,7 @@ final class RealRunFlowTests: RealRunTestCase {
             let field = try require(textField("onboarding-address"), "node address field")
             field.tap(); field.typeText(config.origin)
             snap("01-address-typed")
+            // Strict (no opt-in): the address step keeps its primary above the keyboard at every text size (D-3.6).
             try tap(button("Continue"), "Continue (check address)")
             Thread.sleep(forTimeInterval: 1)
             try tap(button("Continue"), "Continue (connect to the origin)", timeout: 30)
@@ -27,7 +28,7 @@ final class RealRunFlowTests: RealRunTestCase {
             try tap(element("onboarding-operator-key-action"), "Enter operator key")
             let keyInput = try require(textField("onboarding-operator-key"), "operator key field", timeout: 20)
             keyInput.tap()
-            // The keyboard checks of this page (P1-5, D-3.6) mean nothing without the on-screen keyboard: a simulator that took
+            // The keyboard checks of this page (D-3.6) mean nothing without the on-screen keyboard: a simulator that took
             // typed text as a hardware keyboard hides it, and the run is then blocked rather than passed.
             // With a hardware keyboard the system still lists a keyboard element (a short bar), so the height is checked too.
             guard app.keyboards.firstMatch.waitForExistence(timeout: 5), app.keyboards.firstMatch.frame.height >= 150 else {
@@ -40,14 +41,15 @@ final class RealRunFlowTests: RealRunTestCase {
             let shown = (print.label + " " + (print.value as? String ?? "")).lowercased().filter { $0.isHexDigit }
             snap("01-fingerprint")
             guard shown.contains(config.fingerprint) else { throw FlowStop.fail("fingerprint shown (\(shown)) differs from node-facts \(config.fingerprint)") }
-            // The page itself brings the confirmation above the keyboard once the typed key matches (D-3.6): no scrolling here.
-            try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:'")).firstMatch, "fingerprint confirmation", scrollAboveKeyboard: false)
+            // The page itself brings the confirmation above the keyboard once the typed key matches (D-3.6): no driver scrolling.
+            try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:'")).firstMatch, "fingerprint confirmation")
             try tap(button("Create an account"), "Create an account (node saved)", timeout: 30)
             // N01: display name, then create.
             let nameInput = try require(textField("n01-name"), "display name field")
             nameInput.tap(); nameInput.typeText(RunSecrets.displayName)
             snap("01-create-n01")
-            try tap(button("Create account"), "Create account")
+            // Opt-in: at accessibility text sizes the name step's actions scroll with the content, below the name field.
+            try tap(button("Create account"), "Create account", scrollAboveKeyboard: true)
             Self.sensitive = true
             try tap(button("Show recovery phrase once"), "Show recovery phrase once", timeout: 60)
             let phrase = try require(app.otherElements["Private recovery phrase display"], "recovery phrase display", timeout: 30)
@@ -878,6 +880,7 @@ final class RealRunFlowTests: RealRunTestCase {
                 throw FlowStop.fail("the address step is not prefilled with the node's address (value: \(address.value ?? "nil"))")
             }
             snap("01k-address-prefilled")
+            // Strict (no opt-in): the address step keeps its primary above the keyboard at every text size (D-3.6).
             try tap(button("Continue"), "Continue (check address)")
             Thread.sleep(forTimeInterval: 1)
             try tap(button("Continue"), "Continue (connect to the origin)", timeout: 30)

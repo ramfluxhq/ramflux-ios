@@ -39,6 +39,8 @@ class RealRunTestCase: XCTestCase {
         /// The operator re-keyed the local node after the phone pinned it: flow 1 runs its key-changed capture pass.
         let nodeKeyChanged: Bool
         var chinese: Bool { language == "zh-CN" }
+        /// The app runs at an accessibility text size, where most pages scroll their actions with the content.
+        var accessibilityText: Bool { (contentSize ?? "").hasPrefix("accessibility") }
         static func load() -> Variant {
             let env = ProcessInfo.processInfo.environment
             let language = env["RF_APP_LANGUAGE"] == "zh-CN" ? "zh-CN" : "en"
@@ -63,7 +65,7 @@ class RealRunTestCase: XCTestCase {
         }
         /// Appended to every screenshot name, so the variant is clear from the file name (`-zh`, `-dark`, `-xl`).
         var suffix: String {
-            (chinese ? "-zh" : "") + (appearance == "dark" ? "-dark" : "") + ((contentSize ?? "").hasPrefix("accessibility") ? "-xl" : "")
+            (chinese ? "-zh" : "") + (appearance == "dark" ? "-dark" : "") + (accessibilityText ? "-xl" : "")
         }
     }
     nonisolated(unsafe) static var variant = Variant.load()
@@ -283,20 +285,23 @@ class RealRunTestCase: XCTestCase {
         throw FlowStop.fail("\(what) did not take the keyboard focus")
     }
 
-    /// With `scrollAboveKeyboard` false the control must already be above the keyboard when the keyboard is up (a page that
-    /// scrolls it into view by itself); otherwise the page may be scrolled above the keyboard, as a person would, to reach it.
-    func tap(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 20, scrollAboveKeyboard: Bool = true) throws {
+    /// Strict by default: with the keyboard up the control must already lie above it, so a control under the keyboard fails
+    /// the flow. A step opts in with `scrollAboveKeyboard` where the approved layout scrolls its actions with the content;
+    /// the page is then scrolled above the keyboard, as a person would, but only when the app runs at an accessibility
+    /// text size (at the other sizes the onboarding actions are pinned and rise with the keyboard, so scrolling there would
+    /// only hide a layout defect). Every opt-in states its reason at the call.
+    func tap(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 20, scrollAboveKeyboard: Bool = false) throws {
+        let mayScroll = scrollAboveKeyboard && Self.variant.accessibilityText
         dismissPrompts()
         try require(element, what, timeout: timeout)
         let deadline = Date().addingTimeInterval(timeout)
         let started = Date()
         while !element.isEnabled || !element.isHittable {
-            // A control at or below the keyboard's top, with the keyboard up: at the largest text size the actions of most pages
-            // scroll with the content, so the page is scrolled in the area above the keyboard (the keyboard stays up). A control
-            // that still lies under the keyboard is a layout defect of the page (D-3.6): the flow fails instead of moving the
-            // keyboard out of the way.
+            // A control at or below the keyboard's top, with the keyboard up: a step that opted in is scrolled in the area above
+            // the keyboard (the keyboard stays up). A control that still lies under the keyboard is a layout defect of the page:
+            // the flow fails instead of moving the keyboard out of the way.
             if keyboardBelowOrCovers(element) {
-                if scrollAboveKeyboard { try scrollPageAboveKeyboard(toReach: element, what) }
+                if mayScroll { try scrollPageAboveKeyboard(toReach: element, what) }
                 if keyboardBelowOrCovers(element) { throw FlowStop.fail("\(what) lies under the keyboard\(keyboardGeometry(element))") }
             }
             // A control scrolled off the screen (at the largest text size most of a page is below the fold) is scrolled
@@ -315,7 +320,7 @@ class RealRunTestCase: XCTestCase {
             Thread.sleep(forTimeInterval: 0.3)
         }
         if keyboardBelowOrCovers(element) {
-            if scrollAboveKeyboard { try scrollPageAboveKeyboard(toReach: element, what) }
+            if mayScroll { try scrollPageAboveKeyboard(toReach: element, what) }
             if keyboardBelowOrCovers(element) { throw FlowStop.fail("\(what) lies under the keyboard\(keyboardGeometry(element))") }
         }
         element.tap()

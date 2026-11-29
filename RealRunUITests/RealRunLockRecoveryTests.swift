@@ -263,6 +263,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try openNodeAddress()
             let field = try require(textField("onboarding-address"), "node address field")
             field.tap(); field.typeText(config.origin)
+            // Strict (no opt-in): the address step keeps its primary above the keyboard at every text size (D-3.6).
             try tap(button(t("Continue", "继续")), "Continue (check address)")
             Thread.sleep(forTimeInterval: 1)
             try tap(button(t("Continue", "继续")), "Continue (connect to the origin)", timeout: 30)
@@ -279,7 +280,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             let shown = (print.label + " " + (print.value as? String ?? "")).lowercased().filter { $0.isHexDigit }
             guard shown.contains(config.fingerprint) else { throw FlowStop.fail("fingerprint shown differs from node-facts") }
             capture("trust-operator-key-typed")
-            try tap(hostConfirm(), "fingerprint confirmation", scrollAboveKeyboard: false)
+            try tap(hostConfirm(), "fingerprint confirmation")
             try tap(button(t("Create an account", "创建账户")), "Create an account (node saved)", timeout: 30)
         }
         let nameInput = try require(textField("n01-name"), "display name field")
@@ -291,7 +292,8 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             if saved.waitForExistence(timeout: 10) { try tap(saved, "saved node choice") }
         }
         capture("create-n01" + (additional ? "-additional" : ""))
-        try tap(element("n01-create"), "Create account")
+        // Opt-in: at accessibility text sizes the name step's actions scroll with the content, below the name field.
+        try tap(element("n01-create"), "Create account", scrollAboveKeyboard: true)
         Self.sensitive = true
         defer { Self.sensitive = false }
         try tap(button(t("Show recovery phrase once", "显示恢复短语（仅一次）")), "Show recovery phrase once", timeout: 60)
