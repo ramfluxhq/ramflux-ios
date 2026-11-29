@@ -2,13 +2,24 @@
 // Copyright (c) 2026 Span Brain
 import Foundation
 
-/// The display name last seen for each account, kept in memory only. The core lists the display name of an app-locked
-/// account as well; a row that still arrives without a name (an unnamed account, or a name the core could not read) gets
-/// the name read earlier in this process, since the lock page names its own account. Nothing is written to disk: an account name never leaves the vault in plaintext. With no
-/// name known the row stays unnamed and the cover shows the glossary word. Accounts that are no longer listed are forgotten.
+/// The display name last seen for each account, kept in memory only. Core strips the row of an app-locked account to its id
+/// and lock state unless the request header names that account; the session repository asks for such a name once with that
+/// header, and a locked row that arrives without a name gets the name read earlier in this process. The rule is that lock
+/// pages name their accounts and nothing else of a locked account is shown. The lock pages are the account's own lock page
+/// with its recovery steps, and the account picker (the root lock page with no account open, and the account list), where
+/// a locked row shows only the name, the short id and "Locked" and leads only to that lock page; this is why every locked
+/// row of the picker carries the name. Nothing is written to disk, logged or put into a notification: an account name never leaves the vault
+/// in plaintext. With no name known the row stays unnamed and shows the glossary word. Accounts that are no longer listed
+/// are forgotten.
 final class AccountNameMemory: @unchecked Sendable {
     private let lock = NSLock()
     private var names: [String: String] = [:]
+
+    /// Whether a name is known for `id` in this process.
+    func knows(_ id: String) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return names[id] != nil
+    }
 
     /// Fills the rows that came without a name from memory, remembers the names that came, and prunes the rest.
     func remember(_ rows: [AccountRecord]) -> [AccountRecord] {

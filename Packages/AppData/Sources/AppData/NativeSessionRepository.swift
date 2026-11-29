@@ -18,9 +18,10 @@ public actor NativeSessionRepository: SessionRepository {
     /// the chain, so no suspend can land after the resume that brings the cards back.
     private var cardSuspend: Task<Void, Never>?
     private let appLock: AppLockService
-    /// Display names by account id. The core redacts the name of an account whose app lock is engaged
-    /// (`account.list` then returns `{id, locked}` only), so the name seen while the account was open is kept
-    /// here, in memory only, to title the lock page, and is dropped with the account.
+    /// Display names by account id, in memory only. Core strips the row of an app-locked account to `{id, locked}`
+    /// unless the request header names that account, so a locked row without a known name is asked for once with its
+    /// own header (`lockedName`), and the name read here (or seen while the account was open) titles its lock page.
+    /// A name is dropped with the account.
     private let names: AccountNameMemory
     public init(client: RamfluxClient, dataRoot: URL, updates: NativeUpdateSource? = nil, cards: CardSessionRegistry? = nil) {
         self.client = client; self.updates = updates; self.cards = cards; proxy = SDKProxy(client: client); lifecycle = PhoneLifecycle(client: client, dataRoot: dataRoot)
@@ -189,9 +190,24 @@ public actor NativeSessionRepository: SessionRepository {
     }
     private func accounts() async throws -> (value: SessionSnapshot, restorePending: Bool) {
         let list = try Self.decodeAccountList(try await proxy.accountList(context: context()))
-        let rows = names.remember(list.value.accounts)
+        var listed = list.value.accounts
+        for index in listed.indices where listed[index].isLocked && listed[index].displayName.isEmpty && !names.knows(listed[index].id) {
+            let row = listed[index]
+            guard let name = await lockedName(row.id) else { continue }
+            listed[index] = AccountRecord(id: row.id, displayName: name, isLocked: row.isLocked, networking: row.networking)
+        }
+        let rows = names.remember(listed)
         let value = SessionSnapshot(phase: list.value.phase, accounts: rows, activeAccountID: list.value.activeAccountID)
         return (value, list.restorePending)
+    }
+    /// The name of the app-locked account `account`, for its lock page. Core keeps `display_name` on a locked row only
+    /// when the request header names that account, so `account.list` is asked once more with `account` in the header.
+    /// The call is a read: core takes no app-control guard for it, touches no attempt counter, deadline or session, and
+    /// does not refuse it on a connection attended for another account, so it needs no detach of the subscription.
+    /// Only the name of that one row is taken from the answer; any failure leaves the row unnamed.
+    private func lockedName(_ account: String) async -> String? {
+        guard let sealed = try? await proxy.accountList(context: context(account: account)) else { return nil }
+        return Self.decodeLockedName(sealed, account: account)
     }
     /// The app went to the background: live updates pause (observers stay registered) and the SDK
     /// suspends. The session snapshot is kept, so nothing is torn down or asked for on return.
@@ -257,8 +273,8 @@ public actor NativeSessionRepository: SessionRepository {
             let completion = try JSONDecoder().decode(JSONValue.self, from: Data(bytes))
             guard completion["code"] == .number(0), completion["response"]?["ok"] == .bool(true),
                   let body = completion["response"]?["body"], case .array(let values) = body["accounts"], values.count <= 4096 else { throw AppFailure.invalidData }
-            // Every account held on this phone, open or locked, with its display name (`account.list` rows
-            // `{id, display_name, locked}`); the active account is always an open one.
+            // Every account held on this phone, open or locked (`account.list` rows `{id, display_name, locked}`; an
+            // app-locked row carries no display name unless the header names it); the active account is always an open one.
             // `active_account_id` names an open account. Right after a cold start the SDK's silent reopen can
             // finish between the two halves of one `account.list` answer, so the picker row may still say
             // locked; the active account is open either way.
@@ -273,6 +289,18 @@ public actor NativeSessionRepository: SessionRepository {
             var pending = false
             if case .array(let details) = body["account_details"] { pending = details.contains { $0["state"]?.string == "restore_pending" } }
             return (SessionSnapshot(phase: .ready, accounts: accounts, activeAccountID: active), pending)
+        }
+    }
+    /// The display name of the row `account` in an `account.list` answer, and nothing else of it or of any other row;
+    /// nil when the answer is not a success, the row is missing, or it carries no usable name.
+    static func decodeLockedName(_ sealed: SecretBytes, account: String) -> String? {
+        try? sealed.consume { bytes -> String? in
+            let completion = try JSONDecoder().decode(JSONValue.self, from: Data(bytes))
+            guard completion["code"] == .number(0), completion["response"]?["ok"] == .bool(true),
+                  case .array(let values) = completion["response"]?["body"]?["accounts"], values.count <= 4096,
+                  let row = values.first(where: { $0["id"]?.string == account }),
+                  let name = row["display_name"]?.string, !name.isEmpty, name.utf8.count <= 1024 else { return nil }
+            return name
         }
     }
     private static func validateMutation(_ sealed: SecretBytes) throws {
