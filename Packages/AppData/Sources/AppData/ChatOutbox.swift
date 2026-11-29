@@ -17,7 +17,7 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
         /// until the entry is sent again (with a new key) or discarded.
         case cancelled
     }
-    /// How far an in-flight media send is (media design 5.5): staged bytes handed to the SDK, then
+    /// How far an in-flight media send is: staged bytes handed to the SDK, then
     /// the upload inside `conversation.send`, measured by the SDK's transfer snapshots. Never persisted.
     public enum Progress: Sendable, Equatable {
         /// Fraction (0...1) of the staged bytes streamed into `attachment.prepare`; cancel works here.
@@ -83,7 +83,7 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     /// A paused upload, in flight or waiting after a relaunch.
     public var resumable: Bool { !media.isEmpty && paused && (state == .sending || state == .queued) }
     /// Past the point where a cancel only stops preparation: stopping now deletes the message for
-    /// everyone (media design 5.5).
+    /// everyone.
     public var deletableWhileSending: Bool { uploading || resumable }
 }
 

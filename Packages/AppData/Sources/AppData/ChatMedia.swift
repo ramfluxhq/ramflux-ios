@@ -22,7 +22,7 @@ public enum MediaTransferState: Sendable, Equatable {
     case notAvailable
 }
 
-/// What `attachment.prepare.finish` carries besides the digest (media design 5.3): the pixel size
+/// What `attachment.prepare.finish` carries besides the digest: the pixel size
 /// that is sent, a video's duration, whether an image is animated, and a small JPEG preview. It is
 /// derived on this device from the sender's own staged file, sealed with the outbox entry, and sent
 /// unchanged on every retry because the SDK refuses a changed finish.

@@ -6,8 +6,8 @@ import CoreGraphics
 import AVFoundation
 import UniformTypeIdentifiers
 
-/// What the sender attaches to an upload so the recipient can draw the bubble before downloading
-/// (media design 5.3): the pixel size that is sent, the duration of a video, whether an image is
+/// What the sender attaches to an upload so the recipient can draw the bubble before downloading:
+/// the pixel size that is sent, the duration of a video, whether an image is
 /// animated, and a small JPEG preview. Everything is derived from the sender's own staged file on
 /// this device; nothing here reads a received file.
 public struct ExtractedMetadata: Sendable, Equatable, CustomStringConvertible {

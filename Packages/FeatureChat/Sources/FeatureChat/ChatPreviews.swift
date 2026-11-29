@@ -41,7 +41,7 @@ public enum ChatPreviews {
         return state
     }()
 
-    /// Media send states (MOB-B16): a sent photo and a sent file, then unadmitted sends waiting,
+    /// Media send states: a sent photo and a sent file, then unadmitted sends waiting,
     /// preparing at 42 %, uploading, refused and cancelled.
     public static let mediaSend: ChatState = {
         let day: Int64 = 1_767_258_000

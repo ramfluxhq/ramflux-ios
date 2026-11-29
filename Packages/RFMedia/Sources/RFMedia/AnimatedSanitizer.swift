@@ -3,7 +3,7 @@
 import Foundation
 
 /// Removes metadata chunks from an animated PNG or WebP without re-encoding it, like
-/// `GIFSanitizer` does for GIF (media design 4.2). Only chunks that carry pixels, animation,
+/// `GIFSanitizer` does for GIF. Only chunks that carry pixels, animation,
 /// transparency or colour are kept, each copied byte for byte, so every frame is identical:
 /// text, EXIF, XMP, time stamps and unknown chunks go. Anything after the last chunk is dropped.
 /// A malformed or truncated file returns nil and is not sent as an animated image.

@@ -58,8 +58,8 @@ public protocol ChatRepository: Sendable {
     /// Pauses or resumes a media upload. The choice is sealed with the entry: a paused send
     /// is not resumed after a relaunch or unlock until the user resumes it. Returns the entry.
     func setOutboxPaused(account: String, conversation: String, operationID: String, paused: Bool) async -> OutboxEntry?
-    /// Stops a media send whose upload has started (sending or paused) and deletes it for everyone (media
-    /// design 5.5): its prepares are cancelled, the message is deleted with scope everyone once its
+    /// Stops a media send whose upload has started (sending or paused) and deletes it for everyone:
+    /// its prepares are cancelled, the message is deleted with scope everyone once its
     /// id is known, and the row and its staged files are removed. False when there is no such send.
     func deleteSendingOutbox(account: String, conversation: String, operationID: String) async -> Bool
     /// `expectedRevision` is the edit revision the caller saw (`MessageRecord.revision`); the SDK requires it.
