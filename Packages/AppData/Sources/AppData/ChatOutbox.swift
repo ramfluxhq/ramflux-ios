@@ -13,7 +13,20 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
         case sending
         /// The SDK answered with a definite failure; only an explicit retry sends it again.
         case failed(AppFailure)
+        /// The user cancelled a media send before the SDK sent the message. The staged files stay
+        /// until the entry is sent again (with a new key) or discarded.
+        case cancelled
     }
+    /// How far an in-flight media send is (media design 5.5): staged bytes handed to the SDK, then
+    /// the upload inside `conversation.send`, for which the SDK reports no bytes. Never persisted.
+    public enum Progress: Sendable, Equatable {
+        /// Fraction (0...1) of the staged bytes streamed into `attachment.prepare`; cancel works here.
+        case preparing(Double)
+        /// `conversation.send` is uploading and wrapping keys; it can no longer be cancelled.
+        case uploading
+    }
+    /// The failure a media send answers when the user cancelled it; never an SDK refusal code.
+    public static let userCancelled = "user_cancelled"
     public var description: String { "OutboxEntry(<redacted>)" }
     public var id: String { operationID }
     public let operationID: String
@@ -25,9 +38,30 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     public let groupID: String?
     /// Staged files in the account's protected media outbox, in send order (at most 16).
     public let media: [MediaUpload]
-    public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = []) {
-        self.operationID = operationID; self.text = text; self.created = created; self.state = state; self.groupID = groupID; self.media = media
+    /// Set by the chat while a media send of this entry is in flight; not part of the queue.
+    public var progress: Progress?
+    public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil) {
+        self.operationID = operationID; self.text = text; self.created = created; self.state = state; self.groupID = groupID; self.media = media; self.progress = progress
     }
+    /// A media send the user may still cancel: waiting in the queue, or in flight while its bytes
+    /// are being prepared.
+    public var cancellable: Bool {
+        guard !media.isEmpty else { return false }
+        switch (state, progress) {
+        case (.queued, _), (.sending, .preparing?): return true
+        default: return false
+        }
+    }
+}
+
+/// What a cancel request did to an outbox entry.
+public enum OutboxCancel: Sendable, Equatable {
+    /// The entry is now cancelled (it was waiting, or its preparation stopped).
+    case cancelled
+    /// The send was already past the point where it can be stopped.
+    case tooLate
+    /// No such entry, or not a media send.
+    case unknown
 }
 
 /// Per-account unsent chat state: the per-conversation FIFO of unadmitted sends, composer drafts
@@ -104,6 +138,21 @@ actor ChatOutbox {
         await update(account) { $0.queues[conversation, default: []].append(entry) }
     }
 
+    /// Marks a waiting media entry cancelled. Returns nil for an entry in flight (the caller asks
+    /// the media engine to stop it) and `.unknown` when there is nothing to cancel.
+    func cancel(_ account: String, _ conversation: String, operationID: String) async -> OutboxCancel? {
+        guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
+              let entry = accounts[account]?.queues[conversation]?[index], !entry.media.isEmpty else { return .unknown }
+        switch entry.state {
+        case .queued:
+            await update(account) { $0.queues[conversation]?[index].state = .cancelled }
+            return .cancelled
+        case .sending: return nil
+        case .cancelled: return .cancelled
+        case .failed: return .unknown
+        }
+    }
+
     /// Removes an entry that is not in flight and returns it, so the caller can erase its files.
     func discard(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
         guard let entry = await self.account(account).queues[conversation]?.first(where: { $0.operationID == operationID }), entry.state != .sending else { return nil }
@@ -111,10 +160,19 @@ actor ChatOutbox {
         return entry
     }
 
+    /// Puts a failed entry back with its key. A cancelled entry goes back under a new key: its
+    /// prepares were cancelled in the SDK, so the same item keys would not stream again.
     func requeue(_ account: String, _ conversation: String, operationID: String) async {
         guard let index = await self.account(account).queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
-              case .failed(let failure)? = accounts[account]?.queues[conversation]?[index].state, failure != .localStorage else { return }
-        await update(account) { $0.queues[conversation]?[index].state = .queued }
+              let entry = accounts[account]?.queues[conversation]?[index] else { return }
+        switch entry.state {
+        case .failed(let failure) where failure != .localStorage:
+            await update(account) { $0.queues[conversation]?[index].state = .queued }
+        case .cancelled:
+            let fresh = OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued, groupID: entry.groupID, media: entry.media)
+            await update(account) { $0.queues[conversation]?[index] = fresh }
+        default: return
+        }
     }
 
     /// Sends queued entries oldest first until one cannot be admitted. An offline or unknown
@@ -132,6 +190,9 @@ actor ChatOutbox {
             let result = await send(entry)
             guard let position = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == entry.operationID }) else { continue }
             switch result {
+            case .failure(.typedRefusal(OutboxEntry.userCancelled)):
+                accounts[account]?.queues[conversation]?[position].state = .cancelled
+                await write(account)
             case .success(let outcome) where outcome.state == .submitted:
                 accounts[account]?.queues[conversation]?.remove(at: position); admitted.append(outcome)
                 await write(account)

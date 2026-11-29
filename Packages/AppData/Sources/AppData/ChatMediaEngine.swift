@@ -87,6 +87,13 @@ struct MediaStore: Sendable {
     }
 }
 
+/// Progress of one in-flight media send, published to the chat that shows its outbox row.
+public struct MediaSendProgress: Sendable, Equatable {
+    public let operationID: String
+    public let progress: OutboxEntry.Progress
+    public init(operationID: String, progress: OutboxEntry.Progress) { self.operationID = operationID; self.progress = progress }
+}
+
 /// Runs attachment imports and uploads through the SDK. One instance per repository; imports
 /// are de-duplicated per attachment and limited to three at a time per process.
 actor ChatMediaEngine {
@@ -100,6 +107,12 @@ actor ChatMediaEngine {
     private var imports: [String: Task<MediaTransferState, Never>] = [:]
     private var running = 0
     private var waiters: [CheckedContinuation<Void, Never>] = []
+    /// Media sends (`account NUL operation`) still preparing, which a cancel may stop.
+    private var cancellable: Set<String> = []
+    private var cancelRequested: Set<String> = []
+    /// Prepares begun by each running send, cancelled in the SDK when the user cancels.
+    private var begun: [String: [(id: String, generation: UInt64)]] = [:]
+    private var listeners: [UUID: (account: String, conversation: String, continuation: AsyncStream<MediaSendProgress>.Continuation)] = [:]
     init(gateway: ProxyGateway, store: MediaStore, pause: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .milliseconds($0)) }) {
         self.gateway = gateway; self.store = store; self.pause = pause
     }
@@ -191,40 +204,98 @@ actor ChatMediaEngine {
         }
     }
 
+    /// Progress of the media sends of one conversation, for its outbox rows. The stream ends when
+    /// the caller stops iterating it.
+    func progressUpdates(account: String, conversation: String) -> AsyncStream<MediaSendProgress> {
+        let (stream, continuation) = AsyncStream.makeStream(of: MediaSendProgress.self, bufferingPolicy: .bufferingNewest(32))
+        let id = UUID()
+        listeners[id] = (account, conversation, continuation)
+        continuation.onTermination = { [weak self] _ in Task { await self?.dropListener(id) } }
+        return stream
+    }
+    private func dropListener(_ id: UUID) { listeners[id] = nil }
+    private func publish(_ account: String, _ conversation: String, _ operationID: String, _ progress: OutboxEntry.Progress) {
+        for listener in listeners.values where listener.account == account && listener.conversation == conversation {
+            listener.continuation.yield(MediaSendProgress(operationID: operationID, progress: progress))
+        }
+    }
+
+    /// Asks a running media send to stop while it is still preparing. Returns false when the send
+    /// is not running here or has reached `conversation.send`, which cannot be taken back.
+    func requestCancel(_ account: String, operationID: String) -> Bool {
+        let key = account + "\u{0}" + operationID
+        guard cancellable.contains(key) else { return false }
+        cancelRequested.insert(key)
+        return true
+    }
+    private func checkCancel(_ key: String) throws { if cancelRequested.contains(key) { throw CancellationError() } }
+
     /// Streams each upload into `attachment.prepare.*` with the BLAKE3 digest, then sends one
     /// message with all prepares. Item keys are `<operation>:<index>`, as the CLI derives them,
-    /// so a retry with the same operation resumes instead of uploading twice.
+    /// so a retry with the same operation resumes instead of uploading twice. Progress is the
+    /// fraction of staged bytes handed to the SDK; a cancel before `conversation.send` cancels
+    /// every prepare this send began (`attachment.prepare.cancel`) and answers `userCancelled`.
     func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String) async -> RepositoryResult<SendOutcome> {
         guard (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
+        let key = account + "\u{0}" + operationID
+        cancellable.insert(key); begun[key] = []
+        defer { cancellable.remove(key); cancelRequested.remove(key); begun[key] = nil }
+        let total = items.reduce(UInt64(0)) { $0 + UInt64(max(0, (try? $1.file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)) }
+        var done: UInt64 = 0
+        publish(account, conversation, operationID, .preparing(0))
         do {
             stage = "attachment.enable"; try await enable(account)
             var prepares: [JSONValue] = []
             for (index, item) in items.enumerated() {
-                prepares.append(.object(["prepare_id": .string(try await prepare(account, conversation: conversation, groupID: groupID, item: item, operationID: operationID + ":" + String(index)))]))
+                try checkCancel(key)
+                let base = done
+                let prepared = try await prepare(account, conversation: conversation, groupID: groupID, item: item, operationID: operationID + ":" + String(index), sendID: operationID, key: key) { [total] bytes in
+                    Self.fraction(base + bytes, of: total)
+                }
+                done += prepared.length
+                prepares.append(.object(["prepare_id": .string(prepared.id)]))
             }
             var body: [String: JSONValue] = ["conversation_id": .string(conversation), "text": .string(caption), "prepares": .array(prepares)]
             if let groupID { body["group_id"] = .string(groupID) }
+            try checkCancel(key)
+            // From here the message may reach the peer; a cancel can no longer stop it.
+            cancellable.remove(key)
+            publish(account, conversation, operationID, .uploading)
             stage = "conversation.send"
             let result = try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID)
             let outcome = try NativeChatRepository.outcome(result, conversation: conversation)
             if outcome.state == .submitted { for item in items { try? FileManager.default.removeItem(at: item.file) } }
             return .success(outcome)
         } catch {
+            if cancelRequested.contains(key) {
+                for prepare in begun[key] ?? [] {
+                    _ = try? await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare.id), "generation": .unsigned(prepare.generation)]))
+                }
+                return .failure(.typedRefusal(OutboxEntry.userCancelled))
+            }
             let failure = MediaRefusal.sendFailure(Self.code(error), failure: AppFailure.map(error))
             EventDiagnostics.note("media send failed stage=\(stage) code=\(Self.code(error) ?? "none") mapped=\(failure) raw=\(EventDiagnostics.describe(error))")
             return .failure(failure)
         }
     }
 
-    private func prepare(_ account: String, conversation: String, groupID: String?, item: MediaUpload, operationID: String) async throws -> String {
+    static func fraction(_ done: UInt64, of total: UInt64) -> Double { total == 0 ? 1 : min(1, Double(done) / Double(total)) }
+
+    /// Streams one staged file; `progress` maps the bytes of this file to the send's fraction.
+    private func prepare(_ account: String, conversation: String, groupID: String?, item: MediaUpload, operationID: String, sendID: String, key: String, progress: @Sendable (UInt64) -> Double) async throws -> (id: String, length: UInt64) {
         var body: [String: JSONValue] = ["operation_id": .string(operationID), "file_name": .string(item.fileName), "mime": .string(item.mime)]
         if let groupID { body["kind"] = .string("group"); body["group_id"] = .string(groupID) } else { body["kind"] = .string("dm"); body["peer"] = .string(conversation) }
         stage = "attachment.prepare.begin"
         let begun = try await gateway.call(.attachmentPrepareBegin, account: account, body: .object(body), operationID: operationID)
         let prepareID = try ProxyGateway.text(begun, "prepare_id")
         guard let generation = MessagePage.unsigned(begun["generation"]) else { throw AppFailure.invalidData }
+        self.begun[key, default: []].append((prepareID, generation))
+        let size = UInt64(max(0, (try? item.file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0))
         // A retry whose bytes the SDK already holds streams nothing again.
-        guard begun["state"] == .string("accepting") else { return prepareID }
+        guard begun["state"] == .string("accepting") else {
+            publish(account, conversation, sendID, .preparing(progress(size)))
+            return (prepareID, size)
+        }
         // A resumed prepare (after a crash or relaunch) continues after the bytes the SDK has
         // accepted; those are only hashed again, because the digest covers the whole file.
         let accepted = MessagePage.unsigned(begun["accepted_through"]) ?? 0
@@ -234,6 +305,7 @@ actor ChatMediaEngine {
         var offset: UInt64 = 0
         while let data = try handle.read(upToCount: Self.chunk), !data.isEmpty {
             try Task.checkCancellation()
+            try checkCancel(key)
             digest.update(data)
             let end = offset + UInt64(data.count)
             if end > accepted {
@@ -245,12 +317,14 @@ actor ChatMediaEngine {
                 ]), operationID: operationID + ":c" + String(start))
             }
             offset = end
+            publish(account, conversation, sendID, .preparing(progress(offset)))
         }
+        try checkCancel(key)
         stage = "attachment.prepare.finish"
         _ = try await gateway.call(.attachmentPrepareFinish, account: account, body: .object([
             "prepare_id": .string(prepareID), "generation": .unsigned(generation), "plaintext_length": .unsigned(offset), "plaintext_digest": .string(digest.hex()),
         ]), operationID: operationID + ":f")
-        return prepareID
+        return (prepareID, offset)
     }
 
     /// Retires the message's grants on the relay. Until `message.delete` with scope everyone

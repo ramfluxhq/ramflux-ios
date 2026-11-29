@@ -49,6 +49,12 @@ public protocol ChatRepository: Sendable {
     /// Puts a failed entry back into the queue with its original key and text, then flushes.
     func retryOutbox(account: String, conversation: String, operationID: String) async -> [SendOutcome]
     func discardOutbox(account: String, conversation: String, operationID: String) async -> Bool
+    /// Cancels a media send that has not reached `conversation.send`: a waiting entry at once, an
+    /// in-flight one after its current chunk (its prepares are cancelled in the SDK). The entry
+    /// stays as cancelled with its staged files until it is sent again or discarded.
+    func cancelOutbox(account: String, conversation: String, operationID: String) async -> OutboxCancel
+    /// Progress of the conversation's in-flight media sends; ends when the caller stops reading.
+    func sendProgress(account: String, conversation: String) async -> AsyncStream<MediaSendProgress>
     /// `expectedRevision` is the edit revision the caller saw (`MessageRecord.revision`); the SDK requires it.
     func edit(account: String, conversation: String, message: String, text: String, expectedRevision: Int64, operationID: String) async -> RepositoryResult<Void>
     func reply(account: String, conversation: String, message: String, text: String, operationID: String) async -> RepositoryResult<Void>
@@ -107,6 +113,8 @@ public protocol ChatRepository: Sendable {
 }
 public extension ChatRepository {
     func agentAuthors(account: String) async -> Set<String> { [] }
+    func cancelOutbox(account: String, conversation: String, operationID: String) async -> OutboxCancel { .unknown }
+    func sendProgress(account: String, conversation: String) async -> AsyncStream<MediaSendProgress> { AsyncStream { $0.finish() } }
 }
 public struct NativeChatRepository: ChatRepository {
     private let sends = RetainedMutation<String, SendOutcome>()
@@ -197,6 +205,14 @@ public struct NativeChatRepository: ChatRepository {
         guard let entry = await queue.discard(account, conversation, operationID: operationID) else { return false }
         for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
         return true
+    }
+    public func cancelOutbox(account: String, conversation: String, operationID: String) async -> OutboxCancel {
+        if let settled = await queue.cancel(account, conversation, operationID: operationID) { return settled }
+        // In flight: the flush marks the entry cancelled when the engine answers `userCancelled`.
+        return await media.requestCancel(account, operationID: operationID) ? .cancelled : .tooLate
+    }
+    public func sendProgress(account: String, conversation: String) async -> AsyncStream<MediaSendProgress> {
+        await media.progressUpdates(account: account, conversation: conversation)
     }
     public func resumeAfterUnlock(account: String) async -> [SendOutcome] {
         var admitted: [SendOutcome] = []

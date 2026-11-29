@@ -107,6 +107,7 @@ struct ChatVault: Sendable {
     static func encode(_ entry: OutboxEntry) -> ChatVaultSnapshot.Entry {
         let failure: String? = switch entry.state {
         case .queued, .sending: nil
+        case .cancelled: "c"
         case .failed(.typedRefusal(let name)): "t:" + name
         case .failed(.unavailableResource(let key)): "u:" + key
         case .failed(.offline): nil
@@ -123,6 +124,7 @@ struct ChatVault: Sendable {
         let media = unsafe ? [] : entry.media.map { MediaUpload(file: directory.appendingPathComponent($0.name), fileName: $0.fileName, mime: $0.mime) }
         var state: OutboxEntry.State = switch entry.failure {
         case nil: .queued
+        case "c"?: .cancelled
         case let value? where value.hasPrefix("t:"): .failed(.typedRefusal(String(value.dropFirst(2))))
         case let value? where value.hasPrefix("u:"): .failed(.unavailableResource(String(value.dropFirst(2))))
         default: .failed(.failed)
