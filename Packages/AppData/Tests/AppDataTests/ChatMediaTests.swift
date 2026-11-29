@@ -240,6 +240,52 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         #expect(await engine.takeDeletedMessage("a", operationID: "op") == nil)
     }
 
+    @Test func mediaSendsBeyondTheLaneWaitCancellablyForASlot() async throws {
+        let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
+        let release = DispatchSemaphore(value: 0)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "attachment.enable": return .object([:])
+            case "attachment.prepare.begin": return .object(["prepare_id": .string("p-" + (request.body["operation_id"]?.string ?? "")), "generation": .number(1), "state": .string("staged")])
+            case "attachment.prepare.cancel": return .object(["state": .string("cancelled")])
+            case "conversation.send":
+                release.wait()
+                return .object(["message_id": .string("m"), "conversation_id": request.body["conversation_id"] ?? .null, "delivery_state": .string("submitted")])
+            default: Issue.record("Unexpected \(request.method)"); return .null
+            }
+        }
+        let engine = ChatMediaEngine(gateway: ProxyGateway(proxy: SDKProxy(client: RamfluxClient(transport: transport))), store: MediaStore(base: root), laneLimit: 1)
+        let store = MediaStore(base: root); try store.prepare(store.outbox("a"))
+        func item(_ name: String) throws -> [MediaUpload] {
+            let file = store.outbox("a").appendingPathComponent(name); try Data(count: 8).write(to: file)
+            return [MediaUpload(file: file, fileName: name + ".bin", mime: "application/octet-stream")]
+        }
+        func sends() -> Int { transport.calls.withLock { $0 }.filter { $0.method == "conversation.send" }.count }
+        func waitForLane(_ count: Int, sends expected: Int) async throws {
+            let deadline = ContinuousClock.now + .seconds(5)
+            while await engine.laneWaiting != count || sends() != expected, ContinuousClock.now < deadline { await Task.yield() }
+            try #require(await engine.laneWaiting == count)
+            try #require(sends() == expected)
+        }
+        let (oneItem, twoItem, threeItem) = (try item("one"), try item("two"), try item("three"))
+        let first = Task { await engine.send("a", conversation: "c", groupID: nil, caption: "", items: oneItem, operationID: "one") }
+        let second = Task { await engine.send("a", conversation: "d", groupID: nil, caption: "", items: twoItem, operationID: "two") }
+        // One send holds the only slot; the other waits before `conversation.send`, still cancellable.
+        try await waitForLane(1, sends: 1)
+        let third = Task { await engine.send("a", conversation: "e", groupID: nil, caption: "", items: threeItem, operationID: "three") }
+        try await waitForLane(2, sends: 1)
+        #expect(await engine.requestCancel("a", operationID: "three"))
+        #expect(await third.value == .failure(.typedRefusal(OutboxEntry.userCancelled)))
+        #expect(transport.calls.withLock { $0 }.filter { $0.method == "attachment.prepare.cancel" }.map { $0.body["prepare_id"] } == [.string("p-three:0")])
+        // The slot passes on when the holder ends.
+        release.signal()
+        try await waitForLane(0, sends: 2)
+        release.signal()
+        #expect(await first.value == .success(SendOutcome(messageID: "m", state: .submitted)))
+        #expect(await second.value == .success(SendOutcome(messageID: "m", state: .submitted)))
+        #expect(sends() == 2)
+    }
+
     @Test func sendRefusalsThatARetryCannotFixAreTyped() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in

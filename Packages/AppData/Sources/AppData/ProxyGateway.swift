@@ -12,15 +12,18 @@ struct ProxyGateway: Sendable {
     }
     /// How long the bridge waits for one call before it cancels it.
     static let defaultDeadlineMilliseconds: UInt64 = 10_000
-    /// A media `conversation.send` uploads inside the call and blocks while the user has paused it;
+    /// A media `conversation.send` uploads inside the call and stays pending while the user has paused it;
     /// it is bounded by the prepare's 24-hour hard deadline, not by the default wait.
     static let mediaSendDeadlineMilliseconds: UInt64 = 86_400_000
+    /// `long` marks a call that may stay pending for hours (a media `conversation.send`): the bridge
+    /// polls it without holding a worker thread, so it never delays other calls.
     func call(_ operation: SDKOperation, account: String? = nil, body: JSONValue = .object([:]),
-              operationID: String? = nil, secrets: [String: SecretField] = [:], deadline: UInt64 = defaultDeadlineMilliseconds) async throws -> JSONValue {
+              operationID: String? = nil, secrets: [String: SecretField] = [:], deadline: UInt64 = defaultDeadlineMilliseconds, long: Bool = false) async throws -> JSONValue {
         let ctx = try context(operation, account: account, operationID: operationID, deadline: deadline)
         if operation.requiresSecureOutput {
             let value = operation.requiresSecureInput
-                ? try await proxy.performSecretRequestResponse(operation, context: ctx, body: body, secrets: secrets)
+                ? (long ? try await proxy.performLongSecretRequestResponse(operation, context: ctx, body: body, secrets: secrets)
+                        : try await proxy.performSecretRequestResponse(operation, context: ctx, body: body, secrets: secrets))
                 : try await proxy.performSecretResponse(operation, context: ctx, body: body)
             do { return try Self.body(value) }
             catch { if operation.requiresOperationID { throw AppFailure.outcomeUnknown }; throw error }

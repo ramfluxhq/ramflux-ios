@@ -128,9 +128,17 @@ actor ChatMediaEngine {
     /// caller's delete for everyone. Never logged.
     private var deletedMessages: [String: String] = [:]
     private let clock: @Sendable () -> ContinuousClock.Instant
+    /// Media `conversation.send` calls open at once, paused ones included. Each holds one of the
+    /// bridge's 64 admission slots (and one of the SDK's 64 operations) until it ends, but no worker
+    /// thread; the bound keeps at least 48 slots for every other call. Further sends wait here,
+    /// still cancellable, with their row pending.
+    private let laneLimit: Int
+    private var laneHeld = 0
+    private var laneWaiters: [(key: String, continuation: CheckedContinuation<Bool, Never>)] = []
+    static let mediaSendLane = 16
     init(gateway: ProxyGateway, store: MediaStore, pause: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .milliseconds($0)) },
-         clock: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }) {
-        self.gateway = gateway; self.store = store; self.pause = pause; self.clock = clock
+         clock: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }, laneLimit: Int = ChatMediaEngine.mediaSendLane) {
+        self.gateway = gateway; self.store = store; self.pause = pause; self.clock = clock; self.laneLimit = max(1, laneLimit)
     }
 
     /// One send's upload as its transfer snapshots describe it. Counts are ciphertext bytes.
@@ -400,7 +408,20 @@ actor ChatMediaEngine {
         let key = account + "\u{0}" + operationID
         guard cancellable.contains(key) else { return false }
         cancelRequested.insert(key)
+        // A send waiting for the lane stops waiting at once.
+        if let index = laneWaiters.firstIndex(where: { $0.key == key }) { laneWaiters.remove(at: index).continuation.resume(returning: false) }
         return true
+    }
+    /// Sends waiting for a lane slot.
+    var laneWaiting: Int { laneWaiters.count }
+    /// Takes a lane slot, waiting in order when all are held; false when the send was cancelled meanwhile.
+    private func acquireLane(_ key: String) async -> Bool {
+        if laneHeld < laneLimit { laneHeld += 1; return true }
+        return await withCheckedContinuation { laneWaiters.append((key, $0)) }
+    }
+    /// Hands the slot to the oldest waiter, or frees it.
+    private func releaseLane() {
+        if laneWaiters.isEmpty { laneHeld -= 1 } else { laneWaiters.removeFirst().continuation.resume(returning: true) }
     }
     private func checkCancel(_ key: String) throws { if cancelRequested.contains(key) { throw CancellationError() } }
 
@@ -424,7 +445,9 @@ actor ChatMediaEngine {
         guard (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
         let key = account + "\u{0}" + operationID
         cancellable.insert(key); begun[key] = []
+        var laned = false
         defer {
+            if laned { releaseLane() }
             cancellable.remove(key); cancelRequested.remove(key); begun[key] = nil; deleteRequested.remove(key)
             if let upload = uploads.removeValue(forKey: key) { for prepare in upload.prepares { prepareOwner[prepare.id] = nil; listed[prepare.id] = nil } }
         }
@@ -449,13 +472,18 @@ actor ChatMediaEngine {
             var body: [String: JSONValue] = ["conversation_id": .string(conversation), "text": .string(caption), "prepares": .array(prepares)]
             if let groupID { body["group_id"] = .string(groupID) }
             try checkCancel(key)
+            laned = await acquireLane(key)
+            guard laned else { throw CancellationError() }
+            try checkCancel(key)
             // From here the message may reach the peer; a cancel is a delete for everyone.
             cancellable.remove(key)
             uploads[key] = Upload(account: account, conversation: conversation, operationID: operationID, prepares: running)
             for prepare in running { prepareOwner[prepare.id] = key }
             publishUpload(key, force: true)
             stage = "conversation.send"
-            let result = try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID, deadline: ProxyGateway.mediaSendDeadlineMilliseconds)
+            // Polled without a bridge worker: a long or paused upload never delays other calls.
+            let result = try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID,
+                                                deadline: ProxyGateway.mediaSendDeadlineMilliseconds, long: true)
             let outcome = try NativeChatRepository.outcome(result, conversation: conversation)
             if deleteRequested.contains(key) {
                 // Admitted before the cancel landed: the caller deletes the message for everyone.
