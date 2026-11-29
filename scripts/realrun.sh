@@ -53,6 +53,14 @@
 # `finish` writes the flow table and stops the server.
 # The account code and recovery words are generated or read inside the test process only; typed
 # text is redacted from the saved xcodebuild log and the result bundle is deleted.
+#
+# Exit status (a one-command run and `finish`, read from the flow table; `prepare`, `rebuild` and `run`
+# exit 0 unless they stop with an error):
+#   0  no flow in the table is FAIL or BLOCKED (NOT RUN rows, such as filtered flows, do not count)
+#   1  at least one flow FAIL, or the script stopped with an error
+#   2  usage or missing input
+#   3  no flow FAIL but at least one BLOCKED (the flow could not prove its steps, for example no
+#      on-screen keyboard or a missing peer): never a pass, and kept apart from 1 for the gate's report
 set -eu
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
@@ -299,6 +307,12 @@ flow_table() {
   cat "$OUT/flow-table.md"
   say "output: $OUT"
 }
+# Exit status from the flow table: 1 on any FAIL, else 3 on any BLOCKED (see the header).
+table_status() {
+  grep -q '| FAIL |' "$OUT/flow-table.md" && exit 1
+  grep -q '| BLOCKED |' "$OUT/flow-table.md" && exit 3
+  return 0
+}
 stop_control() {
   [ -n "$CONTROL_PID" ] && kill "$CONTROL_PID" 2>/dev/null || true
   [ -n "$CLOCK_PID" ] && kill "$CLOCK_PID" 2>/dev/null || true
@@ -330,7 +344,7 @@ for k,v in json.load(open(sys.argv[1])).items(): print("realrun:", k, v["status"
     stop_control
     rm -f "$STATE_FILE"
     say "control server stopped"
-    grep -q '| FAIL |' "$OUT/flow-table.md" && exit 1
+    table_status
     ;;
   all)
     trap stop_control EXIT INT TERM
@@ -353,7 +367,7 @@ for k,v in json.load(open(sys.argv[1])).items(): print("realrun:", k, v["status"
     set -e
     collect_sdk_log
     flow_table
-    grep -q '| FAIL |' "$OUT/flow-table.md" && exit 1
+    table_status
     ;;
 esac
 exit 0
