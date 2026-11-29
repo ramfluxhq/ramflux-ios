@@ -27,19 +27,7 @@ import RFDesign
     private var coverWanted: Bool { coordinator.viewModel.state.privacyShield || coordinator.viewModel.state.appLocked }
     var body: some Scene {
         WindowGroup {
-            RFThemeScope(selection: appearance.rawValue) { AppShellHost(coordinator: coordinator, tabContent: { tab, account in
-                if tab == .messages, let account { return AnyView(VStack(spacing: 0) { NotificationPermissionBanner(state: composition.permissions.viewModel.state, onAction: composition.permissions.send); ConversationsHost(coordinator: composition.conversations(account: account)) }) }
-                if tab == .groups, let account { return AnyView(GroupsHost(coordinator: composition.groups(account: account))) }
-                if tab == .agents, let account { return AnyView(AgentsHost(coordinator: composition.agents(account: account))) }
-                if tab == .more {
-                    return AnyView(MoreHubScreen(
-                        order: Binding(get: { coordinator.shortcutOrder }, set: { coordinator.shortcutOrder = $0 }),
-                        hidden: Binding(get: { coordinator.shortcutHidden }, set: { coordinator.shortcutHidden = $0 }),
-                        onAction: { coordinator.send($0) }
-                    ))
-                }
-                return nil
-            }, lockPage: { account in composition.lockPage(for: account, pushed: false) }) { route in
+            RFThemeScope(selection: appearance.rawValue) { AppShellHost(coordinator: coordinator, tabContent: { tab, account in composition.tabContent(tab, account: account) }, lockPage: { account in composition.lockPage(for: account, pushed: false) }) { route in
                 switch route {
                 case .systemPermissions: return AnyView(PermissionsHost(coordinator: composition.permissions))
                 case .delivery: return AnyView(DeliveryHost(coordinator: composition.delivery))

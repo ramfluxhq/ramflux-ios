@@ -83,9 +83,11 @@ import Push
         appLockScreens[account] = model; return model
     }
     /// The user left the app-lock cover for the account list ("Back to accounts") or for a new account ("Add another
-    /// account"). The recovery inside the cover is dropped, and every screen kept for the locked account is retired before the
-    /// cover comes down, so none stays on the navigation path or in memory to be reached by back, a link or a notification.
-    /// The lock itself is untouched: the account stays locked, its wait and attempts stay as the core holds them.
+    /// account"). The recovery inside the cover is dropped (its ceremony is cancelled, as on going to the background), and every
+    /// screen kept for the locked account is retired before the cover comes down, so none stays on the navigation path or in
+    /// memory to be reached by back, a link or a notification. Nothing builds them again meanwhile: the shell host gives the
+    /// tabs no account under the shield, and `sessionChanged` retires anything built for the account once the lock ends
+    /// without it open. The lock itself is untouched: the account stays locked, its wait and attempts stay as the core holds them.
     func leaveLockCover(_ exit: AppLockCoverExit) {
         guard shell.viewModel.state.appLocked else { return }
         clearLockRecovery()
@@ -179,6 +181,29 @@ import Push
         lockRecovery?.coordinator.send(.disappeared)
         lockRecovery = nil
         for model in appLockScreens.values { model.conceal() }
+    }
+    /// The content of a tab for `account`, as the shell host asks for it (the host passes no account while its shield is up).
+    /// The Messages, Groups and Agents tabs build and keep that account's coordinator; More needs no account.
+    func tabContent(_ tab: AppTab, account: String?) -> AnyView? {
+        if tab == .messages, let account { return AnyView(VStack(spacing: 0) { NotificationPermissionBanner(state: permissions.viewModel.state, onAction: permissions.send); ConversationsHost(coordinator: conversations(account: account)) }) }
+        if tab == .groups, let account { return AnyView(GroupsHost(coordinator: groups(account: account))) }
+        if tab == .agents, let account { return AnyView(AgentsHost(coordinator: agents(account: account))) }
+        if tab == .more {
+            let shell = shell
+            return AnyView(MoreHubScreen(
+                order: Binding(get: { shell.shortcutOrder }, set: { shell.shortcutOrder = $0 }),
+                hidden: Binding(get: { shell.shortcutHidden }, set: { shell.shortcutHidden = $0 }),
+                onAction: { shell.send($0) }
+            ))
+        }
+        return nil
+    }
+    /// The accounts whose feature coordinators are kept in memory (inbox, chat, contacts, groups, calls, agents, tasks and
+    /// settings pages).
+    var accountsWithScreens: Set<String> {
+        var accounts = Set([inbox?.0, currentChat?.0, currentContacts?.0, currentGroups?.0, currentCalls?.0, currentAgents?.0, currentTasks?.0].compactMap { $0 })
+        if !settingsPages.isEmpty, let settingsAccount { accounts.insert(settingsAccount) }
+        return accounts
     }
     @ObservationIgnored private var inbox: (String, String, ConversationsCoordinator)?
     func conversations(account: String) -> ConversationsCoordinator {
@@ -346,8 +371,18 @@ import Push
         guard session.phase == .ready else { notifier.follow(account: nil); bannerFeed.follow(account: nil); banner = nil; return }
         // An engaged app lock: nothing of the account runs (notifications, banners, calls, sends) until the code is entered.
         // The delivered notifications go with the lock; while it is on, posts carry only the generic "New message".
-        guard !session.appLocked else { notifier.follow(account: nil); bannerFeed.follow(account: nil); notifier.appLockEngaged(); lockWasEngaged = true; accountLocked(); return }
-        if lockWasEngaged { lockWasEngaged = false; clearLockRecovery(); reloadScreensAfterAppLock() }
+        guard !session.appLocked else {
+            notifier.follow(account: nil); bannerFeed.follow(account: nil); notifier.appLockEngaged()
+            lockWasEngaged = true; lockHeldAccount = session.activeAccountID; accountLocked(); return
+        }
+        if lockWasEngaged {
+            lockWasEngaged = false; clearLockRecovery()
+            // Only the code of the account the lock held brings its screens back. The lock can also end with no account open
+            // (the user left the cover for the account list or a new account) or with another one: the held account stays
+            // locked, so nothing of it may stay in memory or read again; screens built for it meanwhile are retired too.
+            if let held = lockHeldAccount, session.activeAccountID == held { reloadScreensAfterAppLock() } else { retireAccountScreens() }
+            lockHeldAccount = nil
+        }
         notifier.follow(account: session.activeAccountID)
         bannerFeed.follow(account: session.activeAccountID)
         if banner?.account != session.activeAccountID { banner = nil }
@@ -362,6 +397,8 @@ import Push
     }
     /// The app lock was engaged and has not been released yet.
     @ObservationIgnored private var lockWasEngaged = false
+    /// The account the engaged app lock held (the active account of the locked session).
+    @ObservationIgnored private var lockHeldAccount: String?
     /// The code was accepted: the screens kept as they were (same navigation path) failed their reads while the lock was
     /// engaged, so each open one reads again instead of showing the locked state it caught.
     private func reloadScreensAfterAppLock() {
@@ -438,11 +475,15 @@ import Push
         }
     }
     deinit { preferenceTask?.cancel() }
-    init() { _ = DesignFonts.registered; let repositories = AppDataFactory.repositories(); self.repositories = repositories; shell = AppShellCoordinator(repository: repositories.session)
+    convenience init() { self.init(repositories: AppDataFactory.repositories(), installsSystemHooks: true) }
+    /// `installsSystemHooks` false builds the composition without taking over the process-wide hooks (notification
+    /// delegate and categories, remote wakes, push token changes, the window covers), for a composition that is not the app's.
+    init(repositories: AppRepositories, installsSystemHooks: Bool) { _ = DesignFonts.registered; self.repositories = repositories; shell = AppShellCoordinator(repository: repositories.session)
+        registerLifecycle()
+        guard installsSystemHooks else { return }
         let delegate = MessageNotificationDelegate { [weak self] token in self?.openNotification(token) }
         notificationDelegate = delegate; UNUserNotificationCenter.current().delegate = delegate
         UNUserNotificationCenter.current().setNotificationCategories(MessageNotificationSlot.categories())
-        registerLifecycle()
         AppDelegate.remoteWake = { [weak self] userInfo in await self?.handleRemoteWake(userInfo) ?? .noData }
         #if RAMFLUX_DEBUG_WAKE
         if let mode = DebugWakeInjector.launchMode() { Task { [weak self] in await self?.runDebugWake(mode, payload: WakePayload(userInfo: ["rf": ["v": 1, "c": mode == .voip ? "call" : (mode == .remote ? "x" : (mode == .test ? "t" : "m")), "t": RouteRegistry()?.anyTag() ?? "AAAAAAAAAAAAAAAAAAAAAA", "w": "debug-launch"]])) } }

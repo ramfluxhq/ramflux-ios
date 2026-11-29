@@ -110,10 +110,16 @@ By default the app asks for nothing when it returns from the background or is re
   the core is suspended while the app is away, so each return reads the state.
 - The cover is never a dead end. In every state (code entry, wait, exhausted, recovery) it offers a quiet
   "Back to accounts" when the phone holds more than one account, else "Add another account". Either one
-  first drops the recovery inside the cover and every screen kept for the locked account (navigation path,
-  sheets and feature coordinators), then asks the session repository to leave the cover
-  (`leaveAppLock(account:)`). That call sends nothing to the SDK: the lock, its wait and its attempts stay
-  as the core holds them, and the account's session is not opened. The repository presents no account and
+  first drops the recovery inside the cover (taken from the recovery steps, this cancels the recovery
+  ceremony, as going to the background does; it grants nothing and changes no attempt count) and every
+  screen kept for the locked account (navigation path, sheets and feature coordinators), then asks the
+  session repository to leave the cover (`leaveAppLock(account:)`). That call sends nothing to the SDK:
+  the lock, its wait and its attempts stay as the core holds them, and the account's session is not
+  opened. No screen of the account is built again meanwhile: while the shield is up the shell host gives
+  the tabs no account (`AppShellState.featureAccount`), so no coordinator, subscription or read of the
+  locked account starts under the cover. When the lock ends without the account it held being open (left
+  for the list, or another account shown), the composition retires the account screens again instead of
+  reloading them; only that account's own code brings its kept screens back. The repository presents no account and
   lists the covered one as a locked row, so the shell shows the account list (or, with one account, its
   lock page under onboarding). Until the lock reads unlocked, later activations of the same process list
   that account as locked and never cover it again; another open account is shown as after a relaunch.

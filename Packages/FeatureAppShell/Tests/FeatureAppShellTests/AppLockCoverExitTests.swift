@@ -153,6 +153,15 @@ private struct NoUnlockRepository: OnboardingRepository {
         coordinator.send(.disappeared); await coordinator.viewModel.settle()
     }
 
+    @Test func theShieldGivesTheTabsNoAccount() {
+        // The shield draws no tab content; building it would create screens of the account held by its app lock.
+        #expect(covered(["a", "b"]).featureAccount == nil)
+        var shielded = covered(["a", "b"]); shielded.appLocked = false
+        #expect(shielded.featureAccount == nil)
+        var open = covered(["a", "b"]); open.appLocked = false; open.privacyShield = false
+        #expect(open.featureAccount == "a")
+    }
+
     @Test func addAnotherAccountLeavesTheCoverForOnboarding() async {
         let session = CoverSession(accounts: ["a"])
         let coordinator = AppShellCoordinator(repository: session)

@@ -14,7 +14,7 @@ public struct AppShellHost: View {
     public init(coordinator: AppShellCoordinator, tabContent: @escaping (AppTab, String?) -> AnyView? = { _, _ in nil }, lockPage: ((AccountRecord) -> AnyView)? = nil, destination: @escaping (AppRoute) -> AnyView = { _ in AnyView(RFUnavailableView(title: FeatureAppShellStrings.text("common.appName"), message: UnavailableReason.featureNotInstalled.message)) }) { self.coordinator = coordinator; self.destination = destination; self.tabContent = tabContent; self.lockPage = lockPage }
     public var body: some View {
         NavigationStack(path: $coordinator.path) {
-            AppShellScreen(state: coordinator.viewModel.state, onAction: coordinator.send, featureContent: tabContent(coordinator.viewModel.state.tab, coordinator.viewModel.state.session.activeAccountID), lockPage: lockPage)
+            AppShellScreen(state: coordinator.viewModel.state, onAction: coordinator.send, featureContent: tabContent(coordinator.viewModel.state.tab, coordinator.viewModel.state.featureAccount), lockPage: lockPage)
                 .rfHidesNavigationBar()
                 .navigationDestination(for: AppRoute.self) { route in
                     // One header per screen: the kit header is the only one, so the system bar is hidden on every route
