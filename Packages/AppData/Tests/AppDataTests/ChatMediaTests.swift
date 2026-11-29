@@ -329,6 +329,44 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         #expect(sends() == 2)
     }
 
+    @Test func forwardCarriesTheOriginalPreviewAndMetadataWithoutLookingAtTheBytes() async throws {
+        let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
+        // Not media at all: nothing may be derived from the bytes, only from the received message.
+        let payload = Data("not an image".utf8)
+        let preview = Data([0x52, 0x49, 0x46, 0x46, 0x01, 0x02])
+        let finishes = Mutex<[JSONValue]>([])
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "attachment.enable": return .object([:])
+            case "attachment.import.begin": return .object(["import_id": .string("imp"), "generation": .number(1), "state": .string("ready"), "plaintext_length": .number(Double(payload.count))])
+            case "attachment.import.read": return .object(["offset": .unsigned(0), "bytes": .string(base64URL(payload)), "eof": .bool(true)])
+            case "attachment.import.finish": return .object([:])
+            case "attachment.prepare.begin": return .object(["prepare_id": .string("p" + String(request.body["operation_id"]?.string?.last ?? "?")), "generation": .number(1), "state": .string("accepting")])
+            case "attachment.prepare.chunk": return .object([:])
+            case "attachment.prepare.finish": finishes.withLock { $0.append(request.body) }; return .object([:])
+            case "conversation.send": return .object(["message_id": .string("fwd"), "conversation_id": .string("target"), "delivery_state": .string("submitted")])
+            default: Issue.record("Unexpected \(request.method)"); return .null
+            }
+        }
+        let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        let animated = AttachmentRecord(id: "msg#0", name: "loop.webp", mime: "image/webp", messageID: "msg", conversationID: "source", index: 0, size: Int64(payload.count),
+                                        thumbnail: AttachmentThumbnail(mime: "image/webp", width: 240, height: 160, data: preview), availableUntil: 4_000_000_000,
+                                        width: 1_200, height: 800, animated: true)
+        // A preview over the SDK's bounds is left out; the rest of the metadata still goes.
+        let video = AttachmentRecord(id: "msg#1", name: "clip.mp4", mime: "video/mp4", messageID: "msg", conversationID: "source", index: 1, size: Int64(payload.count),
+                                     thumbnail: AttachmentThumbnail(mime: "image/jpeg", width: 640, height: 360, data: preview), availableUntil: 4_000_000_000,
+                                     width: 1_280, height: 720, durationMs: 30_500)
+        let file = AttachmentRecord(id: "msg#2", name: "notes.txt", mime: "text/plain", messageID: "msg", conversationID: "source", index: 2, size: Int64(payload.count), availableUntil: 4_000_000_000)
+        #expect(await repo.forward(account: "a", text: "", attachments: [animated, video, file], to: "target", groupID: nil, operationID: "forward") == .success([SendOutcome(messageID: "fwd", state: .submitted)]))
+        let bodies = finishes.withLock { $0 }
+        try #require(bodies.count == 3)
+        #expect(bodies[0]["width"] == .number(1_200)); #expect(bodies[0]["height"] == .number(800)); #expect(bodies[0]["animated"] == .bool(true)); #expect(bodies[0]["duration_ms"] == nil)
+        #expect(bodies[0]["thumbnail"] == .object(["mime_type": .string("image/webp"), "width": .number(240), "height": .number(160), "encoded_image_base64": .string(base64URL(preview))]))
+        #expect(bodies[1]["width"] == .number(1_280)); #expect(bodies[1]["height"] == .number(720)); #expect(bodies[1]["duration_ms"] == .string("30500"))
+        #expect(bodies[1]["thumbnail"] == nil); #expect(bodies[1]["animated"] == nil)
+        for key in ["width", "height", "duration_ms", "animated", "thumbnail"] { #expect(bodies[2][key] == nil) }
+    }
+
     @Test func sendRefusalsThatARetryCannotFixAreTyped() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in

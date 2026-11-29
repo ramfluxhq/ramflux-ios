@@ -108,7 +108,8 @@ public protocol ChatRepository: Sendable {
     func removeShareCopy(account: String) async
     /// Forwards a message to another conversation: text is queued as text; attachments are
     /// imported when not on this device, copied into the outbox and queued as a new media send,
-    /// so the SDK uploads them again with new keys for the new recipients.
+    /// so the SDK uploads them again with new keys for the new recipients. Each item carries the
+    /// original's preview, pixel size, duration and animation flag from the received message.
     func forward(account: String, text: String, attachments: [AttachmentRecord], to conversation: String, groupID: String?, operationID: String) async -> RepositoryResult<[SendOutcome]>
     func mediaUsage(account: String) async -> MediaUsage
     func observe(account: String) async -> RepositoryObservation
@@ -318,7 +319,8 @@ public struct NativeChatRepository: ChatRepository {
                 return .failure(.localStorage)
             }
             let mime = attachment.mime.flatMap { (1...256).contains($0.utf8.count) ? $0 : nil } ?? "application/octet-stream"
-            items.append(MediaUpload(file: target, fileName: MediaFileName.sanitized(attachment.name), mime: mime))
+            // The original's preview and metadata go along as the message declared them.
+            items.append(MediaUpload(file: target, fileName: MediaFileName.sanitized(attachment.name), mime: mime, metadata: MediaMetadata(forwarding: attachment)))
         }
         let result = await enqueueMedia(account: account, conversation: conversation, groupID: groupID, caption: text, items: items, operationID: operationID)
         if case .failure = result { for item in items { try? FileManager.default.removeItem(at: item.file) } }

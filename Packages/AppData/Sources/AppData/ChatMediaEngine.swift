@@ -569,7 +569,7 @@ actor ChatMediaEngine {
     }
 
     /// The optional fields of `attachment.prepare.finish` (`width`/`height` together, `duration_ms`
-    /// as a decimal string, `animated`, `thumbnail` as unpadded base64url JPEG). Values outside the
+    /// as a decimal string, `animated`, `thumbnail` as unpadded base64url JPEG or WebP). Values outside the
     /// SDK's bounds are left out rather than sent and refused.
     static func finishMetadata(_ metadata: MediaMetadata?) -> [String: JSONValue] {
         guard let metadata else { return [:] }
@@ -580,7 +580,7 @@ actor ChatMediaEngine {
         if let duration = metadata.durationMs { fields["duration_ms"] = .string(String(duration)) }
         if let animated = metadata.animated { fields["animated"] = .bool(animated) }
         if let thumbnail = metadata.validThumbnail {
-            fields["thumbnail"] = .object(["mime_type": .string("image/jpeg"), "width": .number(Double(thumbnail.width)), "height": .number(Double(thumbnail.height)),
+            fields["thumbnail"] = .object(["mime_type": .string(thumbnail.mimeType), "width": .number(Double(thumbnail.width)), "height": .number(Double(thumbnail.height)),
                                            "encoded_image_base64": .string(base64URLEncoded(thumbnail.jpeg))])
         }
         return fields

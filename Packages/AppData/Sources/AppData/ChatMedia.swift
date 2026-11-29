@@ -30,9 +30,13 @@ public struct MediaMetadata: Sendable, Equatable, Codable, CustomStringConvertib
     public struct Thumbnail: Sendable, Equatable, Codable {
         public let width: Int
         public let height: Int
-        /// Baseline JPEG, at most 16,384 bytes.
+        /// The encoded preview, at most 16,384 bytes: a baseline JPEG made on this device, or the
+        /// original's preview carried unchanged by a forward (JPEG or WebP, see `mime`).
         public let jpeg: Data
-        public init(width: Int, height: Int, jpeg: Data) { self.width = width; self.height = height; self.jpeg = jpeg }
+        /// nil for a JPEG made on this device; the declared type of a forwarded preview.
+        public let mime: String?
+        public init(width: Int, height: Int, jpeg: Data, mime: String? = nil) { self.width = width; self.height = height; self.jpeg = jpeg; self.mime = mime }
+        public var mimeType: String { mime ?? "image/jpeg" }
     }
     public var description: String { "MediaMetadata(<redacted>)" }
     public var width: Int?
@@ -44,10 +48,24 @@ public struct MediaMetadata: Sendable, Equatable, Codable, CustomStringConvertib
     public init(width: Int? = nil, height: Int? = nil, durationMs: UInt64? = nil, animated: Bool? = nil, thumbnail: Thumbnail? = nil) {
         self.width = width; self.height = height; self.durationMs = durationMs; self.animated = animated; self.thumbnail = thumbnail
     }
-    /// The SDK's limits for a preview: long edge 1-320 px, 1-16,384 bytes.
+    /// The SDK's limits for a preview: JPEG or WebP, long edge 1-320 px, 1-16,384 bytes.
     var validThumbnail: Thumbnail? {
-        guard let thumbnail, (1...320).contains(thumbnail.width), (1...320).contains(thumbnail.height), (1...16_384).contains(thumbnail.jpeg.count) else { return nil }
+        guard let thumbnail, ["image/jpeg", "image/webp"].contains(thumbnail.mimeType), (1...320).contains(thumbnail.width), (1...320).contains(thumbnail.height),
+              (1...16_384).contains(thumbnail.jpeg.count) else { return nil }
         return thumbnail
+    }
+    /// What a forward sends for one item: the original's declared pixel size, duration, animation
+    /// flag and preview exactly as the message carried them. Nothing is derived from the file, so
+    /// forwarding never decodes or inspects media the user has not opened; out-of-bounds values are
+    /// left out. Nil when the original declared none of them.
+    init?(forwarding original: AttachmentRecord) {
+        var metadata = MediaMetadata(width: original.width, height: original.height, durationMs: original.durationMs.flatMap { UInt64(exactly: $0) }, animated: original.animated)
+        if let preview = original.thumbnail {
+            metadata.thumbnail = Thumbnail(width: preview.width, height: preview.height, jpeg: preview.data, mime: preview.mime.lowercased())
+            metadata.thumbnail = metadata.validThumbnail
+        }
+        guard metadata != MediaMetadata() else { return nil }
+        self = metadata
     }
     /// Budget for all previews of one message while the node publishes no limit of its own.
     static let thumbnailCeiling = 98_304
