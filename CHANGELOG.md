@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Real run flow 7v, step 4: while the 120 MB upload is paused the phone sends a text; alice must receive it within 60 s while the row still shows "Paused" at the same percentage, then the upload is resumed and the file arrives byte for byte.
 - Forwarded photos, animated images and videos carry the original's preview, pixel size, duration and animation flag as the received message declared them, so the recipient sees the same box, preview and duration before downloading; nothing is derived from the file, also when the forward first downloads it. A preview outside the SDK's bounds is left out; a WebP preview is sent as WebP.
 - A paused upload no longer holds its chat: texts and media sent after it go out at once, in the order they are sent, while the paused row keeps its percentage and "Paused"; once resumed it finishes on its own and the message takes its place by when it actually left. Sends that are not paused still leave one at a time in the order they were made, and a send that is paused while it waits after a relaunch is skipped until it is resumed.
 - Media sends no longer occupy the SDK bridge while they upload: the app submits a media `conversation.send` and polls it, so a slow or paused upload never delays other calls (before, four paused or slow uploads could stall every other SDK call of the app). At most 16 media sends are open at once, paused ones included; a further send waits in the outbox, still cancellable, until one ends.

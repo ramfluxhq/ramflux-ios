@@ -626,8 +626,20 @@ final class RealRunFlowTests: RealRunTestCase {
                 guard let held, outboxPercent() == held else { throw FlowStop.fail("step 4: the paused row did not hold its percentage (\(held.map(String.init) ?? "none") then \(outboxPercent().map(String.init) ?? "none"))") }
                 try assertNoErrorElement("step 4: the chat with a paused upload")
                 snap("07v-file-paused")
+                // A text sent while the upload is paused is not held behind it: alice receives it
+                // while the paused row still shows its percentage.
+                let behind = "rr-behind-pause-" + token()
+                try send(behind)
+                guard eventually(60, every: 2, { self.aliceMessage(conversation, containing: behind) != nil }) else {
+                    throw FlowStop.fail("step 4: a text sent while the upload was paused did not reach alice within 60 s")
+                }
+                guard outboxButton("outbox-resume-").exists, outboxPercent() == held else {
+                    throw FlowStop.fail("step 4: the paused row changed while the text was sent (\(outboxPercent().map(String.init) ?? "none")%, resume \(outboxButton("outbox-resume-").exists))")
+                }
+                try assertNoErrorElement("step 4: the chat after a text was sent past the paused upload")
+                snap("07v-text-past-paused")
                 try tap(outboxButton("outbox-resume-"), "Resume")
-                notes.append("step 4: paused at \(held)% (reached \(reached)%), held for 5 s, resumed")
+                notes.append("step 4: paused at \(held)% (reached \(reached)%), held for 5 s; a text sent meanwhile reached alice while the row stayed paused; resumed")
             } else {
                 unexercised.append("step 4 pause (the upload finished before it reached a pausable 10 %)")
             }
