@@ -111,6 +111,19 @@ import FeatureCards
                 await self.mirrorOutbox([])
                 if !accepted { self.state.failure = .unavailableResource("chat.media.deleteFailed") }
             }
+        case .requestOutboxRemove(let id):
+            guard state.outbox.first(where: { $0.operationID == id })?.deleteNotDone == true else { return }
+            state.pendingOutboxRemove = id
+        case .cancelOutboxRemove: state.pendingOutboxRemove = nil
+        case .confirmOutboxRemove:
+            guard let id = state.pendingOutboxRemove else { return }
+            state.pendingOutboxRemove = nil
+            outboxTask = Task { [weak self, repository, account, conversation] in
+                _ = await repository.removeOutboxLocally(account: account, conversation: conversation, operationID: id)
+                let entries = await repository.outbox(account: account, conversation: conversation)
+                guard let self, !Task.isCancelled else { return }
+                self.state.outbox = entries
+            }
         case .openActions(let id): if visible(id) { state.actionTarget = id }
         case .closeActions: state.actionTarget = nil
         case .selectText(let id): state.actionTarget = nil; if visible(id) { state.textSelectionTarget = id }

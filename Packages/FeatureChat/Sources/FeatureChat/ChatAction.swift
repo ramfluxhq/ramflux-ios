@@ -13,6 +13,8 @@ public enum ChatAction: Equatable, Sendable, CustomStringConvertible {
     case pauseOutbox(String), resumeOutbox(String)
     /// Cancel of a media send whose upload has started: asks first, then deletes it for everyone.
     case requestOutboxDelete(String), confirmOutboxDelete, cancelOutboxDelete
+    /// "Remove from this phone" of a delete for everyone that stopped: asks first, then removes the row locally.
+    case requestOutboxRemove(String), confirmOutboxRemove, cancelOutboxRemove
     case openActions(String), closeActions
     /// Shows a message's text with system selection (from the message actions); a long press on a bubble opens the actions.
     case selectText(String), closeTextSelection

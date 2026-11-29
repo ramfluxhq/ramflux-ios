@@ -22,12 +22,15 @@ struct ChatVaultSnapshot: Codable, Equatable, Sendable {
         /// The user paused the upload; nil reads as false.
         var paused: Bool? = nil
         var prepareIDs: [String]? = nil
+        var prepareGenerations: [UInt64]? = nil
+        /// The exact `conversation.send` request object of a media send, sealed before it was issued.
+        var sendBody: JSONValue? = nil
         var reprepared: Bool? = nil
         /// The user deleted the send for everyone; the delete is finished after unlock.
         var deleting: Bool? = nil
         var deleteMessage: String? = nil
-        /// The deleted send is known never to have gone out; nil reads as false.
-        var neverSent: Bool? = nil
+        /// How a delete for everyone that stopped ended (`undecided`, `notDone`); nil while it runs.
+        var deleteOutcome: String? = nil
     }
     var outbox: [String: [Entry]] = [:]
     var drafts: [String: String] = [:]
@@ -124,9 +127,10 @@ struct ChatVault: Sendable {
         }
         return ChatVaultSnapshot.Entry(operationID: entry.operationID, text: entry.text, created: entry.created, failure: failure, groupID: entry.groupID,
                                        media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) },
-                                       paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs, reprepared: entry.reprepared ? true : nil,
+                                       paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs,
+                                       prepareGenerations: entry.prepareGenerations.isEmpty ? nil : entry.prepareGenerations, sendBody: entry.sendBody, reprepared: entry.reprepared ? true : nil,
                                        deleting: entry.deleting ? true : nil, deleteMessage: entry.deleting ? entry.deleteMessage : nil,
-                                       neverSent: entry.deleting && entry.neverSent ? true : nil)
+                                       deleteOutcome: entry.deleting ? entry.deleteOutcome?.rawValue : nil)
     }
 
     /// A media entry whose staged files are gone cannot be sent again: it comes back failed. A send
@@ -145,9 +149,16 @@ struct ChatVault: Sendable {
         let deleting = entry.deleting == true && !entry.media.isEmpty
         if !deleting, unsafe || media.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) { state = .failed(.localStorage) }
         let prepares = (entry.prepareIDs ?? []).filter { !$0.isEmpty && $0.utf8.count <= 256 }.prefix(MessagePage.maxAttachments)
+        let generations = (entry.prepareGenerations ?? []).prefix(MessagePage.maxAttachments)
         let message = entry.deleteMessage.flatMap { !$0.isEmpty && $0.utf8.count <= 256 ? $0 : nil }
-        return OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media,
-                           paused: entry.paused == true && state == .queued && !deleting, prepareIDs: Array(prepares), reprepared: entry.reprepared == true,
-                           deleting: deleting, deleteMessage: deleting ? message : nil, neverSent: deleting && entry.neverSent == true)
+        let outcome = deleting ? entry.deleteOutcome.flatMap(OutboxEntry.DeleteOutcome.init(rawValue:)) : nil
+        // A delete still running when it was sealed goes on after unlock.
+        if deleting, outcome == nil { state = .queued }
+        var restored = OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media,
+                           paused: entry.paused == true && state == .queued && !deleting, prepareIDs: Array(prepares),
+                           prepareGenerations: generations.count == prepares.count ? Array(generations) : [], reprepared: entry.reprepared == true,
+                           deleting: deleting, deleteMessage: deleting ? message : nil, deleteOutcome: outcome)
+        restored.sendBody = entry.sendBody
+        return restored
     }
 }

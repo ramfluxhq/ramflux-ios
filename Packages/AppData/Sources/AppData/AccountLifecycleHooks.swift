@@ -12,6 +12,9 @@ public enum AccountLifecycleEvent: Equatable, Sendable {
     case willRemove(account: String)
     /// The account is about to sign out or be removed from this device: clear what the node holds for it (push route).
     case willLeave(account: String)
+    /// The account is about to sign out or be removed, while the SDK still has it open: cancel its
+    /// transfers and imports and erase its media.
+    case willPurgeMedia(account: String)
 }
 
 /// Registry of account lifecycle handlers. Handlers run in registration order and are awaited before

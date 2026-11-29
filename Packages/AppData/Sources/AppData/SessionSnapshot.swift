@@ -16,3 +16,14 @@ public struct SessionSnapshot: Equatable, Sendable {
         self.phase = phase; self.accounts = accounts; self.activeAccountID = activeAccountID; self.appLocked = appLocked; self.appLockEnabled = appLockEnabled
     }
 }
+
+/// When the chat's media engine must close an account because of a session change.
+public enum ChatLockFollow {
+    /// The account to seal for this session: the account last seen unlocked, once the app lock
+    /// covers it again (the timeout passed in the background, or the lock was already on at a cold
+    /// start after an earlier unlock). Nil when nothing must be sealed.
+    public static func sealing(_ session: SessionSnapshot, unlocked: String?) -> String? {
+        guard session.appLocked else { return nil }
+        return unlocked
+    }
+}

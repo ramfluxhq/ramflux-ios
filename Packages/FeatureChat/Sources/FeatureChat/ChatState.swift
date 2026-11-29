@@ -92,6 +92,8 @@ public struct ChatState: Equatable, Sendable {
     public var pendingDelete: PendingMessageDelete?
     /// The uploading media send the user asked to stop; the delete-for-everyone confirmation is open.
     public var pendingOutboxDelete: String?
+    /// The stopped delete for everyone the user asked to remove from this phone; its confirmation is open.
+    public var pendingOutboxRemove: String?
     public var composer: ComposerIntent?
     /// The message whose action menu (reactions, reply, copy, edit, delete) is open.
     public var actionTarget: String?

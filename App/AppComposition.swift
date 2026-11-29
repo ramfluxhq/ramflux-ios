@@ -322,7 +322,11 @@ import Push
         guard session.phase == .ready else { notifier.follow(account: nil); bannerFeed.follow(account: nil); banner = nil; return }
         // An engaged app lock: nothing of the account runs (notifications, banners, calls, sends) until the code is entered.
         // The delivered notifications go with the lock; while it is on, posts carry only the generic "New message".
-        guard !session.appLocked else { notifier.follow(account: nil); bannerFeed.follow(account: nil); notifier.appLockEngaged(); lockWasEngaged = true; accountLocked(); return }
+        guard !session.appLocked else {
+            // The media engine closes the account the app lock covers again before anything else runs for it.
+            if let account = ChatLockFollow.sealing(session, unlocked: unlockedAccount) { Task { [chat = repositories.chat] in await chat.sealForLock(account: account) } }
+            notifier.follow(account: nil); bannerFeed.follow(account: nil); notifier.appLockEngaged(); lockWasEngaged = true; accountLocked(); return
+        }
         if lockWasEngaged { lockWasEngaged = false; clearLockRecovery(); reloadScreensAfterAppLock() }
         notifier.follow(account: session.activeAccountID)
         bannerFeed.follow(account: session.activeAccountID)
@@ -396,6 +400,10 @@ import Push
                 ImagePipeline.shared.purge()
             case .willLeave(let account):
                 await self?.routeRegistrar.deregister(account: account)
+            case .willPurgeMedia(let account):
+                await MainActor.run { self?.accountLocked() }
+                await chat.purgeMedia(account: account)
+                ImagePipeline.shared.purge()
             case .willRemove(let account):
                 await MainActor.run { self?.accountLocked() }
                 await chat.purgeAccount(account: account)

@@ -104,6 +104,8 @@ private func page(_ rows: [JSONValue], before: JSONValue = .null, snapshot: Doub
             return .object(["message_id": .string("event-" + (request.operationID?.rawValue ?? "")), "conversation_id": .string("c"), "delivery_state": .string("submitted")])
         }
         let repo = repository(transport)
+        // The outbox sends only for an unlocked account.
+        await repo.media.openAccount("a")
         #expect(await repo.enqueue(account: "a", conversation: "c", text: "first", operationID: "op-first") == .success([]))
         #expect(await repo.enqueue(account: "a", conversation: "c", text: "second", operationID: "op-second") == .success([]))
         let queued = await repo.outbox(account: "a", conversation: "c")
@@ -125,6 +127,8 @@ private func page(_ rows: [JSONValue], before: JSONValue = .null, snapshot: Doub
             return .object(["message_id": .string("event"), "conversation_id": .string("c"), "delivery_state": .string(failed ? "failed" : "submitted")])
         }
         let repo = repository(transport)
+        // The outbox sends only for an unlocked account.
+        await repo.media.openAccount("a")
         _ = await repo.enqueue(account: "a", conversation: "c", text: "bad", operationID: "op-bad")
         guard case .failed = await repo.outbox(account: "a", conversation: "c").first?.state else { Issue.record("A failed delivery must be held"); return }
         _ = await repo.enqueue(account: "a", conversation: "c", text: "good", operationID: "op-good")

@@ -276,6 +276,35 @@ private func tinyPNG() throws -> URL {
         model.send(.disappeared)
     }
 
+    @Test func aStoppedDeleteIsRemovedFromThisPhoneOnlyAfterItsConfirmation() async throws {
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        let file = MediaUpload(file: fake.outboxDirectory.appendingPathComponent("clip"), fileName: "clip.mp4", mime: "video/mp4")
+        let stopped = OutboxEntry(operationID: "media", text: "", created: 1, state: .failed(.typedRefusal(OutboxEntry.deleteFailed)), media: [file], prepareIDs: ["p"],
+                                  deleting: true, deleteOutcome: .undecided)
+        let notSent = OutboxEntry(operationID: "plain", text: "", created: 2, state: .failed(.typedRefusal("recipient_limit")), media: [file], prepareIDs: ["q"])
+        await fake.queue.enqueue("a", "c", entry: stopped); await fake.queue.enqueue("a", "c", entry: notSent)
+        await model.mirrorOutbox([])
+        let row = try #require(model.state.outbox.first { $0.operationID == "media" })
+        #expect(row.deleteNotDone); #expect(row.deleteMayHaveReached); #expect(!row.deletingNow)
+        // A "Not sent" row that may have been issued offers delete for everyone, never Remove or a local discard.
+        let plain = try #require(model.state.outbox.first { $0.operationID == "plain" })
+        #expect(plain.notSentAfterIssue); #expect(plain.deletableWhileSending); #expect(!plain.deleteNotDone)
+        model.send(.requestOutboxRemove("plain"))
+        #expect(model.state.pendingOutboxRemove == nil)
+        #expect(await fake.discardOutbox(account: "a", conversation: "c", operationID: "plain") == false)
+        // Remove asks first; cancelling keeps the row.
+        model.send(.requestOutboxRemove("media"))
+        #expect(model.state.pendingOutboxRemove == "media")
+        model.send(.cancelOutboxRemove); await model.settle()
+        #expect(await fake.removeLocalRequests.isEmpty)
+        model.send(.requestOutboxRemove("media")); model.send(.confirmOutboxRemove); await model.settle()
+        #expect(await fake.removeLocalRequests == ["media"])
+        #expect(model.state.outbox.map(\.operationID) == ["plain"])
+        model.send(.disappeared)
+    }
+
     @Test func confirmingADeleteWhileSendingShowsItRunningAndAFailedDeleteIsNeverShownAsDone() async throws {
         let fake = ChatFake()
         let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })

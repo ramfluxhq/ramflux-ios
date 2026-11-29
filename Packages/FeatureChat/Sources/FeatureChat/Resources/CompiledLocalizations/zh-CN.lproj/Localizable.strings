@@ -80,6 +80,8 @@
 	<string>%1$@，%2$@</string>
 	<key>chat.media.cancelDownload</key>
 	<string>取消下载</string>
+	<key>chat.media.deleteMayHaveReached</key>
+	<string>聊天中的其他人可能已收到。</string>
 	<key>chat.media.deleteNotDone</key>
 	<string>未能为所有人删除。</string>
 	<key>chat.media.deviceFull</key>
@@ -166,6 +168,8 @@
 	<string>已取消</string>
 	<key>chat.outbox.deleteSending.fact</key>
 	<string>上传将停止，该消息将为聊天中的所有人移除。</string>
+	<key>chat.outbox.deleteSending.keep</key>
+	<string>继续发送</string>
 	<key>chat.outbox.deleteSending.title</key>
 	<string>要为所有人删除吗？</string>
 	<key>chat.outbox.deleting</key>
@@ -186,6 +190,14 @@
 	<string>待发送</string>
 	<key>chat.outbox.preparingPercent</key>
 	<string>正在准备 %@</string>
+	<key>chat.outbox.removeLocal</key>
+	<string>从此手机移除</string>
+	<key>chat.outbox.removeLocal.confirm</key>
+	<string>移除</string>
+	<key>chat.outbox.removeLocal.fact</key>
+	<string>已收到的人仍会保留它。</string>
+	<key>chat.outbox.removeLocal.title</key>
+	<string>要从此手机移除吗？</string>
 	<key>chat.outbox.resume</key>
 	<string>继续</string>
 	<key>chat.outbox.retry</key>

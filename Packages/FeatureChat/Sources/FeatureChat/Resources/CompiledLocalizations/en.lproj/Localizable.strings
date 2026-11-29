@@ -80,6 +80,8 @@
 	<string>%1$@, %2$@</string>
 	<key>chat.media.cancelDownload</key>
 	<string>Cancel download</string>
+	<key>chat.media.deleteMayHaveReached</key>
+	<string>It may have reached the chat.</string>
 	<key>chat.media.deleteNotDone</key>
 	<string>Not deleted for everyone.</string>
 	<key>chat.media.deviceFull</key>
@@ -166,6 +168,8 @@
 	<string>Cancelled</string>
 	<key>chat.outbox.deleteSending.fact</key>
 	<string>The upload stops and the message is removed for everyone in the chat.</string>
+	<key>chat.outbox.deleteSending.keep</key>
+	<string>Keep sending</string>
 	<key>chat.outbox.deleteSending.title</key>
 	<string>Delete for everyone?</string>
 	<key>chat.outbox.deleting</key>
@@ -186,6 +190,14 @@
 	<string>Pending</string>
 	<key>chat.outbox.preparingPercent</key>
 	<string>Preparing %@</string>
+	<key>chat.outbox.removeLocal</key>
+	<string>Remove from this phone</string>
+	<key>chat.outbox.removeLocal.confirm</key>
+	<string>Remove</string>
+	<key>chat.outbox.removeLocal.fact</key>
+	<string>Anyone who already received it keeps it.</string>
+	<key>chat.outbox.removeLocal.title</key>
+	<string>Remove from this phone?</string>
 	<key>chat.outbox.resume</key>
 	<string>Resume</string>
 	<key>chat.outbox.retry</key>

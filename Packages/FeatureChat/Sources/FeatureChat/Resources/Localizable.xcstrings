@@ -2110,6 +2110,108 @@
           }
         }
       }
+    },
+    "chat.outbox.deleteSending.keep": {
+      "comment": "Dismiss action of the confirmation before an uploading media message is deleted for everyone; the upload goes on.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep sending"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续发送"
+          }
+        }
+      }
+    },
+    "chat.media.deleteMayHaveReached": {
+      "comment": "Second line under \"Not deleted for everyone.\" when it is not known whether the media message reached the chat.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It may have reached the chat."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天中的其他人可能已收到。"
+          }
+        }
+      }
+    },
+    "chat.outbox.removeLocal": {
+      "comment": "Action on a media message whose delete for everyone did not finish: removes it from this phone only.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from this phone"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从此手机移除"
+          }
+        }
+      }
+    },
+    "chat.outbox.removeLocal.title": {
+      "comment": "Title of the confirmation before a media message whose delete for everyone did not finish is removed from this phone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from this phone?"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要从此手机移除吗？"
+          }
+        }
+      }
+    },
+    "chat.outbox.removeLocal.fact": {
+      "comment": "Body of the confirmation before a media message is removed from this phone only.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anyone who already received it keeps it."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收到的人仍会保留它。"
+          }
+        }
+      }
+    },
+    "chat.outbox.removeLocal.confirm": {
+      "comment": "Destructive button that removes a media message from this phone only.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        }
+      }
     }
   }
 }

@@ -122,6 +122,7 @@ struct MediaDraftSheet: View {
             }
             TextField(FeatureChatStrings.text("chat.draft.caption", locale: locale), text: Binding(get: { draft.caption }, set: { onAction(.draftCaptionChanged($0)) }), axis: .vertical)
                 .lineLimit(1...5).rfFont(.body).padding(theme.gap).background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_md))
+                .accessibilityIdentifier("media-draft-caption")
             HStack(spacing: theme.gap) {
                 KitButton(FeatureChatStrings.text("chat.composer.cancel", locale: locale), action: { onAction(.cancelMediaDraft) }, kind: .secondary, tag: "media-draft-cancel")
                 KitButton(FeatureChatStrings.text("chat.draft.send", locale: locale), action: { onAction(.sendMediaDraft) }, enabled: !draft.items.isEmpty, tag: "media-draft-send")

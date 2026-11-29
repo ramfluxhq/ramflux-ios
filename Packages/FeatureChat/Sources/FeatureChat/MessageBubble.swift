@@ -145,7 +145,9 @@ struct OutboxBubble: View {
                     VStack(alignment: .trailing, spacing: theme.gap / 2) { mediaStatusLine(status) }
                 }
             }
-            if case .failed(let failure) = entry.state {
+            if entry.deleteNotDone {
+                deleteNotDoneLine
+            } else if case .failed(let failure) = entry.state {
                 HStack(spacing: theme.gap) {
                     Text(entry.media.isEmpty ? FeatureChatStrings.text("chat.outbox.failed", locale: locale) : ChatMediaText.sendFailure(failure, peer: peerName, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
                     if failure != .localStorage {
@@ -154,7 +156,12 @@ struct OutboxBubble: View {
                     }
                     Menu {
                         Text(failure.message(locale: locale))
-                        Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
+                        // A media message that may have reached some devices is only removed by deleting it for everyone.
+                        if entry.notSentAfterIssue {
+                            Button(FeatureChatStrings.text("chat.delete.everyone", locale: locale), role: .destructive) { onAction(.requestOutboxDelete(entry.operationID)) }
+                        } else {
+                            Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
+                        }
                     } label: {
                         KitIcon(name: "info", size: KitMetrics.iconInfo, tint: theme.secondary)
                     }
@@ -167,6 +174,29 @@ struct OutboxBubble: View {
         .accessibilityElement(children: .contain)
     }
     private var failed: Bool { if case .failed = entry.state { true } else { false } }
+    /// A delete for everyone that stopped: "Not deleted for everyone." (and, when core could not say
+    /// whether the message went out, "It may have reached the chat.") read as one element, then Retry
+    /// and "Remove from this phone" in visual order.
+    @ViewBuilder private var deleteNotDoneLine: some View {
+        let first = FeatureChatStrings.text("chat.media.deleteNotDone", locale: locale)
+        let second = entry.deleteMayHaveReached ? FeatureChatStrings.text("chat.media.deleteMayHaveReached", locale: locale) : nil
+        VStack(alignment: .trailing, spacing: theme.gap / 2) {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(first).rfFont(.caption).foregroundStyle(theme.danger)
+                if let second { Text(second).rfFont(.caption).foregroundStyle(theme.secondary) }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("outbox-delete-not-done-" + entry.operationID)
+            HStack(spacing: theme.gap) {
+                Button(FeatureChatStrings.text("chat.outbox.retry", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
+                    .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                    .accessibilityIdentifier("outbox-retry-" + entry.operationID)
+                Button(FeatureChatStrings.text("chat.outbox.removeLocal", locale: locale), role: .destructive) { onAction(.requestOutboxRemove(entry.operationID)) }
+                    .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                    .accessibilityIdentifier("outbox-remove-" + entry.operationID)
+            }
+        }
+    }
     @ViewBuilder private func mediaStatusLine(_ status: String) -> some View {
         Text(status).rfFont(.caption).foregroundStyle(theme.secondary)
             .accessibilityIdentifier("outbox-status-" + entry.operationID)
@@ -185,7 +215,7 @@ struct OutboxBubble: View {
                 .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
                 .accessibilityIdentifier("outbox-resume-" + entry.operationID)
         }
-        if entry.deletableWhileSending {
+        if entry.uploading || entry.resumable {
             Button(FeatureChatStrings.text("chat.outbox.cancel", locale: locale)) { onAction(.requestOutboxDelete(entry.operationID)) }
                 .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
                 .accessibilityIdentifier("outbox-delete-" + entry.operationID)
@@ -194,9 +224,15 @@ struct OutboxBubble: View {
             Button(FeatureChatStrings.text("chat.outbox.sendAgain", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
                 .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
                 .accessibilityIdentifier("outbox-send-again-" + entry.operationID)
-            Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
-                .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
-                .accessibilityIdentifier("outbox-discard-" + entry.operationID)
+            if entry.notSentAfterIssue {
+                Button(FeatureChatStrings.text("chat.delete.everyone", locale: locale), role: .destructive) { onAction(.requestOutboxDelete(entry.operationID)) }
+                    .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                    .accessibilityIdentifier("outbox-delete-" + entry.operationID)
+            } else {
+                Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
+                    .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                    .accessibilityIdentifier("outbox-discard-" + entry.operationID)
+            }
         }
     }
     /// The line under a media send's tiles: waiting, preparing or sending with a percentage, paused
@@ -292,8 +328,25 @@ struct OutboxDeleteConfirmation: View {
         RFPage { VStack(alignment: .leading, spacing: theme.gap) {
             Text(FeatureChatStrings.text("chat.outbox.deleteSending.title", locale: locale)).rfFont(.page)
             Text(FeatureChatStrings.text("chat.outbox.deleteSending.fact", locale: locale))
-            RFHostConfirmationActions(summary: FeatureChatStrings.text("chat.delete.everyone.summary", locale: locale), enabled: true, destructive: true,
-                                      confirm: { onAction(.confirmOutboxDelete) }, cancel: { onAction(.cancelOutboxDelete) }).id(operationID)
+            RFHostConfirmationActions(summary: FeatureChatStrings.text("chat.delete.everyone.summary", locale: locale), cancelLabel: FeatureChatStrings.text("chat.outbox.deleteSending.keep", locale: locale),
+                                      enabled: true, destructive: true, confirm: { onAction(.confirmOutboxDelete) }, cancel: { onAction(.cancelOutboxDelete) }).id(operationID)
+        }.padding(theme.gap) }
+    }
+}
+
+/// The confirmation before a delete for everyone that stopped is removed from this phone: anyone
+/// who already received the message keeps it, and a later Retry is given up.
+struct OutboxRemoveConfirmation: View {
+    let operationID: String
+    let onAction: (ChatAction) -> Void
+    @Environment(\.locale) private var locale
+    @Environment(\.rfTheme) private var theme
+    var body: some View {
+        RFPage { VStack(alignment: .leading, spacing: theme.gap) {
+            Text(FeatureChatStrings.text("chat.outbox.removeLocal.title", locale: locale)).rfFont(.page)
+            Text(FeatureChatStrings.text("chat.outbox.removeLocal.fact", locale: locale))
+            RFHostConfirmationActions(summary: FeatureChatStrings.text("chat.outbox.removeLocal.confirm", locale: locale), confirmLabel: FeatureChatStrings.text("chat.outbox.removeLocal.confirm", locale: locale),
+                                      enabled: true, destructive: true, confirm: { onAction(.confirmOutboxRemove) }, cancel: { onAction(.cancelOutboxRemove) }).id(operationID)
         }.padding(theme.gap) }
     }
 }

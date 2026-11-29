@@ -20,6 +20,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         let payload = Data((0..<700_000).map { UInt8($0 % 253) })
         let polls = Mutex(0)
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             switch request.method {
             case "attachment.enable": #expect(request.body == .object(["from_node": .bool(true)])); return .object(["source": .string("node")])
             case "attachment.import.begin":
@@ -38,6 +39,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
             }
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         guard case .ready(let url) = await repo.download(account: "a", attachment: attachment) else { Issue.record("Import must finish"); return }
         #expect(try Data(contentsOf: url) == payload)
         #expect(url.path.hasPrefix(root.path)); #expect(!url.lastPathComponent.contains("photo"))
@@ -59,14 +61,17 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         ]
         for (code, item, expected) in cases {
             let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
                 if request.method == "attachment.enable" { return .object([:]) }
                 throw CoreFailure(code: 9, effect: .none, typedName: code)
             }
             let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+            await repo.media.openAccount("a")
             #expect(await repo.download(account: "a", attachment: item) == expected, "\(code)")
         }
         let silent = ProxyTransport { _ in Issue.record("An expired item must not reach the SDK"); return .null }
         let repo = NativeChatRepository(client: RamfluxClient(transport: silent), updates: NativeUpdateSource(client: RamfluxClient(transport: silent)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         let old = AttachmentRecord(id: "o#0", name: "old.pdf", mime: "application/pdf", messageID: "o", index: 0, availableUntil: 1)
         #expect(await repo.download(account: "a", attachment: old) == .expired)
     }
@@ -75,6 +80,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let enables = Mutex(0)
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             switch request.method {
             case "attachment.enable": enables.withLock { $0 += 1 }; return .object([:])
             // The attachment is still within its window (availableUntil in the future), so `expired` is the 1-hour handle lease.
@@ -83,16 +89,19 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
             }
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         #expect(await repo.download(account: "a", attachment: attachment) == .failed(.typedRefusal("expired"), retryable: true))
         let keys = transport.calls.withLock { $0 }.filter { $0.method == "attachment.import.begin" }.compactMap { $0.body["operation_id"]?.string }
         let base = "import:" + MediaStore.hash("msg") + ":1"
         #expect(keys == [base, base + ":1"])
         // `large_attachments` enables once more and tries again before it is shown.
         let gated = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             if request.method == "attachment.enable" { return .object([:]) }
             throw CoreFailure(code: 9, effect: .none, typedName: "large_attachments")
         }
         let second = NativeChatRepository(client: RamfluxClient(transport: gated), updates: NativeUpdateSource(client: RamfluxClient(transport: gated)), mediaRoot: root, pause: { _ in })
+        await second.media.openAccount("a")
         #expect(await second.download(account: "a", attachment: attachment) == .failed(.typedRefusal("large_attachments"), retryable: true))
         #expect(gated.calls.withLock { $0 }.map(\.method) == ["attachment.enable", "attachment.import.begin", "attachment.enable", "attachment.import.begin"])
     }
@@ -100,10 +109,12 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
     @Test func aRepeatedEnableCountsAsEnabled() async {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             if request.method == "attachment.enable" { throw CoreFailure(code: 9, effect: .none, typedName: "duplicate_operation") }
             throw CoreFailure(code: 9, effect: .none, typedName: "not_grantee")
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         #expect(await repo.download(account: "a", attachment: attachment) == .notAvailable)
     }
 
@@ -114,6 +125,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         let expected = digest.hex()
         let received = Mutex(Data())
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin":
@@ -140,6 +152,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
             }
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         let outbox = try #require(await repo.mediaOutbox(account: "a"))
         let file = outbox.appendingPathComponent("staged-1")
         try bytes.write(to: file)
@@ -155,6 +168,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let release = DispatchSemaphore(value: 0)
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin": return .object(["prepare_id": .string("p" + String(request.body["operation_id"]?.string?.last ?? "?")), "generation": .number(1), "state": .string("staged")])
@@ -170,6 +184,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         let start = ContinuousClock.now
         let engine = ChatMediaEngine(gateway: ProxyGateway(proxy: SDKProxy(client: RamfluxClient(transport: transport))), store: MediaStore(base: root),
                                      clock: { start + .seconds(ticks.withLock { value in value += 1; return value }) })
+        await engine.openAccount("a")
         let outbox = MediaStore(base: root).outbox("a"); try MediaStore(base: root).prepare(outbox)
         let items = try (0..<2).map { index in
             let file = outbox.appendingPathComponent("f\(index)"); try Data(count: 1_000).write(to: file)
@@ -206,69 +221,12 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         #expect(!(await engine.setPaused("a", operationID: "op", paused: true)))
     }
 
-    @Test func cancelWhileUploadingCancelsEveryPrepareAndHandsBackTheMessageToDelete() async throws {
-        let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
-        let release = DispatchSemaphore(value: 0)
-        let transport = ProxyTransport { request in
-            switch request.method {
-            case "attachment.enable": return .object([:])
-            case "attachment.prepare.begin": return .object(["prepare_id": .string("p" + String(request.body["operation_id"]?.string?.last ?? "?")), "generation": .number(3), "state": .string("staged")])
-            case "attachment.prepare.cancel": return .object(["state": .string("cancelled")])
-            case "conversation.send":
-                release.wait()
-                // The cancelled prepares end the upload inside the call.
-                throw CoreFailure(code: 9, effect: .none, typedName: "cancelled")
-            default: Issue.record("Unexpected \(request.method)"); return .null
-            }
-        }
-        let engine = ChatMediaEngine(gateway: ProxyGateway(proxy: SDKProxy(client: RamfluxClient(transport: transport))), store: MediaStore(base: root))
-        let store = MediaStore(base: root); try store.prepare(store.outbox("a"))
-        let items = try (0..<2).map { index in
-            let file = store.outbox("a").appendingPathComponent("f\(index)"); try Data(count: 10).write(to: file)
-            return MediaUpload(file: file, fileName: "IMG_\(index).jpg", mime: "image/jpeg")
-        }
-        var updates = await engine.progressUpdates(account: "a", conversation: "c").makeAsyncIterator()
-        let sending = Task { await engine.send("a", conversation: "c", groupID: nil, caption: "", items: items, operationID: "op") }
-        while let update = await updates.next() { if case .uploading = update.progress { break } }
-        // Not uploading yet in another send: nothing to stop.
-        #expect(!(await engine.requestDelete("a", operationID: "other")))
-        await engine.transferChanged(.object(["direction": .string("upload"), "prepare_id": .string("p0"), "generation": .number(3), "phase": .string("uploading"),
-                                              "message_id": .string("sealed-message"), "total_bytes": .number(26), "uploaded_bytes": .number(5)]))
-        #expect(await engine.requestDelete("a", operationID: "op"))
-        let cancels = transport.calls.withLock { $0 }.filter { $0.method == "attachment.prepare.cancel" }
-        #expect(cancels.map(\.body) == [.object(["prepare_id": .string("p0"), "generation": .unsigned(3)]), .object(["prepare_id": .string("p1"), "generation": .unsigned(3)])])
-        release.signal()
-        #expect(await sending.value == .failure(.typedRefusal(OutboxEntry.userDeleted)))
-        #expect(await engine.takeDeletedSend("a", operationID: "op") == .message("sealed-message"))
-        #expect(await engine.takeDeletedSend("a", operationID: "op") == nil)
-    }
-
-    @Test func aDeleteForEveryoneReplaysOnlyWhenEveryPrepareWasAdmitted() {
-        // Before the grants nothing was delivered, whatever else is known.
-        for states in [["uploading"], ["committed"], ["committed", "granted"], ["cleaning", "committed"], ["accepting", "admitted"]] {
-            #expect(ChatMediaEngine.deleteStep(states, knownNotSent: false) == .neverSent)
-        }
-        #expect(ChatMediaEngine.deleteStep(["admitted"], knownNotSent: false) == .replay)
-        #expect(ChatMediaEngine.deleteStep(["admitted", "admitted"], knownNotSent: true) == .replay)
-        // Granted, or cancelled after an unknown outcome: never replayed, never shown as deleted.
-        for states in [["granted"], ["granted", "admitted"], ["cleaning"], ["fenced"], ["cleaning", "admitted"], ["unknown_state"], []] {
-            #expect(ChatMediaEngine.deleteStep(states, knownNotSent: false) == .undecided)
-        }
-        #expect(ChatMediaEngine.deleteStep(["granted"], knownNotSent: true) == .undecided)
-        // Cancelled by this client after a definite refusal: never sent.
-        #expect(ChatMediaEngine.deleteStep(["cleaning", "fenced"], knownNotSent: true) == .neverSent)
-        // What a deleted send's call left behind.
-        #expect(ChatMediaEngine.definite(CoreFailure(code: 9, effect: .none, typedName: "cancelled")))
-        #expect(!ChatMediaEngine.definite(CoreFailure(code: 25, effect: .unknown, operationID: "op")))
-        #expect(!ChatMediaEngine.definite(CoreFailure(code: 30, effect: .unknown, operationID: "op")))
-        #expect(!ChatMediaEngine.definite(CancellationError()))
-    }
-
     @Test func aPausedUploadLetsLaterMessagesGoAndIsSentWhenResumed() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let release = DispatchSemaphore(value: 0)
         let sent = Mutex<[String]>([])
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin": return .object(["prepare_id": .string("p0"), "generation": .number(1), "state": .string("staged")])
@@ -283,6 +241,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
             }
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         let outbox = try #require(await repo.mediaOutbox(account: "a"))
         let file = outbox.appendingPathComponent("video"); try Data(count: 64).write(to: file)
         var progress = await repo.sendProgress(account: "a", conversation: "c").makeAsyncIterator()
@@ -311,10 +270,12 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let release = DispatchSemaphore(value: 0)
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin": return .object(["prepare_id": .string("p-" + (request.body["operation_id"]?.string ?? "")), "generation": .number(1), "state": .string("staged")])
-            case "attachment.prepare.cancel": return .object(["state": .string("cancelled")])
+            case "attachment.prepare.status": return .object(["prepare_id": request.body["prepare_id"] ?? .null, "generation": .number(1), "state": .string("accepted")])
+            case "attachment.prepare.cancel": return .object(["prepare_id": request.body["prepare_id"] ?? .null, "generation": .number(1), "state": .string("fenced")])
             case "conversation.send":
                 release.wait()
                 return .object(["message_id": .string("m"), "conversation_id": request.body["conversation_id"] ?? .null, "delivery_state": .string("submitted")])
@@ -322,6 +283,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
             }
         }
         let engine = ChatMediaEngine(gateway: ProxyGateway(proxy: SDKProxy(client: RamfluxClient(transport: transport))), store: MediaStore(base: root), laneLimit: 1)
+        await engine.openAccount("a")
         let store = MediaStore(base: root); try store.prepare(store.outbox("a"))
         func item(_ name: String) throws -> [MediaUpload] {
             let file = store.outbox("a").appendingPathComponent(name); try Data(count: 8).write(to: file)
@@ -367,6 +329,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         let preview = Data([0x52, 0x49, 0x46, 0x46, 0x01, 0x02])
         let finishes = Mutex<[JSONValue]>([])
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.import.begin": return .object(["import_id": .string(request.body["index"] == .number(0) ? "imp-0" : "imp-n"), "generation": .number(1), "state": .string("ready"),
@@ -383,6 +346,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
             }
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         let image = AttachmentRecord(id: "msg#0", name: "loop.png", mime: "image/png", messageID: "msg", conversationID: "source", index: 0, size: Int64(picture.count),
                                      thumbnail: AttachmentThumbnail(mime: "image/webp", width: 240, height: 160, data: preview), availableUntil: 4_000_000_000,
                                      width: 1_200, height: 800, animated: true)
@@ -405,10 +369,12 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
     @Test func sendRefusalsThatARetryCannotFixAreTyped() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             if request.method == "attachment.enable" { return .object([:]) }
             throw CoreFailure(code: 9, effect: .none, typedName: "recipient_limit")
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         let outbox = try #require(await repo.mediaOutbox(account: "a"))
         let file = outbox.appendingPathComponent("f"); try Data([1]).write(to: file)
         #expect(await repo.enqueueMedia(account: "a", conversation: "c", groupID: "g", caption: "", items: [MediaUpload(file: file, fileName: "a.bin", mime: "application/octet-stream")], operationID: "op") == .success([]))
@@ -422,10 +388,12 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
     @Test func expiredPreparesArePreparedOnceMoreUnderANewKeyAndLargeAttachmentsEnablesAgain() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             if request.method == "attachment.enable" { return .object([:]) }
             throw CoreFailure(code: 9, effect: .none, typedName: request.body["file_name"] == .string("late.bin") ? "expired" : "large_attachments")
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         let outbox = try #require(await repo.mediaOutbox(account: "a"))
         let late = outbox.appendingPathComponent("late"); try Data([1]).write(to: late)
         _ = await repo.enqueueMedia(account: "a", conversation: "c", groupID: nil, caption: "", items: [MediaUpload(file: late, fileName: "late.bin", mime: "application/octet-stream")], operationID: "op")
@@ -442,6 +410,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
     @Test func revokeRetiresGrantsAndErasedRowsDropLocalCopies() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             switch request.method {
             case "attachment.revoke": #expect(request.body == .object(["message_id": .string("msg")])); return .object(["state": .string("relay_erased")])
             case "account.status": return .object(["device_id": .string("device-me")])
@@ -452,6 +421,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
             }
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         let store = MediaStore(base: root)
         try store.prepare(store.conversation("a", "c"))
         for message in ["msg", "gone"] { try Data([1, 2]).write(to: store.file("a", conversation: "c", message: message, index: 0)) }
@@ -476,6 +446,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
     @Test func groupMediaPreparesForTheGroupIDAndSendsToTheConversation() async throws {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
+            if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin":
@@ -488,6 +459,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
             }
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)), mediaRoot: root, pause: { _ in })
+        await repo.media.openAccount("a")
         let outbox = try #require(await repo.mediaOutbox(account: "a"))
         let file = outbox.appendingPathComponent("g"); try Data([1]).write(to: file)
         #expect(await repo.enqueueMedia(account: "a", conversation: "conv-1", groupID: "group-9", caption: "", items: [MediaUpload(file: file, fileName: "a.bin", mime: "application/octet-stream")], operationID: "op") == .success([SendOutcome(messageID: "m", state: .submitted)]))

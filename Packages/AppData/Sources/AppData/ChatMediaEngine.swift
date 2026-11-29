@@ -101,6 +101,13 @@ public struct MediaSendProgress: Sendable, Equatable {
 
 /// Runs attachment imports and uploads through the SDK. One instance per repository; imports
 /// are de-duplicated per attachment and limited to three at a time per process.
+///
+/// Lock gate: the engine acts for an account only while that account is open here. An account is
+/// open only after `openAccount` (a new engine has none open, so nothing runs before the first
+/// unlock), and every opening starts a new epoch. Every automatic step captures the epoch when it
+/// starts and asks `isOpen(account, epoch)` before each SDK call and after each await; a lock,
+/// sign-out or removal closes the account and bumps its epoch at once, so a step that began before
+/// it stops at its next check. No other code reads the open set.
 actor ChatMediaEngine {
     /// The SDK step a media send is in, for the debug trace of a failure.
     private var stage = ""
@@ -110,12 +117,14 @@ actor ChatMediaEngine {
     private let pause: @Sendable (Int) async throws -> Void
     private var enabled: Set<String> = []
     private var imports: [String: Task<MediaTransferState, Never>] = [:]
+    /// Import handles open in the SDK per account, cancelled by a purge.
+    private var liveImports: [String: Set<String>] = [:]
     private var running = 0
     private var waiters: [CheckedContinuation<Void, Never>] = []
     /// Media sends (`account NUL operation`) still preparing, which a cancel may stop.
     private var cancellable: Set<String> = []
     private var cancelRequested: Set<String> = []
-    /// Prepares begun by each running send, cancelled in the SDK when the user cancels.
+    /// Prepares begun by each running send with their generations.
     private var begun: [String: [(id: String, generation: UInt64)]] = [:]
     private var listeners: [UUID: (account: String, conversation: String, continuation: AsyncStream<MediaSendProgress>.Continuation)] = [:]
     /// Sends inside `conversation.send`, by `account NUL operation`, with what their transfer
@@ -123,22 +132,24 @@ actor ChatMediaEngine {
     private var uploads: [String: Upload] = [:]
     /// Which running send a prepare belongs to.
     private var prepareOwner: [String: String] = [:]
-    /// Confirmed bytes per prepare from `attachment.transfer.list` at unlock, shown until the first
-    /// snapshot of a resumed send arrives.
-    private var listed: [String: (unique: UInt64, total: UInt64)] = [:]
+    /// Confirmed bytes per prepare from `attachment.transfer.list`, per account, shown until the
+    /// first snapshot of a resumed send arrives.
+    private var listed: [String: [String: (unique: UInt64, total: UInt64)]] = [:]
+    /// Prepares `attachment.transfer.list` reported paused, per account.
+    private var listedPaused: [String: Set<String>] = [:]
     private var feed: Task<Void, Never>?
-    /// Sends the user deleted for everyone while they uploaded.
+    /// Sends the user deleted for everyone: from then on no `conversation.send` is issued for them
+    /// except the delete's own replay.
     private var deleteRequested: Set<String> = []
-    /// What each deleted send left behind (the message from a snapshot or the send's completion,
-    /// or how its call ended), for the caller's delete for everyone. Never logged.
-    private var deletedSends: [String: DeletedSend] = [:]
-    /// Accounts that are unlocked here. Nothing automatic (resuming a pause the SDK made, the checks
-    /// after a replay, the resume pass at unlock) runs for an account outside this set; a lock,
-    /// sign-out or removal takes the account out at once and unlock puts it back.
+    /// The message a deleted send's own call returned, for its delete for everyone. Never logged.
+    private var learned: [String: String] = [:]
+    /// Accounts open here and the epoch of each (see the type comment).
     private var open: Set<String> = []
-    /// Accounts locked, signed out or removed since they were last unlocked here: no call of any
-    /// kind is made for them until unlock.
-    private var closed: Set<String> = []
+    private var epochs: [String: UInt64] = [:]
+    /// The epoch whose unlock pass has run, per account.
+    private var passEpoch: [String: UInt64] = [:]
+    /// Accounts whose media were purged: nothing recreates their media folders until the next open.
+    private var purged: Set<String> = []
     private let clock: @Sendable () -> ContinuousClock.Instant
     /// Media `conversation.send` calls open at once, paused ones included. Each holds one of the
     /// bridge's 64 admission slots (and one of the SDK's 64 operations) until it ends, but no worker
@@ -153,12 +164,10 @@ actor ChatMediaEngine {
     /// its own (a lock drained the upload and the replay started paused) and is resumed at once.
     private var userPaused: Set<String> = []
     /// Per running send: lets its flush go on with the messages behind it while a pause the SDK made
-    /// on its own is being resumed; called once per send.
+    /// on its own is being resumed, or while the send waits for an earlier copy of itself; called once.
     private var stepAside: [String: @Sendable () async -> Void] = [:]
     /// Checks after a replay has started that resume a pause the SDK carried over from a drain.
     private var nudges: [String: Task<Void, Never>] = [:]
-    /// Prepares `attachment.transfer.list` reported paused at unlock.
-    private var listedPaused: Set<String> = []
     static let mediaSendLane = 16
     /// Waits (ms) after a replay starts before each check for a pause the SDK carried over.
     static let replayChecks = [1_000, 3_000, 8_000, 20_000]
@@ -175,8 +184,6 @@ actor ChatMediaEngine {
         /// Prepares in item order with the plaintext size of each staged file.
         let prepares: [(id: String, size: UInt64)]
         var reported: [String: (generation: UInt64, uploaded: UInt64, total: UInt64, paused: Bool)] = [:]
-        /// The message the SDK sealed for this send, once a snapshot names it. Never logged.
-        var messageID: String?
         var shown: Double?
         var lastPublished: ContinuousClock.Instant?
         /// Upload fraction: confirmed over total ciphertext of all prepares; a
@@ -197,6 +204,56 @@ actor ChatMediaEngine {
                 return .init(fraction: nil)
             }
         }
+    }
+
+    // MARK: Lock gate
+
+    /// The one gate: the account is open and has not been closed since `epoch` began.
+    func isOpen(_ account: String, _ epoch: UInt64) -> Bool { open.contains(account) && epochs[account] == epoch }
+
+    /// The account's current epoch while it is open; nil while it is not.
+    func openEpoch(_ account: String) -> UInt64? {
+        let epoch = epochs[account, default: 0]
+        return isOpen(account, epoch) ? epoch : nil
+    }
+
+    /// Unlock: the account opens with a new epoch. Already open (a second trigger for the same
+    /// unlock): the current epoch is kept, so its unlock pass does not run twice.
+    @discardableResult func openAccount(_ account: String) -> UInt64 {
+        if let epoch = openEpoch(account) { return epoch }
+        let epoch = epochs[account, default: 0] + 1
+        epochs[account] = epoch
+        open.insert(account); purged.remove(account)
+        return epoch
+    }
+
+    /// True once per epoch: the caller runs the unlock pass.
+    func claimUnlockPass(_ account: String, _ epoch: UInt64) -> Bool {
+        guard isOpen(account, epoch), passEpoch[account] != epoch else { return false }
+        passEpoch[account] = epoch
+        return true
+    }
+
+    /// Lock, sign-out or removal: the account leaves the open set and its epoch moves on before
+    /// anything else, so every step of the old epoch stops at its next check. Its checks after a
+    /// replay are cancelled, its sends waiting for a lane slot end as locked (they stay queued), and
+    /// what was read for it from the SDK is dropped. Nothing of another account changes.
+    func closeAccount(_ account: String) {
+        open.remove(account); epochs[account, default: 0] += 1
+        let prefix = account + "\u{0}"
+        for key in nudges.keys where key.hasPrefix(prefix) { nudges.removeValue(forKey: key)?.cancel() }
+        listedPaused[account] = nil; listed[account] = nil
+        dropLaneWaiters(account)
+    }
+
+    /// One SDK call for an account through the gate: refused before it is sent when the epoch is
+    /// over, and its answer dropped when the epoch ended while it ran.
+    private func call(_ operation: SDKOperation, _ account: String, _ epoch: UInt64, body: JSONValue = .object([:]), operationID: String? = nil,
+                      deadline: UInt64 = ProxyGateway.defaultDeadlineMilliseconds, long: Bool = false) async throws -> JSONValue {
+        guard isOpen(account, epoch) else { throw AppFailure.locked }
+        let result = try await gateway.call(operation, account: account, body: body, operationID: operationID, deadline: deadline, long: long)
+        guard isOpen(account, epoch) else { throw AppFailure.locked }
+        return result
     }
 
     /// Starts reading the account subscription's transfer snapshots once per engine.
@@ -222,42 +279,25 @@ actor ChatMediaEngine {
         let floor = previous.flatMap { $0.generation == generation ? $0.uploaded : nil } ?? 0
         if previous.map({ $0.generation != generation }) == true { upload.shown = nil }
         upload.reported[prepare] = (generation, max(floor, uploaded), total, paused)
-        if let message = body["message_id"]?.string, !message.isEmpty, message.utf8.count <= 256 { upload.messageID = message }
         let phaseChanged = previous?.paused != paused
         uploads[key] = upload
         publishUpload(key, force: phaseChanged)
-        if paused { await resumeSystemPause(key, prepares: [prepare]) }
+        if paused, let epoch = openEpoch(upload.account) { await resumeSystemPause(key, prepares: upload.prepares.map(\.id), epoch: epoch) }
     }
-
-    /// Unlock: the account's automatic work may run again. Called before the resume pass.
-    func openAccount(_ account: String) { open.insert(account); closed.remove(account) }
-
-    /// Lock, sign-out or removal: the account leaves the open set, its checks after a replay stop at
-    /// once, and its sends waiting for a lane slot end as locked (they stay queued for the next unlock).
-    func closeAccount(_ account: String) {
-        open.remove(account); closed.insert(account)
-        let prefix = account + "\u{0}"
-        for key in nudges.keys where key.hasPrefix(prefix) { nudges.removeValue(forKey: key)?.cancel() }
-        listedPaused = []
-        dropLaneWaiters(account)
-    }
-
-    /// Whether calls for the account may be made at all: false from a lock until the next unlock.
-    func usable(_ account: String) -> Bool { !closed.contains(account) }
 
     /// Resumes prepares of a running send that the SDK paused on its own; nothing when the user
-    /// paused the send or deleted it, or the account is not open. A resume that returns after the
-    /// user paused meanwhile is followed by the pause again, so the user's choice wins.
-    private func resumeSystemPause(_ key: String, prepares: [String]) async {
-        guard let upload = uploads[key], open.contains(upload.account), !userPaused.contains(key), !deleteRequested.contains(key), !prepares.isEmpty else { return }
+    /// paused the send or deleted it. A resume that returns after the user paused meanwhile is
+    /// followed by the pause again, so the user's choice wins.
+    private func resumeSystemPause(_ key: String, prepares: [String], epoch: UInt64) async {
+        guard let upload = uploads[key], isOpen(upload.account, epoch), !userPaused.contains(key), !deleteRequested.contains(key), !prepares.isEmpty else { return }
         if let aside = stepAside.removeValue(forKey: key) { await aside() }
         for prepare in prepares {
             // The user may have paused, or the account locked, while the previous call ran.
-            guard open.contains(upload.account), !userPaused.contains(key), uploads[key] != nil else { return }
-            do { _ = try await gateway.call(.attachmentTransferResume, account: upload.account, body: .object(["prepare_id": .string(prepare)])) }
+            guard isOpen(upload.account, epoch), !userPaused.contains(key), uploads[key] != nil else { return }
+            do { _ = try await call(.attachmentTransferResume, upload.account, epoch, body: .object(["prepare_id": .string(prepare)])) }
             catch { EventDiagnostics.note("media transfer resume refused code=\(Self.code(error) ?? "none")") }
-            if userPaused.contains(key), uploads[key] != nil, usable(upload.account) {
-                do { _ = try await gateway.call(.attachmentTransferPause, account: upload.account, body: .object(["prepare_id": .string(prepare)])) }
+            if userPaused.contains(key), uploads[key] != nil {
+                do { _ = try await call(.attachmentTransferPause, upload.account, epoch, body: .object(["prepare_id": .string(prepare)])) }
                 catch { EventDiagnostics.note("media transfer pause refused code=\(Self.code(error) ?? "none")") }
             }
         }
@@ -265,18 +305,22 @@ actor ChatMediaEngine {
 
     /// After a replay starts, the SDK may start its upload paused (a lock drained it); if the one
     /// paused snapshot is missed, these few checks of `attachment.transfer.list` find it.
-    private func checkReplayPauses(_ key: String, account: String) async {
+    private func checkReplayPauses(_ key: String, account: String, epoch: UInt64) async {
         for wait in Self.replayChecks {
             try? await pause(wait)
-            guard !Task.isCancelled, open.contains(account), let upload = uploads[key] else { return }
-            guard !userPaused.contains(key), let body = try? await gateway.call(.attachmentTransferList, account: account),
-                  case .array(let rows)? = body["transfers"] else { continue }
+            guard !Task.isCancelled, isOpen(account, epoch), let upload = uploads[key], !userPaused.contains(key) else { return }
+            guard let body = try? await gateway.call(.attachmentTransferList, account: account) else { continue }
+            // The list may answer after the account locked: nothing it says is kept or acted on.
+            guard isOpen(account, epoch) else { return }
+            guard case .array(let rows)? = body["transfers"] else { continue }
             let mine = Set(upload.prepares.map(\.id))
-            let paused = rows.prefix(1_024).compactMap { row -> String? in
-                guard let prepare = row["prepare_id"]?.string, mine.contains(prepare), row["paused"] == .bool(true) else { return nil }
-                return prepare
+            var paused: [String] = []
+            for row in rows.prefix(1_024) {
+                guard let prepare = row["prepare_id"]?.string, mine.contains(prepare) else { continue }
+                if let total = MessagePage.unsigned(row["total_bytes"]), let unique = MessagePage.unsigned(row["unique_bytes"]) { listed[account, default: [:]][prepare] = (unique, total) }
+                if row["paused"] == .bool(true) { paused.append(prepare) }
             }
-            await resumeSystemPause(key, prepares: paused)
+            await resumeSystemPause(key, prepares: paused, epoch: epoch)
         }
     }
 
@@ -284,74 +328,88 @@ actor ChatMediaEngine {
         guard var upload = uploads[key] else { return }
         let now = clock()
         if !force, let last = upload.lastPublished, now - last < .milliseconds(250) { return }
-        let fraction = upload.fraction(listed: listed).map { max($0, upload.shown ?? 0) }
+        let seeds = listed[upload.account] ?? [:]
+        let fraction = upload.fraction(listed: seeds).map { max($0, upload.shown ?? 0) }
         upload.shown = fraction; upload.lastPublished = now
         uploads[key] = upload
-        publish(upload.account, upload.conversation, upload.operationID, .uploading(fraction, tiles: upload.tiles(listed: listed)))
+        publish(upload.account, upload.conversation, upload.operationID, .uploading(fraction, tiles: upload.tiles(listed: seeds)))
     }
 
-    /// Remembers the confirmed bytes of pending uploads (`attachment.transfer.list`, called after
-    /// unlock) so a resumed send starts from them instead of from zero.
-    func refreshListed(_ account: String) async {
-        guard open.contains(account), let body = try? await gateway.call(.attachmentTransferList, account: account),
-              case .array(let rows)? = body["transfers"] else { return }
-        listedPaused = []
+    /// What the engine holds from `attachment.transfer.list` for the account (prepares with listed
+    /// bytes or a listed pause); empty while it is closed.
+    func listedPrepares(_ account: String) -> Set<String> { Set((listed[account] ?? [:]).keys).union(listedPaused[account] ?? []) }
+
+    /// Remembers the confirmed bytes and the pauses of pending uploads (`attachment.transfer.list`,
+    /// the unlock pass) so a resumed send starts from them instead of from zero.
+    func refreshListed(_ account: String, epoch: UInt64) async {
+        guard isOpen(account, epoch) else { return }
+        guard let body = try? await gateway.call(.attachmentTransferList, account: account) else { return }
+        guard isOpen(account, epoch), case .array(let rows)? = body["transfers"] else { return }
+        var paused: Set<String> = [], seeds: [String: (unique: UInt64, total: UInt64)] = [:]
         for row in rows.prefix(1_024) {
             guard let prepare = row["prepare_id"]?.string, !prepare.isEmpty, prepare.utf8.count <= 256 else { continue }
-            if row["paused"] == .bool(true) { listedPaused.insert(prepare) }
+            if row["paused"] == .bool(true) { paused.insert(prepare) }
             guard let total = MessagePage.unsigned(row["total_bytes"]), let unique = MessagePage.unsigned(row["unique_bytes"]) else { continue }
-            listed[prepare] = (unique, total)
+            seeds[prepare] = (unique, total)
         }
+        listedPaused[account] = paused
+        listed[account, default: [:]].merge(seeds) { _, new in new }
     }
 
     /// Resumes listed paused uploads of sends the user did not pause. A lock drains every upload
-    /// and leaves it paused; one that never stopped would refuse the replay of its send.
-    func resumeListedPauses(_ account: String, prepares: [String]) async {
-        for prepare in prepares where listedPaused.contains(prepare) {
-            guard open.contains(account) else { return }
-            listedPaused.remove(prepare)
-            do { _ = try await gateway.call(.attachmentTransferResume, account: account, body: .object(["prepare_id": .string(prepare)])) }
-            catch { EventDiagnostics.note("media transfer resume refused code=\(Self.code(error) ?? "none")") }
+    /// and leaves it paused; one that never stopped would refuse the replay of its send. A resume
+    /// that returns after the user paused that send meanwhile is followed by the pause again.
+    func resumeListedPauses(_ account: String, prepares: [String], epoch: UInt64, userPaused: @Sendable (String) async -> Bool) async {
+        for prepare in prepares where listedPaused[account]?.contains(prepare) == true {
+            guard isOpen(account, epoch) else { return }
+            listedPaused[account]?.remove(prepare)
+            do { _ = try await call(.attachmentTransferResume, account, epoch, body: .object(["prepare_id": .string(prepare)])) }
+            catch { EventDiagnostics.note("media transfer resume refused code=\(Self.code(error) ?? "none")"); if !isOpen(account, epoch) { return } }
+            if await userPaused(prepare) {
+                do { _ = try await call(.attachmentTransferPause, account, epoch, body: .object(["prepare_id": .string(prepare)])) }
+                catch { EventDiagnostics.note("media transfer pause refused code=\(Self.code(error) ?? "none")") }
+            }
         }
     }
 
     /// The fraction a paused send had confirmed, from the running upload or the listed bytes of
     /// its prepares; nil when nothing is known.
     func pausedFraction(_ account: String, operationID: String, prepares: [String]) -> Double? {
-        if let upload = uploads[account + "\u{0}" + operationID] { return upload.shown ?? upload.fraction(listed: listed) }
+        let seeds = listed[account] ?? [:]
+        if let upload = uploads[account + "\u{0}" + operationID] { return upload.shown ?? upload.fraction(listed: seeds) }
         var done: UInt64 = 0, total: UInt64 = 0
-        for prepare in prepares { guard let seed = listed[prepare], seed.total > 0 else { return nil }; done += min(seed.unique, seed.total); total += seed.total }
+        for prepare in prepares { guard let seed = seeds[prepare], seed.total > 0 else { return nil }; done += min(seed.unique, seed.total); total += seed.total }
         return total > 0 ? Double(done) / Double(total) : nil
     }
 
-    /// Stops a send that is uploading in this process because the user deleted it for everyone:
-    /// every prepare it began is cancelled (`attachment.prepare.cancel`, which after commit retires
-    /// the grants), so `conversation.send` ends and the send answers `userDeleted`. False when the
-    /// send is not uploading here.
-    func requestDelete(_ account: String, operationID: String) async -> Bool {
+    /// The user confirmed "Delete for everyone": from now on no `conversation.send` is issued for this
+    /// send (a running send stops preparing, its wait for an earlier copy of itself ends) except the
+    /// delete's own replay. The send's own call is not cancelled; its answer may name the message.
+    func markDeleteRequested(_ account: String, operationID: String) {
         let key = account + "\u{0}" + operationID
-        guard uploads[key] != nil, !deleteRequested.contains(key) else { return uploads[key] != nil }
         deleteRequested.insert(key)
-        if let message = uploads[key]?.messageID { deletedSends[key] = .message(message) }
-        for prepare in begun[key] ?? [] where usable(account) {
-            do { _ = try await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare.id), "generation": .unsigned(prepare.generation)])) }
-            catch { EventDiagnostics.note("media delete cancel refused code=\(Self.code(error) ?? "none")") }
-        }
-        return true
+        if let index = laneWaiters.firstIndex(where: { $0.key == key }) { laneWaiters.remove(at: index).continuation.resume(returning: false) }
     }
 
-    /// What a deleted send left behind, once; nil when it was not deleted while it ran here.
-    func takeDeletedSend(_ account: String, operationID: String) -> DeletedSend? { deletedSends.removeValue(forKey: account + "\u{0}" + operationID) }
+    /// The message a deleted send's own call returned, once it is known.
+    func learnedMessage(_ account: String, operationID: String) -> String? { learned[account + "\u{0}" + operationID] }
+    /// Forgets the deleted send once its delete ended.
+    func forgetDelete(_ account: String, operationID: String) {
+        let key = account + "\u{0}" + operationID
+        learned[key] = nil
+        if uploads[key] == nil, !cancellable.contains(key) { deleteRequested.remove(key) }
+    }
 
     /// Pauses (or resumes) every prepare of a send that is uploading in this process
     /// (`attachment.transfer.pause/resume {prepare_id}`). False when the send is not uploading here,
-    /// for example after a relaunch; the caller then only keeps the user's choice.
+    /// for example after a relaunch, or the account is not open; the caller then only keeps the
+    /// user's choice.
     func setPaused(_ account: String, operationID: String, paused: Bool) async -> Bool {
         let key = account + "\u{0}" + operationID
-        guard let upload = uploads[key], usable(account) else { return false }
+        guard let upload = uploads[key], let epoch = openEpoch(account) else { return false }
         if paused { userPaused.insert(key) } else { userPaused.remove(key) }
         for prepare in upload.prepares {
-            do { _ = try await gateway.call(paused ? .attachmentTransferPause : .attachmentTransferResume, account: account, body: .object(["prepare_id": .string(prepare.id)])) }
+            do { _ = try await call(paused ? .attachmentTransferPause : .attachmentTransferResume, account, epoch, body: .object(["prepare_id": .string(prepare.id)])) }
             catch { EventDiagnostics.note("media transfer \(paused ? "pause" : "resume") refused code=\(Self.code(error) ?? "none")") }
         }
         return true
@@ -359,9 +417,9 @@ actor ChatMediaEngine {
 
     /// `attachment.enable {from_node: true}` once per account: the recipient needs the relay
     /// authority pin too. A repeated pin answers `duplicate_operation`, which counts as enabled.
-    func enable(_ account: String) async throws {
+    func enable(_ account: String, epoch: UInt64) async throws {
         guard !enabled.contains(account) else { return }
-        do { _ = try await gateway.call(.attachmentEnable, account: account, body: .object(["from_node": .bool(true)])) }
+        do { _ = try await call(.attachmentEnable, account, epoch, body: .object(["from_node": .bool(true)])) }
         catch { guard Self.code(error) == "duplicate_operation" else { throw error } }
         enabled.insert(account)
     }
@@ -371,12 +429,14 @@ actor ChatMediaEngine {
         return imports[key(account, attachment)] == nil ? nil : .downloading
     }
 
+    /// Downloads one attachment for an open account; a closed account calls nothing.
     func download(_ account: String, _ attachment: AttachmentRecord, now: Date = Date()) async -> MediaTransferState {
         if let url = store.existing(account, attachment) { return .ready(url) }
         if attachment.isExpired(now: now) { return .expired }
         let id = key(account, attachment)
         if let task = imports[id] { return await task.value }
-        let task = Task { await self.runImport(account, attachment) }
+        guard let epoch = openEpoch(account) else { return .failed(.locked, retryable: true) }
+        let task = Task { await self.runImport(account, attachment, epoch: epoch) }
         imports[id] = task
         let result = await task.value
         imports[id] = nil
@@ -384,14 +444,14 @@ actor ChatMediaEngine {
     }
 
     func cancel(_ account: String, _ attachment: AttachmentRecord) { imports[key(account, attachment)]?.cancel() }
-    /// Cancels every running import of the account (account purge).
+    /// Cancels every running import of the account.
     func cancelAll(_ account: String) { for (key, task) in imports where key.hasPrefix(account + "\u{0}") { task.cancel() } }
 
-    private func runImport(_ account: String, _ attachment: AttachmentRecord, now: @Sendable () -> Date = { Date() }) async -> MediaTransferState {
+    private func runImport(_ account: String, _ attachment: AttachmentRecord, epoch: UInt64, now: @Sendable () -> Date = { Date() }) async -> MediaTransferState {
         await acquire(); defer { release() }
         var restarts = 0, enabledAgain = false
         while true {
-            switch await importOnce(account, attachment, restart: restarts) {
+            switch await importOnce(account, attachment, restart: restarts, epoch: epoch) {
             case .finished(let state): return state
             case .refused(let code, let failure):
                 // Import lease rule: `expired` while the attachment's own window
@@ -413,32 +473,36 @@ actor ChatMediaEngine {
 
     /// One `attachment.import.begin` to stored file. The first attempt uses the deterministic
     /// operation id `import:<message hash>:<index>`, so a repeat resumes the same SDK record; a
-    /// lease restart appends `:<n>`.
-    private func importOnce(_ account: String, _ attachment: AttachmentRecord, restart: Int) async -> ImportAttempt {
+    /// lease restart appends `:<n>`. Every call and every write is behind the gate: a download that
+    /// outlives a lock or a purge writes nothing.
+    private func importOnce(_ account: String, _ attachment: AttachmentRecord, restart: Int, epoch: UInt64) async -> ImportAttempt {
         var importID: String?
         // Locked since the download began: nothing is called; the user can download again after unlock.
-        guard usable(account) else { return .finished(.failed(.locked, retryable: true)) }
+        guard isOpen(account, epoch) else { return .finished(.failed(.locked, retryable: true)) }
+        defer { if let importID { liveImports[account]?.remove(importID) } }
         do {
-            try await enable(account)
+            try await enable(account, epoch: epoch)
             var operation = "import:" + MediaStore.hash(attachment.messageID) + ":" + String(attachment.index)
             if restart > 0 { operation += ":" + String(restart) }
-            let begun = try await gateway.call(.attachmentImportBegin, account: account, body: .object([
+            let begun = try await call(.attachmentImportBegin, account, epoch, body: .object([
                 "message_id": .string(attachment.messageID), "index": .number(Double(attachment.index)), "operation_id": .string(operation),
             ]))
             let id = try ProxyGateway.text(begun, "import_id"); importID = id
+            liveImports[account, default: []].insert(id)
             var generation = MessagePage.unsigned(begun["generation"]) ?? 1
             var length = MessagePage.unsigned(begun["plaintext_length"])
             var delay = 250
             while begun["state"] != .string("ready") {
                 try Task.checkCancellation()
-                guard usable(account) else { throw AppFailure.locked }
-                let status = try await gateway.call(.attachmentImportStatus, account: account, body: .object(["import_id": .string(id)]))
+                let status = try await call(.attachmentImportStatus, account, epoch, body: .object(["import_id": .string(id)]))
                 generation = MessagePage.unsigned(status["generation"]) ?? generation
                 length = MessagePage.unsigned(status["plaintext_length"]) ?? length
                 if status["state"] == .string("ready") { break }
                 try await pause(delay); delay = min(delay * 2, 2_000)
+                guard isOpen(account, epoch) else { throw AppFailure.locked }
             }
             guard let total = length else { throw AppFailure.invalidData }
+            guard isOpen(account, epoch), !purged.contains(account) else { throw AppFailure.locked }
             let directory = store.conversation(account, attachment.conversationID)
             try store.prepare(directory)
             let temporary = directory.appendingPathComponent(UUID().uuidString + ".part")
@@ -449,8 +513,7 @@ actor ChatMediaEngine {
             do {
                 while offset < total {
                     try Task.checkCancellation()
-                    guard usable(account) else { throw AppFailure.locked }
-                    let read = try await gateway.call(.attachmentImportRead, account: account, body: .object([
+                    let read = try await call(.attachmentImportRead, account, epoch, body: .object([
                         "import_id": .string(id), "generation": .unsigned(generation), "offset": .unsigned(offset), "max_bytes": .number(Double(Self.chunk)),
                     ]))
                     guard let encoded = read["bytes"]?.string, let bytes = Self.base64URL(encoded), MessagePage.unsigned(read["offset"]) == offset else { throw AppFailure.invalidData }
@@ -460,14 +523,14 @@ actor ChatMediaEngine {
                 }
                 try handle.synchronize(); try handle.close()
             } catch { try? handle.close(); throw error }
-            guard offset == total else { throw AppFailure.invalidData }
+            guard offset == total, isOpen(account, epoch), !purged.contains(account) else { throw offset == total ? AppFailure.locked : AppFailure.invalidData }
             let final = store.file(account, attachment)
             try? FileManager.default.removeItem(at: final)
             try FileManager.default.moveItem(at: temporary, to: final)
-            _ = try? await gateway.call(.attachmentImportFinish, account: account, body: .object(["import_id": .string(id)]))
+            _ = try? await call(.attachmentImportFinish, account, epoch, body: .object(["import_id": .string(id)]))
             return .finished(.ready(final))
         } catch {
-            if let importID, usable(account) { _ = try? await gateway.call(.attachmentImportCancel, account: account, body: .object(["import_id": .string(importID)])) }
+            if let importID { _ = try? await call(.attachmentImportCancel, account, epoch, body: .object(["import_id": .string(importID)])) }
             if error is CancellationError || Task.isCancelled { return .finished(.idle) }
             return .refused(Self.code(error), AppFailure.map(error))
         }
@@ -516,7 +579,7 @@ actor ChatMediaEngine {
     private func releaseLane() {
         if laneWaiters.isEmpty { laneHeld -= 1 } else { laneWaiters.removeFirst().continuation.resume(returning: true) }
     }
-    private func checkCancel(_ key: String) throws { if cancelRequested.contains(key) { throw CancellationError() } }
+    private func checkCancel(_ key: String) throws { if cancelRequested.contains(key) || deleteRequested.contains(key) { throw CancellationError() } }
 
     /// Streams each upload into `attachment.prepare.*` with the BLAKE3 digest, then sends one
     /// message with all prepares. Item keys are `<operation>:<index>`, as the CLI derives them,
@@ -524,103 +587,130 @@ actor ChatMediaEngine {
     /// fraction of staged bytes handed to the SDK; a cancel before `conversation.send` cancels
     /// every prepare this send began (`attachment.prepare.cancel`) and answers `userCancelled`.
     ///
-    /// `replay` marks a send resent with its key after a lock, relaunch or background: the SDK may
-    /// start its upload paused, which is resumed unless the user paused it. `systemPaused` lets the
-    /// queue go on with later messages while such a pause is resumed. The staged files stay; the
+    /// `prepared` receives the prepares in item order with their generations; the caller seals
+    /// them before `conversation.send` is issued. `replay` marks a send resent with its key after a
+    /// lock, relaunch or background: the SDK may start its upload paused, which is resumed unless
+    /// the user paused it. `systemPaused` lets the queue go on with later messages while such a pause
+    /// is resumed or while the send waits for an earlier copy of itself. The staged files stay; the
     /// outbox erases them when it records the admitted send.
     func send(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool = false,
-              prepared: @Sendable ([String]) async -> Void = { _ in }, systemPaused: @escaping @Sendable () async -> Void = {}) async -> RepositoryResult<SendOutcome> {
-        let first = await sendOnce(account, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay, prepared: prepared, systemPaused: systemPaused)
+              prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> Void = { _, _ in }, systemPaused: @escaping @Sendable () async -> Void = {}) async -> RepositoryResult<SendOutcome> {
+        // Not open (never unlocked, or locked since the flush began): nothing is called; the entry stays queued.
+        guard let epoch = openEpoch(account) else { return .failure(.locked) }
+        let first = await sendOnce(account, epoch: epoch, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay, prepared: prepared, systemPaused: systemPaused)
         // `large_attachments`: the account has not enabled attachments with its node yet. Enable once
         // and send again with the same key; a second refusal is shown.
         guard first == .failure(.typedRefusal("large_attachments")) else { return first }
         enabled.remove(account)
-        return await sendOnce(account, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay, prepared: prepared, systemPaused: systemPaused)
+        return await sendOnce(account, epoch: epoch, conversation: conversation, groupID: groupID, caption: caption, items: items, operationID: operationID, replay: replay, prepared: prepared, systemPaused: systemPaused)
     }
 
-    private func sendOnce(_ account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool,
-                          prepared: @Sendable ([String]) async -> Void, systemPaused: @escaping @Sendable () async -> Void) async -> RepositoryResult<SendOutcome> {
+    /// The `conversation.send` body of a media send; the delete's replay sends it byte for byte again.
+    static func sendBody(conversation: String, caption: String, prepares: [String], groupID: String?) -> JSONValue {
+        var body: [String: JSONValue] = ["conversation_id": .string(conversation), "text": .string(caption), "prepares": .array(prepares.map { .object(["prepare_id": .string($0)]) })]
+        if let groupID { body["group_id"] = .string(groupID) }
+        return .object(body)
+    }
+
+    private func sendOnce(_ account: String, epoch: UInt64, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String, replay: Bool,
+                          prepared: @Sendable ([(id: String, generation: UInt64)], JSONValue?) async -> Void, systemPaused: @escaping @Sendable () async -> Void) async -> RepositoryResult<SendOutcome> {
         guard (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
-        // Locked since the flush began: nothing is called; the entry stays queued for the unlock.
-        guard usable(account) else { return .failure(.locked) }
+        guard isOpen(account, epoch) else { return .failure(.locked) }
         let key = account + "\u{0}" + operationID
+        // Deleted for everyone before it ran: never issued again.
+        guard !deleteRequested.contains(key) else { return .failure(.typedRefusal(OutboxEntry.userDeleted)) }
         cancellable.insert(key); begun[key] = []
-        var laned = false
+        var laned = false, issued = false, recorded = false
         defer {
             if laned { releaseLane() }
-            cancellable.remove(key); cancelRequested.remove(key); begun[key] = nil; deleteRequested.remove(key)
+            cancellable.remove(key); cancelRequested.remove(key); begun[key] = nil
             userPaused.remove(key); stepAside[key] = nil; nudges.removeValue(forKey: key)?.cancel()
-            if let upload = uploads.removeValue(forKey: key) { for prepare in upload.prepares { prepareOwner[prepare.id] = nil; listed[prepare.id] = nil } }
+            if let upload = uploads.removeValue(forKey: key) { for prepare in upload.prepares { prepareOwner[prepare.id] = nil; listed[account]?[prepare.id] = nil } }
         }
         let total = items.reduce(UInt64(0)) { $0 + UInt64(max(0, (try? $1.file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)) }
         var done: UInt64 = 0
         publish(account, conversation, operationID, .preparing(0))
         do {
-            stage = "attachment.enable"; try await enable(account)
-            var prepares: [JSONValue] = []
+            stage = "attachment.enable"; try await enable(account, epoch: epoch)
             var running: [(id: String, size: UInt64)] = []
             for (index, item) in items.enumerated() {
                 try checkCancel(key)
                 let base = done
-                let prepared = try await prepare(account, conversation: conversation, groupID: groupID, item: item, operationID: operationID + ":" + String(index), sendID: operationID, key: key) { [total] bytes in
+                let prepared = try await prepare(account, epoch: epoch, conversation: conversation, groupID: groupID, item: item, operationID: operationID + ":" + String(index), sendID: operationID, key: key) { [total] bytes in
                     Self.fraction(base + bytes, of: total)
                 }
                 done += prepared.length
-                prepares.append(.object(["prepare_id": .string(prepared.id)]))
                 running.append((prepared.id, prepared.length))
             }
-            await prepared(running.map(\.id))
-            var body: [String: JSONValue] = ["conversation_id": .string(conversation), "text": .string(caption), "prepares": .array(prepares)]
-            if let groupID { body["group_id"] = .string(groupID) }
+            // The prepares and the exact request object are sealed with the entry before
+            // `conversation.send` is issued; a delete sends that object again, never one rebuilt.
+            let body = Self.sendBody(conversation: conversation, caption: caption, prepares: running.map(\.id), groupID: groupID)
+            await prepared(begun[key] ?? [], body); recorded = true
             try checkCancel(key)
             laned = await acquireLane(key)
             if laneDropped.remove(key) != nil { return .failure(.locked) }
             guard laned else { throw CancellationError() }
             try checkCancel(key)
-            guard usable(account) else { return .failure(.locked) }
+            guard isOpen(account, epoch) else { return .failure(.locked) }
             // From here the message may reach the peer; a cancel is a delete for everyone.
             cancellable.remove(key)
             uploads[key] = Upload(account: account, conversation: conversation, operationID: operationID, prepares: running)
             for prepare in running { prepareOwner[prepare.id] = key }
             stepAside[key] = systemPaused
             publishUpload(key, force: true)
-            if replay { nudges[key] = Task { [weak self] in await self?.checkReplayPauses(key, account: account) } }
+            if replay { nudges[key] = Task { [weak self] in await self?.checkReplayPauses(key, account: account, epoch: epoch) } }
             stage = "conversation.send"
-            let result = try await admit(key, account: account, body: body, operationID: operationID)
+            issued = true
+            let result = try await admit(key, account: account, epoch: epoch, body: body, operationID: operationID)
             let outcome = try NativeChatRepository.outcome(result, conversation: conversation)
             if deleteRequested.contains(key) {
-                // Admitted before the cancel landed: the caller deletes the message for everyone.
-                deletedSends[key] = .message(outcome.messageID)
+                // Admitted while the delete ran: the delete uses this message, which the SDK stored.
+                learned[key] = outcome.messageID
                 return .failure(.typedRefusal(OutboxEntry.userDeleted))
             }
             return .success(outcome)
         } catch {
             if deleteRequested.contains(key) {
-                // The message, when a snapshot named it; otherwise whether the call ended with a definite
-                // refusal (the message never went out) or with an outcome nobody knows.
-                if let message = uploads[key]?.messageID { deletedSends[key] = .message(message) }
-                else if case .message? = deletedSends[key] {}
-                else { deletedSends[key] = Self.definite(error) ? .notSent : .unknown }
+                // Stopped by the delete before its message was issued: the prepares it began are
+                // sealed with the entry so the delete can cancel them; whatever the call answered
+                // otherwise proves nothing about an earlier copy of this send.
+                if !issued, !recorded, let started = begun[key], !started.isEmpty { await prepared(started, nil) }
                 return .failure(.typedRefusal(OutboxEntry.userDeleted))
             }
             if cancelRequested.contains(key) {
-                for prepare in begun[key] ?? [] where usable(account) {
-                    _ = try? await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare.id), "generation": .unsigned(prepare.generation)]))
-                }
+                // Read first: a prepare already `cleaning` or `fenced` is never cancelled again.
+                for prepare in begun[key] ?? [] { _ = await cancelOnce(prepare.id, account: account, epoch: epoch) }
                 return .failure(.typedRefusal(OutboxEntry.userCancelled))
             }
             if Self.code(error) == "upload_rejected" {
-                // The SDK refused to upload these prepares, for example because an upload of them that
-                // a lock left paused is still registered. They are cancelled (nothing was granted yet) and
-                // the outbox prepares the send once more under a new key.
-                for prepare in begun[key] ?? [] where usable(account) {
-                    _ = try? await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare.id), "generation": .unsigned(prepare.generation)]))
-                }
+                // The SDK refused to upload these prepares, for example because an upload of them that a
+                // lock left paused is still registered. They are read and cancelled (never one already
+                // `cleaning` or `fenced`); only when one ends `fenced` (so the message never went out) does
+                // the outbox prepare the send once more under a new key. Otherwise nobody can say whether
+                // an earlier copy reached the chat, and the row becomes "Not deleted for everyone.".
+                var after: [CancelResult] = []
+                for prepare in begun[key] ?? [] { after.append(await cancelOnce(prepare.id, account: account, epoch: epoch)) }
+                if !after.contains(.state("fenced")) { return .failure(.typedRefusal(OutboxEntry.uploadRejectedUndecided)) }
             }
-            let failure = MediaRefusal.sendFailure(Self.code(error), failure: AppFailure.map(error))
+            let failure = issued ? Self.issuedSendFailure(error) : MediaRefusal.sendFailure(Self.code(error), failure: AppFailure.map(error))
             EventDiagnostics.note("media send failed stage=\(stage) code=\(Self.code(error) ?? "none") mapped=\(failure) raw=\(EventDiagnostics.describe(error))")
             return .failure(failure)
         }
+    }
+
+    /// Refusals of an issued `conversation.send` that the SDK raises only before delivery: only these
+    /// make the row "Not sent" (or keep it waiting for the connection). Anything else may come after
+    /// some devices received the message, so the send keeps waiting and is replayed with its key.
+    static let refusedBeforeDelivery: Set<String> = ["peer_upgrade_required", "recipient_limit", "file_too_large", "manifest_too_large", "quota_exceeded", "disk_full", "expired",
+                                                     "upload_rejected", "large_attachments", "layout_invalid", "stream_closed", "authority_unavailable", "cancelled"]
+    /// The failure an issued media send shows: a refusal from before delivery as before, every other
+    /// failure as an unknown outcome (the entry waits and is replayed with its key).
+    static func issuedSendFailure(_ error: any Error) -> AppFailure {
+        let failure = MediaRefusal.sendFailure(code(error), failure: AppFailure.map(error))
+        if [.offline, .outcomeUnknown, .busy, .locked, .sdkUnavailable].contains(failure) { return failure }
+        if failure == .typedRefusal(liveTwinGaveUp) { return failure }
+        guard let code = code(error), refusedBeforeDelivery.contains(code) else { return .outcomeUnknown }
+        return failure
     }
 
     static func fraction(_ done: UInt64, of total: UInt64) -> Double { total == 0 ? 1 : min(1, Double(done) / Double(total)) }
@@ -628,103 +718,252 @@ actor ChatMediaEngine {
     /// `conversation.send` of a prepared send, polled without a bridge worker so a long or paused
     /// upload never delays other calls. While the SDK still runs an earlier call with the same key
     /// (the app was suspended in the background and the call ended as suspended while the upload went
-    /// on), the replay is refused as a live twin; it is asked again until that upload ends, and its
-    /// snapshots keep the row's progress meanwhile.
-    private func admit(_ key: String, account: String, body: [String: JSONValue], operationID: String) async throws -> JSONValue {
-        var waits = 0
+    /// on), the replay is refused as a live twin. The send then stops holding the messages behind it
+    /// and asks again with a growing wait, for at most five minutes in all; after that it is "Not
+    /// sent" with Retry. Its snapshots keep the row's progress meanwhile. The answer of an issued call
+    /// is returned even when the account locked meanwhile: the outbox keeps it for the next unlock.
+    private func admit(_ key: String, account: String, epoch: UInt64, body: JSONValue, operationID: String) async throws -> JSONValue {
+        var waited = 0, attempt = 0
         while true {
+            guard isOpen(account, epoch) else { throw AppFailure.locked }
             do {
-                return try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID,
+                return try await gateway.call(.conversationSend, account: account, body: body, operationID: operationID,
                                               deadline: ProxyGateway.mediaSendDeadlineMilliseconds, long: true)
-            } catch where Self.liveTwin(error) && !deleteRequested.contains(key) && !cancelRequested.contains(key) && waits < Self.liveTwinWaits {
-                waits += 1
-                try await pause(min(1_000 * waits, 5_000))
+            } catch where Self.liveTwin(error) && !deleteRequested.contains(key) && !cancelRequested.contains(key) {
+                guard waited < Self.liveTwinCapMilliseconds else { throw AppFailure.typedRefusal(Self.liveTwinGaveUp) }
+                attempt += 1
+                // The first wait already lets the messages behind this send go.
+                if let aside = stepAside.removeValue(forKey: key) { await aside() }
+                let wait = min(1_000 * attempt, 5_000, Self.liveTwinCapMilliseconds - waited)
+                waited += wait
+                try await pause(wait)
                 // Deleted or cancelled while it waited: no further call. Locked meanwhile: the entry stays queued.
                 if deleteRequested.contains(key) || cancelRequested.contains(key) { throw CancellationError() }
-                if !usable(account) { throw AppFailure.locked }
+                guard isOpen(account, epoch) else { throw AppFailure.locked }
             }
         }
     }
-    /// About an hour of five-second waits for an upload that outlived its call.
-    static let liveTwinWaits = 720
+    /// The longest a send waits in all for an earlier copy of itself to end.
+    static let liveTwinCapMilliseconds = 300_000
+    /// The failure of a send whose earlier copy outlived the wait: shown as "Not sent" with Retry.
+    static let liveTwinGaveUp = "operation_reconciliation_required"
 
-    /// Whether the SDK refused a call because the same operation key is still running
-    /// (`OperationReconciliationRequired`).
+    /// Whether the SDK refused a call because the same operation key is still running: only the
+    /// error's reason code `OperationReconciliationRequired` says so (the C ABI fills it from the bus
+    /// code); a name or a message that mentions it does not.
     static func liveTwin(_ error: any Error) -> Bool {
         guard let failure = error as? CoreFailure else { return false }
-        let candidates = [failure.typedName, failure.reasonCode, failure.reason, failure.statusName, failure.response?["error"]?["code"]?.string, failure.response?["error"]?["name"]?.string]
-        return candidates.contains { $0?.caseInsensitiveCompare("OperationReconciliationRequired") == .orderedSame || $0 == "operation_reconciliation_required" }
+        return failure.reasonCode == reconciliation || failure.response?["error"]?["reason_code"]?.string == reconciliation
     }
+    static let reconciliation = "OperationReconciliationRequired"
 
-    /// The state and generation of each prepare (`attachment.prepare.status`); nil when one cannot be read.
-    func prepareStatuses(_ account: String, prepares: [String]) async -> [(id: String, state: String, generation: UInt64)]? {
-        var statuses: [(id: String, state: String, generation: UInt64)] = []
-        for prepare in prepares {
-            guard usable(account), let status = try? await gateway.call(.attachmentPrepareStatus, account: account, body: .object(["prepare_id": .string(prepare)])),
-                  let state = status["state"]?.string, let generation = MessagePage.unsigned(status["generation"]) else { return nil }
-            statuses.append((prepare, state, generation))
-        }
-        return statuses
+    // MARK: Delete for everyone of an unfinished send
+
+    /// What a delete for everyone of an unfinished send needs: the send's key and its exact body.
+    struct DeleteRequest: Sendable {
+        let account: String
+        let conversation: String
+        let prepares: [String]
+        /// The exact `conversation.send` request object that was sealed before the send was issued;
+        /// nil when it was lost.
+        let body: JSONValue?
+        let operationID: String
+        /// The message core already gave for this send (its own call, or an earlier run).
+        let message: String?
     }
-
-    /// Prepare states before the grants: the SDK wraps keys and registers grants only after every
-    /// upload committed, and delivers only after that, so while any prepare is in one of these the
-    /// message was never delivered.
-    static let beforeGrant: Set<String> = ["accepting", "accepted", "reserved", "sealing", "bound", "uploading", "committed"]
-
-    /// What a delete for everyone of a send that is not running here may do, from its prepare states
-    /// as the SDK reports them.
-    enum DeleteStep: Equatable, Sendable {
-        /// Never delivered: cancel the prepares and remove the row; no replay, no delete.
-        case neverSent
-        /// Delivered and recorded (every prepare `admitted`): the same `conversation.send` replayed
-        /// with its key returns the stored message without sending anything, which is then deleted.
-        case replay
-        /// Cannot be decided here (`granted`, or cancelled after a call whose outcome is unknown):
-        /// cancel, do not replay, and keep the row as not deleted.
+    /// How a delete for everyone ended.
+    enum DeleteResult: Equatable, Sendable {
+        /// Deleted for everyone with the message core gave; `revokePending` when the grant revoke has to be retried.
+        case deleted(String, revokePending: Bool)
+        /// Never delivered (a prepare read `fenced` after the cancel): the row goes without a delete.
+        case neverDelivered
+        /// A step's outcome is unknown or the account closed: the delete goes on at the next open or connection.
+        case waiting
+        /// Core cannot say whether the message reached anyone.
         case undecided
+        /// The message is known, the delete did not go through.
+        case notDone(String)
     }
-    /// `knownNotSent`: the send's own call ended with a definite refusal before its prepares were
-    /// cancelled by this client.
-    static func deleteStep(_ states: [String], knownNotSent: Bool) -> DeleteStep {
-        if states.contains(where: { beforeGrant.contains($0) }) { return .neverSent }
-        if !states.isEmpty, states.allSatisfy({ $0 == "admitted" }) { return .replay }
-        if knownNotSent, !states.isEmpty, states.allSatisfy({ $0 == "cleaning" || $0 == "fenced" }) { return .neverSent }
-        return .undecided
+    /// The status call of a later SDK (`conversation.send.status`); unavailable until it exists.
+    enum SendStatus: Sendable { case unavailable }
+    private func sendStatus(_ request: DeleteRequest, epoch: UInt64) async -> SendStatus { .unavailable }
+
+    /// The delete for everyone of a send that may still be unfinished. Decided only from what core
+    /// says after this client's own cancel:
+    /// - a message core already gave goes straight to the delete;
+    /// - each prepare is read, and cancelled only when it is not `cleaning` or `fenced` yet (a second
+    ///   cancel would turn `cleaning` into `fenced`);
+    /// - any prepare whose state after the cancel is unknown stops here (waiting); one core does not
+    ///   know is undecided; any prepare `fenced` proves the message was never delivered;
+    /// - every prepare `cleaning`: the same `conversation.send` is sent again with its key and body.
+    ///   No copy of the send can deliver any more, so core answers only with its stored result (the
+    ///   message, then deleted for everyone) or refuses it (undecided).
+    /// `learned` seals a message core gave before the delete is sent. The send's own call is never
+    /// awaited; when it returns a message at any point, the delete uses it.
+    func resolveDelete(_ request: DeleteRequest, epoch: UInt64, learned seal: @Sendable (String) async -> Void) async -> DeleteResult {
+        let key = request.account + "\u{0}" + request.operationID
+        // No `conversation.send` of this send is issued any more except the replay below.
+        deleteRequested.insert(key)
+        var message = request.message ?? learned[key]
+        if message == nil {
+            guard !request.prepares.isEmpty else { return .undecided }
+            var after: [CancelResult] = []
+            for prepare in request.prepares {
+                after.append(await cancelOnce(prepare, account: request.account, epoch: epoch))
+                if let known = learned[key] { message = known; break }
+            }
+            if message == nil {
+                if after.contains(.unknown) { return .waiting }
+                if after.contains(.notOwner) { return .undecided }
+                if after.contains(.state("fenced")) { return .neverDelivered }
+                guard after.allSatisfy({ $0 == .state("cleaning") }) else { return .undecided }
+                // Without the exact request object nothing is sent again: undecided, never "never sent".
+                guard request.body != nil else { return .undecided }
+                switch await sendStatus(request, epoch: epoch) {
+                case .unavailable: break
+                }
+                switch await storedResult(request, epoch: epoch) {
+                case .message(let stored): message = stored
+                case .waiting: guard let known = learned[key] else { return .waiting }; message = known
+                case .undecided: guard let known = learned[key] else { return .undecided }; message = known
+                }
+            }
+        }
+        guard let message else { return .undecided }
+        await seal(message)
+        guard isOpen(request.account, epoch) else { return .waiting }
+        return await deleteForEveryone(request, message: message, epoch: epoch)
     }
 
-    /// Whether a failed send call ended with a definite refusal, so its message never went out.
-    static func definite(_ error: any Error) -> Bool {
-        guard !(error is CancellationError), !liveTwin(error) else { return false }
-        let failure = MediaRefusal.sendFailure(code(error), failure: AppFailure.map(error))
-        return ![.offline, .outcomeUnknown, .busy, .locked, .sdkUnavailable].contains(failure)
+    private enum CancelResult: Equatable { case state(String), unknown, notOwner }
+
+    /// Reads one prepare and cancels it unless it is `cleaning` or `fenced` already; the state after
+    /// the cancel. A wrong generation is read again and cancelled once more; a second one is unknown.
+    private func cancelOnce(_ prepare: String, account: String, epoch: UInt64) async -> CancelResult {
+        for _ in 0..<2 {
+            let status: JSONValue
+            do { status = try await call(.attachmentPrepareStatus, account, epoch, body: .object(["prepare_id": .string(prepare)])) }
+            catch { return Self.code(error) == "not_owner" ? .notOwner : .unknown }
+            guard let state = status["state"]?.string, let generation = MessagePage.unsigned(status["generation"]) else { return .unknown }
+            if state == "cleaning" || state == "fenced" { return .state(state) }
+            do {
+                let reply = try await call(.attachmentPrepareCancel, account, epoch, body: .object(["prepare_id": .string(prepare), "generation": .unsigned(generation)]))
+                guard let after = reply["state"]?.string else { return .unknown }
+                return .state(after)
+            } catch {
+                switch Self.code(error) {
+                case "not_owner"?: return .notOwner
+                case "stale_generation"?: continue
+                default: EventDiagnostics.note("media delete cancel refused code=\(Self.code(error) ?? "none")"); return .unknown
+                }
+            }
+        }
+        return .unknown
     }
 
-    /// Cancels prepares that are not cancelled yet (`attachment.prepare.cancel`, which after commit
-    /// retires the grants). Best effort.
-    func cancel(_ account: String, statuses: [(id: String, state: String, generation: UInt64)]) async {
-        for status in statuses where status.state != "cleaning" && status.state != "fenced" {
-            guard usable(account) else { return }
-            do { _ = try await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(status.id), "generation": .unsigned(status.generation)])) }
-            catch { EventDiagnostics.note("media delete cancel refused code=\(Self.code(error) ?? "none")") }
+    private enum StoredResult { case message(String), waiting, undecided }
+
+    /// Sends the same `conversation.send` again with the send's key and exact body, only after every
+    /// prepare reads `cleaning`: core answers with the stored result of a completed send, or refuses.
+    /// A copy of the send still admitted is waited for (2, 4 and 8 s) before it counts as undecided.
+    private func storedResult(_ request: DeleteRequest, epoch: UInt64) async -> StoredResult {
+        guard let body = request.body else { return .undecided }
+        var waits = [2_000, 4_000, 8_000]
+        while true {
+            guard isOpen(request.account, epoch) else { return .waiting }
+            do {
+                let result = try await gateway.call(.conversationSend, account: request.account, body: body, operationID: request.operationID,
+                                                    deadline: ProxyGateway.mediaSendDeadlineMilliseconds, long: true)
+                guard result["conversation_id"] == .string(request.conversation) else { return .undecided }
+                guard let message = result["message_id"]?.string, !message.isEmpty, message.utf8.count <= 256 else { return .undecided }
+                return .message(message)
+            } catch {
+                if Self.liveTwin(error) {
+                    guard !waits.isEmpty else { return .undecided }
+                    try? await pause(waits.removeFirst())
+                    continue
+                }
+                if Self.code(error) == "cancelled" { return .undecided }
+                if Self.transient(error) { return .waiting }
+                EventDiagnostics.note("media delete replay refused code=\(Self.code(error) ?? "none")")
+                return .undecided
+            }
         }
     }
 
-    /// Sends the same `conversation.send` again with the stored key and prepares, to learn the message
-    /// a send that is not running here produced. Only for a send whose prepares are all `admitted`:
-    /// the SDK then answers with the stored content; for any other state it would run the send again.
-    func replaySend(_ account: String, conversation: String, groupID: String?, caption: String, prepares: [String], operationID: String) async -> RepositoryResult<SendOutcome> {
-        guard usable(account) else { return .failure(.locked) }
-        var body: [String: JSONValue] = ["conversation_id": .string(conversation), "text": .string(caption), "prepares": .array(prepares.map { .object(["prepare_id": .string($0)]) })]
-        if let groupID { body["group_id"] = .string(groupID) }
+    /// Refusals that say nothing about the message: the connection, the account or the SDK closing
+    /// or locking, or an unknown outcome. The step is repeated later.
+    static let waitingCodes: Set<String> = ["shutdown_draining", "app_locked", "account_unavailable", "not_connected"]
+    static func transient(_ error: any Error) -> Bool {
+        if error is CancellationError { return true }
+        if let failure = error as? CoreFailure {
+            let names = [failure.typedName, failure.reasonCode, failure.reason, failure.response?["error"]?["code"]?.string]
+            if names.contains(where: { $0.map(waitingCodes.contains) == true }) { return true }
+        }
+        return [.offline, .outcomeUnknown, .busy, .locked, .sdkUnavailable].contains(AppFailure.map(error))
+    }
+
+    /// `conversation.delete` with scope everyone under `delete:<operation>`, then the grant revoke.
+    /// Never followed by a cancel: the prepares the delete leaves `cleaning` must stay so.
+    private func deleteForEveryone(_ request: DeleteRequest, message: String, epoch: UInt64) async -> DeleteResult {
+        let body: JSONValue = .object(["conversation_id": .string(request.conversation), "message_id": .string(message), "scope": .string(MessageDeleteScope.everyone.rawValue)])
         do {
-            let result = try await gateway.call(.conversationSend, account: account, body: .object(body), operationID: operationID, deadline: ProxyGateway.mediaSendDeadlineMilliseconds, long: true)
-            return .success(try NativeChatRepository.outcome(result, conversation: conversation))
+            let result = try await call(.conversationDelete, request.account, epoch, body: body, operationID: "delete:" + request.operationID)
+            let target = result["target_message_id"]?.string ?? result["message_id"]?.string
+            guard result["conversation_id"] == .string(request.conversation), target == message,
+                  let state = result["delivery_state"]?.string, state == "submitted" || state == "local" else { return .waiting }
         } catch {
-            if Self.liveTwin(error) { return .failure(.outcomeUnknown) }
-            return .failure(MediaRefusal.sendFailure(Self.code(error), failure: AppFailure.map(error)))
+            let code = (error as? CoreFailure).flatMap { $0.typedName ?? $0.reasonCode }
+            if code == "target_deleted" || code == "target_not_found" || AppFailure.map(error) == .typedRefusal("target_deleted") || AppFailure.map(error) == .typedRefusal("target_not_found") {
+                // Deleted already (an earlier run): counts as done.
+            } else if Self.transient(error) {
+                return .waiting
+            } else {
+                EventDiagnostics.note("media delete refused")
+                return .notDone(message)
+            }
+        }
+        switch await revoke(request.account, message: message, epoch: epoch) {
+        case .success: return .deleted(message, revokePending: false)
+        case .failure(.locked): return .waiting
+        case .failure: return .deleted(message, revokePending: true)
         }
     }
+
+    /// Deletes for everyone a message core gave for a send admitted just before the request.
+    func deleteAdmitted(_ account: String, conversation: String, operationID: String, message: String) async -> DeleteResult {
+        guard let epoch = openEpoch(account) else { return .waiting }
+        let request = DeleteRequest(account: account, conversation: conversation, prepares: [], body: nil, operationID: operationID, message: message)
+        return await deleteForEveryone(request, message: message, epoch: epoch)
+    }
+
+    // MARK: Purge
+
+    /// Sign-out or removal, before the SDK closes the account: the account leaves the open set, its
+    /// imports and the prepares of its unsent sends are cancelled in the SDK (only
+    /// `attachment.transfer.list`, `attachment.import.cancel` and `attachment.prepare.cancel` are
+    /// called), and its media folders go. Nothing recreates them until the account opens again.
+    func purge(_ account: String, prepares: [(id: String, generation: UInt64)]) async {
+        closeAccount(account)
+        purged.insert(account)
+        cancelAll(account)
+        var handles = liveImports.removeValue(forKey: account) ?? []
+        if let body = try? await gateway.call(.attachmentTransferList, account: account), case .array(let rows)? = body["transfers"] {
+            for row in rows.prefix(1_024) where row["direction"]?.string == "download" {
+                if let id = row["import_id"]?.string, !id.isEmpty, id.utf8.count <= 256 { handles.insert(id) }
+            }
+        }
+        for handle in handles.sorted() { _ = try? await gateway.call(.attachmentImportCancel, account: account, body: .object(["import_id": .string(handle)])) }
+        var cancelled: Set<String> = []
+        let running = begun.filter { $0.key.hasPrefix(account + "\u{0}") }.values.flatMap { $0 }
+        for prepare in running + prepares where cancelled.insert(prepare.id).inserted {
+            _ = try? await gateway.call(.attachmentPrepareCancel, account: account, body: .object(["prepare_id": .string(prepare.id), "generation": .unsigned(prepare.generation)]))
+        }
+        store.purgeAccount(account)
+    }
+
+    /// Whether the account's media folders may be written (false from a purge until the next open).
+    func mayStore(_ account: String) -> Bool { !purged.contains(account) }
 
     /// Drops the account's sends waiting for a lane slot (lock, sign-out, removal): each ends as
     /// locked and stays queued for the next unlock.
@@ -736,11 +975,12 @@ actor ChatMediaEngine {
     }
 
     /// Streams one staged file; `progress` maps the bytes of this file to the send's fraction.
-    private func prepare(_ account: String, conversation: String, groupID: String?, item: MediaUpload, operationID: String, sendID: String, key: String, progress: @Sendable (UInt64) -> Double) async throws -> (id: String, length: UInt64) {
+    private func prepare(_ account: String, epoch: UInt64, conversation: String, groupID: String?, item: MediaUpload, operationID: String, sendID: String, key: String,
+                         progress: @Sendable (UInt64) -> Double) async throws -> (id: String, length: UInt64) {
         var body: [String: JSONValue] = ["operation_id": .string(operationID), "file_name": .string(item.fileName), "mime": .string(item.mime)]
         if let groupID { body["kind"] = .string("group"); body["group_id"] = .string(groupID) } else { body["kind"] = .string("dm"); body["peer"] = .string(conversation) }
         stage = "attachment.prepare.begin"
-        let begun = try await gateway.call(.attachmentPrepareBegin, account: account, body: .object(body), operationID: operationID)
+        let begun = try await call(.attachmentPrepareBegin, account, epoch, body: .object(body), operationID: operationID)
         let prepareID = try ProxyGateway.text(begun, "prepare_id")
         guard let generation = MessagePage.unsigned(begun["generation"]) else { throw AppFailure.invalidData }
         self.begun[key, default: []].append((prepareID, generation))
@@ -760,14 +1000,13 @@ actor ChatMediaEngine {
         while let data = try handle.read(upToCount: Self.chunk), !data.isEmpty {
             try Task.checkCancellation()
             try checkCancel(key)
-            guard usable(account) else { throw AppFailure.locked }
             digest.update(data)
             let end = offset + UInt64(data.count)
             if end > accepted {
                 let skip = Int(accepted > offset ? accepted - offset : 0)
                 let start = offset + UInt64(skip)
                 stage = "attachment.prepare.chunk"
-                _ = try await gateway.call(.attachmentPrepareChunk, account: account, body: .object([
+                _ = try await call(.attachmentPrepareChunk, account, epoch, body: .object([
                     "prepare_id": .string(prepareID), "generation": .unsigned(generation), "offset": .unsigned(start), "data_base64": .string(Self.base64URLEncoded(data.dropFirst(skip))),
                 ]), operationID: operationID + ":c" + String(start))
             }
@@ -778,7 +1017,7 @@ actor ChatMediaEngine {
         stage = "attachment.prepare.finish"
         var finish: [String: JSONValue] = ["prepare_id": .string(prepareID), "generation": .unsigned(generation), "plaintext_length": .unsigned(offset), "plaintext_digest": .string(digest.hex())]
         finish.merge(Self.finishMetadata(item.metadata)) { current, _ in current }
-        _ = try await gateway.call(.attachmentPrepareFinish, account: account, body: .object(finish), operationID: operationID + ":f")
+        _ = try await call(.attachmentPrepareFinish, account, epoch, body: .object(finish), operationID: operationID + ":f")
         return (prepareID, offset)
     }
 
@@ -801,17 +1040,23 @@ actor ChatMediaEngine {
     }
 
     /// Retires the message's grants on the relay. Until `message.delete` with scope everyone
-    /// does this itself (request R7), the client calls it after erasing for everyone.
-    func revoke(_ account: String, message: String) async -> RepositoryResult<Void> {
+    /// does this itself, the client calls it after erasing for everyone.
+    func revoke(_ account: String, message: String, epoch: UInt64) async -> RepositoryResult<Void> {
         store.purge(account, message: message)
-        guard usable(account) else { return .failure(.locked) }
         do {
-            let result = try await gateway.call(.attachmentRevoke, account: account, body: .object(["message_id": .string(message)]))
-            _ = result
+            _ = try await call(.attachmentRevoke, account, epoch, body: .object(["message_id": .string(message)]))
             return .success(())
         } catch {
-            return Self.code(error) == "retirement_pending" ? .success(()) : .failure(AppFailure.map(error))
+            if !isOpen(account, epoch) { return .failure(.locked) }
+            // Still retiring on the relay: kept and sent again at the next open.
+            return .failure(Self.code(error) == "retirement_pending" ? .typedRefusal(Self.retirementPending) : AppFailure.map(error))
         }
+    }
+    static let retirementPending = "retirement_pending"
+    /// The same for the person's own request (erase with media): only while the account is open.
+    func revoke(_ account: String, message: String) async -> RepositoryResult<Void> {
+        guard let epoch = openEpoch(account) else { store.purge(account, message: message); return .failure(.locked) }
+        return await revoke(account, message: message, epoch: epoch)
     }
 
     private func acquire() async {
@@ -849,14 +1094,4 @@ actor ChatMediaEngine {
         while standard.count % 4 != 0 { standard += "=" }
         return Data(base64Encoded: standard)
     }
-}
-
-/// What a send the user deleted for everyone while it ran left behind.
-enum DeletedSend: Equatable, Sendable {
-    /// The SDK named the message (in a snapshot or the send's result).
-    case message(String)
-    /// The call ended with a definite refusal: the message never went out.
-    case notSent
-    /// The call ended without a known outcome (lock, transport, unknown effect).
-    case unknown
 }

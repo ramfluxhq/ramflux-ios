@@ -128,12 +128,15 @@ public struct NativeSettingsRepository: SettingsRepository {
                     await lifecycle.notify(.willLock(account: account))
                     _ = try await AppLockService(gateway: gateway, stream: updates).lock(account: account, operationID: operationID)
                 case .signOut:
+                    // Sign-out purges the account's media (transfers, imports, staged and stored files) like a removal.
                     await lifecycle.notify(.willLeave(account: account))
+                    await lifecycle.notify(.willPurgeMedia(account: account))
                     await lifecycle.notify(.willLock(account: account))
                     _ = try await gateway.call(.accountSignOut, account: account, operationID: operationID)
                 case .removeLocal:
                     // The SDK closes an open account before erasing it; the confirmation is the account id.
                     await lifecycle.notify(.willLeave(account: account))
+                    await lifecycle.notify(.willPurgeMedia(account: account))
                     await lifecycle.notify(.willLock(account: account))
                     let body = try await gateway.call(.accountRemoveLocal, account: account, body: .object(["confirmation": .string(account)]), operationID: operationID)
                     guard body["removed"]?.bool == true else { return .failure(.outcomeUnknown) }
