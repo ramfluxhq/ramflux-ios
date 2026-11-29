@@ -159,8 +159,11 @@ enum SanitizerWalk {
             switch chunk.name {
             case "VP8X":
                 guard chunk.size >= 4, chunk.size <= 64, var payload = input.read(Int(chunk.size)), input.pass(chunk.pad, to: nil) else { return false }
-                // The ICC (0x20), EXIF (0x08) and XMP (0x04) flags announce chunks that are no longer there.
-                payload[0] &= ~UInt8(0x2C)
+                // Only the alpha (0x10) and animation (0x02) flags stay: the ICC (0x20), EXIF (0x08) and
+                // XMP (0x04) flags announce chunks that are no longer there, and the reserved bits of the
+                // first byte (0xC1) and the three reserved bytes after it must be zero, so they carry nothing.
+                payload[0] &= 0x12
+                for index in 1..<min(4, payload.count) { payload[index] = 0 }
                 guard output.write(chunk.header), output.write(payload), output.write(chunk.size & 1 == 1 ? [0] : []) else { return false }
             case "ANMF":
                 guard frame(input, output, chunk) else { return false }
@@ -219,8 +222,10 @@ enum SanitizerWalk {
                 guard input.pass(1, to: output), subBlocks(input, output) else { return false }
             case 0x21:
                 guard let label = input.read(1), let length = input.read(1), let first = input.read(Int(length[0])) else { return false }
+                // Only the graphic control extension is kept; a plain-text extension (0x01) carries
+                // free text and goes like a comment.
                 let keep = switch label[0] {
-                case 0xF9, 0x01: true
+                case 0xF9: true
                 case 0xFF: length[0] == 11 && keptApplications.contains(String(decoding: first, as: UTF8.self))
                 default: false
                 }

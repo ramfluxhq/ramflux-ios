@@ -112,6 +112,43 @@ private func photo(width: Int, height: Int, in folder: URL) throws -> URL {
         #expect(GIFSanitizer.strip(Data(gif.prefix(gif.count - 10))) == nil)
     }
 
+    @Test func gifPlainTextExtensionsAreDroppedInBufferAndFileWalks() throws {
+        let screen = Array("GIF89a".utf8) + [1, 0, 1, 0, 0x80, 0, 0] + [0, 0, 0, 255, 255, 255]
+        let control: [UInt8] = [0x21, 0xF9, 4, 0, 10, 0, 0, 0]
+        let image: [UInt8] = [0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 0x01, 0]
+        // Plain-text extension: a 12-byte grid header, then the text in sub-blocks.
+        let plainText: [UInt8] = [0x21, 0x01, 12, 0, 0, 0, 0, 1, 0, 1, 0, 8, 8, 1, 0] + [9] + Array("by alice!".utf8) + [0]
+        let gif = screen + plainText + control + image + [0x3B]
+        let expected = Data(screen + control + image + [0x3B])
+        #expect(GIFSanitizer.strip(Data(gif)) == expected)
+        let folder = try directory(); defer { try? FileManager.default.removeItem(at: folder) }
+        let source = folder.appendingPathComponent("in.gif"), target = folder.appendingPathComponent("out.gif")
+        try Data(gif).write(to: source)
+        #expect(MediaSanitizer.strip(file: source, to: target))
+        #expect(try Data(contentsOf: target) == expected)
+    }
+
+    @Test func webpExtendedHeaderKeepsOnlyAlphaAndAnimationFlags() throws {
+        func webChunk(_ fourCC: String, _ data: [UInt8]) -> [UInt8] {
+            let size = UInt32(data.count)
+            return Array(fourCC.utf8) + [UInt8(size & 0xFF), UInt8(size >> 8 & 0xFF), UInt8(size >> 16 & 0xFF), UInt8(size >> 24)] + data + (data.count % 2 == 1 ? [0] : [])
+        }
+        func riff(_ chunks: [UInt8]) -> [UInt8] {
+            let size = UInt32(chunks.count + 4)
+            return Array("RIFF".utf8) + [UInt8(size & 0xFF), UInt8(size >> 8 & 0xFF), UInt8(size >> 16 & 0xFF), UInt8(size >> 24)] + Array("WEBP".utf8) + chunks
+        }
+        let pixels = webChunk("VP8L", [0x2F, 1, 2])
+        // Every flag bit set, and the three reserved bytes used to carry data.
+        let dirty = riff(webChunk("VP8X", [0xFF, 0xAB, 0xCD, 0xEF, 0, 0, 0, 0, 0, 0]) + pixels)
+        let clean = Data(riff(webChunk("VP8X", [0x12, 0, 0, 0, 0, 0, 0, 0, 0, 0]) + pixels))
+        #expect(AnimatedSanitizer.strip(Data(dirty)) == clean)
+        let folder = try directory(); defer { try? FileManager.default.removeItem(at: folder) }
+        let source = folder.appendingPathComponent("in.webp"), target = folder.appendingPathComponent("out.webp")
+        try Data(dirty).write(to: source)
+        #expect(MediaSanitizer.strip(file: source, to: target))
+        #expect(try Data(contentsOf: target) == clean)
+    }
+
     @Test func largeFilesAreSanitisedFileToFileWithTheSameResult() throws {
         let folder = try directory(); defer { try? FileManager.default.removeItem(at: folder) }
         func chunk(_ type: String, _ data: [UInt8]) -> [UInt8] {
