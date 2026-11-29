@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Span Brain
 import Foundation
 
-/// Where the window stands for the accounts: decision 10.17, the one rule for which account the shell
+/// Where the window stands for the accounts: the one rule for which account the shell
 /// shows, covers and binds a lock page to. Every lock routing question is answered from this value.
 ///
 /// The phone's native account list carries no account kind: it lists the accounts held on this phone, and an agent is never

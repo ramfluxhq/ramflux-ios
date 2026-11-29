@@ -241,7 +241,7 @@ public struct OnboardingScreen: View {
         let pageContent = content(), pageFooter = footer()
         let pinned = Self.pinsFooter(state.stage, accessibilitySize: typeSize.isAccessibilitySize)
         return VStack(spacing: 0) {
-            // "Account is ready" has no back (D-13): the account exists, and going back into the code or word steps means nothing.
+            // "Account is ready" has no back: the account exists, and going back into the code or word steps means nothing.
             KitPageHeader(title, onBack: state.stage == .complete ? nil : back ?? { onAction(.cancel) }, tag: "onboarding-header")
             ScrollViewReader { proxy in
                 ScrollView {
@@ -266,7 +266,7 @@ public struct OnboardingScreen: View {
                 .onChange(of: detailsOpen) { _, open in if open { revealOperatorKey(proxy) } }
                 // At accessibility text sizes the trust actions scroll with the content, below the operator-key field: when the
                 // typed key turns into a match (not on every later keystroke) and when Return is pressed, they are scrolled above
-                // the keyboard (D-3.6). The stage is part of the task's id, so leaving the step cancels a scroll still pending.
+                // the keyboard. The stage is part of the task's id, so leaving the step cancels a scroll still pending.
                 .onChange(of: state.canReviewFingerprint) { _, matches in if matches { trustActionsRequest += 1 } }
                 .onChange(of: state.stage) { _, _ in trustActionsRequest = 0 }
                 .task(id: "\(state.stage)-\(trustActionsRequest)") {
@@ -281,7 +281,7 @@ public struct OnboardingScreen: View {
     }
     /// Whether the page's actions are pinned under the scroll area (they then rise with the keyboard) rather than scrolled with
     /// the content. At accessibility text sizes they scroll, except on the node address step: its field brings up the keyboard,
-    /// and its primary action must stay above the keyboard at every text size (D-3.6).
+    /// and its primary action must stay above the keyboard at every text size.
     static func pinsFooter(_ stage: OnboardingStage, accessibilitySize: Bool) -> Bool {
         !accessibilitySize || stage == .address || stage == .defaultNode
     }
@@ -474,7 +474,7 @@ public struct OnboardingScreen: View {
             Text(copy("common.secureInput.hostRequired"))
             #endif
         case .recover:
-            // Decision 18: no fingerprint ceremony. Every step names the account (name or "Account", and the short id); the first
+            // No fingerprint ceremony. Every step names the account (name or "Account", and the short id); the first
             // step is a neutral instruction with Continue; the fingerprint is only inside the collapsed technical details.
             if state.recoversLockedAccount || state.metadata != nil { recoveryAccountRow }
             if let metadata = state.metadata {
@@ -656,8 +656,8 @@ public struct OnboardingScreen: View {
     }
     @ViewBuilder private var nodeChoices: some View {
         if state.nodes.isEmpty { noNodeLine }
-        // A listed node whose key changed is never offered for a new account: its row is disabled and says "Key changed". The D-5.3
-        // warning below names that node, and its one way on is "Enter operator key" (decision 10.8): the address step for that node,
+        // A listed node whose key changed is never offered for a new account: its row is disabled and says "Key changed". The
+        // warning below names that node, and its one way on is "Enter operator key": the address step for that node,
         // prefilled, then the trust step where only a matching operator key moves on.
         card {
             ForEach(state.nodes) { node in

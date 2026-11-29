@@ -106,7 +106,7 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
         let none = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [pending]), state: OnboardingState(), emit: { _ in })
         none.send(.appeared); await none.settle()
         #expect(none.state.selectedNodeID == nil)
-        // Decision 10.8: a node whose key changed, a plain http node without an operator pin and a disabled node are never selected,
+        // A node whose key changed, a plain http node without an operator pin and a disabled node are never selected,
         // neither as the default nor as the fallback, nor by tapping their row, and creation refuses them.
         let keyChanged = NodeRecord(id: "changed", origin: "https://changed.example.org", publicKey: "key", isConfirmed: true, pinSource: "tofu", safetyWarnings: ["key_changed"])
         let changedDefault = NodeRecord(id: "changed-default", origin: "https://default.example.org", publicKey: "key", isDefault: true, isConfirmed: true, pinSource: "operator", safetyWarnings: ["key_changed"])
@@ -122,7 +122,7 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
         let mixed = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [changedDefault, keyChanged, plainHTTP, disabled, trusted]), state: OnboardingState(), emit: { _ in })
         mixed.send(.appeared); await mixed.settle()
         #expect(mixed.state.selectedNodeID == "trusted")
-        // The key-changed row's way on (decision 10.8) is the address step for that node, prefilled with its address. The node is
+        // The key-changed row's way on is the address step for that node, prefilled with its address. The node is
         // still not selected, and the action does nothing for a node whose key did not change.
         mixed.send(.create); mixed.send(.enterOperatorKey(nodeID: "trusted")); #expect(mixed.state.stage == .create); #expect(mixed.state.address.isEmpty)
         mixed.send(.enterOperatorKey(nodeID: "changed"))
@@ -330,7 +330,7 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
         model.send(.submit(SensitiveSubmission(values: [:]))); await model.settle()
         #expect(await fake.confirmations == 1)
     }
-    /// Decision 18: no fingerprint ceremony. Nothing is submitted before the recovery began (no SDK anchor yet); once it began,
+    /// No fingerprint ceremony. Nothing is submitted before the recovery began (no SDK anchor yet); once it began,
     /// the form submits with the SDK's own anchor and nothing to tick or compare.
     @Test func recoveryNeedsNoFingerprintCeremony() async {
         let fake = FlowFake(); let model = OnboardingViewModel(repository: fake, nodes: fake, emit: { _ in })

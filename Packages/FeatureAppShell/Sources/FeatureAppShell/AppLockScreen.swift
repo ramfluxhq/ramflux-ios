@@ -171,7 +171,7 @@ public struct AppShellCover: View {
 }
 
 /// The lock page of a locked account (not the app lock): the same page as the app-lock cover, drawn in the shell (decision
-/// 10.17). Opened from the account picker or switcher it is pushed: a back control and a quiet "Back to accounts". As the root of
+/// rule). Opened from the account picker or switcher it is pushed: a back control and a quiet "Back to accounts". As the root of
 /// the shell (the only account listed, none open) it has no back control and a quiet "Add another account", also on the
 /// exhausted page, so it is never a dead end.
 public struct AccountLockPage: View {
@@ -276,7 +276,7 @@ struct AppLockForm<Trailing: View>: View {
         Text(FeatureAppShellStrings.text("shell.appLock.exhausted.body", locale: locale)).foregroundStyle(theme.secondary)
         if model.busy { ProgressView() }
         KitButton(FeatureAppShellStrings.text("shell.appLock.restore", locale: locale), action: { model.restore() }, kind: .primary, enabled: !model.busy, tag: "app-lock-restore")
-        // The quiet destructive entry (decision 20): red text here, the strong red only inside the confirmation.
+        // The quiet destructive entry: red text here, the strong red only inside the confirmation.
         Button(role: .destructive) { model.requestRemoval() } label: {
             Text(FeatureAppShellStrings.text("shell.appLock.remove", locale: locale))
                 .rfFont(.size(theme.size_mobile_body), weight: .medium)

@@ -6,7 +6,7 @@ import Testing
 import RamfluxCore
 @testable import AppData
 
-/// Decision 10.17 (multi-account lock presentation): every cell of its state table, and the presented account kept
+/// Multi-account lock presentation: every cell of its state table, and the presented account kept
 /// through the activations of a running app and dropped by a relaunch.
 @Suite(.timeLimit(.minutes(1))) struct AccountPresentationTests {
     /// One account's facts: its session (`account.list` `locked`) and what its app lock reads.

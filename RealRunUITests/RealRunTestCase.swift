@@ -443,7 +443,7 @@ class RealRunTestCase: XCTestCase {
         try tap(element("settings-app-lock"), "App lock row", timeout: 30)
         return try require(app.switches[t("App lock", "应用锁")], "App lock switch", timeout: 30)
     }
-    /// The one manual lock (decision 10.12): "Lock now" on the App lock page, `account.app_lock.lock`. The app lock is turned
+    /// The one manual lock: "Lock now" on the App lock page, `account.app_lock.lock`. The app lock is turned
     /// on first when it is off (a strengthening change asks for no code); `restoreAppLockOff` turns it off again afterwards.
     /// Returns whether this call turned the app lock on.
     @discardableResult

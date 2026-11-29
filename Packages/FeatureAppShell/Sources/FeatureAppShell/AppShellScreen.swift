@@ -18,7 +18,7 @@ public struct AppShellScreen: View {
         self.featureContent = featureContent
         self.lockPage = lockPage
     }
-    /// Decision 10.17: no account is open (the session names none) and accounts are listed. With
+    /// No account is open (the session names none) and accounts are listed. With
     /// exactly one, its lock page replaces the tabs; with two or more, the account picker does.
     private enum ClosedRoot { case lockPage(AccountRecord), picker }
     private var closedRoot: ClosedRoot? {

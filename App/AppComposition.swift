@@ -51,7 +51,7 @@ import Push
     /// The lock page of a locked account (not the app lock): the code field, the states and Unlock, or the recovery inside it.
     /// `pushed` pages (opened from the picker or the switcher) carry a back control and "Back to accounts", which returns to the
     /// picker (the root picker, or the switcher over the open account). The root one, which replaces the tabs while it is the
-    /// only account listed, offers "Add another account" instead (decision 10.17).
+    /// only account listed, offers "Add another account" instead.
     func lockPage(for account: AccountRecord, pushed: Bool) -> AnyView {
         if let recovery = lockRecovery(for: account.id) { return AnyView(OnboardingHost(coordinator: recovery)) }
         let back: () -> Void = { [weak self] in self?.shell.closeUnlock() }
@@ -100,7 +100,7 @@ import Push
         shell.send(.retry)
         landAfterRemoval()
     }
-    /// Once the session is re-read after a removal the shell follows decision 10.17: another open account's workspace,
+    /// Once the session is re-read after a removal the shell follows one rule: another open account's workspace,
     /// the root picker, or the remaining account's lock page. With no account left there is no screen of its own for that,
     /// so onboarding opens instead of leaving the old tab on screen.
     private func landAfterRemoval() {

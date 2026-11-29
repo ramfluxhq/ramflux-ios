@@ -129,7 +129,7 @@ public struct SettingsScreen: View {
             if let node = state.snapshot.nodes.first(where: { $0.id == id }) {
                 Text(untrusted: node.origin).textSelection(.enabled)
                 Text(node.enabled ? FeatureSettingsStrings.text("settings.nodes.enabled", locale: locale) : FeatureSettingsStrings.text("settings.nodes.disabled", locale: locale))
-                // The D-5.3 warning is always shown for a node whose key changed (decision 10.8). Settings has no operator-key entry
+                // The key-changed warning is always shown for a node whose key changed. Settings has no operator-key entry
                 // of its own: the reason under the disabled button says where the operator key is entered (Add node).
                 if node.keyChanged {
                     KitSecurityWarning(copy("settings.nodes.keyChanged.title"), body: copy("settings.nodes.keyChanged.body"), tone: .danger, icon: "shield-alert", tag: "settings-node-key-changed")
@@ -289,7 +289,7 @@ public struct SettingsScreen: View {
             }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-sign-out-confirm")
         case .removeLocal(let account):
             let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
-            // Decision 19: the same confirmation as on the lock page (title, account row, body, "I understand", Remove, Cancel focused).
+            // The same confirmation as on the lock page (title, account row, body, "I understand", Remove, Cancel focused).
             Text(copy("settings.account.removeLocal.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
             KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-remove-account")
             Text(copy("settings.account.removeLocal.fact")).foregroundStyle(theme.secondary)
@@ -413,7 +413,7 @@ public struct SettingsScreen: View {
         if node.keyChanged { return copy("settings.nodes.keyChanged.row") }
         return node.isDefault ? copy("settings.nodes.default") : ""
     }
-    /// The one-line reason under a disabled "Use as default" (D-15), or nil when the button works (or the node is already the default).
+    /// The one-line reason under a disabled "Use as default", or nil when the button works (or the node is already the default).
     static func useAsDefaultReason(_ node: NodeRecord) -> String? {
         if node.keyChanged { return "settings.nodes.useAsDefault.keyChanged" }
         if !node.enabled { return "settings.nodes.useAsDefault.disabled" }

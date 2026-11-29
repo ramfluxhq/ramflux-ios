@@ -123,7 +123,7 @@ import AppData
                 let id = state.recoveryAccount
                 run { [repository] in .confirmed(await repository.unlock(accountID: id, submission: input)) }
             } else if state.stage == .recover {
-                // The anchor is the SDK's own (from `account.recover.begin`): nothing the user ticks or compares gates it (decision 18).
+                // The anchor is the SDK's own (from `account.recover.begin`): nothing the user ticks or compares gates it.
                 guard let anchor = state.metadata?.anchor else { input.erase(); state.failure = .invalidInput; return }
                 state.confirmationConsumed = true
                 run { [repository] in .confirmed(await repository.confirmRecovery(anchor: anchor, submission: input)) }
