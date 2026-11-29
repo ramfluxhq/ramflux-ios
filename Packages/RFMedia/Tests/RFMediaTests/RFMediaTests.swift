@@ -84,13 +84,55 @@ private func photo(width: Int, height: Int, in folder: URL) throws -> URL {
             let size = UInt32(data.count)
             return Array(fourCC.utf8) + [UInt8(size & 0xFF), UInt8(size >> 8 & 0xFF), UInt8(size >> 16 & 0xFF), UInt8(size >> 24)] + data + (data.count % 2 == 1 ? [0] : [])
         }
-        let flags: UInt8 = 0x02 | 0x04 | 0x08
-        let extended = webChunk("VP8X", [flags, 0, 0, 0, 0, 0, 0, 0, 0, 0]), anim = webChunk("ANIM", [0, 0, 0, 0, 0, 0]), frame = webChunk("ANMF", [1, 2, 3])
-        let webp = riff(extended + anim + webChunk("EXIF", Array("gps!".utf8)) + frame + webChunk("XMP ", Array("xmp".utf8)))
+        let flags: UInt8 = 0x02 | 0x04 | 0x08 | 0x20
+        let extended = webChunk("VP8X", [flags, 0, 0, 0, 0, 0, 0, 0, 0, 0]), anim = webChunk("ANIM", [0, 0, 0, 0, 0, 0])
+        let frameHeader = [UInt8](repeating: 0, count: 16), pixels8 = webChunk("VP8L", [0x2F, 1, 2])
+        // A nested unknown chunk inside the frame goes; the frame's size is written again.
+        let frame = webChunk("ANMF", frameHeader + webChunk("ZZZZ", Array("hidden".utf8)) + pixels8)
+        let webp = riff(extended + webChunk("ICCP", Array("profile by someone".utf8)) + anim + webChunk("EXIF", Array("gps!".utf8)) + frame + webChunk("XMP ", Array("xmp".utf8)))
         let cleaned = try #require(AnimatedSanitizer.strip(Data(webp)))
-        #expect(cleaned == Data(riff(webChunk("VP8X", [0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0]) + anim + frame)))
-        #expect(cleaned.range(of: Data("gps!".utf8)) == nil)
+        #expect(cleaned == Data(riff(webChunk("VP8X", [0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0]) + anim + webChunk("ANMF", frameHeader + pixels8))))
+        for secret in ["gps!", "hidden", "profile by someone", "xmp"] { #expect(cleaned.range(of: Data(secret.utf8)) == nil) }
         #expect(AnimatedSanitizer.strip(Data(png.prefix(30))) == nil); #expect(AnimatedSanitizer.strip(Data("GIF89a".utf8)) == nil)
+        // Truncated WebP, a frame shorter than its header, an over-long PNG length: refused.
+        #expect(AnimatedSanitizer.strip(Data(webp.dropLast(5))) == nil)
+        #expect(AnimatedSanitizer.strip(Data(riff(extended + webChunk("ANMF", [1, 2, 3])))) == nil)
+        #expect(AnimatedSanitizer.strip(Data(signature + [0x7F, 0xFF, 0xFF, 0xF0] + Array("IDAT".utf8) + [1, 2, 3])) == nil)
+        // The PNG ICC profile goes too.
+        #expect(AnimatedSanitizer.strip(Data(signature + header + chunk("iCCP", Array("Profile\0\0x".utf8)) + animation + pixels + end)) == Data(signature + header + animation + pixels + end))
+    }
+
+    @Test func gifKeepsFramesAndLoopingButDropsCommentsXMPAndTheColourProfile() throws {
+        func application(_ id: String, _ payload: [UInt8]) -> [UInt8] { [0x21, 0xFF, 11] + Array(id.utf8) + [UInt8(payload.count)] + payload + [0] }
+        let screen = Array("GIF89a".utf8) + [1, 0, 1, 0, 0x80, 0, 0] + [0, 0, 0, 255, 255, 255]
+        let loop = application("NETSCAPE2.0", [1, 0, 0]), control: [UInt8] = [0x21, 0xF9, 4, 0, 10, 0, 0, 0]
+        let image: [UInt8] = [0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 0x01, 0]
+        let gif = screen + loop + application("ICCRGBG1012", Array("by someone".utf8)) + [0x21, 0xFE, 6] + Array("secret".utf8) + [0] + application("XMP DataXMP", Array("xmp".utf8)) + control + image + [0x3B] + Array("tail".utf8)
+        #expect(GIFSanitizer.strip(Data(gif)) == Data(screen + loop + control + image + [0x3B]))
+        #expect(GIFSanitizer.strip(Data(gif.prefix(gif.count - 10))) == nil)
+    }
+
+    @Test func largeFilesAreSanitisedFileToFileWithTheSameResult() throws {
+        let folder = try directory(); defer { try? FileManager.default.removeItem(at: folder) }
+        func chunk(_ type: String, _ data: [UInt8]) -> [UInt8] {
+            let length = UInt32(data.count)
+            return [UInt8(length >> 24), UInt8(length >> 16 & 0xFF), UInt8(length >> 8 & 0xFF), UInt8(length & 0xFF)] + Array(type.utf8) + data + [0, 0, 0, 0]
+        }
+        let signature: [UInt8] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
+        // Over 15 MB: several frames of 3 MiB, with GPS text between them.
+        var png = signature + chunk("IHDR", [0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]) + chunk("acTL", [0, 0, 0, 6, 0, 0, 0, 0])
+        for index in 0..<6 { png += chunk("fdAT", [UInt8](repeating: UInt8(index), count: 3 * 1_048_576)) + chunk("tEXt", Array("GPS\0 31.2 121.5".utf8)) }
+        png += chunk("IEND", [])
+        let source = folder.appendingPathComponent("big.png"); try Data(png).write(to: source)
+        let target = folder.appendingPathComponent("clean.png")
+        #expect(MediaSanitizer.strip(file: source, to: target))
+        let cleaned = try Data(contentsOf: target)
+        #expect(cleaned == AnimatedSanitizer.strip(Data(png))); #expect(cleaned.count > 15 * 1_048_576)
+        #expect(cleaned.range(of: Data("31.2 121.5".utf8)) == nil)
+        // A file that does not parse leaves nothing behind.
+        let broken = folder.appendingPathComponent("broken.png"); try Data(png.prefix(4_000_000)).write(to: broken)
+        let none = folder.appendingPathComponent("none.png")
+        #expect(!MediaSanitizer.strip(file: broken, to: none)); #expect(!FileManager.default.fileExists(atPath: none.path))
     }
 
     @Test func nonImagesAreRefusedByTheirBytesNotTheirName() throws {
