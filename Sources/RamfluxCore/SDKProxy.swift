@@ -39,6 +39,14 @@ public extension SDKProxyProtocol {
         let request = try makeRequest(operation, context: context, body: body)
         return try await client.executeSecretRequestResponse(SecretRequest(request: request, fields: secrets))
     }
+    /// A secret request that may stay pending for hours; see `RamfluxClient.executeLongSecretRequestResponse`.
+    func performLongSecretRequestResponse(_ operation: SDKOperation, context: RequestContext, body: JSONValue = .object([:]),
+                                          secrets: [String: SecretField]) async throws -> SecretBytes {
+        defer { secrets.values.forEach { $0.erase() } }
+        guard operation.requiresSecureInput, operation.requiresSecureOutput else { throw BridgeError.invalidInput }
+        let request = try makeRequest(operation, context: context, body: body)
+        return try await client.executeLongSecretRequestResponse(SecretRequest(request: request, fields: secrets))
+    }
     private func makeRequest(_ operation: SDKOperation, context: RequestContext, body: JSONValue) throws -> CoreRequest {
         guard !operation.requiresOperationID || context.operationID != nil else { throw BridgeError.invalidInput }
         return try CoreRequest(method: operation.rawValue, sdkAPI: operation.capability,

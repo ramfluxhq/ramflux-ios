@@ -11,12 +11,24 @@ public protocol EventQueue: Sendable {
     func cancel()
 }
 public extension EventQueue { func finish() throws {} }
+/// A submitted request whose completion is read without blocking. A call that may stay pending
+/// for hours (a media upload, also while the user has paused it) is held this way, so no worker
+/// thread waits for it.
+public protocol PendingCall: Sendable {
+    /// The sealed completion once the call is terminal, nil while it is pending. Never blocks;
+    /// throws the call's failure, a cancellation or an expired deadline.
+    func poll() throws -> SecretBytes?
+    /// Gives the native operation back (cancelling it when it is still pending). Idempotent.
+    func release()
+}
 public protocol CoreTransport: Sendable {
     func newCancellation() throws -> any CancellationHandle
     func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue
     func executeSecret(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> JSONValue
     func executeSecretResponse(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> SecretBytes
     func executeSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> SecretBytes
+    /// Submits a secret request whose sealed completion may take hours; returns once the request is admitted.
+    func submitSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> any PendingCall
     /// Runs `account.app_lock.configure` with the attended account-code provider registered for that call only.
     func executeAttended(_ request: CoreRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> JSONValue
     /// Admits `username.mutate` prepare and keeps its operation unreleased until the draft is released.
@@ -31,7 +43,18 @@ public protocol CoreTransport: Sendable {
     func close() throws
 }
 
+/// A call that was already terminal when it was submitted.
+private struct SettledCall: PendingCall {
+    let result: Result<SecretBytes, any Error>
+    func poll() throws -> SecretBytes? { try result.get() }
+    func release() {}
+}
+
 public extension CoreTransport {
+    /// Transports without a native submit run the call to its end here.
+    func submitSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> any PendingCall {
+        SettledCall(result: Result { try executeSecretRequestResponse(request, cancellation: cancellation) })
+    }
     func executeAttended(_ request: CoreRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> JSONValue { throw BridgeError.invalidInput }
     func prepareUsername(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> (response: JSONValue, operation: UsernameDraftOperation) { throw BridgeError.invalidInput }
     func authorizeUsername(_ draft: UsernameDraftOperation, publicRequest: JSONValue, phrase: SecretBytes) throws -> JSONValue { throw BridgeError.invalidInput }
@@ -111,6 +134,31 @@ public final class RamfluxClient: Sendable {
             return try await offload { [transport] in try transport.executeSecretRequestResponse(request, cancellation: cancellation) }
         } onCancel: { cancellation.cancel() }
     }
+    /// A secret request whose completion may take hours (a media `conversation.send`, which uploads
+    /// inside the call and stays pending while the user has paused it). The submit and every poll
+    /// are short worker operations; between polls the task sleeps, so the call holds no worker
+    /// while it is pending and ordinary calls never queue behind it. It keeps its admission slot
+    /// until it ends; callers bound how many such calls they keep open.
+    public func executeLongSecretRequestResponse(_ request: SecretRequest) async throws -> SecretBytes {
+        defer { request.json.erase() }
+        let bytes = request.json.byteCount
+        try admit(bytes: bytes); defer { release(bytes: bytes) }
+        let cancellation = try transport.newCancellation()
+        return try await withTaskCancellationHandler {
+            if Task.isCancelled { cancellation.cancel() }
+            let call = try await offload { [transport] in try transport.submitSecretRequestResponse(request, cancellation: cancellation) }
+            defer { call.release() }
+            var delay = Self.firstPollDelay
+            while true {
+                if let value = try await offload({ try call.poll() }) { return value }
+                // A cancelled task wakes at once; the next poll reports the cancellation.
+                try? await Task.sleep(for: delay)
+                delay = min(delay * 2, Self.longestPollDelay)
+            }
+        } onCancel: { cancellation.cancel() }
+    }
+    static let firstPollDelay: Duration = .milliseconds(10)
+    static let longestPollDelay: Duration = .milliseconds(250)
     /// The attended `account.app_lock.configure`: core asks for the account code through `credentials` only when it needs one.
     public func executeAttended(_ request: CoreRequest, credentials: @escaping CredentialAsk) async throws -> JSONValue {
         let bytes = try request.body.encoded().count

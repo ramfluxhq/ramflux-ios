@@ -191,6 +191,33 @@ struct BridgeTests {
         #expect(rf_fixture_releases() == 1)
         try await client.close()
     }
+    @Test func longSecretRequestsStayPendingWithoutHoldingAWorker() async throws {
+        rf_fixture_reset(); rf_fixture_set_hold("conversation.send")
+        let (_, client) = try await open()
+        let proxy = SDKProxy(client: client)
+        func send(_ index: Int) throws -> Task<SecretBytes, any Error> {
+            let context = RequestContext(accountID: "account", operationID: try OperationID("upload-\(index)"),
+                                         deadlineUnixMilliseconds: UInt64(Date().timeIntervalSince1970 * 1000) + 30_000)
+            return Task { try await proxy.performLongSecretRequestResponse(.conversationSend, context: context, body: .object(["conversation_id": .string("c")]), secrets: [:]) }
+        }
+        // Twice as many pending uploads (paused or slow) as the bridge has workers.
+        let uploads = try (0..<8).map(send)
+        try await awaitFixture { rf_fixture_held() == 8 }
+        // Every ordinary call is answered while all of them are still pending.
+        for _ in 0..<12 { #expect(try frame(await proxy.accountList(context: context()))["kind"] == .string("response")) }
+        #expect(rf_fixture_submissions() == 20)
+        #expect(rf_fixture_releases() == 12)
+        // A cancelled upload ends with an unknown effect and gives its operation back.
+        uploads[0].cancel()
+        do { _ = try await uploads[0].value; Issue.record("Cancelled upload unexpectedly succeeded") }
+        catch let failure as CoreFailure { #expect(failure.rawCode == 25); #expect(failure.effect == .unknown); #expect(failure.operationID == "upload-0") }
+        #expect(rf_fixture_cancellations() >= 1)
+        rf_fixture_release_holds()
+        for upload in uploads.dropFirst() { #expect(try frame(await upload.value)["kind"] == .string("response")) }
+        #expect(rf_fixture_releases() == 20)
+        #expect(rf_fixture_live_buffers() == 0)
+        try await client.close()
+    }
     @Test func preCancelledHandleProvesNoSubmission() async throws {
         rf_fixture_reset(); let (core, client) = try await open()
         let cancellation = try core.newCancellation(); cancellation.cancel()
