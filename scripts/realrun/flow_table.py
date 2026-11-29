@@ -37,6 +37,7 @@ FLOWS = [
     ("15-privacy", "15 Privacy: request policy and open-account unavailable state"),
     ("15b-usernames", "15 Usernames: status in Settings, add a contact by @name"),
     ("22-exhaust-recover-remove", "22 App lock exhausted: recover with phrase and code, then remove from this device (alone, about 45 min)"),
+    ("24-no-app-lock-no-lock-page", "24 Fresh account without app lock: no lock page after background, return and cold launch (alone, about 5 min)"),
 ]
 
 
