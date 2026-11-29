@@ -58,7 +58,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try expectExhaustedPage("after recovery with a wrong code")
             snap("22-recover-wrong-code")
             notes.append("recovery with phrase and a wrong code: wrong-code line, still locked on the exhausted page")
-            if Self.variant.capture { try captureWrongPhrase(words: words, code: code) }
+            try wrongPhrase(words: words, code: code)
 
             // Background and foreground during the recover form: the inputs are cleared and the recovery is cancelled.
             try openRecoverForm()
@@ -339,7 +339,10 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try tap(element("secure-entry-submit"), "Continue to the recovery words")
         let firstWord = try require(element("secure-entry-word1"), "word field 1")
         firstWord.tap()
-        Thread.sleep(forTimeInterval: 1); captureMasked("create-step2-masked-keyboard")
+        // The step change animates the fields in: the capture waits for the keyboard and the last field's position label.
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)
+        _ = element("secure-entry-word\(max(1, ordered.count))").waitForExistence(timeout: 10)
+        Thread.sleep(forTimeInterval: 1.5); captureMasked("create-step2-masked-keyboard")
         if Self.variant.capture, element("secure-entry-show-word1").exists {
             // Show is demonstrated with a placeholder that is not a recovery word, then the field is cleared.
             firstWord.typeText("zzzz")
@@ -445,6 +448,12 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         let next = element("onboarding-recover-continue")
         try require(next, "Continue on the first recovery step", timeout: 30)
         try require(element("onboarding-recover-locked-account"), "account row on the first recovery step")
+        // Step 1 is neutral on every entry: the instruction only, no refusal line (a refusal of an unrelated call must not reach it).
+        try require(element("onboarding-recover-instructions"), "instruction on the first recovery step")
+        Thread.sleep(forTimeInterval: 1.5)
+        guard !element("onboarding-recover-failure").exists else {
+            throw FlowStop.fail("the first recovery step shows a refusal line before anything was submitted: \(element("onboarding-recover-failure").label)")
+        }
         capture("recover-step1")
         try tap(next, "Continue on the first recovery step", timeout: 30)
         try require(element("secure-entry-phrase"), "recovery phrase field", timeout: 30)
@@ -459,9 +468,10 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try tap(element("onboarding-recover-details"), "close the technical details")
         }
     }
-    /// G-8, capture pass only: a recovery with a wrong phrase (the right words in another order, typed into the masked
-    /// field) shows the phrase refusal, then the flow returns to the exhausted page.
-    private func captureWrongPhrase(words: [String], code: String) throws {
+    /// A recovery with a wrong phrase (the right words in another order, typed into the masked field): the form stays on
+    /// screen, its fields erased, with the phrase refusal as the one status line under it; then the flow returns to the
+    /// exhausted page. A wrong phrase changes no counter.
+    private func wrongPhrase(words: [String], code: String) throws {
         try openRecoverForm()
         Self.sensitive = true
         let phrase = element("secure-entry-phrase")
@@ -469,12 +479,18 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         let codeField = try require(element("secure-entry-passphrase"), "account code field of the recover form")
         try focus(codeField, "account code field"); codeField.typeText(wrongCode(not: code))
         try tap(element("secure-entry-submit"), "submit the recovery with a wrong phrase")
-        _ = eventually(60, { !self.element("secure-entry-phrase").exists || self.element("secure-entry-status").exists })
+        let refusal = element("onboarding-recover-failure")
+        let refused = eventually(60, { refusal.exists })
         Self.sensitive = false
-        Thread.sleep(forTimeInterval: 2)
-        guard !element("secure-entry-phrase").exists || (element("secure-entry-phrase").value as? String ?? "").isEmpty else {
-            throw FlowStop.fail("the recover form kept the typed phrase after a refusal")
+        guard refused, refusal.label.contains(t("The recovery phrase does not match this account", "恢复短语与此账户不匹配")) else {
+            throw FlowStop.fail("a wrong recovery phrase showed no phrase refusal line: \(visibleFailure())")
         }
+        // The form stays (a new recovery began) with its fields erased, and step 1 is not shown again.
+        guard eventually(30, { self.element("secure-entry-phrase").exists && self.element("secure-entry-submit").exists }), !element("onboarding-recover-continue").exists else {
+            throw FlowStop.fail("the recover form did not stay on screen after a wrong phrase: \(visibleFailure())")
+        }
+        Thread.sleep(forTimeInterval: 1)
+        guard (element("secure-entry-phrase").value as? String ?? "").isEmpty else { throw FlowStop.fail("the recover form kept the typed phrase after a refusal") }
         capture("recover-wrong-phrase")
         for _ in 0..<3 where !element("app-lock-restore").exists { back(); Thread.sleep(forTimeInterval: 1) }
         try expectExhaustedPage("after the wrong-phrase capture")
@@ -543,7 +559,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
     // MARK: Capture pass (RAMFLUX_REALRUN_CAPTURE=1)
 
     /// More, Settings root, Account and security (Sign out, no "Lock account"), My devices and Nodes of the open account.
-    private func captureSettings(prefix: String, nodesWithheld: Bool) throws {
+    private func captureSettings(prefix: String, nodesWithheld: Bool, signOutAccount: String? = nil) throws {
         try returnToTabs()
         try openMore()
         capture(prefix + "-more")
@@ -553,11 +569,13 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try require(element("settings-sign-out"), "Sign out row", timeout: 20)
         guard !element("settings-lock").exists else { throw FlowStop.fail("Account and security still offers a separate Lock account") }
         capture(prefix + "-account-security")
-        // Sign out asks first: Cancel keeps the account open.
-        if Self.variant.capture, prefix == "b-open" {
+        // Sign out asks first and names the account it closes (its row with the short id): Cancel keeps the account open.
+        if Self.variant.capture, let signOutAccount {
             try tap(element("settings-sign-out"), "Sign out")
             try require(element("settings-sign-out-confirm"), "sign-out confirmation", timeout: 15)
             try require(element("confirm-sign-out"), "Sign out button of the confirmation")
+            let row = try require(element("settings-sign-out-account"), "account row on the sign-out confirmation")
+            guard row.label.contains(Self.shortID(signOutAccount)) else { throw FlowStop.fail("the sign-out confirmation does not show the account's short id (row label: \(row.label))") }
             capture("sign-out-confirmation")
             try tap(element("cancel-sign-out"), "Cancel the sign-out")
             guard element("settings-sign-out").waitForExistence(timeout: 10), !element("settings-sign-out-confirm").exists else { throw FlowStop.fail("the sign-out confirmation stayed after Cancel") }
@@ -587,7 +605,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         let noNode = text(containing: t("No confirmed node is available", "没有可用的已确认节点")).exists
         notes.append(noNode ? "G-2: the node step after the relaunch says no confirmed node is available" : "G-2: the node step after the relaunch offers the trusted node")
         back(); Thread.sleep(forTimeInterval: 1)
-        try captureSettings(prefix: "b-open", nodesWithheld: false)
+        try captureSettings(prefix: "b-open", nodesWithheld: false, signOutAccount: accounts.1)
 
         // G-7: B's app lock on too; B engages at the background, then a cold relaunch with both accounts app-locked.
         try enableAppLock()
