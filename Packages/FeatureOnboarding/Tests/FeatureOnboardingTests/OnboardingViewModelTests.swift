@@ -38,7 +38,48 @@ private struct ListedNodes: NodeRepository {
     func save(_ node: NodeRecord, expectedPublicKey: String, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
     func setDefault(_ node: NodeRecord, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
 }
+/// A locked account's recovery: the device-wide node list is refused as the app lock refuses it, and the first
+/// confirmation is refused for a phrase that is not the account's.
+private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
+    private(set) var nodeLists = 0
+    private(set) var begins = 0
+    private(set) var confirmations = 0
+    var beginFails = false
+    func failNextBegin() { beginFails = true }
+    func list() -> RepositoryResult<[NodeRecord]> { nodeLists += 1; return .failure(.locked) }
+    func inspect(_ origin: String) -> RepositoryResult<NodeRecord> { .failure(.unsupported) }
+    func save(_ node: NodeRecord, expectedPublicKey: String, operationID: String) -> RepositoryResult<Void> { .failure(.unsupported) }
+    func setDefault(_ node: NodeRecord, operationID: String) -> RepositoryResult<Void> { .failure(.unsupported) }
+    func confirmationUnresolved() async -> Bool { false }
+    func begin(name: String, nodeID: String?) -> RepositoryResult<CeremonyMetadata> { .failure(.unsupported) }
+    func showPhrase() -> RepositoryResult<RecoveryDisplay> { .failure(.unsupported) }
+    func hideAndChallenge() -> RepositoryResult<[Int]> { .failure(.unsupported) }
+    func confirm(_ submission: SensitiveSubmission) -> RepositoryResult<AccountRecord> { submission.erase(); return .failure(.unsupported) }
+    func beginRecovery(accountID: String) -> RepositoryResult<CeremonyMetadata> {
+        begins += 1
+        if beginFails { beginFails = false; return .failure(.offline) }
+        return .success(CeremonyMetadata(id: "recovery-\(begins)", expiresInMilliseconds: 60_000, anchor: "anchor-\(begins)"))
+    }
+    func confirmRecovery(anchor: String, submission: SensitiveSubmission) -> RepositoryResult<AccountRecord> {
+        confirmations += 1; submission.erase(); return .failure(.recoveryPhraseMismatch)
+    }
+    func unlock(accountID: String, submission: SensitiveSubmission) -> RepositoryResult<AccountRecord> { submission.erase(); return .failure(.unsupported) }
+    func cancel() -> RepositoryResult<Void> { .success(()) }
+}
 @Suite(.timeLimit(.minutes(1))) @MainActor struct OnboardingViewModelTests {
+    /// The recovery inside the lock cover opens on a neutral step 1: it never asks for the device-wide node list, whose
+    /// app-lock refusal would otherwise show as a failure there.
+    @Test func lockRecoveryStartsNeutral() async {
+        let fake = LockedRecoveryFake()
+        let model = OnboardingViewModel(repository: fake, nodes: fake, state: .recoverLockedAccount("account-a"), emit: { _ in })
+        model.send(.appeared); await model.settle()
+        #expect(await fake.nodeLists == 0)
+        #expect(model.state.failure == nil); #expect(model.state.stage == .recover); #expect(model.state.metadata == nil)
+        // The onboarding outside the lock cover still reads the node list (its refusal stays a failure there).
+        let plain = OnboardingViewModel(repository: fake, nodes: fake, emit: { _ in })
+        plain.send(.appeared); await plain.settle()
+        #expect(await fake.nodeLists == 1); #expect(plain.state.failure == .locked)
+    }
     /// A trusted node is pinned without becoming the default: after a relaunch it is still the selected node.
     @Test func aTrustedNodeIsSelectedWithoutADefault() async {
         let pending = NodeRecord(id: "pending", origin: "https://pending.example.org")

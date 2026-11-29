@@ -29,7 +29,11 @@ import AppData
         guard !state.busy else { if case .submit(let input) = action { input.erase() }; return }
         state.failure = nil
         switch action {
-        case .appeared: run { [nodes] in .nodes(await nodes.list()) }
+        case .appeared:
+            // The recovery inside the lock cover has no node step. The node list is a device-wide read that the SDK refuses while
+            // an account's app lock is engaged, so asking for it there only produced an unrelated refusal on the recovery page.
+            guard !state.recoversLockedAccount else { return }
+            run { [nodes] in .nodes(await nodes.list()) }
         case .nameChanged(let value): state.name = String(value.prefix(256))
         case .expectedNodeKeyChanged(let value): state.expectedNodeKey = value.trimmingCharacters(in: .whitespacesAndNewlines); state.reviewedNode = nil
         case .addressChanged(let value): state.address = String(value.prefix(2048)); state.candidate = nil; state.reviewedNode = nil; state.expectedNodeKey = ""
