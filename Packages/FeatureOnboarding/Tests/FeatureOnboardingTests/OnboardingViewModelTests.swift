@@ -38,7 +38,60 @@ private struct ListedNodes: NodeRepository {
     func save(_ node: NodeRecord, expectedPublicKey: String, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
     func setDefault(_ node: NodeRecord, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
 }
+/// A locked account's recovery: the device-wide node list is refused as the app lock refuses it, and the first
+/// confirmation is refused for a phrase that is not the account's.
+private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
+    private(set) var nodeLists = 0
+    private(set) var begins = 0
+    private(set) var confirmations = 0
+    var beginFails = false
+    func failNextBegin() { beginFails = true }
+    func list() -> RepositoryResult<[NodeRecord]> { nodeLists += 1; return .failure(.locked) }
+    func inspect(_ origin: String) -> RepositoryResult<NodeRecord> { .failure(.unsupported) }
+    func save(_ node: NodeRecord, expectedPublicKey: String, operationID: String) -> RepositoryResult<Void> { .failure(.unsupported) }
+    func setDefault(_ node: NodeRecord, operationID: String) -> RepositoryResult<Void> { .failure(.unsupported) }
+    func confirmationUnresolved() async -> Bool { false }
+    func begin(name: String, nodeID: String?) -> RepositoryResult<CeremonyMetadata> { .failure(.unsupported) }
+    func showPhrase() -> RepositoryResult<RecoveryDisplay> { .failure(.unsupported) }
+    func hideAndChallenge() -> RepositoryResult<[Int]> { .failure(.unsupported) }
+    func confirm(_ submission: SensitiveSubmission) -> RepositoryResult<AccountRecord> { submission.erase(); return .failure(.unsupported) }
+    func beginRecovery(accountID: String) -> RepositoryResult<CeremonyMetadata> {
+        begins += 1
+        if beginFails { beginFails = false; return .failure(.offline) }
+        return .success(CeremonyMetadata(id: "recovery-\(begins)", expiresInMilliseconds: 60_000, anchor: "anchor-\(begins)"))
+    }
+    func confirmRecovery(anchor: String, submission: SensitiveSubmission) -> RepositoryResult<AccountRecord> {
+        confirmations += 1; submission.erase(); return .failure(.recoveryPhraseMismatch)
+    }
+    func unlock(accountID: String, submission: SensitiveSubmission) -> RepositoryResult<AccountRecord> { submission.erase(); return .failure(.unsupported) }
+    func cancel() -> RepositoryResult<Void> { .success(()) }
+}
 @Suite(.timeLimit(.minutes(1))) @MainActor struct OnboardingViewModelTests {
+    /// The recovery inside the lock cover opens on a neutral step 1: it never asks for the device-wide node list, whose
+    /// app-lock refusal would otherwise show as a failure there. A wrong phrase keeps the form on screen with its reason
+    /// under it, on a new ceremony; when that new ceremony cannot start, step 1 shows why.
+    @Test func lockRecoveryStartsNeutralAndAWrongPhraseKeepsTheForm() async {
+        let fake = LockedRecoveryFake()
+        let model = OnboardingViewModel(repository: fake, nodes: fake, state: .recoverLockedAccount("account-a"), emit: { _ in })
+        model.send(.appeared); await model.settle()
+        #expect(await fake.nodeLists == 0)
+        #expect(model.state.failure == nil); #expect(model.state.stage == .recover); #expect(model.state.metadata == nil)
+        model.send(.beginRecovery); await model.settle()
+        #expect(model.state.metadata?.anchor == "anchor-1")
+        model.send(.submit(SensitiveSubmission(values: ["phrase": "words", "passphrase": "135790"])))
+        await model.settle(); await model.settle()
+        #expect(await fake.confirmations == 1); #expect(await fake.begins == 2)
+        #expect(model.state.failure == .recoveryPhraseMismatch)
+        #expect(model.state.metadata?.anchor == "anchor-2"); #expect(!model.state.confirmationConsumed); #expect(!model.state.busy)
+        await fake.failNextBegin()
+        model.send(.submit(SensitiveSubmission(values: ["phrase": "words", "passphrase": "135790"])))
+        await model.settle(); await model.settle()
+        #expect(model.state.metadata == nil); #expect(model.state.failure == .offline); #expect(!model.state.confirmationConsumed)
+        // The onboarding outside the lock cover still reads the node list (its refusal stays a failure there).
+        let plain = OnboardingViewModel(repository: fake, nodes: fake, emit: { _ in })
+        plain.send(.appeared); await plain.settle()
+        #expect(await fake.nodeLists == 1); #expect(plain.state.failure == .locked)
+    }
     /// A trusted node is pinned without becoming the default: after a relaunch it is still the selected node.
     @Test func aTrustedNodeIsSelectedWithoutADefault() async {
         let pending = NodeRecord(id: "pending", origin: "https://pending.example.org")
@@ -53,7 +106,7 @@ private struct ListedNodes: NodeRepository {
         let none = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [pending]), state: OnboardingState(), emit: { _ in })
         none.send(.appeared); await none.settle()
         #expect(none.state.selectedNodeID == nil)
-        // Decision 10.8: a node whose key changed, a plain http node without an operator pin and a disabled node are never selected,
+        // A node whose key changed, a plain http node without an operator pin and a disabled node are never selected,
         // neither as the default nor as the fallback, nor by tapping their row, and creation refuses them.
         let keyChanged = NodeRecord(id: "changed", origin: "https://changed.example.org", publicKey: "key", isConfirmed: true, pinSource: "tofu", safetyWarnings: ["key_changed"])
         let changedDefault = NodeRecord(id: "changed-default", origin: "https://default.example.org", publicKey: "key", isDefault: true, isConfirmed: true, pinSource: "operator", safetyWarnings: ["key_changed"])
@@ -69,7 +122,7 @@ private struct ListedNodes: NodeRepository {
         let mixed = OnboardingViewModel(repository: FlowFake(), nodes: ListedNodes(nodes: [changedDefault, keyChanged, plainHTTP, disabled, trusted]), state: OnboardingState(), emit: { _ in })
         mixed.send(.appeared); await mixed.settle()
         #expect(mixed.state.selectedNodeID == "trusted")
-        // The key-changed row's way on (decision 10.8) is the address step for that node, prefilled with its address. The node is
+        // The key-changed row's way on is the address step for that node, prefilled with its address. The node is
         // still not selected, and the action does nothing for a node whose key did not change.
         mixed.send(.create); mixed.send(.enterOperatorKey(nodeID: "trusted")); #expect(mixed.state.stage == .create); #expect(mixed.state.address.isEmpty)
         mixed.send(.enterOperatorKey(nodeID: "changed"))
@@ -277,12 +330,16 @@ private struct ListedNodes: NodeRepository {
         model.send(.submit(SensitiveSubmission(values: [:]))); await model.settle()
         #expect(await fake.confirmations == 1)
     }
-    @Test func recoveryRequiresExplicitFingerprintConfirmation() async {
+    /// No fingerprint ceremony. Nothing is submitted before the recovery began (no SDK anchor yet); once it began,
+    /// the form submits with the SDK's own anchor and nothing to tick or compare.
+    @Test func recoveryNeedsNoFingerprintCeremony() async {
         let fake = FlowFake(); let model = OnboardingViewModel(repository: fake, nodes: fake, emit: { _ in })
-        model.send(.recover); model.send(.recoveryAccountChanged("existing-account")); model.send(.beginRecovery); await model.settle()
+        model.send(.recover); model.send(.recoveryAccountChanged("existing-account"))
         model.send(.submit(SensitiveSubmission(values: [:]))); await model.settle()
         #expect(await fake.confirmations == 0)
-        model.send(.checkAnchor(true)); model.send(.submit(SensitiveSubmission(values: [:]))); await model.settle()
+        model.send(.beginRecovery); await model.settle()
+        model.send(.submit(SensitiveSubmission(values: [:]))); await model.settle()
+        #expect(await fake.confirmations == 1)
         #expect(model.state.stage == .complete)
         model.send(.conceal); await model.settle()
         #expect(model.state.metadata == nil); #expect(model.state.displayID == nil)

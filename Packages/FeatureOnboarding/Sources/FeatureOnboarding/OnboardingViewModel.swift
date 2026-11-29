@@ -29,7 +29,11 @@ import AppData
         guard !state.busy else { if case .submit(let input) = action { input.erase() }; return }
         state.failure = nil
         switch action {
-        case .appeared: run { [nodes] in .nodes(await nodes.list()) }
+        case .appeared:
+            // The recovery inside the lock cover has no node step. The node list is a device-wide read that the SDK refuses while
+            // an account's app lock is engaged, so asking for it there only produced an unrelated refusal on the recovery page.
+            guard !state.recoversLockedAccount else { return }
+            run { [nodes] in .nodes(await nodes.list()) }
         case .nameChanged(let value): state.name = String(value.prefix(256))
         case .expectedNodeKeyChanged(let value): state.expectedNodeKey = value.trimmingCharacters(in: .whitespacesAndNewlines); state.reviewedNode = nil
         case .addressChanged(let value): state.address = String(value.prefix(2048)); state.candidate = nil; state.reviewedNode = nil; state.expectedNodeKey = ""
@@ -109,7 +113,6 @@ import AppData
             guard !state.recoveryAccount.isEmpty else { state.failure = .invalidInput; return }
             let id = state.recoveryAccount
             run { [repository] in .recovery(await repository.beginRecovery(accountID: id)) }
-        case .checkAnchor(let value): state.anchorChecked = value
         case .continueUnlock: if state.stage == .confirmPhrase { state.stage = .localUnlock }
         case .submit(let input):
             guard !state.confirmationConsumed else { input.erase(); return }
@@ -120,7 +123,8 @@ import AppData
                 let id = state.recoveryAccount
                 run { [repository] in .confirmed(await repository.unlock(accountID: id, submission: input)) }
             } else if state.stage == .recover {
-                guard state.anchorChecked, let anchor = state.metadata?.anchor else { input.erase(); state.failure = .invalidInput; return }
+                // The anchor is the SDK's own (from `account.recover.begin`): nothing the user ticks or compares gates it.
+                guard let anchor = state.metadata?.anchor else { input.erase(); state.failure = .invalidInput; return }
                 state.confirmationConsumed = true
                 run { [repository] in .confirmed(await repository.confirmRecovery(anchor: anchor, submission: input)) }
             } else {
@@ -136,6 +140,8 @@ import AppData
         case nodes(RepositoryResult<[NodeRecord]>), node(RepositoryResult<NodeRecord>), saved(RepositoryResult<Void>, String), defaultSet(RepositoryResult<Void>)
         case began(RepositoryResult<CeremonyMetadata>), display(RepositoryResult<RecoveryDisplay>), challenge(RepositoryResult<[Int]>)
         case recovery(RepositoryResult<CeremonyMetadata>), confirmed(RepositoryResult<AccountRecord>)
+        /// A new recovery ceremony started after a wrong phrase, while the form and its refusal line stay on screen.
+        case recoveryRestarted(RepositoryResult<CeremonyMetadata>)
     }
     private func run(_ operation: @escaping @Sendable () async -> Completion) {
         generation &+= 1; let epoch = generation; state.busy = true
@@ -174,6 +180,12 @@ import AppData
             let id = UUID(); state.displayID = id; emit(.presentRecovery(id, display))
         case .challenge(.success(let positions)): state.positions = positions; state.stage = .confirmPhrase
         case .recovery(.success(let metadata)): state.metadata = metadata; scheduleExpiry(metadata)
+        case .recoveryRestarted(.success(let metadata)):
+            state.metadata = metadata; state.confirmationConsumed = false; scheduleExpiry(metadata)
+        case .recoveryRestarted(.failure(let error)):
+            // No new ceremony: back to step 1, which shows why.
+            state.metadata = nil; state.confirmationConsumed = false
+            state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
         case .confirmed(.success(let account)):
             expiry?.cancel(); state.completedAccount = account; state.stage = .complete
             if account.networking != .live { watchNetwork(account) }
@@ -185,13 +197,21 @@ import AppData
             if state.stage == .saving { state.stage = .saveFailed }
         }
     }
-    /// A recovery confirmation the SDK refused with a named reason. The ceremony is gone, so the flow starts again at
-    /// step 1 with the reason shown. In the lock cover, the refusals that move the lock screen (the code wait after an
-    /// accepted phrase, a wrong code, exhausted checks) hand over to the host, which closes the recovery and reads the state.
+    /// A recovery confirmation the SDK refused with a named reason. The ceremony is gone. A wrong phrase changes no counter,
+    /// so a new ceremony starts at once and the form stays on screen (its fields erased) with the reason under it; any other
+    /// refusal starts again at step 1 with the reason shown. In the lock cover, the refusals that move the lock screen (the
+    /// code wait after an accepted phrase, a wrong code, exhausted checks) hand over to the host, which closes the recovery
+    /// and reads the state.
     private func recoveryRefused(_ error: AppFailure) {
         expiry?.cancel(); expiry = nil
-        state.confirmationConsumed = false; state.metadata = nil; state.anchorChecked = false
         state.failure = error
+        if error == .recoveryPhraseMismatch, !state.recoveryAccount.isEmpty {
+            // The spent ceremony's metadata keeps the form mounted; the submit stays disabled until the new one arrives.
+            let id = state.recoveryAccount
+            run { [repository] in .recoveryRestarted(await repository.beginRecovery(accountID: id)) }
+            return
+        }
+        state.confirmationConsumed = false; state.metadata = nil
         guard state.recoversLockedAccount else { return }
         switch error {
         case .accountCodeWait, .accountCode(.retryLater), .accountCode(.wrong), .accountCode(.attemptsExhausted): emit(.lockRecoveryEnded(error))

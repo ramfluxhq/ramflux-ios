@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The account a lock page or a removal dialog refers to: an initial avatar, the display name and, when two accounts
 /// can share a name, the short id line (`xxxx xxxx`, monospaced, secondary). The caller passes already resolved text;
-/// the full account id never reaches this row.
+/// the full account id never reaches this row. An empty initial (an account without a name) draws a generic person glyph.
 public struct KitAccountRow: View {
     let name: String
     let initial: String
@@ -20,7 +20,7 @@ public struct KitAccountRow: View {
 
     public var body: some View {
         HStack(spacing: KitMetrics.rowGap) {
-            KitAvatar(initial, size: large ? KitMetrics.avatar52 : KitMetrics.avatar44, kind: .person, tag: tag.map { $0 + "-avatar" })
+            KitAvatar(initial, size: large ? KitMetrics.avatar52 : KitMetrics.avatar44, kind: .person, icon: "user-round", tag: tag.map { $0 + "-avatar" })
             VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
                 Text(untrusted: name).rfFont(large ? .page : .body, weight: .semibold).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier((tag ?? "account-row") + "-name")

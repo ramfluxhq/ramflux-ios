@@ -42,8 +42,10 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             snap("22-exhausted")
             app.terminate(); app.launch()
             try expectExhaustedPage("after a relaunch")
+            // After the relaunch the only account's lock page is the root, with a quiet "Add another account".
+            try require(element("locked-add-account"), "Add another account on the only account's lock page after the relaunch", timeout: 20)
             snap("22-exhausted-relaunch")
-            notes.append("exhausted page (restore and remove, no code field) after the tenth wrong code and after a relaunch")
+            notes.append("exhausted page (restore and remove, no code field) after the tenth wrong code and after a relaunch, with Add another account")
 
             // 3. Recover with the phrase and a WRONG code once the wait of the tenth failure is over, so the granted try
             // reaches the code check: the wrong-code line, back on the exhausted page.
@@ -56,7 +58,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try expectExhaustedPage("after recovery with a wrong code")
             snap("22-recover-wrong-code")
             notes.append("recovery with phrase and a wrong code: wrong-code line, still locked on the exhausted page")
-            if Self.variant.capture { try captureWrongPhrase(words: words, code: code) }
+            try wrongPhrase(words: words, code: code)
 
             // Background and foreground during the recover form: the inputs are cleared and the recovery is cancelled.
             try openRecoverForm()
@@ -110,7 +112,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             let shown = idLine.label + " " + (idLine.value as? String ?? "")
             // The row is one combined accessibility element: its label carries the display name and the short id.
             guard shown.contains(name) else { throw FlowStop.fail("the removal confirmation does not show the account name (row label: \(shown))") }
-            guard !shown.trimmingCharacters(in: .whitespaces).isEmpty else { throw FlowStop.fail("the removal confirmation shows no account id line") }
+            guard shown.contains(Self.shortID(accountID)) else { throw FlowStop.fail("the removal confirmation does not show the account's short id (row label: \(shown))") }
             let confirm = hostConfirm()
             try require(confirm, "Remove confirmation button")
             guard !confirm.isEnabled else { throw FlowStop.fail("Remove is enabled before the acknowledgement") }
@@ -120,12 +122,12 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try tap(button(t("Cancel", "取消")), "Cancel the removal")
             try require(element("app-lock-remove"), "exhausted page after Cancel")
             guard !element("app-lock-remove-account").exists else { throw FlowStop.fail("the removal confirmation stayed after Cancel") }
-            notes.append("removal confirmation shows the account name and the id line; Remove is disabled until the acknowledgement; Cancel keeps the account")
+            notes.append("removal confirmation shows the account name and its short id; Remove is disabled until the acknowledgement; Cancel keeps the account")
             try tap(element("app-lock-remove"), "Remove from this device (again)")
             let ack = try require(element("app-lock-remove-ack"), "acknowledgement switch")
             try setSwitch(ack, on: true)
             guard eventually(10, { confirm.isEnabled }) else { throw FlowStop.fail("Remove stayed disabled after the acknowledgement") }
-            // G-6: "I understand" on, the red Remove enabled.
+            // "I understand" on, the red Remove enabled.
             capture("remove-ack-on")
             try tap(confirm, "Remove")
             try require(element("app-removed-notice"), "removed notice", timeout: 30)
@@ -133,7 +135,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             guard eventually(30, { !self.lockCoverUp() && !self.element("tab-messages").exists }) else {
                 throw FlowStop.fail("the lock cover or the account is still shown after the removal: \(visibleFailure())")
             }
-            // G-6: no account left, the welcome without back or error card, the toast at the top.
+            // No account left, the welcome without back or error card, the toast at the top.
             capture("after-removal-none-left")
             // The removal notice itself names the account ("<name> was removed from this device."), so it is not a leftover.
             let noticeFragment = t("was removed from this device", "已从本设备移除")
@@ -151,9 +153,9 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         }
     }
 
-    /// Flow 23: two accounts with the app lock on the first (G05e-A). Creating the second account while the first
+    /// Flow 23: two accounts with the app lock on the first. Creating the second account while the first
     /// is open, and every switch between them, must open the target with no SDK refusal (code 16): app-lock calls for
-    /// another account run with the event subscription detached. Steps R1-R7 of the G05e-A design.
+    /// another account run with the event subscription detached. Steps R1-R7.
     ///
     /// It needs a freshly prepared app and creates both accounts in this process; both phrases and codes stay in
     /// memory (`Self.sensitive` is set while they are on screen or typed). Run it alone:
@@ -213,14 +215,23 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             guard !text(containing: "code 16").exists, !text(containing: "refused this request").exists else {
                 throw FlowStop.fail("an SDK refusal is shown after the relaunch: \(visibleFailure())")
             }
-            let coverAfterRelaunch = lockCoverUp()
+            // A closed account never covers an open one: a relaunch starts with no presented account, so A (closed, app lock
+            // on) must not cover B (open, app lock off). The shell shows B; a cover here fails the flow. The check is repeated
+            // after a pause, since a cover would be raised only once the activation has read the accounts.
+            Thread.sleep(forTimeInterval: 3)
+            guard element("tab-messages").exists, !lockCoverUp() else {
+                throw FlowStop.fail("after the relaunch the open account B is not shown, or a lock cover is up: \(visibleFailure())")
+            }
             snap("23-r6-relaunch")
-            notes.append("R6: relaunch with A engaged showed \(coverAfterRelaunch ? "the lock cover" : "the shell")")
-            // With the shell up, B is open while A is app-locked: the review's Settings screens of B in that state.
-            if Self.variant.capture && !coverAfterRelaunch { try captureSettings(prefix: "b-while-a-locked", nodesWithheld: true) }
+            notes.append("R6: relaunch with A engaged showed B's shell, no cover")
+            // B is open while A is app-locked: the review's Settings screens of B in that state.
+            if Self.variant.capture { try captureSettings(prefix: "b-while-a-locked", nodesWithheld: true) }
 
-            // R7: open A (cover code, or the picker and its unlock step), then B without a code.
-            if !coverAfterRelaunch { try pickAccount(named: nameA) }
+            // R7: open A from its Locked row and its own lock page, then B without a code.
+            // After a relaunch nothing names A: the core withholds the display name of an app-locked account and the app keeps
+            // names in memory only, so A's row reads "Account" with its short id and "Locked". The row
+            // is picked by the short id, as a person tells two accounts apart.
+            try pickLockedAccount(shortID: Self.shortID(accountA))
             try typeCode(codeA, into: "code of A after the relaunch")
             if button("Continue").waitForExistence(timeout: 3), !element("tab-messages").isHittable { button("Continue").tap() }
             try expectOpen("after the code of A after the relaunch")
@@ -243,7 +254,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
     /// With `additional`, another account is created while an account is open: the node is already saved, so the
     /// flow goes from More > Accounts > Add another account straight to the creation choice.
     /// Controls are found by identifier, or by their label in the pass's language (en or zh-CN). In a capture pass it
-    /// takes the review's create-account states (G-3): step 1 empty and on a mismatch, step 2 masked, one field revealed
+    /// takes the review's create-account states: step 1 empty and on a mismatch, step 2 masked, one field revealed
     /// with a placeholder (never a recovery word), the single-try line and the enabled Create account, keyboard up.
     private func createAccount(name: String, code: String, additional: Bool = false) throws -> ([String], String) {
         if additional {
@@ -258,16 +269,17 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try openNodeAddress()
             let field = try require(textField("onboarding-address"), "node address field")
             field.tap(); field.typeText(config.origin)
-            try tap(button(t("Continue", "继续")), "Continue (check address)")
+            // Strict (no opt-in): the address step keeps its primary above the keyboard at every text size.
+            try tap(element("onboarding-address-check-hit"), "Continue (check address)")
             Thread.sleep(forTimeInterval: 1)
-            try tap(button(t("Continue", "继续")), "Continue (connect to the origin)", timeout: 30)
+            try tap(element("onboarding-address-connect-hit"), "Continue (connect to the origin)", timeout: 30)
             // Trust this node: the details hold the operator key entry and the key fingerprint.
             try tap(element("onboarding-node-details"), "node details", timeout: 40)
             capture("trust-details-open")
             try tap(element("onboarding-operator-key-action"), "Enter operator key")
             let keyInput = try require(textField("onboarding-operator-key"), "operator key field", timeout: 20)
             keyInput.tap()
-            // P1-5: the operator-key field is visible above the keyboard and the pinned buttons, with the Details card unclipped.
+            // The operator-key field is visible above the keyboard and the pinned buttons, with the Details card unclipped.
             Thread.sleep(forTimeInterval: 1); capture("trust-operator-key-keyboard")
             keyInput.typeText(config.operatorKey)
             let print = try require(element("onboarding-node-fingerprint"), "node fingerprint", timeout: 30)
@@ -286,7 +298,8 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             if saved.waitForExistence(timeout: 10) { try tap(saved, "saved node choice") }
         }
         capture("create-n01" + (additional ? "-additional" : ""))
-        try tap(element("n01-create"), "Create account")
+        // Opt-in: at accessibility text sizes the name step's actions scroll with the content, below the name field.
+        try tap(element("n01-create"), "Create account", scrollAboveKeyboard: true)
         Self.sensitive = true
         defer { Self.sensitive = false }
         try tap(button(t("Show recovery phrase once", "显示恢复短语（仅一次）")), "Show recovery phrase once", timeout: 60)
@@ -326,7 +339,10 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try tap(element("secure-entry-submit"), "Continue to the recovery words")
         let firstWord = try require(element("secure-entry-word1"), "word field 1")
         firstWord.tap()
-        Thread.sleep(forTimeInterval: 1); captureMasked("create-step2-masked-keyboard")
+        // The step change animates the fields in: the capture waits for the keyboard and the last field's position label.
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)
+        _ = element("secure-entry-word\(max(1, ordered.count))").waitForExistence(timeout: 10)
+        Thread.sleep(forTimeInterval: 1.5); captureMasked("create-step2-masked-keyboard")
         if Self.variant.capture, element("secure-entry-show-word1").exists {
             // Show is demonstrated with a placeholder that is not a recovery word, then the field is cleared.
             firstWord.typeText("zzzz")
@@ -363,7 +379,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
     private func enableAppLock() throws {
         let toggle = try openAppLockPage()
         guard eventually(20, { toggle.isEnabled }) else { throw FlowStop.fail("the App lock switch never became enabled") }
-        // P1-2: "Lock now" sits on this page, disabled with its reason while the app lock is off.
+        // "Lock now" sits on this page, disabled with its reason while the app lock is off.
         if (toggle.value as? String) != "1" { capture("app-lock-page-off") }
         try setSwitch(toggle, on: true)
         // The timeout picker appears once the lock is on; choose Immediately.
@@ -424,24 +440,38 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
 
     // MARK: Recovery
 
-    /// Restore on the exhausted page, read the fingerprint, tick the fingerprint check; the form is then open.
-    /// In a capture pass the three recovery steps are taken, each with the locked account's row at the top (G-8).
+    /// Restore on the exhausted page, then Continue on the neutral first step; the form is then open. There is no fingerprint to
+    /// read, tick or compare: the form must not ask for one, and the fingerprint is only inside the collapsed details.
+    /// In a capture pass the recovery steps are taken, each with the locked account's row at the top.
     private func openRecoverForm() throws {
         try tap(element("app-lock-restore"), "Recover with recovery phrase")
-        let read = button(t("Read account fingerprint", "读取账户指纹"))
-        try require(read, "Read account fingerprint", timeout: 30)
+        let next = element("onboarding-recover-continue")
+        try require(next, "Continue on the first recovery step", timeout: 30)
+        try require(element("onboarding-recover-locked-account"), "account row on the first recovery step")
+        // Step 1 is neutral on every entry: the instruction only, no refusal line (a refusal of an unrelated call must not reach it).
+        try require(element("onboarding-recover-instructions"), "instruction on the first recovery step")
+        Thread.sleep(forTimeInterval: 1.5)
+        guard !element("onboarding-recover-failure").exists else {
+            throw FlowStop.fail("the first recovery step shows a refusal line before anything was submitted: \(element("onboarding-recover-failure").label)")
+        }
         capture("recover-step1")
-        try tap(read, "Read account fingerprint", timeout: 30)
-        try require(element("onboarding-recover-fingerprint"), "account fingerprint", timeout: 30)
+        try tap(next, "Continue on the first recovery step", timeout: 30)
+        try require(element("secure-entry-phrase"), "recovery phrase field", timeout: 30)
+        try require(element("onboarding-recover-locked-account"), "account row on the recovery form")
+        guard !element("onboarding-recover-fingerprint").exists else { throw FlowStop.fail("the recovery form shows the account fingerprint outside the technical details") }
+        guard !app.switches[t("I checked this account fingerprint", "我已核对此账户指纹")].exists else { throw FlowStop.fail("the recovery form still asks to check the account fingerprint") }
         capture("recover-step2")
-        let checked = try require(app.switches[t("I checked this account fingerprint", "我已核对此账户指纹")], "fingerprint check switch")
-        try setSwitch(checked, on: true)
-        try require(element("secure-entry-phrase"), "recovery phrase field")
-        capture("recover-step3-empty")
+        if Self.variant.capture, element("onboarding-recover-details").exists {
+            try tap(element("onboarding-recover-details"), "Technical details on the recovery form")
+            _ = element("onboarding-recover-fingerprint").waitForExistence(timeout: 5)
+            capture("recover-step2-details-open")
+            try tap(element("onboarding-recover-details"), "close the technical details")
+        }
     }
-    /// G-8, capture pass only: a recovery with a wrong phrase (the right words in another order, typed into the masked
-    /// field) shows the phrase refusal, then the flow returns to the exhausted page.
-    private func captureWrongPhrase(words: [String], code: String) throws {
+    /// A recovery with a wrong phrase (the right words in another order, typed into the masked field): the form stays on
+    /// screen, its fields erased, with the phrase refusal as the one status line under it; then the flow returns to the
+    /// exhausted page. A wrong phrase changes no counter.
+    private func wrongPhrase(words: [String], code: String) throws {
         try openRecoverForm()
         Self.sensitive = true
         let phrase = element("secure-entry-phrase")
@@ -449,12 +479,18 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         let codeField = try require(element("secure-entry-passphrase"), "account code field of the recover form")
         try focus(codeField, "account code field"); codeField.typeText(wrongCode(not: code))
         try tap(element("secure-entry-submit"), "submit the recovery with a wrong phrase")
-        _ = eventually(60, { !self.element("secure-entry-phrase").exists || self.element("secure-entry-status").exists })
+        let refusal = element("onboarding-recover-failure")
+        let refused = eventually(60, { refusal.exists })
         Self.sensitive = false
-        Thread.sleep(forTimeInterval: 2)
-        guard !element("secure-entry-phrase").exists || (element("secure-entry-phrase").value as? String ?? "").isEmpty else {
-            throw FlowStop.fail("the recover form kept the typed phrase after a refusal")
+        guard refused, refusal.label.contains(t("The recovery phrase does not match this account", "恢复短语与此账户不匹配")) else {
+            throw FlowStop.fail("a wrong recovery phrase showed no phrase refusal line: \(visibleFailure())")
         }
+        // The form stays (a new recovery began) with its fields erased, and step 1 is not shown again.
+        guard eventually(30, { self.element("secure-entry-phrase").exists && self.element("secure-entry-submit").exists }), !element("onboarding-recover-continue").exists else {
+            throw FlowStop.fail("the recover form did not stay on screen after a wrong phrase: \(visibleFailure())")
+        }
+        Thread.sleep(forTimeInterval: 1)
+        guard (element("secure-entry-phrase").value as? String ?? "").isEmpty else { throw FlowStop.fail("the recover form kept the typed phrase after a refusal") }
         capture("recover-wrong-phrase")
         for _ in 0..<3 where !element("app-lock-restore").exists { back(); Thread.sleep(forTimeInterval: 1) }
         try expectExhaustedPage("after the wrong-phrase capture")
@@ -500,16 +536,30 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
     }
 
     /// Picks the account named `name` in the picker. A locked row opens its unlock step, so the caller types the code.
+    /// The open account's row is marked Current.
     private func pickAccount(named name: String) throws {
         try openAccountPicker()
+        let current = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", t("Current", "当前"))).firstMatch
+        guard current.waitForExistence(timeout: 10) else { throw FlowStop.fail("the account picker does not mark the open account Current: \(visibleFailure())") }
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-' AND label CONTAINS %@", name)).firstMatch
         try tap(row, "the row of \(name) in Accounts", timeout: 20)
+    }
+
+    /// Picks the locked row with the short id `shortID` in the picker: it reads "Locked" and opens that account's lock page.
+    private func pickLockedAccount(shortID: String) throws {
+        try openAccountPicker()
+        let current = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", t("Current", "当前"))).firstMatch
+        guard current.waitForExistence(timeout: 10) else { throw FlowStop.fail("the account picker does not mark the open account Current: \(visibleFailure())") }
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", shortID)).firstMatch
+        try require(row, "the row with the short id \(shortID) in Accounts", timeout: 20)
+        guard row.label.contains(t("Locked", "已锁定")) else { throw FlowStop.fail("the row with the short id \(shortID) is not marked Locked (label: \(row.label))") }
+        try tap(row, "the locked row with the short id \(shortID)")
     }
 
     // MARK: Capture pass (RAMFLUX_REALRUN_CAPTURE=1)
 
     /// More, Settings root, Account and security (Sign out, no "Lock account"), My devices and Nodes of the open account.
-    private func captureSettings(prefix: String, nodesWithheld: Bool) throws {
+    private func captureSettings(prefix: String, nodesWithheld: Bool, signOutAccount: String? = nil) throws {
         try returnToTabs()
         try openMore()
         capture(prefix + "-more")
@@ -519,11 +569,13 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try require(element("settings-sign-out"), "Sign out row", timeout: 20)
         guard !element("settings-lock").exists else { throw FlowStop.fail("Account and security still offers a separate Lock account") }
         capture(prefix + "-account-security")
-        // Sign out asks first: Cancel keeps the account open.
-        if Self.variant.capture, prefix == "b-open" {
+        // Sign out asks first and names the account it closes (its row with the short id): Cancel keeps the account open.
+        if Self.variant.capture, let signOutAccount {
             try tap(element("settings-sign-out"), "Sign out")
             try require(element("settings-sign-out-confirm"), "sign-out confirmation", timeout: 15)
             try require(element("confirm-sign-out"), "Sign out button of the confirmation")
+            let row = try require(element("settings-sign-out-account"), "account row on the sign-out confirmation")
+            guard row.label.contains(Self.shortID(signOutAccount)) else { throw FlowStop.fail("the sign-out confirmation does not show the account's short id (row label: \(row.label))") }
             capture("sign-out-confirmation")
             try tap(element("cancel-sign-out"), "Cancel the sign-out")
             guard element("settings-sign-out").waitForExistence(timeout: 10), !element("settings-sign-out-confirm").exists else { throw FlowStop.fail("the sign-out confirmation stayed after Cancel") }
@@ -538,12 +590,12 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try returnToTabs()
     }
 
-    /// After R7 (both accounts open, A's app lock on): the node step after the cold relaunch (G-2), B's Settings, both
-    /// accounts app-locked across a cold relaunch (G-7: the cover and the picker tell them apart by the short id), and a
-    /// removal from Settings with another account left (G-6).
+    /// After R7 (both accounts open, A's app lock on): the node step after the cold relaunch, B's Settings, both
+    /// accounts app-locked across a cold relaunch (no cover, the root picker tells them apart by the short id), and a
+    /// removal from Settings with another account left.
     private func captureTail(accounts: (String, String), codes: (String, String)) throws -> String {
         var notes: [String] = []
-        // G-2: the node step of a new account after the cold relaunch of R6.
+        // The node step of a new account after the cold relaunch of R6.
         try openAccountPicker()
         try tap(element("picker-add-account"), "Add another account (node capture)")
         if element("s02-continue").waitForExistence(timeout: 8) { capture("relaunch-node-step-s02"); try tap(element("s02-continue"), "Continue on the node step (node capture)") }
@@ -551,39 +603,52 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try require(textField("n01-name"), "display name field (node capture)", timeout: 30)
         Thread.sleep(forTimeInterval: 1); capture("relaunch-node-step-n01")
         let noNode = text(containing: t("No confirmed node is available", "没有可用的已确认节点")).exists
-        notes.append(noNode ? "G-2: the node step after the relaunch says no confirmed node is available" : "G-2: the node step after the relaunch offers the trusted node")
+        notes.append(noNode ? "The node step after the relaunch says no confirmed node is available" : "The node step after the relaunch offers the trusted node")
         back(); Thread.sleep(forTimeInterval: 1)
-        try captureSettings(prefix: "b-open", nodesWithheld: false)
+        try captureSettings(prefix: "b-open", nodesWithheld: false, signOutAccount: accounts.1)
 
-        // G-7: B's app lock on too; B engages at the background, then a cold relaunch with both accounts app-locked.
+        // B's app lock on too; B engages at the background, then a cold relaunch with both accounts app-locked.
         try enableAppLock()
         try returnToTabs()
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
         app.terminate(); app.launch()
-        let header = element("app-lock-account")
-        guard header.waitForExistence(timeout: 90) else { throw FlowStop.fail("no lock page after the relaunch with both accounts app-locked: \(visibleFailure())") }
-        capture("two-locked-cover")
+        // After a relaunch no account is presented, so neither covers: the picker is the root, every row reads
+        // Locked, and each opens only on its own lock page (with Back to accounts).
+        guard element("account-picker-header").waitForExistence(timeout: 90), !lockCoverUp() else {
+            throw FlowStop.fail("no account picker after the relaunch with both accounts app-locked: \(visibleFailure())")
+        }
+        guard !element("account-picker-header-action").exists, !button(t("Done", "完成")).exists else { throw FlowStop.fail("the root picker offers Done") }
+        try require(element("picker-add-account"), "Add another account on the root picker")
+        capture("two-locked-root-picker")
         let shortA = Self.shortID(accounts.0), shortB = Self.shortID(accounts.1)
-        // P1-1: the cover names its account by the short id line, whatever name the core still gives.
-        let onCover = header.label.contains(shortA) ? 0 : header.label.contains(shortB) ? 1 : -1
-        guard onCover >= 0 else { throw FlowStop.fail("the lock page after the relaunch shows neither account's short id (label: \(header.label))") }
-        try typeCode(onCover == 0 ? codes.0 : codes.1, into: "code of the account on the cover")
+        // The rows name their accounts by the short id line, whatever name the core still gives.
+        let rowA = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", shortA)).firstMatch
+        try tap(rowA, "the locked row of the first account (by its short id)", timeout: 20)
+        try require(element("secure-entry-passphrase"), "lock page of the first account", timeout: 30)
+        try require(element("locked-back-to-accounts"), "Back to accounts on the lock page")
+        let header = element("app-lock-account")
+        guard header.label.contains(shortA) else { throw FlowStop.fail("the lock page opened from the row does not name that account (label: \(header.label))") }
+        capture("two-locked-row-lock-page")
+        try tap(element("locked-back-to-accounts"), "Back to accounts")
+        try require(element("account-picker-header"), "root picker after Back to accounts", timeout: 20)
+        try tap(rowA, "the locked row of the first account again", timeout: 20)
+        try typeCode(codes.0, into: "code of the first account")
         if button(t("Continue", "继续")).waitForExistence(timeout: 3), !element("tab-messages").isHittable { button(t("Continue", "继续")).tap() }
-        try expectOpen("after the code on the cover with both accounts app-locked")
+        try expectOpen("after the code of the first account picked on the root picker")
         try openAccountPicker()
         capture("two-locked-picker")
-        let otherShort = onCover == 0 ? shortB : shortA
+        let otherShort = shortB
         let otherRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-' AND label CONTAINS %@", otherShort)).firstMatch
         try tap(otherRow, "the locked row of the other account (by its short id)", timeout: 20)
         try require(element("secure-entry-passphrase"), "lock page of the other account", timeout: 30)
         capture("two-locked-other-lock-page")
-        try typeCode(onCover == 0 ? codes.1 : codes.0, into: "code of the other account")
+        try typeCode(codes.1, into: "code of the other account")
         if button(t("Continue", "继续")).waitForExistence(timeout: 3), !element("tab-messages").isHittable { button(t("Continue", "继续")).tap() }
         try expectOpen("after the code of the other account")
-        notes.append("G-7: both accounts app-locked after a relaunch; the cover and the picker named them by short id; both opened with their codes")
+        notes.append("Both accounts app-locked after a relaunch: no cover, the root picker named them by short id, each opened only on its own lock page with its code")
 
-        // G-6: Settings › Account and security › Remove from this device with another account left.
+        // Settings › Account and security › Remove from this device with another account left.
         try returnToTabs()
         try openMore()
         try tap(element("more-settings"), "Settings in More")
@@ -597,7 +662,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         try tap(hostConfirm(), "Remove in Settings")
         try require(element("app-removed-notice"), "removed notice after the removal from Settings", timeout: 30)
         capture("after-removal-other-left")
-        notes.append("G-6: removal from Settings with another account left showed the notice and the remaining account")
+        notes.append("Removal from Settings with another account left showed the notice and the remaining account")
         return notes.joined(separator: "; ")
     }
 

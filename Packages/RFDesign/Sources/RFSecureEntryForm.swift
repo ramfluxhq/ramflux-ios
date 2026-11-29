@@ -264,10 +264,16 @@ public struct RFSecureEntryForm: UIViewRepresentable {
         backButton.isHidden = step == 0
         primaryButton.setNeedsUpdateConfiguration()
         refreshButton()
+        // The steps differ in height (the recovery words step has three labelled fields and a notice): the hosting view measures
+        // the form again, or the next step is squeezed into the previous step's height (labels collapsed, the last field cut).
+        invalidateIntrinsicContentSize(); setNeedsLayout()
     }
     private func refreshStatus() {
         let shown = (mismatched ? mismatchMessage : nil) ?? status
+        let visibilityChanged = statusLabel.isHidden != (shown == nil)
         statusLabel.text = shown; statusLabel.isHidden = shown == nil
+        // A status line that appears or goes away changes the form's height as well.
+        if visibilityChanged { invalidateIntrinsicContentSize(); setNeedsLayout() }
         if let theme { statusLabel.textColor = UIColor(mismatched ? theme.danger : theme.secondary) }
     }
     private func refreshButton() {

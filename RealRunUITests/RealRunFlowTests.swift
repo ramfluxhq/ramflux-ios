@@ -12,35 +12,44 @@ final class RealRunFlowTests: RealRunTestCase {
         if Self.variant.nodeKeyChanged { keyChangedCapturePass(); return }
         flow("01-onboarding") {
             try tap(element("shell-accounts"), "Accounts button on the empty shell")
-            try tap(button("Add account"), "Add account")
+            try tap(element("picker-add-account"), "Add account")
             // S02: change the node to the local origin, typed in full with its http scheme.
             try openNodeAddress()
             let field = try require(textField("onboarding-address"), "node address field")
             field.tap(); field.typeText(config.origin)
             snap("01-address-typed")
-            try tap(button("Continue"), "Continue (check address)")
+            // Strict (no opt-in): the address step keeps its primary above the keyboard at every text size.
+            try tap(element("onboarding-address-check-hit"), "Continue (check address)")
             Thread.sleep(forTimeInterval: 1)
-            try tap(button("Continue"), "Continue (connect to the origin)", timeout: 30)
+            try tap(element("onboarding-address-connect-hit"), "Continue (connect to the origin)", timeout: 30)
             // Trust this node: the details hold the operator key entry and the key fingerprint.
             try tap(element("onboarding-node-details"), "node details", timeout: 40)
             capture("trust-details-open")
             try tap(element("onboarding-operator-key-action"), "Enter operator key")
             let keyInput = try require(textField("onboarding-operator-key"), "operator key field", timeout: 20)
             keyInput.tap()
-            // P1-5: with the keyboard up the operator-key field is in view, above the pinned Trust and Cancel.
+            // The keyboard checks of this page mean nothing without the on-screen keyboard: a simulator that took
+            // typed text as a hardware keyboard hides it, and the run is then blocked rather than passed.
+            // With a hardware keyboard the system still lists a keyboard element (a short bar), so the height is checked too.
+            guard app.keyboards.firstMatch.waitForExistence(timeout: 5), app.keyboards.firstMatch.frame.height >= 150 else {
+                throw FlowStop.blocked("the on-screen keyboard did not come up for the operator-key field (the simulator treats input as a hardware keyboard); reboot the simulator and run again")
+            }
+            // With the keyboard up the operator-key field is in view, above the pinned Trust and Cancel.
             Thread.sleep(forTimeInterval: 1); snap("01-operator-key-keyboard")
             keyInput.typeText(config.operatorKey)
             let print = try require(element("onboarding-node-fingerprint"), "node fingerprint", timeout: 30)
             let shown = (print.label + " " + (print.value as? String ?? "")).lowercased().filter { $0.isHexDigit }
             snap("01-fingerprint")
             guard shown.contains(config.fingerprint) else { throw FlowStop.fail("fingerprint shown (\(shown)) differs from node-facts \(config.fingerprint)") }
-            try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:'")).firstMatch, "fingerprint confirmation")
-            try tap(button("Create an account"), "Create an account (node saved)", timeout: 30)
+            // The page itself brings the confirmation above the keyboard once the typed key matches: no driver scrolling.
+            try tap(hostConfirm(), "fingerprint confirmation")
+            try tap(button(t("Create an account", "创建账户")), "Create an account (node saved)", timeout: 30)
             // N01: display name, then create.
             let nameInput = try require(textField("n01-name"), "display name field")
             nameInput.tap(); nameInput.typeText(RunSecrets.displayName)
             snap("01-create-n01")
-            try tap(button("Create account"), "Create account")
+            // Opt-in: at accessibility text sizes the name step's actions scroll with the content, below the name field.
+            try tap(element("n01-create"), "Create account", scrollAboveKeyboard: true)
             Self.sensitive = true
             try tap(button("Show recovery phrase once"), "Show recovery phrase once", timeout: 60)
             let phrase = try require(app.otherElements["Private recovery phrase display"], "recovery phrase display", timeout: 30)
@@ -71,13 +80,13 @@ final class RealRunFlowTests: RealRunTestCase {
             guard app.secureTextFields.matching(identifier: "secure-entry-passphrase").firstMatch.exists else {
                 throw FlowStop.fail("the account code field is not exposed as a secure text field")
             }
-            // G-3: step 1 (labelled Account code and Repeat) with the keyboard up, before anything is typed.
+            // Step 1 (labelled Account code and Repeat) with the keyboard up, before anything is typed.
             code.tap(); Thread.sleep(forTimeInterval: 1); snap("01-create-step1-keyboard")
             code.typeText(RunSecrets.accountCode)
             let repeatCode = try require(element("secure-entry-passphraseRepeat"), "repeat account code")
             repeatCode.tap(); repeatCode.typeText(RunSecrets.accountCode)
             try tap(element("secure-entry-submit"), "Continue to the recovery words")
-            // G-3: step 2, the masked word fields and the single-try line, keyboard up, nothing typed yet.
+            // Step 2, the masked word fields and the single-try line, keyboard up, nothing typed yet.
             let firstWord = try require(element("secure-entry-word1"), "word field 1")
             firstWord.tap(); Thread.sleep(forTimeInterval: 1); snap("01-create-step2-keyboard")
             for (index, position) in ordered.enumerated() {
@@ -826,7 +835,7 @@ final class RealRunFlowTests: RealRunTestCase {
         return turnedOn
     }
 
-    // MARK: Key-changed capture pass (G-4)
+    // MARK: Key-changed capture pass
 
     /// Precondition (operator): flow 1 pinned the local node on this app, then the node was restarted with a new identity key
     /// at the same discovery origin, and the node facts (node_public_key, node_key_fingerprint) now name the new key. The pass
@@ -854,9 +863,10 @@ final class RealRunFlowTests: RealRunTestCase {
                 throw FlowStop.fail("the address step is not prefilled with the node's address (value: \(address.value ?? "nil"))")
             }
             snap("01k-address-prefilled")
-            try tap(button("Continue"), "Continue (check address)")
+            // Strict (no opt-in): the address step keeps its primary above the keyboard at every text size.
+            try tap(element("onboarding-address-check-hit"), "Continue (check address)")
             Thread.sleep(forTimeInterval: 1)
-            try tap(button("Continue"), "Continue (connect to the origin)", timeout: 30)
+            try tap(element("onboarding-address-connect-hit"), "Continue (connect to the origin)", timeout: 30)
             try require(element("onboarding-node-key-changed"), "key-changed warning on the trust step", timeout: 40)
             snap("01k-trust-key-changed")
             let keyInput = try require(textField("onboarding-operator-key"), "operator key field", timeout: 20)

@@ -150,7 +150,7 @@ public struct AppShellCover: View {
     public var body: some View {
         RFPage {
             if let lock, state.appLocked {
-                AppLockForm(model: lock, accountID: lock.accountID)
+                AppLockForm(model: lock, accountID: lock.accountID) { EmptyView() }
             } else {
                 VStack(alignment: .leading, spacing: KitMetrics.rowGap) {
                     Text(FeatureAppShellStrings.text("common.appName", locale: locale))
@@ -170,23 +170,32 @@ public struct AppShellCover: View {
     }
 }
 
-/// The lock page of a locked account (not the app lock): the same page as the app-lock cover, drawn in the shell. It has no
-/// back control when it is the root of the shell; a page pushed from the account picker has one. With several accounts a
-/// quiet action opens the picker.
+/// The lock page of a locked account (not the app lock): the same page as the app-lock cover, drawn in the shell (decision
+/// rule). Opened from the account picker or switcher it is pushed: a back control and a quiet "Back to accounts". As the root of
+/// the shell (the only account listed, none open) it has no back control and a quiet "Add another account", also on the
+/// exhausted page, so it is never a dead end.
 public struct AccountLockPage: View {
     @Environment(\.locale) private var locale
     public let model: AppLockModel
     public let onBack: (() -> Void)?
-    public let onSwitchAccount: (() -> Void)?
-    public init(model: AppLockModel, onBack: (() -> Void)? = nil, onSwitchAccount: (() -> Void)? = nil) { self.model = model; self.onBack = onBack; self.onSwitchAccount = onSwitchAccount }
+    public let onBackToAccounts: (() -> Void)?
+    public let onAddAccount: (() -> Void)?
+    public init(model: AppLockModel, onBack: (() -> Void)? = nil, onBackToAccounts: (() -> Void)? = nil, onAddAccount: (() -> Void)? = nil) {
+        self.model = model; self.onBack = onBack; self.onBackToAccounts = onBackToAccounts; self.onAddAccount = onAddAccount
+    }
     public var body: some View {
         RFPage {
             VStack(spacing: 0) {
                 if let onBack { KitPageHeader("", onBack: onBack, tag: "locked-page-header") }
-                AppLockForm(model: model, accountID: model.accountID)
-                if let onSwitchAccount, !model.confirmingRemoval, !model.exhausted {
-                    KitButton(FeatureAppShellStrings.text("shell.accounts.switch", locale: locale), action: onSwitchAccount, kind: .text, tag: "shell-accounts")
-                        .padding(.horizontal, KitMetrics.gutter).padding(.bottom, KitMetrics.gutter)
+                // The quiet way out scrolls with the page, so at the largest text sizes it never takes the page's room.
+                AppLockForm(model: model, accountID: model.accountID) {
+                    if !model.confirmingRemoval {
+                        if let onBackToAccounts {
+                            KitButton(FeatureAppShellStrings.text("shell.accounts.backToAccounts", locale: locale), action: onBackToAccounts, kind: .text, tag: "locked-back-to-accounts")
+                        } else if let onAddAccount {
+                            KitButton(FeatureAppShellStrings.text("account.addAnother", locale: locale), action: onAddAccount, kind: .text, enabled: !model.busy, tag: "locked-add-account")
+                        }
+                    }
                 }
             }
         }
@@ -198,16 +207,20 @@ public struct AccountLockPage: View {
 /// The lock page of one account: its avatar initial and display name with "Locked" under it, the labelled account-code
 /// field, one status line and the Unlock button. When the code checks are used up the field is gone and the page offers
 /// recovery or removal of this account only. There is no skip.
-struct AppLockForm: View {
+struct AppLockForm<Trailing: View>: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     let model: AppLockModel
     let accountID: String
+    /// The page's quiet way out (a lock page in the shell), at the end of the scrolled content; none on the cover.
+    let trailing: Trailing
+    init(model: AppLockModel, accountID: String, @ViewBuilder trailing: () -> Trailing) { self.model = model; self.accountID = accountID; self.trailing = trailing() }
     private var record: AccountRecord { model.record }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: KitMetrics.rowGap) {
                 if model.confirmingRemoval { removal } else if model.exhausted { exhausted } else { codeEntry }
+                trailing
             }
             .padding(KitMetrics.gutter)
             .frame(maxWidth: theme.column_max, alignment: .leading)
@@ -263,7 +276,19 @@ struct AppLockForm: View {
         Text(FeatureAppShellStrings.text("shell.appLock.exhausted.body", locale: locale)).foregroundStyle(theme.secondary)
         if model.busy { ProgressView() }
         KitButton(FeatureAppShellStrings.text("shell.appLock.restore", locale: locale), action: { model.restore() }, kind: .primary, enabled: !model.busy, tag: "app-lock-restore")
-        KitButton(FeatureAppShellStrings.text("shell.appLock.remove", locale: locale), action: { model.requestRemoval() }, kind: .destructive, enabled: !model.busy, tag: "app-lock-remove")
+        // The quiet destructive entry: red text here, the strong red only inside the confirmation.
+        Button(role: .destructive) { model.requestRemoval() } label: {
+            Text(FeatureAppShellStrings.text("shell.appLock.remove", locale: locale))
+                .rfFont(.size(theme.size_mobile_body), weight: .medium)
+                .foregroundStyle(theme.danger)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: KitMetrics.buttonCompact)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(model.busy)
+        .opacity(model.busy ? KitMetrics.disabledAlpha : 1)
+        .accessibilityIdentifier("app-lock-remove")
     }
     /// The removal confirmation: names the account (display name and the short id line), states the consequence and needs the
     /// acknowledgement before the red Remove works.

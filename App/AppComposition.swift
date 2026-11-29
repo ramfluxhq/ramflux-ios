@@ -50,12 +50,19 @@ import Push
         return AnyView(LockedScreen(message: message, onAccounts: { [weak self] in self?.shell.send(.openAccounts) }))
     }
     /// The lock page of a locked account (not the app lock): the code field, the states and Unlock, or the recovery inside it.
-    /// `pushed` pages (opened from the picker) carry a back control; the root one, which replaces the tabs, does not.
+    /// `pushed` pages (opened from the picker or the switcher) carry a back control and "Back to accounts", which returns to the
+    /// picker (the root picker, or the switcher over the open account). The root one, which replaces the tabs while it is the
+    /// only account listed, offers "Add another account" instead.
     func lockPage(for account: AccountRecord, pushed: Bool) -> AnyView {
         if let recovery = lockRecovery(for: account.id) { return AnyView(OnboardingHost(coordinator: recovery)) }
-        let several = shell.viewModel.state.session.accounts.count > 1
-        return AnyView(AccountLockPage(model: appLock(account: account.id), onBack: pushed ? { [weak self] in self?.shell.closeUnlock() } : nil,
-                                       onSwitchAccount: several ? { [weak self] in self?.shell.send(.openAccounts) } : nil))
+        let back: () -> Void = { [weak self] in self?.shell.closeUnlock() }
+        let backToAccounts: () -> Void = { [weak self] in
+            guard let self else { return }
+            self.shell.closeUnlock()
+            if self.shell.viewModel.state.session.activeAccountID != nil { self.shell.send(.openAccounts) }
+        }
+        return AnyView(AccountLockPage(model: appLock(account: account.id), onBack: pushed ? back : nil, onBackToAccounts: pushed ? backToAccounts : nil,
+                                       onAddAccount: pushed ? nil : { [weak self] in self?.shell.send(.open(.onboarding)) }))
     }
     /// The app lock's code field for the active account. Success re-activates the shell only: the navigation
     /// path and any sheet stay as they were, so the same conversation is back underneath.
@@ -94,15 +101,16 @@ import Push
         shell.send(.retry)
         landAfterRemoval()
     }
-    /// The shell has no screen of its own for "no account": once the session is re-read, land on the account picker when
-    /// other accounts remain, on onboarding otherwise, instead of leaving the old tab on screen.
+    /// Once the session is re-read after a removal the shell follows one rule: another open account's workspace,
+    /// the root picker, or the remaining account's lock page. With no account left there is no screen of its own for that,
+    /// so onboarding opens instead of leaving the old tab on screen.
     private func landAfterRemoval() {
         Task { [weak self] in
             await self?.shell.viewModel.settle()
             guard let self, !self.shell.viewModel.state.privacyShield, self.shell.viewModel.state.session.phase == .ready,
                   self.shell.viewModel.state.session.activeAccountID == nil else { return }
             self.shell.send(.selectTab(.messages))
-            if self.shell.viewModel.state.session.accounts.isEmpty { self.shell.send(.open(.onboarding)) } else { self.shell.send(.openAccounts) }
+            if self.shell.viewModel.state.session.accounts.isEmpty { self.shell.send(.open(.onboarding)) }
         }
     }
     /// An account was removed from the Settings page: the same landing and toast as a removal from the lock page.

@@ -53,6 +53,14 @@
 # `finish` writes the flow table and stops the server.
 # The account code and recovery words are generated or read inside the test process only; typed
 # text is redacted from the saved xcodebuild log and the result bundle is deleted.
+#
+# Exit status (a one-command run and `finish`, read from the flow table; `prepare`, `rebuild` and `run`
+# exit 0 unless they stop with an error):
+#   0  no flow in the table is FAIL or BLOCKED (NOT RUN rows, such as filtered flows, do not count)
+#   1  at least one flow FAIL, or the script stopped with an error
+#   2  usage or missing input
+#   3  no flow FAIL but at least one BLOCKED (the flow could not prove its steps, for example no
+#      on-screen keyboard or a missing peer): never a pass, and kept apart from 1 for the gate's report
 set -eu
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
@@ -191,8 +199,12 @@ print(sorted(r, key=lambda x: [int(p) for p in x["version"].split(".")])[-1]["id
     say "created simulator $SIM_NAME ($UDID)"
   fi
   # The simulator runs in its window, not headless: on Xcode 27 that window is DeviceHub. It stays open
-  # after the run, and so does the simulator, so the app state can be inspected afterwards.
-  open /Applications/Xcode.app/Contents/Applications/DeviceHub.app 2>/dev/null || say "DeviceHub is not available; the simulator runs without its window"
+  # after the run, and so does the simulator, so the app state can be inspected afterwards. The window is
+  # opened in the background (never activated, so it does not take the focus from whoever works on this
+  # machine), and only when DeviceHub is not running yet. No flow step needs it in front.
+  if ! pgrep -x DeviceHub > /dev/null 2>&1; then
+    open -g /Applications/Xcode.app/Contents/Applications/DeviceHub.app 2>/dev/null || say "DeviceHub is not available; the simulator runs without its window"
+  fi
   xcrun simctl boot "$UDID" 2>/dev/null || true
   xcrun simctl bootstatus "$UDID" -b > /dev/null
 
@@ -295,6 +307,12 @@ flow_table() {
   cat "$OUT/flow-table.md"
   say "output: $OUT"
 }
+# Exit status from the flow table: 1 on any FAIL, else 3 on any BLOCKED (see the header).
+table_status() {
+  grep -q '| FAIL |' "$OUT/flow-table.md" && exit 1
+  grep -q '| BLOCKED |' "$OUT/flow-table.md" && exit 3
+  return 0
+}
 stop_control() {
   [ -n "$CONTROL_PID" ] && kill "$CONTROL_PID" 2>/dev/null || true
   [ -n "$CLOCK_PID" ] && kill "$CLOCK_PID" 2>/dev/null || true
@@ -326,7 +344,7 @@ for k,v in json.load(open(sys.argv[1])).items(): print("realrun:", k, v["status"
     stop_control
     rm -f "$STATE_FILE"
     say "control server stopped"
-    grep -q '| FAIL |' "$OUT/flow-table.md" && exit 1
+    table_status
     ;;
   all)
     trap stop_control EXIT INT TERM
@@ -349,7 +367,7 @@ for k,v in json.load(open(sys.argv[1])).items(): print("realrun:", k, v["status"
     set -e
     collect_sdk_log
     flow_table
-    grep -q '| FAIL |' "$OUT/flow-table.md" && exit 1
+    table_status
     ;;
 esac
 exit 0

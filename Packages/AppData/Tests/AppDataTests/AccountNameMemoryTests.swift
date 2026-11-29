@@ -24,6 +24,9 @@ import Testing
         let record = AccountRecord(id: "a", displayName: "", isLocked: true)
         #expect(record.title(locale: Locale(identifier: "en")) == "Account")
         #expect(record.title(locale: Locale(identifier: "zh-Hans")) == "账户")
-        #expect(record.initial(locale: Locale(identifier: "en")) == "A")
+        // No initial of the fallback word: the avatar draws a generic person glyph.
+        #expect(record.initial(locale: Locale(identifier: "en")).isEmpty)
+        #expect(record.initial(locale: Locale(identifier: "zh-Hans")).isEmpty)
+        #expect(AccountRecord(id: "b", displayName: "ada", isLocked: true).initial(locale: Locale(identifier: "en")) == "A")
     }
 }

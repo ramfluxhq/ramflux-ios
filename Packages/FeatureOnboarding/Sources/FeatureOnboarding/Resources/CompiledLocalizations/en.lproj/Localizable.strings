@@ -190,22 +190,20 @@
 	<string>Existing local account ID</string>
 	<key>onboarding.recover.action</key>
 	<string>Recover</string>
-	<key>onboarding.recover.fingerprint</key>
-	<string>Check the account fingerprint</string>
-	<key>onboarding.recover.fingerprintChecked</key>
-	<string>I checked this account fingerprint</string>
+	<key>onboarding.recover.details</key>
+	<string>Technical details</string>
+	<key>onboarding.recover.fingerprintLabel</key>
+	<string>Account fingerprint</string>
+	<key>onboarding.recover.instructions</key>
+	<string>To recover this account you need its recovery phrase and its account code. After recovery, the account's other devices are removed.</string>
 	<key>onboarding.recover.locked</key>
 	<string>Locked</string>
 	<key>onboarding.recover.newInstall</key>
 	<string>On a new install, restore the account from a backup archive first.</string>
 	<key>onboarding.recover.phrase</key>
 	<string>Recovery phrase</string>
-	<key>onboarding.recover.readFingerprint</key>
-	<string>Read account fingerprint</string>
 	<key>onboarding.recover.scope</key>
 	<string>Recovery resumes an account already stored on this phone.</string>
-	<key>onboarding.recover.warning</key>
-	<string>Confirm this account fingerprint through a trusted channel. Recovery revokes all other devices. Enter your phrase only for recovery you started yourself.</string>
 	<key>onboarding.s01.starting</key>
 	<string>Starting</string>
 	<key>onboarding.s02.changeNode</key>

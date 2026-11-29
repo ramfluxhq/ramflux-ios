@@ -18,10 +18,13 @@ public struct AppShellScreen: View {
         self.featureContent = featureContent
         self.lockPage = lockPage
     }
-    /// The account whose lock page replaces the tabs: no account is open and the SDK lists a locked one.
-    private var lockedAccount: AccountRecord? {
-        guard state.session.phase == .ready, state.session.activeAccountID == nil else { return nil }
-        return state.session.accounts.first(where: \.isLocked)
+    /// No account is open (the session names none) and accounts are listed. With
+    /// exactly one, its lock page replaces the tabs; with two or more, the account picker does.
+    private enum ClosedRoot { case lockPage(AccountRecord), picker }
+    private var closedRoot: ClosedRoot? {
+        guard state.session.phase == .ready, state.session.activeAccountID == nil, !state.session.accounts.isEmpty else { return nil }
+        if state.session.accounts.count == 1, let only = state.session.accounts.first, only.isLocked { return .lockPage(only) }
+        return state.session.accounts.count > 1 ? .picker : nil
     }
 
     public var body: some View {
@@ -30,8 +33,10 @@ public struct AppShellScreen: View {
                 Text(FeatureAppShellStrings.text("common.appName", locale: locale))
                     .rfFont(.page)
                     .accessibilityLabel(FeatureAppShellStrings.text("shell.locked.accessibility", locale: locale))
-            } else if let account = lockedAccount, let lockPage {
+            } else if case .lockPage(let account)? = closedRoot, let lockPage {
                 lockPage(account)
+            } else if case .picker? = closedRoot {
+                AccountPickerScreen(state: state, onAction: onAction, root: true)
             } else {
                 VStack(spacing: 0) {
                     if let featureContent {

@@ -18,6 +18,9 @@ public struct OnboardingScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var detailsOpen = false
     @State private var operatorKeyOpen = false
+    /// Bumped when the typed operator key turns into a match and when Return is pressed in the operator-key field: the trust
+    /// actions are scrolled into view once per bump. Reset on every stage change, so a request never reaches another page.
+    @State private var trustActionsRequest = 0
     public let securePresentation: AnyView?
     public let state: OnboardingState
     public let onAction: (OnboardingAction) -> Void
@@ -236,8 +239,9 @@ public struct OnboardingScreen: View {
                       @ViewBuilder _ content: () -> some View, @ViewBuilder footer: () -> some View) -> some View {
         // Built once here: the scroll reader below takes an escaping closure.
         let pageContent = content(), pageFooter = footer()
+        let pinned = Self.pinsFooter(state.stage, accessibilitySize: typeSize.isAccessibilitySize)
         return VStack(spacing: 0) {
-            // "Account is ready" has no back (D-13): the account exists, and going back into the code or word steps means nothing.
+            // "Account is ready" has no back: the account exists, and going back into the code or word steps means nothing.
             KitPageHeader(title, onBack: state.stage == .complete ? nil : back ?? { onAction(.cancel) }, tag: "onboarding-header")
             ScrollViewReader { proxy in
                 ScrollView {
@@ -245,7 +249,7 @@ public struct OnboardingScreen: View {
                         if let heading { Text(heading).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader).fixedSize(horizontal: false, vertical: true) }
                         pageContent
                         status
-                        if typeSize.isAccessibilitySize { pageFooter }
+                        if !pinned { pageFooter.id(Self.actionsAnchor) }
                     }
                     .padding(.horizontal, KitMetrics.gutter).padding(.top, contentTop).padding(.bottom, KitMetrics.gutter)
                     .frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity)
@@ -260,15 +264,42 @@ public struct OnboardingScreen: View {
                 #endif
                 .onChange(of: operatorKeyOpen) { _, open in if open { revealOperatorKey(proxy) } }
                 .onChange(of: detailsOpen) { _, open in if open { revealOperatorKey(proxy) } }
+                // At accessibility text sizes the trust actions scroll with the content, below the operator-key field: when the
+                // typed key turns into a match (not on every later keystroke) and when Return is pressed, they are scrolled above
+                // the keyboard. The stage is part of the task's id, so leaving the step cancels a scroll still pending.
+                .onChange(of: state.canReviewFingerprint) { _, matches in if matches { trustActionsRequest += 1 } }
+                .onChange(of: state.stage) { _, _ in trustActionsRequest = 0 }
+                .task(id: "\(state.stage)-\(trustActionsRequest)") {
+                    if trustActionsRequest > 0 { await revealTrustActions(proxy, pinned: pinned) }
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !typeSize.isAccessibilitySize { pageFooter.padding(.horizontal, KitMetrics.gutter).padding(.bottom, footerBottom).frame(maxWidth: theme.column_max) }
+            if pinned { pageFooter.padding(.horizontal, KitMetrics.gutter).padding(.bottom, footerBottom).frame(maxWidth: theme.column_max) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.nav.ignoresSafeArea())
     }
+    /// Whether the page's actions are pinned under the scroll area (they then rise with the keyboard) rather than scrolled with
+    /// the content. At accessibility text sizes they scroll, except on the node address step: its field brings up the keyboard,
+    /// and its primary action must stay above the keyboard at every text size.
+    static func pinsFooter(_ stage: OnboardingStage, accessibilitySize: Bool) -> Bool {
+        !accessibilitySize || stage == .address || stage == .defaultNode
+    }
     /// The scroll anchor of the operator-key field on the trust step.
     static let operatorKeyAnchor = "onboarding-operator-key-anchor"
+    /// The scroll anchor of the page's actions when they scroll with the content.
+    static let actionsAnchor = "onboarding-actions-anchor"
+    /// Scrolls the unpinned trust actions to the bottom of the visible area (above the keyboard). The match lands on the last
+    /// typed character, while the text field still keeps its caret in view; that scroll can come after the first one and undo
+    /// it, so the scroll is repeated while the field settles (seen at the largest text size on the simulator).
+    private func revealTrustActions(_ proxy: ScrollViewProxy, pinned: Bool) async {
+        guard state.stage == .identity, !pinned else { return }
+        for pause in [0, 250, 600] {
+            try? await Task.sleep(for: .milliseconds(pause))
+            if Task.isCancelled { return }
+            proxy.scrollTo(Self.actionsAnchor, anchor: .bottom)
+        }
+    }
     /// The trust step needs the operator-key field (the key-changed variant, or the field opened under Details): it is scrolled
     /// to the bottom of the visible area, after the layout that inserts it.
     private func revealOperatorKey(_ proxy: ScrollViewProxy) {
@@ -277,7 +308,24 @@ public struct OnboardingScreen: View {
     }
     @ViewBuilder private var status: some View {
         if state.busy { ProgressView(copy("onboarding.busy")) }
-        if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+        if let failure = state.failure {
+            // The recovery stage shows a refusal as a status line under the phrase form, not as a headed block (it is drawn there
+            // already when the form is on screen).
+            if state.stage != .recover { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+            else if state.metadata == nil { recoveryRefusal(failure.message(locale: locale)) }
+        }
+    }
+    /// A recovery refusal: one status line in the error colour with a leading icon and no heading, announced as an error.
+    private func recoveryRefusal(_ message: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: KitMetrics.headerGap) {
+            KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).accessibilityHidden(true)
+            Text(message).rfFont(.size(theme.size_body)).foregroundStyle(theme.danger).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(message)
+        .accessibilityIdentifier("onboarding-recover-failure")
+        .onAppear { AccessibilityNotification.Announcement(message).post() }
     }
     private func card(@ViewBuilder _ rows: () -> some View) -> some View {
         VStack(spacing: 0) { rows() }
@@ -377,6 +425,9 @@ public struct OnboardingScreen: View {
             Text(copy("onboarding.address.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
             KitTextField(value: Binding(get: { state.address }, set: { onAction(.addressChanged($0)) }), label: copy("onboarding.address.field"), note: copy("onboarding.address.example"), enabled: !state.busy, tag: "onboarding-address")
                 .rfAddressInput()
+                // Return checks the address, like the pinned button.
+                .submitLabel(.continue)
+                .onSubmit { if !state.busy { onAction(.checkAddress) } }
         case .normalizedAddress, .checkingAddress:
             if let normalized = state.normalized {
                 card {
@@ -423,21 +474,25 @@ public struct OnboardingScreen: View {
             Text(copy("common.secureInput.hostRequired"))
             #endif
         case .recover:
-            if state.recoversLockedAccount { lockedAccountRow }
-            if let metadata = state.metadata, let anchor = metadata.anchor {
-                card { KitIdentifierText(anchor, tag: "onboarding-recover-fingerprint").textSelection(.enabled).padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading) }
-                KitSecurityWarning(copy("onboarding.recover.fingerprint"), body: copy("onboarding.recover.warning"), tone: .danger, tag: "onboarding-recover-warning")
-                Toggle(copy("onboarding.recover.fingerprintChecked"), isOn: Binding(get: { state.anchorChecked }, set: { onAction(.checkAnchor($0)) }))
+            // No fingerprint ceremony. Every step names the account (name or "Account", and the short id); the first
+            // step is a neutral instruction with Continue; the fingerprint is only inside the collapsed technical details.
+            if state.recoversLockedAccount || state.metadata != nil { recoveryAccountRow }
+            if let metadata = state.metadata {
                 #if os(iOS)
                 SecureOnboardingForm(fields: [RFSecureEntryField(id: "phrase", label: copy("onboarding.recover.phrase")), RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.existing"), kind: .accountCode)],
-                                     submitLabel: copy("onboarding.recover.action"), helper: copy("onboarding.accountCode.helper"), accountCode: .existing, enabled: state.anchorChecked && !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
+                                     submitLabel: copy("onboarding.recover.action"), helper: copy("onboarding.accountCode.helper"), accountCode: .existing, enabled: !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
                 #endif
+                if let failure = state.failure { recoveryRefusal(failure.message(locale: locale)) }
+                if let anchor = metadata.anchor { recoveryDetails(anchor) }
             } else {
-                Text(copy("onboarding.recover.scope")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                Text(copy("onboarding.recover.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("onboarding-recover-instructions")
                 if state.recoversLockedAccount {
                     // Inside the lock cover the account is the locked one (named in the row above): not editable, and no other entry.
                     EmptyView()
                 } else {
+                    Text(copy("onboarding.recover.scope")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
                     KitTextField(value: Binding(get: { state.recoveryAccount }, set: { onAction(.recoveryAccountChanged($0)) }), label: copy("onboarding.recover.accountID"), enabled: !state.busy, tag: "onboarding-recover-account")
                     card {
                         KitRow(copy("onboarding.welcome.restoreBackup"), action: { onAction(.restoreBackup) }, icon: "database-backup", value: copy("onboarding.recover.newInstall"), enabled: !state.busy, tag: "onboarding-restore-backup")
@@ -467,8 +522,10 @@ public struct OnboardingScreen: View {
     /// The pinned action of each step without a board; the same action the step offered before.
     @ViewBuilder private var footer: some View {
         switch state.stage {
-        case .address, .defaultNode: primary(copy("onboarding.address.check"), .checkAddress)
-        case .normalizedAddress, .checkingAddress: if state.normalized != nil { primary(copy("onboarding.address.connect"), .inspectOrigin) }
+        // Both actions read "Continue", the label the address field's Return key also carries (`.submitLabel(.continue)`): in
+        // some languages the keyboard's key has exactly the same accessibility label, so these two carry fixed identifiers.
+        case .address, .defaultNode: primary(copy("onboarding.address.check"), .checkAddress, tag: "onboarding-address-check")
+        case .normalizedAddress, .checkingAddress: if state.normalized != nil { primary(copy("onboarding.address.connect"), .inspectOrigin, tag: "onboarding-address-connect") }
         case .identity:
             if let candidate = state.candidate {
                 if state.candidateKeyChanged {
@@ -488,7 +545,7 @@ public struct OnboardingScreen: View {
         case .savePhrase:
             if state.displayID != nil { primary(copy("onboarding.phrase.hideAndContinue"), .hidePhrase) } else { primary(copy("onboarding.phrase.showOnce"), .showPhrase) }
         case .confirmPhrase: primary(copy("onboarding.stage.localUnlock"), .continueUnlock)
-        case .recover: if state.metadata?.anchor == nil { primary(copy("onboarding.recover.readFingerprint"), .beginRecovery) }
+        case .recover: if state.metadata == nil { KitButton(copy("onboarding.continue"), action: { onAction(.beginRecovery) }, enabled: !state.busy, tag: "onboarding-recover-continue") }
         case .complete: primary(copy("onboarding.complete.continue"), .done)
         case .connectionFailed, .verificationFailed, .saveFailed, .configuration, .offline: primary(copy("onboarding.connection.editAddress"), .customNode)
         default: EmptyView()
@@ -512,10 +569,35 @@ public struct OnboardingScreen: View {
         ]
     }
     #endif
-    /// The locked account the recovery inside the lock cover is about: initial, name and "Locked".
-    private var lockedAccountRow: some View {
+    /// The account being recovered, on every recovery step: initial, name (or "Account") and the short id line, with "Locked"
+    /// for the locked account inside the lock cover.
+    private var recoveryAccountRow: some View {
         let record = AccountRecord(id: state.recoveryAccount, displayName: state.knownAccountName ?? "", isLocked: true)
-        return KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), status: copy("onboarding.recover.locked"), tag: "onboarding-recover-locked-account")
+        return KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), status: state.recoversLockedAccount ? copy("onboarding.recover.locked") : nil,
+                             shortID: state.recoveryAccount.isEmpty ? nil : record.shortID, tag: "onboarding-recover-locked-account")
+    }
+    /// The account fingerprint, for support only: behind a collapsed "Technical details" disclosure, never something to compare.
+    @ViewBuilder private func recoveryDetails(_ anchor: String) -> some View {
+        Button { withAnimation { detailsOpen.toggle() } } label: {
+            HStack(spacing: KitMetrics.headerGap) {
+                Text(copy("onboarding.recover.details")).rfFont(.size(theme.size_body), weight: .medium).foregroundStyle(theme.text)
+                KitIcon(name: "chevron-right", size: KitMetrics.chevron, tint: theme.control).rotationEffect(.degrees(detailsOpen ? 90 : 0))
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: KitMetrics.buttonCompact).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(copy(detailsOpen ? "node.details.expanded" : "node.details.collapsed"))
+        .accessibilityIdentifier("onboarding-recover-details")
+        if detailsOpen {
+            card {
+                VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                    Text(copy("onboarding.recover.fingerprintLabel")).rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
+                    KitIdentifierText(anchor, tag: "onboarding-recover-fingerprint").textSelection(.enabled)
+                }
+                .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
     /// The node trust step: name and address, one neutral status line, and the technical details behind a disclosure.
     @ViewBuilder private func identity(_ candidate: NodeRecord) -> some View {
@@ -534,6 +616,7 @@ public struct OnboardingScreen: View {
             Text(copy("node.operatorInstructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
             KitTextField(value: Binding(get: { state.expectedNodeKey }, set: { onAction(.expectedNodeKeyChanged($0)) }), label: copy("node.operatorKey"), enabled: !state.busy, tag: "onboarding-operator-key")
                 .rfAddressInput()
+                .onSubmit { trustActionsRequest += 1 }
                 .id(Self.operatorKeyAnchor)
         } else {
             Text(copy(state.candidateAlreadyTrusted ? "node.status.trusted" : state.canReviewFingerprint ? "node.status.confirmed" : "node.status.first")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
@@ -563,6 +646,7 @@ public struct OnboardingScreen: View {
                         Text(copy("node.operatorInstructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
                         KitTextField(value: Binding(get: { state.expectedNodeKey }, set: { onAction(.expectedNodeKeyChanged($0)) }), label: copy("node.operatorKey"), enabled: !state.busy, tag: "onboarding-operator-key")
                             .rfAddressInput()
+                            .onSubmit { trustActionsRequest += 1 }
                             .id(Self.operatorKeyAnchor)
                     }
                 }
@@ -572,8 +656,8 @@ public struct OnboardingScreen: View {
     }
     @ViewBuilder private var nodeChoices: some View {
         if state.nodes.isEmpty { noNodeLine }
-        // A listed node whose key changed is never offered for a new account: its row is disabled and says "Key changed". The D-5.3
-        // warning below names that node, and its one way on is "Enter operator key" (decision 10.8): the address step for that node,
+        // A listed node whose key changed is never offered for a new account: its row is disabled and says "Key changed". The
+        // warning below names that node, and its one way on is "Enter operator key": the address step for that node,
         // prefilled, then the trust step where only a matching operator key moves on.
         card {
             ForEach(state.nodes) { node in
@@ -592,8 +676,8 @@ public struct OnboardingScreen: View {
             }
         }
     }
-    private func primary(_ title: String, _ action: OnboardingAction) -> some View {
-        KitButton(title, action: { onAction(action) }, enabled: !state.busy, tag: title)
+    private func primary(_ title: String, _ action: OnboardingAction, tag: String? = nil) -> some View {
+        KitButton(title, action: { onAction(action) }, enabled: !state.busy, tag: tag ?? title)
     }
     private func secondary(_ title: String, _ action: OnboardingAction) -> some View {
         KitButton(title, action: { onAction(action) }, kind: .secondary, enabled: !state.busy, tag: title)

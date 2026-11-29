@@ -190,22 +190,20 @@
 	<string>现有本地账户 ID</string>
 	<key>onboarding.recover.action</key>
 	<string>恢复</string>
-	<key>onboarding.recover.fingerprint</key>
-	<string>核对账户指纹</string>
-	<key>onboarding.recover.fingerprintChecked</key>
-	<string>我已核对此账户指纹</string>
+	<key>onboarding.recover.details</key>
+	<string>技术详情</string>
+	<key>onboarding.recover.fingerprintLabel</key>
+	<string>账户指纹</string>
+	<key>onboarding.recover.instructions</key>
+	<string>恢复此账户需要它的恢复短语和账户码。恢复后，此账户的其他设备将被移除。</string>
 	<key>onboarding.recover.locked</key>
 	<string>已锁定</string>
 	<key>onboarding.recover.newInstall</key>
 	<string>如果是新安装，请先从备份归档恢复账户。</string>
 	<key>onboarding.recover.phrase</key>
 	<string>恢复短语</string>
-	<key>onboarding.recover.readFingerprint</key>
-	<string>读取账户指纹</string>
 	<key>onboarding.recover.scope</key>
 	<string>恢复操作将继续使用此手机上已存储的账户。</string>
-	<key>onboarding.recover.warning</key>
-	<string>请通过可信渠道确认此账户指纹。恢复操作会撤销所有其他设备。仅在由你主动发起的恢复操作中输入恢复短语。</string>
 	<key>onboarding.s01.starting</key>
 	<string>正在启动</string>
 	<key>onboarding.s02.changeNode</key>

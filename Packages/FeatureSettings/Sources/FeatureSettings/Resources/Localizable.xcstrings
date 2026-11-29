@@ -3270,13 +3270,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Messages, keys and settings of this account are erased from this device. Your other devices and the account itself are not affected. To use it here again you need the recovery phrase or a backup."
+            "value": "Local history that is not in a backup is lost. This cannot be undone. You can restore the account later from a backup and its recovery phrase."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此账户的消息、密钥和设置将从本设备清除。你的其他设备和账户本身不受影响。若要在本设备上再次使用，需要恢复短语或备份。"
+            "value": "未备份的本地记录将丢失，且无法撤销。之后可以用备份和恢复短语恢复此账户。"
           }
         }
       }
@@ -4372,6 +4372,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "节点已隐藏"
+          }
+        }
+      }
+    },
+    "settings.account.removeLocal.confirm": {
+      "comment": "Destructive confirm button of the removal of this account from this device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
           }
         }
       }

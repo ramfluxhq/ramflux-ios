@@ -102,7 +102,9 @@ resets the app's data and the simulator Keychain, starts a loopback
 peer-control server (`scripts/realrun/peer_control.py`) that runs allow-listed
 `rf` commands for the test at the right moments, runs the suite, and writes
 `flow-table.md` (PASS, FAIL, BLOCKED or NOT RUN per flow), screenshots and logs,
-including the app's debug event trace for every flow that does not pass. The
+including the app's debug event trace for every flow that does not pass. A
+one-command run and `finish` exit 1 when a flow is FAIL and 3 when none is FAIL
+but one is BLOCKED (a blocked flow proved nothing and is never a pass), else 0. The
 six-digit code is generated in the test process; the recovery words are read
 there through a debug-only accessibility value of the phrase display (launch
 argument `-RFRealRunPhraseAccess`, never compiled into release builds) and are

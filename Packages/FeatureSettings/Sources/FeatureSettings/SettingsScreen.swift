@@ -20,18 +20,25 @@ public struct SettingsScreen: View {
     #endif
     public let state: SettingsState
     public let onAction: (SettingsAction) -> Void
-    public init(state: SettingsState, onAction: @escaping (SettingsAction) -> Void) { self.state = state; self.onAction = onAction }
+    /// Review captures only: draw the open confirmation or form itself instead of the page under its sheet (a host snapshot
+    /// does not render presented sheets).
+    private let modalOnly: Bool
+    public init(state: SettingsState, onAction: @escaping (SettingsAction) -> Void, modalOnly: Bool = false) { self.state = state; self.onAction = onAction; self.modalOnly = modalOnly }
     public var body: some View {
-        page
-            .privacySensitive().rfHidesNavigationBar()
-            .sheet(item: Binding(get: { modal }, set: { if $0 == nil { onAction(.dismissModal) } })) { modal in
-                NavigationStack { RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-                    modalContent(modal)
-                    if state.busy { ProgressView(FeatureSettingsStrings.text("settings.busy", locale: locale)) }
-                    if let failure = state.failure, !state.codePrompt { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-                }.padding(theme.gap) } } }.interactiveDismissDisabled(state.busy)
-            }
-
+        if modalOnly, let modal {
+            sheet(modal)
+        } else {
+            page
+                .privacySensitive().rfHidesNavigationBar()
+                .sheet(item: Binding(get: { modal }, set: { if $0 == nil { onAction(.dismissModal) } })) { modal in sheet(modal) }
+        }
+    }
+    private func sheet(_ modal: SettingsModal) -> some View {
+        NavigationStack { RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+            modalContent(modal)
+            if state.busy { ProgressView(FeatureSettingsStrings.text("settings.busy", locale: locale)) }
+            if let failure = state.failure, !state.codePrompt { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+        }.padding(theme.gap) } } }.interactiveDismissDisabled(state.busy)
     }
     /// The page: its header (no manual refresh control; the event stream keeps it current), then its content. Only the
     /// devices list pulls to refresh.
@@ -125,7 +132,7 @@ public struct SettingsScreen: View {
             if let node = state.snapshot.nodes.first(where: { $0.id == id }) {
                 Text(untrusted: node.origin).textSelection(.enabled)
                 Text(node.enabled ? FeatureSettingsStrings.text("settings.nodes.enabled", locale: locale) : FeatureSettingsStrings.text("settings.nodes.disabled", locale: locale))
-                // The D-5.3 warning is always shown for a node whose key changed (decision 10.8). Settings has no operator-key entry
+                // The key-changed warning is always shown for a node whose key changed. Settings has no operator-key entry
                 // of its own: the reason under the disabled button says where the operator key is entered (Add node).
                 if node.keyChanged {
                     KitSecurityWarning(copy("settings.nodes.keyChanged.title"), body: copy("settings.nodes.keyChanged.body"), tone: .danger, icon: "shield-alert", tag: "settings-node-key-changed")
@@ -275,20 +282,26 @@ public struct SettingsScreen: View {
                 KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelClaimUsername) }, kind: .text, enabled: !state.busy, tag: "username-claim-cancel")
             }
         case .signOut:
-            // Cancel is the default action; Sign out keeps the primary style (the account stays on this device).
+            // Cancel is the default action; Sign out keeps the primary style (the account stays on this device). The account row
+            // is the removal confirmation's (name or "Account", short id): with several accounts on the device it says which one.
             VStack(alignment: .leading, spacing: theme.gap) {
-                Text(copy("settings.account.signOut.confirm.title")).rfFont(.page).accessibilityAddTraits(.isHeader)
-                Text(copy("settings.account.signOut.confirm.fact"))
+                Text(copy("settings.account.signOut.confirm.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
+                if let account = state.snapshot.accountID {
+                    let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
+                    KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-sign-out-account")
+                }
+                Text(copy("settings.account.signOut.confirm.fact")).foregroundStyle(theme.secondary)
                 RFHostConfirmationActions(summary: copy("settings.account.signOut"), confirmLabel: copy("settings.account.signOut"), enabled: !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, grantsAuthority: true, confirmTag: "confirm-sign-out", cancelTag: "cancel-sign-out", confirm: { onAction(.signOut) }, cancel: { onAction(.dismissModal) })
             }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-sign-out-confirm")
         case .removeLocal(let account):
             let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
-            Text(copy("settings.account.removeLocal.title")).rfFont(.page).accessibilityAddTraits(.isHeader)
+            // The same confirmation as on the lock page (title, account row, body, "I understand", Remove, Cancel focused).
+            Text(copy("settings.account.removeLocal.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
             KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-remove-account")
-            Text(copy("settings.account.removeLocal.fact"))
+            Text(copy("settings.account.removeLocal.fact")).foregroundStyle(theme.secondary)
             Toggle(copy("settings.account.removeLocal.ack"), isOn: Binding(get: { state.removalAcknowledged }, set: { onAction(.acknowledgeRemoveLocal($0)) }))
                 .disabled(state.busy).accessibilityIdentifier("settings-remove-ack")
-            RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.account.removeLocal.summary", [.untrusted(record.title(locale: locale))], locale: locale), enabled: state.removalAcknowledged && !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, destructive: true, confirm: { onAction(.confirmRemoveLocal) }, cancel: { onAction(.dismissModal) }).id(account)
+            RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.account.removeLocal.summary", [.untrusted(record.title(locale: locale))], locale: locale), confirmLabel: copy("settings.account.removeLocal.confirm"), enabled: state.removalAcknowledged && !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, destructive: true, confirm: { onAction(.confirmRemoveLocal) }, cancel: { onAction(.dismissModal) }).id(account)
         }
     }
     private func copy(_ key: String) -> String { FeatureSettingsStrings.text(key, locale: locale) }
@@ -406,7 +419,7 @@ public struct SettingsScreen: View {
         if node.keyChanged { return copy("settings.nodes.keyChanged.row") }
         return node.isDefault ? copy("settings.nodes.default") : ""
     }
-    /// The one-line reason under a disabled "Use as default" (D-15), or nil when the button works (or the node is already the default).
+    /// The one-line reason under a disabled "Use as default", or nil when the button works (or the node is already the default).
     static func useAsDefaultReason(_ node: NodeRecord) -> String? {
         if node.keyChanged { return "settings.nodes.useAsDefault.keyChanged" }
         if !node.enabled { return "settings.nodes.useAsDefault.disabled" }

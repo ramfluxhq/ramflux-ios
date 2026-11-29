@@ -67,12 +67,14 @@ public actor NativeSessionRepository: SessionRepository {
         observer = pair.continuation; observer?.yield(current)
         return pair.stream
     }
-    /// The last account that was open in this process: an engaged app lock closes the account in the SDK, so
-    /// `account.list` then names no active account and this is the first one to ask about.
-    private var lastActiveAccount: String?
+    /// The presented account ("P"): the one account the window shows, in memory only. It is set
+    /// from every published ready snapshot (the account a decision covers or shows, none for the picker), so it changes
+    /// only when the user switches, unlocks a picked account or adds one, when P is removed, or when P is merely closed;
+    /// never because P's app lock engaged. A relaunch starts without one.
+    private var presented: String?
     private func publish(_ value: SessionSnapshot) {
         current = value
-        if let id = value.activeAccountID { lastActiveAccount = id }
+        if value.phase == .ready { presented = value.activeAccountID }
         observer?.yield(value)
     }
     /// Opens the SDK on the first foreground and resumes it after the background; neither asks for
@@ -93,7 +95,7 @@ public actor NativeSessionRepository: SessionRepository {
                 snapshot = try await accounts()
             }
             guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
-            let value = try await withAppLock(snapshot.value)
+            let value = try await present(snapshot.value)
             guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
             // Card sessions come back only once the app-lock decision is known: an engaged lock keeps them suspended.
             if value.appLocked { forgetCards(account: value.activeAccountID) } else { await resumeCards() }
@@ -131,40 +133,59 @@ public actor NativeSessionRepository: SessionRepository {
     /// the foreground lifecycle, which cancels the deadline armed when the app went away. Its reply is the lock as
     /// the core holds it now, so a lock that expired at that call is reported as engaged.
     private func withAppLock(_ value: SessionSnapshot) async throws -> SessionSnapshot {
-        guard let account = value.activeAccountID else { return await engagedAppLock(in: value) }
+        guard let account = value.activeAccountID else { return value }
+        let record = try await foregroundLock(account)
+        return SessionSnapshot(phase: value.phase, accounts: value.accounts, activeAccountID: value.activeAccountID, appLocked: record.state == .locked, appLockEnabled: record.enabled)
+    }
+    /// The app lock of an open account, with the foreground lifecycle sent when it is not engaged.
+    private func foregroundLock(_ account: String) async throws -> AppLockRecord {
         let service = appLock
-        let record = try await leased(for: account) {
+        return try await leased(for: account) {
             var record = try await service.state(account: account)
             if record.state != .locked { record = try await service.lifecycle(account: account, .foreground) }
             return record
         }
-        return SessionSnapshot(phase: value.phase, accounts: value.accounts, activeAccountID: value.activeAccountID, appLocked: record.state == .locked, appLockEnabled: record.enabled)
     }
-    /// An engaged app lock closes the account inside the SDK: `account.list` then lists it as locked (name redacted)
-    /// and names no active account. Such an account whose app lock is on and engaged is the one the code is asked
-    /// for, so the shell shows the app-lock form instead of the locked-accounts screen. Any other locked account
-    /// (an explicit lock with the app lock off) keeps the ordinary account-unlock path.
-    private func engagedAppLock(in value: SessionSnapshot) async -> SessionSnapshot {
-        do { return try await leased(for: nil) { await scanEngaged(in: value) } } catch { return value }
+    /// The rule on the account list (`value`) and the presented account. Only P's own lock is read while P is
+    /// closed (a refusal or a failed read fails closed: held), and the lock of the account that is to be shown; no other
+    /// closed account is asked about, so a merely closed account never covers an open one.
+    private func present(_ value: SessionSnapshot) async throws -> SessionSnapshot {
+        var locks: [String: AccountPresentation.LockRead] = [:]
+        let previous = presented
+        if let id = previous, value.accounts.contains(where: { $0.id == id && $0.isLocked }) { locks[id] = await closedLock(id) }
+        var decision = AccountPresentation.decide(accounts: value.accounts, active: value.activeAccountID, presented: previous, locks: locks)
+        var enabled: Bool?
+        if case .open(let id) = decision {
+            // The shown account becomes P: its own lock decides between its workspace and its cover.
+            do {
+                let record = try await foregroundLock(id)
+                locks[id] = AccountPresentation.LockRead(record); enabled = record.enabled
+            } catch where AppFailure.isAppLocked(error) { locks[id] = .on(engaged: true) }
+            decision = AccountPresentation.decide(accounts: value.accounts, active: value.activeAccountID, presented: id, locks: locks)
+        }
+        switch decision {
+        case .cover(let id):
+            // The covered account is the active one of the shell (its lock page binds to it); its row reads open so the shell
+            // does not also offer it as a locked row behind the cover.
+            let rows = value.accounts.map { $0.id == id ? AccountRecord(id: $0.id, displayName: $0.displayName, isLocked: false) : $0 }
+            return SessionSnapshot(phase: value.phase, accounts: rows, activeAccountID: id, appLocked: true, appLockEnabled: true)
+        case .open(let id):
+            return SessionSnapshot(phase: value.phase, accounts: value.accounts, activeAccountID: id, appLocked: false, appLockEnabled: enabled)
+        case .closed, .none:
+            // No P: the shell shows the picker, the single account's lock page, or onboarding.
+            return SessionSnapshot(phase: value.phase, accounts: value.accounts, activeAccountID: nil)
+        }
+    }
+    /// The app lock of the closed presented account. A refusal means it is engaged; any other failure is unreadable.
+    private func closedLock(_ account: String) async -> AccountPresentation.LockRead {
+        do { return AccountPresentation.LockRead(try await appLock.state(account: account)) }
+        catch where AppFailure.isAppLocked(error) { return .on(engaged: true) }
+        catch { return .unreadable }
     }
     /// Runs `body` inside one lease of the event hub (none when the repository has no hub).
     private func leased<T: Sendable>(for account: String?, _ body: @Sendable () async throws -> T) async throws -> T {
         guard let updates else { return try await body() }
         return try await updates.unattended(for: account, body)
-    }
-    private func scanEngaged(in value: SessionSnapshot) async -> SessionSnapshot {
-        var candidates = value.accounts.filter(\.isLocked)
-        if let last = lastActiveAccount, let index = candidates.firstIndex(where: { $0.id == last }) { candidates.insert(candidates.remove(at: index), at: 0) }
-        for candidate in candidates.prefix(8) {
-            let record: AppLockRecord?
-            do { record = try await appLock.state(account: candidate.id) }
-            catch where AppFailure.isAppLocked(error) { record = nil }
-            catch { continue }
-            guard record == nil || (record?.enabled == true && record?.state == .locked) else { continue }
-            let rows = value.accounts.map { $0.id == candidate.id ? AccountRecord(id: $0.id, displayName: $0.displayName, isLocked: false) : $0 }
-            return SessionSnapshot(phase: value.phase, accounts: rows, activeAccountID: candidate.id, appLocked: true, appLockEnabled: true)
-        }
-        return value
     }
     private func accounts() async throws -> (value: SessionSnapshot, restorePending: Bool) {
         let list = try Self.decodeAccountList(try await proxy.accountList(context: context()))
