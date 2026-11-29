@@ -18,6 +18,8 @@ public struct OnboardingScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var detailsOpen = false
     @State private var operatorKeyOpen = false
+    /// Bumped when Return is pressed in the operator-key field: the trust actions are scrolled into view.
+    @State private var trustActionsRequest = 0
     public let securePresentation: AnyView?
     public let state: OnboardingState
     public let onAction: (OnboardingAction) -> Void
@@ -246,7 +248,7 @@ public struct OnboardingScreen: View {
                         if let heading { Text(heading).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader).fixedSize(horizontal: false, vertical: true) }
                         pageContent
                         status
-                        if !pinned { pageFooter }
+                        if !pinned { pageFooter.id(Self.actionsAnchor) }
                     }
                     .padding(.horizontal, KitMetrics.gutter).padding(.top, contentTop).padding(.bottom, KitMetrics.gutter)
                     .frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity)
@@ -261,6 +263,11 @@ public struct OnboardingScreen: View {
                 #endif
                 .onChange(of: operatorKeyOpen) { _, open in if open { revealOperatorKey(proxy) } }
                 .onChange(of: detailsOpen) { _, open in if open { revealOperatorKey(proxy) } }
+                // At accessibility text sizes the trust actions scroll with the content, below the operator-key field: once the
+                // typed key matches the node's (or Return is pressed) they are scrolled above the keyboard (D-3.6).
+                .task(id: "\(state.canReviewFingerprint)-\(trustActionsRequest)") {
+                    if state.canReviewFingerprint || trustActionsRequest > 0 { await revealTrustActions(proxy, pinned: pinned) }
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if pinned { pageFooter.padding(.horizontal, KitMetrics.gutter).padding(.bottom, footerBottom).frame(maxWidth: theme.column_max) }
@@ -276,6 +283,19 @@ public struct OnboardingScreen: View {
     }
     /// The scroll anchor of the operator-key field on the trust step.
     static let operatorKeyAnchor = "onboarding-operator-key-anchor"
+    /// The scroll anchor of the page's actions when they scroll with the content.
+    static let actionsAnchor = "onboarding-actions-anchor"
+    /// Scrolls the unpinned trust actions to the bottom of the visible area (above the keyboard). The match lands on the last
+    /// typed character, while the text field still keeps its caret in view; that scroll can come after the first one and undo
+    /// it, so the scroll is repeated while the field settles (seen at the largest text size on the simulator).
+    private func revealTrustActions(_ proxy: ScrollViewProxy, pinned: Bool) async {
+        guard state.stage == .identity, !pinned else { return }
+        for pause in [0, 250, 600] {
+            try? await Task.sleep(for: .milliseconds(pause))
+            if Task.isCancelled { return }
+            proxy.scrollTo(Self.actionsAnchor, anchor: .bottom)
+        }
+    }
     /// The trust step needs the operator-key field (the key-changed variant, or the field opened under Details): it is scrolled
     /// to the bottom of the visible area, after the layout that inserts it.
     private func revealOperatorKey(_ proxy: ScrollViewProxy) {
@@ -590,6 +610,7 @@ public struct OnboardingScreen: View {
             Text(copy("node.operatorInstructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
             KitTextField(value: Binding(get: { state.expectedNodeKey }, set: { onAction(.expectedNodeKeyChanged($0)) }), label: copy("node.operatorKey"), enabled: !state.busy, tag: "onboarding-operator-key")
                 .rfAddressInput()
+                .onSubmit { trustActionsRequest += 1 }
                 .id(Self.operatorKeyAnchor)
         } else {
             Text(copy(state.candidateAlreadyTrusted ? "node.status.trusted" : state.canReviewFingerprint ? "node.status.confirmed" : "node.status.first")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
@@ -619,6 +640,7 @@ public struct OnboardingScreen: View {
                         Text(copy("node.operatorInstructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
                         KitTextField(value: Binding(get: { state.expectedNodeKey }, set: { onAction(.expectedNodeKeyChanged($0)) }), label: copy("node.operatorKey"), enabled: !state.busy, tag: "onboarding-operator-key")
                             .rfAddressInput()
+                            .onSubmit { trustActionsRequest += 1 }
                             .id(Self.operatorKeyAnchor)
                     }
                 }

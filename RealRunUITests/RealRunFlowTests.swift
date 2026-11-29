@@ -27,6 +27,12 @@ final class RealRunFlowTests: RealRunTestCase {
             try tap(element("onboarding-operator-key-action"), "Enter operator key")
             let keyInput = try require(textField("onboarding-operator-key"), "operator key field", timeout: 20)
             keyInput.tap()
+            // The keyboard checks of this page (P1-5, D-3.6) mean nothing without the on-screen keyboard: a simulator that took
+            // typed text as a hardware keyboard hides it, and the run is then blocked rather than passed.
+            // With a hardware keyboard the system still lists a keyboard element (a short bar), so the height is checked too.
+            guard app.keyboards.firstMatch.waitForExistence(timeout: 5), app.keyboards.firstMatch.frame.height >= 150 else {
+                throw FlowStop.blocked("the on-screen keyboard did not come up for the operator-key field (the simulator treats input as a hardware keyboard); reboot the simulator and run again")
+            }
             // P1-5: with the keyboard up the operator-key field is in view, above the pinned Trust and Cancel.
             Thread.sleep(forTimeInterval: 1); snap("01-operator-key-keyboard")
             keyInput.typeText(config.operatorKey)
@@ -34,7 +40,8 @@ final class RealRunFlowTests: RealRunTestCase {
             let shown = (print.label + " " + (print.value as? String ?? "")).lowercased().filter { $0.isHexDigit }
             snap("01-fingerprint")
             guard shown.contains(config.fingerprint) else { throw FlowStop.fail("fingerprint shown (\(shown)) differs from node-facts \(config.fingerprint)") }
-            try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:'")).firstMatch, "fingerprint confirmation")
+            // The page itself brings the confirmation above the keyboard once the typed key matches (D-3.6): no scrolling here.
+            try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:'")).firstMatch, "fingerprint confirmation", scrollAboveKeyboard: false)
             try tap(button("Create an account"), "Create an account (node saved)", timeout: 30)
             // N01: display name, then create.
             let nameInput = try require(textField("n01-name"), "display name field")

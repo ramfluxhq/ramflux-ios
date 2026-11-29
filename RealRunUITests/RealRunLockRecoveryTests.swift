@@ -279,7 +279,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             let shown = (print.label + " " + (print.value as? String ?? "")).lowercased().filter { $0.isHexDigit }
             guard shown.contains(config.fingerprint) else { throw FlowStop.fail("fingerprint shown differs from node-facts") }
             capture("trust-operator-key-typed")
-            try tap(hostConfirm(), "fingerprint confirmation")
+            try tap(hostConfirm(), "fingerprint confirmation", scrollAboveKeyboard: false)
             try tap(button(t("Create an account", "创建账户")), "Create an account (node saved)", timeout: 30)
         }
         let nameInput = try require(textField("n01-name"), "display name field")
