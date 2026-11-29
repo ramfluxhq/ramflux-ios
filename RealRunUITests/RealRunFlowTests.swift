@@ -673,6 +673,98 @@ final class RealRunFlowTests: RealRunTestCase {
             notes.append("step 5: alice imported \(resumedName) byte for byte")
             try assertNoErrorElement("step 5: the chat after the resumed file was sent")
             snap("07v-resumed-sent")
+
+            // Step 6: a 120 MB file; Cancel while it uploads and confirm "Delete for everyone": the row goes on the phone, and alice
+            // ends with no message and no importable attachment.
+            let deletedName = "rr-delete-" + token() + ".bin"
+            let deletedFile = control.post("make-file", json: ["name": deletedName, "kind": "bulk", "size": 120 * 1_048_576])
+            guard let deletedPath = deletedFile["path"] as? String,
+                  control.post("place-file", json: ["path": deletedPath])["name"] as? String == deletedName else { throw FlowStop.blocked("the harness could not make and place \(deletedName)") }
+            try pickOnMyIPhoneFile(deletedName)
+            try tap(element("media-draft-send"), "send the file to delete while sending", timeout: 30)
+            if let reached = waitForDeterminateStatus(within: 300, atLeast: 5), outboxButton("outbox-delete-").exists {
+                try tap(outboxButton("outbox-delete-"), "Cancel while sending")
+                snap("07v-delete-confirm")
+                try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm:' OR label BEGINSWITH '确认'")).firstMatch, "Delete for everyone confirmation")
+                let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'outbox-status-'"))
+                guard eventually(120, every: 2, { !rows.firstMatch.exists }) else {
+                    throw FlowStop.fail("step 6: the deleted send still shows a row after 120 s (\(self.outboxButton("outbox-status-").label))")
+                }
+                try assertNoErrorElement("step 6: the chat after the delete for everyone")
+                snap("07v-deleted-while-sending")
+                let named = { () -> [String: Any]? in
+                    self.aliceMediaMessages(conversation).last { row in
+                        let media = (((row["content"] as? [String: Any])?["message"] as? [String: Any])?["media"] as? [[String: Any]])?.first
+                        return (media?["file_name"] ?? media?["fileName"]) as? String == deletedName
+                    }
+                }
+                // Alice may have received it before the delete landed; then it must be erased and its attachment refused.
+                Thread.sleep(forTimeInterval: 20)
+                if let row = named(), let id = row["id"] as? String {
+                    let out = (control.post("fresh-path", json: ["name": "alice-deleted.bin"])["path"] as? String) ?? ""
+                    guard control.rf("alice", ["attachment", "import", "--message", id, "--index", "0", "--output", out], timeout: 120).exit != 0 else {
+                        throw FlowStop.fail("step 6: alice could still import the attachment of the send deleted for everyone")
+                    }
+                    guard eventually(120, every: 4, { named() == nil }) else { throw FlowStop.fail("step 6: alice still shows the message deleted for everyone") }
+                }
+                notes.append("step 6: deleted for everyone at \(reached)%; the phone row went and alice has no message or importable attachment")
+            } else {
+                unexercised.append("step 6 delete while sending (the upload finished before Cancel could be offered)")
+            }
+
+            // Step 7: a 120 MB file; "Lock now" while it uploads, unlock, then a text: the text reaches alice and the file arrives
+            // byte for byte (the upload the lock drained resumes on its own).
+            let lockedName = "rr-lock-" + token() + ".bin"
+            let lockedFile = control.post("make-file", json: ["name": lockedName, "kind": "bulk", "size": 120 * 1_048_576])
+            guard let lockedPath = lockedFile["path"] as? String, let lockedDigest = lockedFile["sha256"] as? String,
+                  control.post("place-file", json: ["path": lockedPath])["name"] as? String == lockedName else { throw FlowStop.blocked("the harness could not make and place \(lockedName)") }
+            try pickOnMyIPhoneFile(lockedName)
+            try tap(element("media-draft-send"), "send the file to lock during", timeout: 30)
+            if let before = waitForDeterminateStatus(within: 300, atLeast: 5) {
+                let turnedOn = try lockAccount()
+                snap("07v-locked-during-upload")
+                try unlockIfNeeded()
+                if turnedOn { try restoreAppLockOff() }
+                try openConversation(conversation)
+                let meanwhile = "rr-after-lock-" + token()
+                try send(meanwhile)
+                guard eventually(120, every: 2, { self.aliceMessage(conversation, containing: meanwhile) != nil }) else {
+                    throw FlowStop.fail("step 7: a text sent after the unlock did not reach alice within 120 s while the upload resumed")
+                }
+                try assertNoErrorElement("step 7: the chat after the unlock")
+                snap("07v-after-unlock")
+                notes.append("step 7: locked at \(before)%, unlocked; a text sent then reached alice")
+            } else {
+                unexercised.append("step 7 lock during the upload (the upload finished before it reached 5 %)")
+            }
+            try requireAliceFile(conversation, name: lockedName, digest: lockedDigest, step: "step 7")
+            notes.append("step 7: alice imported \(lockedName) byte for byte")
+            try assertNoErrorElement("step 7: the chat after the file sent across the lock")
+            snap("07v-lock-sent")
+
+            // Step 8: a 120 MB file; the app goes to the background for 30 s during the upload and comes back: it completes.
+            let backgroundName = "rr-background-" + token() + ".bin"
+            let backgroundFile = control.post("make-file", json: ["name": backgroundName, "kind": "bulk", "size": 120 * 1_048_576])
+            guard let backgroundPath = backgroundFile["path"] as? String, let backgroundDigest = backgroundFile["sha256"] as? String,
+                  control.post("place-file", json: ["path": backgroundPath])["name"] as? String == backgroundName else { throw FlowStop.blocked("the harness could not make and place \(backgroundName)") }
+            try pickOnMyIPhoneFile(backgroundName)
+            try tap(element("media-draft-send"), "send the file to background during", timeout: 30)
+            if let before = waitForDeterminateStatus(within: 300, atLeast: 5) {
+                XCUIDevice.shared.press(.home)
+                Thread.sleep(forTimeInterval: 30)
+                app.activate()
+                try unlockIfNeeded()
+                if !element("chat-composer-input").waitForExistence(timeout: 10) { try openConversation(conversation) }
+                if let after = waitForDeterminateStatus(within: 120) { notes.append("step 8: backgrounded at \(before)%, \(after)% after the return") }
+                try assertNoErrorElement("step 8: the chat after the return to the foreground")
+                snap("07v-after-background")
+            } else {
+                unexercised.append("step 8 background during the upload (the upload finished before it reached 5 %)")
+            }
+            try requireAliceFile(conversation, name: backgroundName, digest: backgroundDigest, step: "step 8")
+            notes.append("step 8: alice imported \(backgroundName) byte for byte")
+            try assertNoErrorElement("step 8: the chat after the file sent across the background")
+            snap("07v-background-sent")
             control.post("device-log", json: ["name": "device-events-media-m2", "minutes": 30])
             if !unexercised.isEmpty { throw FlowStop.blocked("not exercised: " + unexercised.joined(separator: "; ") + "; otherwise: " + notes.joined(separator: "; ")) }
             return notes.joined(separator: "; ")
@@ -763,7 +855,8 @@ final class RealRunFlowTests: RealRunTestCase {
                        t("Unable to connect", "无法连接"), t("Check your input", "请检查输入内容"), t("Attachment transfer requires", "附件传输需要"),
                        t("Could not send", "无法发送"), t("needs to update Ramflux", "需要更新 Ramflux"), t("Too many devices", "接收设备过多"), t("Too many items", "项目过多"),
                        t("storage on the server", "服务器上的存储空间"), t("Not enough storage", "存储空间不足"), t("Media is not available", "暂时无法使用媒体"),
-                       t("Could not verify", "无法验证"), t("No longer available", "已不可用")]
+                       t("Could not verify", "无法验证"), t("No longer available", "已不可用"), t("Not deleted for everyone", "未能为所有人删除"),
+                       t("could not be removed", "无法移除")]
         for marker in markers where text(containing: marker).exists {
             snap("error-on-page")
             throw FlowStop.fail("\(page) shows an error element: \(marker)")
