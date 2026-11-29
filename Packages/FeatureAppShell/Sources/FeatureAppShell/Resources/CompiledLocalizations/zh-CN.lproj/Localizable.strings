@@ -45,7 +45,7 @@
 	<key>shell.accounts.current</key>
 	<string>当前</string>
 	<key>shell.accounts.empty.message</key>
-	<string>请在账户设置中创建或解锁账户。</string>
+	<string>添加账户即可开始使用。</string>
 	<key>shell.accounts.empty.title</key>
 	<string>没有已打开的账户</string>
 	<key>shell.accounts.locked</key>

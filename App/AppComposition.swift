@@ -82,6 +82,30 @@ import Push
                                  onRemoved: { [weak self] in self?.lockedAccountRemoved(account) })
         appLockScreens[account] = model; return model
     }
+    /// The user left the app-lock cover for the account list ("Back to accounts") or for a new account ("Add another
+    /// account"). The recovery inside the cover is dropped, and every screen kept for the locked account is retired before the
+    /// cover comes down, so none stays on the navigation path or in memory to be reached by back, a link or a notification.
+    /// The lock itself is untouched: the account stays locked, its wait and attempts stay as the core holds them.
+    func leaveLockCover(_ exit: AppLockCoverExit) {
+        guard shell.viewModel.state.appLocked else { return }
+        clearLockRecovery()
+        retireAccountScreens()
+        shell.sheet = nil
+        shell.path = []
+        shell.send(exit.action)
+    }
+    /// Drops the feature coordinators kept for the account the window showed (inbox, chat, contacts, groups, calls, agents,
+    /// tasks and settings pages); the next account builds its own.
+    private func retireAccountScreens() {
+        inbox?.2.send(.disappeared); inbox = nil
+        currentChat?.3.send(.disappeared); currentChat = nil
+        currentContacts?.2.send(.disappeared); currentContacts = nil
+        currentGroups?.1.send(.disappeared); currentGroups = nil
+        currentCalls?.2.send(.disappeared); currentCalls = nil
+        currentAgents?.1.send(.disappeared); currentAgents = nil
+        currentTasks?.2.send(.disappeared); currentTasks = nil
+        settingsPages.values.forEach(retireSettings); settingsPages = [:]; settingsAccount = nil
+    }
     /// Shown at the top after an account was removed from this device ("<name> was removed from this device."); clears itself.
     private(set) var removedNotice: String?
     @ObservationIgnored private var removedNoticeTask: Task<Void, Never>?

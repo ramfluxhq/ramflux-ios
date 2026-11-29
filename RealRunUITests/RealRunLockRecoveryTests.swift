@@ -36,9 +36,12 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try enableAppLock()
             try lockNow()
             snap("22-locked")
+            // The only account's cover offers "Add another account", as the lock page after a relaunch does.
+            try require(element("app-lock-add-account"), "Add another account on the cover of the only account")
             try exhaust(code: code, notes: &notes, label: "first exhaustion")
             let exhaustedAt = Date()
             try expectExhaustedPage("after the tenth wrong code")
+            try require(element("app-lock-add-account"), "Add another account on the exhausted cover of the only account")
             snap("22-exhausted")
             app.terminate(); app.launch()
             try expectExhaustedPage("after a relaunch")
@@ -197,14 +200,39 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             snap("23-r4-a-open")
             notes.append("R4: B, then A: each switch opened its target")
 
-            // R5: on A, background and return: the cover asks for the code; the right code opens A.
+            // R5: on A, background and return: the cover asks for the code. With two accounts the cover offers "Back to
+            // accounts": the list shows A locked and named and nothing of A; A's row opens its own lock page, where the right
+            // code opens A.
             try returnToTabs()
             try lockNow()
             snap("23-r5-cover")
             capture("lock-cover-named")
+            try tap(element("app-lock-back-to-accounts"), "Back to accounts on the cover of A")
+            guard eventually(30, every: 0.5, { self.element("account-picker-header").exists && !self.lockCoverUp() }) else {
+                throw FlowStop.fail("Back to accounts on the cover did not show the account list: \(visibleFailure())")
+            }
+            guard !element("tab-messages").exists, !element("messages-header").exists else {
+                throw FlowStop.fail("a screen of an account is shown after leaving the cover: \(visibleFailure())")
+            }
+            let rowA = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", Self.shortID(accountA))).firstMatch
+            try require(rowA, "the row of A in the account list after leaving the cover")
+            guard rowA.label.contains(t("Locked", "已锁定")), rowA.label.contains(nameA) else {
+                throw FlowStop.fail("after leaving the cover A's row is not named and marked Locked (label: \(rowA.label))")
+            }
+            snap("23-r5-back-to-accounts")
+            // Nothing of A is behind the list: a back gesture keeps the list.
+            back(); Thread.sleep(forTimeInterval: 1)
+            guard element("account-picker-header").exists, !element("messages-header").exists, !lockCoverUp() else {
+                throw FlowStop.fail("a back gesture on the account list reached another screen: \(visibleFailure())")
+            }
+            try tap(rowA, "the locked row of A after leaving the cover")
+            try require(element("secure-entry-passphrase"), "lock page of A opened from its row", timeout: 30)
+            try require(element("locked-back-to-accounts"), "Back to accounts on A's lock page")
+            snap("23-r5-row-lock-page")
             try typeCode(codeA, into: "code of A")
-            try expectOpen("after the code of A on the cover")
-            notes.append("R5: background and return on A raised the cover; the code opened A")
+            if button(t("Continue", "继续")).waitForExistence(timeout: 3), !element("tab-messages").isHittable { button(t("Continue", "继续")).tap() }
+            try expectOpen("after the code of A on its lock page")
+            notes.append("R5: background and return on A raised the cover; Back to accounts listed A locked and named with nothing of A behind it; A's row opened its lock page and the code opened A")
 
             // R6: background (A engages), terminate and relaunch: no code 16, no stuck cover.
             try lockNow()

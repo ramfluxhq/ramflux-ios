@@ -133,10 +133,16 @@ private struct StateCoverContent: View {
         let state = coordinator.viewModel.state
         // Restore on an exhausted lock opens the recovery flow inside this cover, in place of the lock form.
         if state.appLocked, let account = state.session.activeAccountID, let recovery = composition.lockRecovery(for: account) {
+            // The recovery keeps the cover's quiet way out under its own steps.
             OnboardingHost(coordinator: recovery)
+                .safeAreaInset(edge: .bottom) {
+                    AppLockCoverExitButton(exit: AppLockCoverExit(accountCount: state.session.accounts.count), enabled: !state.busy) { composition.leaveLockCover($0) }
+                        .padding(.horizontal, KitMetrics.gutter)
+                }
         } else {
             AppShellCover(state: state, onRetry: { coordinator.send(.retry) },
-                          lock: state.appLocked ? state.session.activeAccountID.map { composition.appLock(account: $0) } : nil)
+                          lock: state.appLocked ? state.session.activeAccountID.map { composition.appLock(account: $0) } : nil,
+                          onExit: { composition.leaveLockCover($0) })
         }
     }
 }

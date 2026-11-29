@@ -139,6 +139,32 @@ import RFDesign
     }
 }
 
+/// The quiet way out of the app-lock cover, the same in every state of the cover (code entry, wait, exhausted, recovery):
+/// "Back to accounts" while the phone holds more than one account, else "Add another account". Either leaves the cover for
+/// the shell's account list (or the single account's lock page), where the account stays locked and named.
+public enum AppLockCoverExit: Equatable, Sendable {
+    case backToAccounts, addAccount
+    /// The exit for a phone that lists `accountCount` accounts (the covered one included).
+    public init(accountCount: Int) { self = accountCount > 1 ? .backToAccounts : .addAccount }
+    public var titleKey: String { self == .backToAccounts ? "shell.accounts.backToAccounts" : "account.addAnother" }
+    public var tag: String { self == .backToAccounts ? "app-lock-back-to-accounts" : "app-lock-add-account" }
+    /// What the shell is asked to do: leave the cover, then open onboarding for a new account.
+    public var action: AppShellAction { .leaveAppLock(then: self == .addAccount ? .onboarding : nil) }
+}
+
+/// The exit button of the cover. It is hidden while the removal confirmation is up (that page has its own Cancel) and off
+/// while a request of the page is in flight.
+public struct AppLockCoverExitButton: View {
+    @Environment(\.locale) private var locale
+    public let exit: AppLockCoverExit
+    public let enabled: Bool
+    public let action: (AppLockCoverExit) -> Void
+    public init(exit: AppLockCoverExit, enabled: Bool = true, action: @escaping (AppLockCoverExit) -> Void) { self.exit = exit; self.enabled = enabled; self.action = action }
+    public var body: some View {
+        KitButton(FeatureAppShellStrings.text(exit.titleKey, locale: locale), action: { action(exit) }, kind: .text, enabled: enabled, tag: exit.tag)
+    }
+}
+
 /// The cover over the whole window while the privacy shield is up or the app lock is engaged: an opaque page with
 /// the app name, the failure and a retry, or, when locked, the account-code field. Only the bound account's own display
 /// name and initial are drawn (read from `account.list` for that account id, never logged); conversations, contacts,
@@ -148,13 +174,24 @@ public struct AppShellCover: View {
     public let state: AppShellState
     public let onRetry: () -> Void
     public let lock: AppLockModel?
-    public init(state: AppShellState, onRetry: @escaping () -> Void, lock: AppLockModel?) {
-        self.state = state; self.onRetry = onRetry; self.lock = lock
+    /// Leaves the cover (see `AppLockCoverExit`); nil draws no exit.
+    public let onExit: ((AppLockCoverExit) -> Void)?
+    public init(state: AppShellState, onRetry: @escaping () -> Void, lock: AppLockModel?, onExit: ((AppLockCoverExit) -> Void)? = nil) {
+        self.state = state; self.onRetry = onRetry; self.lock = lock; self.onExit = onExit
+    }
+    /// The exit the locked cover offers, or nil when it offers none (no lock, the removal confirmation, or no handler).
+    static func exit(state: AppShellState, lock: AppLockModel?, handled: Bool) -> AppLockCoverExit? {
+        guard handled, let lock, state.appLocked, !lock.confirmingRemoval else { return nil }
+        return AppLockCoverExit(accountCount: state.session.accounts.count)
     }
     public var body: some View {
         RFPage {
             if let lock, state.appLocked {
-                AppLockForm(model: lock, accountID: lock.accountID) { EmptyView() }
+                AppLockForm(model: lock, accountID: lock.accountID) {
+                    if let exit = Self.exit(state: state, lock: lock, handled: onExit != nil), let onExit {
+                        AppLockCoverExitButton(exit: exit, enabled: !lock.busy && !lock.removing && !state.busy, action: onExit)
+                    }
+                }
             } else {
                 VStack(alignment: .leading, spacing: KitMetrics.rowGap) {
                     Text(FeatureAppShellStrings.text("common.appName", locale: locale))
@@ -216,7 +253,7 @@ struct AppLockForm<Trailing: View>: View {
     @Environment(\.rfTheme) private var theme
     let model: AppLockModel
     let accountID: String
-    /// The page's quiet way out (a lock page in the shell), at the end of the scrolled content; none on the cover.
+    /// The page's quiet way out, at the end of the scrolled content: "Back to accounts" or "Add another account".
     let trailing: Trailing
     init(model: AppLockModel, accountID: String, @ViewBuilder trailing: () -> Trailing) { self.model = model; self.accountID = accountID; self.trailing = trailing() }
     private var record: AccountRecord { model.record }

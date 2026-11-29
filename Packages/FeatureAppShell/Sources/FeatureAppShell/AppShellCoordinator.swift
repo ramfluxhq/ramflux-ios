@@ -25,6 +25,7 @@ import AppData
         case .showAccounts: sheet = .accounts
         case .accountSelected: path = []; sheet = nil
         case .showChatList: path = []; sheet = nil
+        case .leftAppLock(let next): sheet = nil; path = next.map { [$0] } ?? []
         }
     }
 }

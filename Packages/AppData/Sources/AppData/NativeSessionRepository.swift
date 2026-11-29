@@ -73,9 +73,16 @@ public actor NativeSessionRepository: SessionRepository {
     /// only when the user switches, unlocks a picked account or adds one, when P is removed, or when P is merely closed;
     /// never because P's app lock engaged. A relaunch starts without one.
     private var presented: String?
+    /// The account whose app-lock cover the user left for the account list, in memory only. While its lock stays engaged it
+    /// is listed as a locked row and never shown or covered again by an activation of this process; it is forgotten once it
+    /// is shown again (unlocked, or covered after a new pick), when its lock reads unlocked, or when it is no longer listed.
+    private var leftCover: String?
     private func publish(_ value: SessionSnapshot) {
         current = value
-        if value.phase == .ready { presented = value.activeAccountID }
+        if value.phase == .ready {
+            presented = value.activeAccountID
+            if let left = leftCover, value.activeAccountID == left { leftCover = nil }
+        }
         observer?.yield(value)
     }
     /// Opens the SDK on the first foreground and resumes it after the background; neither asks for
@@ -150,7 +157,8 @@ public actor NativeSessionRepository: SessionRepository {
     /// The rule on the account list (`value`) and the presented account. Only P's own lock is read while P is
     /// closed (a refusal or a failed read fails closed: held), and the lock of the account that is to be shown; no other
     /// closed account is asked about, so a merely closed account never covers an open one.
-    private func present(_ value: SessionSnapshot) async throws -> SessionSnapshot {
+    private func present(_ listed: SessionSnapshot) async throws -> SessionSnapshot {
+        let value = await withoutLeftCover(listed)
         var locks: [String: AccountPresentation.LockRead] = [:]
         let previous = presented
         if let id = previous, value.accounts.contains(where: { $0.id == id && $0.isLocked }) { locks[id] = await closedLock(id) }
@@ -176,6 +184,35 @@ public actor NativeSessionRepository: SessionRepository {
             // No P: the shell shows the picker, the single account's lock page, or onboarding.
             return SessionSnapshot(phase: value.phase, accounts: value.accounts, activeAccountID: nil)
         }
+    }
+    /// The account list with the account whose cover was left kept out of view while its lock is engaged: its row reads locked
+    /// (closed) and it is not the active account of the decision, so the rule shows another open account or the picker, as
+    /// after a relaunch. Only that account's lock is read (a read: no lifecycle, attempt counter or deadline is touched); a
+    /// refused or failed read keeps it out of view (fail closed). An unlocked or unlisted account is forgotten.
+    private func withoutLeftCover(_ value: SessionSnapshot) async -> SessionSnapshot {
+        guard let left = leftCover else { return value }
+        guard let row = value.accounts.first(where: { $0.id == left }) else { leftCover = nil; return value }
+        // A closed row is already a locked row that never covers unless presented, and P is none after the cover was left.
+        if row.isLocked { return value }
+        switch await closedLock(left) {
+        case .off, .on(engaged: false): leftCover = nil; return value
+        case .on(engaged: true), .unreadable: return Self.leaving(value, account: left)
+        }
+    }
+    /// `value` with `account` listed as a locked row and no longer the active account.
+    static func leaving(_ value: SessionSnapshot, account: String) -> SessionSnapshot {
+        let rows = value.accounts.map { $0.id == account ? AccountRecord(id: $0.id, displayName: $0.displayName, isLocked: true, networking: $0.networking) : $0 }
+        return SessionSnapshot(phase: value.phase, accounts: rows, activeAccountID: value.activeAccountID == account ? nil : value.activeAccountID)
+    }
+    /// The user left the cover of `account` for the account list: no account is presented, and the covered account is listed
+    /// as a locked row. Nothing is sent to the SDK: the lock, its wait and its attempts stay as the core holds them, and the
+    /// account's session is not opened.
+    public func leaveAppLock(account: String) async -> RepositoryResult<SessionSnapshot> {
+        guard current.phase == .ready, current.appLocked, current.activeAccountID == account else { return .failure(.locked) }
+        revision &+= 1
+        let value = Self.leaving(current, account: account)
+        leftCover = account
+        publish(value); return .success(value)
     }
     /// The app lock of the closed presented account. A refusal means it is engaged; any other failure is unreadable.
     private func closedLock(_ account: String) async -> AccountPresentation.LockRead {
