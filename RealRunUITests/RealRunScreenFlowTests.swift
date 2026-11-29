@@ -69,6 +69,37 @@ final class RealRunScreenFlowTests: RealRunTestCase {
         }
     }
 
+    /// Needs an agent reachable from the account (a PRX agent); BLOCKED while the list is empty.
+    func test12b_agentDirectMessage() {
+        flow("08b-agent-dm") {
+            try ensureShell()
+            try openTab("agents")
+            func assertNoError(_ page: String) throws {
+                let shown = text(containing: "cannot be opened").exists || text(containing: "could not").exists || element("failure-retry").exists
+                if shown { throw FlowStop.fail("error element on \(page): \(visibleFailure())") }
+            }
+            let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'agent-' AND NOT identifier ENDSWITH '-avatar'"))
+            guard eventually(30, { rows.firstMatch.exists || self.text(containing: "No agents yet").exists }) else { throw FlowStop.fail("agents list did not load: \(visibleFailure())") }
+            guard rows.firstMatch.exists else { throw FlowStop.blocked("no agent on this account; a PRX agent has to be reachable first") }
+            try assertNoError("agent list")
+            snap("08b-agent-list")
+            try tap(rows.firstMatch, "first agent row")
+            _ = try require(element("agent-chat"), "Message action on the agent detail", timeout: 30)
+            try assertNoError("agent detail")
+            snap("08b-agent-detail")
+            try tap(element("agent-chat"), "Message action")
+            let input = try require(element("chat-composer-input"), "chat composer after Message", timeout: 60)
+            try assertNoError("agent chat")
+            let line = "realrun agent hello \(Int(Date().timeIntervalSince1970))"
+            input.replaceText(line)
+            try tap(element("chat-composer-send"), "send")
+            _ = try require(text(containing: line), "own message bubble in the agent chat", timeout: 60)
+            try assertNoError("agent chat after send")
+            snap("08b-agent-chat")
+            return "Message on the agent detail opens the direct chat with the agent; one text sent; no error element on list, detail and chat"
+        }
+    }
+
     func test13_tasksListEmpty() {
         flow("09-tasks") {
             try ensureShell()

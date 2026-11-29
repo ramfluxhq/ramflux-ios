@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The agent detail action is now "Message" (it carried the multi-agent chat label) and opens the direct conversation with the agent through the SDK DM id; long-pressing an agent row offers the same action. New realrun flow `test12b_agentDirectMessage` (needs an agent reachable from the account).
 - 1:1 Voice Calls (`call.media.*` + C ABI v2 SPSC PCM + CallKit + `AVAudioEngine`) and Own & Contact Avatars (`profile.avatar.*` + `contact.avatar.get`) on iOS:
   - Added lock-free real-time SPSC PCM bridge `MediaPCMHandle` (`ramflux_v2_media_capture` / `ramflux_v2_media_render`, 48 kHz mono signed Int16 960-sample frames) in `RamfluxCore` with weak source-only stubs in `CUnavailableCore`.
   - Implemented `NativeCallMediaEngine`, `CallMediaContract` (strict decimal-string `u64` serialization for `expected_seq`, `media_token`, `io_generation`, `route_generation`), `CallMediaView` (`M` row parser with redacted `media_token`), lock-free `CallMediaAtomicFence`, and iOS `AVAudioEngine` VoiceProcessingIO driver; wired `NativeCallsRepository`, `CallSystemService`, `CallsViewModel`, and `CallSessionScreen` (`connecting`/`active` open, route change reporting, localized `end_reason`, video controls kept disabled until video wave).

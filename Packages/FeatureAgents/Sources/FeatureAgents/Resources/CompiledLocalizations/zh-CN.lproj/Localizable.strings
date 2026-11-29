@@ -40,6 +40,8 @@
 	<string>正在加载智能体</string>
 	<key>agents.loadingMore</key>
 	<string>正在加载更多智能体</string>
+	<key>agents.message</key>
+	<string>发消息</string>
 	<key>agents.multi</key>
 	<string>发起多智能体聊天</string>
 	<key>agents.name</key>

@@ -50,6 +50,7 @@ public struct AgentsScreen: View {
                                     KitConversationRow(entry.name, preview: entry.detail, time: "", tag: "agent-" + entry.id, action: { onAction(.mode(.profile(entry.id))) }) {
                                         KitAvatar("", size: 44, kind: .agent, icon: entry.icon, tag: entry.id + "-avatar")
                                     }
+                                    .contextMenu { Button(copy("message")) { onAction(.chat(entry.id)) } }
                                     .onAppear { if entry.id == state.entries.last?.id && state.canLoadMore { onAction(.loadMore) } }
                                 }
                             }
@@ -90,7 +91,7 @@ public struct AgentsScreen: View {
                             Text(copy("goal")).rfFont(.caption).foregroundStyle(theme.secondary)
                             Text(untrusted: agent.persona.responsibility, kind: .messageBody)
                         }
-                        KitButton(copy("multi"), action: { onAction(.chat(agent.id)) }, tag: "agent-chat")
+                        KitButton(copy("message"), action: { onAction(.chat(agent.id)) }, enabled: !state.loading, tag: "agent-chat")
                         KitButton(copy("edit"), action: { onAction(.mode(.edit(agent.id))) }, kind: .secondary, enabled: !state.busy, tag: "agent-edit")
                         Text(copy("access")).rfFont(.body, weight: .semibold)
                         KitRow(copy("access.dm"), value: AppDataStrings.status(agent.access.dm, locale: locale), trailing: .none, tag: "agent-access-dm")

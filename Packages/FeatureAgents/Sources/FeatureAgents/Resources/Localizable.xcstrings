@@ -486,6 +486,23 @@
         }
       }
     },
+    "agents.message": {
+      "comment": "Action that opens the direct conversation with this agent.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发消息"
+          }
+        }
+      }
+    },
     "agents.multi": {
       "comment": "Action that starts one conversation with several agents.",
       "localizations": {
