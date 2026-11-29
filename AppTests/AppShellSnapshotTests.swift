@@ -36,7 +36,7 @@ import CoreText
     }
     /// The account lock family of decision 10.17 and decisions 18-20: the cover of the presented account, the
     /// picker as a sheet (current account marked) and as the root, the single account's lock page with "Add another account",
-    /// a lock page opened from the picker, the exhausted page, both removal confirmations and the recovery steps, in en and
+    /// a lock page opened from the picker, the exhausted page, both removal confirmations, the sign-out confirmation and the recovery steps, in en and
     /// zh-CN, light, dark and the largest accessibility text size. With `UX_SHOTS_DIR` set the PNGs are also written there.
     func testAccountLockFamilyRendersAtBothLocalesThemesAndLargestType() async throws {
         XCTAssertTrue(DesignFonts.registered)
@@ -63,6 +63,9 @@ import CoreText
         settingsRemoval.snapshot = SettingsSnapshot(accountID: ada.id, devices: [], nodes: [], retentionSeconds: 604800, requestPolicy: "manual")
         settingsRemoval.account = open
         settingsRemoval.confirmingRemoval = true
+        var settingsSignOut = settingsRemoval
+        settingsSignOut.confirmingRemoval = false
+        settingsSignOut.confirmingSignOut = true
         let covered = AppShellState(session: SessionSnapshot(phase: .ready, accounts: [open, other], activeAccountID: ada.id, appLocked: true, appLockEnabled: true), privacyShield: true, appLocked: true)
         let switcher = AppShellState(session: SessionSnapshot(phase: .ready, accounts: [open, other], activeAccountID: ada.id), privacyShield: false)
         let nothingOpen = AppShellState(session: SessionSnapshot(phase: .ready, accounts: [ada, other]), privacyShield: false)
@@ -75,6 +78,7 @@ import CoreText
             ("lock-exhausted-single-add-account", AnyView(AccountLockPage(model: exhaustedModel, onAddAccount: {}))),
             ("lock-remove-confirmation", AnyView(AppShellCover(state: covered, onRetry: {}, lock: removalModel))),
             ("settings-remove-confirmation", AnyView(SettingsScreen(state: settingsRemoval, onAction: { _ in }, modalOnly: true))),
+            ("settings-sign-out-confirmation", AnyView(SettingsScreen(state: settingsSignOut, onAction: { _ in }, modalOnly: true))),
             ("recovery-step1-start", AnyView(OnboardingScreen(state: recoveryStart, onAction: { _ in }))),
             ("recovery-step2-form", AnyView(OnboardingScreen(state: recoveryForm, onAction: { _ in }))),
             ("recovery-step3-refused", AnyView(OnboardingScreen(state: recoveryRefused, onAction: { _ in }))),

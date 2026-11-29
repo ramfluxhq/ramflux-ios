@@ -276,10 +276,15 @@ public struct SettingsScreen: View {
                 KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelClaimUsername) }, kind: .text, enabled: !state.busy, tag: "username-claim-cancel")
             }
         case .signOut:
-            // Cancel is the default action; Sign out keeps the primary style (the account stays on this device).
+            // Cancel is the default action; Sign out keeps the primary style (the account stays on this device). The account row
+            // is the removal confirmation's (name or "Account", short id): with several accounts on the device it says which one.
             VStack(alignment: .leading, spacing: theme.gap) {
-                Text(copy("settings.account.signOut.confirm.title")).rfFont(.page).accessibilityAddTraits(.isHeader)
-                Text(copy("settings.account.signOut.confirm.fact"))
+                Text(copy("settings.account.signOut.confirm.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
+                if let account = state.snapshot.accountID {
+                    let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
+                    KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-sign-out-account")
+                }
+                Text(copy("settings.account.signOut.confirm.fact")).foregroundStyle(theme.secondary)
                 RFHostConfirmationActions(summary: copy("settings.account.signOut"), confirmLabel: copy("settings.account.signOut"), enabled: !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, grantsAuthority: true, confirmTag: "confirm-sign-out", cancelTag: "cancel-sign-out", confirm: { onAction(.signOut) }, cancel: { onAction(.dismissModal) })
             }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-sign-out-confirm")
         case .removeLocal(let account):
