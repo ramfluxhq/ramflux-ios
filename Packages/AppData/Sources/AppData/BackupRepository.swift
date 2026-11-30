@@ -77,7 +77,7 @@ public actor NativeBackupRepository: BackupRepository {
         } catch {
             // A refused request started no job, so nothing else will ever remove the private copy.
             if let copied { await files.remove(path: copied.path) }
-            return .failure(Self.failure(error))
+            return .failure(Self.failure(error, otherAccountLock: true))
         }
     }
     public func install(account: String?, expected: BackupRecord, credentials: SensitiveSubmission?, operationID: String) async -> RepositoryResult<BackupRecord> {
@@ -99,7 +99,7 @@ public actor NativeBackupRepository: BackupRepository {
             guard rows.contains(where: { $0.id == expected.id && $0.sequence == expected.sequence && $0.state == "verified" && $0.accountID == expected.accountID && $0.merge == merge }) else { return .failure(.invalidData) }
         }
         do { return .success(try map(await gateway.call(.accountRestoreInstall, account: account, body: .object(["job_id": .string(expected.id)]), operationID: operationID, secrets: secrets))) }
-        catch { return .failure(Self.failure(error)) }
+        catch { return .failure(Self.failure(error, otherAccountLock: true)) }
     }
     public func cancel(account: String?, jobID: String, operationID: String) async -> RepositoryResult<Void> {
         switch await jobs(account: account) {
@@ -108,7 +108,7 @@ public actor NativeBackupRepository: BackupRepository {
             guard rows.contains(where: { $0.id == jobID && ["preparing", "writing", "verifying", "verified"].contains($0.state) }) else { return .failure(.invalidInput) }
         }
         do { _ = try await gateway.call(.accountBackupCancel, account: account, body: .object(["job_id": .string(jobID)]), operationID: operationID); return .success(()) }
-        catch { return .failure(Self.failure(error)) }
+        catch { return .failure(Self.failure(error, otherAccountLock: true)) }
     }
     public func discard(account: String?, job: BackupRecord) async -> RepositoryResult<Void> {
         guard job.isTerminal, ownedJobs[account ?? Self.newInstall]?.contains(job.id) == true || job.accountID == account else { return .failure(.invalidInput) }
@@ -119,7 +119,10 @@ public actor NativeBackupRepository: BackupRepository {
     private func own(_ row: BackupRecord, account: String?) -> BackupRecord {
         ownedJobs[account ?? Self.newInstall, default: []].insert(row.id); return row
     }
-    static func failure(_ error: any Error) -> AppFailure {
+    /// `otherAccountLock`: the call is refused for every account while any other account is app-locked, so an `app_locked` refusal
+    /// means nothing started and says so, instead of an unknown outcome. It never marks the open account locked.
+    static func failure(_ error: any Error, otherAccountLock: Bool = false) -> AppFailure {
+        if otherAccountLock, AppFailure.isAppLocked(error) { return .backup(.otherAccountLocked) }
         if let failure = error as? CoreFailure {
             let code = failure.reasonCode ?? failure.response?["error"]?["code"]?.string
             if failure.response?["error"]?["code"]?.string == "CapabilityDenied" { return .backup(.attendanceRequired) }

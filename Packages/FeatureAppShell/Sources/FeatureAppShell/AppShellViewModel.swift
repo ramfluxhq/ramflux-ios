@@ -44,6 +44,7 @@ import AppData
                   let route = AppRoute.parse(url) else { return }
             emit(.navigate(route))
         case .openWhenReady(let route, let account): pendingRoute = (route, account); openPending()
+        case .leaveAppLock(let next): leaveAppLock(then: next)
         }
     }
     private func openPending() {
@@ -110,6 +111,22 @@ import AppData
                 self.state.session = snapshot; self.emit(.accountSelected)
             case .failure(let failure): self.state.failure = failure
             }
+        }
+    }
+    /// The cover comes down only once the repository has listed the account as locked and presents none: until then the
+    /// cover stays, and a refusal keeps it up.
+    private func leaveAppLock(then next: AppRoute?) {
+        guard state.appLocked, !state.busy, state.session.phase == .ready, let account = state.session.activeAccountID else { return }
+        generation &+= 1; let epoch = generation
+        state.busy = true; state.failure = nil
+        work?.cancel()
+        work = Task { [weak self, repository] in
+            let result = await repository.leaveAppLock(account: account)
+            guard !Task.isCancelled, let self, self.generation == epoch else { return }
+            self.state.busy = false
+            guard case .success(let snapshot) = result, !snapshot.appLocked, snapshot.activeAccountID == nil else { return }
+            self.state.appLocked = false; self.state.privacyShield = false
+            self.state.session = snapshot; self.emit(.leftAppLock(then: next))
         }
     }
     /// Coordinator/test lifecycle barrier. The UI only emits Actions.

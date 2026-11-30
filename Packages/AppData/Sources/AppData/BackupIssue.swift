@@ -20,6 +20,9 @@ public enum BackupIssue: String, Equatable, Sendable, CaseIterable {
     case attendanceRequired
     /// The account must be unlocked (SDK `account_locked`).
     case accountLocked
+    /// Another account on this phone is app-locked, so the SDK refuses to restore or cancel until it is unlocked (local mapping of
+    /// `app_locked`; nothing started).
+    case otherAccountLocked
     /// Restoring onto a new install needs a new six-digit account code (SDK `restore_setup_required`).
     case restoreSetupRequired
     case insufficientSpace

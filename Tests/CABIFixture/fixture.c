@@ -180,7 +180,7 @@ int32_t ramflux_v2_event_poll(uint64_t h,struct RamfluxBuffer **out) {
     *out=NULL;pthread_mutex_lock(&lock);int code=event_status;
     if(code==27) { char tagged[256];snprintf(tagged,sizeof tagged,"{\"subscription_generation\":\"%llu\",\"account_id\":\"account\",\"method\":\"stream.lagged\"}",(unsigned long long)generation);*out=output(tagged); }
     if(!h || h!=live_client || !subscription)code=26;
-    else if(!code && event[0]) { if(strstr(event,"subscription_generation"))*out=output(event);
+    else if(!code && event[0]) { if(strstr(event,"subscription_generation") || strstr(event,"\"account.session.changed\""))*out=output(event);
         else { char *tagged=malloc(CAP+256);if(!tagged)abort();snprintf(tagged,CAP+256,"{\"subscription_generation\":\"%llu\",\"account_id\":\"account\",%s",(unsigned long long)generation,event+1);*out=output(tagged);free(tagged); }
         test_zero(event,sizeof event); }
     else if(!code)code=24;

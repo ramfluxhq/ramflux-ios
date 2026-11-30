@@ -36,9 +36,12 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             try enableAppLock()
             try lockNow()
             snap("22-locked")
-            try exhaust(code: code, notes: &notes, label: "first exhaustion")
+            // The only account's cover offers "Add another account", as the lock page after a relaunch does.
+            try require(element("app-lock-add-account"), "Add another account on the cover of the only account")
+            try exhaust(code: code, notes: &notes, label: "first exhaustion", captureStates: true)
             let exhaustedAt = Date()
             try expectExhaustedPage("after the tenth wrong code")
+            try require(element("app-lock-add-account"), "Add another account on the exhausted cover of the only account")
             snap("22-exhausted")
             app.terminate(); app.launch()
             try expectExhaustedPage("after a relaunch")
@@ -197,14 +200,39 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             snap("23-r4-a-open")
             notes.append("R4: B, then A: each switch opened its target")
 
-            // R5: on A, background and return: the cover asks for the code; the right code opens A.
+            // R5: on A, background and return: the cover asks for the code. With two accounts the cover offers "Back to
+            // accounts": the list shows A locked and named and nothing of A; A's row opens its own lock page, where the right
+            // code opens A.
             try returnToTabs()
             try lockNow()
             snap("23-r5-cover")
             capture("lock-cover-named")
+            try tap(element("app-lock-back-to-accounts"), "Back to accounts on the cover of A")
+            guard eventually(30, every: 0.5, { self.element("account-picker-header").exists && !self.lockCoverUp() }) else {
+                throw FlowStop.fail("Back to accounts on the cover did not show the account list: \(visibleFailure())")
+            }
+            guard !element("tab-messages").exists, !element("messages-header").exists else {
+                throw FlowStop.fail("a screen of an account is shown after leaving the cover: \(visibleFailure())")
+            }
+            let rowA = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'account-row-' AND label CONTAINS %@", Self.shortID(accountA))).firstMatch
+            try require(rowA, "the row of A in the account list after leaving the cover")
+            guard rowA.label.contains(t("Locked", "已锁定")), rowA.label.contains(nameA) else {
+                throw FlowStop.fail("after leaving the cover A's row is not named and marked Locked (label: \(rowA.label))")
+            }
+            snap("23-r5-back-to-accounts")
+            // Nothing of A is behind the list: a back gesture keeps the list.
+            back(); Thread.sleep(forTimeInterval: 1)
+            guard element("account-picker-header").exists, !element("messages-header").exists, !lockCoverUp() else {
+                throw FlowStop.fail("a back gesture on the account list reached another screen: \(visibleFailure())")
+            }
+            try tap(rowA, "the locked row of A after leaving the cover")
+            try require(element("secure-entry-passphrase"), "lock page of A opened from its row", timeout: 30)
+            try require(element("locked-back-to-accounts"), "Back to accounts on A's lock page")
+            snap("23-r5-row-lock-page")
             try typeCode(codeA, into: "code of A")
-            try expectOpen("after the code of A on the cover")
-            notes.append("R5: background and return on A raised the cover; the code opened A")
+            if button(t("Continue", "继续")).waitForExistence(timeout: 3), !element("tab-messages").isHittable { button(t("Continue", "继续")).tap() }
+            try expectOpen("after the code of A on its lock page")
+            notes.append("R5: background and return on A raised the cover; Back to accounts listed A locked and named with nothing of A behind it; A's row opened its lock page and the code opened A")
 
             // R6: background (A engages), terminate and relaunch: no code 16, no stuck cover.
             try lockNow()
@@ -228,9 +256,9 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             if Self.variant.capture { try captureSettings(prefix: "b-while-a-locked", nodesWithheld: true) }
 
             // R7: open A from its Locked row and its own lock page, then B without a code.
-            // After a relaunch nothing names A: the core withholds the display name of an app-locked account and the app keeps
-            // names in memory only, so A's row reads "Account" with its short id and "Locked". The row
-            // is picked by the short id, as a person tells two accounts apart.
+            // After a relaunch A's row shows the name the app reads for an app-locked account with A in the request
+            // header (or "Account" when it has none) with its short id and "Locked". The row is picked by the short id, as
+            // a person tells two accounts apart.
             try pickLockedAccount(shortID: Self.shortID(accountA))
             try typeCode(codeA, into: "code of A after the relaunch")
             if button("Continue").waitForExistence(timeout: 3), !element("tab-messages").isHittable { button("Continue").tap() }
@@ -246,6 +274,87 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             }
             return notes.joined(separator: "; ")
         }
+    }
+
+    /// Flow 24: a fresh account without app lock never shows a lock page. The account is created as flow 1 creates it, app
+    /// lock is left off (the App lock switch must read off by default), and the app is sent to the background for longer than
+    /// any lock timeout, brought back, then terminated and launched cold: each time the conversation list is shown at once and
+    /// still 3 s later, with no lock cover, code field or locked row. The account is removed at the end.
+    ///
+    /// It needs a freshly prepared app with no account; the phrase and the code stay in memory. Run it alone:
+    /// `scripts/realrun.sh run --only RealRunLockRecoveryTests/test24_noAppLockNoLockPage`.
+    func test24_noAppLockNoLockPage() {
+        flow("24-no-app-lock-no-lock-page") {
+            if knownAccountUnlock().exists || element("secure-entry-passphrase").exists {
+                throw FlowStop.blocked("needs a freshly prepared app with no account; run this flow alone after `scripts/realrun.sh prepare`")
+            }
+            let name = "Nolock " + String((0..<4).map { _ in "abcdefghjkmnpqrstuvwxyz".randomElement()! })
+            var notes: [String] = []
+            func step(_ text: String) { notes.append(text) }
+            func failing(_ text: String) -> FlowStop { FlowStop.fail((notes + ["FAIL: " + text]).joined(separator: "; ")) }
+
+            // 1. A fresh account, created as flow 1 does; app lock is not turned on and nothing is locked.
+            let (_, accountID) = try createAccount(name: name, code: RunSecrets.newCode())
+            control.log("no-lock account \(accountID) created")
+            step("PASS: account created on the node, app lock left alone")
+
+            // 2. Settings > App lock: the switch is off by default.
+            let toggle = try openAppLockPage()
+            guard eventually(20, { toggle.isEnabled }) else { throw failing("the App lock switch never became readable") }
+            guard (toggle.value as? String) == "0" else { throw failing("the App lock switch is not off by default (value \(toggle.value ?? "nil"))") }
+            snap("24-app-lock-off")
+            step("PASS: the App lock switch is off by default")
+
+            // 3. Back to the conversation list; background for longer than any lock timeout, then return without terminating.
+            try returnToTabs()
+            try openTab("messages")
+            try expectConversationList("before the background", notes: notes)
+            XCUIDevice.shared.press(.home)
+            control.log("app in the background for 90 s")
+            Thread.sleep(forTimeInterval: 90)
+            app.activate()
+            try expectConversationList("right after the return from the background", notes: notes)
+            Thread.sleep(forTimeInterval: 3)
+            try expectConversationList("3 s after the return from the background", notes: notes)
+            snap("24-returned")
+            step("PASS: after 90 s in the background the conversation list came back with no lock page, also 3 s later")
+
+            // 4. Terminate and launch cold: the same.
+            app.terminate(); app.launch()
+            guard eventually(90, every: 1, { self.element("tab-messages").exists || self.lockCoverUp() }) else {
+                throw failing("after the cold launch neither the app nor a lock page is shown: \(visibleFailure())")
+            }
+            try expectConversationList("right after the cold launch", notes: notes)
+            Thread.sleep(forTimeInterval: 3)
+            try expectConversationList("3 s after the cold launch", notes: notes)
+            snap("24-cold-launch")
+            step("PASS: after a cold launch the conversation list came back with no lock page, also 3 s later")
+
+            // 5. Clean up: remove the account from this device.
+            try returnToTabs()
+            try openMore()
+            try tap(element("more-settings"), "Settings in More")
+            try tap(element("settings-account"), "Account and security")
+            try tap(element("settings-remove-local"), "Remove from this device in Settings")
+            let ack = try require(element("settings-remove-ack"), "acknowledgement switch in Settings", timeout: 20)
+            try setSwitch(ack, on: true)
+            guard eventually(10, { self.hostConfirm().isEnabled }) else { throw failing("Remove in Settings stayed disabled after the acknowledgement") }
+            try tap(hostConfirm(), "Remove in Settings")
+            try require(element("app-removed-notice"), "removed notice after the removal", timeout: 30)
+            step("PASS: the account was removed from this device")
+            return notes.joined(separator: "; ")
+        }
+    }
+
+    /// The Messages tab shows the conversation list, and nothing of a lock: no cover, no code field, no locked row.
+    private func expectConversationList(_ when: String, notes: [String]) throws {
+        let stop = { (text: String) in FlowStop.fail((notes + ["FAIL: " + text]).joined(separator: "; ")) }
+        guard eventually(30, every: 0.5, { self.element("tab-messages").exists && self.element("messages-header").exists }) else {
+            throw stop("the conversation list is not shown \(when): \(visibleFailure())")
+        }
+        guard !lockCoverUp() else { throw stop("a lock page is shown \(when): \(visibleFailure())") }
+        let lockedRow = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'locked-screen' OR identifier == 'locked-back-to-accounts' OR identifier == 'locked-add-account' OR (identifier BEGINSWITH 'account-row-' AND label CONTAINS %@)", t("Locked", "已锁定"))).firstMatch
+        guard !lockedRow.exists else { throw stop("a locked account is shown \(when): \(visibleFailure())") }
     }
 
     // MARK: Account
@@ -404,7 +513,9 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
 
     /// Ten wrong codes: five free, then the waits of 30, 60, 120, 240 and 480 s, each shown as a countdown with the
     /// field disabled. Ends on the exhausted page.
-    private func exhaust(code: String, notes: inout [String], label: String) throws {
+    /// With `captureStates`, the code page is photographed after the first and the fourth wrong code (with the attempts-left
+    /// line, asserted in the catalog's wording), after one digit is typed (the line gone), and during the 480 s wait.
+    private func exhaust(code: String, notes: inout [String], label: String, captureStates: Bool = false) throws {
         for attempt in 1...10 {
             if attempt > 5 {
                 // The field is back after the wait of the previous failure.
@@ -416,6 +527,20 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
             Thread.sleep(forTimeInterval: 1.5)
             if attempt < 5 {
                 guard eventually(30, { self.text(containing: self.t("That account code is not right", "账户码不正确")).exists }) else { throw FlowStop.fail("\(label): wrong code \(attempt) showed no wrong-code line: \(visibleFailure())") }
+                if captureStates, attempt == 1 || attempt == 4 {
+                    let line = attemptsLeftLine(10 - attempt)
+                    guard eventually(10, { self.text(containing: line).exists }) else {
+                        throw FlowStop.fail("\(label): wrong code \(attempt) does not show '\(line)': \(visibleFailure())")
+                    }
+                    snap("22-wrong-code-\(attempt)")
+                    if attempt == 4 {
+                        // Typing clears the line that described the last try.
+                        let field = try require(element("secure-entry-passphrase"), "code field after wrong code 4")
+                        try focus(field, "code field after wrong code 4"); field.typeText("1")
+                        guard eventually(10, { !self.text(containing: line).exists }) else { throw FlowStop.fail("\(label): the attempts-left line stayed after typing") }
+                        snap("22-wrong-code-edited")
+                    }
+                }
             } else if attempt < 10 {
                 let expected = Self.waits[attempt - 5]
                 guard eventually(30, { self.text(containing: self.waitFragment).exists }) else { throw FlowStop.fail("\(label): no countdown after wrong code \(attempt): \(visibleFailure())") }
@@ -423,6 +548,7 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
                 guard seconds <= expected, seconds >= expected - 20 else { throw FlowStop.fail("\(label): countdown after wrong code \(attempt) shows \(seconds) s, expected about \(expected) s") }
                 guard !element("secure-entry-passphrase").isEnabled else { throw FlowStop.fail("\(label): the code field is enabled during the \(expected) s wait") }
                 if attempt == 5 { snap("22-countdown") }
+                if captureStates, expected == 480 { snap("22-countdown-480") }
             } else {
                 guard eventually(30, { self.element("app-lock-restore").exists }) else { throw FlowStop.fail("\(label): no exhausted page after the tenth wrong code: \(visibleFailure())") }
             }
@@ -676,6 +802,11 @@ final class RealRunLockRecoveryTests: RealRunTestCase {
         let ids = ["app-lock-screen", "app-lock-cover", "app-lock-account", "secure-entry-passphrase", "app-lock-restore", "app-lock-remove", "app-lock-remove-ack"]
         return ids.contains { element($0).exists } || text(containing: t("Enter the account code for this account", "输入此账户的账户码")).exists
             || text(containing: t("Too many wrong account codes", "错误的账户码次数过多")).exists
+    }
+    /// The attempts-left line in the catalog's wording ("That account code is not right. 9 attempts left." /
+    /// "账户码不正确。还可尝试 9 次。").
+    private func attemptsLeftLine(_ left: Int) -> String {
+        Self.variant.chinese ? "账户码不正确。还可尝试 \(left) 次。" : "That account code is not right. \(left) attempt\(left == 1 ? "" : "s") left."
     }
     /// The fragment of the wait line ("Too many tries. Try again in 0:30." / "尝试次数过多。请在 0:30 后重试。").
     private var waitFragment: String { t("Try again in", "后重试") }

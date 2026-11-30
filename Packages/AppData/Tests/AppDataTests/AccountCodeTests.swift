@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
+import Foundation
 import Testing
 import RamfluxCore
 @testable import AppData
@@ -29,5 +30,27 @@ struct AccountCodeTests {
         for issue in AccountCodeIssue.allCases {
             #expect(AppFailure.accountCode(issue).message(locale: .init(identifier: "en")) != AppFailure.failed.message(locale: .init(identifier: "en")))
         }
+    }
+    private func wrongCode(_ left: JSONValue?, sealed: Bool = false) -> CoreFailure {
+        var error: [String: JSONValue] = ["code": .string("AuthFailed")]
+        if let left { error["code_attempts_before_exhausted"] = left }
+        return CoreFailure(code: 5, effect: .none, operationID: "op", reasonCode: "wrong_passphrase", response: .object(["error": .object(error)]))
+    }
+    @Test func wrongCodeCarriesTheAttemptsLeftTheSdkSent() {
+        #expect(AppFailure.mapUnlock(wrongCode(.unsigned(3))) == .accountCodeWrong(attemptsLeft: 3))
+        #expect(AppFailure.mapUnlock(wrongCode(.number(1))) == .accountCodeWrong(attemptsLeft: 1))
+        let en = Locale(identifier: "en"), zh = Locale(identifier: "zh-Hans")
+        #expect(AppFailure.accountCodeWrong(attemptsLeft: 1).message(locale: en) == "That account code is not right. 1 attempt left.")
+        #expect(AppFailure.accountCodeWrong(attemptsLeft: 3).message(locale: en) == "That account code is not right. 3 attempts left.")
+        #expect(AppFailure.accountCodeWrong(attemptsLeft: 3).message(locale: zh) == "账户码不正确。还可尝试 3 次。")
+        #expect(AppFailure.accountCodeWrong(attemptsLeft: 3).isAccountCodeEntry)
+    }
+    @Test func malformedOrMissingAttemptCountLeavesThePlainWrongCodeLine() {
+        for value: JSONValue? in [nil, .number(-1), .number(0), .number(2.5), .number(.nan), .unsigned(101), .unsigned(UInt64.max), .string("3"), .bool(true), .null] {
+            #expect(AppFailure.mapUnlock(wrongCode(value)) == .accountCode(.wrong), "\(String(describing: value))")
+        }
+        // Other refusals are not touched, whatever count they carry.
+        let throttled = CoreFailure(code: 5, effect: .none, reasonCode: "unlock_retry_later", response: .object(["error": .object(["code_attempts_before_exhausted": .unsigned(3)])]))
+        #expect(AppFailure.mapUnlock(throttled) == AppFailure.map(throttled))
     }
 }

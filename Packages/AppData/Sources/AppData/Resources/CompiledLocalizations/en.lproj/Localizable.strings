@@ -62,6 +62,8 @@
 	<string>The archive could not be written.</string>
 	<key>backup.failure.other</key>
 	<string>The job could not finish.</string>
+	<key>backup.failure.otherAccountLocked</key>
+	<string>Unlock your other accounts first, then restore from backup.</string>
 	<key>backup.failure.passphraseEmpty</key>
 	<string>Enter the archive passphrase.</string>
 	<key>backup.failure.passphraseMismatch</key>

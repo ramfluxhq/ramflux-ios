@@ -91,6 +91,22 @@ private func waitFor(_ condition: @Sendable () -> Bool) async {
         #expect(await source.observerCount == 0); #expect(factory.last?.finished.withLock { $0 } == true)
         #expect(factory.count == 1)
     }
+    @Test func sessionAndAppLockFramesReachObserversAsInvalidations() async {
+        let factory = QueueFactory()
+        let transport = ProxyTransport(onSubscribe: { _ in factory.make() }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+        let observation = await source.observe(account: "A")
+        var updates = observation.stream.makeAsyncIterator(); _ = await updates.next()
+        let session: JSONValue = .object(["kind": .string("event"), "method": .string("account.session.changed"), "account_id": .string("A"),
+            "body": .object(["local_account_id": .string("A"), "state": .string("locked"), "reason": .string("lock"), "generation": .number(2)])])
+        factory.last?.push([session])
+        #expect(await updates.next() == .invalidated)
+        let lock: JSONValue = .object(["kind": .string("event"), "method": .string("account.app_lock.changed"), "subscription_generation": .string("0"),
+            "account_id": .string("A"), "body": .object(["engaged": .bool(true)])])
+        factory.last?.push([lock])
+        #expect(await updates.next() == .invalidated)
+        await observation.stop()
+    }
     @Test func transientFramesReachOnlyObserversThatAskAndNeverInvalidate() async {
         let factory = QueueFactory()
         let transport = ProxyTransport(onSubscribe: { _ in factory.make() }) { _ in .object([:]) }

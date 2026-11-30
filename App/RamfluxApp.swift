@@ -27,19 +27,7 @@ import RFDesign
     private var coverWanted: Bool { coordinator.viewModel.state.privacyShield || coordinator.viewModel.state.appLocked }
     var body: some Scene {
         WindowGroup {
-            RFThemeScope(selection: appearance.rawValue) { AppShellHost(coordinator: coordinator, tabContent: { tab, account in
-                if tab == .messages, let account { return AnyView(VStack(spacing: 0) { NotificationPermissionBanner(state: composition.permissions.viewModel.state, onAction: composition.permissions.send); ConversationsHost(coordinator: composition.conversations(account: account)) }) }
-                if tab == .groups, let account { return AnyView(GroupsHost(coordinator: composition.groups(account: account))) }
-                if tab == .agents, let account { return AnyView(AgentsHost(coordinator: composition.agents(account: account))) }
-                if tab == .more {
-                    return AnyView(MoreHubScreen(
-                        order: Binding(get: { coordinator.shortcutOrder }, set: { coordinator.shortcutOrder = $0 }),
-                        hidden: Binding(get: { coordinator.shortcutHidden }, set: { coordinator.shortcutHidden = $0 }),
-                        onAction: { coordinator.send($0) }
-                    ))
-                }
-                return nil
-            }, lockPage: { account in composition.lockPage(for: account, pushed: false) }) { route in
+            RFThemeScope(selection: appearance.rawValue) { AppShellHost(coordinator: coordinator, tabContent: { tab, account in composition.tabContent(tab, account: account) }, lockPage: { account in composition.lockPage(for: account, pushed: false) }) { route in
                 switch route {
                 case .systemPermissions: return AnyView(PermissionsHost(coordinator: composition.permissions))
                 case .delivery: return AnyView(DeliveryHost(coordinator: composition.delivery))
@@ -133,10 +121,16 @@ private struct StateCoverContent: View {
         let state = coordinator.viewModel.state
         // Restore on an exhausted lock opens the recovery flow inside this cover, in place of the lock form.
         if state.appLocked, let account = state.session.activeAccountID, let recovery = composition.lockRecovery(for: account) {
+            // The recovery keeps the cover's quiet way out under its own steps.
             OnboardingHost(coordinator: recovery)
+                .safeAreaInset(edge: .bottom) {
+                    AppLockCoverExitButton(exit: AppLockCoverExit(accountCount: state.session.accounts.count), enabled: !state.busy) { composition.leaveLockCover($0) }
+                        .padding(.horizontal, KitMetrics.gutter)
+                }
         } else {
             AppShellCover(state: state, onRetry: { coordinator.send(.retry) },
-                          lock: state.appLocked ? state.session.activeAccountID.map { composition.appLock(account: $0) } : nil)
+                          lock: state.appLocked ? state.session.activeAccountID.map { composition.appLock(account: $0) } : nil,
+                          onExit: { composition.leaveLockCover($0) })
         }
     }
 }

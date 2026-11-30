@@ -2165,6 +2165,41 @@
         }
       }
     },
+    "accountCode.failure.wrongAttempts %lld": {
+      "comment": "Shown when the entered account code is not right and the count of tries left before the account is locked out is known. %lld is that count, above zero.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "That account code is not right. %lld attempt left."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "That account code is not right. %lld attempts left."
+                }
+              }
+            }
+          }
+        },
+        "zh-CN": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "账户码不正确。还可尝试 %lld 次。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "contacts.unavailable.contactGone": {
       "comment": "Shown when a contact was removed.",
       "localizations": {
@@ -2586,6 +2621,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "账户仍在等待节点，请在连接后再试。"
+          }
+        }
+      }
+    },
+    "backup.failure.otherAccountLocked": {
+      "comment": "Failure message: a restore from backup is refused because another account on this phone is app-locked. Nothing was started.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock your other accounts first, then restore from backup."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先解锁其他账户，再从备份恢复。"
           }
         }
       }

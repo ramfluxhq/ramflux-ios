@@ -120,6 +120,80 @@ import RamfluxCore
         snapshot = try #require(await relaunched.activate().value)
         #expect(snapshot.activeAccountID == nil && !snapshot.appLocked && snapshot.accounts.count == 1)
     }
+
+    /// Leaving the cover for the account list: the held account becomes a locked row, nothing is presented and nothing is sent
+    /// to the core but reads; later activations of the same process never show or cover it again while its lock is engaged.
+    @Test func leavingTheCoverListsTheHeldAccountAsLockedAndPresentsNone() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let core = ScriptedCore()
+        core.set(["a": .openLockOn, "b": .open], active: "a")
+        let repository = NativeSessionRepository(client: RamfluxClient(transport: core), dataRoot: root)
+        var snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "a" && !snapshot.appLocked)
+        // Not covered: there is no cover to leave.
+        #expect(await repository.leaveAppLock(account: "a") == .failure(.locked))
+        // A's app lock engages while its session stays open in the core: the cover binds to A.
+        core.set(["a": .engaged, "b": .open], active: "a")
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "a" && snapshot.appLocked)
+        // Only the covered account's cover can be left.
+        #expect(await repository.leaveAppLock(account: "b") == .failure(.locked))
+        core.clearMethods()
+        snapshot = try #require(await repository.leaveAppLock(account: "a").value)
+        #expect(snapshot.activeAccountID == nil && !snapshot.appLocked && snapshot.phase == .ready)
+        #expect(snapshot.accounts.first { $0.id == "a" }?.isLocked == true)
+        #expect(snapshot.accounts.first { $0.id == "b" }?.isLocked == false)
+        // Leaving sends nothing to the core: no unlock, switch, lock or lifecycle call.
+        #expect(core.methods.isEmpty)
+        // A return from the background: A is still engaged, so it stays a locked row and B (open) is shown, as after a relaunch.
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "b" && !snapshot.appLocked)
+        #expect(snapshot.accounts.first { $0.id == "a" }?.isLocked == true)
+        // The lock was only read: no lifecycle went to A.
+        #expect(!core.methods.contains { $0.account == "a" && $0.method != "account.app_lock.state" })
+        // A is unlocked from its own lock page: it is no longer kept out of view.
+        core.set(["a": .openLockOn, "b": .open], active: "a")
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "a" && !snapshot.appLocked)
+        #expect(snapshot.accounts.first { $0.id == "a" }?.isLocked == false)
+        // The shape the core lists for an engaged app lock: A's row reads locked while A is still named active. The cover
+        // binds to A again, and leaving it gives the same list with nothing sent.
+        core.set(["a": .closedLockOn, "b": .open], active: "a")
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "a" && snapshot.appLocked)
+        core.clearMethods()
+        snapshot = try #require(await repository.leaveAppLock(account: "a").value)
+        #expect(snapshot.activeAccountID == nil && !snapshot.appLocked && snapshot.phase == .ready)
+        #expect(snapshot.accounts.first { $0.id == "a" }?.isLocked == true)
+        #expect(snapshot.accounts.first { $0.id == "b" }?.isLocked == false)
+        #expect(core.methods.isEmpty)
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "b" && !snapshot.appLocked)
+        #expect(snapshot.accounts.first { $0.id == "a" }?.isLocked == true)
+    }
+
+    /// With only the held account open in the core, leaving its cover lands on the picker (two listed) and stays there.
+    @Test func leavingTheCoverWithNoOtherOpenAccountShowsTheAccountList() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let core = ScriptedCore()
+        core.set(["a": .openLockOn, "b": .closedLockOn], active: "a")
+        let repository = NativeSessionRepository(client: RamfluxClient(transport: core), dataRoot: root)
+        _ = try #require(await repository.activate().value)
+        core.set(["a": .engaged, "b": .closedLockOn], active: "a")
+        #expect(try #require(await repository.activate().value).appLocked)
+        var snapshot = try #require(await repository.leaveAppLock(account: "a").value)
+        #expect(snapshot.activeAccountID == nil && snapshot.accounts.allSatisfy(\.isLocked))
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == nil && !snapshot.appLocked && snapshot.accounts.allSatisfy(\.isLocked))
+        // The core closes A meanwhile: still the list, A a locked row.
+        core.set(["a": .closedLockOn, "b": .closedLockOn], active: nil)
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == nil && !snapshot.appLocked && snapshot.accounts.allSatisfy(\.isLocked))
+    }
 }
 
 private extension RepositoryResult {
@@ -129,15 +203,19 @@ private extension RepositoryResult {
 private struct NoCancellation: CancellationHandle { func cancel() {} }
 /// A core that answers `account.list` and the app-lock calls from a scripted state, and records which accounts' locks were read.
 private final class ScriptedCore: CoreTransport {
-    private struct State { var accounts: [(String, AccountPresentationTests.Class)] = []; var active: String?; var reads: [String] = [] }
+    private struct State { var accounts: [(String, AccountPresentationTests.Class)] = []; var active: String?; var reads: [String] = []; var methods: [(method: String, account: String?)] = [] }
     private let state = Mutex(State())
     var lockReads: [String] { state.withLock { $0.reads } }
+    /// Every call other than `account.list`, by method and request account.
+    var methods: [(method: String, account: String?)] { state.withLock { $0.methods } }
+    func clearMethods() { state.withLock { $0.methods = [] } }
     func set(_ accounts: KeyValuePairs<String, AccountPresentationTests.Class>, active: String?) {
         state.withLock { $0.accounts = accounts.map { ($0.key, $0.value) }; $0.active = active }
     }
     func clearReads() { state.withLock { $0.reads = [] } }
     func newCancellation() throws -> any CancellationHandle { NoCancellation() }
     func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue {
+        state.withLock { $0.methods.append((request.method, request.accountID)) }
         guard request.method.hasPrefix("account.app_lock."), let account = request.accountID else { throw BridgeError.invalidInput }
         let kind = state.withLock { value in value.reads.append(account); return value.accounts.first { $0.0 == account }?.1 }
         guard let kind else { throw BridgeError.invalidInput }
@@ -150,16 +228,20 @@ private final class ScriptedCore: CoreTransport {
         }
         return .object(["ok": .bool(true), "body": .object(["enabled": .bool(enabled), "timeout_ms": .number(0), "state": .string(locked ? "locked" : "unlocked")])])
     }
-    func executeSecret(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> JSONValue { throw BridgeError.invalidInput }
+    func executeSecret(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> JSONValue {
+        state.withLock { $0.methods.append((request.request.method, request.request.accountID)) }; throw BridgeError.invalidInput
+    }
     func executeSecretResponse(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> SecretBytes {
-        guard request.method == "account.list" else { throw BridgeError.invalidInput }
+        guard request.method == "account.list" else { state.withLock { $0.methods.append((request.method, request.accountID)) }; throw BridgeError.invalidInput }
         let (accounts, active) = state.withLock { ($0.accounts, $0.active) }
         let rows: [JSONValue] = accounts.map { .object(["id": .string($0.0), "display_name": .string($0.1.isLocked ? "" : $0.0.uppercased()), "locked": .bool($0.1.isLocked)]) }
         let body = JSONValue.object(["accounts": .array(rows), "active_account_id": active.map(JSONValue.string) ?? .null])
         let bytes = try JSONEncoder().encode(JSONValue.object(["code": .number(0), "response": .object(["ok": .bool(true), "body": body])]))
         return try bytes.withUnsafeBytes { try SecretBytes(copying: $0) }
     }
-    func executeSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> SecretBytes { throw BridgeError.invalidInput }
+    func executeSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> SecretBytes {
+        state.withLock { $0.methods.append((request.request.method, request.request.accountID)) }; throw BridgeError.invalidInput
+    }
     func start() throws {}
     func suspend() throws -> JSONValue { .object(["data_root_lock_released": .bool(true)]) }
     func resume() throws {}

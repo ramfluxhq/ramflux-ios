@@ -62,6 +62,8 @@
 	<string>无法写入该归档。</string>
 	<key>backup.failure.other</key>
 	<string>任务未能完成。</string>
+	<key>backup.failure.otherAccountLocked</key>
+	<string>请先解锁其他账户，再从备份恢复。</string>
 	<key>backup.failure.passphraseEmpty</key>
 	<string>请输入归档密码。</string>
 	<key>backup.failure.passphraseMismatch</key>

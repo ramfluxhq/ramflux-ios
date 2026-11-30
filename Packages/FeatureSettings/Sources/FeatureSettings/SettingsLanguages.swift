@@ -5,10 +5,16 @@ import Foundation
 /// languages ship in `CFBundleLocalizations`; iOS picks the per-app language in the app's system settings.
 enum SettingsLanguages {
     static let launch = ["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "de", "pt-BR", "ru", "ar", "hi", "id", "tr", "it"]
+    /// Catalog directory names that stand for a launch language besides its own identifier.
+    private static let aliases = ["zh-Hans": ["zh-cn"], "zh-Hant": ["zh-tw"]]
     /// Launch languages whose catalogs are present in this package (the catalogs' `zh-CN` is Simplified Chinese).
+    /// Names are compared case-insensitively: the legacy SwiftPM build lowercases the `.lproj` directories
+    /// (`zh-cn.lproj`), while the default build system keeps their case.
     static var translated: Set<String> {
-        let shipped = Set(Bundle.module.localizations.map { $0 == "zh-CN" ? "zh-Hans" : $0 })
-        return Set(launch.filter { shipped.contains($0) })
+        let shipped = Set(Bundle.module.localizations.map { $0.lowercased() })
+        return Set(launch.filter { id in
+            shipped.contains(id.lowercased()) || (aliases[id] ?? []).contains { shipped.contains($0) }
+        })
     }
     static func isCurrent(_ identifier: String, locale: Locale) -> Bool {
         let language = locale.language

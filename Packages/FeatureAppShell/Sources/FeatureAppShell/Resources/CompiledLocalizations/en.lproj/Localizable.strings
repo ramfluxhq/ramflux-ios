@@ -45,7 +45,7 @@
 	<key>shell.accounts.current</key>
 	<string>Current</string>
 	<key>shell.accounts.empty.message</key>
-	<string>Account setup and unlock belong to the onboarding module.</string>
+	<string>Add an account to get started.</string>
 	<key>shell.accounts.empty.title</key>
 	<string>No open accounts</string>
 	<key>shell.accounts.locked</key>

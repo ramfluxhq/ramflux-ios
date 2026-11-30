@@ -116,6 +116,36 @@ private func methods(_ transport: ProxyTransport) -> [String] { transport.calls.
         let leftovers = try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("private").path)
         #expect(leftovers.isEmpty)
     }
+    /// Another account's app lock refuses restore and cancel for every account. Nothing started, so the answer is a definite
+    /// sentence, never "outcome not confirmed", and no lock call is made for the open account.
+    @Test func anotherAccountsAppLockIsADefiniteRefusalOfRestoreAndCancel() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let row = restoreRow(merge: true)
+        let refused = CoreFailure(code: 5, effect: .unknown, operationID: "op", reasonCode: "app_locked", reason: "app_locked")
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.backup.jobs": .object(["jobs": .array([row])])
+            case "account.restore.verify", "account.restore.install", "account.backup.cancel": throw refused
+            default: .object([:])
+            }
+        }
+        let backups = repository(transport, directory)
+        // Without the mapping the bridge's unknown effect would read as an unconfirmed outcome.
+        #expect(AppFailure.map(refused) == .outcomeUnknown)
+        let source = directory.appendingPathComponent("source.rfb"); try Data([1]).write(to: source)
+        guard case .failure(let verify) = await backups.verify(account: nil, source: source, credentials: SensitiveSubmission(values: ["passphrase": "archive"], archivePassphrase: .existing), operationID: "v") else { Issue.record("verify accepted"); return }
+        #expect(verify == .backup(.otherAccountLocked))
+        let verified = BackupRecord(id: "job", kind: "restore", state: "verified", sequence: 7, accountID: "a", merge: true)
+        guard case .failure(let install) = await backups.install(account: "a", expected: verified, credentials: nil, operationID: "i") else { Issue.record("install accepted"); return }
+        #expect(install == .backup(.otherAccountLocked))
+        guard case .failure(let cancel) = await backups.cancel(account: "a", jobID: "job", operationID: "c") else { Issue.record("cancel accepted"); return }
+        #expect(cancel == .backup(.otherAccountLocked))
+        #expect(AppFailure.backup(.otherAccountLocked).message(locale: Locale(identifier: "en")) == "Unlock your other accounts first, then restore from backup.")
+        #expect(AppFailure.backup(.otherAccountLocked).message(locale: Locale(identifier: "zh-Hans")) == "请先解锁其他账户，再从备份恢复。")
+        #expect(!methods(transport).contains { $0.hasPrefix("account.app_lock.") })
+        let leftovers = try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("private").path)
+        #expect(leftovers.isEmpty)
+    }
     @Test func oversizeImportIsRefusedBeforeCopying() async throws {
         let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
         let source = directory.appendingPathComponent("large.rfb")
