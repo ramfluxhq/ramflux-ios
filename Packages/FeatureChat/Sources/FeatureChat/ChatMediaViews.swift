@@ -498,7 +498,8 @@ enum ChatMediaText {
     }
     static func fileMeta(_ attachment: AttachmentRecord, state: MediaTransferState, locale: Locale) -> String {
         switch state {
-        case .ready: ChatAttachmentText.meta(attachment, locale: locale)
+        // Type and size only; the Download word belongs to the action button.
+        case .idle, .ready: ChatAttachmentText.meta(attachment, locale: locale)
         default: RFSentence.compose(FeatureChatStrings.text("chat.attachment.typeSize", locale: locale), [.identifier(ChatAttachmentText.typeLabel(attachment)), .localized(stateLine(attachment, state: state, locale: locale))], locale: locale)
         }
     }

@@ -45,13 +45,18 @@ struct MediaUIRound2Tests {
         #expect(FeatureChatStrings.text("chat.media.openFile", locale: Self.zh) == "打开")
     }
 
-    @Test func notDownloadedFileShowsItsSizeAndTheDownloadHint() {
+    @Test func notDownloadedFileShowsTypeAndSizeWithoutTheDownloadWord() {
         let file = AttachmentRecord(id: "f#0", name: "Quarterly report.pdf", mime: "application/pdf", messageID: "f", index: 0, size: 1_250_000)
-        let idle = ChatMediaText.fileMeta(file, state: .idle, locale: Self.en)
-        let ready = ChatMediaText.fileMeta(file, state: .ready(URL(fileURLWithPath: "/dev/null")), locale: Self.en)
-        #expect(idle != ready)
-        #expect(idle.contains("Tap to download"))
-        #expect(idle.contains("MB") || idle.contains("1.2"))
+        let unsized = AttachmentRecord(id: "f#1", name: "Quarterly report.pdf", mime: "application/pdf", messageID: "f", index: 1, size: nil)
+        for locale in [Self.en, Self.zh] {
+            let idle = ChatMediaText.fileMeta(file, state: .idle, locale: locale)
+            #expect(idle.contains("PDF"))
+            #expect(idle.contains("MB") || idle.contains("1.2"))
+            #expect(ChatMediaText.fileMeta(unsized, state: .idle, locale: locale) == "PDF")
+            for text in [idle, ChatMediaText.fileMeta(unsized, state: .idle, locale: locale)] {
+                #expect(!text.contains(FeatureChatStrings.text("chat.media.download", locale: locale)))
+            }
+        }
     }
 
     @Test func issuedCancelledSendNeverReadsCancelled() {
