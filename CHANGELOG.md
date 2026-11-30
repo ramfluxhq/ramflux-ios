@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Tests: the real-run flows follow the shipped screens on the current toolchain. Flow 04 closes the text selection with the header action ("Done"; "Back" still accepted), and flow 07 reads this device's id from the device Details page (Settings, My devices, This device, Details) instead of a row identifier that no longer exists.
 - The agent detail action is now "Message" (it carried the multi-agent chat label) and opens the direct conversation with the agent through the SDK DM id; long-pressing an agent row offers the same action. New realrun flow `test12b_agentDirectMessage` (needs an agent reachable from the account).
 - 1:1 Voice Calls (`call.media.*` + C ABI v2 SPSC PCM + CallKit + `AVAudioEngine`) and Own & Contact Avatars (`profile.avatar.*` + `contact.avatar.get`) on iOS:
   - Added lock-free real-time SPSC PCM bridge `MediaPCMHandle` (`ramflux_v2_media_capture` / `ramflux_v2_media_render`, 48 kHz mono signed Int16 960-sample frames) in `RamfluxCore` with weak source-only stubs in `CUnavailableCore`.

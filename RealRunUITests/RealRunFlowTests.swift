@@ -281,7 +281,10 @@ final class RealRunFlowTests: RealRunTestCase {
             try tap(button("Select text"), "Select text action")
             guard element("chat-select-text").waitForExistence(timeout: 10) else { throw FlowStop.fail("Select text did not show the message text") }
             snap("04-select-text")
-            try tap(element("chat-select-text-header").buttons["Back"].firstMatch, "close the text selection")
+            // The page header's action reads "Done" (older builds: "Back"); on iOS 26 and 27 alike it is a button in the header.
+            let selectionHeader = element("chat-select-text-header")
+            let closeSelection = selectionHeader.buttons.matching(NSPredicate(format: "label IN {'Done', 'Back'} OR label == %@", t("Done", "完成"))).firstMatch
+            try tap(closeSelection.exists ? closeSelection : button("Done"), "close the text selection")
             notes.append("long press opens the message actions on own and incoming bubbles; Select text works")
             // Edit the first message.
             let edited = first + "-edited"
@@ -334,9 +337,12 @@ final class RealRunFlowTests: RealRunTestCase {
             try openMore()
             try tap(element("more-settings"), "Settings in More")
             try tap(element("settings-devices"), "My devices")
-            let deviceRow = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'device-'")).firstMatch
-            try require(deviceRow, "this device's row", timeout: 30)
-            let phoneDevice = String(deviceRow.identifier.prefix { $0 != " " })
+            // The device id sits on the device's Details page: My devices, This device, Details.
+            try tap(element("settings-device-0"), "This device")
+            try tap(element("settings-device-details"), "device Details")
+            let deviceRow = try require(element("settings-device-id"), "this device's id", timeout: 30)
+            let phoneDevice = String(deviceRow.label.prefix { $0 != " " })
+            guard !phoneDevice.isEmpty else { throw FlowStop.fail("this device's id is empty") }
             let targetJSON = try JSONSerialization.data(withJSONObject: [phoneCommitment, phoneDevice])
             let target = "root~" + targetJSON.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
             let peers = control.get("config")["peers"] as? [String: [String: Any]] ?? [:]
