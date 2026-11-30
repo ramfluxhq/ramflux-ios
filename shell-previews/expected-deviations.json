@@ -1387,7 +1387,7 @@
     },
     "MOB-B02-zh-CN-dark": {
       "status": "deviates",
-      "reason": "Dark proof MOB-DK01. Same deviations as MOB-B02 light; the own bubble is near-black in the app and dark grey (#3A3A38-like) in the design. Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar.",
+      "reason": "Dark proof MOB-DK01. Same deviations as MOB-B02 light; the own bubble is near-black in the app and dark grey (#3A3A38-like) in the design. Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; re-reviewed 2026-12-01 for the media UI fixes: every message row has a 4 pt gap above and below (10 pt between bubbles, as in the design), and the fixture's file is not yet downloaded, so the card shows the download glyph, the state in the meta line and a Download action and is 31 pt taller; with the bottom-anchored timeline the date chip and the rows above the file sit about 50 pt higher than the design; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar.",
       "regions": [
         {
           "rect": [
@@ -1455,38 +1455,6 @@
         },
         {
           "rect": [
-            182,
-            462,
-            28,
-            27
-          ]
-        },
-        {
-          "rect": [
-            26,
-            501,
-            353,
-            187
-          ]
-        },
-        {
-          "rect": [
-            70,
-            710,
-            93,
-            37
-          ]
-        },
-        {
-          "rect": [
-            33,
-            714,
-            22,
-            28
-          ]
-        },
-        {
-          "rect": [
             20,
             778,
             20,
@@ -1516,12 +1484,28 @@
             125,
             9
           ]
+        },
+        {
+          "rect": [
+            183,
+            420,
+            27,
+            15
+          ]
+        },
+        {
+          "rect": [
+            26,
+            462,
+            353,
+            282
+          ]
         }
       ]
     },
     "MOB-B02-zh-CN-light": {
       "status": "deviates",
-      "reason": "Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar.",
+      "reason": "Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; re-reviewed 2026-12-01 for the media UI fixes: every message row has a 4 pt gap above and below (10 pt between bubbles, as in the design), and the fixture's file is not yet downloaded, so the card shows the download glyph, the state in the meta line and a Download action and is 31 pt taller; with the bottom-anchored timeline the date chip and the rows above the file sit about 50 pt higher than the design; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar.",
       "regions": [
         {
           "rect": [
@@ -1589,38 +1573,6 @@
         },
         {
           "rect": [
-            182,
-            462,
-            28,
-            28
-          ]
-        },
-        {
-          "rect": [
-            26,
-            501,
-            353,
-            187
-          ]
-        },
-        {
-          "rect": [
-            70,
-            710,
-            93,
-            37
-          ]
-        },
-        {
-          "rect": [
-            33,
-            714,
-            22,
-            28
-          ]
-        },
-        {
-          "rect": [
             20,
             777,
             21,
@@ -1649,6 +1601,22 @@
             833,
             125,
             9
+          ]
+        },
+        {
+          "rect": [
+            183,
+            420,
+            27,
+            15
+          ]
+        },
+        {
+          "rect": [
+            26,
+            462,
+            353,
+            282
           ]
         }
       ]
