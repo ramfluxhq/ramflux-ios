@@ -33,6 +33,12 @@
             "state": "translated",
             "value": "작업 및 권한"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas y permisos"
+          }
         }
       }
     },
@@ -66,6 +72,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "채팅 선택"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un chat"
           }
         }
       }
@@ -101,6 +113,12 @@
             "state": "translated",
             "value": "작업은 채팅에 속합니다. 실제 로컬 기록을 선택하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las tareas pertenecen a un chat. Selecciona su historial local real."
+          }
         }
       }
     },
@@ -135,6 +153,12 @@
             "state": "translated",
             "value": "권한 및 승인"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permisos y aprobaciones"
+          }
         }
       }
     },
@@ -168,6 +192,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 맥락에는 기록이 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay registros en este contexto"
           }
         }
       }
@@ -204,6 +234,12 @@
             "state": "translated",
             "value": "불러오는 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando"
+          }
         }
       }
     },
@@ -237,6 +273,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "새로 고침"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar"
           }
         }
       }
@@ -272,6 +314,12 @@
             "state": "translated",
             "value": "작업 수락"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar tarea"
+          }
         }
       }
     },
@@ -305,6 +353,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "작업 거절"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar tarea"
           }
         }
       }
@@ -340,6 +394,12 @@
             "state": "translated",
             "value": "작업 취소"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar tarea"
+          }
         }
       }
     },
@@ -373,6 +433,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 작업 동작 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar esta acción de tarea"
           }
         }
       }
@@ -409,6 +475,12 @@
             "state": "translated",
             "value": "확인"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar"
+          }
         }
       }
     },
@@ -443,6 +515,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "닫기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
           }
         }
       }
@@ -479,6 +557,12 @@
             "state": "translated",
             "value": "확인한 버전"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión observada"
+          }
         }
       }
     },
@@ -513,6 +597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "작업"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarea"
           }
         }
       }
@@ -549,6 +639,12 @@
             "state": "translated",
             "value": "채팅"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
+          }
         }
       }
     },
@@ -583,6 +679,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "요청자"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitante"
           }
         }
       }
@@ -619,6 +721,12 @@
             "state": "translated",
             "value": "담당자"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asignado a"
+          }
         }
       }
     },
@@ -653,6 +761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "해결되지 않은 작업 동작"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acción de tarea sin resolver"
           }
         }
       }
@@ -689,6 +803,12 @@
             "state": "translated",
             "value": "원래 동작 확인"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar la acción original"
+          }
         }
       }
     },
@@ -722,6 +842,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "작업 동작을 보냈습니다. 전달은 확인되지 않았습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acción de tarea enviada; la entrega no está confirmada"
           }
         }
       },
@@ -758,6 +884,12 @@
             "state": "translated",
             "value": "작업 결정이 확인되기를 기다리는 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decisión de tarea pendiente de confirmación"
+          }
         }
       }
     },
@@ -791,6 +923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "마지막으로 확인된 데이터입니다. 행동하기 전에 새로 고치세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos datos confirmados; actualiza antes de actuar"
           }
         }
       }
@@ -827,6 +965,12 @@
             "state": "translated",
             "value": "결과 요약"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen del resultado"
+          }
         }
       }
     },
@@ -861,6 +1005,12 @@
             "state": "translated",
             "value": "신뢰할 수 있는 클라이언트에서 개입 검토"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la intervención en un cliente de confianza"
+          }
         }
       }
     },
@@ -894,6 +1044,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "새 에이전트 작업 시작"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar una nueva tarea de agente"
           }
         }
       }
@@ -930,6 +1086,12 @@
             "state": "translated",
             "value": "담당자가 진행을 멈춤"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progreso detenido por el asignado"
+          }
         }
       }
     },
@@ -964,6 +1126,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "제안됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propuesta"
           }
         }
       }
@@ -1000,6 +1168,12 @@
             "state": "translated",
             "value": "진행 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En curso"
+          }
         }
       }
     },
@@ -1034,6 +1208,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "입력이 필요함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesita tu respuesta"
           }
         }
       }
@@ -1070,6 +1250,12 @@
             "state": "translated",
             "value": "완료"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecha"
+          }
         }
       }
     },
@@ -1104,6 +1290,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "실패"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fallida"
           }
         }
       }
@@ -1140,6 +1332,12 @@
             "state": "translated",
             "value": "취소됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelada"
+          }
         }
       }
     },
@@ -1174,6 +1372,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "알 수 없는 상태"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado desconocido"
           }
         }
       }
@@ -1210,6 +1414,12 @@
             "state": "translated",
             "value": "승인 요청"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud de aprobación"
+          }
         }
       }
     },
@@ -1244,6 +1454,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "기존 권한"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permiso existente"
           }
         }
       }
@@ -1280,6 +1496,12 @@
             "state": "translated",
             "value": "서비스"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicio"
+          }
         }
       }
     },
@@ -1314,6 +1536,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "도구"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herramienta"
           }
         }
       }
@@ -1350,6 +1578,12 @@
             "state": "translated",
             "value": "기능"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capacidad"
+          }
         }
       }
     },
@@ -1384,6 +1618,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "도구 범위"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcance de la herramienta"
           }
         }
       }
@@ -1420,6 +1660,12 @@
             "state": "translated",
             "value": "인수 해시"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hash de argumentos"
+          }
         }
       }
     },
@@ -1454,6 +1700,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "만료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caduca"
           }
         }
       }
@@ -1490,6 +1742,12 @@
             "state": "translated",
             "value": "계정"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta"
+          }
         }
       }
     },
@@ -1525,6 +1783,12 @@
             "state": "translated",
             "value": "상태"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado"
+          }
         }
       }
     },
@@ -1558,6 +1822,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 휴대폰에서는 승인할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pueden dar aprobaciones en este teléfono."
           }
         }
       },
@@ -1595,6 +1865,12 @@
             "state": "translated",
             "value": "작업 시작"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar tarea"
+          }
         }
       }
     },
@@ -1629,6 +1905,12 @@
             "state": "translated",
             "value": "대기 중인 항목 보기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver elementos pendientes"
+          }
         }
       }
     },
@@ -1662,6 +1944,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "한 단계를 허용해도 전체 작업이 완료되는 것은 아닙니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir un paso no significa que la tarea completa haya terminado."
           }
         }
       }
@@ -1698,6 +1986,12 @@
             "state": "translated",
             "value": "결정 영수증"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibo de la decisión"
+          }
         }
       }
     },
@@ -1732,6 +2026,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "결정 전달"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega de la decisión"
           }
         }
       }
@@ -1768,6 +2068,12 @@
             "state": "translated",
             "value": "결정"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decisión"
+          }
         }
       }
     },
@@ -1802,6 +2108,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "작업 단계"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso de la tarea"
           }
         }
       }
@@ -1838,6 +2150,12 @@
             "state": "translated",
             "value": "취소됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revocado"
+          }
         }
       }
     },
@@ -1872,6 +2190,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "취소 표시 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No marcado como revocado"
           }
         }
       }
@@ -1908,6 +2232,12 @@
             "state": "translated",
             "value": "대기 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendiente"
+          }
         }
       }
     },
@@ -1942,6 +2272,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "승인됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobado"
           }
         }
       }
@@ -1978,6 +2314,12 @@
             "state": "translated",
             "value": "거부됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denegado"
+          }
         }
       }
     },
@@ -2012,6 +2354,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보냄"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviada"
           }
         }
       }
@@ -2048,6 +2396,12 @@
             "state": "translated",
             "value": "적용됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicado"
+          }
         }
       }
     },
@@ -2082,6 +2436,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "거절됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazado"
           }
         }
       }
@@ -2118,6 +2478,12 @@
             "state": "translated",
             "value": "실패"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fallido"
+          }
         }
       }
     },
@@ -2151,6 +2517,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "결정 전달 재시도 횟수를 모두 사용함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se agotaron los reintentos de entrega de la decisión"
           }
         }
       }
@@ -2186,6 +2558,12 @@
             "state": "translated",
             "value": "전송 경로를 사용할 수 없음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transporte no disponible"
+          }
         }
       }
     },
@@ -2219,6 +2597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "개입이 종료됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervención cerrada"
           }
         }
       }
@@ -2254,6 +2638,12 @@
             "state": "translated",
             "value": "잘못된 결정"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decisión no válida"
+          }
         }
       }
     },
@@ -2288,6 +2678,12 @@
             "state": "translated",
             "value": "결정 제출 충돌"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflicto al enviar la decisión"
+          }
         }
       }
     },
@@ -2319,6 +2715,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@ · %3$@"
@@ -2358,6 +2760,12 @@
             "state": "translated",
             "value": "범위"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcance"
+          }
         }
       }
     },
@@ -2392,6 +2800,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "승인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobar"
           }
         }
       }
@@ -2428,6 +2842,12 @@
             "state": "translated",
             "value": "거부"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denegar"
+          }
         }
       }
     },
@@ -2462,6 +2882,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 요청을 승인하려면 이 휴대폰이 아직 만들 수 없는 앱 서명이 필요합니다. 그래도 거부할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobar esta solicitud requiere una firma de la app que este teléfono aún no puede generar. Aún puedes denegarla."
           }
         }
       }
@@ -2498,6 +2924,12 @@
             "state": "translated",
             "value": "이 요청을 승인할까요?"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Aprobar esta solicitud?"
+          }
         }
       }
     },
@@ -2532,6 +2964,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 요청을 거부할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Denegar esta solicitud?"
           }
         }
       }
@@ -2568,6 +3006,12 @@
             "state": "translated",
             "value": "%2$@의 %1$@ 승인"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobar %1$@ de %2$@"
+          }
         }
       }
     },
@@ -2602,6 +3046,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%2$@의 %1$@ 거부"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denegar %1$@ de %2$@"
           }
         }
       }

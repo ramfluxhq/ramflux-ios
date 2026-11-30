@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "연락처를 찾을 수 없습니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han encontrado contactos"
+          }
         }
       }
     },
@@ -68,6 +74,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "일괄 작업"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones por lotes"
           }
         }
       }
@@ -104,6 +116,12 @@
             "state": "translated",
             "value": "모르는 사람의 요청"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud de un desconocido"
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 연락처의 보안 번호를 표시할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los detalles de seguridad no están disponibles para este contacto."
           }
         }
       }
@@ -174,6 +198,12 @@
             "state": "translated",
             "value": "신원 미확인"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identidad no verificada"
+          }
         }
       }
     },
@@ -208,6 +238,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "확인되지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No verificado"
           }
         }
       }
@@ -244,6 +280,12 @@
             "state": "translated",
             "value": "차단"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear"
+          }
         }
       }
     },
@@ -278,6 +320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "요청이 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay solicitudes"
           }
         }
       }
@@ -314,6 +362,12 @@
             "state": "translated",
             "value": "연락처"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacto"
+          }
         }
       }
     },
@@ -348,6 +402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 번호를 비교했습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He comparado este número"
           }
         }
       }
@@ -384,6 +444,12 @@
             "state": "translated",
             "value": "요청을 보낸다고 상대 계정이 확인되는 것은 아닙니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una solicitud no verifica la otra cuenta."
+          }
         }
       }
     },
@@ -418,6 +484,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "모르는 사람"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconocidos"
           }
         }
       }
@@ -454,6 +526,12 @@
             "state": "translated",
             "value": "확인됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificado"
+          }
         }
       }
     },
@@ -488,6 +566,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 결정을 이 받은 요청에 적용할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Aplicar esta decisión a esta solicitud recibida?"
           }
         }
       }
@@ -524,6 +608,12 @@
             "state": "translated",
             "value": "신원이 변경되었습니다. 보안 번호 전체를 다시 비교하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La identidad ha cambiado. Compara de nuevo el número completo."
+          }
         }
       }
     },
@@ -558,6 +648,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "연락처 필터링"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar contactos"
           }
         }
       }
@@ -594,6 +690,12 @@
             "state": "translated",
             "value": "첫 연락 · 신원 미확인"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primer contacto · identidad no verificada"
+          }
         }
       }
     },
@@ -628,6 +730,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "답장해도 요청을 수락하거나 연락처를 추가하지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder no acepta la solicitud ni añade un contacto."
           }
         }
       }
@@ -664,6 +772,12 @@
             "state": "translated",
             "value": "보낸 요청"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitudes enviadas"
+          }
         }
       }
     },
@@ -698,6 +812,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "수락"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar"
           }
         }
       }
@@ -734,6 +854,12 @@
             "state": "translated",
             "value": "보안 번호"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de seguridad"
+          }
         }
       }
     },
@@ -768,6 +894,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "신원 확인됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identidad verificada"
           }
         }
       }
@@ -804,6 +936,12 @@
             "state": "translated",
             "value": "다른 신뢰할 수 있는 방법으로 이 번호를 비교하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara este número por otro canal de confianza."
+          }
         }
       }
     },
@@ -838,6 +976,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "추가"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir"
           }
         }
       }
@@ -874,6 +1018,12 @@
             "state": "translated",
             "value": "연락처 추가"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir contacto"
+          }
         }
       }
     },
@@ -908,6 +1058,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보안 번호 보기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver número de seguridad"
           }
         }
       }
@@ -944,6 +1100,12 @@
             "state": "translated",
             "value": "결정 적용 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicando decisión"
+          }
         }
       }
     },
@@ -978,6 +1140,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "거절"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar"
           }
         }
       }
@@ -1014,6 +1182,12 @@
             "state": "translated",
             "value": "연락처 요청 보내기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar solicitud de contacto"
+          }
         }
       }
     },
@@ -1048,6 +1222,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "연락처를 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando contactos"
           }
         }
       }
@@ -1084,6 +1264,12 @@
             "state": "translated",
             "value": "이 요청은 더 이상 없습니다. 현재 상태를 보려면 새로고침하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta solicitud ya no existe. Actualiza para ver su estado actual."
+          }
         }
       }
     },
@@ -1118,6 +1304,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "연락처"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactos"
           }
         }
       }
@@ -1154,6 +1346,12 @@
             "state": "translated",
             "value": "신고"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denunciar"
+          }
         }
       }
     },
@@ -1188,6 +1386,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "답장"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder"
           }
         }
       }
@@ -1224,6 +1428,12 @@
             "state": "translated",
             "value": "원래 연락처 작업 확인"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar la acción de contacto original"
+          }
         }
       }
     },
@@ -1258,6 +1468,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정 주소, @사용자명 또는 연락처 카드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección de cuenta, @usuario o tarjeta de contacto"
           }
         }
       }
@@ -1294,6 +1510,12 @@
             "state": "translated",
             "value": "계정 주소로 연락처를 추가하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un contacto con su dirección de cuenta."
+          }
         }
       }
     },
@@ -1328,6 +1550,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 연락처를 사용할 수 없습니다. 연락처를 새로고침하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este contacto no está disponible. Actualiza tus contactos."
           }
         }
       }
@@ -1364,6 +1592,12 @@
             "state": "translated",
             "value": "이 요청을 수락하고 이 계정을 연락처에 추가할까요?"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Aceptar esta solicitud y añadir esta cuenta a tus contactos?"
+          }
         }
       }
     },
@@ -1398,6 +1632,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 계정에 대한 요청이 여기에 표시됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí aparecerán las solicitudes para esta cuenta."
           }
         }
       }
@@ -1434,6 +1674,12 @@
             "state": "translated",
             "value": "보낸 요청 · %@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud enviada · %@"
+          }
         }
       }
     },
@@ -1465,6 +1711,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@ · %3$@"
@@ -1504,6 +1756,12 @@
             "state": "translated",
             "value": "연락처 삭제"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar contacto"
+          }
         }
       }
     },
@@ -1538,6 +1796,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "연락처 차단"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear contacto"
           }
         }
       }
@@ -1574,6 +1838,12 @@
             "state": "translated",
             "value": "연락처 차단 해제"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear contacto"
+          }
         }
       }
     },
@@ -1608,6 +1878,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "차단됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado"
           }
         }
       }
@@ -1644,6 +1920,12 @@
             "state": "translated",
             "value": "이 연락처를 삭제할까요? 나중에 새 요청으로 다시 추가할 수 있습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este contacto? Podrás volver a añadirlo más tarde con una nueva solicitud."
+          }
         }
       }
     },
@@ -1678,6 +1960,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 연락처를 차단할까요? 차단 해제할 때까지 나에게 연락할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Bloquear este contacto? No podrá contactar contigo hasta que lo desbloquees."
           }
         }
       }
@@ -1714,6 +2002,12 @@
             "state": "translated",
             "value": "이 연락처의 차단을 해제할까요? 다시 나에게 연락할 수 있습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desbloquear este contacto? Podrá volver a contactar contigo."
+          }
         }
       }
     },
@@ -1748,6 +2042,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 보안 번호를 확인됨으로 표시할까요? 신뢰할 수 있는 방법으로 모든 자리가 일치했을 때만 확인하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Marcar este número de seguridad como verificado? Confírmalo solo si todas las cifras coincidieron por un canal de confianza."
           }
         }
       }
@@ -1784,6 +2084,12 @@
             "state": "translated",
             "value": "변경 적용 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicando cambio"
+          }
         }
       }
     },
@@ -1818,6 +2124,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "더 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando más"
           }
         }
       }
@@ -1854,6 +2166,12 @@
             "state": "translated",
             "value": "이 번호를 확인됨으로 표시했습니다. 신원이 바뀌면 다시 비교하라는 안내가 표시됩니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has marcado este número como verificado. Si la identidad cambia, se te pedirá que vuelvas a comparar."
+          }
         }
       }
     },
@@ -1888,6 +2206,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 연락처 카드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi tarjeta de contacto"
           }
         }
       }
@@ -1924,6 +2248,12 @@
             "state": "translated",
             "value": "이 카드를 추가하는 사람은 내 홈 노드를 통해 나에게 연락할 수 있습니다. 카드는 7일 후 만료됩니다. 새 카드가 필요하면 이 화면을 다시 여세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quien añada esta tarjeta podrá contactar contigo a través de tu nodo de inicio. Caduca a los siete días; vuelve a abrir esta pantalla para obtener una nueva."
+          }
         }
       }
     },
@@ -1958,6 +2288,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 연락처 카드의 QR 코드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código QR de tu tarjeta de contacto"
           }
         }
       }
@@ -1994,6 +2330,12 @@
             "state": "translated",
             "value": "연락처 카드 공유"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir tarjeta de contacto"
+          }
         }
       }
     },
@@ -2028,6 +2370,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "텍스트 형식의 카드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjeta en texto"
           }
         }
       }
@@ -2064,6 +2412,12 @@
             "state": "translated",
             "value": "@%@ 찾음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrado @%@"
+          }
         }
       }
     },
@@ -2098,6 +2452,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "연락처 요청 보내기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar solicitud de contacto"
           }
         }
       }
@@ -2134,6 +2494,12 @@
             "state": "translated",
             "value": "찾기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
         }
       }
     },
@@ -2168,6 +2534,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "찾는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando…"
           }
         }
       }

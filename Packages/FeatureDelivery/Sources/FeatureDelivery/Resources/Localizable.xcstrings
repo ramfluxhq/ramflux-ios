@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "메시지 전달"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega de mensajes"
+          }
         }
       }
     },
@@ -68,6 +74,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "상태"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado"
           }
         }
       }
@@ -104,6 +116,12 @@
             "state": "translated",
             "value": "마지막 깨움"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última activación"
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este iPhone"
           }
         }
       }
@@ -174,6 +198,12 @@
             "state": "translated",
             "value": "백그라운드"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segundo plano"
+          }
         }
       }
     },
@@ -208,6 +238,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ramflux가 확인하지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No comprobado por Ramflux"
           }
         }
       }
@@ -244,6 +280,12 @@
             "state": "translated",
             "value": "통화"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamadas"
+          }
         }
       }
     },
@@ -278,6 +320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "자가 진단"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autocomprobación"
           }
         }
       }
@@ -314,6 +362,12 @@
             "state": "translated",
             "value": "노드에 등록 대기 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando registrarse en tu nodo"
+          }
         }
       }
     },
@@ -348,6 +402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "준비됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
           }
         }
       }
@@ -384,6 +444,12 @@
             "state": "translated",
             "value": "이 빌드에서 구성되지 않음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No configurado en esta versión"
+          }
         }
       }
     },
@@ -418,6 +484,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "중앙 서비스를 기다리는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando al servicio central"
           }
         }
       }
@@ -454,6 +526,12 @@
             "state": "translated",
             "value": "노드가 푸시 알림을 보내지 않음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu nodo no envía notificaciones push"
+          }
         }
       }
     },
@@ -488,6 +566,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple에 등록하지 못함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo registrar en Apple"
           }
         }
       }
@@ -524,6 +608,12 @@
             "state": "translated",
             "value": "알림이 꺼져 있음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones están desactivadas"
+          }
         }
       }
     },
@@ -558,6 +648,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "등록에 실패해 다시 시도 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de registro; reintentando"
           }
         }
       }
@@ -594,6 +690,12 @@
             "state": "translated",
             "value": "메시지"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje"
+          }
         }
       }
     },
@@ -628,6 +730,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "테스트"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba"
           }
         }
       }
@@ -664,6 +772,12 @@
             "state": "translated",
             "value": "통화"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada"
+          }
         }
       }
     },
@@ -698,6 +812,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "지우기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar"
           }
         }
       }
@@ -734,6 +854,12 @@
             "state": "translated",
             "value": "없음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca"
+          }
         }
       }
     },
@@ -768,6 +894,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "방금"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Justo ahora"
           }
         }
       }
@@ -804,6 +936,12 @@
             "state": "translated",
             "value": "알림 허용"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones permitidas"
+          }
         }
       }
     },
@@ -838,6 +976,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "잠금 화면"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla de bloqueo"
           }
         }
       }
@@ -874,6 +1018,12 @@
             "state": "translated",
             "value": "알림 센터"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centro de notificaciones"
+          }
         }
       }
     },
@@ -908,6 +1058,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "배너"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banners"
           }
         }
       }
@@ -944,6 +1100,12 @@
             "state": "translated",
             "value": "사운드"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonidos"
+          }
         }
       }
     },
@@ -978,6 +1140,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "배지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insignias"
           }
         }
       }
@@ -1014,6 +1182,12 @@
             "state": "translated",
             "value": "시간에 민감"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo sensible"
+          }
         }
       }
     },
@@ -1048,6 +1222,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "예약 요약"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen programado"
           }
         }
       }
@@ -1084,6 +1264,12 @@
             "state": "translated",
             "value": "메시지가 요약 시간까지 보류될 수 있습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los mensajes pueden retenerse hasta tu resumen."
+          }
         }
       }
     },
@@ -1118,6 +1304,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "미리보기 표시"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar vistas previas"
           }
         }
       }
@@ -1154,6 +1346,12 @@
             "state": "translated",
             "value": "항상"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siempre"
+          }
         }
       }
     },
@@ -1188,6 +1386,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "잠금 해제 시"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al desbloquear"
           }
         }
       }
@@ -1224,6 +1428,12 @@
             "state": "translated",
             "value": "안 함"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca"
+          }
         }
       }
     },
@@ -1258,6 +1468,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "켜짐"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
           }
         }
       }
@@ -1294,6 +1510,12 @@
             "state": "translated",
             "value": "꺼짐"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado"
+          }
         }
       }
     },
@@ -1328,6 +1550,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "지원되지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No compatible"
           }
         }
       }
@@ -1364,6 +1592,12 @@
             "state": "translated",
             "value": "백그라운드 앱 새로 고침"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización de apps en segundo plano"
+          }
         }
       }
     },
@@ -1398,6 +1632,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "저전력 모드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo de bajo consumo"
           }
         }
       }
@@ -1434,6 +1674,12 @@
             "state": "translated",
             "value": "다른 기기에서 읽음 처리한 알림 지우기가 늦어질 수 있습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar en otro dispositivo puede tardar más."
+          }
         }
       }
     },
@@ -1468,6 +1714,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "켜짐"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
           }
         }
       }
@@ -1504,6 +1756,12 @@
             "state": "translated",
             "value": "꺼짐"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado"
+          }
         }
       }
     },
@@ -1538,6 +1796,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "제한됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restringido"
           }
         }
       }
@@ -1574,6 +1838,12 @@
             "state": "translated",
             "value": "집중 모드: Ramflux를 허용하거나 시간에 민감을 켜세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concentración: permite Ramflux o activa Tiempo sensible."
+          }
         }
       }
     },
@@ -1608,6 +1878,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ramflux를 위로 밀어 닫으면 메시지 알림은 계속 오지만, 지우기는 앱을 다시 열 때까지 기다립니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si cierras Ramflux deslizando, los mensajes siguen notificándose, pero las acciones de borrado esperan a que lo abras."
           }
         }
       }
@@ -1644,6 +1920,12 @@
             "state": "translated",
             "value": "iPhone에서 통화를 사용할 수 있을 때까지 수신 통화는 알림으로 표시됩니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llamadas entrantes aparecen como notificación hasta que las llamadas estén disponibles en iPhone."
+          }
         }
       }
     },
@@ -1678,6 +1960,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "테스트 알림 보내기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar una notificación de prueba"
           }
         }
       }
@@ -1714,6 +2002,12 @@
             "state": "translated",
             "value": "iPhone을 잠그세요. 알림은 5초 후에 도착합니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquea tu iPhone; la notificación llegará en 5 segundos."
+          }
         }
       }
     },
@@ -1748,6 +2042,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "전송됨. 지금 iPhone을 잠그세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado. Bloquea tu iPhone ahora."
           }
         }
       }
@@ -1784,6 +2084,12 @@
             "state": "translated",
             "value": "알림이 꺼져 있어 테스트를 표시할 수 없습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones están desactivadas, así que no se pudo mostrar la prueba."
+          }
         }
       }
     },
@@ -1818,6 +2124,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone 설정이나 노드의 푸시 제한 때문에 발생할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede deberse a los ajustes del iPhone o a los límites push de tu nodo."
           }
         }
       }

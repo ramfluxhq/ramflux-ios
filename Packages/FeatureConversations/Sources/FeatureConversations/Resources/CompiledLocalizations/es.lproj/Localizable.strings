@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.tab.contacts</key>
+	<string>Contactos</string>
+	<key>common.tab.messages</key>
+	<string>Chats</string>
+	<key>contacts.strangers.title</key>
+	<string>Desconocidos</string>
+	<key>conversations.account.subtitle</key>
+	<string>%@ · Cuenta actual</string>
+	<key>conversations.action.more</key>
+	<string>Más</string>
+	<key>conversations.action.new</key>
+	<string>Nuevo chat</string>
+	<key>conversations.empty.action</key>
+	<string>Añadir contacto</string>
+	<key>conversations.empty.message</key>
+	<string>Añade un contacto para empezar un chat. Cuando lo acepte, el chat aparecerá aquí.</string>
+	<key>conversations.empty.title</key>
+	<string>Aún no hay chats</string>
+	<key>conversations.failure.retry</key>
+	<string>Reintentar</string>
+	<key>conversations.forward.empty</key>
+	<string>Todavía no hay otros chats</string>
+	<key>conversations.forward.title</key>
+	<string>Reenviar a</string>
+	<key>conversations.loading</key>
+	<string>Cargando chats</string>
+	<key>conversations.loadingMore</key>
+	<string>Cargando más chats</string>
+	<key>conversations.order.note</key>
+	<string>Ordenados por actividad reciente entre los chats cargados hasta ahora.</string>
+	<key>conversations.search.empty</key>
+	<string>Ningún chat coincide.</string>
+	<key>conversations.search.placeholder</key>
+	<string>Buscar chats</string>
+	<key>conversations.time.yesterday</key>
+	<string>Ayer</string>
+</dict>
+</plist>

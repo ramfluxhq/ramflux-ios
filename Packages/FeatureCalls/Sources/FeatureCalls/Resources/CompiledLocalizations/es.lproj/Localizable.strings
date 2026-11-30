@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>calls.account</key>
+	<string>Cuenta</string>
+	<key>calls.active</key>
+	<string>Señalización activa</string>
+	<key>calls.answer</key>
+	<string>Responder</string>
+	<key>calls.answered</key>
+	<string>Respondida</string>
+	<key>calls.answered_elsewhere</key>
+	<string>Respondida en otro dispositivo</string>
+	<key>calls.applying</key>
+	<string>Aplicando la acción de señalización</string>
+	<key>calls.authority_refused</key>
+	<string>La autoridad de identidad rechazó la llamada</string>
+	<key>calls.authority_unavailable</key>
+	<string>La autoridad de identidad actual no está disponible</string>
+	<key>calls.busy</key>
+	<string>Ocupado</string>
+	<key>calls.cancel</key>
+	<string>Cancelar</string>
+	<key>calls.cancelled</key>
+	<string>Cancelada</string>
+	<key>calls.completed</key>
+	<string>Completada</string>
+	<key>calls.confirm</key>
+	<string>Confirmar esta acción de llamada</string>
+	<key>calls.connecting</key>
+	<string>Conectando la señalización</string>
+	<key>calls.connectionLost.message</key>
+	<string>Intentando reconectar. La llamada terminará si la conexión no vuelve.</string>
+	<key>calls.connectionLost.title</key>
+	<string>Conexión perdida</string>
+	<key>calls.control.camera</key>
+	<string>Cámara</string>
+	<key>calls.control.cameraOff</key>
+	<string>Cámara desactivada</string>
+	<key>calls.control.mute</key>
+	<string>Silenciar</string>
+	<key>calls.control.speaker</key>
+	<string>Altavoz</string>
+	<key>calls.control.switchCamera</key>
+	<string>Cambiar</string>
+	<key>calls.control.unmute</key>
+	<string>Activar micrófono</string>
+	<key>calls.control.unsupported</key>
+	<string>No compatible en este teléfono.</string>
+	<key>calls.conversation</key>
+	<string>Chat</string>
+	<key>calls.created</key>
+	<string>Iniciada</string>
+	<key>calls.daemon_restarted</key>
+	<string>Algo salió mal. Inténtalo de nuevo.</string>
+	<key>calls.decline</key>
+	<string>Rechazar llamada</string>
+	<key>calls.declined</key>
+	<string>Rechazada</string>
+	<key>calls.denied</key>
+	<string>Denegado</string>
+	<key>calls.dial</key>
+	<string>Llamada de voz</string>
+	<key>calls.duration</key>
+	<string>Duración</string>
+	<key>calls.empty</key>
+	<string>No hay registros de llamadas</string>
+	<key>calls.empty.message</key>
+	<string>Aquí aparecerán los registros de llamadas de esta cuenta.</string>
+	<key>calls.endReason</key>
+	<string>Motivo de finalización</string>
+	<key>calls.ended</key>
+	<string>Llamada terminada</string>
+	<key>calls.endedAt</key>
+	<string>Finalizada</string>
+	<key>calls.failed</key>
+	<string>Fallida</string>
+	<key>calls.failed.message</key>
+	<string>La llamada no se pudo completar.</string>
+	<key>calls.failed.title</key>
+	<string>Llamada fallida</string>
+	<key>calls.filter</key>
+	<string>Filtrar historial de llamadas</string>
+	<key>calls.granted</key>
+	<string>Permitido</string>
+	<key>calls.hangup</key>
+	<string>Finalizar llamada</string>
+	<key>calls.history</key>
+	<string>Historial de llamadas</string>
+	<key>calls.id</key>
+	<string>ID de llamada</string>
+	<key>calls.incoming</key>
+	<string>Entrante</string>
+	<key>calls.incoming.cannotAnswer</key>
+	<string>Esta versión no puede responder llamadas en este teléfono. Puedes rechazar la llamada o responderla en otro dispositivo.</string>
+	<key>calls.incoming_ringing</key>
+	<string>Llamada entrante</string>
+	<key>calls.loading</key>
+	<string>Cargando llamadas</string>
+	<key>calls.localFailure</key>
+	<string>Error en este dispositivo</string>
+	<key>calls.media_lease_expired</key>
+	<string>La autorización de medios ha caducado</string>
+	<key>calls.microphone</key>
+	<string>Acceso al micrófono</string>
+	<key>calls.missed</key>
+	<string>Perdida</string>
+	<key>calls.mute</key>
+	<string>Silenciar micrófono</string>
+	<key>calls.noAudio</key>
+	<string>Los controles de audio no están disponibles en este teléfono. El estado de señalización no indica el estado del micrófono ni del altavoz.</string>
+	<key>calls.offline.message</key>
+	<string>Las llamadas necesitan conexión con tu nodo. Inténtalo de nuevo cuando estés en línea.</string>
+	<key>calls.offline.title</key>
+	<string>Sin conexión</string>
+	<key>calls.outgoing</key>
+	<string>Saliente</string>
+	<key>calls.outgoing_ringing</key>
+	<string>Llamada saliente · sonando</string>
+	<key>calls.peer</key>
+	<string>Cuenta del otro</string>
+	<key>calls.peerFailure</key>
+	<string>Error notificado por el otro extremo</string>
+	<key>calls.pending</key>
+	<string>Hay una acción de señalización sin resolver</string>
+	<key>calls.permission.camera.message</key>
+	<string>Permite el acceso a la cámara en Ajustes para compartir tu vídeo en las llamadas.</string>
+	<key>calls.permission.camera.title</key>
+	<string>Hace falta acceso a la cámara</string>
+	<key>calls.permission.message</key>
+	<string>El acceso al micrófono se gestiona en Ajustes de iOS. Esta pantalla lee el permiso actual sin pedir acceso.</string>
+	<key>calls.permission.microphone.message</key>
+	<string>Permite el acceso al micrófono en Ajustes para que la otra persona te oiga.</string>
+	<key>calls.permission.microphone.title</key>
+	<string>Hace falta acceso al micrófono</string>
+	<key>calls.permission.notNow</key>
+	<string>Ahora no</string>
+	<key>calls.permissionUnavailable</key>
+	<string>Estado del permiso no disponible</string>
+	<key>calls.permissions</key>
+	<string>Permisos del sistema</string>
+	<key>calls.reasonUnknown</key>
+	<string>Motivo no disponible</string>
+	<key>calls.reconcile</key>
+	<string>Comprobar la acción de señalización original</string>
+	<key>calls.refresh</key>
+	<string>Actualizar</string>
+	<key>calls.relay_unavailable</key>
+	<string>Relé de voz no disponible</string>
+	<key>calls.review</key>
+	<string>Revisar acción de señalización</string>
+	<key>calls.row.detail</key>
+	<string>%1$@ · %2$@ · %3$@</string>
+	<key>calls.row.summary</key>
+	<string>%1$@ · %2$@</string>
+	<key>calls.sequence</key>
+	<string>Versión de llamada observada</string>
+	<key>calls.settings</key>
+	<string>Abrir Ajustes de iOS</string>
+	<key>calls.share</key>
+	<string>Compartir pantalla</string>
+	<key>calls.signaling_unavailable</key>
+	<string>Señalización no disponible</string>
+	<key>calls.speaker</key>
+	<string>Altavoz</string>
+	<key>calls.stage.connecting</key>
+	<string>Conectando…</string>
+	<key>calls.stage.connectionLost</key>
+	<string>Reconectando…</string>
+	<key>calls.stage.ended</key>
+	<string>Llamada terminada</string>
+	<key>calls.stage.failed</key>
+	<string>Llamada fallida</string>
+	<key>calls.stage.inCall</key>
+	<string>En llamada</string>
+	<key>calls.stage.incoming</key>
+	<string>Llamada de voz entrante</string>
+	<key>calls.stage.outgoing</key>
+	<string>Llamando…</string>
+	<key>calls.stale</key>
+	<string>Último estado de llamada confirmado. Actualiza antes de aplicar una acción.</string>
+	<key>calls.start</key>
+	<string>Iniciar llamada de voz</string>
+	<key>calls.start.video</key>
+	<string>Videollamada</string>
+	<key>calls.start.voice</key>
+	<string>Llamada de voz</string>
+	<key>calls.timeout</key>
+	<string>Sin respuesta</string>
+	<key>calls.title</key>
+	<string>Llamadas</string>
+	<key>calls.unavailable.message</key>
+	<string>Las llamadas de voz y vídeo no están disponibles en esta versión. Puedes ver tu historial de llamadas y rechazar o finalizar llamadas.</string>
+	<key>calls.unavailable.title</key>
+	<string>Las llamadas no están disponibles</string>
+	<key>calls.undetermined</key>
+	<string>No solicitado</string>
+	<key>calls.unknown</key>
+	<string>Estado de la llamada no disponible</string>
+	<key>calls.video.unavailable</key>
+	<string>Las videollamadas todavía no están disponibles.</string>
+	<key>calls.wake.caller</key>
+	<string>Llamada de Ramflux</string>
+</dict>
+</plist>

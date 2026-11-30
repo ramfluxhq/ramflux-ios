@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "수신 전화"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada entrante"
+          }
         }
       }
     },
@@ -68,6 +74,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "새 메시지를 받으려면 iPhone을 잠금 해제하세요"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea tu iPhone para recibir mensajes nuevos"
           }
         }
       }
@@ -104,6 +116,12 @@
             "state": "translated",
             "value": "새 메시지"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje nuevo"
+          }
         }
       }
     },
@@ -139,6 +157,12 @@
             "state": "translated",
             "value": "부재중 전화"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada perdida"
+          }
         }
       }
     },
@@ -173,6 +197,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "테스트 알림"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificación de prueba"
           }
         }
       }

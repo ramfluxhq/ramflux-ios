@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>background.late</key>
+	<string>Borrar en otro dispositivo puede tardar más.</string>
+	<key>background.lowPower</key>
+	<string>Modo de bajo consumo</string>
+	<key>background.refresh</key>
+	<string>Actualización de apps en segundo plano</string>
+	<key>calls.interim</key>
+	<string>Las llamadas entrantes aparecen como notificación hasta que las llamadas estén disponibles en iPhone.</string>
+	<key>guidance.focus</key>
+	<string>Concentración: permite Ramflux o activa Tiempo sensible.</string>
+	<key>guidance.swipe</key>
+	<string>Si cierras Ramflux deslizando, los mensajes siguen notificándose, pero las acciones de borrado esperan a que lo abras.</string>
+	<key>late</key>
+	<string>Puede deberse a los ajustes del iPhone o a los límites push de tu nodo.</string>
+	<key>phone.allowed</key>
+	<string>Notificaciones permitidas</string>
+	<key>phone.badges</key>
+	<string>Insignias</string>
+	<key>phone.banners</key>
+	<string>Banners</string>
+	<key>phone.lockScreen</key>
+	<string>Pantalla de bloqueo</string>
+	<key>phone.notificationCenter</key>
+	<string>Centro de notificaciones</string>
+	<key>phone.previews</key>
+	<string>Mostrar vistas previas</string>
+	<key>phone.scheduledSummary</key>
+	<string>Resumen programado</string>
+	<key>phone.sounds</key>
+	<string>Sonidos</string>
+	<key>phone.summaryOn</key>
+	<string>Los mensajes pueden retenerse hasta tu resumen.</string>
+	<key>phone.timeSensitive</key>
+	<string>Tiempo sensible</string>
+	<key>previews.always</key>
+	<string>Siempre</string>
+	<key>previews.never</key>
+	<string>Nunca</string>
+	<key>previews.whenUnlocked</key>
+	<string>Al desbloquear</string>
+	<key>refresh.disabled</key>
+	<string>Desactivado</string>
+	<key>refresh.enabled</key>
+	<string>Activado</string>
+	<key>refresh.restricted</key>
+	<string>Restringido</string>
+	<key>section.background</key>
+	<string>Segundo plano</string>
+	<key>section.calls</key>
+	<string>Llamadas</string>
+	<key>section.guidance</key>
+	<string>No comprobado por Ramflux</string>
+	<key>section.lastWake</key>
+	<string>Última activación</string>
+	<key>section.phone</key>
+	<string>Este iPhone</string>
+	<key>section.selfTest</key>
+	<string>Autocomprobación</string>
+	<key>section.status</key>
+	<string>Estado</string>
+	<key>selfTest.action</key>
+	<string>Enviar una notificación de prueba</string>
+	<key>selfTest.failed</key>
+	<string>Las notificaciones están desactivadas, así que no se pudo mostrar la prueba.</string>
+	<key>selfTest.hint</key>
+	<string>Bloquea tu iPhone; la notificación llegará en 5 segundos.</string>
+	<key>selfTest.sent</key>
+	<string>Enviado. Bloquea tu iPhone ahora.</string>
+	<key>status.appleFailed</key>
+	<string>No se pudo registrar en Apple</string>
+	<key>status.notConfigured</key>
+	<string>No configurado en esta versión</string>
+	<key>status.notificationsOff</key>
+	<string>Las notificaciones están desactivadas</string>
+	<key>status.pending</key>
+	<string>Esperando registrarse en tu nodo</string>
+	<key>status.ready</key>
+	<string>Listo</string>
+	<key>status.retrying</key>
+	<string>Error de registro; reintentando</string>
+	<key>status.serverNoPush</key>
+	<string>Tu nodo no envía notificaciones push</string>
+	<key>status.waitingForCentre</key>
+	<string>Esperando al servicio central</string>
+	<key>title</key>
+	<string>Entrega de mensajes</string>
+	<key>value.notSupported</key>
+	<string>No compatible</string>
+	<key>value.off</key>
+	<string>Desactivado</string>
+	<key>value.on</key>
+	<string>Activado</string>
+	<key>wake.call</key>
+	<string>Llamada</string>
+	<key>wake.clear</key>
+	<string>Borrar</string>
+	<key>wake.justNow</key>
+	<string>Justo ahora</string>
+	<key>wake.message</key>
+	<string>Mensaje</string>
+	<key>wake.never</key>
+	<string>Nunca</string>
+	<key>wake.test</key>
+	<string>Prueba</string>
+</dict>
+</plist>

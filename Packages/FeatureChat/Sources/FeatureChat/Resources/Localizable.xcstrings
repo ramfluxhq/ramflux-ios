@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "반응 추가"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reaccionar"
+          }
         }
       }
     },
@@ -68,6 +74,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "메시지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje"
           }
         }
       }
@@ -104,6 +116,12 @@
             "state": "translated",
             "value": "이 채팅의 메시지가 여기에 표시됩니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí aparecerán los mensajes de este chat."
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "편집"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
           }
         }
       }
@@ -174,6 +198,12 @@
             "state": "translated",
             "value": "다른 사람의 기기에 있는 사본은 지워지지 않습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto no borra las copias de los dispositivos de otras personas."
+          }
         }
       }
     },
@@ -208,6 +238,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 메시지는 삭제되었습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mensaje se ha eliminado"
           }
         }
       }
@@ -244,6 +280,12 @@
             "state": "translated",
             "value": "통화 기록"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de llamadas"
+          }
         }
       }
     },
@@ -278,6 +320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "원래 전송 다시 시도"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar el envío original"
           }
         }
       }
@@ -314,6 +362,12 @@
             "state": "translated",
             "value": "메시지 삭제"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar mensaje"
+          }
         }
       }
     },
@@ -348,6 +402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 기기에서 삭제할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar de tus dispositivos?"
           }
         }
       }
@@ -384,6 +444,12 @@
             "state": "translated",
             "value": "메시지를 불러오는 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando mensajes"
+          }
         }
       }
     },
@@ -418,6 +484,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "답장"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder"
           }
         }
       }
@@ -454,6 +526,12 @@
             "state": "translated",
             "value": "아직 메시지가 없습니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay mensajes"
+          }
         }
       }
     },
@@ -488,6 +566,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 기기에서 삭제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar de mis dispositivos"
           }
         }
       }
@@ -524,6 +608,12 @@
             "state": "translated",
             "value": "모두에게서 삭제"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar para todos"
+          }
         }
       }
     },
@@ -557,6 +647,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "채팅의 모든 사람에게서 이 메시지를 삭제합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto elimina el mensaje para todas las personas del chat."
           }
         }
       }
@@ -593,6 +689,12 @@
             "state": "translated",
             "value": "모두에게서 삭제"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar para todos"
+          }
         }
       }
     },
@@ -627,6 +729,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "답장 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondiendo"
           }
         }
       }
@@ -663,6 +771,12 @@
             "state": "translated",
             "value": "편집 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editando"
+          }
         }
       }
     },
@@ -698,6 +812,12 @@
             "state": "translated",
             "value": "취소"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
         }
       }
     },
@@ -732,6 +852,12 @@
             "state": "translated",
             "value": "반응 추가"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir reacción"
+          }
         }
       }
     },
@@ -765,6 +891,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "반응 제거"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar reacción"
           }
         }
       }
@@ -801,6 +933,12 @@
             "state": "translated",
             "value": "반응"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reacción"
+          }
         }
       }
     },
@@ -835,6 +973,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "편집됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editado"
           }
         }
       }
@@ -871,6 +1015,12 @@
             "state": "translated",
             "value": "답장"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respuesta"
+          }
         }
       }
     },
@@ -905,6 +1055,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "아래에 읽지 않은 메시지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensajes no leídos abajo"
           }
         }
       }
@@ -941,6 +1097,12 @@
             "state": "translated",
             "value": "대기 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendiente"
+          }
         }
       }
     },
@@ -975,6 +1137,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보내는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando"
           }
         }
       }
@@ -1011,6 +1179,12 @@
             "state": "translated",
             "value": "보내지 않음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado"
+          }
         }
       }
     },
@@ -1045,6 +1219,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다시 시도"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
           }
         }
       }
@@ -1081,6 +1261,12 @@
             "state": "translated",
             "value": "보내지 않은 메시지 삭제"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar mensaje no enviado"
+          }
         }
       }
     },
@@ -1115,6 +1301,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "전송 세부 정보"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles del envío"
           }
         }
       }
@@ -1151,6 +1343,12 @@
             "state": "translated",
             "value": "오프라인 · 연결이 돌아오면 메시지를 보냅니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión · los mensajes se enviarán cuando vuelva la conexión"
+          }
         }
       }
     },
@@ -1185,6 +1383,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "텍스트 복사"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar texto"
           }
         }
       }
@@ -1221,6 +1425,12 @@
             "state": "translated",
             "value": "메시지 동작"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones del mensaje"
+          }
         }
       }
     },
@@ -1255,6 +1465,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이전 메시지를 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando mensajes anteriores"
           }
         }
       }
@@ -1291,6 +1507,12 @@
             "state": "translated",
             "value": "최신으로 이동"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir a lo más reciente"
+          }
         }
       }
     },
@@ -1322,6 +1544,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -1361,6 +1589,12 @@
             "state": "translated",
             "value": "채팅 정보"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles del chat"
+          }
         }
       }
     },
@@ -1395,6 +1629,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "채팅 ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID del chat"
           }
         }
       }
@@ -1431,6 +1671,12 @@
             "state": "translated",
             "value": "구성원"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miembros"
+          }
         }
       }
     },
@@ -1465,6 +1711,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "나"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú"
           }
         }
       }
@@ -1501,6 +1753,12 @@
             "state": "translated",
             "value": "그룹을 열어 구성원과 역할을 관리하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre el grupo para gestionar miembros y roles."
+          }
         }
       }
     },
@@ -1535,6 +1793,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "알림 끄기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenciar notificaciones"
           }
         }
       }
@@ -1571,6 +1835,12 @@
             "state": "translated",
             "value": "이 채팅의 음소거 상태는 아직 사용할 수 없습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El estado de silencio de este chat aún no está disponible."
+          }
         }
       }
     },
@@ -1605,6 +1875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보안 번호"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de seguridad"
           }
         }
       }
@@ -1641,6 +1917,12 @@
             "state": "translated",
             "value": "이 사람이 연락처가 되고 메시지를 보내면 보안 번호를 볼 수 있습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El número de seguridad estará disponible cuando esta persona sea tu contacto y te haya escrito."
+          }
         }
       }
     },
@@ -1675,6 +1957,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "완료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
           }
         }
       }
@@ -1711,6 +1999,12 @@
             "state": "translated",
             "value": "연락처에 없는 사람이 보냄"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De alguien que no está en tus contactos"
+          }
         }
       }
     },
@@ -1745,6 +2039,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar"
           }
         }
       }
@@ -1781,6 +2081,12 @@
             "state": "translated",
             "value": "다운로드"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar"
+          }
         }
       }
     },
@@ -1815,6 +2121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "탭하여 다운로드, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca para descargar, %@"
           }
         }
       }
@@ -1851,6 +2163,12 @@
             "state": "translated",
             "value": "다운로드 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargando"
+          }
         }
       }
     },
@@ -1885,6 +2203,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다운로드 실패, 탭하여 다시 시도"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de descarga; toca para reintentar"
           }
         }
       }
@@ -1921,6 +2245,12 @@
             "state": "translated",
             "value": "더 이상 사용할 수 없음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no está disponible"
+          }
         }
       }
     },
@@ -1955,6 +2285,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보낸 사람이 삭제함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminado por el remitente"
           }
         }
       }
@@ -1991,6 +2327,12 @@
             "state": "translated",
             "value": "이 기기에서 사용할 수 없음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible en este dispositivo"
+          }
         }
       }
     },
@@ -2025,6 +2367,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "탭하여 열기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca para abrir"
           }
         }
       }
@@ -2061,6 +2409,12 @@
             "state": "translated",
             "value": "사진"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
         }
       }
     },
@@ -2092,6 +2446,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
@@ -2131,6 +2491,12 @@
             "state": "translated",
             "value": "공유"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir"
+          }
         }
       }
     },
@@ -2165,6 +2531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "사진에 저장"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar en Fotos"
           }
         }
       }
@@ -2201,6 +2573,12 @@
             "state": "translated",
             "value": "사진에 저장됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado en Fotos"
+          }
         }
       }
     },
@@ -2235,6 +2613,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "사진에 저장할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar en Fotos"
           }
         }
       }
@@ -2271,6 +2655,12 @@
             "state": "translated",
             "value": "상대방이 첨부 파일을 받으려면 Ramflux를 업데이트해야 합니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La otra persona necesita actualizar Ramflux para recibir archivos adjuntos."
+          }
         }
       }
     },
@@ -2305,6 +2695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "미디어를 보낼 수 있는 기기 수를 넘었습니다(한도 %@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados dispositivos para enviar contenido multimedia (límite %@)."
           }
         }
       }
@@ -2341,6 +2737,12 @@
             "state": "translated",
             "value": "이 파일은 너무 커서 보낼 수 없습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo es demasiado grande para enviarlo."
+          }
         }
       }
     },
@@ -2375,6 +2777,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "첨부"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjuntar"
           }
         }
       }
@@ -2411,6 +2819,12 @@
             "state": "translated",
             "value": "사진"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos"
+          }
         }
       }
     },
@@ -2445,6 +2859,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "카메라"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara"
           }
         }
       }
@@ -2481,6 +2901,12 @@
             "state": "translated",
             "value": "파일"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo"
+          }
         }
       }
     },
@@ -2515,6 +2941,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "동영상"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vídeo"
           }
         }
       }
@@ -2551,6 +2983,12 @@
             "state": "translated",
             "value": "전달"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reenviar"
+          }
         }
       }
     },
@@ -2585,6 +3023,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "첨부 파일을 준비하는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando los archivos adjuntos…"
           }
         }
       }
@@ -2653,6 +3097,30 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "첨부 파일 %lld개가 있는 보내지 않은 메시지"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mensaje no enviado con %lld archivo adjunto"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mensaje no enviado con %lld archivos adjuntos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mensaje no enviado con %lld archivos adjuntos"
                 }
               }
             }
@@ -2728,6 +3196,30 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mostrar %lld elemento más"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mostrar %lld elementos más"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mostrar %lld elementos más"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2795,6 +3287,30 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "항목 %lld개"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld elemento"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld elementos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld elementos"
                 }
               }
             }
@@ -2870,6 +3386,30 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Enviar %lld elemento"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Enviar %lld elementos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Enviar %lld elementos"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2904,6 +3444,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "제거"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
           }
         }
       }
@@ -2940,6 +3486,12 @@
             "state": "translated",
             "value": "설명 추가"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un pie de foto"
+          }
         }
       }
     },
@@ -2974,6 +3526,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보내기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
           }
         }
       }
@@ -3010,6 +3568,12 @@
             "state": "translated",
             "value": "미디어 및 파일"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multimedia y archivos"
+          }
         }
       }
     },
@@ -3044,6 +3608,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "미디어"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multimedia"
           }
         }
       }
@@ -3080,6 +3650,12 @@
             "state": "translated",
             "value": "파일"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos"
+          }
         }
       }
     },
@@ -3114,6 +3690,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "최신으로 돌아가기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a lo más reciente"
           }
         }
       }
@@ -3150,6 +3732,12 @@
             "state": "translated",
             "value": "아직 아무것도 없습니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay nada aquí"
+          }
         }
       }
     },
@@ -3184,6 +3772,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이전 항목 불러오기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargar elementos anteriores"
           }
         }
       }
@@ -3220,6 +3814,12 @@
             "state": "translated",
             "value": "이 기기의 미디어"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multimedia en este dispositivo"
+          }
         }
       }
     },
@@ -3254,6 +3854,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다운로드한 미디어 지우기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar multimedia descargado"
           }
         }
       }
@@ -3290,6 +3896,12 @@
             "state": "translated",
             "value": "다운로드한 모든 미디어 지우기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo el multimedia descargado"
+          }
         }
       }
     },
@@ -3324,6 +3936,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다운로드한 사진, 동영상, 파일이 이 기기에서 삭제됩니다. 하루가 지난 항목은 다시 다운로드하지 못할 수 있습니다. 보내기 대기 중인 메시지는 유지됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fotos, vídeos y archivos descargados se eliminarán de este dispositivo. Los elementos de más de un día podrían no estar disponibles para descargarlos de nuevo. Los mensajes pendientes de envío se conservan."
           }
         }
       }
@@ -3360,6 +3978,12 @@
             "state": "translated",
             "value": "미디어 저장 공간"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamiento de multimedia"
+          }
         }
       }
     },
@@ -3394,6 +4018,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다운로드한 미디어"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multimedia descargado"
           }
         }
       }
@@ -3430,6 +4060,12 @@
             "state": "translated",
             "value": "보내기 대기 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendiente de envío"
+          }
         }
       }
     },
@@ -3464,6 +4100,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다운로드한 미디어는 당신이나 보낸 사람이 삭제하거나 여기서 지울 때까지 이 기기에 남습니다. 자동으로 삭제되는 항목은 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El multimedia descargado se queda en este dispositivo hasta que lo elimines tú o el remitente, o lo borres aquí. No se elimina nada automáticamente."
           }
         }
       }
@@ -3500,6 +4142,12 @@
             "state": "translated",
             "value": "입력 중…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribiendo…"
+          }
         }
       }
     },
@@ -3534,6 +4182,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "텍스트 선택"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar texto"
           }
         }
       }
@@ -3570,6 +4224,12 @@
             "state": "translated",
             "value": "다운로드 취소"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar descarga"
+          }
         }
       }
     },
@@ -3604,6 +4264,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "직접 삭제한 메시지입니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has eliminado este mensaje"
           }
         }
       }
@@ -3640,6 +4306,12 @@
             "state": "translated",
             "value": "완료"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
         }
       }
     },
@@ -3674,6 +4346,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "준비 중 %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando %@"
           }
         }
       }
@@ -3710,6 +4388,12 @@
             "state": "translated",
             "value": "취소"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
         }
       }
     },
@@ -3744,6 +4428,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "취소됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelado"
           }
         }
       }
@@ -3780,6 +4470,12 @@
             "state": "translated",
             "value": "다시 보내기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar de nuevo"
+          }
         }
       }
     },
@@ -3814,6 +4510,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보내는 중 %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando %@"
           }
         }
       }
@@ -3850,6 +4552,12 @@
             "state": "translated",
             "value": "일시 정지됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa"
+          }
         }
       }
     },
@@ -3884,6 +4592,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@에서 일시 정지됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa en %@"
           }
         }
       }
@@ -3920,6 +4634,12 @@
             "state": "translated",
             "value": "일시 정지"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar"
+          }
         }
       }
     },
@@ -3954,6 +4674,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "재개"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar"
           }
         }
       }
@@ -3990,6 +4716,12 @@
             "state": "translated",
             "value": "모두에게서 삭제할까요?"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar para todos?"
+          }
         }
       }
     },
@@ -4024,6 +4756,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "업로드가 중지되고 채팅의 모든 사람에게서 메시지가 삭제됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La subida se detiene y el mensaje se elimina para todas las personas del chat."
           }
         }
       }
@@ -4060,6 +4798,12 @@
             "state": "translated",
             "value": "%@님이 미디어를 받으려면 Ramflux를 업데이트해야 합니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ necesita actualizar Ramflux para recibir contenido multimedia."
+          }
         }
       }
     },
@@ -4094,6 +4838,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "한 번에 보내기에는 항목이 너무 많습니다. 나눠서 보내세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados elementos para enviar juntos. Envía menos cada vez."
           }
         }
       }
@@ -4130,6 +4880,12 @@
             "state": "translated",
             "value": "서버의 저장 공간이 가득 찼습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu almacenamiento en el servidor está lleno."
+          }
         }
       }
     },
@@ -4164,6 +4920,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 기기의 저장 공간이 부족합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay suficiente almacenamiento en este dispositivo."
           }
         }
       }
@@ -4200,6 +4962,12 @@
             "state": "translated",
             "value": "이 계정에서는 아직 미디어를 사용할 수 없습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El contenido multimedia todavía no está disponible para esta cuenta."
+          }
         }
       }
     },
@@ -4234,6 +5002,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "파일을 확인할 수 없습니다. 다시 시도하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo verificar el archivo. Inténtalo de nuevo."
           }
         }
       }
@@ -4270,6 +5044,12 @@
             "state": "translated",
             "value": "보낼 수 없습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo enviar."
+          }
         }
       }
     },
@@ -4304,6 +5084,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "모두에게서 삭제 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminando para todos"
           }
         }
       }
@@ -4340,6 +5126,12 @@
             "state": "translated",
             "value": "모두에게서 삭제되지 않았습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se eliminó para todos."
+          }
         }
       }
     },
@@ -4374,6 +5166,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계속 보내기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir enviando"
           }
         }
       }
@@ -4410,6 +5208,12 @@
             "state": "translated",
             "value": "보내기가 중지되었습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envío detenido."
+          }
         }
       }
     },
@@ -4444,6 +5248,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "채팅에 이미 도착했을 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que ya haya llegado al chat."
           }
         }
       }
@@ -4480,6 +5290,12 @@
             "state": "translated",
             "value": "이 휴대폰에서 제거"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar de este teléfono"
+          }
         }
       }
     },
@@ -4514,6 +5330,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 휴대폰에서 제거할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Quitar de este teléfono?"
           }
         }
       }
@@ -4550,6 +5372,12 @@
             "state": "translated",
             "value": "이미 받은 사람은 계속 보관합니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quien ya lo haya recibido lo conservará."
+          }
         }
       }
     },
@@ -4585,6 +5413,12 @@
             "state": "translated",
             "value": "제거"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
+          }
         }
       }
     },
@@ -4619,6 +5453,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "열기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir"
           }
         }
       }

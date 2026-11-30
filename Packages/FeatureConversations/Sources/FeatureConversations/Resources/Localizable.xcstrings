@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "채팅"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chats"
+          }
         }
       }
     },
@@ -68,6 +74,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "아직 채팅이 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay chats"
           }
         }
       }
@@ -104,6 +116,12 @@
             "state": "translated",
             "value": "연락처를 추가하면 채팅을 시작할 수 있습니다. 상대가 수락하면 채팅이 여기에 표시됩니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un contacto para empezar un chat. Cuando lo acepte, el chat aparecerá aquí."
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "모르는 사람"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconocidos"
           }
         }
       }
@@ -174,6 +198,12 @@
             "state": "translated",
             "value": "채팅을 불러오는 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando chats"
+          }
         }
       }
     },
@@ -209,6 +239,12 @@
             "state": "translated",
             "value": "연락처"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactos"
+          }
         }
       }
     },
@@ -243,6 +279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "채팅 검색"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar chats"
           }
         }
       }
@@ -315,6 +357,30 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%llu mensaje no leído"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%llu mensajes no leídos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%llu mensajes no leídos"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -349,6 +415,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · 현재 계정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Cuenta actual"
           }
         }
       }
@@ -421,6 +493,30 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mensajes de %llu persona que no es contacto"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mensajes de %llu personas que no son contactos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mensajes de %llu personas que no son contactos"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -455,6 +551,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "어제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayer"
           }
         }
       }
@@ -491,6 +593,12 @@
             "state": "translated",
             "value": "새 채팅"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo chat"
+          }
         }
       }
     },
@@ -525,6 +633,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "더보기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más"
           }
         }
       }
@@ -561,6 +675,12 @@
             "state": "translated",
             "value": "채팅을 더 불러오는 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando más chats"
+          }
         }
       }
     },
@@ -595,6 +715,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "지금까지 불러온 채팅을 최근 활동순으로 정렬합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenados por actividad reciente entre los chats cargados hasta ahora."
           }
         }
       }
@@ -631,6 +757,12 @@
             "state": "translated",
             "value": "연락처 추가"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir contacto"
+          }
         }
       }
     },
@@ -665,6 +797,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다시 시도"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
           }
         }
       }
@@ -701,6 +839,12 @@
             "state": "translated",
             "value": "다음으로 전달"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reenviar a"
+          }
         }
       }
     },
@@ -736,6 +880,12 @@
             "state": "translated",
             "value": "전달할 다른 채팅이 아직 없습니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay otros chats"
+          }
         }
       }
     },
@@ -770,6 +920,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "일치하는 채팅이 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún chat coincide."
           }
         }
       }

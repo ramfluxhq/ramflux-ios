@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>confirmation.action</key>
+	<string>Confirmar: %@</string>
+	<key>confirmation.cancel</key>
+	<string>Cancelar</string>
+	<key>confirmation.confirm</key>
+	<string>Confirmar</string>
+	<key>kit.ai.marker</key>
+	<string>IA</string>
+	<key>kit.ai.marker.accessibility</key>
+	<string>Agente de IA</string>
+	<key>kit.attach</key>
+	<string>Adjuntar</string>
+	<key>kit.back</key>
+	<string>Atrás</string>
+	<key>kit.call</key>
+	<string>Llamar</string>
+	<key>kit.clear</key>
+	<string>Borrar</string>
+	<key>kit.close</key>
+	<string>Cerrar</string>
+	<key>kit.copy</key>
+	<string>Copiar</string>
+	<key>kit.info</key>
+	<string>Información</string>
+	<key>kit.load.loading</key>
+	<string>Cargando</string>
+	<key>kit.load.readingRecords</key>
+	<string>Leyendo tus registros locales</string>
+	<key>kit.load.retry</key>
+	<string>Reintentar</string>
+	<key>kit.more</key>
+	<string>Más</string>
+	<key>kit.receipt.delivered</key>
+	<string>Entregado</string>
+	<key>kit.receipt.pending</key>
+	<string>Enviando</string>
+	<key>kit.receipt.read</key>
+	<string>Leído</string>
+	<key>kit.receipt.sent</key>
+	<string>Enviado</string>
+	<key>kit.search</key>
+	<string>Buscar</string>
+	<key>kit.secret.hide</key>
+	<string>Ocultar</string>
+	<key>kit.secret.show</key>
+	<string>Mostrar</string>
+	<key>kit.send</key>
+	<string>Enviar</string>
+	<key>theme.dark</key>
+	<string>Oscuro</string>
+	<key>theme.light</key>
+	<string>Claro</string>
+</dict>
+</plist>

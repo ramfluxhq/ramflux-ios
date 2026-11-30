@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "연락처를 읽으려면 먼저 이 계정을 여세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre esta cuenta antes de leer los contactos."
+          }
         }
       }
     },
@@ -68,6 +74,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정 저장소 해제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liberar almacenamiento de la cuenta"
           }
         }
       }
@@ -104,6 +116,12 @@
             "state": "translated",
             "value": "채팅을 읽으려면 먼저 이 계정을 여세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre esta cuenta antes de leer un chat."
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "새 메시지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje nuevo"
           }
         }
       }
@@ -174,6 +198,12 @@
             "state": "translated",
             "value": "수신 전화"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada entrante"
+          }
         }
       }
     },
@@ -209,6 +239,12 @@
             "state": "translated",
             "value": "테스트 알림"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificación de prueba"
+          }
         }
       }
     },
@@ -243,6 +279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@이(가) 이 기기에서 삭제되었습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha eliminado %@ de este dispositivo."
           }
         }
       },

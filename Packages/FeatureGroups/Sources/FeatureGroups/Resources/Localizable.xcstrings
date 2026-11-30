@@ -33,6 +33,12 @@
             "state": "translated",
             "value": "그룹"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grupos"
+          }
         }
       }
     },
@@ -66,6 +72,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "그룹 만들기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear grupo"
           }
         }
       }
@@ -101,6 +113,12 @@
             "state": "translated",
             "value": "그룹 필터링"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar grupos"
+          }
         }
       }
     },
@@ -134,6 +152,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "그룹을 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando grupos"
           }
         }
       }
@@ -169,6 +193,12 @@
             "state": "translated",
             "value": "아직 그룹이 없습니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay grupos"
+          }
         }
       }
     },
@@ -202,6 +232,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "그룹을 만들거나 누군가 초대하기를 기다리세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un grupo o espera a que alguien te invite."
           }
         }
       }
@@ -237,6 +273,12 @@
             "state": "translated",
             "value": "새로 고침"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar"
+          }
         }
       }
     },
@@ -270,6 +312,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "권한은 현재 서명된 그룹 상태에서 나옵니다. 요청은 여전히 소유자의 승인이 필요할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los permisos proceden del estado firmado actual del grupo. Una solicitud aún puede necesitar la aprobación del propietario."
           }
         }
       }
@@ -305,6 +353,12 @@
             "state": "translated",
             "value": "그룹 이름"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del grupo"
+          }
         }
       }
     },
@@ -339,6 +393,12 @@
             "state": "translated",
             "value": "그룹 만들기 검토"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la creación del grupo"
+          }
         }
       }
     },
@@ -372,6 +432,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "그룹은 내 계정으로 시작합니다. 만든 뒤에 연락처를 따로 추가하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El grupo empieza con tu cuenta. Añade contactos después de crearlo."
           }
         }
       }
@@ -408,6 +474,12 @@
             "state": "translated",
             "value": "초대"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitaciones"
+          }
         }
       }
     },
@@ -442,6 +514,12 @@
             "state": "translated",
             "value": "그룹 정보"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles del grupo"
+          }
         }
       }
     },
@@ -475,6 +553,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "구성원 및 권한"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miembros y permisos"
           }
         }
       }
@@ -511,6 +595,12 @@
             "state": "translated",
             "value": "변경 요청"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitudes de cambio"
+          }
         }
       }
     },
@@ -545,6 +635,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이름 변경 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar cambio de nombre"
           }
         }
       }
@@ -581,6 +677,12 @@
             "state": "translated",
             "value": "스레드 및 게시물"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilos y publicaciones"
+          }
         }
       }
     },
@@ -615,6 +717,12 @@
             "state": "translated",
             "value": "소유권 이전"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transferir propiedad"
+          }
         }
       }
     },
@@ -648,6 +756,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "그룹 나가기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir del grupo"
           }
         }
       }
@@ -684,6 +798,12 @@
             "state": "translated",
             "value": "새 구성원의 이전 기록"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial para nuevos miembros"
+          }
         }
       }
     },
@@ -718,6 +838,12 @@
             "state": "translated",
             "value": "그룹 보관"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivar grupo"
+          }
         }
       }
     },
@@ -751,6 +877,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "마지막으로 확인된 그룹 상태입니다. 변경을 적용하기 전에 새로 고치세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este es el último estado confirmado del grupo. Actualiza antes de aplicar cambios."
           }
         }
       }
@@ -787,6 +919,12 @@
             "state": "translated",
             "value": "그룹 버전"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión del grupo"
+          }
         }
       }
     },
@@ -820,6 +958,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "관리 기능을 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestión no disponible"
           }
         }
       }
@@ -855,6 +999,12 @@
             "state": "translated",
             "value": "관리 변경 사항이 제출되지 않았습니다. 권한을 새로 고치거나 지원되는 기기를 사용하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha enviado ningún cambio de gestión. Actualiza los permisos o usa un dispositivo compatible."
+          }
         }
       }
     },
@@ -888,6 +1038,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "접근 권한이 변경됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acceso ha cambiado"
           }
         }
       }
@@ -923,6 +1079,12 @@
             "state": "translated",
             "value": "계정 서비스가 이 작업을 거부했습니다. 계속하기 전에 그룹을 새로 고치세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio de cuenta rechazó esta operación. Actualiza el grupo antes de continuar."
+          }
         }
       }
     },
@@ -956,6 +1118,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "그룹 생성이 확인됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creación del grupo confirmada"
           }
         }
       }
@@ -991,6 +1159,12 @@
             "state": "translated",
             "value": "계정 서비스가 그룹을 저장했습니다. 다른 기기에 전달되었다는 뜻은 아닙니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio de cuenta guardó el grupo. Esto no confirma la entrega a otros dispositivos."
+          }
         }
       }
     },
@@ -1025,6 +1199,12 @@
             "state": "translated",
             "value": "그룹 소유자를 기다리는 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando al propietario del grupo"
+          }
         }
       }
     },
@@ -1058,6 +1238,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "요청은 SDK에 보관됩니다. 여기에서는 그룹 권한이 변경되지 않았습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La solicitud la conserva el SDK. Aquí no se han cambiado los permisos del grupo."
           }
         }
       }
@@ -1094,6 +1280,12 @@
             "state": "translated",
             "value": "계정 서비스가 변경을 확인함"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio confirmado por el servicio de cuenta"
+          }
         }
       }
     },
@@ -1127,6 +1319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이전 작업이 해결되지 않았습니다. 다른 작업을 시작하기 전에 원래 시도를 확인하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una operación anterior sin resolver. Comprueba el intento original antes de iniciar otro."
           }
         }
       }
@@ -1163,6 +1361,12 @@
             "state": "translated",
             "value": "원래 작업 확인"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar la operación original"
+          }
         }
       }
     },
@@ -1198,6 +1402,12 @@
             "state": "translated",
             "value": "알고 있는 연락처 추가"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un contacto conocido"
+          }
         }
       }
     },
@@ -1231,6 +1441,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "현재 신원 정보가 있는 연락처가 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay contactos con un compromiso de identidad actual."
           }
         }
       }
@@ -1267,6 +1483,12 @@
             "state": "translated",
             "value": "관리자 역할 검토"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar el rol de administrador"
+          }
         }
       }
     },
@@ -1301,6 +1523,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "구성원 역할 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar el rol de miembro"
           }
         }
       }
@@ -1337,6 +1565,12 @@
             "state": "translated",
             "value": "구성원 제거 검토"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la eliminación del miembro"
+          }
         }
       }
     },
@@ -1371,6 +1605,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "제외된 기기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo excluido"
           }
         }
       }
@@ -1407,6 +1647,12 @@
             "state": "translated",
             "value": "소유자"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propietario"
+          }
         }
       }
     },
@@ -1441,6 +1687,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "관리자"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrador"
           }
         }
       }
@@ -1477,6 +1729,12 @@
             "state": "translated",
             "value": "구성원"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miembro"
+          }
         }
       }
     },
@@ -1511,6 +1769,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "봇"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bot"
           }
         }
       }
@@ -1547,6 +1811,12 @@
             "state": "translated",
             "value": "역할을 사용할 수 없음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rol no disponible"
+          }
         }
       }
     },
@@ -1581,6 +1851,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "수락 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar aceptación"
           }
         }
       }
@@ -1617,6 +1893,12 @@
             "state": "translated",
             "value": "거절 검토"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar rechazo"
+          }
         }
       }
     },
@@ -1651,6 +1933,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "만료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caduca"
           }
         }
       }
@@ -1687,6 +1975,12 @@
             "state": "translated",
             "value": "생성자 신원"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identidad del creador"
+          }
         }
       }
     },
@@ -1722,6 +2016,12 @@
             "state": "translated",
             "value": "초대자 신원"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identidad de quien invita"
+          }
         }
       }
     },
@@ -1755,6 +2055,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "변경 요청 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay solicitudes de cambio"
           }
         }
       }
@@ -1791,6 +2097,12 @@
             "state": "translated",
             "value": "소유자 승인 대기 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendiente de aprobación del propietario"
+          }
         }
       }
     },
@@ -1825,6 +2137,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "적용됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicada"
           }
         }
       }
@@ -1861,6 +2179,12 @@
             "state": "translated",
             "value": "만료됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caducada"
+          }
         }
       }
     },
@@ -1895,6 +2219,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "적용되지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No aplicada"
           }
         }
       }
@@ -1931,6 +2261,12 @@
             "state": "translated",
             "value": "상태를 사용할 수 없음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado no disponible"
+          }
         }
       }
     },
@@ -1966,6 +2302,12 @@
             "state": "translated",
             "value": "정확한 작업 검토"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la operación exacta"
+          }
         }
       }
     },
@@ -1999,6 +2341,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정, 그룹, 대상 신원을 확인하세요. 표시된 사실에 대해 확인을 누르세요. SDK가 여전히 권한을 검사합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la cuenta, el grupo y la identidad del destino. Toca Confirmar para estos datos mostrados. El SDK sigue comprobando la autoridad."
           }
         }
       }
@@ -2035,6 +2383,12 @@
             "state": "translated",
             "value": "계정"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta"
+          }
         }
       }
     },
@@ -2069,6 +2423,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "그룹 ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID del grupo"
           }
         }
       }
@@ -2105,6 +2465,12 @@
             "state": "translated",
             "value": "주체"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Principal"
+          }
         }
       }
     },
@@ -2139,6 +2505,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "신원 약속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compromiso de identidad"
           }
         }
       }
@@ -2175,6 +2547,12 @@
             "state": "translated",
             "value": "기기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo"
+          }
         }
       }
     },
@@ -2210,6 +2588,12 @@
             "state": "translated",
             "value": "요청한 역할"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rol solicitado"
+          }
         }
       }
     },
@@ -2243,6 +2627,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 작업 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar esta operación"
           }
         }
       }
@@ -2279,6 +2669,12 @@
             "state": "translated",
             "value": "취소"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
         }
       }
     },
@@ -2312,6 +2708,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "작업 적용 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicando la operación"
           }
         }
       }
@@ -2347,6 +2749,12 @@
             "state": "translated",
             "value": "그룹 초대"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitación a grupo"
+          }
         }
       }
     },
@@ -2380,6 +2788,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "구성원 기기 제거"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar dispositivo del miembro"
           }
         }
       }
@@ -2415,6 +2829,12 @@
             "state": "translated",
             "value": "구성원 추가"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir miembro"
+          }
         }
       }
     },
@@ -2449,6 +2869,12 @@
             "state": "translated",
             "value": "초대 수락"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar invitación"
+          }
         }
       }
     },
@@ -2482,6 +2908,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "초대 거절"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar invitación"
           }
         }
       }
@@ -2518,6 +2950,12 @@
             "state": "translated",
             "value": "그룹 채팅 열기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir chat de grupo"
+          }
         }
       }
     },
@@ -2549,6 +2987,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -2587,6 +3031,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 그룹을 나갑니다. 메시지를 더 받지 않으며 다른 구성원에게 알림이 갑니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales de este grupo. Dejarás de recibir sus mensajes y se avisará a los demás miembros."
           }
         }
       }

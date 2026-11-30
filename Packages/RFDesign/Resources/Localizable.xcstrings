@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "로컬 기록을 읽는 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo tus registros locales"
+          }
         }
       }
     },
@@ -68,6 +74,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다시 시도"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
           }
         }
       }
@@ -104,6 +116,12 @@
             "state": "translated",
             "value": "불러오는 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando"
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "밝게"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro"
           }
         }
       }
@@ -174,6 +198,12 @@
             "state": "translated",
             "value": "어둡게"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oscuro"
+          }
         }
       }
     },
@@ -208,6 +238,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar"
           }
         }
       }
@@ -244,6 +280,12 @@
             "state": "translated",
             "value": "취소"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
         }
       }
     },
@@ -278,6 +320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "확인: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar: %@"
           }
         }
       }
@@ -314,6 +362,12 @@
             "state": "translated",
             "value": "뒤로"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrás"
+          }
         }
       }
     },
@@ -348,6 +402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "통화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamar"
           }
         }
       }
@@ -384,6 +444,12 @@
             "state": "translated",
             "value": "정보"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información"
+          }
         }
       }
     },
@@ -418,6 +484,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "지우기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar"
           }
         }
       }
@@ -454,6 +526,12 @@
             "state": "translated",
             "value": "보내기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
+          }
         }
       }
     },
@@ -488,6 +566,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "복사"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar"
           }
         }
       }
@@ -524,6 +608,12 @@
             "state": "translated",
             "value": "닫기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
         }
       }
     },
@@ -558,6 +648,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "더보기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más"
           }
         }
       }
@@ -594,6 +690,12 @@
             "state": "translated",
             "value": "검색"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
         }
       }
     },
@@ -628,6 +730,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "첨부"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjuntar"
           }
         }
       }
@@ -664,6 +772,12 @@
             "state": "translated",
             "value": "보내는 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando"
+          }
         }
       }
     },
@@ -698,6 +812,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "전송됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado"
           }
         }
       }
@@ -734,6 +854,12 @@
             "state": "translated",
             "value": "전달됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entregado"
+          }
         }
       }
     },
@@ -768,6 +894,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "읽음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leído"
           }
         }
       }
@@ -804,6 +936,12 @@
             "state": "translated",
             "value": "AI"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA"
+          }
         }
       }
     },
@@ -838,6 +976,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI 에이전트"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agente de IA"
           }
         }
       }
@@ -874,6 +1018,12 @@
             "state": "translated",
             "value": "표시"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar"
+          }
         }
       }
     },
@@ -908,6 +1058,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "숨기기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar"
           }
         }
       }

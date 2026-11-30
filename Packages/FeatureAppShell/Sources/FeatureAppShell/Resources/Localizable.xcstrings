@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "Ramflux"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux"
+          }
         }
       }
     },
@@ -68,6 +74,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정 서비스를 여는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abriendo los servicios de cuenta"
           }
         }
       }
@@ -104,6 +116,12 @@
             "state": "translated",
             "value": "계정을 추가하여 시작하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una cuenta para empezar."
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내 기기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis dispositivos"
           }
         }
       }
@@ -174,6 +198,12 @@
             "state": "translated",
             "value": "설정"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
         }
       }
     },
@@ -208,6 +238,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "열린 계정이 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cuentas abiertas"
           }
         }
       }
@@ -244,6 +280,12 @@
             "state": "translated",
             "value": "Ramflux가 잠겨 있음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux está bloqueada"
+          }
         }
       }
     },
@@ -278,6 +320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta"
           }
         }
       }
@@ -314,6 +362,12 @@
             "state": "translated",
             "value": "계정"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuentas"
+          }
         }
       }
     },
@@ -348,6 +402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정 서비스를 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicios de cuenta no disponibles"
           }
         }
       }
@@ -384,6 +444,12 @@
             "state": "translated",
             "value": "연락처"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactos"
+          }
         }
       }
     },
@@ -418,6 +484,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정 서비스가 중지됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los servicios de cuenta están detenidos"
           }
         }
       }
@@ -454,6 +526,12 @@
             "state": "translated",
             "value": "계정을 선택하거나, 온보딩을 사용할 수 있게 되면 이 휴대폰을 설정하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una cuenta o configura este teléfono cuando el proceso de incorporación esté disponible."
+          }
         }
       }
     },
@@ -487,6 +565,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정 추가"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir cuenta"
           }
         }
       }
@@ -523,6 +607,12 @@
             "state": "translated",
             "value": "연락처"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactos"
+          }
         }
       }
     },
@@ -557,6 +647,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "설정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
           }
         }
       }
@@ -593,6 +689,12 @@
             "state": "translated",
             "value": "작업"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas"
+          }
         }
       }
     },
@@ -627,6 +729,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "권한 및 접근"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permisos y acceso"
           }
         }
       }
@@ -663,6 +771,12 @@
             "state": "translated",
             "value": "이 기기, 그룹 역할 및 이 동작"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo, los roles de grupo y esta acción"
+          }
         }
       }
     },
@@ -697,6 +811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "추가한 사람들"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personas que has añadido"
           }
         }
       }
@@ -733,6 +853,12 @@
             "state": "translated",
             "value": "계정, 서비스 및 기기 설정"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta, servicios y preferencias del dispositivo"
+          }
         }
       }
     },
@@ -767,6 +893,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "작업과 대기 중인 항목 보기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver tareas y elementos pendientes"
           }
         }
       }
@@ -803,6 +935,12 @@
             "state": "translated",
             "value": "이 휴대폰의 계정 전환"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar la cuenta de este teléfono"
+          }
         }
       }
     },
@@ -838,6 +976,12 @@
             "state": "translated",
             "value": "이 앱에 포함된 글꼴 라이선스"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licencias de fuentes incluidas en esta app"
+          }
         }
       }
     },
@@ -871,6 +1015,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "오픈 소스 고지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos de código abierto"
           }
         }
       }
@@ -907,6 +1057,12 @@
             "state": "translated",
             "value": "탐색 편집"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar navegación"
+          }
         }
       }
     },
@@ -941,6 +1097,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "바로가기 정렬"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organizar accesos directos"
           }
         }
       }
@@ -977,6 +1139,12 @@
             "state": "translated",
             "value": "모바일 탐색 편집"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar navegación móvil"
+          }
         }
       }
     },
@@ -1011,6 +1179,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "변경 사항은 즉시 적용됩니다 · 완료되면 닫으세요"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los cambios se aplican al momento · Cierra al terminar"
           }
         }
       }
@@ -1047,6 +1221,12 @@
             "state": "translated",
             "value": "바로가기 추가"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir acceso directo"
+          }
         }
       }
     },
@@ -1081,6 +1261,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "채팅, 그룹, 에이전트는 순서를 바꿀 수 있지만 제거할 수는 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chats, Grupos y Agentes se pueden reordenar, pero no eliminar."
           }
         }
       }
@@ -1117,6 +1303,12 @@
             "state": "translated",
             "value": "기본값 복원"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar valores predeterminados"
+          }
         }
       }
     },
@@ -1151,6 +1343,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "완료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
           }
         }
       }
@@ -1187,6 +1385,12 @@
             "state": "translated",
             "value": "위로 이동"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subir"
+          }
         }
       }
     },
@@ -1221,6 +1425,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "아래로 이동"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajar"
           }
         }
       }
@@ -1257,6 +1467,12 @@
             "state": "translated",
             "value": "제거"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
+          }
         }
       }
     },
@@ -1291,6 +1507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "잠김"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado"
           }
         }
       }
@@ -1327,6 +1549,12 @@
             "state": "translated",
             "value": "통화"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamadas"
+          }
         }
       }
     },
@@ -1361,6 +1589,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "통화 기록과 음성 통화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de llamadas y llamadas de voz"
           }
         }
       }
@@ -1397,6 +1631,12 @@
             "state": "translated",
             "value": "잠김"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueada"
+          }
         }
       }
     },
@@ -1431,6 +1671,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "새 메시지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje nuevo"
           }
         }
       }
@@ -1467,6 +1713,12 @@
             "state": "translated",
             "value": "통화"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada"
+          }
         }
       }
     },
@@ -1501,6 +1753,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "새 메시지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje nuevo"
           }
         }
       }
@@ -1537,6 +1795,12 @@
             "state": "translated",
             "value": "%@님의 새 메시지"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje nuevo de %@"
+          }
         }
       }
     },
@@ -1571,6 +1835,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "닫기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
           }
         }
       }
@@ -1607,6 +1877,12 @@
             "state": "translated",
             "value": "이 계정의 계정 코드를 입력하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce el código de esta cuenta."
+          }
         }
       }
     },
@@ -1641,6 +1917,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정 코드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de cuenta"
           }
         }
       }
@@ -1678,6 +1960,12 @@
             "state": "translated",
             "value": "시도 횟수가 너무 많습니다. %@ 후에 다시 시도하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados intentos. Vuelve a intentarlo en %@."
+          }
         }
       }
     },
@@ -1714,6 +2002,12 @@
             "state": "translated",
             "value": "복구 구문으로 복구"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar con la frase de recuperación"
+          }
         }
       }
     },
@@ -1748,6 +2042,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "잘못된 계정 코드가 너무 많음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados códigos de cuenta incorrectos"
           }
         }
       },
@@ -1785,6 +2085,12 @@
             "state": "translated",
             "value": "이 계정은 이 기기에서 잠겨 있습니다. 복구 구문과 계정 코드로 복구하거나 이 기기에서 삭제하세요."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta está bloqueada en este dispositivo. Recupérala con su frase de recuperación y código de cuenta, o elimínala de este dispositivo."
+          }
         }
       },
       "extractionState": "manual"
@@ -1820,6 +2126,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 기기에서 제거"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar de este dispositivo"
           }
         }
       },
@@ -1857,6 +2169,12 @@
             "state": "translated",
             "value": "복구 구문이 확인되었습니다. %@ 후에 계정 코드를 입력할 수 있습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frase de recuperación aceptada. Podrás introducir el código de cuenta en %@."
+          }
         }
       },
       "extractionState": "manual"
@@ -1892,6 +2210,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 기기에서 이 계정을 삭제할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar esta cuenta de este dispositivo?"
           }
         }
       },
@@ -1929,6 +2253,12 @@
             "state": "translated",
             "value": "백업에 없는 로컬 기록은 잃게 됩니다. 이 작업은 되돌릴 수 없습니다. 나중에 백업과 복구 구문으로 계정을 복원할 수 있습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se perderá el historial local que no esté en una copia de seguridad. Esta acción no se puede deshacer. Más tarde puedes restaurar la cuenta desde una copia de seguridad y su frase de recuperación."
+          }
         }
       },
       "extractionState": "manual"
@@ -1964,6 +2294,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이해했습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo entiendo"
           }
         }
       },
@@ -2001,6 +2337,12 @@
             "state": "translated",
             "value": "삭제"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
         }
       },
       "extractionState": "manual"
@@ -2037,6 +2379,12 @@
             "state": "translated",
             "value": "잠김"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueada"
+          }
         }
       }
     },
@@ -2071,6 +2419,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "잠금 해제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
           }
         }
       }
@@ -2107,6 +2461,12 @@
             "state": "translated",
             "value": "계정 코드가 올바르지 않습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código de cuenta no es correcto."
+          }
         }
       }
     },
@@ -2141,6 +2501,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "닫기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
           }
         }
       }
@@ -2177,6 +2543,12 @@
             "state": "translated",
             "value": "6자리 숫자. 이 기기에서만 확인되며 노드로 전송되지 않습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 dígitos. Se comprueba solo en este dispositivo y nunca se envía a tu nodo."
+          }
         }
       }
     },
@@ -2211,6 +2583,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "채팅"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
           }
         }
       }
@@ -2247,6 +2625,12 @@
             "state": "translated",
             "value": "내 계정"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus cuentas"
+          }
         }
       }
     },
@@ -2281,6 +2665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다른 계정 추가"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir otra cuenta"
           }
         }
       }
@@ -2317,6 +2707,12 @@
             "state": "translated",
             "value": "계정 목록으로"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a las cuentas"
+          }
         }
       }
     },
@@ -2351,6 +2747,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "현재"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actual"
           }
         }
       }

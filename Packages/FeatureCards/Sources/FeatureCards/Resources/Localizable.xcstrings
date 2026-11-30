@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "카드 내용을 표시할 수 없습니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenido de la tarjeta no disponible"
+          }
         }
       }
     },
@@ -68,6 +74,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 카드는 닫혔습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarjeta está cerrada"
           }
         }
       }
@@ -104,6 +116,12 @@
             "state": "translated",
             "value": "이 카드가 동기화되지 않아 작업이 일시 중지되었습니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarjeta no está sincronizada; las acciones están en pausa"
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보내는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando…"
           }
         }
       }
@@ -174,6 +198,12 @@
             "state": "translated",
             "value": "작성 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún escribiendo"
+          }
         }
       }
     },
@@ -208,6 +238,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 앱에서 표시되지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se muestra en esta app"
           }
         }
       }
@@ -244,6 +280,12 @@
             "state": "translated",
             "value": "이 앱에서 지원하지 않는 카드 부분입니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta parte de la tarjeta no es compatible con esta app"
+          }
         }
       }
     },
@@ -278,6 +320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 링크는 열 수 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este enlace no se puede abrir"
           }
         }
       }
@@ -314,6 +362,12 @@
             "state": "translated",
             "value": "작업에서 결정"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decide en tareas"
+          }
         }
       }
     },
@@ -348,6 +402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "요청"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud"
           }
         }
       }
@@ -384,6 +444,12 @@
             "state": "translated",
             "value": "%@ 페이지를 열까요?"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Abrir una página en %@?"
+          }
         }
       }
     },
@@ -418,6 +484,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "에이전트가 이 링크를 선택했습니다. 브라우저에서 열립니다. 계속하기 전에 주소를 확인하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El agente eligió este enlace. Se abrirá en tu navegador; revisa la dirección antes de continuar."
           }
         }
       }
@@ -454,6 +526,12 @@
             "state": "translated",
             "value": "열기"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir"
+          }
         }
       }
     },
@@ -488,6 +566,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "취소"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
           }
         }
       }
@@ -524,6 +608,12 @@
             "state": "translated",
             "value": "생성 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generando"
+          }
         }
       }
     },
@@ -558,6 +648,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "제출 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando…"
           }
         }
       }
@@ -594,6 +690,12 @@
             "state": "translated",
             "value": "확인 대기 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando confirmación"
+          }
         }
       }
     },
@@ -628,6 +730,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "나의 응답 대기 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando tu respuesta"
           }
         }
       }
@@ -664,6 +772,12 @@
             "state": "translated",
             "value": "닫힘"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrada"
+          }
         }
       }
     },
@@ -698,6 +812,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "업데이트됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizada"
           }
         }
       }
@@ -734,6 +854,12 @@
             "state": "translated",
             "value": "보낼 수 없음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo enviar"
+          }
         }
       }
     },
@@ -768,6 +894,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보낼 수 없습니다. 입력한 내용은 유지됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo enviar. Tu entrada se ha conservado."
           }
         }
       }
@@ -804,6 +936,12 @@
             "state": "translated",
             "value": "내용이 업데이트됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenido actualizado"
+          }
         }
       }
     },
@@ -838,6 +976,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "보신 버전이 바뀌었습니다. 결정하기 전에 새 버전을 확인하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión que viste ha cambiado. Revisa la nueva versión antes de decidir."
           }
         }
       }
@@ -874,6 +1018,12 @@
             "state": "translated",
             "value": "다시 동기화"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a sincronizar"
+          }
         }
       }
     },
@@ -908,6 +1058,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "표시할 항목이 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada que mostrar"
           }
         }
       }
@@ -944,6 +1100,12 @@
             "state": "translated",
             "value": "모두 보기 (%lld)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar todo (%lld)"
+          }
         }
       }
     },
@@ -978,6 +1140,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "닫기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
           }
         }
       }
@@ -1014,6 +1182,12 @@
             "state": "translated",
             "value": "이미지를 사용할 수 없음"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagen no disponible"
+          }
         }
       }
     },
@@ -1048,6 +1222,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "승인 요청"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud de aprobación"
           }
         }
       }
@@ -1084,6 +1264,12 @@
             "state": "translated",
             "value": "에이전트의 말:"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El agente dice:"
+          }
         }
       }
     },
@@ -1118,6 +1304,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "허용"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir"
           }
         }
       }
@@ -1154,6 +1346,12 @@
             "state": "translated",
             "value": "거부"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denegar"
+          }
         }
       }
     },
@@ -1188,6 +1386,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar"
           }
         }
       }
@@ -1224,6 +1428,12 @@
             "state": "translated",
             "value": "이 승인을 확인하세요"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma esta aprobación"
+          }
         }
       }
     },
@@ -1258,6 +1468,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "요청자: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitado por %@"
           }
         }
       }
@@ -1294,6 +1510,12 @@
             "state": "translated",
             "value": "위험: %@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesgo: %@"
+          }
         }
       }
     },
@@ -1328,6 +1550,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "출처: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De %@"
           }
         }
       }
@@ -1364,6 +1592,12 @@
             "state": "translated",
             "value": "시작 대기 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando para empezar"
+          }
         }
       }
     },
@@ -1398,6 +1632,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "전달됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entregada"
           }
         }
       }
@@ -1434,6 +1674,12 @@
             "state": "translated",
             "value": "진행 중"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En curso"
+          }
         }
       }
     },
@@ -1468,6 +1714,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "완료됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completada"
           }
         }
       }
@@ -1504,6 +1756,12 @@
             "state": "translated",
             "value": "거절됨"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazada"
+          }
         }
       }
     },
@@ -1538,6 +1796,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "취소됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelada"
           }
         }
       }
@@ -1574,6 +1838,12 @@
             "state": "translated",
             "value": "단계 (%1$lld / %2$lld)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasos (%1$lld de %2$lld)"
+          }
         }
       }
     },
@@ -1608,6 +1878,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "작업이 종료되었습니다. 단계는 유지됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tarea ha terminado. Los pasos se conservan."
           }
         }
       }
@@ -1644,6 +1920,12 @@
             "state": "translated",
             "value": "차트"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gráfico"
+          }
         }
       }
     },
@@ -1678,6 +1960,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "표"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabla"
           }
         }
       }
@@ -1714,6 +2002,12 @@
             "state": "translated",
             "value": "이 기간에 데이터가 없습니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay datos para este periodo"
+          }
         }
       }
     },
@@ -1748,6 +2042,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "행이 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay filas"
           }
         }
       }
@@ -1784,6 +2084,12 @@
             "state": "translated",
             "value": "%1$lld / %2$lld개 행 표시"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrando %1$lld de %2$lld"
+          }
         }
       }
     },
@@ -1818,6 +2124,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "예"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí"
           }
         }
       }
@@ -1854,6 +2166,12 @@
             "state": "translated",
             "value": "아니요"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
         }
       }
     },
@@ -1888,6 +2206,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "활성 카드가 너무 많습니다. 잠시 후 다시 시도하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay demasiadas tarjetas activas. Inténtalo de nuevo en un momento."
           }
         }
       },
@@ -1925,6 +2249,12 @@
             "state": "translated",
             "value": "입력하신 내용이 더 새로운 버전으로 대체되었습니다."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu edición se ha sustituido por una versión más reciente."
+          }
         }
       },
       "extractionState": "manual"
@@ -1960,6 +2290,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "내용이 변경되었습니다. 확인한 후 다시 시도하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este contenido ha cambiado. Revísalo e inténtalo de nuevo."
           }
         }
       },
@@ -1997,6 +2333,12 @@
             "state": "translated",
             "value": "탭하면 이미지를 전체 화면으로 엽니다"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la imagen en pantalla completa"
+          }
         }
       },
       "extractionState": "manual"
@@ -2033,6 +2375,12 @@
             "state": "translated",
             "value": "%lld%%"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
         }
       }
     },
@@ -2064,6 +2412,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -2103,6 +2457,12 @@
             "state": "translated",
             "value": "%1$@: %2$@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
         }
       }
     },
@@ -2138,6 +2498,12 @@
             "state": "translated",
             "value": "적합성 검사 실행"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecutar prueba de conformidad"
+          }
         }
       }
     },
@@ -2172,6 +2538,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "카드 갤러리"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galería de tarjetas"
           }
         }
       }
