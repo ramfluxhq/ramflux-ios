@@ -119,7 +119,7 @@ private actor SettingsFake: SettingsRepository {
         var events: [SettingsEvent] = []
         let vm = SettingsViewModel(repository: SettingsFake(), nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString), account: "account", emit: { events.append($0) })
         vm.send(.openSystemLanguage); #expect(events == [.openSystemSettings])
-        #expect(SettingsLanguages.launch.count == 15); #expect(SettingsLanguages.translated == ["en", "zh-Hans"])
+        #expect(SettingsLanguages.launch.count == 15); #expect(SettingsLanguages.translated == ["en", "zh-Hans", "zh-Hant", "ja", "ko", "es"])
         #expect(SettingsLanguages.isCurrent("zh-Hans", locale: Locale(identifier: "zh-CN"))); #expect(SettingsLanguages.isCurrent("zh-Hant", locale: Locale(identifier: "zh-TW")))
         #expect(!SettingsLanguages.isCurrent("zh-Hans", locale: Locale(identifier: "zh-Hant-HK"))); #expect(SettingsLanguages.isCurrent("pt-BR", locale: Locale(identifier: "pt-BR")))
     }
