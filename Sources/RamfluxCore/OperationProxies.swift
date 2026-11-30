@@ -201,6 +201,9 @@ public extension AgentProxy {
     func agentRetire(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
         try await perform(.agentRetire, context: context, body: body)
     }
+    func agentTurnStop(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
+        try await perform(.agentTurnStop, context: context, body: body)
+    }
     func agentUpdate(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
         try await perform(.agentUpdate, context: context, body: body)
     }
@@ -360,6 +363,9 @@ public extension ContactProxy {
     func contactAdd(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.contactAdd, context: context, body: body, secrets: secrets)
     }
+    func contactAvatarGet(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.contactAvatarGet, context: context, body: body)
+    }
     func contactBlock(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.contactBlock, context: context, body: body, secrets: secrets)
     }
@@ -449,6 +455,12 @@ public extension ConversationProxy {
     }
     func conversationSend(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.conversationSend, context: context, body: body, secrets: secrets)
+    }
+    func conversationSendPending(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.conversationSendPending, context: context, body: body)
+    }
+    func conversationSendStatus(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.conversationSendStatus, context: context, body: body)
     }
     func conversationStart(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.conversationStart, context: context, body: body, secrets: secrets)
@@ -795,6 +807,15 @@ public extension ObjectProxy {
 }
 public protocol ProfileProxy: SDKProxyProtocol {}
 public extension ProfileProxy {
+    func profileAvatarGet(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.profileAvatarGet, context: context, body: body)
+    }
+    func profileAvatarRemove(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
+        try await perform(.profileAvatarRemove, context: context, body: body)
+    }
+    func profileAvatarSet(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> JSONValue {
+        try await performSecret(.profileAvatarSet, context: context, body: body, secrets: secrets)
+    }
     func profileUpdate(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.profileUpdate, context: context, body: body, secrets: secrets)
     }
