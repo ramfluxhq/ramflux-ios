@@ -206,6 +206,16 @@ enum CancelMark: Equatable, Sendable {
     case unknown
 }
 
+/// The entry lock of the media engine (`account|op`, one cancel sequence per send at a time). The
+/// outbox takes it for the automatic new-key mint after `expired` or `upload_rejected`, so the mint
+/// is ordered against a delete for everyone or a Cancel of the same send (rule K0-2). Without an
+/// engine (tests of the outbox alone) it is a no-op.
+struct EntryLock: Sendable {
+    let begin: @Sendable (_ account: String, _ operationID: String) async -> Void
+    let end: @Sendable (_ account: String, _ operationID: String) async -> Void
+    static let none = EntryLock(begin: { _, _ in }, end: { _, _ in })
+}
+
 /// What a cancel request did to an outbox entry.
 public enum OutboxCancel: Sendable, Equatable {
     /// The entry is now cancelled (it was waiting, or its preparation stopped).
@@ -277,7 +287,13 @@ actor ChatOutbox {
     /// Sends whose "Send again" needed a new key while the cancel-then-read could not decide
     /// (`account NUL operation`); it runs again at the next open or connection. Memory only.
     private var newKeyPending: Set<String> = []
-    init(vault: ChatVault? = nil, draftPause: Duration = .milliseconds(400)) { self.vault = vault; self.draftPause = draftPause }
+    /// The new key each recent mint gave a send (`account NUL old operation` to the new operation), so
+    /// a delete or Cancel that waited for the old key's lock follows the send to its new key (rule
+    /// K0-3). The durable mark is the new entry itself. Bounded; memory only, never logged.
+    private var minted: [String: String] = [:]
+    private var mintedOrder: [String] = []
+    private let lock: EntryLock
+    init(vault: ChatVault? = nil, draftPause: Duration = .milliseconds(400), lock: EntryLock = .none) { self.vault = vault; self.draftPause = draftPause; self.lock = lock }
 
     /// The account's state, restored from the sealed vault on first use; nil while it is sealed
     /// (`force` only for sign-out and removal, which erase it).
@@ -585,7 +601,8 @@ actor ChatOutbox {
     /// Puts a failed entry back with its key. An entry whose prepares were cancelled, refused or let
     /// expire goes back under a new key (the same item keys would not stream again), but one whose
     /// request may have been sent only with a sealed `fenced` proof: without it nothing changes here
-    /// (the repository first runs the cancel-then-read). A stopped send is never sent again.
+    /// (the repository first runs the cancel-then-read). A stopped send is never sent again. The
+    /// caller holds the old key's lock; the new key is decided at its write's turn (`mint`).
     func requeue(_ account: String, _ conversation: String, operationID: String) async {
         guard let index = await self.account(account)?.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }),
               let entry = accounts[account]?.queues[conversation]?[index] else { return }
@@ -593,7 +610,8 @@ actor ChatOutbox {
             // Its staged files were erased when its cancelled mark could not be stored: nothing to send.
             guard !entry.cancelUnsaved else { return }
             guard entry.fencedProof || !entry.mayHaveBeenIssued else { return }
-            await update(account) { $0.queues[conversation]?[index] = Self.fresh(entry, reprepared: false) }
+            // A write that does not complete mints nothing; the row stays as it is and can be sent again.
+            _ = try? await mint(account, conversation, from: entry, reprepared: false, automatic: false)
             return
         }
         switch entry.state {
@@ -609,6 +627,30 @@ actor ChatOutbox {
     private static func fresh(_ entry: OutboxEntry, reprepared: Bool) -> OutboxEntry {
         OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued, groupID: entry.groupID, media: entry.media, reprepared: reprepared)
     }
+
+    /// Replaces the entry of `old` with the same send under a new key, in one sealed write that
+    /// decides at its own turn, after every earlier write (a delete's stored intent among them) has
+    /// landed in memory: nothing is minted when the entry is gone or being deleted for everyone, or,
+    /// for the `automatic` mint after `expired`/`upload_rejected`, when it was cancelled meanwhile.
+    /// Memory takes the new key only from the completed write, so the flush never picks it before it
+    /// is stored. The caller holds the old key's lock. The new key, or nil when nothing was minted.
+    private func mint(_ account: String, _ conversation: String, from old: OutboxEntry, reprepared: Bool, automatic: Bool) async throws(OutboxStoreRefusal) -> String? {
+        let fresh = Self.fresh(old, reprepared: reprepared)
+        let operationID = old.operationID
+        try await persist(account) { state in
+            guard let index = state.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }), let current = state.queues[conversation]?[index],
+                  !current.deleting, !(automatic && current.state == .cancelled) else { return }
+            state.queues[conversation]?[index] = fresh
+        }
+        guard accounts[account]?.queues[conversation]?.contains(where: { $0.operationID == fresh.operationID }) == true else { return nil }
+        let key = account + "\u{0}" + operationID
+        if minted.updateValue(fresh.operationID, forKey: key) == nil { mintedOrder.append(key) }
+        while mintedOrder.count > 64 { minted[mintedOrder.removeFirst()] = nil }
+        return fresh.operationID
+    }
+
+    /// The new key a mint gave the send of `operationID`, while it is remembered (rule K0-3).
+    func mintedKey(_ account: String, operationID: String) -> String? { minted[account + "\u{0}" + operationID] }
 
     /// The entry whose "Send again" or Retry needs a new key while its request may have been sent and
     /// no `fenced` proof is sealed: the repository runs the cancel-then-read before `requeue`.
@@ -709,8 +751,26 @@ actor ChatOutbox {
     }
 
     /// Records the result of one send in the queue. `stop` when the flush must end and keep the
-    /// entry queued (the network, an unknown outcome, or the account or SDK closing under it).
+    /// entry queued (the network, an unknown outcome, or the account or SDK closing under it). A
+    /// result that mints a new key is applied holding the old key's lock (rule K0-2 item 3): a delete
+    /// for everyone or a Cancel confirmed meanwhile either stored its mark first, and nothing is
+    /// minted, or waits and then follows the send to its new key (rule K0-3).
     private func apply(_ account: String, _ conversation: String, entry: OutboxEntry, result: RepositoryResult<SendOutcome>) async -> (admitted: SendOutcome?, stop: Bool) {
+        guard Self.mintCode(entry, result) != nil else { return await applyResult(account, conversation, entry: entry, result: result) }
+        await lock.begin(account, entry.operationID)
+        let step = await applyResult(account, conversation, entry: entry, result: result)
+        await lock.end(account, entry.operationID)
+        return step
+    }
+
+    /// The refusal after which the send is prepared once more under a new key (`expired` or
+    /// `upload_rejected` of a media send not prepared again yet), or nil.
+    private static func mintCode(_ entry: OutboxEntry, _ result: RepositoryResult<SendOutcome>) -> String? {
+        guard !entry.media.isEmpty, !entry.reprepared, case .failure(.typedRefusal(let code)) = result, code == "expired" || code == "upload_rejected" else { return nil }
+        return code
+    }
+
+    private func applyResult(_ account: String, _ conversation: String, entry: OutboxEntry, result: RepositoryResult<SendOutcome>) async -> (admitted: SendOutcome?, stop: Bool) {
         guard let position = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == entry.operationID }) else { return (nil, false) }
         // Deleted for everyone meanwhile: the entry belongs to its delete and is never shown as sent.
         // Only a message core returned is kept (the delete uses it, and one that stopped as undecided
@@ -750,10 +810,21 @@ actor ChatOutbox {
             accounts[account]?.queues[conversation]?[position].state = .failed(.typedRefusal(OutboxEntry.sendStopped))
         // The prepares passed their deadline, or the SDK refused their upload (a replay after a lock
         // can meet an upload that never stopped): with the proof above, or when nothing was sealed
-        // for the key, prepare once more from the staged files under a new key.
-        case .failure(.typedRefusal("expired")) where !entry.media.isEmpty && !entry.reprepared,
-             .failure(.typedRefusal("upload_rejected")) where !entry.media.isEmpty && !entry.reprepared:
-            accounts[account]?.queues[conversation]?[position] = Self.fresh(entry, reprepared: true)
+        // for the key, prepare once more from the staged files under a new key. Under the old key's
+        // lock, as a stored change decided at its write's turn (`mint`).
+        case .failure(.typedRefusal(let code)) where Self.mintCode(entry, result) != nil:
+            guard let current = accounts[account]?.queues[conversation]?[position] else { return (nil, false) }
+            do throws(OutboxStoreRefusal) {
+                _ = try await mint(account, conversation, from: current, reprepared: true, automatic: true)
+            } catch {
+                // Not stored: nothing is minted. The row reads "Not sent"; its Retry mints the key
+                // (nothing can go out under the old one: its prepares were cancelled or refused).
+                guard let index = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == entry.operationID }) else { return (nil, false) }
+                accounts[account]?.queues[conversation]?[index].state = .failed(.typedRefusal(code))
+                accounts[account]?.queues[conversation]?[index].fencedProof = true
+                await write(account)
+            }
+            return (nil, false)
         case .success(let outcome) where outcome.state == .submitted:
             // The staged files go only now: a result that lands while the account is sealed is
             // dropped, and the sealed copy resent after unlock still finds its files (the SDK answers
@@ -849,6 +920,7 @@ actor ChatOutbox {
         unreadable.remove(account)
         for key in deferred.keys where key.hasPrefix(account + "\u{0}") { deferred[key] = nil }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
+        mintedOrder.removeAll { $0.hasPrefix(account + "\u{0}") }; minted = minted.filter { !$0.key.hasPrefix(account + "\u{0}") }
         await vault?.erase(account)
         return entries
     }

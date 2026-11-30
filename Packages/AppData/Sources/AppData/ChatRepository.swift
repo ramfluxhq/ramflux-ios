@@ -181,8 +181,11 @@ public struct NativeChatRepository: ChatRepository {
         let gateway = ProxyGateway(proxy: SDKProxy(client: client))
         self.gateway = gateway; self.updates = updates; self.background = background; self.transients = transients
         let store = MediaStore(base: mediaRoot)
-        media = ChatMediaEngine(gateway: gateway, store: store, pause: pause)
-        queue = ChatOutbox(vault: vaultKeys.map { ChatVault(base: vaultRoot, keys: $0, outbox: { store.outbox($0) }) })
+        let engine = ChatMediaEngine(gateway: gateway, store: store, pause: pause)
+        media = engine
+        // The automatic new-key mint takes the engine's entry lock of the old key.
+        let lock = EntryLock(begin: { await engine.beginEntryRun($0, operationID: $1) }, end: { await engine.endEntryRun($0, operationID: $1) })
+        queue = ChatOutbox(vault: vaultKeys.map { ChatVault(base: vaultRoot, keys: $0, outbox: { store.outbox($0) }) }, lock: lock)
     }
     public func unavailable(_ capability: ChatCapability) -> AppFailure { ChatUnavailable.failure(capability) }
     public func messages(account: String, conversation: String, before: MessageCursor?) async -> RepositoryResult<MessageWindowPage> {
@@ -283,11 +286,17 @@ public struct NativeChatRepository: ChatRepository {
         if let entry = await queue.newKeyCandidate(account, conversation, operationID: operationID) {
             guard let epoch = await media.openEpoch(account), await decideNewKey(account: account, conversation: conversation, entry: entry, epoch: epoch) else { return [] }
         }
-        // The new key is minted (or the entry put back) under the old key's lock.
+        await requeueLocked(account: account, conversation: conversation, operationID: operationID)
+        return await flushOutbox(account: account, conversation: conversation)
+    }
+    /// Send again, Retry and the unlock-pass continuation: the new key is minted (or the entry put
+    /// back) holding the old key's lock, from what is stored once the lock is held, so a delete for
+    /// everyone confirmed meanwhile either stored its intent first (nothing is minted) or follows the
+    /// send to its new key (rule K0-3).
+    private func requeueLocked(account: String, conversation: String, operationID: String) async {
         await media.beginEntryRun(account, operationID: operationID)
         await queue.requeue(account, conversation, operationID: operationID)
         await media.endEntryRun(account, operationID: operationID)
-        return await flushOutbox(account: account, conversation: conversation)
     }
     /// The new-key rule for a "Send again" or Retry: true when a prepare read `fenced` after the
     /// phone's cancel (the proof is sealed and the send may go under a new key). Every prepare
@@ -319,7 +328,7 @@ public struct NativeChatRepository: ChatRepository {
     private func runPendingNewKeys(account: String, epoch: UInt64) async {
         for (conversation, entry) in await queue.pendingNewKeys(account) where await media.isOpen(account, epoch) {
             guard await decideNewKey(account: account, conversation: conversation, entry: entry, epoch: epoch) else { continue }
-            await queue.requeue(account, conversation, operationID: entry.operationID)
+            await requeueLocked(account: account, conversation: conversation, operationID: entry.operationID)
             _ = await flushOutbox(account: account, conversation: conversation)
         }
     }
@@ -338,9 +347,16 @@ public struct NativeChatRepository: ChatRepository {
     /// cancelled before this answers `.cancelled` (the row reads "Cancelled" only then). The running
     /// send stops at its next checkpoint and cancels every prepare it began under the same lock. An
     /// entry the commit point stored first answers `.tooLate`: its Cancel is a delete for everyone.
+    /// A Cancel that finds its key replaced by a mint follows the send to the new key (rule K0-3):
+    /// the same sequence under that key's lock too (always the old key first).
     public func cancelOutbox(account: String, conversation: String, operationID: String) async -> OutboxCancel {
         _ = await media.beginLocalCancel(account, operationID: operationID)
-        let mark = await queue.markCancelled(account, conversation, operationID: operationID)
+        var mark = await queue.markCancelled(account, conversation, operationID: operationID)
+        if mark == .unknown, await queue.entry(account, conversation, operationID: operationID) == nil, let next = await queue.mintedKey(account, operationID: operationID) {
+            _ = await media.beginLocalCancel(account, operationID: next)
+            mark = await queue.markCancelled(account, conversation, operationID: next)
+            await media.endEntryRun(account, operationID: next)
+        }
         await media.endEntryRun(account, operationID: operationID)
         switch mark {
         case .stored, .notStored: return .cancelled
@@ -367,28 +383,49 @@ public struct NativeChatRepository: ChatRepository {
         // A0 under the entry's lock: the intent is stored before any core call; a write that does not
         // complete changes nothing and calls nothing, and the confirm can be repeated.
         await media.beginEntryRun(account, operationID: operationID)
+        // Rule K0-3: once it holds the lock it reads the entry again. When a mint gave the send a new
+        // key meanwhile, the delete follows it under that key's lock too (always the old key first).
+        var held = [operationID]
+        var target = operationID
+        while held.count < 4, await queue.entry(account, conversation, operationID: target) == nil, let next = await queue.mintedKey(account, operationID: target) {
+            await media.beginEntryRun(account, operationID: next)
+            held.append(next); target = next
+        }
+        let release = { [media, held] in for key in held.reversed() { await media.endEntryRun(account, operationID: key) } }
+        if target != operationID, let minted = await queue.entry(account, conversation, operationID: target), !minted.mayHaveBeenIssued, !minted.deleting {
+            // The new key was never issued: the local cancel sequence. Its running preparation is told
+            // to stop and the cancelled mark is stored before this answers; the send stops at its next
+            // checkpoint and cancels the prepares it began, and its commit point refuses it.
+            _ = await media.requestCancel(account, operationID: target)
+            let mark = await queue.markCancelled(account, conversation, operationID: target)
+            await release()
+            await media.publishEnd(account, conversation, target, admitted: nil)
+            return mark == .stored || mark == .notStored
+        }
         let marked: OutboxEntry?
-        do { marked = try await queue.markDeleting(account, conversation, operationID: operationID) } catch {
-            await media.endEntryRun(account, operationID: operationID)
+        do { marked = try await queue.markDeleting(account, conversation, operationID: target) } catch {
+            await release()
             return false
         }
-        if marked != nil { await media.markDeleteRequested(account, operationID: operationID) }
-        await media.endEntryRun(account, operationID: operationID)
+        if marked != nil { await media.markDeleteRequested(account, operationID: target) }
+        await release()
         guard let entry = marked else {
             // Admitted moments before the request: delete the message its own call returned.
-            guard let message = await queue.admittedMessage(account, operationID: operationID) else { return false }
-            let result = await media.deleteAdmitted(account, conversation: conversation, operationID: operationID, message: message)
+            guard let message = await queue.admittedMessage(account, operationID: target) else { return false }
+            let result = await media.deleteAdmitted(account, conversation: conversation, operationID: target, message: message)
             guard case .deleted(_, let pending) = result else { return false }
             if pending { await queue.addRevoke(account, message: message) }
             return true
         }
+        // The intent is stored: the open chat reads the outbox again and shows the delete running.
+        await media.publishEnd(account, conversation, target, admitted: nil)
         // The intent is sealed: no `conversation.send` of this send is issued any more except the
         // delete's own replay. The staged files are not needed for the delete (the SDK holds what it
         // uploaded): they go now, whatever the delete's outcome.
         for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
         // Still preparing here: the preparation stops before its message is issued and seals the
         // prepares it began; the flush then hands the entry to the delete.
-        if await media.requestCancel(account, operationID: operationID) { return true }
+        if await media.requestCancel(account, operationID: target) { return true }
         // Otherwise the delete runs now, whether or not the send's own call is still open.
         await finishDeletes(account: account, conversation: conversation)
         return true

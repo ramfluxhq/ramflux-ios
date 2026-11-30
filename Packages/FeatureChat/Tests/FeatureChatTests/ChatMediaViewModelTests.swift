@@ -391,11 +391,13 @@ private func tinyPNG() throws -> URL {
         await model.mirrorOutbox([])
         #expect(model.state.outbox.first?.deletableWhileSending == true)
         model.send(.requestOutboxDelete("media")); model.send(.confirmOutboxDelete)
-        // The row stays and says the delete is running; no action is offered meanwhile.
+        // Nothing reads "Deleting for everyone" before the repository has stored the intent.
+        #expect(model.state.outbox.first?.deletingNow == false); #expect(model.state.pendingOutboxDelete == nil)
+        await model.settle()
+        // Once stored, the row stays and says the delete is running; no action is offered meanwhile.
         let running = try #require(model.state.outbox.first)
         #expect(running.deletingNow); #expect(!running.deletableWhileSending); #expect(!running.resumable)
-        await model.settle()
-        #expect(await fake.deleteSendingRequests == ["media"]); #expect(model.state.outbox.first?.deletingNow == true); #expect(model.state.failure == nil)
+        #expect(await fake.deleteSendingRequests == ["media"]); #expect(model.state.failure == nil)
         // A delete the repository could not do is reported, never shown as done.
         await fake.setDeleteSendingAccepted(false)
         let other = OutboxEntry(operationID: "other", text: "", created: 2, state: .queued, media: [MediaUpload(file: fake.outboxDirectory.appendingPathComponent("b"), fileName: "b.mp4", mime: "video/mp4")], paused: true)
@@ -403,6 +405,8 @@ private func tinyPNG() throws -> URL {
         await model.mirrorOutbox([])
         model.send(.requestOutboxDelete("other")); model.send(.confirmOutboxDelete); await model.settle()
         #expect(model.state.failure == .unavailableResource("chat.media.deleteFailed"))
+        // A delete whose intent was not stored never showed as running.
+        #expect(model.state.outbox.first { $0.operationID == "other" }?.deletingNow == false)
         model.send(.disappeared)
     }
 

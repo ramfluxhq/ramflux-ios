@@ -109,9 +109,9 @@ import FeatureCards
         case .confirmOutboxDelete:
             guard let id = state.pendingOutboxDelete else { return }
             state.pendingOutboxDelete = nil
-            // The row shows the delete running until the repository has deleted the message for
+            // The row shows the delete running only once the repository has stored its intent (it
+            // tells the open chat, which reads the outbox again), until the message is deleted for
             // everyone (the row goes) or the delete failed (the row says so and offers Retry).
-            if let index = state.outbox.firstIndex(where: { $0.operationID == id }) { state.outbox[index].deleting = true }
             let current = epoch
             outboxTask = Task { [weak self, repository, account, conversation] in
                 let accepted = await repository.deleteSendingOutbox(account: account, conversation: conversation, operationID: id)

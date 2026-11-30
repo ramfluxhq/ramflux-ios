@@ -1046,6 +1046,191 @@ import RamfluxCore
         #expect(onlyOldKeyPrepared(second))
     }
 
+    // MARK: A new key against a delete for everyone (rules K0-2, K0-3)
+
+    /// Holds the next `attachment.prepare.cancel` (the new-key rule's cancel) until `signal`.
+    final class HeldCall: Sendable { let gate = DispatchSemaphore(value: 0); let entered = Mutex(false) }
+    private func holdCancel(_ peer: MediaPeer) -> HeldCall {
+        let held = HeldCall()
+        peer.hooks.withLock { $0["attachment.prepare.cancel"] = { held.entered.withLock { $0 = true }; held.gate.wait() } }
+        return held
+    }
+    /// Nothing was prepared, sent or delivered under any key but the send's own after the confirm.
+    private func expectNoNewKey(_ repo: NativeChatRepository, _ transport: ProxyTransport, _ peer: MediaPeer) async throws {
+        try await eventually { await repo.outbox(account: "a", conversation: "c").isEmpty }
+        #expect(peer.state("p-op:0") == "fenced")
+        #expect(onlyOldKeyPrepared(transport))
+        #expect(methods(transport, "conversation.send").allSatisfy { $0.operationID?.rawValue == "op" })
+        #expect(peer.clientDeliveriesAfterDelete == 0); #expect(peer.deliveries.withLock { $0 }.isEmpty)
+        #expect(peer.violations.withLock { $0 }.isEmpty)
+    }
+
+    enum Refusal: String, CaseIterable, Sendable { case expired, uploadRejected }
+    static let refusals: [(Refusal, Bool)] = Refusal.allCases.flatMap { refusal in [false, true].map { (refusal, $0) } }
+
+    /// The auditor's R67-1 probe: a replay is refused, and while the new-key rule's cancel is held the
+    /// person confirms the delete for everyone (with or without its intent write held too). The delete
+    /// waits for the lock and stores nothing meanwhile; the automatic mint waits for the delete and
+    /// then finds the intent stored, so no key is minted and nothing is delivered after the confirm.
+    @Test(arguments: refusals) func automaticMintNeverSendsAfterAConfirmedDelete(_ refusal: Refusal, _ holdWrite: Bool) async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(); let transport = ProxyTransport(peer.handle); let keys = MemoryVaultKeys(); let repo = repository(transport, keys: keys)
+        try await waitingSend(peer, repo)
+        peer.setStates(["p-op:0": "uploading"])
+        let code = refusal == .expired ? "expired" : "upload_rejected"
+        peer.sends.withLock { $0 = [{ throw CoreFailure(code: 1, effect: .none, typedName: code) }] }
+        let held = holdCancel(peer)
+        let flush = Task { await repo.flushOutbox(account: "a", conversation: "c") }
+        try await eventually { held.entered.withLock { $0 } }
+        let write = AsyncGate()
+        if holdWrite { keys.holdNext.withLock { $0 = write } }
+        let delete = Task { peer.deleteConfirmed.withLock { $0 = true }; return await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op") }
+        // The delete waits for the rule's lock and stores nothing before it holds it.
+        try await eventually { await repo.media.entryRunWaiting("a", operationID: "op") == 1 }
+        #expect(await row(repo)?.deleting == false)
+        held.gate.signal()
+        if holdWrite {
+            try await eventually { write.entered }
+            // The mint waits for the delete's lock while the intent is being written: no new key yet.
+            try await eventually {
+                let minted = await repo.queue.entries("a", "c").map(\.operationID) != ["op"]
+                let waiting = await repo.media.entryRunWaiting("a", operationID: "op"), writers = await repo.queue.writersWaiting("a")
+                return minted || waiting == 1 || writers >= 1
+            }
+            #expect(await repo.media.entryRunWaiting("a", operationID: "op") == 1)
+            #expect(await repo.queue.entries("a", "c").map(\.operationID) == ["op"])
+            write.open()
+        }
+        #expect(await delete.value)
+        _ = await flush.value
+        _ = await repo.flushOutbox(account: "a", conversation: "c")
+        try await expectNoNewKey(repo, transport, peer)
+    }
+
+    enum ManualPath: String, CaseIterable, Sendable { case sendAgain, unlockPass }
+
+    /// The same probe for "Send again" and for the unlock pass that runs an undecided "Send again"
+    /// again: the mint takes the old key's lock and finds the delete's intent stored.
+    @Test(arguments: ManualPath.allCases) func manualMintNeverSendsAfterAConfirmedDelete(_ path: ManualPath) async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(); let transport = ProxyTransport(peer.handle); let keys = MemoryVaultKeys()
+        let repo = try await olderBuildEntry(peer, transport, keys: keys, failure: "c")
+        peer.setStates(["p-op:0": "uploading"])
+        if path == .unlockPass {
+            // The first cancel-then-read is undecided: the unlock pass runs it again.
+            peer.cancelFailures.withLock { $0 = [CoreFailure(code: 30, effect: .unknown, operationID: "k")] }
+            _ = await repo.retryOutbox(account: "a", conversation: "c", operationID: "op")
+            #expect(await row(repo)?.state == .cancelled)
+            await repo.sealForLock(account: "a")
+        }
+        let held = holdCancel(peer)
+        let run = Task {
+            if path == .sendAgain { _ = await repo.retryOutbox(account: "a", conversation: "c", operationID: "op") } else { _ = await repo.resumeAfterUnlock(account: "a") }
+        }
+        try await eventually { held.entered.withLock { $0 } }
+        let delete = Task { peer.deleteConfirmed.withLock { $0 = true }; return await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op") }
+        try await eventually { await repo.media.entryRunWaiting("a", operationID: "op") == 1 }
+        #expect(await row(repo)?.deleting == false)
+        held.gate.signal()
+        #expect(await delete.value)
+        _ = await run.value
+        _ = await repo.flushOutbox(account: "a", conversation: "c")
+        try await expectNoNewKey(repo, transport, peer)
+    }
+
+    /// "Send again" mints only holding the old key's lock: while another sequence of the send holds
+    /// it, the entry keeps its key and nothing is prepared; the mint follows once the lock is free.
+    @Test func sendAgainWaitsForTheEntryLockBeforeItMints() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(); let transport = ProxyTransport(peer.handle); let keys = MemoryVaultKeys()
+        let repo = try await olderBuildEntry(peer, transport, keys: keys, failure: "c", fencedProof: true)
+        await repo.media.beginEntryRun("a", operationID: "op")
+        let done = Mutex(false)
+        let retry = Task { _ = await repo.retryOutbox(account: "a", conversation: "c", operationID: "op"); done.withLock { $0 = true } }
+        try await eventually { await repo.media.entryRunWaiting("a", operationID: "op") == 1 || done.withLock { $0 } }
+        #expect(await repo.outbox(account: "a", conversation: "c").map(\.operationID) == ["op"])
+        #expect(await row(repo)?.state == .cancelled)
+        #expect(methods(transport, "attachment.prepare.begin").count == 1)
+        await repo.media.endEntryRun("a", operationID: "op")
+        await retry.value
+        try await eventually { await repo.outbox(account: "a", conversation: "c").isEmpty }
+        #expect(!deliveredOperations(peer).contains("op")); #expect(deliveredOperations(peer).count == 1)
+    }
+
+    enum NewKeyStage: String, CaseIterable, Sendable { case preparing, issued }
+
+    /// Rule K0-3: the mint lands first, and a delete for everyone confirmed on the old key follows the
+    /// send to its new key. A new key still preparing gets the local cancel (stored before the delete
+    /// answers; nothing is sent); one already issued gets the delete for everyone. Never "delete
+    /// failed", and nothing is delivered.
+    @Test(arguments: NewKeyStage.allCases) func aDeleteAfterTheMintFollowsTheNewKey(_ stage: NewKeyStage) async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer()
+        let held = DispatchSemaphore(value: 0), entered = Mutex(false)
+        // The new key's first prepare is held while it is still preparing.
+        let transport = ProxyTransport { request in
+            if stage == .preparing, request.method == "attachment.prepare.begin", request.body["operation_id"]?.string?.hasPrefix("op:") == false,
+               entered.withLock({ seen in defer { seen = true }; return !seen }) { held.wait() }
+            return try peer.handle(request)
+        }
+        let repo = repository(transport)
+        try await waitingSend(peer, repo)
+        peer.setStates(["p-op:0": "uploading"])
+        peer.sends.withLock { $0 = [{ throw CoreFailure(code: 1, effect: .none, typedName: "expired") }] }
+        if stage == .issued { peer.steps.withLock { $0 = [.park] } }
+        let flush = Task { await repo.flushOutbox(account: "a", conversation: "c") }
+        if stage == .preparing {
+            try await eventually { entered.withLock { $0 } }
+        } else {
+            try await eventually { if let key = await repo.outbox(account: "a", conversation: "c").first?.operationID, key != "op" { peer.isParked(key) } else { false } }
+        }
+        let fresh = try #require(await repo.outbox(account: "a", conversation: "c").first?.operationID)
+        #expect(fresh != "op"); #expect(await repo.queue.mintedKey("a", operationID: "op") == fresh)
+        peer.deleteConfirmed.withLock { $0 = true }
+        #expect(await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        if stage == .preparing {
+            // Stored as cancelled before the delete answered; the stopped send cancels what it began.
+            #expect(await row(repo, fresh)?.state == .cancelled)
+            held.signal()
+            _ = await flush.value
+            let entry = try #require(await row(repo, fresh))
+            #expect(entry.state == .cancelled); #expect(entry.sendAgainOffered); #expect(!entry.mayHaveBeenIssued)
+            #expect(peer.state("p-\(fresh):0") == "fenced")
+        } else {
+            _ = await flush.value
+            try await eventually { await repo.outbox(account: "a", conversation: "c").isEmpty }
+            #expect(peer.state("p-\(fresh):0") == "fenced")
+        }
+        #expect(methods(transport, "conversation.send").filter { $0.operationID?.rawValue == fresh }.count == (stage == .issued ? 1 : 0))
+        #expect(peer.clientDeliveriesAfterDelete == 0); #expect(peer.deliveries.withLock { $0 }.isEmpty)
+        #expect(peer.violations.withLock { $0 }.isEmpty)
+    }
+
+    /// The open chat hears of a confirmed delete only once its intent is stored, while the delete
+    /// itself still runs: the row then reads "Deleting for everyone" from the stored entry.
+    @Test func theChatHearsOfTheDeleteOnlyAfterItsIntentIsStored() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(); let transport = ProxyTransport(peer.handle); let keys = MemoryVaultKeys(); let repo = repository(transport, keys: keys)
+        try await waitingSend(peer, repo)
+        peer.setStates(["p-op:0": "uploading"])
+        let updates = await repo.sendProgress(account: "a", conversation: "c")
+        // The delete's first core call is held, so it is still running when the chat hears of it.
+        let held = HeldCall()
+        peer.hooks.withLock { $0["attachment.prepare.status"] = { held.entered.withLock { $0 = true }; held.gate.wait() } }
+        let delete = Task { peer.deleteConfirmed.withLock { $0 = true }; return await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op") }
+        var heard: MediaSendProgress?
+        for await update in updates where update.isEnd && update.operationID == "op" { heard = update; break }
+        #expect(heard != nil)
+        #expect(await row(repo)?.deletingNow == true)
+        let vault = ChatVault(base: root.appendingPathComponent("vault"), keys: keys, outbox: { MediaStore(base: root.appendingPathComponent("media")).outbox($0) })
+        #expect(await vault.load("a").outbox["c"]?.first?.deleting == true)
+        try await eventually { held.entered.withLock { $0 } }
+        held.gate.signal()
+        #expect(await delete.value)
+        try await eventually { await row(repo) == nil }
+        #expect(peer.clientDeliveriesAfterDelete == 0)
+    }
+
     @Test func stoppedRowOffersDeleteAndRemoveButNoRetry() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let peer = MediaPeer(); let transport = ProxyTransport(peer.handle); let repo = repository(transport)
