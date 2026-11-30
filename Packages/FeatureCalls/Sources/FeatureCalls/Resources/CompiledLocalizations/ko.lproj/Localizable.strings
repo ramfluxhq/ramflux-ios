@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>calls.account</key>
+	<string>계정</string>
+	<key>calls.active</key>
+	<string>신호 활성</string>
+	<key>calls.answer</key>
+	<string>응답</string>
+	<key>calls.answered</key>
+	<string>응답함</string>
+	<key>calls.answered_elsewhere</key>
+	<string>다른 기기에서 응답함</string>
+	<key>calls.applying</key>
+	<string>신호 동작 적용 중</string>
+	<key>calls.authority_refused</key>
+	<string>신원 기관이 통화를 거부함</string>
+	<key>calls.authority_unavailable</key>
+	<string>현재 신원 기관을 사용할 수 없음</string>
+	<key>calls.busy</key>
+	<string>통화 중</string>
+	<key>calls.cancel</key>
+	<string>취소</string>
+	<key>calls.cancelled</key>
+	<string>발신자가 취소함</string>
+	<key>calls.completed</key>
+	<string>완료됨</string>
+	<key>calls.confirm</key>
+	<string>이 통화 동작 확인</string>
+	<key>calls.connecting</key>
+	<string>신호 연결 중</string>
+	<key>calls.connectionLost.message</key>
+	<string>다시 연결하는 중입니다. 연결이 돌아오지 않으면 통화가 종료됩니다.</string>
+	<key>calls.connectionLost.title</key>
+	<string>연결 끊김</string>
+	<key>calls.control.camera</key>
+	<string>카메라</string>
+	<key>calls.control.cameraOff</key>
+	<string>카메라 끄기</string>
+	<key>calls.control.mute</key>
+	<string>음소거</string>
+	<key>calls.control.speaker</key>
+	<string>스피커</string>
+	<key>calls.control.switchCamera</key>
+	<string>전환</string>
+	<key>calls.control.unmute</key>
+	<string>음소거 해제</string>
+	<key>calls.control.unsupported</key>
+	<string>이 휴대폰에서는 지원되지 않습니다.</string>
+	<key>calls.conversation</key>
+	<string>채팅</string>
+	<key>calls.created</key>
+	<string>시작됨</string>
+	<key>calls.daemon_restarted</key>
+	<string>문제가 발생했습니다. 다시 시도하세요.</string>
+	<key>calls.decline</key>
+	<string>통화 거절</string>
+	<key>calls.declined</key>
+	<string>거절됨</string>
+	<key>calls.denied</key>
+	<string>거부됨</string>
+	<key>calls.dial</key>
+	<string>음성 통화</string>
+	<key>calls.duration</key>
+	<string>길이</string>
+	<key>calls.empty</key>
+	<string>통화 기록이 없습니다</string>
+	<key>calls.empty.message</key>
+	<string>이 계정의 통화 기록이 여기에 표시됩니다.</string>
+	<key>calls.endReason</key>
+	<string>종료 사유</string>
+	<key>calls.ended</key>
+	<string>통화 종료</string>
+	<key>calls.endedAt</key>
+	<string>종료됨</string>
+	<key>calls.failed</key>
+	<string>실패</string>
+	<key>calls.failed.message</key>
+	<string>통화를 완료하지 못했습니다.</string>
+	<key>calls.failed.title</key>
+	<string>통화 실패</string>
+	<key>calls.filter</key>
+	<string>통화 기록 필터링</string>
+	<key>calls.granted</key>
+	<string>허용됨</string>
+	<key>calls.hangup</key>
+	<string>통화 종료</string>
+	<key>calls.history</key>
+	<string>통화 기록</string>
+	<key>calls.id</key>
+	<string>통화 ID</string>
+	<key>calls.incoming</key>
+	<string>수신</string>
+	<key>calls.incoming.cannotAnswer</key>
+	<string>이 빌드에서는 이 휴대폰으로 통화에 응답할 수 없습니다. 통화를 거절하거나 다른 기기에서 응답할 수 있습니다.</string>
+	<key>calls.incoming_ringing</key>
+	<string>수신 통화</string>
+	<key>calls.loading</key>
+	<string>통화를 불러오는 중</string>
+	<key>calls.localFailure</key>
+	<string>이 기기의 오류</string>
+	<key>calls.media_lease_expired</key>
+	<string>미디어 승인이 만료됨</string>
+	<key>calls.microphone</key>
+	<string>마이크 접근</string>
+	<key>calls.missed</key>
+	<string>부재중</string>
+	<key>calls.mute</key>
+	<string>마이크 끄기</string>
+	<key>calls.noAudio</key>
+	<string>이 휴대폰에서는 오디오 제어를 사용할 수 없습니다. 신호 상태로는 마이크나 스피커 상태를 알 수 없습니다.</string>
+	<key>calls.offline.message</key>
+	<string>통화하려면 노드에 연결되어 있어야 합니다. 온라인 상태가 되면 다시 시도하세요.</string>
+	<key>calls.offline.title</key>
+	<string>오프라인 상태입니다</string>
+	<key>calls.outgoing</key>
+	<string>발신</string>
+	<key>calls.outgoing_ringing</key>
+	<string>발신 통화 · 신호 중</string>
+	<key>calls.peer</key>
+	<string>상대 계정</string>
+	<key>calls.peerFailure</key>
+	<string>상대방이 보고한 오류</string>
+	<key>calls.pending</key>
+	<string>해결되지 않은 신호 동작이 있습니다</string>
+	<key>calls.permission.camera.message</key>
+	<string>통화에서 영상을 공유하려면 설정에서 카메라 접근을 허용하세요.</string>
+	<key>calls.permission.camera.title</key>
+	<string>카메라 접근이 필요함</string>
+	<key>calls.permission.message</key>
+	<string>마이크 접근은 iOS 설정에서 관리합니다. 이 화면은 접근을 요청하지 않고 현재 권한만 읽습니다.</string>
+	<key>calls.permission.microphone.message</key>
+	<string>상대방이 내 목소리를 들을 수 있도록 설정에서 마이크 접근을 허용하세요.</string>
+	<key>calls.permission.microphone.title</key>
+	<string>마이크 접근이 필요함</string>
+	<key>calls.permission.notNow</key>
+	<string>나중에</string>
+	<key>calls.permissionUnavailable</key>
+	<string>권한 상태를 사용할 수 없음</string>
+	<key>calls.permissions</key>
+	<string>시스템 권한</string>
+	<key>calls.reasonUnknown</key>
+	<string>사유를 사용할 수 없음</string>
+	<key>calls.reconcile</key>
+	<string>원래 신호 동작 확인</string>
+	<key>calls.refresh</key>
+	<string>새로 고침</string>
+	<key>calls.relay_unavailable</key>
+	<string>음성 중계 서버를 사용할 수 없음</string>
+	<key>calls.review</key>
+	<string>신호 동작 검토</string>
+	<key>calls.row.detail</key>
+	<string>%1$@ · %2$@ · %3$@</string>
+	<key>calls.row.summary</key>
+	<string>%1$@ · %2$@</string>
+	<key>calls.sequence</key>
+	<string>확인한 통화 버전</string>
+	<key>calls.settings</key>
+	<string>iOS 설정 열기</string>
+	<key>calls.share</key>
+	<string>화면 공유</string>
+	<key>calls.signaling_unavailable</key>
+	<string>신호 서비스를 사용할 수 없음</string>
+	<key>calls.speaker</key>
+	<string>스피커</string>
+	<key>calls.stage.connecting</key>
+	<string>연결 중…</string>
+	<key>calls.stage.connectionLost</key>
+	<string>다시 연결하는 중…</string>
+	<key>calls.stage.ended</key>
+	<string>통화 종료</string>
+	<key>calls.stage.failed</key>
+	<string>통화 실패</string>
+	<key>calls.stage.inCall</key>
+	<string>통화 중</string>
+	<key>calls.stage.incoming</key>
+	<string>수신 음성 통화</string>
+	<key>calls.stage.outgoing</key>
+	<string>거는 중…</string>
+	<key>calls.stale</key>
+	<string>마지막으로 확인된 통화 상태입니다. 동작을 적용하기 전에 새로 고치세요.</string>
+	<key>calls.start</key>
+	<string>음성 통화 시작</string>
+	<key>calls.start.video</key>
+	<string>영상 통화</string>
+	<key>calls.start.voice</key>
+	<string>음성 통화</string>
+	<key>calls.timeout</key>
+	<string>응답 없음</string>
+	<key>calls.title</key>
+	<string>통화</string>
+	<key>calls.unavailable.message</key>
+	<string>이 빌드에서는 음성 및 영상 통화를 사용할 수 없습니다. 통화 기록을 보고 통화를 거절하거나 종료할 수 있습니다.</string>
+	<key>calls.unavailable.title</key>
+	<string>통화를 사용할 수 없습니다</string>
+	<key>calls.undetermined</key>
+	<string>요청하지 않음</string>
+	<key>calls.unknown</key>
+	<string>통화 상태를 사용할 수 없음</string>
+	<key>calls.video.unavailable</key>
+	<string>영상 통화는 아직 사용할 수 없습니다.</string>
+	<key>calls.wake.caller</key>
+	<string>Ramflux 통화</string>
+</dict>
+</plist>

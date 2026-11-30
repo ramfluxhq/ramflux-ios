@@ -27,6 +27,12 @@
             "state": "translated",
             "value": "智慧代理"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트"
+          }
         }
       }
     },
@@ -54,6 +60,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "智慧代理檔案"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 프로필"
           }
         }
       }
@@ -84,6 +96,12 @@
             "state": "translated",
             "value": "職責"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "역할"
+          }
         }
       }
     },
@@ -112,6 +130,12 @@
             "state": "translated",
             "value": "編輯基本資料"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 정보 편집"
+          }
         }
       }
     },
@@ -139,6 +163,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 삭제"
           }
         }
       }
@@ -169,6 +199,12 @@
             "state": "translated",
             "value": "名稱"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름"
+          }
         }
       }
     },
@@ -197,6 +233,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在載入智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트를 불러오는 중"
           }
         }
       }
@@ -227,6 +269,12 @@
             "state": "translated",
             "value": "重試"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시도"
+          }
         }
       }
     },
@@ -254,6 +302,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "在桌面版建立智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데스크톱에서 에이전트를 만드세요"
           }
         }
       }
@@ -283,6 +337,12 @@
             "state": "translated",
             "value": "找不到智慧代理"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트를 찾을 수 없습니다"
+          }
         }
       }
     },
@@ -311,6 +371,12 @@
             "state": "translated",
             "value": "試試其他名稱或關鍵字。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 이름이나 키워드로 검색해 보세요."
+          }
         }
       }
     },
@@ -338,6 +404,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "依名稱搜尋…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름으로 검색…"
           }
         }
       }
@@ -368,6 +440,12 @@
             "state": "translated",
             "value": "發起多智慧代理聊天"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여러 에이전트와 채팅 시작"
+          }
         }
       }
     },
@@ -395,6 +473,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "協作設定與任務狀態會分開顯示。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "협업 설정과 작업 상태는 따로 표시됩니다."
           }
         }
       }
@@ -425,6 +509,12 @@
             "state": "translated",
             "value": "正在載入更多智慧代理"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트를 더 불러오는 중"
+          }
         }
       }
     },
@@ -453,6 +543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "尚無智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 에이전트가 없습니다"
           }
         }
       }
@@ -483,6 +579,12 @@
             "state": "translated",
             "value": "請在桌面版建立智慧代理，準備好後會顯示在這裡。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데스크톱에서 에이전트를 만드세요. 준비되면 여기에 표시됩니다."
+          }
         }
       }
     },
@@ -511,6 +613,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "儲存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장"
           }
         }
       }
@@ -541,6 +649,12 @@
             "state": "translated",
             "value": "要儲存這些檔案變更嗎？所有可以聯絡此智慧代理的人都會看到新的名稱和職責。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 프로필 변경 사항을 저장할까요? 이 에이전트에 연락할 수 있는 모든 사람에게 새 이름과 역할이 표시됩니다."
+          }
         }
       }
     },
@@ -569,6 +683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "要刪除此智慧代理嗎？它在此帳號上的金鑰將被清除，之後無法再聯絡它。此操作無法復原。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 에이전트를 삭제할까요? 이 계정의 키가 지워지며 더 이상 연락할 수 없습니다. 이 작업은 되돌릴 수 없습니다."
           }
         }
       }
@@ -599,6 +719,12 @@
             "state": "translated",
             "value": "取消"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
         }
       }
     },
@@ -627,6 +753,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "誰可以聯絡此智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 에이전트에 연락할 수 있는 사람"
           }
         }
       }
@@ -657,6 +789,12 @@
             "state": "translated",
             "value": "私訊"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다이렉트 메시지"
+          }
         }
       }
     },
@@ -685,6 +823,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "群組邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 초대"
           }
         }
       }
@@ -715,6 +859,12 @@
             "state": "translated",
             "value": "變更存取權限"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접근 권한 변경"
+          }
         }
       }
     },
@@ -743,6 +893,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "有智慧代理建立等待你處理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 생성 대기 중"
           }
         }
       }
@@ -773,6 +929,12 @@
             "state": "translated",
             "value": "你的桌面版請求使用此帳號建立智慧代理。請在請求過期前處理。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데스크톱에서 이 계정으로 에이전트 생성을 요청했습니다. 만료되기 전에 요청을 검토하세요."
+          }
         }
       }
     },
@@ -801,6 +963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "到期時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료"
           }
         }
       }
@@ -831,6 +999,12 @@
             "state": "translated",
             "value": "核准"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "승인"
+          }
         }
       }
     },
@@ -859,6 +1033,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "拒絕"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절"
           }
         }
       }

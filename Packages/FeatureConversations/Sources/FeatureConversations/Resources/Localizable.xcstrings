@@ -28,6 +28,12 @@
             "state": "translated",
             "value": "聊天"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅"
+          }
         }
       }
     },
@@ -56,6 +62,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "尚無聊天"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 채팅이 없습니다"
           }
         }
       }
@@ -86,6 +98,12 @@
             "state": "translated",
             "value": "新增聯絡人即可開始聊天。對方接受後，聊天會顯示在這裡。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처를 추가하면 채팅을 시작할 수 있습니다. 상대가 수락하면 채팅이 여기에 표시됩니다."
+          }
         }
       }
     },
@@ -114,6 +132,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "陌生人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모르는 사람"
           }
         }
       }
@@ -144,6 +168,12 @@
             "state": "translated",
             "value": "正在載入聊天"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅을 불러오는 중"
+          }
         }
       }
     },
@@ -173,6 +203,12 @@
             "state": "translated",
             "value": "聯絡人"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처"
+          }
         }
       }
     },
@@ -201,6 +237,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜尋聊天"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅 검색"
           }
         }
       }
@@ -261,6 +303,18 @@
               }
             }
           }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "읽지 않은 메시지 %llu개"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -289,6 +343,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · 目前帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 현재 계정"
           }
         }
       }
@@ -349,6 +409,18 @@
               }
             }
           }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "연락처가 아닌 사람 %llu명의 메시지"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -377,6 +449,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "昨天"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어제"
           }
         }
       }
@@ -407,6 +485,12 @@
             "state": "translated",
             "value": "新聊天"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 채팅"
+          }
         }
       }
     },
@@ -435,6 +519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "更多"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더보기"
           }
         }
       }
@@ -465,6 +555,12 @@
             "state": "translated",
             "value": "正在載入更多聊天"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅을 더 불러오는 중"
+          }
         }
       }
     },
@@ -493,6 +589,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "依最近活動排序（僅限已載入的聊天）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금까지 불러온 채팅을 최근 활동순으로 정렬합니다."
           }
         }
       }
@@ -523,6 +625,12 @@
             "state": "translated",
             "value": "新增聯絡人"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 추가"
+          }
         }
       }
     },
@@ -551,6 +659,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新載入"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시도"
           }
         }
       }
@@ -581,6 +695,12 @@
             "state": "translated",
             "value": "轉傳給"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음으로 전달"
+          }
         }
       }
     },
@@ -610,6 +730,12 @@
             "state": "translated",
             "value": "尚無其他聊天"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전달할 다른 채팅이 아직 없습니다"
+          }
         }
       }
     },
@@ -638,6 +764,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有符合的聊天。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일치하는 채팅이 없습니다."
           }
         }
       }

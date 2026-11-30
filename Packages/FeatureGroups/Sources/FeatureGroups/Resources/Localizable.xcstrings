@@ -27,6 +27,12 @@
             "state": "translated",
             "value": "群組"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹"
+          }
         }
       }
     },
@@ -54,6 +60,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 만들기"
           }
         }
       }
@@ -83,6 +95,12 @@
             "state": "translated",
             "value": "篩選群組"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 필터링"
+          }
         }
       }
     },
@@ -110,6 +128,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在載入群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹을 불러오는 중"
           }
         }
       }
@@ -139,6 +163,12 @@
             "state": "translated",
             "value": "尚無群組"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 그룹이 없습니다"
+          }
         }
       }
     },
@@ -166,6 +196,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立一個群組，或等待別人邀請你加入。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹을 만들거나 누군가 초대하기를 기다리세요."
           }
         }
       }
@@ -195,6 +231,12 @@
             "state": "translated",
             "value": "重新整理"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로 고침"
+          }
         }
       }
     },
@@ -222,6 +264,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "權限來自目前已簽署的群組狀態。請求仍可能需要擁有者核准。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "권한은 현재 서명된 그룹 상태에서 나옵니다. 요청은 여전히 소유자의 승인이 필요할 수 있습니다."
           }
         }
       }
@@ -251,6 +299,12 @@
             "state": "translated",
             "value": "群組名稱"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 이름"
+          }
         }
       }
     },
@@ -279,6 +333,12 @@
             "state": "translated",
             "value": "審核群組建立"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 만들기 검토"
+          }
         }
       }
     },
@@ -306,6 +366,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "群組建立時僅包含你的帳號。建立後可另外新增聯絡人。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹은 내 계정으로 시작합니다. 만든 뒤에 연락처를 따로 추가하세요."
           }
         }
       }
@@ -336,6 +402,12 @@
             "state": "translated",
             "value": "邀請"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대"
+          }
         }
       }
     },
@@ -364,6 +436,12 @@
             "state": "translated",
             "value": "群組詳細資料"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 정보"
+          }
         }
       }
     },
@@ -391,6 +469,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "成員與權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 및 권한"
           }
         }
       }
@@ -421,6 +505,12 @@
             "state": "translated",
             "value": "變更請求"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 요청"
+          }
         }
       }
     },
@@ -449,6 +539,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "審核名稱變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름 변경 검토"
           }
         }
       }
@@ -479,6 +575,12 @@
             "state": "translated",
             "value": "討論串與貼文"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스레드 및 게시물"
+          }
         }
       }
     },
@@ -507,6 +609,12 @@
             "state": "translated",
             "value": "轉讓擁有者身分"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소유권 이전"
+          }
         }
       }
     },
@@ -534,6 +642,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "退出群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 나가기"
           }
         }
       }
@@ -564,6 +678,12 @@
             "state": "translated",
             "value": "新成員歷史記錄"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 구성원의 이전 기록"
+          }
         }
       }
     },
@@ -592,6 +712,12 @@
             "state": "translated",
             "value": "封存群組"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 보관"
+          }
         }
       }
     },
@@ -619,6 +745,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "這是上次確認的群組狀態。執行變更前請先重新整理。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막으로 확인된 그룹 상태입니다. 변경을 적용하기 전에 새로 고치세요."
           }
         }
       }
@@ -649,6 +781,12 @@
             "state": "translated",
             "value": "群組版本"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 버전"
+          }
         }
       }
     },
@@ -676,6 +814,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法執行管理操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리 기능을 사용할 수 없음"
           }
         }
       }
@@ -705,6 +849,12 @@
             "state": "translated",
             "value": "未提交任何管理變更。請重新整理權限或使用受支援的裝置。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리 변경 사항이 제출되지 않았습니다. 권한을 새로 고치거나 지원되는 기기를 사용하세요."
+          }
         }
       }
     },
@@ -732,6 +882,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "存取權限已變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접근 권한이 변경됨"
           }
         }
       }
@@ -761,6 +917,12 @@
             "state": "translated",
             "value": "帳號服務拒絕了此操作。請重新整理群組後再繼續。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 서비스가 이 작업을 거부했습니다. 계속하기 전에 그룹을 새로 고치세요."
+          }
         }
       }
     },
@@ -788,6 +950,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "群組建立已確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 생성이 확인됨"
           }
         }
       }
@@ -817,6 +985,12 @@
             "state": "translated",
             "value": "帳號服務已提交群組狀態。這並不表示其他裝置已收到更新。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 서비스가 그룹을 저장했습니다. 다른 기기에 전달되었다는 뜻은 아닙니다."
+          }
         }
       }
     },
@@ -845,6 +1019,12 @@
             "state": "translated",
             "value": "正在等待擁有者處理"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 소유자를 기다리는 중"
+          }
         }
       }
     },
@@ -872,6 +1052,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "SDK 已保留此請求。此處尚未變更群組權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청은 SDK에 보관됩니다. 여기에서는 그룹 권한이 변경되지 않았습니다."
           }
         }
       }
@@ -902,6 +1088,12 @@
             "state": "translated",
             "value": "帳號服務已確認變更"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 서비스가 변경을 확인함"
+          }
         }
       }
     },
@@ -929,6 +1121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "先前操作的結果尚未確認。請先核對原始操作，再開始其他操作。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 작업이 해결되지 않았습니다. 다른 작업을 시작하기 전에 원래 시도를 확인하세요."
           }
         }
       }
@@ -959,6 +1157,12 @@
             "state": "translated",
             "value": "核對原始操作"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원래 작업 확인"
+          }
         }
       }
     },
@@ -988,6 +1192,12 @@
             "state": "translated",
             "value": "新增現有聯絡人"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알고 있는 연락처 추가"
+          }
         }
       }
     },
@@ -1015,6 +1225,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有具備目前身分承諾的可用聯絡人。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 신원 정보가 있는 연락처가 없습니다."
           }
         }
       }
@@ -1045,6 +1261,12 @@
             "state": "translated",
             "value": "審核管理員角色"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자 역할 검토"
+          }
         }
       }
     },
@@ -1073,6 +1295,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "審核成員角色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 역할 검토"
           }
         }
       }
@@ -1103,6 +1331,12 @@
             "state": "translated",
             "value": "審核移除成員"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 제거 검토"
+          }
         }
       }
     },
@@ -1131,6 +1365,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已排除的裝置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제외된 기기"
           }
         }
       }
@@ -1161,6 +1401,12 @@
             "state": "translated",
             "value": "擁有者"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소유자"
+          }
         }
       }
     },
@@ -1189,6 +1435,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "管理員"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자"
           }
         }
       }
@@ -1219,6 +1471,12 @@
             "state": "translated",
             "value": "成員"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원"
+          }
         }
       }
     },
@@ -1247,6 +1505,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "機器人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봇"
           }
         }
       }
@@ -1277,6 +1541,12 @@
             "state": "translated",
             "value": "無法取得角色"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "역할을 사용할 수 없음"
+          }
         }
       }
     },
@@ -1305,6 +1575,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "審核接受邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수락 검토"
           }
         }
       }
@@ -1335,6 +1611,12 @@
             "state": "translated",
             "value": "審核拒絕邀請"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절 검토"
+          }
         }
       }
     },
@@ -1363,6 +1645,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "到期時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료"
           }
         }
       }
@@ -1393,6 +1681,12 @@
             "state": "translated",
             "value": "建立者身分"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생성자 신원"
+          }
         }
       }
     },
@@ -1422,6 +1716,12 @@
             "state": "translated",
             "value": "邀請者身分"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대자 신원"
+          }
         }
       }
     },
@@ -1449,6 +1749,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有變更請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 요청 없음"
           }
         }
       }
@@ -1479,6 +1785,12 @@
             "state": "translated",
             "value": "等待擁有者核准"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소유자 승인 대기 중"
+          }
         }
       }
     },
@@ -1507,6 +1819,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已套用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "적용됨"
           }
         }
       }
@@ -1537,6 +1855,12 @@
             "state": "translated",
             "value": "已過期"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료됨"
+          }
         }
       }
     },
@@ -1565,6 +1889,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "未套用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "적용되지 않음"
           }
         }
       }
@@ -1595,6 +1925,12 @@
             "state": "translated",
             "value": "無法取得狀態"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태를 사용할 수 없음"
+          }
         }
       }
     },
@@ -1624,6 +1960,12 @@
             "state": "translated",
             "value": "審核確切操作"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정확한 작업 검토"
+          }
         }
       }
     },
@@ -1651,6 +1993,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "請核對帳號、群組和目標身分。點一下「確認」即表示確認此處顯示的資訊。SDK 仍會檢查權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정, 그룹, 대상 신원을 확인하세요. 표시된 사실에 대해 확인을 누르세요. SDK가 여전히 권한을 검사합니다."
           }
         }
       }
@@ -1681,6 +2029,12 @@
             "state": "translated",
             "value": "帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정"
+          }
         }
       }
     },
@@ -1709,6 +2063,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "群組 ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 ID"
           }
         }
       }
@@ -1739,6 +2099,12 @@
             "state": "translated",
             "value": "主體"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주체"
+          }
         }
       }
     },
@@ -1767,6 +2133,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "身分承諾"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신원 약속"
           }
         }
       }
@@ -1797,6 +2169,12 @@
             "state": "translated",
             "value": "裝置"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기"
+          }
         }
       }
     },
@@ -1826,6 +2204,12 @@
             "state": "translated",
             "value": "請求的角色"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청한 역할"
+          }
         }
       }
     },
@@ -1853,6 +2237,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "確認此操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 작업 확인"
           }
         }
       }
@@ -1883,6 +2273,12 @@
             "state": "translated",
             "value": "取消"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
         }
       }
     },
@@ -1910,6 +2306,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在執行操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 적용 중"
           }
         }
       }
@@ -1939,6 +2341,12 @@
             "state": "translated",
             "value": "群組邀請"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 초대"
+          }
         }
       }
     },
@@ -1966,6 +2374,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除成員裝置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 기기 제거"
           }
         }
       }
@@ -1995,6 +2409,12 @@
             "state": "translated",
             "value": "新增成員"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 추가"
+          }
         }
       }
     },
@@ -2023,6 +2443,12 @@
             "state": "translated",
             "value": "接受邀請"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대 수락"
+          }
         }
       }
     },
@@ -2050,6 +2476,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "拒絕邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대 거절"
           }
         }
       }
@@ -2080,6 +2512,12 @@
             "state": "translated",
             "value": "開啟群組聊天"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 채팅 열기"
+          }
         }
       }
     },
@@ -2105,6 +2543,12 @@
           }
         },
         "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -2137,6 +2581,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "退出此群組。你將不再收到群組訊息，其他成員會收到通知。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 그룹을 나갑니다. 메시지를 더 받지 않으며 다른 구성원에게 알림이 갑니다."
           }
         }
       }

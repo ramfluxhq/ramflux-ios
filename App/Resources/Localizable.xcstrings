@@ -28,6 +28,12 @@
             "state": "translated",
             "value": "請先開啟此帳號，再查看聯絡人。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처를 읽으려면 먼저 이 계정을 여세요."
+          }
         }
       }
     },
@@ -56,6 +62,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "釋放帳號儲存空間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 저장소 해제"
           }
         }
       }
@@ -86,6 +98,12 @@
             "state": "translated",
             "value": "請先開啟此帳號，再查看聊天。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅을 읽으려면 먼저 이 계정을 여세요."
+          }
         }
       }
     },
@@ -114,6 +132,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "新訊息"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 메시지"
           }
         }
       }
@@ -144,6 +168,12 @@
             "state": "translated",
             "value": "來電"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수신 전화"
+          }
         }
       }
     },
@@ -173,6 +203,12 @@
             "state": "translated",
             "value": "測試通知"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "테스트 알림"
+          }
         }
       }
     },
@@ -201,6 +237,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已從此裝置移除 %@。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 이 기기에서 삭제되었습니다."
           }
         }
       },

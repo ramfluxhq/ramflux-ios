@@ -28,6 +28,12 @@
             "state": "translated",
             "value": "建立帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 만들기"
+          }
         }
       }
     },
@@ -57,6 +63,12 @@
             "state": "translated",
             "value": "建立帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 만들기"
+          }
         }
       }
     },
@@ -85,6 +97,12 @@
             "state": "translated",
             "value": "顯示名稱"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표시 이름"
+          }
         }
       }
     },
@@ -112,6 +130,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此名稱將用於新帳號，之後可以修改。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 이름은 새 계정에 표시됩니다. 나중에 바꿀 수 있습니다."
           }
         }
       }
@@ -142,6 +166,12 @@
             "state": "translated",
             "value": "節點"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드"
+          }
         }
       }
     },
@@ -170,6 +200,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ramflux 官方節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 공식 노드"
           }
         }
       }
@@ -200,6 +236,12 @@
             "state": "translated",
             "value": "已選擇的節點"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택된 노드"
+          }
         }
       }
     },
@@ -227,6 +269,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "復原詞組會在這支手機上產生，且只會顯示一次。請先準備好紙和筆。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문은 이 휴대폰에서 만들어지며 한 번만 표시됩니다. 펜과 종이를 준비하세요."
           }
         }
       }
@@ -257,6 +305,12 @@
             "state": "translated",
             "value": "無法儲存此節點"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드를 저장할 수 없음"
+          }
         }
       }
     },
@@ -285,6 +339,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "私密復原詞組顯示區域"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 복구 구문 표시"
           }
         }
       }
@@ -315,6 +375,12 @@
             "state": "translated",
             "value": "帳號已就緒"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정이 준비되었습니다"
+          }
         }
       }
     },
@@ -343,6 +409,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "上次確認的連線已保留。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막으로 확인된 연결은 유지됩니다."
           }
         }
       }
@@ -373,6 +445,12 @@
             "state": "translated",
             "value": "本機帳號已就緒。尚未確認網路連線。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 계정이 준비되었습니다. 네트워크 연결은 아직 확인되지 않았습니다."
+          }
         }
       }
     },
@@ -401,6 +479,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "連線到"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 대상"
           }
         }
       }
@@ -431,6 +515,12 @@
             "state": "translated",
             "value": "復原操作將繼續使用此手機上已儲存的帳號。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구는 이 휴대폰에 이미 저장된 계정을 다시 이어서 사용합니다."
+          }
         }
       }
     },
@@ -459,6 +549,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "繼續"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
           }
         }
       }
@@ -489,6 +585,12 @@
             "state": "translated",
             "value": "請妥善保密並離線保存這些詞語。在本次設定中，它們只會顯示一次。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 단어들은 비공개로 보관하고 오프라인에 저장하세요. 이 설정에서는 다시 표시할 수 없습니다."
+          }
         }
       }
     },
@@ -517,6 +619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "編輯節點位址"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 주소 수정"
           }
         }
       }
@@ -547,6 +655,12 @@
             "state": "translated",
             "value": "已連線"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결됨"
+          }
         }
       }
     },
@@ -572,6 +686,12 @@
           }
         },
         "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "Ramflux"
@@ -605,6 +725,12 @@
             "state": "translated",
             "value": "其他節點"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 노드"
+          }
         }
       }
     },
@@ -633,6 +759,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "繼續"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
           }
         }
       }
@@ -663,6 +795,12 @@
             "state": "translated",
             "value": "此節點已儲存在此裝置上。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드는 이 기기에 저장되었습니다."
+          }
         }
       }
     },
@@ -691,6 +829,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定帳號代碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드 설정"
           }
         }
       }
@@ -721,6 +865,12 @@
             "state": "translated",
             "value": "繼續"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
+          }
         }
       }
     },
@@ -749,6 +899,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "復原詞組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문"
           }
         }
       }
@@ -779,6 +935,12 @@
             "state": "translated",
             "value": "現有本機帳號 ID"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 로컬 계정 ID"
+          }
         }
       }
     },
@@ -807,6 +969,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前離線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오프라인 상태입니다"
           }
         }
       }
@@ -837,6 +1005,12 @@
             "state": "translated",
             "value": "復原此帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정 복구"
+          }
         }
       }
     },
@@ -865,6 +1039,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "這支手機可以作為你的主要裝置。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰을 기본 기기로 사용할 수 있습니다."
           }
         }
       }
@@ -895,6 +1075,12 @@
             "state": "translated",
             "value": "正在儲存節點"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드를 저장하는 중"
+          }
         }
       }
     },
@@ -923,6 +1109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "我已儲存，隱藏並繼續"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장했습니다. 숨기고 계속"
           }
         }
       }
@@ -953,6 +1145,12 @@
             "state": "translated",
             "value": "連結現有帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 계정 연결"
+          }
         }
       }
     },
@@ -981,6 +1179,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "要信任此節點嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드를 신뢰할까요?"
           }
         }
       }
@@ -1011,6 +1215,12 @@
             "state": "translated",
             "value": "請稍候"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠시 기다리세요"
+          }
         }
       }
     },
@@ -1039,6 +1249,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "本機帳號 ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 계정 ID"
           }
         }
       }
@@ -1069,6 +1285,12 @@
             "state": "translated",
             "value": "設為預設節點"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 노드로 사용"
+          }
         }
       }
     },
@@ -1097,6 +1319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在驗證節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드를 확인하는 중"
           }
         }
       }
@@ -1127,6 +1355,12 @@
             "state": "translated",
             "value": "檢查連線"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 설정 검토"
+          }
         }
       }
     },
@@ -1155,6 +1389,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 만들기"
           }
         }
       }
@@ -1185,6 +1425,12 @@
             "state": "translated",
             "value": "解鎖現有帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 계정 잠금 해제"
+          }
         }
       }
     },
@@ -1213,6 +1459,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "選擇節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 선택"
           }
         }
       }
@@ -1243,6 +1495,12 @@
             "state": "translated",
             "value": "接下來，請依序輸入復原詞組中以下位置的詞語："
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음으로 이 위치의 단어를 순서대로 입력하세요:"
+          }
         }
       }
     },
@@ -1271,6 +1529,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "檢查節點位址"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 주소 확인"
           }
         }
       }
@@ -1301,6 +1565,12 @@
             "state": "translated",
             "value": "請在 iOS App 中完成安全輸入。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 앱에서 보안 입력을 완료하세요."
+          }
         }
       }
     },
@@ -1329,6 +1599,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前尚不支援將這支手機連結到其他裝置上的帳號：加入時需要新裝置安全地將新的帳號代碼交給該帳號，此版本的 App 還無法做到。你可以建立帳號、使用復原詞組復原，或還原備份。如果這支手機是主要裝置，可以在「設定 › 裝置」中連結其他裝置。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰을 다른 기기의 계정에 연결하는 기능은 아직 사용할 수 없습니다. 참여하려면 새 기기가 새 계정 코드를 계정에 안전하게 전달해야 하는데, 이 버전의 앱은 그렇게 할 수 없습니다. 계정을 만들거나, 복구 구문으로 복구하거나, 백업을 복원할 수 있습니다. 이 휴대폰이 기본 기기라면 설정 › 기기에서 다른 기기를 연결할 수 있습니다."
           }
         }
       }
@@ -1359,6 +1635,12 @@
             "state": "translated",
             "value": "確認你的復原詞組"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문 확인"
+          }
         }
       }
     },
@@ -1387,6 +1669,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "節點驗證失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 확인 실패"
           }
         }
       }
@@ -1417,6 +1705,12 @@
             "state": "translated",
             "value": "讓聊天與協作保持連線"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅과 협업을 연결된 상태로 유지하세요"
+          }
         }
       }
     },
@@ -1445,6 +1739,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "節點位址"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 주소"
           }
         }
       }
@@ -1475,6 +1775,12 @@
             "state": "translated",
             "value": "復原帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 복구"
+          }
         }
       }
     },
@@ -1503,6 +1809,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有可用的已確認節點。請先新增並確認節點，再準備帳號。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인된 노드가 없습니다. 계정을 준비하기 전에 노드를 추가하고 확인하세요."
           }
         }
       }
@@ -1533,6 +1845,12 @@
             "state": "translated",
             "value": "自訂節點"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 지정 노드"
+          }
         }
       }
     },
@@ -1561,6 +1879,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "輸入的位址"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력한 주소"
           }
         }
       }
@@ -1591,6 +1915,12 @@
             "state": "translated",
             "value": "請在 iOS App 中開啟安全的復原詞組顯示畫面。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱에서 이 보안 구문 화면을 여세요."
+          }
         }
       }
     },
@@ -1619,6 +1949,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "儲存復原詞組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문 저장"
           }
         }
       }
@@ -1649,6 +1985,12 @@
             "state": "translated",
             "value": "完整復原詞組已隱藏，顯示用的記憶體也已清除。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 구문이 가려졌고 표시 저장소가 지워졌습니다."
+          }
         }
       }
     },
@@ -1677,6 +2019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在恢復連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결을 복원하는 중"
           }
         }
       }
@@ -1707,6 +2055,12 @@
             "state": "translated",
             "value": "無法連線"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결할 수 없음"
+          }
         }
       }
     },
@@ -1735,6 +2089,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "節點已儲存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드가 저장됨"
           }
         }
       }
@@ -1765,6 +2125,12 @@
             "state": "translated",
             "value": "顯示復原詞組（僅一次）"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문 한 번 보기"
+          }
         }
       }
     },
@@ -1794,6 +2160,12 @@
             "state": "translated",
             "value": "第 %@ 個詞"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단어 %@"
+          }
         }
       }
     },
@@ -1821,6 +2193,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "如果節點營運者提供了節點的公開金鑰，請在此輸入。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 운영자가 노드 공개 키를 주었다면 여기에 입력하세요."
           }
         }
       },
@@ -1852,6 +2230,12 @@
             "state": "translated",
             "value": "營運者金鑰"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "운영자 키"
+          }
         }
       }
     },
@@ -1880,6 +2264,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "輸入營運者金鑰"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "운영자 키 입력"
           }
         }
       }
@@ -1910,6 +2300,12 @@
             "state": "translated",
             "value": "帳號代碼"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드"
+          }
         }
       }
     },
@@ -1938,6 +2334,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "再次輸入帳號代碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드 다시 입력"
           }
         }
       }
@@ -1968,6 +2370,12 @@
             "state": "translated",
             "value": "帳號代碼"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드"
+          }
         }
       }
     },
@@ -1996,6 +2404,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "從備份還原"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업에서 복원"
           }
         }
       }
@@ -2026,6 +2440,12 @@
             "state": "translated",
             "value": "如果是全新安裝，請先從備份封存檔還原帳號。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로 설치한 경우 먼저 백업 보관 파일에서 계정을 복원하세요."
+          }
         }
       }
     },
@@ -2051,6 +2471,12 @@
           }
         },
         "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "R"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "R"
@@ -2084,6 +2510,12 @@
             "state": "translated",
             "value": "正在啟動"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작 중"
+          }
         }
       }
     },
@@ -2112,6 +2544,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立帳號，或繼續使用現有帳號。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정을 만들거나 기존 계정으로 계속하세요."
           }
         }
       }
@@ -2142,6 +2580,12 @@
             "state": "translated",
             "value": "官方節點"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공식 노드"
+          }
         }
       }
     },
@@ -2170,6 +2614,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "預設連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 연결"
           }
         }
       }
@@ -2200,6 +2650,12 @@
             "state": "translated",
             "value": "變更節點"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 변경"
+          }
         }
       }
     },
@@ -2228,6 +2684,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你也可以使用自己的節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자체 노드를 사용할 수도 있습니다"
           }
         }
       }
@@ -2258,6 +2720,12 @@
             "state": "translated",
             "value": "繼續使用現有帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 계정으로 계속"
+          }
         }
       }
     },
@@ -2286,6 +2754,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用復原詞組復原"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문으로 복구"
           }
         }
       }
@@ -2316,6 +2790,12 @@
             "state": "translated",
             "value": "繼續使用現有身分"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 신원으로 계속"
+          }
         }
       }
     },
@@ -2344,6 +2824,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "連線與帳號分別確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결과 계정은 따로 확인됩니다"
           }
         }
       }
@@ -2374,6 +2860,12 @@
             "state": "translated",
             "value": "不會變更帳號所屬的節點或授權"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 노드를 바꿔도 계정의 노드나 승인 상태는 바뀌지 않습니다"
+          }
         }
       }
     },
@@ -2402,6 +2894,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此手機上的帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰의 계정"
           }
         }
       }
@@ -2432,6 +2930,12 @@
             "state": "translated",
             "value": "裝置尚未獲得授權"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기가 아직 승인되지 않음"
+          }
         }
       }
     },
@@ -2460,6 +2964,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "查看目前可用的加入方式"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 사용할 수 있는 참여 방법 보기"
           }
         }
       }
@@ -2490,6 +3000,12 @@
             "state": "translated",
             "value": "沒有帳號？可以在這支手機上建立，或使用復原詞組復原。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정이 없나요? 이 휴대폰에서 만들거나 복구 구문으로 복구하세요."
+          }
         }
       }
     },
@@ -2518,6 +3034,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "在此手機上解鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 잠금 해제"
           }
         }
       }
@@ -2548,6 +3070,12 @@
             "state": "translated",
             "value": "查看裝置解鎖說明"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 잠금 해제 정보 보기"
+          }
         }
       }
     },
@@ -2576,6 +3104,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "裝置解鎖說明"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 잠금 해제 정보"
           }
         }
       }
@@ -2606,6 +3140,12 @@
             "state": "translated",
             "value": "解鎖只會在這支手機上進行。你的 6 位數帳號代碼不會傳送到節點或你的其他裝置。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠금 해제는 이 휴대폰에서만 이루어집니다. 6자리 계정 코드는 노드나 다른 기기로 절대 전송되지 않습니다."
+          }
         }
       }
     },
@@ -2634,6 +3174,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用帳號代碼解鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드로 잠금 해제"
           }
         }
       }
@@ -2664,6 +3210,12 @@
             "state": "translated",
             "value": "輸入建立或復原帳號時設定的 6 位數代碼"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정을 만들거나 복구할 때 설정한 6자리 코드를 입력하세요"
+          }
         }
       }
     },
@@ -2692,6 +3244,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "僅在此手機上驗證"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 확인"
           }
         }
       }
@@ -2722,6 +3280,12 @@
             "state": "translated",
             "value": "錯誤嘗試次數有限。解鎖不會擴大此裝置的權限。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘못된 시도 횟수는 제한됩니다. 잠금 해제는 이 기기가 할 수 있는 일을 늘리지 않습니다."
+          }
         }
       }
     },
@@ -2750,6 +3314,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "忘記帳號代碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드를 잊었습니다"
           }
         }
       }
@@ -2780,6 +3350,12 @@
             "state": "translated",
             "value": "使用復原詞組在這支手機上復原帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문으로 이 휴대폰에서 계정을 복구하세요"
+          }
         }
       }
     },
@@ -2808,6 +3384,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用帳號代碼解鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드로 잠금 해제"
           }
         }
       }
@@ -2838,6 +3420,12 @@
             "state": "translated",
             "value": "輸入節點營運者提供的位址。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 운영자가 알려준 주소를 입력하세요."
+          }
         }
       }
     },
@@ -2863,6 +3451,12 @@
           }
         },
         "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "node.example.org"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "node.example.org"
@@ -2896,6 +3490,12 @@
             "state": "translated",
             "value": "讓聊天"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅과"
+          }
         }
       }
     },
@@ -2924,6 +3524,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "與協作保持連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "협업을 연결된 상태로 유지하세요"
           }
         }
       }
@@ -2954,6 +3560,12 @@
             "state": "translated",
             "value": "此手機上的帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰의 계정"
+          }
         }
       }
     },
@@ -2982,6 +3594,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "從此手機移除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 제거"
           }
         }
       }
@@ -3012,6 +3630,12 @@
             "state": "translated",
             "value": "本機帳號已就緒。正在連線到網路…"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 계정이 준비되었습니다. 네트워크에 연결하는 중…"
+          }
         }
       }
     },
@@ -3040,6 +3664,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "這會清除此手機上該帳號的訊息、金鑰和設定。你的其他裝置和帳號本身不受影響。若要在此手機上再次使用，需要復原詞組或備份。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 계정의 메시지, 키, 설정이 지워집니다. 다른 기기와 계정 자체는 영향을 받지 않습니다. 이 휴대폰에서 다시 사용하려면 복구 구문이나 백업이 필요합니다."
           }
         }
       }
@@ -3070,6 +3700,12 @@
             "state": "translated",
             "value": "移除"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거"
+          }
         }
       }
     },
@@ -3098,6 +3734,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "保留帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 유지"
           }
         }
       }
@@ -3128,6 +3770,12 @@
             "state": "translated",
             "value": "6 位數字。僅在此裝置上驗證，不會傳送到你的節點。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6자리 숫자. 이 기기에서만 확인되며 노드로 전송되지 않습니다."
+          }
         }
       }
     },
@@ -3156,6 +3804,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "兩次輸入的代碼不一致。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드가 일치하지 않습니다."
           }
         }
       }
@@ -3186,6 +3840,12 @@
             "state": "translated",
             "value": "繼續"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
+          }
         }
       }
     },
@@ -3214,6 +3874,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 만들기"
           }
         }
       }
@@ -3244,6 +3910,12 @@
             "state": "translated",
             "value": "解鎖"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠금 해제"
+          }
         }
       }
     },
@@ -3272,6 +3944,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "復原"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구"
           }
         }
       }
@@ -3302,6 +3980,12 @@
             "state": "translated",
             "value": "已鎖定"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠김"
+          }
         }
       }
     },
@@ -3330,6 +4014,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你只有一次機會。如果有詞語不符，本次設定將會結束，你需要重新開始。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기회는 한 번뿐입니다. 단어가 맞지 않으면 설정이 끝나고 처음부터 다시 시작해야 합니다."
           }
         }
       }
@@ -3360,6 +4050,12 @@
             "state": "translated",
             "value": "例如 node.example.org"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예: node.example.org"
+          }
         }
       }
     },
@@ -3388,6 +4084,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "詳細資料"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세부 정보"
           }
         }
       }
@@ -3418,6 +4120,12 @@
             "state": "translated",
             "value": "金鑰指紋"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 지문"
+          }
         }
       }
     },
@@ -3446,6 +4154,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "信任此節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드 신뢰"
           }
         }
       }
@@ -3476,6 +4190,12 @@
             "state": "translated",
             "value": "信任此節點 · %@"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드 신뢰 · %@"
+          }
         }
       }
     },
@@ -3504,6 +4224,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "首次連線。如果此節點的金鑰有任何變更，Ramflux 會提醒你。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 연결입니다. 이 노드의 키가 바뀌면 Ramflux가 경고합니다."
           }
         }
       }
@@ -3534,6 +4260,12 @@
             "state": "translated",
             "value": "你已信任此節點。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기는 이미 이 노드를 신뢰합니다."
+          }
         }
       }
     },
@@ -3562,6 +4294,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此節點的金鑰已變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드의 키가 바뀌었습니다"
           }
         }
       }
@@ -3592,6 +4330,12 @@
             "state": "translated",
             "value": "除非你預期會有此變更，否則請勿繼續。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예상한 변경이 아니라면 계속하지 마세요."
+          }
         }
       }
     },
@@ -3620,6 +4364,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "信任新金鑰"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 키 신뢰"
           }
         }
       }
@@ -3650,6 +4400,12 @@
             "state": "translated",
             "value": "金鑰已由你的邀請確認。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대로 키가 확인되었습니다."
+          }
         }
       }
     },
@@ -3678,6 +4434,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "請使用 https 位址。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https 주소를 사용하세요."
           }
         }
       }
@@ -3708,6 +4470,12 @@
             "state": "translated",
             "value": "金鑰已變更"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 변경됨"
+          }
         }
       }
     },
@@ -3736,6 +4504,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@。除非你預期會有此變更，否則請勿繼續。輸入營運者金鑰後才能再次使用此節點。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 예상한 변경이 아니라면 계속하지 마세요. 이 노드를 다시 사용하려면 운영자 키를 입력하세요."
           }
         }
       }
@@ -3766,6 +4540,12 @@
             "state": "translated",
             "value": "已展開"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "펼쳐짐"
+          }
         }
       }
     },
@@ -3794,6 +4574,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已收合"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접힘"
           }
         }
       }
@@ -3824,6 +4610,12 @@
             "state": "translated",
             "value": "復原此帳號需要其復原詞組和帳號代碼。復原後，此帳號的其他裝置將被移除。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정을 복구하려면 복구 구문과 계정 코드가 필요합니다. 복구 후에는 계정의 다른 기기가 제거됩니다."
+          }
         }
       }
     },
@@ -3853,6 +4645,12 @@
             "state": "translated",
             "value": "技術詳細資料"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기술 세부 정보"
+          }
         }
       }
     },
@@ -3881,6 +4679,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "帳號指紋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 지문"
           }
         }
       }

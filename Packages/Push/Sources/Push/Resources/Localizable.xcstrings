@@ -28,6 +28,12 @@
             "state": "translated",
             "value": "來電"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수신 전화"
+          }
         }
       }
     },
@@ -56,6 +62,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "解鎖 iPhone 以接收新訊息"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 메시지를 받으려면 iPhone을 잠금 해제하세요"
           }
         }
       }
@@ -86,6 +98,12 @@
             "state": "translated",
             "value": "新訊息"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 메시지"
+          }
         }
       }
     },
@@ -115,6 +133,12 @@
             "state": "translated",
             "value": "未接來電"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부재중 전화"
+          }
         }
       }
     },
@@ -143,6 +167,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "測試通知"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "테스트 알림"
           }
         }
       }

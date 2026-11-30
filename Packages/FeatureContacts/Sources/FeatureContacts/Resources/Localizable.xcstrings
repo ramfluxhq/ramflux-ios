@@ -28,6 +28,12 @@
             "state": "translated",
             "value": "找不到聯絡人"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처를 찾을 수 없습니다"
+          }
         }
       }
     },
@@ -56,6 +62,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "批次操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일괄 작업"
           }
         }
       }
@@ -86,6 +98,12 @@
             "state": "translated",
             "value": "陌生人請求"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모르는 사람의 요청"
+          }
         }
       }
     },
@@ -114,6 +132,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法取得此聯絡人的安全資訊。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처의 보안 번호를 표시할 수 없습니다."
           }
         }
       }
@@ -144,6 +168,12 @@
             "state": "translated",
             "value": "身分未驗證"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신원 미확인"
+          }
         }
       }
     },
@@ -172,6 +202,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "未驗證"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인되지 않음"
           }
         }
       }
@@ -202,6 +238,12 @@
             "state": "translated",
             "value": "封鎖"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차단"
+          }
         }
       }
     },
@@ -230,6 +272,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청이 없습니다"
           }
         }
       }
@@ -260,6 +308,12 @@
             "state": "translated",
             "value": "聯絡人"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처"
+          }
         }
       }
     },
@@ -288,6 +342,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "我已核對此安全碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 번호를 비교했습니다"
           }
         }
       }
@@ -318,6 +378,12 @@
             "state": "translated",
             "value": "傳送請求並不表示對方帳號已通過驗證。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청을 보낸다고 상대 계정이 확인되는 것은 아닙니다."
+          }
         }
       }
     },
@@ -346,6 +412,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "陌生人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모르는 사람"
           }
         }
       }
@@ -376,6 +448,12 @@
             "state": "translated",
             "value": "已驗證"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인됨"
+          }
         }
       }
     },
@@ -404,6 +482,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "要對這則收到的請求執行此操作嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 결정을 이 받은 요청에 적용할까요?"
           }
         }
       }
@@ -434,6 +518,12 @@
             "state": "translated",
             "value": "身分已變更。請重新核對完整的安全碼。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신원이 변경되었습니다. 보안 번호 전체를 다시 비교하세요."
+          }
         }
       }
     },
@@ -462,6 +552,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "篩選聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 필터링"
           }
         }
       }
@@ -492,6 +588,12 @@
             "state": "translated",
             "value": "首次聯絡 · 身分未驗證"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 연락 · 신원 미확인"
+          }
         }
       }
     },
@@ -520,6 +622,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "回覆不會接受請求或新增聯絡人。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답장해도 요청을 수락하거나 연락처를 추가하지 않습니다."
           }
         }
       }
@@ -550,6 +658,12 @@
             "state": "translated",
             "value": "已傳送的請求"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보낸 요청"
+          }
         }
       }
     },
@@ -578,6 +692,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "接受"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수락"
           }
         }
       }
@@ -608,6 +728,12 @@
             "state": "translated",
             "value": "安全碼"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안 번호"
+          }
         }
       }
     },
@@ -636,6 +762,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "身分已驗證"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신원 확인됨"
           }
         }
       }
@@ -666,6 +798,12 @@
             "state": "translated",
             "value": "請透過其他可信任的管道核對此安全碼。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 신뢰할 수 있는 방법으로 이 번호를 비교하세요."
+          }
         }
       }
     },
@@ -694,6 +832,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "新增"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가"
           }
         }
       }
@@ -724,6 +868,12 @@
             "state": "translated",
             "value": "新增聯絡人"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 추가"
+          }
         }
       }
     },
@@ -752,6 +902,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "查看安全碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안 번호 보기"
           }
         }
       }
@@ -782,6 +938,12 @@
             "state": "translated",
             "value": "正在執行操作"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결정 적용 중"
+          }
         }
       }
     },
@@ -810,6 +972,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "拒絕"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절"
           }
         }
       }
@@ -840,6 +1008,12 @@
             "state": "translated",
             "value": "傳送聯絡人請求"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 요청 보내기"
+          }
         }
       }
     },
@@ -868,6 +1042,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在載入聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처를 불러오는 중"
           }
         }
       }
@@ -898,6 +1078,12 @@
             "state": "translated",
             "value": "此請求已不存在。請重新整理以查看最新狀態。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 요청은 더 이상 없습니다. 현재 상태를 보려면 새로고침하세요."
+          }
         }
       }
     },
@@ -926,6 +1112,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처"
           }
         }
       }
@@ -956,6 +1148,12 @@
             "state": "translated",
             "value": "檢舉"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신고"
+          }
         }
       }
     },
@@ -984,6 +1182,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "回覆"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답장"
           }
         }
       }
@@ -1014,6 +1218,12 @@
             "state": "translated",
             "value": "核對原始聯絡人操作"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원래 연락처 작업 확인"
+          }
         }
       }
     },
@@ -1042,6 +1252,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "帳號位址、@使用者名稱或聯絡人名片"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 주소, @사용자명 또는 연락처 카드"
           }
         }
       }
@@ -1072,6 +1288,12 @@
             "state": "translated",
             "value": "使用對方的帳號位址新增聯絡人。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 주소로 연락처를 추가하세요."
+          }
         }
       }
     },
@@ -1100,6 +1322,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此聯絡人無法使用。請重新整理聯絡人列表。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처를 사용할 수 없습니다. 연락처를 새로고침하세요."
           }
         }
       }
@@ -1130,6 +1358,12 @@
             "state": "translated",
             "value": "要接受此請求並將此帳號加入聯絡人嗎？"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 요청을 수락하고 이 계정을 연락처에 추가할까요?"
+          }
         }
       }
     },
@@ -1158,6 +1392,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此帳號收到的請求會顯示在這裡。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정에 대한 요청이 여기에 표시됩니다."
           }
         }
       }
@@ -1188,6 +1428,12 @@
             "state": "translated",
             "value": "已傳送請求 · %@"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보낸 요청 · %@"
+          }
         }
       }
     },
@@ -1213,6 +1459,12 @@
           }
         },
         "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@ · %3$@"
@@ -1246,6 +1498,12 @@
             "state": "translated",
             "value": "刪除聯絡人"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 삭제"
+          }
         }
       }
     },
@@ -1274,6 +1532,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "封鎖聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 차단"
           }
         }
       }
@@ -1304,6 +1568,12 @@
             "state": "translated",
             "value": "解除封鎖聯絡人"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 차단 해제"
+          }
         }
       }
     },
@@ -1332,6 +1602,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已封鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차단됨"
           }
         }
       }
@@ -1362,6 +1638,12 @@
             "state": "translated",
             "value": "要刪除此聯絡人嗎？之後可以重新傳送請求再次新增。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처를 삭제할까요? 나중에 새 요청으로 다시 추가할 수 있습니다."
+          }
         }
       }
     },
@@ -1390,6 +1672,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "要封鎖此聯絡人嗎？在你解除封鎖之前，對方無法聯絡你。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처를 차단할까요? 차단 해제할 때까지 나에게 연락할 수 없습니다."
           }
         }
       }
@@ -1420,6 +1708,12 @@
             "state": "translated",
             "value": "要解除封鎖此聯絡人嗎？對方將可以再次聯絡你。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처의 차단을 해제할까요? 다시 나에게 연락할 수 있습니다."
+          }
         }
       }
     },
@@ -1448,6 +1742,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "要將此安全碼標記為已驗證嗎？只有在透過可信任的管道逐位核對一致後才確認。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 보안 번호를 확인됨으로 표시할까요? 신뢰할 수 있는 방법으로 모든 자리가 일치했을 때만 확인하세요."
           }
         }
       }
@@ -1478,6 +1778,12 @@
             "state": "translated",
             "value": "正在套用變更"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 적용 중"
+          }
         }
       }
     },
@@ -1506,6 +1812,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在載入更多"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 불러오는 중"
           }
         }
       }
@@ -1536,6 +1848,12 @@
             "state": "translated",
             "value": "你已將此安全碼標記為已驗證。如果對方身分有變更，系統會請你重新核對。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 번호를 확인됨으로 표시했습니다. 신원이 바뀌면 다시 비교하라는 안내가 표시됩니다."
+          }
         }
       }
     },
@@ -1564,6 +1882,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "我的聯絡人名片"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 연락처 카드"
           }
         }
       }
@@ -1594,6 +1918,12 @@
             "state": "translated",
             "value": "對方新增此名片後，即可透過你的主節點聯絡你。名片七天後失效，屆時請重新開啟此頁面取得新名片。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 카드를 추가하는 사람은 내 홈 노드를 통해 나에게 연락할 수 있습니다. 카드는 7일 후 만료됩니다. 새 카드가 필요하면 이 화면을 다시 여세요."
+          }
         }
       }
     },
@@ -1622,6 +1952,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的聯絡人名片 QR Code"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 연락처 카드의 QR 코드"
           }
         }
       }
@@ -1652,6 +1988,12 @@
             "state": "translated",
             "value": "分享聯絡人名片"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 카드 공유"
+          }
         }
       }
     },
@@ -1680,6 +2022,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "文字格式名片"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "텍스트 형식의 카드"
           }
         }
       }
@@ -1710,6 +2058,12 @@
             "state": "translated",
             "value": "找到 @%@"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "@%@ 찾음"
+          }
         }
       }
     },
@@ -1738,6 +2092,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "傳送聯絡人請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 요청 보내기"
           }
         }
       }
@@ -1768,6 +2128,12 @@
             "state": "translated",
             "value": "查詢"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "찾기"
+          }
         }
       }
     },
@@ -1796,6 +2162,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在查詢…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "찾는 중…"
           }
         }
       }

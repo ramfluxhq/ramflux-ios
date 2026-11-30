@@ -28,6 +28,12 @@
             "state": "translated",
             "value": "帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정"
+          }
         }
       }
     },
@@ -56,6 +62,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "聊天"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅"
           }
         }
       }
@@ -86,6 +98,12 @@
             "state": "translated",
             "value": "傳輸附件需要手機檔案儲存整合功能。尚未下載任何檔案。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첨부 파일 전송에는 휴대폰 파일 저장소 연동이 필요합니다. 아직 다운로드한 파일이 없습니다."
+          }
         }
       }
     },
@@ -114,6 +132,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定帳號需要手機的受保護金鑰服務。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 설정에는 휴대폰의 보호된 키 제공자가 필요합니다."
           }
         }
       }
@@ -144,6 +168,12 @@
             "state": "translated",
             "value": "此操作可能已完成。請先確認目前狀態，再重新嘗試。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업이 완료되었을 수 있습니다. 다시 시도하기 전에 현재 상태를 확인하세요."
+          }
         }
       }
     },
@@ -172,6 +202,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法顯示此訊息。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 메시지는 표시할 수 없습니다."
           }
         }
       }
@@ -202,6 +238,12 @@
             "state": "translated",
             "value": "智慧代理"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트"
+          }
         }
       }
     },
@@ -230,6 +272,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "請檢查輸入內容"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력 내용을 확인하세요"
           }
         }
       }
@@ -260,6 +308,12 @@
             "state": "translated",
             "value": "群組"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹"
+          }
         }
       }
     },
@@ -288,6 +342,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前尚不支援檢舉。你仍可拒絕或封鎖。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신고 기능은 아직 사용할 수 없습니다. 그래도 거절하거나 차단할 수 있습니다."
           }
         }
       }
@@ -318,6 +378,12 @@
             "state": "translated",
             "value": "無法讀取此資訊"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 정보를 읽을 수 없음"
+          }
         }
       }
     },
@@ -346,6 +412,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "發生問題"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 발생했습니다"
           }
         }
       }
@@ -376,6 +448,12 @@
             "state": "translated",
             "value": "需要更新"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트가 필요합니다"
+          }
         }
       }
     },
@@ -404,6 +482,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前尚不支援本機訊息搜尋。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 메시지 검색은 아직 사용할 수 없습니다."
           }
         }
       }
@@ -434,6 +518,12 @@
             "state": "translated",
             "value": "解鎖此帳號"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정 잠금 해제"
+          }
         }
       }
     },
@@ -462,6 +552,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "尚未安裝此功能模組。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기능 모듈은 아직 설치되지 않았습니다."
           }
         }
       }
@@ -492,6 +588,12 @@
             "state": "translated",
             "value": "目前尚不支援批次處理。請逐一審核請求。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일괄 결정은 아직 사용할 수 없습니다. 요청을 하나씩 검토하세요."
+          }
         }
       }
     },
@@ -520,6 +622,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前尚不支援連結新裝置。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 기기 연결은 아직 사용할 수 없습니다."
           }
         }
       }
@@ -550,6 +658,12 @@
             "state": "translated",
             "value": "請先解鎖此裝置，再開啟本機記錄。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 기록을 열기 전에 이 기기의 잠금을 해제하세요."
+          }
         }
       }
     },
@@ -578,6 +692,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫時無法使用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 사용할 수 없음"
           }
         }
       }
@@ -608,6 +728,12 @@
             "state": "translated",
             "value": "發生問題，請再試一次。已儲存的資料未被變更。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 발생했습니다. 다시 시도하세요. 저장된 데이터는 변경되지 않았습니다."
+          }
         }
       }
     },
@@ -636,6 +762,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "發生問題，請再試一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 발생했습니다. 다시 시도하세요."
           }
         }
       }
@@ -666,6 +798,12 @@
             "state": "translated",
             "value": "請填寫必填欄位後再繼續。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속하기 전에 필수 항목을 입력하세요."
+          }
         }
       }
     },
@@ -694,6 +832,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "不支援群組通話。通話僅限一對一。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 통화는 사용할 수 없습니다. 통화는 일대일로만 가능합니다."
           }
         }
       }
@@ -724,6 +868,12 @@
             "state": "translated",
             "value": "重新整理本機記錄"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 기록을 새로 고치세요"
+          }
         }
       }
     },
@@ -752,6 +902,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫時無法使用。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 사용할 수 없습니다."
           }
         }
       }
@@ -782,6 +938,12 @@
             "state": "translated",
             "value": "請稍後再試"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠시 후 다시 시도하세요"
+          }
         }
       }
     },
@@ -810,6 +972,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫時無法使用。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 사용할 수 없습니다."
           }
         }
       }
@@ -840,6 +1008,12 @@
             "state": "translated",
             "value": "結果尚未確認"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결과를 확인할 수 없음"
+          }
         }
       }
     },
@@ -868,6 +1042,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫時無法使用。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 사용할 수 없습니다."
           }
         }
       }
@@ -898,6 +1078,12 @@
             "state": "translated",
             "value": "請檢查網路連線。本機記錄和草稿已保留。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결을 확인하세요. 로컬 기록과 초안은 유지됩니다."
+          }
         }
       }
     },
@@ -926,6 +1112,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "請再試一次。已儲存的資料未被變更。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시도하세요. 저장된 데이터는 변경되지 않았습니다."
           }
         }
       }
@@ -956,6 +1148,12 @@
             "state": "translated",
             "value": "已連接服務的進階設定請在桌面版管理。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고급 연결 서비스 설정은 데스크톱 앱에서 관리합니다."
+          }
         }
       }
     },
@@ -984,6 +1182,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "更多"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더보기"
           }
         }
       }
@@ -1014,6 +1218,12 @@
             "state": "translated",
             "value": "另一項操作仍在進行中。請稍後再試。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 작업이 아직 실행 중입니다. 잠시 후 다시 시도하세요."
+          }
         }
       }
     },
@@ -1042,6 +1252,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "部分更新未收到。請重新開啟此頁面以載入最新內容。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부 업데이트를 놓쳤습니다. 이 화면을 다시 열어 최신 내용을 불러오세요."
           }
         }
       }
@@ -1072,6 +1288,12 @@
             "state": "translated",
             "value": "此版本尚不支援匯出已去識別化的診斷資料。未分享任何帳號私密資料。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 빌드에서는 정리된 진단 내보내기를 사용할 수 없습니다. 개인 계정 데이터는 공유되지 않았습니다."
+          }
         }
       }
     },
@@ -1100,6 +1322,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결할 수 없음"
           }
         }
       }
@@ -1130,6 +1358,12 @@
             "state": "translated",
             "value": "暫時無法使用。未接受任何聯絡人請求。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 사용할 수 없습니다. 연락처는 수락되지 않았습니다."
+          }
         }
       }
     },
@@ -1158,6 +1392,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫時無法使用。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 사용할 수 없습니다."
           }
         }
       }
@@ -1188,6 +1428,12 @@
             "state": "translated",
             "value": "請先更新 Ramflux，再繼續使用此帳號。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정을 계속 사용하려면 Ramflux를 업데이트하세요."
+          }
         }
       }
     },
@@ -1216,6 +1462,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "備份"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업"
           }
         }
       }
@@ -1246,6 +1498,12 @@
             "state": "translated",
             "value": "還原"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복원"
+          }
         }
       }
     },
@@ -1274,6 +1532,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "準備中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "준비 중"
           }
         }
       }
@@ -1304,6 +1568,12 @@
             "state": "translated",
             "value": "寫入中"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록 중"
+          }
         }
       }
     },
@@ -1332,6 +1602,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "驗證中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인 중"
           }
         }
       }
@@ -1362,6 +1638,12 @@
             "state": "translated",
             "value": "已驗證"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인됨"
+          }
         }
       }
     },
@@ -1390,6 +1672,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "安裝中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치 중"
           }
         }
       }
@@ -1420,6 +1708,12 @@
             "state": "translated",
             "value": "已完成"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료"
+          }
         }
       }
     },
@@ -1448,6 +1742,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실패"
           }
         }
       }
@@ -1478,6 +1778,12 @@
             "state": "translated",
             "value": "已取消"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소됨"
+          }
         }
       }
     },
@@ -1506,6 +1812,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "待處理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중"
           }
         }
       }
@@ -1536,6 +1848,12 @@
             "state": "translated",
             "value": "已接受"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수락됨"
+          }
         }
       }
     },
@@ -1564,6 +1882,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已拒絕"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절됨"
           }
         }
       }
@@ -1594,6 +1918,12 @@
             "state": "translated",
             "value": "已封鎖"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차단됨"
+          }
         }
       }
     },
@@ -1622,6 +1952,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "手動核准"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수동 승인"
           }
         }
       }
@@ -1652,6 +1988,12 @@
             "state": "translated",
             "value": "自動接受"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 수락"
+          }
         }
       }
     },
@@ -1680,6 +2022,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "接受"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수락"
           }
         }
       }
@@ -1710,6 +2058,12 @@
             "state": "translated",
             "value": "拒絕"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절"
+          }
         }
       }
     },
@@ -1738,6 +2092,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "封鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차단"
           }
         }
       }
@@ -1768,6 +2128,12 @@
             "state": "translated",
             "value": "已傳送"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보냄"
+          }
         }
       }
     },
@@ -1796,6 +2162,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已送達"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전달됨"
           }
         }
       }
@@ -1826,6 +2198,12 @@
             "state": "translated",
             "value": "已讀"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "읽음"
+          }
         }
       }
     },
@@ -1855,6 +2233,12 @@
             "state": "translated",
             "value": "無法使用"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용할 수 없음"
+          }
         }
       }
     },
@@ -1882,6 +2266,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此手機版本尚不支援群組討論串和論壇貼文。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰 빌드에서는 그룹 스레드와 포럼 게시물을 사용할 수 없습니다."
           }
         }
       }
@@ -1911,6 +2301,12 @@
             "state": "translated",
             "value": "轉讓擁有者身分需要新擁有者經過驗證的接受操作與憑證。此手機整合功能目前尚不支援該流程。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소유권 이전에는 새 소유자의 인증된 수락과 인증서가 필요합니다. 이 휴대폰 연동은 아직 이 절차를 제공하지 않습니다."
+          }
         }
       }
     },
@@ -1938,6 +2334,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前的 SDK 尚不支援變更新成員的歷史記錄政策。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 SDK에서는 새 구성원의 이전 기록 정책을 변경할 수 없습니다."
           }
         }
       }
@@ -1967,6 +2369,12 @@
             "state": "translated",
             "value": "目前的 SDK 尚不支援封存群組。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 SDK에서는 그룹 보관을 사용할 수 없습니다."
+          }
         }
       }
     },
@@ -1994,6 +2402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此裝置目前沒有與根身分綁定的群組管理權限。未提交任何管理變更。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에는 이 그룹을 관리할 현재 루트 권한이 없습니다. 관리 변경 사항은 제출되지 않았습니다."
           }
         }
       }
@@ -2023,6 +2437,12 @@
             "state": "translated",
             "value": "此版本尚不支援語音音訊，無法撥打或接聽通話。你可以查看通話記錄並結束現有通話。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 빌드에서는 음성 오디오를 사용할 수 없습니다. 통화 시작이나 응답은 지원되지 않습니다. 통화 기록을 보고 진행 중인 통화를 끝낼 수 있습니다."
+          }
         }
       }
     },
@@ -2050,6 +2470,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立智慧代理任務以及在行動裝置上進行核准或介入決定，需要額外的已驗證背景資訊。請在受信任的用戶端審核；尚未授予任何權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 작업 생성과 모바일 승인 및 개입 결정에는 추가 검증된 맥락이 필요합니다. 이 동작은 신뢰할 수 있는 클라이언트에서 검토하세요. 권한은 부여되지 않았습니다."
           }
         }
       }
@@ -2080,6 +2506,12 @@
             "state": "translated",
             "value": "未傳送。請再試一次。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보내지 않음. 다시 시도하세요."
+          }
         }
       }
     },
@@ -2108,6 +2540,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定已逾時。請重新開始。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 시간이 초과되었습니다. 다시 시작하세요."
           }
         }
       }
@@ -2138,6 +2576,12 @@
             "state": "translated",
             "value": "目前尚不支援連結新裝置。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 기기 연결은 아직 사용할 수 없습니다."
+          }
         }
       }
     },
@@ -2165,6 +2609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此裝置目前尚不支援互動式卡片。你仍可繼續使用訊息和帳號功能。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서는 대화형 카드를 아직 사용할 수 없습니다. 메시지와 계정은 계속 사용할 수 있습니다."
           }
         }
       }
@@ -2195,6 +2645,12 @@
             "state": "translated",
             "value": "帳號設定需要注意"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 설정에 확인이 필요합니다"
+          }
         }
       }
     },
@@ -2223,6 +2679,12 @@
             "state": "translated",
             "value": "請先選擇已確認的節點，再準備帳號。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정을 준비하기 전에 확인된 노드를 선택하세요."
+          }
         }
       }
     },
@@ -2250,6 +2712,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "營運者金鑰與此節點不符。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "운영자 키가 이 노드와 일치하지 않습니다."
           }
         }
       },
@@ -2280,6 +2748,12 @@
             "state": "translated",
             "value": "此 App 無法存取其私有鑰匙圈。請安裝已正確簽署並具備 App 鑰匙圈權限的版本。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱은 비공개 키체인에 접근할 수 없습니다. 앱의 키체인 권한이 포함된 올바르게 서명된 빌드를 설치하세요."
+          }
         }
       }
     },
@@ -2307,6 +2781,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "私有鑰匙圈已鎖定。請解鎖此裝置後再試一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 키체인이 잠겨 있습니다. 이 기기의 잠금을 해제하고 다시 시도하세요."
           }
         }
       }
@@ -2336,6 +2816,12 @@
             "state": "translated",
             "value": "私有鑰匙圈中缺少必要的帳號憑證。請先復原帳號再繼續。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 키체인에 필요한 계정 자격 증명이 없습니다. 계속하기 전에 계정을 복구하세요."
+          }
         }
       }
     },
@@ -2363,6 +2849,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法驗證私有鑰匙圈中的憑證。請先復原帳號再繼續。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 키체인의 자격 증명을 확인할 수 없습니다. 계속하기 전에 계정을 복구하세요."
           }
         }
       }
@@ -2392,6 +2884,12 @@
             "state": "translated",
             "value": "私有鑰匙圈忙碌中。請完成目前的帳號操作後再試一次。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 키체인이 사용 중입니다. 현재 계정 작업을 마친 뒤 다시 시도하세요."
+          }
         }
       }
     },
@@ -2419,6 +2917,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此裝置上的私有鑰匙圈提供者無法使用。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 비공개 키체인 제공자를 사용할 수 없습니다."
           }
         }
       }
@@ -2449,6 +2953,12 @@
             "state": "translated",
             "value": "發生問題，請再試一次。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 발생했습니다. 다시 시도하세요."
+          }
         }
       }
     },
@@ -2476,6 +2986,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "發生問題，請再試一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 발생했습니다. 다시 시도하세요."
           }
         }
       },
@@ -2507,6 +3023,12 @@
             "state": "translated",
             "value": "請求無法完成"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청을 완료할 수 없음"
+          }
         }
       }
     },
@@ -2534,6 +3056,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "本機檔案操作失敗。請檢查可用儲存空間和檔案存取權限後再試一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 파일 작업에 실패했습니다. 다시 시도하기 전에 사용 가능한 저장 공간과 파일 접근을 확인하세요."
           }
         }
       }
@@ -2563,6 +3091,12 @@
             "state": "translated",
             "value": "本機系統操作無法完成。請保留目前狀態；重新開啟此頁面確認後，再決定是否重試。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 시스템 작업을 완료할 수 없습니다. 현재 상태를 유지하고, 다시 시도하기 전에 화면을 다시 열어 확인하세요."
+          }
         }
       }
     },
@@ -2590,6 +3124,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "訊息未被接受"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지가 수락되지 않음"
           }
         }
       }
@@ -2619,6 +3159,12 @@
             "state": "translated",
             "value": "無法接受這則訊息。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 메시지를 수락할 수 없습니다."
+          }
         }
       }
     },
@@ -2646,6 +3192,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "訊息無法讀取"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지를 읽지 않음"
           }
         }
       }
@@ -2675,6 +3227,12 @@
             "state": "translated",
             "value": "無法讀取這則訊息。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 메시지를 읽을 수 없습니다."
+          }
         }
       }
     },
@@ -2702,6 +3260,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트 필요"
           }
         }
       }
@@ -2731,6 +3295,12 @@
             "state": "translated",
             "value": "對方需要更新 App 後才能繼續。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상대방은 계속하려면 더 새로운 앱이 필요합니다."
+          }
         }
       }
     },
@@ -2758,6 +3328,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "空間不足"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공간 부족"
           }
         }
       }
@@ -2787,6 +3363,12 @@
             "state": "translated",
             "value": "沒有足夠的空間可儲存。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이것을 저장할 공간이 충분하지 않습니다."
+          }
         }
       }
     },
@@ -2814,6 +3396,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要重設"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기화 필요"
           }
         }
       }
@@ -2843,6 +3431,12 @@
             "state": "translated",
             "value": "此聊天需要重設後才能繼續。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 채팅은 계속하려면 초기화가 필요합니다."
+          }
         }
       }
     },
@@ -2870,6 +3464,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要同步"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동기화 필요"
           }
         }
       }
@@ -2899,6 +3499,12 @@
             "state": "translated",
             "value": "此聊天需要重新同步。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 채팅을 다시 동기화해야 합니다."
+          }
         }
       }
     },
@@ -2926,6 +3532,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "編輯衝突"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집 충돌"
           }
         }
       }
@@ -2955,6 +3567,12 @@
             "state": "translated",
             "value": "該訊息在儲存編輯前已有變更。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집을 저장하기 전에 그 메시지가 바뀌었습니다."
+          }
         }
       }
     },
@@ -2982,6 +3600,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "無權變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용되지 않음"
           }
         }
       }
@@ -3011,6 +3635,12 @@
             "state": "translated",
             "value": "你無法變更這則訊息。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 메시지는 변경할 수 없습니다."
+          }
         }
       }
     },
@@ -3038,6 +3668,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "訊息無法使用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지를 사용할 수 없음"
           }
         }
       }
@@ -3067,6 +3703,12 @@
             "state": "translated",
             "value": "這則訊息已無法使用。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 메시지는 더 이상 사용할 수 없습니다."
+          }
         }
       }
     },
@@ -3094,6 +3736,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "訊息已刪除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지가 삭제됨"
           }
         }
       }
@@ -3123,6 +3771,12 @@
             "state": "translated",
             "value": "這則訊息已被刪除。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 메시지는 삭제되었습니다."
+          }
         }
       }
     },
@@ -3150,6 +3804,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "訊息過大"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지가 너무 큼"
           }
         }
       }
@@ -3179,6 +3839,12 @@
             "state": "translated",
             "value": "這則訊息過大。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 메시지는 너무 큽니다."
+          }
         }
       }
     },
@@ -3207,6 +3873,12 @@
             "state": "translated",
             "value": "嘗試次數過多"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시도 횟수가 너무 많음"
+          }
         }
       }
     },
@@ -3234,6 +3906,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "嘗試次數過多。請稍後再試。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시도 횟수가 너무 많습니다. 기다렸다가 다시 시도하세요."
           }
         }
       }
@@ -3264,6 +3942,12 @@
             "state": "translated",
             "value": "無法使用"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용할 수 없음"
+          }
         }
       }
     },
@@ -3291,6 +3975,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此處無法使用自動銷毀訊息。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이곳에서는 자동 삭제 메시지를 사용할 수 없습니다."
           }
         }
       }
@@ -3320,6 +4010,12 @@
             "state": "translated",
             "value": "保護失敗"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보호 실패"
+          }
         }
       }
     },
@@ -3347,6 +4043,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法保護這則訊息。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 메시지를 보호할 수 없었습니다."
           }
         }
       }
@@ -3376,6 +4078,12 @@
             "state": "translated",
             "value": "未連線"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결되지 않음"
+          }
         }
       }
     },
@@ -3403,6 +4111,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你目前未連線。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결되어 있지 않습니다."
           }
         }
       }
@@ -3433,6 +4147,12 @@
             "state": "translated",
             "value": "發生問題"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 발생했습니다"
+          }
         }
       }
     },
@@ -3460,6 +4180,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "發生問題，請再試一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 발생했습니다. 다시 시도하세요."
           }
         }
       }
@@ -3490,6 +4216,12 @@
             "state": "translated",
             "value": "帳號代碼"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드"
+          }
         }
       }
     },
@@ -3518,6 +4250,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "帳號代碼必須剛好是 6 位數字（0–9）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드는 정확히 6자리 숫자(0–9)여야 합니다."
           }
         }
       }
@@ -3548,6 +4286,12 @@
             "state": "translated",
             "value": "此帳號代碼太容易被猜到（重複數字或連續數字），請另選一組。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추측하기 쉬운 코드입니다(같은 숫자 반복이나 연속된 숫자). 다른 코드를 고르세요."
+          }
         }
       }
     },
@@ -3576,6 +4320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "兩次輸入的帳號代碼不一致，請重新輸入。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "두 계정 코드가 일치하지 않습니다. 다시 입력하세요."
           }
         }
       }
@@ -3606,6 +4356,12 @@
             "state": "translated",
             "value": "輸入錯誤的帳號代碼次數過多。請稍候再試。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘못된 계정 코드를 너무 많이 입력했습니다. 다음 시도 전에 잠시 기다리세요."
+          }
         }
       }
     },
@@ -3634,6 +4390,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "輸入錯誤的帳號代碼次數過多。請使用復原詞組還原此帳號。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘못된 계정 코드를 너무 많이 입력했습니다. 복구 구문으로 계정을 복원하세요."
           }
         }
       }
@@ -3664,6 +4426,12 @@
             "state": "translated",
             "value": "此帳號已鎖定。請輸入帳號代碼。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정은 잠겨 있습니다. 계정 코드를 입력하세요."
+          }
         }
       }
     },
@@ -3693,6 +4461,12 @@
             "state": "translated",
             "value": "此手機已不再保存解鎖此帳號的金鑰。請使用復原詞組還原此帳號。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에는 더 이상 이 계정의 잠금을 해제하는 키가 없습니다. 복구 구문으로 계정을 복원하세요."
+          }
         }
       }
     },
@@ -3721,6 +4495,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "帳號代碼不正確。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드가 올바르지 않습니다."
           }
         }
       }
@@ -3781,6 +4561,18 @@
               }
             }
           }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "계정 코드가 올바르지 않습니다. 남은 시도 %lld회."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -3809,6 +4601,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此聯絡人已不存在。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처는 더 이상 없습니다."
           }
         }
       }
@@ -3839,6 +4637,12 @@
             "state": "translated",
             "value": "此手機目前尚不支援變更誰可以聯絡此智慧代理。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서는 아직 이 에이전트에 연락할 수 있는 사람을 바꿀 수 없습니다."
+          }
         }
       }
     },
@@ -3867,6 +4671,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此手機目前尚不支援核准或拒絕建立此智慧代理。請在發起建立的桌面版處理。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서는 아직 이 에이전트 생성을 승인하거나 거절할 수 없습니다. 요청을 시작한 데스크톱에서 결정하세요."
           }
         }
       }
@@ -3897,6 +4707,12 @@
             "state": "translated",
             "value": "目前尚不支援暫停智慧代理。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 일시 정지는 아직 사용할 수 없습니다."
+          }
         }
       }
     },
@@ -3925,6 +4741,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前尚不支援隱藏智慧代理。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 숨기기는 아직 사용할 수 없습니다."
           }
         }
       }
@@ -3955,6 +4777,12 @@
             "state": "translated",
             "value": "目前尚不支援目標設定。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목표 설정은 아직 사용할 수 없습니다."
+          }
         }
       }
     },
@@ -3983,6 +4811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "備份或還原未能進行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업 또는 복원이 진행되지 않았습니다"
           }
         }
       }
@@ -4013,6 +4847,12 @@
             "state": "translated",
             "value": "請輸入封存密碼。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관 파일 암호를 입력하세요."
+          }
         }
       }
     },
@@ -4041,6 +4881,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "封存密碼至少需要 15 個字元。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관 파일 암호는 15자 이상을 사용하세요."
           }
         }
       }
@@ -4071,6 +4917,12 @@
             "state": "translated",
             "value": "此密碼過於常見，請選擇較難猜到的密碼。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "너무 흔한 암호입니다. 더 예측하기 어려운 암호를 고르세요."
+          }
         }
       }
     },
@@ -4099,6 +4951,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "兩次輸入的密碼不一致。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "두 암호가 일치하지 않습니다."
           }
         }
       }
@@ -4129,6 +4987,12 @@
             "state": "translated",
             "value": "此密碼無法開啟該封存檔。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 암호로는 보관 파일을 열 수 없습니다."
+          }
         }
       }
     },
@@ -4157,6 +5021,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此封存檔超過本手機 256 MiB 的匯入上限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 보관 파일은 이 휴대폰의 가져오기 한도인 256 MiB를 초과합니다."
           }
         }
       }
@@ -4187,6 +5057,12 @@
             "state": "translated",
             "value": "請保持此頁面開啟，連線後再試一次。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 화면을 열어 두고 연결되면 다시 시도하세요."
+          }
         }
       }
     },
@@ -4215,6 +5091,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "請先解鎖帳號。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 계정의 잠금을 해제하세요."
           }
         }
       }
@@ -4245,6 +5127,12 @@
             "state": "translated",
             "value": "請為還原的帳號設定六位數帳號代碼。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복원된 계정에 6자리 계정 코드를 설정하세요."
+          }
         }
       }
     },
@@ -4273,6 +5161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此手機的可用儲存空間不足。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에 여유 저장 공간이 충분하지 않습니다."
           }
         }
       }
@@ -4303,6 +5197,12 @@
             "state": "translated",
             "value": "該封存檔已損毀，或在寫入後被變更。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관 파일이 손상되었거나 기록된 후에 변경되었습니다."
+          }
         }
       }
     },
@@ -4331,6 +5231,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此封存檔需要較新版本的 App。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 보관 파일에는 더 새로운 버전의 앱이 필요합니다."
           }
         }
       }
@@ -4361,6 +5267,12 @@
             "state": "translated",
             "value": "無法讀取該封存檔。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관 파일을 읽을 수 없습니다."
+          }
         }
       }
     },
@@ -4389,6 +5301,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法寫入該封存檔。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관 파일을 기록할 수 없습니다."
           }
         }
       }
@@ -4419,6 +5337,12 @@
             "state": "translated",
             "value": "部分附件不在此手機上。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부 첨부 파일이 이 휴대폰에 없습니다."
+          }
         }
       }
     },
@@ -4447,6 +5371,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作在完成前中斷。請重新開始。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업이 끝나기 전에 중단되었습니다. 다시 시작하세요."
           }
         }
       }
@@ -4477,6 +5407,12 @@
             "state": "translated",
             "value": "該封存檔與此手機上的帳號資料衝突。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 보관 파일이 이 휴대폰의 계정 데이터와 충돌합니다."
+          }
         }
       }
     },
@@ -4505,6 +5441,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "帳號仍在等待節點。請在連線後再試一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정이 아직 노드를 기다리고 있습니다. 연결되면 다시 시도하세요."
           }
         }
       }
@@ -4535,6 +5477,12 @@
             "state": "translated",
             "value": "先に他のアカウントのロックを解除してから、バックアップから復元してください。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 다른 계정의 잠금을 해제한 다음 백업에서 복원하세요."
+          }
         }
       }
     },
@@ -4563,6 +5511,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "該帳號未授權此次還原。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정이 이 복원을 승인하지 않았습니다."
           }
         }
       }
@@ -4593,6 +5547,12 @@
             "state": "translated",
             "value": "工作無法完成。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업을 끝낼 수 없었습니다."
+          }
         }
       }
     },
@@ -4621,6 +5581,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "核准此請求需要此手機目前無法產生的 App 簽章。你仍可拒絕。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 요청을 승인하려면 이 휴대폰이 아직 만들 수 없는 앱 서명이 필요합니다. 그래도 거부할 수 있습니다."
           }
         }
       }
@@ -4651,6 +5617,12 @@
             "state": "translated",
             "value": "無法從此手機開啟與此智慧代理的聊天。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서는 이 에이전트와의 채팅을 열 수 없습니다."
+          }
         }
       }
     },
@@ -4679,6 +5651,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "連結未完成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결이 완료되지 않았습니다"
           }
         }
       }
@@ -4709,6 +5687,12 @@
             "state": "translated",
             "value": "另一個連結步驟仍在進行中。請稍後再試。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 연결 단계가 아직 실행 중입니다. 잠시 후 다시 시도하세요."
+          }
         }
       }
     },
@@ -4737,6 +5721,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "連結請求無效。請重新開始。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 요청이 올바르지 않습니다. 다시 시작하세요."
           }
         }
       }
@@ -4767,6 +5757,12 @@
             "state": "translated",
             "value": "邀請已過期。請重新開始以產生新的邀請。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대 시간이 만료되었습니다. 다시 시작해 새 초대를 만드세요."
+          }
         }
       }
     },
@@ -4795,6 +5791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此連結流程已關閉。請重新開始。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연결 세션이 종료되었습니다. 다시 시작하세요."
           }
         }
       }
@@ -4825,6 +5827,12 @@
             "state": "translated",
             "value": "此裝置無法執行連結的這個步驟。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기는 연결의 이 단계를 수행할 수 없습니다."
+          }
         }
       }
     },
@@ -4853,6 +5861,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "另一部裝置不屬於此帳號或節點。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 기기가 이 계정이나 노드에 속하지 않습니다."
           }
         }
       }
@@ -4883,6 +5897,12 @@
             "state": "translated",
             "value": "偵測到重複的訊息，為安全起見已停止連結。請重新開始。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반복된 메시지가 감지되어 안전을 위해 연결을 중지했습니다. 다시 시작하세요."
+          }
         }
       }
     },
@@ -4911,6 +5931,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "連結期間帳號的裝置清單已變更。請重新開始。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결하는 동안 계정의 기기 목록이 바뀌었습니다. 다시 시작하세요."
           }
         }
       }
@@ -4941,6 +5967,12 @@
             "state": "translated",
             "value": "只有帳號的主要裝置可以連結新裝置。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 기기만 새 기기를 연결할 수 있습니다."
+          }
         }
       }
     },
@@ -4969,6 +6001,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "符號不一致，兩部裝置上的連結均已停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기호가 일치하지 않아 두 기기 모두에서 연결을 중단했습니다."
           }
         }
       }
@@ -4999,6 +6037,12 @@
             "state": "translated",
             "value": "變更仍在發布到節點。請稍後再查看。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 사항을 아직 노드에 게시하는 중입니다. 잠시 후 다시 확인하세요."
+          }
         }
       }
     },
@@ -5027,6 +6071,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "節點或另一部裝置需要更新後才能連結。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결하기 전에 노드 또는 다른 기기를 업데이트해야 합니다."
           }
         }
       }
@@ -5057,6 +6107,12 @@
             "state": "translated",
             "value": "此手機的受保護金鑰儲存空間目前無法使用。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰의 보호된 키 저장소를 지금 사용할 수 없습니다."
+          }
         }
       }
     },
@@ -5085,6 +6141,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此節點未提供連結功能，或此連結流程已不存在。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드에서는 연결을 사용할 수 없거나 이 연결 세션이 더 이상 없습니다."
           }
         }
       }
@@ -5115,6 +6177,12 @@
             "state": "translated",
             "value": "容量不足，無法移轉帳號資料。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 데이터를 옮길 용량이 부족합니다."
+          }
         }
       }
     },
@@ -5143,6 +6211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "要移轉的帳號資料過大。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "옮길 계정 데이터가 너무 큽니다."
           }
         }
       }
@@ -5173,6 +6247,12 @@
             "state": "translated",
             "value": "請輸入不超過 128 位元組、且不含控制字元的裝置名稱。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "128바이트 이하이고 제어 문자가 없는 기기 이름을 입력하세요."
+          }
         }
       }
     },
@@ -5201,6 +6281,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "邀請過大，無法顯示為 QR Code，已取消連結。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대가 QR 코드로 표시하기에 너무 커서 연결이 취소되었습니다."
           }
         }
       }
@@ -5231,6 +6317,12 @@
             "state": "translated",
             "value": "符號已變更。請重新比對後再確認。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기호가 바뀌었습니다. 확인하기 전에 다시 비교하세요."
+          }
         }
       }
     },
@@ -5259,6 +6351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "連結因此 App 無法辨識的原因而停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱이 알 수 없는 이유로 연결이 중지되었습니다."
           }
         }
       }
@@ -5289,6 +6387,12 @@
             "state": "translated",
             "value": "新訊息"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 메시지"
+          }
         }
       }
     },
@@ -5317,6 +6421,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已是聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 연락처임"
           }
         }
       }
@@ -5347,6 +6457,12 @@
             "state": "translated",
             "value": "此帳號已是你的聯絡人，未套用其名片。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정은 이미 연락처입니다. 카드는 적용되지 않았습니다."
+          }
         }
       }
     },
@@ -5375,6 +6491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "輸入錯誤的帳號代碼次數過多。請在 %@ 後再試。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘못된 계정 코드를 너무 많이 입력했습니다. %@ 후에 다시 시도하세요."
           }
         }
       }
@@ -5405,6 +6527,12 @@
             "state": "translated",
             "value": "此節點目前無法使用使用者名稱。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 이 노드에서 사용자 이름을 사용할 수 없습니다."
+          }
         }
       }
     },
@@ -5433,6 +6561,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "找不到使用該使用者名稱的人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "해당 사용자 이름의 사용자가 없습니다"
           }
         }
       }
@@ -5463,6 +6597,12 @@
             "state": "translated",
             "value": "發生問題，請再試一次。未做任何變更。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 발생했습니다. 다시 시도하세요. 아무것도 변경되지 않았습니다."
+          }
         }
       }
     },
@@ -5491,6 +6631,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫時無法使用。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 사용할 수 없습니다."
           }
         }
       }
@@ -5521,6 +6667,12 @@
             "state": "translated",
             "value": "此節點目前無法使用使用者名稱。請稍後再試。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 이 노드에서 사용자 이름을 사용할 수 없습니다. 나중에 다시 시도하세요."
+          }
         }
       }
     },
@@ -5549,6 +6701,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 秒後再試"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@초 후에 다시 시도"
           }
         }
       }
@@ -5579,6 +6737,12 @@
             "state": "translated",
             "value": "復原詞組與此帳號不符"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문이 이 계정과 일치하지 않습니다"
+          }
         }
       }
     },
@@ -5608,6 +6772,12 @@
             "state": "translated",
             "value": "該使用者名稱已被使用"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 사용 중인 사용자 이름입니다"
+          }
         }
       }
     },
@@ -5636,6 +6806,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "該使用者名稱無效"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "올바르지 않은 사용자 이름입니다"
           }
         }
       }
@@ -5667,6 +6843,12 @@
             "state": "translated",
             "value": "App 鎖定未變更。此變更需要帳號代碼。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 잠금이 변경되지 않았습니다. 이 변경에는 계정 코드가 필요합니다."
+          }
         }
       }
     },
@@ -5695,6 +6877,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "復原此帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정 복구"
           }
         }
       },
@@ -5726,6 +6914,12 @@
             "state": "translated",
             "value": "復原詞組與此帳號不符。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문이 이 계정의 것이 아닙니다."
+          }
         }
       },
       "extractionState": "manual"
@@ -5755,6 +6949,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "復原耗時過長。請重新開始。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구에 너무 오래 걸렸습니다. 다시 시작하세요."
           }
         }
       },
@@ -5786,6 +6986,12 @@
             "state": "translated",
             "value": "此請求已變更。請重新查看。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 요청이 바뀌었습니다. 다시 검토하세요."
+          }
         }
       },
       "extractionState": "manual"
@@ -5815,6 +7021,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "卡片"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드"
           }
         }
       },
@@ -5846,6 +7058,12 @@
             "state": "translated",
             "value": "啟用中的卡片過多。請稍後再試。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "활성 카드가 너무 많습니다. 잠시 후 다시 시도하세요."
+          }
         }
       },
       "extractionState": "manual"
@@ -5876,6 +7094,12 @@
             "state": "translated",
             "value": "附件"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첨부 파일"
+          }
         }
       }
     },
@@ -5905,6 +7129,12 @@
             "state": "translated",
             "value": "この画像は送信されませんでした。位置情報などの付随情報を削除できませんでした。"
           }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 이미지는 보내지 않았습니다. 위치 등 세부 정보를 제거할 수 없었습니다."
+          }
         }
       }
     },
@@ -5933,6 +7163,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "全員からの削除に失敗しました。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두에게서 삭제되지 않았습니다. 다시 시도하세요."
           }
         }
       }

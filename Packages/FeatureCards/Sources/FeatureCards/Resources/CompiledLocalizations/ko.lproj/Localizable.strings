@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cards.approval.agentSays</key>
+	<string>에이전트의 말:</string>
+	<key>cards.approval.allow</key>
+	<string>허용</string>
+	<key>cards.approval.confirm</key>
+	<string>확인</string>
+	<key>cards.approval.deny</key>
+	<string>거부</string>
+	<key>cards.approval.pending</key>
+	<string>작업에서 결정</string>
+	<key>cards.approval.request</key>
+	<string>요청</string>
+	<key>cards.approval.requester</key>
+	<string>요청자: %@</string>
+	<key>cards.approval.risk</key>
+	<string>위험: %@</string>
+	<key>cards.approval.scopeRow</key>
+	<string>%1$@: %2$@</string>
+	<key>cards.approval.sheetTitle</key>
+	<string>이 승인을 확인하세요</string>
+	<key>cards.approval.title</key>
+	<string>승인 요청</string>
+	<key>cards.chart.chart</key>
+	<string>차트</string>
+	<key>cards.chart.empty</key>
+	<string>이 기간에 데이터가 없습니다</string>
+	<key>cards.chart.table</key>
+	<string>표</string>
+	<key>cards.chip.closed</key>
+	<string>닫힘</string>
+	<key>cards.chip.generating</key>
+	<string>생성 중</string>
+	<key>cards.chip.refused</key>
+	<string>보낼 수 없음</string>
+	<key>cards.chip.submitting</key>
+	<string>제출 중…</string>
+	<key>cards.chip.updated</key>
+	<string>업데이트됨</string>
+	<key>cards.chip.waiting</key>
+	<string>확인 대기 중</string>
+	<key>cards.chip.waitingForYou</key>
+	<string>나의 응답 대기 중</string>
+	<key>cards.closed</key>
+	<string>이 카드는 닫혔습니다</string>
+	<key>cards.contentChanged</key>
+	<string>내용이 변경되었습니다. 확인한 후 다시 시도하세요.</string>
+	<key>cards.contentUnavailable</key>
+	<string>카드 내용을 표시할 수 없습니다</string>
+	<key>cards.draftDiscarded</key>
+	<string>입력하신 내용이 더 새로운 버전으로 대체되었습니다.</string>
+	<key>cards.gallery.run</key>
+	<string>적합성 검사 실행</string>
+	<key>cards.gallery.title</key>
+	<string>카드 갤러리</string>
+	<key>cards.image.unavailable</key>
+	<string>이미지를 사용할 수 없음</string>
+	<key>cards.image.view</key>
+	<string>탭하면 이미지를 전체 화면으로 엽니다</string>
+	<key>cards.link</key>
+	<string>이 링크는 열 수 없습니다</string>
+	<key>cards.link.cancel</key>
+	<string>취소</string>
+	<key>cards.link.confirm.message</key>
+	<string>에이전트가 이 링크를 선택했습니다. 브라우저에서 열립니다. 계속하기 전에 주소를 확인하세요.</string>
+	<key>cards.link.confirm.title</key>
+	<string>%@ 페이지를 열까요?</string>
+	<key>cards.link.from</key>
+	<string>출처: %@</string>
+	<key>cards.link.open</key>
+	<string>열기</string>
+	<key>cards.list.empty</key>
+	<string>표시할 항목이 없습니다</string>
+	<key>cards.list.showAll</key>
+	<string>모두 보기 (%lld)</string>
+	<key>cards.modal.close</key>
+	<string>닫기</string>
+	<key>cards.outOfSync</key>
+	<string>이 카드가 동기화되지 않아 작업이 일시 중지되었습니다</string>
+	<key>cards.overLimit</key>
+	<string>활성 카드가 너무 많습니다. 잠시 후 다시 시도하세요.</string>
+	<key>cards.refused.body</key>
+	<string>보낼 수 없습니다. 입력한 내용은 유지됩니다.</string>
+	<key>cards.resync</key>
+	<string>다시 동기화</string>
+	<key>cards.sending</key>
+	<string>보내는 중…</string>
+	<key>cards.streaming</key>
+	<string>작성 중</string>
+	<key>cards.superseded.body</key>
+	<string>보신 버전이 바뀌었습니다. 결정하기 전에 새 버전을 확인하세요.</string>
+	<key>cards.superseded.title</key>
+	<string>내용이 업데이트됨</string>
+	<key>cards.table.empty</key>
+	<string>행이 없습니다</string>
+	<key>cards.table.no</key>
+	<string>아니요</string>
+	<key>cards.table.showing</key>
+	<string>%1$lld / %2$lld개 행 표시</string>
+	<key>cards.table.yes</key>
+	<string>예</string>
+	<key>cards.task.ownerTitle</key>
+	<string>%1$@ · %2$@</string>
+	<key>cards.task.progress</key>
+	<string>%lld%%</string>
+	<key>cards.task.refusedNote</key>
+	<string>작업이 종료되었습니다. 단계는 유지됩니다.</string>
+	<key>cards.task.status.cancelled</key>
+	<string>취소됨</string>
+	<key>cards.task.status.completed</key>
+	<string>완료됨</string>
+	<key>cards.task.status.delivered</key>
+	<string>전달됨</string>
+	<key>cards.task.status.pending</key>
+	<string>시작 대기 중</string>
+	<key>cards.task.status.refused</key>
+	<string>거절됨</string>
+	<key>cards.task.status.running</key>
+	<string>진행 중</string>
+	<key>cards.task.steps</key>
+	<string>단계 (%1$lld / %2$lld)</string>
+	<key>cards.unsupported</key>
+	<string>이 앱에서 지원하지 않는 카드 부분입니다</string>
+	<key>cards.unsupportedValue</key>
+	<string>이 앱에서 표시되지 않음</string>
+</dict>
+</plist>
