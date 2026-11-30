@@ -90,6 +90,9 @@ public extension AccountProxy {
     func accountPassphraseRotate(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.accountPassphraseRotate, context: context, body: body, secrets: secrets)
     }
+    func accountPresenceNote(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
+        try await perform(.accountPresenceNote, context: context, body: body)
+    }
     func accountReachGet(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.accountReachGet, context: context, body: body)
     }
@@ -426,6 +429,9 @@ public extension ConversationProxy {
     func conversationDisappearingSet(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.conversationDisappearingSet, context: context, body: body, secrets: secrets)
     }
+    func conversationDmId(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.conversationDmId, context: context, body: body)
+    }
     func conversationEdit(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.conversationEdit, context: context, body: body, secrets: secrets)
     }
@@ -473,6 +479,9 @@ public extension DeviceProxy {
     }
     func devicePairCancel(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.devicePairCancel, context: context, body: body, secrets: secrets)
+    }
+    func devicePairCompare(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.devicePairCompare, context: context, body: body)
     }
     func devicePairConfirm(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.devicePairConfirm, context: context, body: body, secrets: secrets)
@@ -716,6 +725,12 @@ public extension NodeProxy {
     }
     func nodeSetEnabled(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
         try await perform(.nodeSetEnabled, context: context, body: body)
+    }
+}
+public protocol NotificationProxy: SDKProxyProtocol {}
+public extension NotificationProxy {
+    func notificationItems(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
+        try await perform(.notificationItems, context: context, body: body)
     }
 }
 public protocol ObjectProxy: SDKProxyProtocol {}
