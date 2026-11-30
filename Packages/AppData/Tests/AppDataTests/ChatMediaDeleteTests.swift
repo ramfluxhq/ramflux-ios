@@ -16,8 +16,8 @@ import RamfluxCore
                              vaultRoot: root.appendingPathComponent("vault"), vaultKeys: keys, pause: pause)
     }
     private func methods(_ transport: ProxyTransport, _ method: String) -> [CoreRequest] { transport.calls.withLock { $0 }.filter { $0.method == method } }
-    private func eventually(_ condition: @Sendable () async -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(30)
+    private func eventually(within seconds: Int = 30, _ condition: @Sendable () async -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(seconds)
         while !(await condition()), ContinuousClock.now < deadline { await Task.yield() }
         try #require(await condition())
     }
@@ -1167,10 +1167,12 @@ import RamfluxCore
         defer { try? FileManager.default.removeItem(at: root) }
         let peer = MediaPeer()
         let held = DispatchSemaphore(value: 0), entered = Mutex(false)
+        // A failure must report, never hang: the held prepare and any parked send are released on every exit.
+        defer { held.signal() }
         // The new key's first prepare is held while it is still preparing.
         let transport = ProxyTransport { request in
             if stage == .preparing, request.method == "attachment.prepare.begin", request.body["operation_id"]?.string?.hasPrefix("op:") == false,
-               entered.withLock({ seen in defer { seen = true }; return !seen }) { held.wait() }
+               entered.withLock({ seen in defer { seen = true }; return !seen }) { _ = held.wait(timeout: .now() + 20) }
             return try peer.handle(request)
         }
         let repo = repository(transport)
@@ -1178,31 +1180,106 @@ import RamfluxCore
         peer.setStates(["p-op:0": "uploading"])
         peer.sends.withLock { $0 = [{ throw CoreFailure(code: 1, effect: .none, typedName: "expired") }] }
         if stage == .issued { peer.steps.withLock { $0 = [.park] } }
-        let flush = Task { await repo.flushOutbox(account: "a", conversation: "c") }
+        let flushed = Mutex(false)
+        let flush = Task { let result = await repo.flushOutbox(account: "a", conversation: "c"); flushed.withLock { $0 = true }; return result }
         if stage == .preparing {
-            try await eventually { entered.withLock { $0 } }
+            try await eventually(within: 10) { entered.withLock { $0 } }
         } else {
-            try await eventually { if let key = await repo.outbox(account: "a", conversation: "c").first?.operationID, key != "op" { peer.isParked(key) } else { false } }
+            try await eventually(within: 10) { if let key = await repo.outbox(account: "a", conversation: "c").first?.operationID, key != "op" { peer.isParked(key) } else { false } }
         }
         let fresh = try #require(await repo.outbox(account: "a", conversation: "c").first?.operationID)
+        defer { peer.release(fresh) }
         #expect(fresh != "op"); #expect(await repo.queue.mintedKey("a", operationID: "op") == fresh)
         peer.deleteConfirmed.withLock { $0 = true }
-        #expect(await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
+        // A delete that stops following the new key answers false; stop here instead of waiting on the parked send.
+        try #require(await repo.deleteSendingOutbox(account: "a", conversation: "c", operationID: "op"))
         if stage == .preparing {
             // Stored as cancelled before the delete answered; the stopped send cancels what it began.
             #expect(await row(repo, fresh)?.state == .cancelled)
             held.signal()
+            try await eventually(within: 10) { flushed.withLock { $0 } }
             _ = await flush.value
             let entry = try #require(await row(repo, fresh))
             #expect(entry.state == .cancelled); #expect(entry.sendAgainOffered); #expect(!entry.mayHaveBeenIssued)
             #expect(peer.state("p-\(fresh):0") == "fenced")
         } else {
+            try await eventually(within: 10) { flushed.withLock { $0 } }
             _ = await flush.value
-            try await eventually { await repo.outbox(account: "a", conversation: "c").isEmpty }
+            try await eventually(within: 10) { await repo.outbox(account: "a", conversation: "c").isEmpty }
             #expect(peer.state("p-\(fresh):0") == "fenced")
         }
         #expect(methods(transport, "conversation.send").filter { $0.operationID?.rawValue == fresh }.count == (stage == .issued ? 1 : 0))
         #expect(peer.clientDeliveriesAfterDelete == 0); #expect(peer.deliveries.withLock { $0 }.isEmpty)
+        #expect(peer.violations.withLock { $0 }.isEmpty)
+    }
+
+    /// Rule K0-3 for the person's Cancel: a Cancel tapped on the old row while the new key is being
+    /// minted (its first prepare held) is handed over to the new key. The answer is `.cancelled`, the
+    /// new row is stored as cancelled, and nothing is sent, prepared again or delivered under it.
+    @Test func aCancelOnTheOldKeyDuringTheMintFollowsTheNewKey() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer()
+        let held = DispatchSemaphore(value: 0), entered = Mutex(false)
+        defer { held.signal() }
+        let transport = ProxyTransport { request in
+            if request.method == "attachment.prepare.begin", request.body["operation_id"]?.string?.hasPrefix("op:") == false,
+               entered.withLock({ seen in defer { seen = true }; return !seen }) { _ = held.wait(timeout: .now() + 20) }
+            return try peer.handle(request)
+        }
+        let repo = repository(transport)
+        try await waitingSend(peer, repo)
+        peer.setStates(["p-op:0": "uploading"])
+        peer.sends.withLock { $0 = [{ throw CoreFailure(code: 1, effect: .none, typedName: "expired") }] }
+        let flushed = Mutex(false)
+        let flush = Task { let result = await repo.flushOutbox(account: "a", conversation: "c"); flushed.withLock { $0 = true }; return result }
+        try await eventually(within: 10) { entered.withLock { $0 } }
+        let fresh = try #require(await repo.outbox(account: "a", conversation: "c").first?.operationID)
+        #expect(fresh != "op"); #expect(await repo.queue.mintedKey("a", operationID: "op") == fresh)
+        // The row the person taps still carries the old key.
+        try #require(await repo.cancelOutbox(account: "a", conversation: "c", operationID: "op") == .cancelled)
+        #expect(await row(repo, fresh)?.state == .cancelled)
+        held.signal()
+        try await eventually(within: 10) { flushed.withLock { $0 } }
+        _ = await flush.value
+        let entry = try #require(await row(repo, fresh))
+        #expect(entry.state == .cancelled); #expect(!entry.mayHaveBeenIssued)
+        #expect(peer.state("p-\(fresh):0") == "fenced")
+        #expect(methods(transport, "conversation.send").filter { $0.operationID?.rawValue == fresh }.count == 0)
+        #expect(peer.deliveries.withLock { $0 }.isEmpty)
+        #expect(peer.violations.withLock { $0 }.isEmpty)
+    }
+
+    /// The new key cannot be stored (the vault refuses the write): nothing is minted, nothing is sent
+    /// and the row reads "Not sent" with its old key. Retry, once writes work again, mints the new key
+    /// and delivers exactly once under it, never under the old key.
+    @Test func aFailedNewKeyWriteLeavesNotSentAndRetryDeliversOnceUnderANewKey() async throws {
+        let vault = root.appendingPathComponent("vault")
+        @Sendable func refuseWrites(_ refuse: Bool) {
+            try? FileManager.default.createDirectory(at: vault, withIntermediateDirectories: true)
+            try? FileManager.default.setAttributes([.posixPermissions: refuse ? 0o500 : 0o700], ofItemAtPath: vault.path)
+        }
+        defer { refuseWrites(false); try? FileManager.default.removeItem(at: root) }
+        let peer = MediaPeer(); let transport = ProxyTransport(peer.handle); let repo = repository(transport)
+        try await waitingSend(peer, repo)
+        peer.setStates(["p-op:0": "uploading"])
+        peer.sends.withLock { $0 = [{ throw CoreFailure(code: 1, effect: .none, typedName: "expired") }] }
+        // The new-key rule's cancel runs just before the mint: the vault refuses writes from there on.
+        peer.hooks.withLock { $0["attachment.prepare.cancel"] = { refuseWrites(true) } }
+        _ = await repo.flushOutbox(account: "a", conversation: "c")
+        #expect(peer.state("p-op:0") == "fenced")
+        let entry = try #require(await row(repo))
+        #expect(entry.state == .failed(.typedRefusal("expired"))); #expect(entry.fencedProof)
+        #expect(await repo.outbox(account: "a", conversation: "c").map(\.operationID) == ["op"])
+        #expect(onlyOldKeyPrepared(transport))
+        // Only the send's own two calls (the first attempt and the refused replay), both under the old key.
+        #expect(methods(transport, "conversation.send").allSatisfy { $0.operationID?.rawValue == "op" })
+        #expect(peer.deliveries.withLock { $0 }.isEmpty)
+        refuseWrites(false)
+        _ = await repo.retryOutbox(account: "a", conversation: "c", operationID: "op")
+        try await eventually(within: 10) { await repo.outbox(account: "a", conversation: "c").isEmpty }
+        let operations = deliveredOperations(peer)
+        #expect(operations.count == 1); #expect(!operations.contains("op"))
+        #expect(peer.deliveries.withLock { $0 }.count == 2)
         #expect(peer.violations.withLock { $0 }.isEmpty)
     }
 
