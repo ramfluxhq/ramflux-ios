@@ -30,12 +30,54 @@ struct MediaAttachmentView: View {
         if attachment.kind != .file {
             imageBox
         } else {
-            Button { onAction(.mediaTapped(attachment.id)) } label: {
-                KitBubble("", kind: .file, time: time, fileName: attachment.name, fileMeta: ChatMediaText.fileMeta(attachment, state: state, locale: locale), fileIcon: ChatAttachmentText.icon(attachment), tag: attachment.id)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(ChatMediaText.accessibility(attachment, state: state, locale: locale)))
+            fileCard
         }
+    }
+    /// The file card with its state: a download glyph and the size before the download, a spinner
+    /// and a visible Cancel while it downloads, a "file with a check" glyph and Open once it is on the
+    /// phone, and Retry after a failure. The whole card opens, downloads or retries on tap; the
+    /// buttons repeat that for people who look for a control.
+    private var fileCard: some View {
+        KitBubble("", kind: .file, time: time, fileName: attachment.name, fileMeta: ChatMediaText.fileMeta(attachment, state: state, locale: locale), fileIcon: Self.fileGlyph(state),
+                  fileLeading: state == .downloading ? AnyView(ProgressView().controlSize(.small)) : nil, fileActions: fileActions, tag: attachment.id)
+            .contentShape(Rectangle())
+            .onTapGesture { onAction(.mediaTapped(attachment.id)) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(ChatMediaText.accessibility(attachment, state: state, locale: locale)))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onAction(.mediaTapped(attachment.id)) }
+            .accessibilityActions {
+                if state == .downloading { Button(FeatureChatStrings.text("chat.media.cancelDownload", locale: locale)) { onAction(.cancelMedia(attachment.id)) } }
+            }
+    }
+    /// The glyph of the file tile: download before the transfer, retry after a failure, a checked
+    /// file once it is on the phone, the plain file otherwise.
+    static func fileGlyph(_ state: MediaTransferState) -> String {
+        switch state {
+        case .idle: "download"
+        case .failed: "refresh-cw"
+        case .ready: "file-check"
+        default: "file-text"
+        }
+    }
+    /// The label and action of the file card's visible button for a state, nil when there is none.
+    static func fileAction(_ state: MediaTransferState) -> (labelKey: String, cancels: Bool)? {
+        switch state {
+        case .idle, .blockedByPolicy: ("chat.media.download", false)
+        case .downloading: ("chat.outbox.cancel", true)
+        case .failed(_, let retryable): retryable ? ("chat.outbox.retry", false) : nil
+        case .ready: ("chat.media.openFile", false)
+        case .expired, .removed, .notAvailable: nil
+        }
+    }
+    private var fileActions: AnyView? {
+        guard let action = Self.fileAction(state) else { return nil }
+        return AnyView(
+            Button(FeatureChatStrings.text(action.labelKey, locale: locale)) { onAction(action.cancels ? .cancelMedia(attachment.id) : .mediaTapped(attachment.id)) }
+                .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
+                .padding(.vertical, theme.gap / 2)
+                .accessibilityIdentifier("file-action-" + attachment.id)
+        )
     }
     private var imageBox: some View {
         MediaTile(attachment: attachment, state: state, revealed: revealed, compact: false, onAction: onAction)
@@ -456,7 +498,7 @@ enum ChatMediaText {
     }
     static func fileMeta(_ attachment: AttachmentRecord, state: MediaTransferState, locale: Locale) -> String {
         switch state {
-        case .ready, .idle: ChatAttachmentText.meta(attachment, locale: locale)
+        case .ready: ChatAttachmentText.meta(attachment, locale: locale)
         default: RFSentence.compose(FeatureChatStrings.text("chat.attachment.typeSize", locale: locale), [.identifier(ChatAttachmentText.typeLabel(attachment)), .localized(stateLine(attachment, state: state, locale: locale))], locale: locale)
         }
     }

@@ -102,6 +102,8 @@
 	<string>Media is not available for this account yet.</string>
 	<key>chat.media.open</key>
 	<string>Tap to open</string>
+	<key>chat.media.openFile</key>
+	<string>Open</string>
 	<key>chat.media.peerUpgrade</key>
 	<string>The other person needs to update Ramflux to receive attachments.</string>
 	<key>chat.media.peerUpgradeNamed</key>

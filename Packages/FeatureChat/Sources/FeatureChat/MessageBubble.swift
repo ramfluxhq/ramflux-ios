@@ -160,31 +160,59 @@ struct OutboxBubble: View {
             } else if entry.stopped {
                 stoppedLine
             } else if case .failed(let failure) = entry.state {
-                HStack(spacing: theme.gap) {
-                    Text(entry.media.isEmpty ? FeatureChatStrings.text("chat.outbox.failed", locale: locale) : ChatMediaText.sendFailure(failure, peer: peerName, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
-                    if failure != .localStorage {
-                        Button(FeatureChatStrings.text("chat.outbox.retry", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
-                            .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
-                    }
-                    Menu {
-                        Text(failure.message(locale: locale))
-                        // A media message that may have reached some devices is only removed by deleting it for everyone.
-                        if entry.notSentAfterIssue {
-                            Button(FeatureChatStrings.text("chat.delete.everyone", locale: locale), role: .destructive) { onAction(.requestOutboxDelete(entry.operationID)) }
-                        } else {
-                            Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
-                        }
-                    } label: {
-                        KitIcon(name: "info", size: KitMetrics.iconInfo, tint: theme.secondary)
-                    }
-                    .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.details", locale: locale)))
-                }
+                notSentLine(failure)
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal, theme.gap)
         .padding(.vertical, KitMetrics.bubbleGap)
         .accessibilityElement(children: .contain)
+    }
+    /// "Not sent" with its reason on a second line (read as one element), then Retry (the primary
+    /// colour; red is for removing only), the direct delete action and the details menu. A media send
+    /// that may have reached some devices is removed only by deleting it for everyone.
+    @ViewBuilder private func notSentLine(_ failure: AppFailure) -> some View {
+        VStack(alignment: .trailing, spacing: theme.gap / 2) {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(FeatureChatStrings.text("chat.outbox.failed", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
+                if !entry.media.isEmpty {
+                    Text(ChatMediaText.sendFailure(failure, peer: peerName, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("outbox-not-sent-" + entry.operationID)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: theme.gap) { notSentActions(failure) }
+                VStack(alignment: .trailing, spacing: theme.gap / 2) { notSentActions(failure) }
+            }
+        }
+    }
+    @ViewBuilder private func notSentActions(_ failure: AppFailure) -> some View {
+        if failure != .localStorage {
+            Button(FeatureChatStrings.text("chat.outbox.retry", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
+                .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
+                .accessibilityIdentifier("outbox-retry-" + entry.operationID)
+        }
+        if entry.notSentAfterIssue {
+            Button(FeatureChatStrings.text("chat.delete.everyone", locale: locale), role: .destructive) { onAction(.requestOutboxDelete(entry.operationID)) }
+                .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                .accessibilityIdentifier("outbox-delete-" + entry.operationID)
+        } else {
+            Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
+                .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                .accessibilityIdentifier("outbox-discard-" + entry.operationID)
+        }
+        Menu {
+            Text(failure.message(locale: locale))
+            if entry.notSentAfterIssue {
+                Button(FeatureChatStrings.text("chat.delete.everyone", locale: locale), role: .destructive) { onAction(.requestOutboxDelete(entry.operationID)) }
+            } else {
+                Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
+            }
+        } label: {
+            KitIcon(name: "info", size: KitMetrics.iconInfo, tint: theme.secondary)
+        }
+        .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.details", locale: locale)))
     }
     private var failed: Bool { if case .failed = entry.state { true } else { false } }
     /// A delete for everyone that stopped: "Not deleted for everyone." (and, when core could not say
@@ -202,7 +230,7 @@ struct OutboxBubble: View {
             .accessibilityIdentifier("outbox-delete-not-done-" + entry.operationID)
             HStack(spacing: theme.gap) {
                 Button(FeatureChatStrings.text("chat.outbox.retry", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
-                    .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
+                    .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
                     .accessibilityIdentifier("outbox-retry-" + entry.operationID)
                 Button(FeatureChatStrings.text("chat.outbox.removeLocal", locale: locale), role: .destructive) { onAction(.requestOutboxRemove(entry.operationID)) }
                     .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
@@ -232,8 +260,19 @@ struct OutboxBubble: View {
         }
     }
     @ViewBuilder private func mediaStatusLine(_ status: String) -> some View {
-        Text(status).rfFont(.caption).foregroundStyle(theme.secondary)
+        if entry.state == .cancelled && entry.notSentAfterIssue {
+            // An issued send never reads "Cancelled": its request may have been sent, so the row says
+            // what the phone knows ("Sending stopped.", "It may have reached the chat.").
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(status).rfFont(.caption).foregroundStyle(theme.danger)
+                Text(FeatureChatStrings.text("chat.media.deleteMayHaveReached", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+            }
+            .accessibilityElement(children: .combine)
             .accessibilityIdentifier("outbox-status-" + entry.operationID)
+        } else {
+            Text(status).rfFont(.caption).foregroundStyle(theme.secondary)
+                .accessibilityIdentifier("outbox-status-" + entry.operationID)
+        }
         // A plain Cancel only until the request may have been sent; after that Cancel asks
         // "Delete for everyone?" (below).
         if entry.cancellable {
@@ -276,6 +315,9 @@ struct OutboxBubble: View {
             }
         }
     }
+    /// The status of a cancelled media row: "Cancelled" only when no request went out; an issued
+    /// send says "Sending stopped." (contract O6), never "Cancelled".
+    static func cancelledKey(_ entry: OutboxEntry) -> String { entry.notSentAfterIssue ? "chat.media.sendStopped" : "chat.outbox.cancelled" }
     /// The line under a media send's tiles: waiting, preparing or sending with a percentage, paused
     /// at its percentage, or cancelled. A failure has its own line below.
     private var mediaStatus: String? {
@@ -291,7 +333,7 @@ struct OutboxBubble: View {
         case (.sending, .uploading(let fraction?, _)?):
             return FeatureChatStrings.format("chat.outbox.sendingPercent", ChatMediaText.percent(fraction, locale: locale), locale: locale)
         case (.sending, _): return FeatureChatStrings.text("chat.outbox.sending", locale: locale)
-        case (.cancelled, _): return FeatureChatStrings.text("chat.outbox.cancelled", locale: locale)
+        case (.cancelled, _): return FeatureChatStrings.text(Self.cancelledKey(entry), locale: locale)
         case (.failed, _): return nil
         }
     }
@@ -466,13 +508,19 @@ struct MessageDeleteConfirmation: View {
     let onAction: (ChatAction) -> Void
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    /// The copy keys of each scope: delete for everyone is titled "Delete for everyone?" (the
+    /// contract string), delete for me names this phone's own devices.
+    static func copyKeys(for scope: MessageDeleteScope) -> (heading: String, fact: String, summary: String) {
+        scope == .everyone
+            ? (heading: "chat.outbox.deleteSending.title", fact: "chat.delete.everyone.fact", summary: "chat.delete.everyone.summary")
+            : (heading: "chat.delete.mine.title", fact: "chat.delete.mine.fact", summary: "chat.delete.mine.summary")
+    }
     var body: some View {
-        let fact = pending.scope == .everyone ? "chat.delete.everyone.fact" : "chat.delete.mine.fact"
-        let summary = pending.scope == .everyone ? "chat.delete.everyone.summary" : "chat.delete.mine.summary"
+        let keys = Self.copyKeys(for: pending.scope)
         RFPage { VStack(alignment: .leading, spacing: theme.gap) {
-            Text(FeatureChatStrings.text("chat.delete.mine.title", locale: locale)).rfFont(.page)
-            Text(FeatureChatStrings.text(fact, locale: locale))
-            RFHostConfirmationActions(summary: FeatureChatStrings.text(summary, locale: locale), enabled: true, destructive: true, confirm: { onAction(.confirmDelete) }, cancel: { onAction(.cancelDelete) }).id(pending.messageID + pending.scope.rawValue)
+            Text(FeatureChatStrings.text(keys.heading, locale: locale)).rfFont(.page)
+            Text(FeatureChatStrings.text(keys.fact, locale: locale))
+            RFHostConfirmationActions(summary: FeatureChatStrings.text(keys.summary, locale: locale), enabled: true, destructive: true, confirm: { onAction(.confirmDelete) }, cancel: { onAction(.cancelDelete) }).id(pending.messageID + pending.scope.rawValue)
         }.padding(theme.gap) }
     }
 }

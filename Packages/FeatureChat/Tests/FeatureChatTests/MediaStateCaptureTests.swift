@@ -68,6 +68,10 @@ struct MediaStateCaptureTests {
                              issued: Bool = false, deleting: Bool = false, outcome: OutboxEntry.DeleteOutcome? = nil) -> OutboxEntry {
         OutboxEntry(operationID: id, text: text, created: day + 300, state: state, media: media, progress: progress, paused: paused, prepareIDs: issued ? ["prepare-1"] : [], deleting: deleting, deleteMessage: deleting ? "m" : nil, deleteOutcome: outcome)
     }
+    /// Draft items need distinct files: the sheet identifies an item by its file.
+    private static func draftItem(_ name: String, _ mime: String) -> MediaUpload {
+        MediaUpload(file: URL(fileURLWithPath: "/dev/null/" + name), fileName: name, mime: mime)
+    }
     private static func receivedPhoto(_ state: MediaTransferState) -> Shape {
         timeline([message("r1", own: false, at: 0, [item("r1#0", "IMG_20260101_101500.jpg", "image/jpeg")])], media: ["r1#0": state])
     }
@@ -112,12 +116,36 @@ struct MediaStateCaptureTests {
         Fixture(name: "received-album-7", note: "Received album of 7: +4 cell.", shape: timeline([album("ra", own: false, count: 7)], media: states("ra", 7, .ready(stored)))),
         Fixture(name: "received-video-not-downloaded", note: "Received video, not downloaded: boxed and timed from the sender's metadata.", shape: timeline([message("v1", own: false, text: "Site walk", [item("v1#0", "VID_1.mp4", "video/mp4", size: 48_200_000, ratio: (16, 9), duration: 30_500)])], media: ["v1#0": .idle])),
         Fixture(name: "received-video-ready", note: "Received video, downloaded, with play mark and duration.", shape: timeline([message("v1", own: false, [item("v1#0", "VID_1.mp4", "video/mp4", size: 48_200_000, ratio: (16, 9), duration: 30_500)])], media: ["v1#0": .ready(stored)])),
+        Fixture(name: "own-video-sent", note: "Own video, settled: play mark, duration, time and tick.", shape: timeline([message("ov", own: true, delivery: .delivered, [item("ov#0", "VID_1.mp4", "video/mp4", size: 48_200_000, ratio: (16, 9), duration: 30_500)])], media: ["ov#0": .ready(stored)])),
+        Fixture(name: "own-gif-sent", note: "Own animated image, settled.", shape: timeline([message("og", own: true, delivery: .delivered, [item("og#0", "party.gif", "image/gif", size: 900_000)])], media: ["og#0": .ready(stored)])),
+        Fixture(name: "own-album-2", note: "Own album of 2, settled.", shape: timeline([album("a2", own: true, count: 2)], media: states("a2", 2, .ready(stored)))),
+        Fixture(name: "own-album-3", note: "Own album of 3, settled.", shape: timeline([album("a3", own: true, count: 3)], media: states("a3", 3, .ready(stored)))),
+        Fixture(name: "own-file-sent", note: "Own file, settled.", shape: timeline([message("of", own: true, delivery: .delivered, [item("of#0", "Quarterly report.pdf", "application/pdf", size: 1_250_000)])], media: ["of#0": .ready(stored)])),
+        Fixture(name: "send-video-sending", note: "Own video sending at 60 %, with Pause and Cancel.", shape: timeline(outbox: [send("sv", .sending, media: [clipFile], progress: .uploading(0.6, tiles: [.init(fraction: 0.6)]), issued: true)])),
+        Fixture(name: "received-photo-expired", note: "Received photo, expired (D8).", shape: receivedPhoto(.expired)),
+        Fixture(name: "received-photo-removed", note: "Received photo, removed by the sender (D9).", shape: receivedPhoto(.removed)),
+        Fixture(name: "received-photo-not-on-device", note: "Received photo, this device holds no key (D10).", shape: receivedPhoto(.notAvailable)),
+        Fixture(name: "received-file-expired", note: "Received file, expired (D8).", shape: receivedFile(.expired)),
+        Fixture(name: "received-file-removed", note: "Received file, removed by the sender (D9).", shape: receivedFile(.removed)),
+        Fixture(name: "received-file-not-on-device", note: "Received file, this device holds no key (D10).", shape: receivedFile(.notAvailable)),
+        Fixture(name: "received-gif-not-downloaded", note: "Received animated image, not downloaded.", shape: timeline([message("rg", own: false, [item("rg#0", "party.gif", "image/gif", size: 900_000)])], media: ["rg#0": .idle])),
+        Fixture(name: "received-video-expired", note: "Received video, expired (D8).", shape: timeline([message("v2", own: false, [item("v2#0", "VID_1.mp4", "video/mp4", size: 48_200_000, ratio: (16, 9), duration: 30_500)])], media: ["v2#0": .expired])),
+        Fixture(name: "received-file-long-name", note: "Received file with a long name, download failed: the name wraps and the state stays visible at the largest text size.", shape: timeline([message("ln", own: false, [item("ln#0", "Quarterly financial report for the whole group, final version 2026.pdf", "application/pdf", size: 1_250_000)])], media: ["ln#0": .failed(.offline, retryable: true)])),
+        Fixture(name: "send-cancelled-issued-label", note: "Issued send, cancelled by an older build: reads Sending stopped, never Cancelled (P2-4).", shape: timeline(outbox: [send("ci", .cancelled, media: [photoFile], issued: true)])),
+        Fixture(name: "send-not-sent-issued", note: "Not sent after the request may have been issued: Retry and Delete for everyone are direct (P2-2).", shape: timeline(outbox: [send("ni", .failed(.typedRefusal("quota_exceeded")), media: [photoFile], issued: true)])),
+        Fixture(name: "send-not-sent-text", note: "A text message that was not sent: Not sent, Retry, delete.", shape: timeline(outbox: [OutboxEntry(operationID: "nt", text: "I will send the notes this afternoon.", created: day + 300, state: .failed(.offline))])),
         Fixture(name: "dialog-cancel-send", note: "Cancel an uploading send: Delete for everyone? (Cancel send).", shape: dialog { OutboxDeleteConfirmation(operationID: "s", onAction: { _ in }) }),
         Fixture(name: "dialog-remove-from-phone", note: "Remove from this phone.", shape: dialog { OutboxRemoveConfirmation(operationID: "d", onAction: { _ in }) }),
         Fixture(name: "dialog-delete-for-everyone", note: "Delete a message for everyone.", shape: dialog { MessageDeleteConfirmation(pending: PendingMessageDelete(messageID: "m", scope: .everyone), onAction: { _ in }) }),
         Fixture(name: "dialog-delete-for-me", note: "Delete a message for me.", shape: dialog { MessageDeleteConfirmation(pending: PendingMessageDelete(messageID: "m", scope: .local), onAction: { _ in }) }),
-        Fixture(name: "send-preview", note: "Send preview (G-1): items with remove buttons, caption, Cancel and Send.", shape: dialog(560) {
-            MediaDraftSheet(draft: MediaDraft(operationID: "draft", items: [photoFile, photoFile, clipFile, dataFile], caption: "Site photos"), onAction: { _ in })
+        Fixture(name: "send-preview", note: "Send preview (G-1): four items (two photos, a video, a file) with remove buttons, caption, Cancel and Send.", shape: dialog(560) {
+            MediaDraftSheet(draft: MediaDraft(operationID: "draft", items: [draftItem("a.jpg", "image/jpeg"), draftItem("b.jpg", "image/jpeg"), draftItem("c.mp4", "video/mp4"), draftItem("Survey data.zip", "application/zip")], caption: "Site photos"), onAction: { _ in })
+        }),
+        Fixture(name: "send-preview-single", note: "Send preview with one photo and no caption.", shape: dialog(480) {
+            MediaDraftSheet(draft: MediaDraft(operationID: "draft", items: [draftItem("a.jpg", "image/jpeg")], caption: ""), onAction: { _ in })
+        }),
+        Fixture(name: "send-preview-album", note: "Send preview with an album of four photos.", shape: dialog(560) {
+            MediaDraftSheet(draft: MediaDraft(operationID: "draft", items: (0..<4).map { draftItem("p\($0).jpg", "image/jpeg") }, caption: ""), onAction: { _ in })
         }),
         Fixture(name: "viewer", note: "Full-screen viewer: Done, Share, Save.", shape: .view({ AnyView(MediaViewer(preview: MediaPreview(attachmentID: "o1#0", file: stored, kind: .image), saved: nil, shareFile: nil, onAction: { _ in })) }, height: 700)),
     ]
@@ -136,8 +164,9 @@ struct MediaStateCaptureTests {
     @Test func writeIndex() throws {
         #expect(Set(Self.fixtures.map(\.name)).count == Self.fixtures.count)
         guard let path = ProcessInfo.processInfo.environment["MEDIA_CAPTURE_DIR"], !path.isEmpty else { return }
-        var text = "# iOS media fixture captures\n\nFiles are `<state>--<locale>--<light|dark>--<default|ax5>.png` (393 pt wide, scale 2). Locales: en, zh-CN. `ax5` is the largest accessibility text size. Photo tiles show the placeholder surface because the renderer does not wait for image decoding.\n\n| State | What it shows |\n|---|---|\n"
+        var text = "# iOS media fixture captures\n\nFiles are `<state>--<locale>--<light|dark>--<default|ax5>.png` (393 pt wide, scale 2). Locales: en, zh-CN. `ax5` is the largest accessibility text size. Photo tiles show the placeholder surface because the capture does not wait for image decoding. On the iOS simulator each state is a real hosted window at the device\u{2019}s Dynamic Type sizes (`ax5` is accessibility 5); on macOS the offscreen renderer is used and ax5 does not scale.\n\n| State | What it shows |\n|---|---|\n"
         for fixture in Self.fixtures { text += "| `\(fixture.name)` | \(fixture.note) |\n" }
+        text += "\nNot capturable as a static render: the open \"Send details\" menu (G-9: a system menu needs a UI-driven run) and the received waiting and paused download states (D2, D5), which have no view-model state on iOS. The confirmation Confirm button is disabled until the hold completes, as designed.\n"
         text += "\nVariants per state: \(Self.variants.map(\.description).joined(separator: ", ")).\n"
         try text.write(to: URL(fileURLWithPath: path).appendingPathComponent("index.md"), atomically: true, encoding: .utf8)
     }
@@ -204,15 +233,40 @@ struct MediaStateCaptureTests {
             .environment(\.colorScheme, variant.dark ? .dark : .light)
             .environment(\.locale, Locale(identifier: variant.locale))
             .environment(\.dynamicTypeSize, variant.large ? .accessibility5 : .large)
+        #if canImport(AppKit)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 2
         renderer.isOpaque = true
-        #if canImport(AppKit)
         guard let image = renderer.nsImage, let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
               let data = rep.representation(using: .png, properties: [:]) else { throw CaptureFailure() }
         return data
         #else
-        guard let data = renderer.uiImage?.pngData() else { throw CaptureFailure() }
+        // On the simulator the view is hosted in a real window, so Dynamic Type scaling, the system
+        // controls (spinner, menu button, confirmation buttons) and the accessibility sizes are the
+        // device's own; a window snapshot replaces the offscreen renderer.
+        let controller = UIHostingController(rootView: view)
+        controller.view.backgroundColor = UIColor(theme.bg)
+        let probe = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: 20_000))
+        probe.rootViewController = controller
+        probe.isHidden = false
+        controller.view.frame = probe.bounds; controller.view.layoutIfNeeded()
+        let fitted = controller.view.systemLayoutSizeFitting(CGSize(width: width, height: UIView.layoutFittingCompressedSize.height), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+        let fittedHeight = max(controller.sizeThatFits(in: CGSize(width: width, height: 20_000)).height, fitted.height)
+        probe.rootViewController = nil; probe.isHidden = true
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: max(1, ceil(fittedHeight)) + 16))
+        window.overrideUserInterfaceStyle = variant.dark ? .dark : .light
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        controller.view.frame = window.bounds
+        controller.view.setNeedsLayout(); controller.view.layoutIfNeeded()
+        let format = UIGraphicsImageRendererFormat(); format.scale = 2; format.opaque = true
+        // Same path as the app's screen snapshots (`SnapshotCapture`): the window's layer tree.
+        let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { context in
+            UIColor(theme.bg).setFill(); context.fill(window.bounds)
+            window.layer.render(in: context.cgContext)
+        }
+        window.isHidden = true; window.rootViewController = nil
+        guard let data = image.pngData() else { throw CaptureFailure() }
         return data
         #endif
     }

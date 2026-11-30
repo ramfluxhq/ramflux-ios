@@ -22,6 +22,10 @@ public struct KitBubble: View {
     var fileName: String?
     var fileMeta: String?
     var fileIcon: String
+    /// Replaces the file glyph in the tile (for example a progress ring while a file downloads).
+    var fileLeading: AnyView?
+    /// Actions under the file's meta line (Cancel, Retry, Download).
+    var fileActions: AnyView?
     var maxWidth: CGFloat?
     var tag: String?
     @Environment(\.rfTheme) private var theme
@@ -43,6 +47,8 @@ public struct KitBubble: View {
         fileName: String? = nil,
         fileMeta: String? = nil,
         fileIcon: String = "file-text",
+        fileLeading: AnyView? = nil,
+        fileActions: AnyView? = nil,
         maxWidth: CGFloat? = nil,
         tag: String? = nil
     ) {
@@ -61,6 +67,8 @@ public struct KitBubble: View {
         self.fileName = fileName
         self.fileMeta = fileMeta
         self.fileIcon = fileIcon
+        self.fileLeading = fileLeading
+        self.fileActions = fileActions
         self.maxWidth = maxWidth
         self.tag = tag
     }
@@ -135,21 +143,36 @@ public struct KitBubble: View {
         )
     }
 
+    /// The file card. At default sizes the glyph sits beside the name and the meta line. At the
+    /// accessibility sizes it stacks above them, the name wraps (middle truncation only past
+    /// three lines) and the state, the time and the actions each get their own wrapping line, so
+    /// nothing is truncated away.
     private func fileRow(meta: Color) -> some View {
-        HStack(spacing: KitMetrics.headerGap) {
-            KitIcon(name: fileIcon, size: KitMetrics.fileGlyph, tint: theme.text)
-                .frame(width: KitMetrics.fileTile, height: KitMetrics.fileTile)
-                .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_md))
+        let large = typeSize.isAccessibilitySize
+        let layout = large
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: KitMetrics.headerGap))
+            : AnyLayout(HStackLayout(spacing: KitMetrics.headerGap))
+        let tile = Group {
+            if let fileLeading { fileLeading } else { KitIcon(name: fileIcon, size: KitMetrics.fileGlyph, tint: theme.text) }
+        }
+        .frame(width: KitMetrics.fileTile, height: KitMetrics.fileTile)
+        .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_md))
+        return layout {
+            tile
             VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
-                KitFileName(fileName ?? "")
-                HStack(spacing: KitMetrics.headerGap) {
+                KitFileName(fileName ?? "", wraps: large)
+                let details = large
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: KitMetrics.labelGap))
+                    : AnyLayout(HStackLayout(spacing: KitMetrics.headerGap))
+                details {
                     if let fileMeta, !fileMeta.isEmpty {
-                        KitLabel(fileMeta, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin, tracking: 1)
+                        KitLabel(fileMeta, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin, tracking: 1, lines: nil)
                     }
                     if let time, !time.isEmpty {
                         KitLabel(time, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
                     }
                 }
+                if let fileActions { fileActions }
             }
         }
     }

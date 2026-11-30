@@ -2229,6 +2229,23 @@
           }
         }
       }
+    },
+    "chat.media.openFile": {
+      "comment": "Button on a downloaded file in the chat that opens it.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开"
+          }
+        }
+      }
     }
   }
 }

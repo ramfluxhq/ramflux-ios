@@ -102,6 +102,8 @@
 	<string>此账户暂时无法使用媒体。</string>
 	<key>chat.media.open</key>
 	<string>点按打开</string>
+	<key>chat.media.openFile</key>
+	<string>打开</string>
 	<key>chat.media.peerUpgrade</key>
 	<string>对方需要更新 Ramflux 才能接收附件。</string>
 	<key>chat.media.peerUpgradeNamed</key>
