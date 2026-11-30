@@ -128,6 +128,55 @@ private func photo(width: Int, height: Int, in folder: URL) throws -> URL {
         #expect(try Data(contentsOf: target) == expected)
     }
 
+    @Test func gifControlAndLoopingExtensionsAreKeptOnlyInTheirExactForm() throws {
+        let screen = Array("GIF89a".utf8) + [1, 0, 1, 0, 0x80, 0, 0] + [0, 0, 0, 255, 255, 255]
+        let control: [UInt8] = [0x21, 0xF9, 4, 0, 10, 0, 0, 0], loop: [UInt8] = [0x21, 0xFF, 11] + Array("NETSCAPE2.0".utf8) + [3, 1, 0, 0, 0]
+        let image: [UInt8] = [0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 0x01, 0]
+        let marker = Array("smuggled-16bytes".utf8)
+        // Free data after an exact block, in a longer block, or in a second sub-block: each block goes.
+        let crafted: [[UInt8]] = [
+            [0x21, 0xF9, 4, 0, 10, 0, 0, 16] + marker + [0],
+            [0x21, 0xF9, 20, 0, 10, 0, 0] + marker + [0],
+            [0x21, 0xFF, 11] + Array("NETSCAPE2.0".utf8) + [3, 1, 0, 0, 16] + marker + [0],
+            [0x21, 0xFF, 11] + Array("ANIMEXTS1.0".utf8) + [16] + marker + [0],
+            [0x21, 0xFF, 11] + Array("NETSCAPE2.0".utf8) + [3, 2, 0, 0, 0],
+        ]
+        let folder = try directory(); defer { try? FileManager.default.removeItem(at: folder) }
+        for (index, block) in crafted.enumerated() {
+            let gif = screen + loop + block + control + image + [0x3B]
+            let expected = Data(screen + loop + control + image + [0x3B])
+            #expect(GIFSanitizer.strip(Data(gif)) == expected, "block \(index)")
+            let source = folder.appendingPathComponent("in\(index).gif"), target = folder.appendingPathComponent("out\(index).gif")
+            try Data(gif).write(to: source)
+            #expect(MediaSanitizer.strip(file: source, to: target))
+            #expect(try Data(contentsOf: target) == expected, "block \(index)")
+        }
+        // The exact forms stay byte for byte.
+        let clean = screen + loop + control + image + [0x3B]
+        #expect(GIFSanitizer.strip(Data(clean)) == Data(clean))
+    }
+
+    @Test func webpExtendedHeaderMustBeExactlyTenBytes() throws {
+        func webChunk(_ fourCC: String, _ data: [UInt8]) -> [UInt8] {
+            let size = UInt32(data.count)
+            return Array(fourCC.utf8) + [UInt8(size & 0xFF), UInt8(size >> 8 & 0xFF), UInt8(size >> 16 & 0xFF), UInt8(size >> 24)] + data + (data.count % 2 == 1 ? [0] : [])
+        }
+        func riff(_ chunks: [UInt8]) -> [UInt8] {
+            let size = UInt32(chunks.count + 4)
+            return Array("RIFF".utf8) + [UInt8(size & 0xFF), UInt8(size >> 8 & 0xFF), UInt8(size >> 16 & 0xFF), UInt8(size >> 24)] + Array("WEBP".utf8) + chunks
+        }
+        let pixels = webChunk("VP8L", [0x2F, 1, 2])
+        // A longer header would carry bytes past the canvas size: the file is refused.
+        let long = riff(webChunk("VP8X", [0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0] + Array("smuggled-16bytes".utf8)) + pixels)
+        #expect(AnimatedSanitizer.strip(Data(long)) == nil)
+        #expect(AnimatedSanitizer.strip(Data(riff(webChunk("VP8X", [0x02, 0, 0, 0, 0, 0]) + pixels))) == nil)
+        let folder = try directory(); defer { try? FileManager.default.removeItem(at: folder) }
+        let source = folder.appendingPathComponent("in.webp"), target = folder.appendingPathComponent("out.webp")
+        try Data(long).write(to: source)
+        #expect(!MediaSanitizer.strip(file: source, to: target))
+        #expect(AnimatedSanitizer.strip(Data(riff(webChunk("VP8X", [0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0]) + pixels))) != nil)
+    }
+
     @Test func webpExtendedHeaderKeepsOnlyAlphaAndAnimationFlags() throws {
         func webChunk(_ fourCC: String, _ data: [UInt8]) -> [UInt8] {
             let size = UInt32(data.count)

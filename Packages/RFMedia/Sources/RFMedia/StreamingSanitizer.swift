@@ -158,7 +158,8 @@ enum SanitizerWalk {
             guard let chunk = next(input, &left) else { return false }
             switch chunk.name {
             case "VP8X":
-                guard chunk.size >= 4, chunk.size <= 64, var payload = input.read(Int(chunk.size)), input.pass(chunk.pad, to: nil) else { return false }
+                // Exactly its 10 bytes (flags, three reserved bytes, canvas size): nothing else rides along.
+                guard chunk.size == 10, var payload = input.read(Int(chunk.size)), input.pass(chunk.pad, to: nil) else { return false }
                 // Only the alpha (0x10) and animation (0x02) flags stay: the ICC (0x20), EXIF (0x08) and
                 // XMP (0x04) flags announce chunks that are no longer there, and the reserved bits of the
                 // first byte (0xC1) and the three reserved bytes after it must be zero, so they carry nothing.
@@ -222,17 +223,30 @@ enum SanitizerWalk {
                 guard input.pass(1, to: output), subBlocks(input, output) else { return false }
             case 0x21:
                 guard let label = input.read(1), let length = input.read(1), let first = input.read(Int(length[0])) else { return false }
-                // Only the graphic control extension is kept; a plain-text extension (0x01) carries
-                // free text and goes like a comment.
-                let keep = switch label[0] {
-                case 0xF9: true
-                case 0xFF: length[0] == 11 && keptApplications.contains(String(decoding: first, as: UTF8.self))
-                default: false
-                }
-                if keep, !output.write(introducer + label + length + first) { return false }
-                // A first sub-block of length zero is already the terminator.
+                // A first sub-block of length zero is already the terminator: nothing to keep.
                 if length[0] == 0 { continue }
-                guard subBlocks(input, keep ? output : nil) else { return false }
+                guard let next = input.read(1) else { return false }
+                // Kept only in their exact form, so no free data rides along: the graphic control
+                // extension is its 4-byte block and the terminator; the looping extension is its
+                // identifier, one 3-byte sub-block (id 1, loop count) and the terminator. Everything
+                // else goes with all its sub-blocks, a plain-text extension (0x01) like a comment.
+                var block = introducer + label + length + first + next
+                var last = next[0], keep = false
+                switch label[0] {
+                case 0xF9:
+                    keep = length[0] == 4 && last == 0
+                case 0xFF where length[0] == 11 && keptApplications.contains(String(decoding: first, as: UTF8.self)) && last == 3:
+                    guard let loop = input.read(3), let end = input.read(1) else { return false }
+                    block += loop + end; last = end[0]
+                    keep = loop[0] == 1 && last == 0
+                default: break
+                }
+                if keep {
+                    guard output.write(block) else { return false }
+                    continue
+                }
+                if last == 0 { continue }
+                guard input.pass(Int64(last), to: nil), subBlocks(input, nil) else { return false }
             default:
                 return false
             }
