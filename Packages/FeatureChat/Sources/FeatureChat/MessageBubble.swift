@@ -51,6 +51,13 @@ public struct MessageBubble: View {
                         MediaAlbumGrid(messageID: message.id, items: visual, states: media.states, revealed: media.revealed, onAction: onAction)
                     }
                 }
+                if !showsTextBubble, media.card == nil, message.kind != .deleted, message.attachments.contains(where: { $0.kind != .file }) {
+                    // Photos, videos and albums carry the time and the delivery ticks of a text bubble on a line
+                    // under the tile, where the unadmitted sending states sit.
+                    KitReceiptMeta(time: clock, own: own, read: message.delivery == .read, sentOnly: own && (message.delivery ?? .sent) == .sent,
+                                   ink: theme.text, meta: theme.secondary)
+                        .padding(.horizontal, theme.gap / 2)
+                }
                 if let card = media.card {
                     SurfaceCardView(card: card, author: message.sender, isAgent: media.authorIsAgent,
                                     onEvent: { key, event in onAction(.cardEvent(surfaceRef: card.surface.surfaceRef, key: key, event: event)) },
@@ -82,6 +89,9 @@ public struct MessageBubble: View {
             }
             .frame(maxWidth: .infinity, alignment: placement.frameAlignment)
             .padding(.horizontal, theme.gap)
+            // The same breathing room above and below every message kind (text, photo, album, file), so
+            // consecutive bubbles never touch.
+            .padding(.vertical, KitMetrics.bubbleGap)
             .contentShape(Rectangle())
             // Bubble text is not selectable here: a long press always opens the message actions,
             // whose "Select text" shows the text with system selection.
@@ -173,6 +183,7 @@ struct OutboxBubble: View {
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal, theme.gap)
+        .padding(.vertical, KitMetrics.bubbleGap)
         .accessibilityElement(children: .contain)
     }
     private var failed: Bool { if case .failed = entry.state { true } else { false } }
@@ -446,5 +457,22 @@ struct TimelineRow: View {
         case .outbox(let entry):
             OutboxBubble(entry: entry, onAction: onAction)
         }
+    }
+}
+
+/// The confirmation before a message is deleted, for this phone only or for everyone.
+struct MessageDeleteConfirmation: View {
+    let pending: PendingMessageDelete
+    let onAction: (ChatAction) -> Void
+    @Environment(\.locale) private var locale
+    @Environment(\.rfTheme) private var theme
+    var body: some View {
+        let fact = pending.scope == .everyone ? "chat.delete.everyone.fact" : "chat.delete.mine.fact"
+        let summary = pending.scope == .everyone ? "chat.delete.everyone.summary" : "chat.delete.mine.summary"
+        RFPage { VStack(alignment: .leading, spacing: theme.gap) {
+            Text(FeatureChatStrings.text("chat.delete.mine.title", locale: locale)).rfFont(.page)
+            Text(FeatureChatStrings.text(fact, locale: locale))
+            RFHostConfirmationActions(summary: FeatureChatStrings.text(summary, locale: locale), enabled: true, destructive: true, confirm: { onAction(.confirmDelete) }, cancel: { onAction(.cancelDelete) }).id(pending.messageID + pending.scope.rawValue)
+        }.padding(theme.gap) }
     }
 }

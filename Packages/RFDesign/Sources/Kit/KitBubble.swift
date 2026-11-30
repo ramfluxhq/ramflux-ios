@@ -115,32 +115,7 @@ public struct KitBubble: View {
     }
 
     private func metaCluster(own: Bool, ink: Color, meta: Color) -> some View {
-        HStack(spacing: KitMetrics.replyRadius) {
-            if let edited, !edited.isEmpty {
-                KitLabel(edited, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
-            }
-            if let time, !time.isEmpty {
-                KitLabel(time, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
-            }
-            if pending { KitIcon(name: "clock-3", size: KitMetrics.metaIcon, tint: meta) }
-            // One check: sent, no device has confirmed delivery yet. Two checks: delivered; two
-            // checks in the text colour: read on at least one device.
-            if own && !deleted && !pending && (read || !(time ?? "").isEmpty) {
-                KitIcon(name: sentOnly && !read ? "check" : "check-check", size: KitMetrics.metaIcon, tint: read ? ink : meta)
-            }
-        }
-        .fixedSize()
-        // The ticks and the clock are drawn as hidden icons; their meaning is the cluster's value.
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(receiptStatus(own: own)))
-    }
-
-    /// What the ticks or the clock say, for assistive technology (empty when nothing is drawn).
-    private func receiptStatus(own: Bool) -> String {
-        if pending { return RFDesignStrings.text("kit.receipt.pending") }
-        guard own, !deleted, read || !(time ?? "").isEmpty else { return "" }
-        if read { return RFDesignStrings.text("kit.receipt.read") }
-        return RFDesignStrings.text(sentOnly ? "kit.receipt.sent" : "kit.receipt.delivered")
+        KitReceiptMeta(edited: edited, time: time, pending: pending, own: own, deleted: deleted, read: read, sentOnly: sentOnly, ink: ink, meta: meta)
     }
 
     private var bubbleShape: UnevenRoundedRectangle {
@@ -177,5 +152,55 @@ public struct KitBubble: View {
                 }
             }
         }
+    }
+}
+
+/// The time and delivery cluster of a message: edited mark, clock, then the pending clock or the
+/// sent, delivered and read ticks. Text bubbles carry it inside the bubble; media tiles carry it on
+/// their own line under the tile, in the same order.
+public struct KitReceiptMeta: View {
+    var edited: String?
+    var time: String?
+    var pending: Bool
+    var own: Bool
+    var deleted: Bool
+    var read: Bool
+    var sentOnly: Bool
+    var ink: Color
+    var meta: Color
+    @Environment(\.rfTheme) private var theme
+
+    public init(edited: String? = nil, time: String?, pending: Bool = false, own: Bool, deleted: Bool = false, read: Bool = false, sentOnly: Bool = false, ink: Color, meta: Color) {
+        self.edited = edited; self.time = time; self.pending = pending; self.own = own; self.deleted = deleted
+        self.read = read; self.sentOnly = sentOnly; self.ink = ink; self.meta = meta
+    }
+
+    public var body: some View {
+        HStack(spacing: KitMetrics.replyRadius) {
+            if let edited, !edited.isEmpty {
+                KitLabel(edited, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
+            }
+            if let time, !time.isEmpty {
+                KitLabel(time, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
+            }
+            if pending { KitIcon(name: "clock-3", size: KitMetrics.metaIcon, tint: meta) }
+            // One check: sent, no device has confirmed delivery yet. Two checks: delivered; two
+            // checks in the text colour: read on at least one device.
+            if own && !deleted && !pending && (read || !(time ?? "").isEmpty) {
+                KitIcon(name: sentOnly && !read ? "check" : "check-check", size: KitMetrics.metaIcon, tint: read ? ink : meta)
+            }
+        }
+        .fixedSize()
+        // The ticks and the clock are drawn as hidden icons; their meaning is the cluster's value.
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(receiptStatus))
+    }
+
+    /// What the ticks or the clock say, for assistive technology (empty when nothing is drawn).
+    private var receiptStatus: String {
+        if pending { return RFDesignStrings.text("kit.receipt.pending") }
+        guard own, !deleted, read || !(time ?? "").isEmpty else { return "" }
+        if read { return RFDesignStrings.text("kit.receipt.read") }
+        return RFDesignStrings.text(sentOnly ? "kit.receipt.sent" : "kit.receipt.delivered")
     }
 }

@@ -59,15 +59,7 @@ public struct ChatScreen: View {
             #endif
             .rfHidesNavigationBar()
             .sheet(isPresented: Binding(get: { state.pendingDelete != nil }, set: { if !$0 { onAction(.cancelDelete) } })) {
-                if let pending = state.pendingDelete {
-                    let fact = pending.scope == .everyone ? "chat.delete.everyone.fact" : "chat.delete.mine.fact"
-                    let summary = pending.scope == .everyone ? "chat.delete.everyone.summary" : "chat.delete.mine.summary"
-                    RFPage { VStack(alignment: .leading, spacing: theme.gap) {
-                        Text(FeatureChatStrings.text("chat.delete.mine.title", locale: locale)).rfFont(.page)
-                        Text(FeatureChatStrings.text(fact, locale: locale))
-                        RFHostConfirmationActions(summary: FeatureChatStrings.text(summary, locale: locale), enabled: true, destructive: true, confirm: { onAction(.confirmDelete) }, cancel: { onAction(.cancelDelete) }).id(pending.messageID + pending.scope.rawValue)
-                    }.padding(theme.gap) }
-                }
+                if let pending = state.pendingDelete { MessageDeleteConfirmation(pending: pending, onAction: onAction) }
             }
             .sheet(isPresented: Binding(get: { state.pendingOutboxDelete != nil }, set: { if !$0 { onAction(.cancelOutboxDelete) } })) {
                 if let id = state.pendingOutboxDelete { OutboxDeleteConfirmation(operationID: id, onAction: onAction) }

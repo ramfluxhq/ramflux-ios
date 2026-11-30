@@ -461,7 +461,7 @@ enum ChatMediaText {
         }
     }
     static func accessibility(_ attachment: AttachmentRecord, state: MediaTransferState, locale: Locale) -> String {
-        let kind = attachment.kind == .file ? RFUntrustedText.clean(attachment.name) : FeatureChatStrings.text("chat.media.photo", locale: locale)
+        let kind = attachment.kind == .file ? RFUntrustedText.clean(attachment.name) : FeatureChatStrings.text(attachment.kind == .video ? "chat.media.video" : "chat.media.photo", locale: locale)
         return RFSentence.compose(FeatureChatStrings.text("chat.media.accessibility", locale: locale), [.localized(kind), .localized(stateLine(attachment, state: state, locale: locale))], locale: locale)
     }
     /// Recipient devices per attachment until the node publishes its own limit.
