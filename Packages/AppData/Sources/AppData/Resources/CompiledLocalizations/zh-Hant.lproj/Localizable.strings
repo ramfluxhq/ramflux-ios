@@ -52,6 +52,8 @@
 	<string>該備份已損毀或在寫入後被變更。</string>
 	<key>backup.failure.importTooLarge</key>
 	<string>此備份超過本裝置 256 MiB 的匯入上限。</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>暫時無法確認還原是否已開始。請稍候，或放棄本次還原並重新檢查備份。</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>此手機的可用儲存空間不足。</string>
 	<key>backup.failure.interrupted</key>

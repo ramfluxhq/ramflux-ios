@@ -244,10 +244,14 @@
 	<string>取消工作</string>
 	<key>settings.backup.action.delete</key>
 	<string>從此手機刪除</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>放棄並重新檢查</string>
 	<key>settings.backup.action.install</key>
 	<string>還原</string>
 	<key>settings.backup.action.save</key>
 	<string>儲存到「檔案」</string>
+	<key>settings.backup.action.wait</key>
+	<string>稍候</string>
 	<key>settings.backup.archive.created</key>
 	<string>寫入於 %@</string>
 	<key>settings.backup.archive.newAccount</key>

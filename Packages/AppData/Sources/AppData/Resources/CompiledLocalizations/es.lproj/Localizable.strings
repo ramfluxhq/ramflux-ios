@@ -52,6 +52,8 @@
 	<string>La copia está dañada o se modificó después de crearse.</string>
 	<key>backup.failure.importTooLarge</key>
 	<string>Esta copia supera el límite de importación de 256 MiB de este dispositivo.</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>Aún no sabemos si la restauración empezó. Espera, o descártala y vuelve a comprobar la copia de seguridad.</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>No hay suficiente espacio libre en este teléfono.</string>
 	<key>backup.failure.interrupted</key>

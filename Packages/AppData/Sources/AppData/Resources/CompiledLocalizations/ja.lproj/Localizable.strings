@@ -52,6 +52,8 @@
 	<string>バックアップが破損しているか、作成後に変更されています。</string>
 	<key>backup.failure.importTooLarge</key>
 	<string>このバックアップは、このデバイスの読み込み上限 256 MiB を超えています。</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>復元が始まったかどうかはまだわかりません。待つか、破棄してバックアップをもう一度確認してください。</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>このスマートフォンの空き容量が足りません。</string>
 	<key>backup.failure.interrupted</key>

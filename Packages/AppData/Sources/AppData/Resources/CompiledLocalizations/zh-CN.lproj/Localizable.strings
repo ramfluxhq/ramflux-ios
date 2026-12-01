@@ -52,6 +52,8 @@
 	<string>该备份已损坏或在写入后被更改。</string>
 	<key>backup.failure.importTooLarge</key>
 	<string>此备份超过本设备 256 MiB 的导入上限。</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>暂时无法确认恢复是否已开始。请稍候，或放弃本次恢复并重新检查备份。</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>本机可用存储空间不足。</string>
 	<key>backup.failure.interrupted</key>

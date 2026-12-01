@@ -244,10 +244,14 @@
 	<string>작업 취소</string>
 	<key>settings.backup.action.delete</key>
 	<string>이 휴대폰에서 삭제</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>취소하고 다시 확인</string>
 	<key>settings.backup.action.install</key>
 	<string>복원</string>
 	<key>settings.backup.action.save</key>
 	<string>파일에 저장</string>
+	<key>settings.backup.action.wait</key>
+	<string>기다리기</string>
 	<key>settings.backup.archive.created</key>
 	<string>작성 시각 %@</string>
 	<key>settings.backup.archive.newAccount</key>

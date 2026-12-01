@@ -67,6 +67,9 @@ public struct BackupRecord: Identifiable, Equatable, Sendable {
     /// The installed account's networking (`installed_account.networking`). `networkingPending` is a successful restore:
     /// the content is committed and the account waits for the recovery ceremony to reach its node.
     public let installedNetworking: AccountNetworking?
+    /// An installation of this verified job was asked for and its outcome is unknown (the reply was lost): the job is never
+    /// installed again from this device; it is followed until it reads installing, done or failed, or discarded.
+    public var installOutcomeUnknown = false
     public var isRunning: Bool { Self.runningStates.contains(state) }
     public var isTerminal: Bool { Self.terminalStates.contains(state) }
     public init(id: String, kind: String, state: String, sequence: UInt64, accountID: String? = nil, merge: Bool? = nil, shareURL: URL? = nil,

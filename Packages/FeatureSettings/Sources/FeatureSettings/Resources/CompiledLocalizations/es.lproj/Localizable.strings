@@ -244,10 +244,14 @@
 	<string>Cancelar operación</string>
 	<key>settings.backup.action.delete</key>
 	<string>Eliminar de este teléfono</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>Descartar y volver a comprobar</string>
 	<key>settings.backup.action.install</key>
 	<string>Restaurar</string>
 	<key>settings.backup.action.save</key>
 	<string>Guardar en Archivos</string>
+	<key>settings.backup.action.wait</key>
+	<string>Esperar</string>
 	<key>settings.backup.archive.created</key>
 	<string>Creada el %@</string>
 	<key>settings.backup.archive.newAccount</key>

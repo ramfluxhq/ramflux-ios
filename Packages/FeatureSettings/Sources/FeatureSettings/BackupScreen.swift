@@ -61,7 +61,14 @@ public struct BackupScreen: View {
             KitRow(FeatureSettingsStrings.format("settings.backup.job.title", copy(job.kind == "backup" ? "settings.backup.kind.backup" : "settings.backup.kind.restore"), copy(Self.stateKey(job.state)), locale: locale),
                    value: detail(job), trailing: .none, tag: "backup-job-" + job.id)
             if job.isRunning, let fraction = fraction(job) { ProgressView(value: fraction) }
-            HStack(spacing: theme.gap) {
+            if job.installOutcomeUnknown && job.state == "verified" {
+                // Rule 7: the installation may have started. It is never offered again; wait for the job list, or discard the
+                // job and verify the backup again.
+                HStack(spacing: theme.gap) {
+                    KitButton(copy("settings.backup.action.wait"), action: { onAction(.waitForInstall) }, kind: .secondary, size: .compact, enabled: !state.busy, tag: "backup-wait-" + job.id)
+                    KitButton(copy("settings.backup.action.discardVerify"), action: { onAction(.discardAndVerify(job.id)) }, kind: .text, size: .compact, enabled: state.attended && !state.busy, tag: "backup-discard-verify-" + job.id)
+                }
+            } else { HStack(spacing: theme.gap) {
                 if job.isRunning || job.state == "verified" { KitButton(copy("settings.backup.action.cancel"), action: { onAction(.cancelJob(job.id)) }, kind: .text, size: .compact, enabled: state.attended && !state.busy) }
                 if job.state == "verified" { KitButton(copy("settings.backup.action.install"), action: { onAction(.requestInstall(job.id)) }, size: .compact, enabled: state.attended && !state.busy) }
                 if job.shareURL != nil { KitButton(copy("settings.backup.action.save"), action: { onAction(.export(job.id)) }, kind: .secondary, size: .compact) }
@@ -69,7 +76,7 @@ public struct BackupScreen: View {
                     KitButton(copy("settings.backup.action.allowMissing"), action: { onAction(.retryAllowingMissing) }, kind: .secondary, size: .compact, enabled: state.attended && !state.busy)
                 }
                 if job.shareURL != nil { KitButton(copy("settings.backup.action.delete"), action: { onAction(.discard(job.id)) }, kind: .destructive, size: .compact, enabled: !state.busy) }
-            }
+            } }
         }
     }
     private static func stateKey(_ state: String) -> String {
@@ -86,6 +93,7 @@ public struct BackupScreen: View {
     }
     private func detail(_ job: BackupRecord) -> String? {
         if let failure = job.failure { return AppFailure.backup(BackupIssue.sdk(failure.code)).message(locale: locale) }
+        if job.installOutcomeUnknown && job.state == "verified" { return AppFailure.backup(.installOutcomeUnknown).message(locale: locale) }
         if job.isRunning, let progress = job.progress {
             let done = ByteCountFormatter.string(fromByteCount: Int64(clamping: progress.bytesDone), countStyle: .file)
             guard let total = progress.bytesTotal else { return FeatureSettingsStrings.format("settings.backup.progress.partial", done, locale: locale) }

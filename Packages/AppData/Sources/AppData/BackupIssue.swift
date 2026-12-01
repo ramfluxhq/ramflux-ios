@@ -45,6 +45,9 @@ public enum BackupIssue: String, Equatable, Sendable, CaseIterable {
     /// A new-install installation whose answer was lost is gone from the SDK and installed no account: the archive must be
     /// verified again (local reconciliation; never a reason to install again).
     case restoreNotCommitted
+    /// An installation was asked for and its answer never arrived: it may have started. The same job is never installed
+    /// again; the person waits while the job list follows it, or discards it and verifies the backup again (local).
+    case installOutcomeUnknown
     /// Any other SDK code; the job row still shows the state.
     case other
     /// Minimum archive passphrase length in Unicode scalars (`MIN_PASSPHRASE_SCALARS` in the SDK).

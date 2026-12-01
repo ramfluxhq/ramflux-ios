@@ -52,6 +52,8 @@
 	<string>The backup is damaged or was changed after it was written.</string>
 	<key>backup.failure.importTooLarge</key>
 	<string>This backup exceeds the 256 MiB import limit of this device.</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>We don't know yet whether the restore started. Wait, or discard it and check the backup again.</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>There is not enough free storage on this phone.</string>
 	<key>backup.failure.interrupted</key>

@@ -153,8 +153,12 @@ private func verifyNewInstall(_ backups: NativeBackupRepository, _ directory: UR
         #expect(AppFailure.backup(.restoreSetupRequired).message(locale: Locale(identifier: "zh-Hans")) == "请为本设备设置新的账户码，以完成恢复。")
         #expect(AppFailure.backup(.wrongPassphrase).message(locale: Locale(identifier: "zh-Hans")) == "这个备份口令无法打开该备份。")
         #expect(!methods(transport).contains { $0.hasPrefix("account.app_lock.") })
+        // No archive copy is left. The install refusal came with an unknown effect, so its install mark is kept (rule 7):
+        // the only file is the pending record.
         let leftovers = try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("private").path)
-        #expect(leftovers.isEmpty)
+        #expect(leftovers == ["state"])
+        guard case .failure(.outcomeUnknown) = await backups.install(account: "a", expected: verified, credentials: nil, operationID: "i2") else { Issue.record("install sent again"); return }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 1)
     }
     /// The preview carries the archive's counts; a finished installation its restored and kept counts and the installed
     /// account's networking (`networking_pending` is a successful result).
@@ -219,6 +223,35 @@ private func verifyNewInstall(_ backups: NativeBackupRepository, _ directory: UR
         refusal.withLock { $0 = nil }
         guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: nil, expected: verified, credentials: code(), operationID: "i3") else { Issue.record("reinstalled after a lost reply"); return }
         #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 2)
+        // After a relaunch the still-verified job is listed as having an unknown installation outcome.
+        guard case .success(let listed) = await repository(transport, directory).jobs(account: nil) else { Issue.record("listing failed"); return }
+        #expect(listed.first?.installOutcomeUnknown == true)
+    }
+    /// Rule 7 also holds in an open account: a lost merge reply marks the job on disk, a relaunch never sends it again, the
+    /// listing marks the verified row, and the mark is settled once the job leaves `verified`.
+    @Test func aLostMergeReplyInAnOpenAccountIsNeverSentAgain() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let rows = Mutex<[JSONValue]>([restoreRow(merge: true, account: "a")])
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.install": throw CoreFailure(code: 5, effect: .unknown, operationID: "op")
+            default: return .object(["jobs": .array(rows.withLock { $0 })])
+            }
+        }
+        let verified = BackupRecord(id: "job", kind: "restore", state: "verified", sequence: 7, accountID: "a", merge: true)
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: "a", expected: verified, credentials: nil, operationID: "i") else { Issue.record("lost reply not unknown"); return }
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: "a", expected: verified, credentials: nil, operationID: "j") else { Issue.record("reinstalled after a relaunch"); return }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 1)
+        guard case .success(let listed) = await repository(transport, directory).jobs(account: "a") else { Issue.record("listing failed"); return }
+        #expect(listed.first?.installOutcomeUnknown == true)
+        // The open account's mark never leaks into a new install's list or reconciliation.
+        guard case .success(let newInstall) = await repository(transport, directory).jobs(account: nil) else { Issue.record("listing failed"); return }
+        #expect(newInstall.isEmpty)
+        guard case .success(.nothingPending) = await repository(transport, directory).reconcile(account: nil) else { Issue.record("open account reconciled"); return }
+        rows.withLock { $0 = [restoreRow(state: "installing", merge: true, account: "a", seq: 8)] }
+        guard case .success(let following) = await repository(transport, directory).jobs(account: "a") else { Issue.record("listing failed"); return }
+        #expect(following.first?.installOutcomeUnknown == false)
+        #expect(!FileManager.default.fileExists(atPath: directory.appendingPathComponent("private/state/pending-restores.json").path))
     }
     /// The record is written whole and only readable while the device is unlocked.
     @Test func pendingRecordIsWrittenWithCompleteFileProtection() {

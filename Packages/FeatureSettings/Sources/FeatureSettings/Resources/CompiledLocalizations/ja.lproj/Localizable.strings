@@ -244,10 +244,14 @@
 	<string>ジョブをキャンセル</string>
 	<key>settings.backup.action.delete</key>
 	<string>このスマートフォンから削除</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>破棄してもう一度確認</string>
 	<key>settings.backup.action.install</key>
 	<string>復元</string>
 	<key>settings.backup.action.save</key>
 	<string>ファイルに保存</string>
+	<key>settings.backup.action.wait</key>
+	<string>待つ</string>
 	<key>settings.backup.archive.created</key>
 	<string>作成日時 %@</string>
 	<key>settings.backup.archive.newAccount</key>

@@ -69,11 +69,21 @@ public actor NativeBackupRepository: BackupRepository {
             let body = try await gateway.call(.accountBackupJobs, account: account)
             var owned = ownedJobs[account ?? Self.newInstall] ?? []
             // A relaunch forgets the in-memory ids; the restore jobs this install started are also kept on disk.
-            let pending = account == nil ? await files.pendingRestores() : []
-            owned.formUnion(pending.map(\.jobID))
-            let rows = try ProxyGateway.rows(body, "jobs").map(map).filter { (account != nil && $0.accountID == account) || owned.contains($0.id) }
+            let records = await files.pendingRestores()
+            let pending = records.filter { $0.scope == nil }
+            if account == nil { owned.formUnion(pending.map(\.jobID)) }
+            var rows = try ProxyGateway.rows(body, "jobs").map(map).filter { (account != nil && $0.accountID == account) || owned.contains($0.id) }
             guard Set(rows.map(\.id)).count == rows.count else { throw AppFailure.invalidData }
             if account == nil, !pending.isEmpty { await notePreviews(rows) }
+            // A verified job whose installation has an unknown outcome is marked, and never offered for installation again.
+            let marked = Set(records.filter { $0.installRequested && $0.scope == account }.map(\.jobID))
+            for index in rows.indices where rows[index].state == "verified" && marked.contains(rows[index].id) { rows[index].installOutcomeUnknown = true }
+            // In an open account the job list itself settles a mark: once the job left `verified` (or is gone) nothing can
+            // install it again. A new install's marks are settled by `reconcile`.
+            if let account {
+                let settled = marked.filter { id in !rows.contains { $0.id == id && $0.state == "verified" } }
+                if !settled.isEmpty { _ = try? await files.updatePendingRestores { entries in entries.removeAll { $0.scope == account && settled.contains($0.jobID) } } }
+            }
             return .success(rows.sorted { $0.sequence > $1.sequence })
         } catch { return .failure(Self.failure(error)) }
     }
@@ -125,10 +135,11 @@ public actor NativeBackupRepository: BackupRepository {
         case .success(let rows):
             guard rows.contains(where: { $0.id == expected.id && $0.sequence == expected.sequence && $0.state == "verified" && $0.accountID == expected.accountID && $0.merge == merge }) else { return .failure(.invalidData) }
         }
-        if account == nil {
-            // An installation whose reply was lost may have been admitted: it is reconciled, never sent again. The check and
-            // the mark are one step on the record, and a record that cannot be read refuses the installation.
-            let entry = PendingRestore(jobID: expected.id, accountID: expected.accountID, merge: merge, installRequested: true)
+        do {
+            // An installation whose reply was lost may have been admitted: it is followed, never sent again, in a new install
+            // and in an open account alike. The check and the mark are one step on the record, and a record that cannot be
+            // read refuses the installation.
+            let entry = { var entry = PendingRestore(jobID: expected.id, accountID: expected.accountID, merge: merge, installRequested: true); entry.scope = account; return entry }()
             let blocked: Bool
             do {
                 blocked = try await files.updatePendingRestores { entries in
@@ -143,7 +154,7 @@ public actor NativeBackupRepository: BackupRepository {
             let failure = Self.failure(error, otherAccountLock: true)
             // A typed preflight refusal started nothing and keeps the verified job: the same job can be installed again. A
             // refusal the SDK reports with an unknown effect keeps the mark; reconcile decides what happened.
-            if account == nil, Self.startedNothing(failure, error: error) { await forget([expected.id]) }
+            if Self.startedNothing(failure, error: error) { await forget([expected.id]) }
             return .failure(failure)
         }
     }
@@ -155,7 +166,7 @@ public actor NativeBackupRepository: BackupRepository {
         }
         do {
             _ = try await gateway.call(.accountBackupCancel, account: account, body: .object(["job_id": .string(jobID)]), operationID: operationID)
-            if account == nil { await forget([jobID]) }
+            await forget([jobID])
             return .success(())
         }
         catch { return .failure(Self.failure(error, otherAccountLock: true)) }
@@ -170,7 +181,7 @@ public actor NativeBackupRepository: BackupRepository {
     public func reconcile(account: String?) async -> RepositoryResult<RestoreReconciliation> {
         guard account == nil else { return .success(.nothingPending) }
         let pending: [PendingRestore]
-        do { pending = try await files.updatePendingRestores { $0 }.filter(\.installRequested) } catch { return .failure(.localStorage) }
+        do { pending = try await files.updatePendingRestores { $0 }.filter { $0.installRequested && $0.scope == nil } } catch { return .failure(.localStorage) }
         guard !pending.isEmpty else { return .success(.nothingPending) }
         do {
             // Committed content first: a new-install archive's account exists on this phone only once its generation is committed.
@@ -222,7 +233,7 @@ public actor NativeBackupRepository: BackupRepository {
         let previews = rows.compactMap { row in row.accountID.map { (row.id, $0, row.merge) } }
         _ = try? await files.updatePendingRestores { entries in
             entries = entries.map { entry in
-                guard entry.accountID == nil, let preview = previews.first(where: { $0.0 == entry.jobID }) else { return entry }
+                guard entry.scope == nil, entry.accountID == nil, let preview = previews.first(where: { $0.0 == entry.jobID }) else { return entry }
                 return PendingRestore(jobID: entry.jobID, accountID: preview.1, merge: preview.2, installRequested: entry.installRequested)
             }
         }

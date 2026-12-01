@@ -244,10 +244,14 @@
 	<string>Cancel job</string>
 	<key>settings.backup.action.delete</key>
 	<string>Delete from this phone</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>Discard and check again</string>
 	<key>settings.backup.action.install</key>
 	<string>Restore</string>
 	<key>settings.backup.action.save</key>
 	<string>Save to Files</string>
+	<key>settings.backup.action.wait</key>
+	<string>Wait</string>
 	<key>settings.backup.archive.created</key>
 	<string>Written %@</string>
 	<key>settings.backup.archive.newAccount</key>

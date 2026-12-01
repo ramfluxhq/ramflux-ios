@@ -52,6 +52,8 @@
 	<string>백업이 손상되었거나 작성 후 변경되었습니다.</string>
 	<key>backup.failure.importTooLarge</key>
 	<string>이 백업은 이 기기의 가져오기 한도인 256MiB를 초과합니다.</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>복원이 시작되었는지 아직 알 수 없습니다. 기다리거나, 취소하고 백업을 다시 확인하세요.</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>이 휴대폰에 여유 저장 공간이 충분하지 않습니다.</string>
 	<key>backup.failure.interrupted</key>

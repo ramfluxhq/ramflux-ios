@@ -10,10 +10,13 @@ private final class BackupFileCancellation: Sendable {
 /// A restore job this install started, kept on disk so a relaunch can find it again (`account.backup.jobs` and the
 /// account list decide what happened to it). It holds no secret, path or archive content: the job id, the local account
 /// the authenticated archive names, and whether an installation was asked for and not definitely refused.
+/// `scope` is the open account a merge was installed into (absent for a new install); such an entry only carries the
+/// install mark, so a lost reply never leads to a second installation after a relaunch either.
 struct PendingRestore: Codable, Equatable, Sendable {
     let jobID: String
     var accountID: String?
     var merge: Bool?
+    var scope: String? = nil
     var installRequested: Bool
 }
 /// Bounded file work stays on one worker, outside the UI and Swift cooperative executor.

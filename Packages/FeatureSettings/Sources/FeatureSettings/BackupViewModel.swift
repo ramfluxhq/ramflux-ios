@@ -26,6 +26,8 @@ import AppData
     /// The new-install reconciliation, run once the attended subscription is live and after a lost install reply.
     @ObservationIgnored private var reconciling: Task<Void, Never>?
     @ObservationIgnored private var reconciled = false
+    /// Jobs whose installation this session asked for with an unknown outcome; never installed again.
+    @ObservationIgnored private var unknownInstalls: Set<String> = []
     public init(repository: any BackupRepository, account: String?, emit: @escaping (SettingsEvent) -> Void) {
         self.repository = repository; self.emit = emit; state = BackupState(account: account)
     }
@@ -50,21 +52,23 @@ import AppData
             run({ [repository] in await repository.verify(account: account, source: url, credentials: input, operationID: UUID().uuidString) },
                 then: { [weak self] job in self?.verifying = job.id })
         case .requestInstall(let id):
-            guard !state.busy, let job = state.window.rows.first(where: { $0.id == id && $0.kind == "restore" && $0.state == "verified" }), let merge = job.merge else { return }
+            // A job whose installation has an unknown outcome is never offered for installation again (wait or discard only).
+            guard !state.busy, let job = state.window.rows.first(where: { $0.id == id && $0.kind == "restore" && $0.state == "verified" }),
+                  !job.installOutcomeUnknown, !unknownInstalls.contains(job.id), let merge = job.merge else { return }
             state.failure = nil
             state.step = merge ? .confirmMerge(job) : .installCode(job)
         case .submitInstallCode(let input):
-            guard case .installCode(let job) = state.step, ready(input) else { return }
+            guard case .installCode(let job) = state.step, !unknownInstalls.contains(job.id), ready(input) else { input.erase(); return }
             if let issue = input.accountCodeIssue { input.erase(); state.failure = .accountCode(issue); return }
             let account = state.account
             run({ [repository] in await repository.install(account: account, expected: job, credentials: input, operationID: UUID().uuidString) },
-                failed: { [weak self] failure in if failure == .outcomeUnknown { self?.reconcile(force: true) } })
+                failed: { [weak self] failure in if failure == .outcomeUnknown { self?.installOutcomeUnknown(job.id) } })
         case .confirmMerge(let id):
-            guard case .confirmMerge(let job) = state.step, job.id == id, !state.busy, state.attended else { return }
+            guard case .confirmMerge(let job) = state.step, job.id == id, !unknownInstalls.contains(job.id), !state.busy, state.attended else { return }
             let account = state.account
             run({ [repository] in await repository.install(account: account, expected: job, credentials: nil, operationID: UUID().uuidString) },
                 then: { [weak self] job in self?.installing = job.id },
-                failed: { [weak self] failure in if failure == .outcomeUnknown { self?.reconcile(force: true) } })
+                failed: { [weak self] failure in if failure == .outcomeUnknown { self?.installOutcomeUnknown(job.id) } })
         case .cancelJob(let id):
             guard !state.busy, state.attended else { return }
             let account = state.account
@@ -86,6 +90,21 @@ import AppData
             guard !state.busy, let job = state.window.rows.first(where: { $0.id == id && $0.isTerminal }) else { return }
             discard(job)
         case .back: guard !state.busy else { return }; state.step = .overview
+        case .waitForInstall: state.failure = nil; reload()
+        case .discardAndVerify(let id):
+            guard !state.busy, state.attended, state.window.rows.contains(where: { $0.id == id && $0.state == "verified" && ($0.installOutcomeUnknown || unknownInstalls.contains(id)) }) else { return }
+            let account = state.account
+            state.busy = true; state.failure = nil; let current = epoch
+            work = Task { [weak self, repository] in
+                let result = await repository.cancel(account: account, jobID: id, operationID: UUID().uuidString)
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                self.state.busy = false
+                switch result {
+                case .success: self.unknownInstalls.remove(id); self.state.importSelecting = true
+                case .failure(let failure): self.state.failure = failure
+                }
+                self.reload()
+            }
         case .finish:
             guard case .restored(let done) = state.step else { return }
             // A new account is closed: the host opens its unlock. A merge stays in the open account.
@@ -121,6 +140,12 @@ import AppData
     /// A new install asks what became of an installation it requested and has not seen finish: after a relaunch (the job
     /// ids in memory are gone) or a lost reply. Committed content opens the done step; a job the SDK no longer holds asks
     /// for the archive again. Nothing is ever installed again from here.
+    /// The installation of `id` has an unknown outcome: its sheet closes, the rule's message replaces the step, the job list
+    /// follows the job, and nothing offers to install it again (in this session; the repository's mark covers relaunches).
+    private func installOutcomeUnknown(_ id: String) {
+        unknownInstalls.insert(id); state.step = .overview; state.failure = .backup(.installOutcomeUnknown)
+        reconcile(force: true); reload()
+    }
     private func reconcile(force: Bool = false) {
         guard state.account == nil, state.attended, reconciling == nil, force || !reconciled else { return }
         reconciled = true; let current = epoch
@@ -182,13 +207,16 @@ import AppData
                 if case .overview = state.step, !state.busy { state.step = .restored(done) }
             } else if job.isTerminal { installing = nil }
         }
+        // A job that left `verified` can no longer be installed: its unknown outcome is settled by the job list.
+        unknownInstalls = unknownInstalls.filter { id in rows.contains { $0.id == id && $0.state == "verified" } }
         if let id = verifying, let job = rows.first(where: { $0.id == id }) {
-            if job.kind == "restore", job.state == "verified", let merge = job.merge {
+            if job.kind == "restore", job.state == "verified", !job.installOutcomeUnknown, !unknownInstalls.contains(job.id), let merge = job.merge {
                 verifying = nil
                 if case .overview = state.step, !state.busy { state.step = merge ? .confirmMerge(job) : .installCode(job) }
             } else if job.isTerminal { verifying = nil }
         }
-        guard rows.contains(where: \.isRunning) else { return }
+        // Running jobs, and verified jobs whose installation has an unknown outcome, are followed by fresh list reads.
+        guard rows.contains(where: { $0.isRunning || ($0.state == "verified" && ($0.installOutcomeUnknown || unknownInstalls.contains($0.id))) }) else { return }
         let current = epoch
         poll = Task { [weak self] in
             try? await Task.sleep(for: Self.pollInterval)

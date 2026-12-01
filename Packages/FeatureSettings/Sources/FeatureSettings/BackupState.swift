@@ -63,6 +63,9 @@ public enum BackupAction: Equatable, Sendable, CustomStringConvertible {
     case selectImport, importSelected(URL), importFailed, cancelImport, submitVerify(SensitiveSubmission)
     case requestInstall(String), submitInstallCode(SensitiveSubmission), confirmMerge(String)
     case cancelJob(String), export(String), exportFinished(Bool), discard(String), back, finish
+    /// A verified job whose installation has an unknown outcome: `waitForInstall` reads the job list again; `discardAndVerify`
+    /// cancels the job and opens the file picker to verify the backup again. Nothing installs that job again.
+    case waitForInstall, discardAndVerify(String)
     /// From the done step of a new account whose networking is pending: `recoverNetworking` opens the confirmation that the
     /// recovery may sign out the account's other devices; `confirmRecoverNetworking` starts the ceremony for that account and
     /// `cancelRecoverNetworking` closes the confirmation.

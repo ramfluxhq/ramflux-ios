@@ -52,7 +52,8 @@ private actor BackupFake: BackupRepository {
     private(set) var reconciles = 0
     func reconcileAs(_ value: RestoreReconciliation) { reconciliation = value }
     func reconcile(account: String?) -> RepositoryResult<RestoreReconciliation> { reconciles += 1; return .success(reconciliation) }
-    func cancel(account: String?, jobID: String, operationID: String) -> RepositoryResult<Void> { .success(()) }
+    private(set) var cancels: [String] = []
+    func cancel(account: String?, jobID: String, operationID: String) -> RepositoryResult<Void> { cancels.append(jobID); rows.removeAll { $0.id == jobID }; return .success(()) }
     func discard(account: String?, job: BackupRecord) -> RepositoryResult<Void> { discarded.append(job.id); return .success(()) }
     var installCount: Int { installs.count }
     var lastInstallHadSecret: Bool? { installs.last?.1 }
@@ -178,6 +179,45 @@ private actor BackupFake: BackupRepository {
         let done = BackupRestored(account: "a", newAccount: false)
         await waitUntil { vm.state.step == .restored(done) }
         #expect(vm.state.step == .restored(done)); #expect(await fake.installCount == 1); #expect(await fake.reconciles == 2)
+        vm.send(.disappeared)
+    }
+    /// Rule 7: after an unknown install outcome the sheet closes with the rule's message, nothing offers that job for
+    /// installation again (list, Back, a new code), the job list is read again to follow it, and the only way forward is to
+    /// wait or to discard the job and verify the backup again.
+    @Test func anUnknownInstallOutcomeOffersOnlyWaitOrDiscard() async {
+        let verified = BackupRecord(id: "v", kind: "restore", state: "verified", sequence: 3, accountID: "restore-1", merge: false)
+        let fake = BackupFake(rows: [verified])
+        await fake.loseInstallReply()
+        let vm = BackupViewModel(repository: fake, account: nil, emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended && !vm.state.window.isEmpty }
+        vm.send(.requestInstall("v"))
+        vm.send(.submitInstallCode(SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)))
+        await vm.settleWork(); await waitUntil { vm.state.failure == .backup(.installOutcomeUnknown) }
+        #expect(vm.state.step == .overview); #expect(vm.state.failure == .backup(.installOutcomeUnknown))
+        vm.send(.back); vm.send(.requestInstall("v")); #expect(vm.state.step == .overview)
+        vm.send(.submitInstallCode(SensitiveSubmission(values: ["passphrase": "385026", "passphraseRepeat": "385026"], accountCode: .new)))
+        await vm.settleWork(); #expect(await fake.installCount == 1)
+        // The verified job is followed by fresh list reads.
+        let reads = await fake.jobReads
+        await waitUntil { await fake.jobReads > reads + 1 }
+        #expect(await fake.jobReads > reads + 1)
+        vm.send(.waitForInstall); await vm.settleWork(); #expect(vm.state.failure == nil)
+        vm.send(.discardAndVerify("v")); await vm.settleWork()
+        #expect(await fake.cancels == ["v"]); #expect(vm.state.importSelecting); #expect(await fake.installCount == 1)
+        vm.send(.disappeared)
+    }
+    /// After a relaunch the repository marks the job; the list never reopens its installation, even the verify step's own.
+    @Test func aMarkedJobIsNeverOfferedForInstallation() async {
+        var marked = BackupRecord(id: "m", kind: "restore", state: "verified", sequence: 3, accountID: "a", merge: true)
+        marked.installOutcomeUnknown = true
+        let fake = BackupFake(rows: [marked])
+        let vm = BackupViewModel(repository: fake, account: "a", emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended && !vm.state.window.isEmpty }
+        vm.send(.requestInstall("m")); #expect(vm.state.step == .overview)
+        vm.send(.confirmMerge("m")); await vm.settleWork(); #expect(await fake.installCount == 0)
+        vm.send(.discardAndVerify("m")); await vm.settleWork(); #expect(await fake.cancels == ["m"])
         vm.send(.disappeared)
     }
     /// Networking recovery is offered only for a new account the SDK reports as `networking_pending`.
