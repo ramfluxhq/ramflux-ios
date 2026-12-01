@@ -136,8 +136,14 @@
 	<string>網路已連線</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>尚未確認網路連線</string>
+	<key>settings.account.networking</key>
+	<string>網路連線</string>
 	<key>settings.account.openOrCreate</key>
 	<string>開啟或建立帳號</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>恢復網路連線</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>使用復原短語將此已還原的帳號重新連線到其節點。</string>
 	<key>settings.account.removeLocal</key>
 	<string>從此裝置移除</string>
 	<key>settings.account.removeLocal.ack</key>
@@ -244,8 +250,30 @@
 	<string>儲存到「檔案」</string>
 	<key>settings.backup.archive.created</key>
 	<string>寫入於 %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>將以此手機上的新帳號還原，不會合併到現有帳號。</string>
 	<key>settings.backup.connecting</key>
 	<string>正在連線。連線後才能開始備份工作。</string>
+	<key>settings.backup.counts.archive</key>
+	<string>封存檔內容</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>附件</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@（%2$@）</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>聯絡人</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>對話</string>
+	<key>settings.backup.counts.groups</key>
+	<string>群組</string>
+	<key>settings.backup.counts.kept</key>
+	<string>此手機較新的資料（已保留）</string>
+	<key>settings.backup.counts.messages</key>
+	<string>訊息</string>
+	<key>settings.backup.counts.restored</key>
+	<string>已還原</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>任務</string>
 	<key>settings.backup.create.action</key>
 	<string>建立備份</string>
 	<key>settings.backup.create.body</key>
@@ -303,11 +331,19 @@
 	<key>settings.backup.restore.title</key>
 	<string>從封存檔還原</string>
 	<key>settings.backup.restored.action</key>
-	<string>繼續</string>
+	<string>解鎖</string>
 	<key>settings.backup.restored.body</key>
-	<string>請使用剛設定的帳號代碼解鎖。</string>
+	<string>在使用剛設定的帳號代碼解鎖之前，此帳號會保持關閉。若要重新連線到其節點，請使用復原短語恢復網路連線。</string>
+	<key>settings.backup.restored.done</key>
+	<string>完成</string>
+	<key>settings.backup.restored.merged</key>
+	<string>封存檔已合併到此帳號，此手機上較新的資料已保留。</string>
+	<key>settings.backup.restored.networking</key>
+	<string>網路連線待恢復。</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>恢復網路連線</string>
 	<key>settings.backup.restored.title</key>
-	<string>帳號已還原</string>
+	<string>內容已還原</string>
 	<key>settings.backup.state.cancelled</key>
 	<string>已取消</string>
 	<key>settings.backup.state.done</key>

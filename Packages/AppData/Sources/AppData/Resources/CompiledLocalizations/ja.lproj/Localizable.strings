@@ -72,6 +72,8 @@
 	<string>このパスフレーズはよく使われています。より推測されにくいものを選んでください。</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>アーカイブのパスフレーズは15文字以上にしてください。</string>
+	<key>backup.failure.restoreNotCommitted</key>
+	<string>このスマートフォンでの復元は完了しませんでした。アーカイブを選んで、もう一度検証してください。</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>復元するアカウント用に、6桁のアカウントコードを設定してください。</string>
 	<key>backup.failure.title</key>

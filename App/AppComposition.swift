@@ -176,6 +176,23 @@ import Push
         }
         lockRecovery = (account, coordinator)
     }
+    /// The recovery ceremony for a restored account whose networking is pending, opened from the backup done step or the
+    /// account page. It is bound to that account (no id to type); its local code field takes the code set at restore. Any
+    /// end leaves the page, and a recovered account makes the shell read the accounts again.
+    @ObservationIgnored private var networkingRecoveries: (account: String, coordinator: OnboardingCoordinator)?
+    func networkingRecovery(account: String) -> OnboardingCoordinator {
+        if let networkingRecoveries, networkingRecoveries.account == account { return networkingRecoveries.coordinator }
+        networkingRecoveries?.coordinator.send(.disappeared)
+        let name = shell.viewModel.state.session.accounts.first { $0.id == account }?.displayName ?? ""
+        let coordinator = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, initialState: .recoverRestoredAccount(account, name: name)) { [weak self] recovered in
+            guard let self else { return }
+            if self.networkingRecoveries?.account == account { self.networkingRecoveries = nil }
+            self.shell.path = []
+            if recovered != nil { self.shell.send(.retry) }
+        }
+        networkingRecoveries = (account, coordinator)
+        return coordinator
+    }
     /// Drops the lock's recovery flow so the next lock shows the code form, not the recovery page.
     func clearLockRecovery() {
         lockRecovery?.coordinator.send(.disappeared)
@@ -325,6 +342,7 @@ import Push
             case .appearanceChanged(let mode): self?.appearance = mode
             case .appLockChanged(let enabled): Task { [session = self?.repositories.session] in await session?.appLockConfigured(enabled: enabled) }
             case .restored: self?.shell.path = []; self?.shell.send(.retry)
+            case .recoverNetworking(let account): self?.shell.send(.open(.recoverNetworking(account)))
             case .removed(let name): self?.accountRemovedFromSettings(name)
             case .openSystemSettings: if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }

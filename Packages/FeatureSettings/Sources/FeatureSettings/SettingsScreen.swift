@@ -162,6 +162,12 @@ public struct SettingsScreen: View {
                 let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
                 KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), large: true, tag: "settings-account-row")
                 Text(state.snapshot.networking == .live ? copy("settings.account.networkLive") : copy("settings.account.networkUnconfirmed")).foregroundStyle(theme.secondary)
+                if state.snapshot.needsNetworkingRecovery {
+                    // A restored account: its content is here and it waits for its node. The recovery ceremony reconnects it.
+                    group(copy("settings.account.networking"), [
+                        KitRow(copy("settings.account.recoverNetworking"), action: { onAction(.recoverNetworking) }, icon: "network", value: copy("settings.account.recoverNetworking.detail"), enabled: !state.busy, tag: "settings-recover-networking"),
+                    ])
+                }
                 group(copy("settings.account.security"), [
                     KitRow(copy("settings.account.changeCode"), action: { onAction(.startChangeCode) }, icon: "lock-keyhole", value: copy("settings.account.changeCode.detail"), enabled: !state.busy, tag: "settings-change-code"),
                     KitRow(copy("settings.privacy.title"), action: { onAction(.open(.privacy)) }, icon: "shield", value: copy("settings.index.privacy.detail"), tag: "settings-privacy"),

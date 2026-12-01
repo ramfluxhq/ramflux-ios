@@ -72,6 +72,8 @@
 	<string>너무 흔한 암호입니다. 더 예측하기 어려운 암호를 고르세요.</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>보관 파일 암호는 15자 이상을 사용하세요.</string>
+	<key>backup.failure.restoreNotCommitted</key>
+	<string>이 휴대폰에서 복원이 완료되지 않았습니다. 보관 파일을 선택해 다시 확인하세요.</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>복원된 계정에 6자리 계정 코드를 설정하세요.</string>
 	<key>backup.failure.title</key>

@@ -2,8 +2,11 @@
 // Copyright (c) 2026 Span Brain
 import AppData
 public enum SettingsEvent: Equatable, Sendable { case navigate(AppRoute), locked, appearanceChanged(AppearanceMode)
-    /// A backup was restored onto this install as a new account; it is unlocked with the code just set.
+    /// A backup was restored onto this install as a new account. The account stays closed: the host opens its unlock with the
+    /// code just set.
     case restored(String)
+    /// Start the recovery ceremony for this restored, networking-pending account (`account.recover.begin`), bound to it.
+    case recoverNetworking(String)
     /// Open the system settings page of this app, where iOS offers the per-app language.
     case openSystemSettings
     /// The app lock of the account was configured (`enabled`); the session follows it at once.

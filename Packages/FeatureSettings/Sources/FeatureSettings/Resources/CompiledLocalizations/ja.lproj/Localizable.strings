@@ -136,8 +136,14 @@
 	<string>ネットワークに接続されています</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>ネットワーク接続は確認されていません</string>
+	<key>settings.account.networking</key>
+	<string>ネットワーク</string>
 	<key>settings.account.openOrCreate</key>
 	<string>アカウントを開くか作成</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>ネットワーク接続を回復</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>リカバリーフレーズで、復元したこのアカウントをノードに再接続します。</string>
 	<key>settings.account.removeLocal</key>
 	<string>このデバイスから削除</string>
 	<key>settings.account.removeLocal.ack</key>
@@ -244,8 +250,30 @@
 	<string>ファイルに保存</string>
 	<key>settings.backup.archive.created</key>
 	<string>作成日時: %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>このスマートフォンに新しいアカウントとして復元されます。既存のアカウントには統合されません。</string>
 	<key>settings.backup.connecting</key>
 	<string>接続中です。この画面が接続されると、バックアップを開始できます。</string>
+	<key>settings.backup.counts.archive</key>
+	<string>このアーカイブの内容</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>添付ファイル</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@（%2$@）</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>連絡先</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>会話</string>
+	<key>settings.backup.counts.groups</key>
+	<string>グループ</string>
+	<key>settings.backup.counts.kept</key>
+	<string>このスマートフォンの新しいデータ（保持）</string>
+	<key>settings.backup.counts.messages</key>
+	<string>メッセージ</string>
+	<key>settings.backup.counts.restored</key>
+	<string>復元した項目</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>タスク</string>
 	<key>settings.backup.create.action</key>
 	<string>バックアップを作成</string>
 	<key>settings.backup.create.body</key>
@@ -303,11 +331,19 @@
 	<key>settings.backup.restore.title</key>
 	<string>アーカイブから復元</string>
 	<key>settings.backup.restored.action</key>
-	<string>続ける</string>
+	<string>ロックを解除</string>
 	<key>settings.backup.restored.body</key>
-	<string>先ほど設定したアカウントコードでロックを解除してください。</string>
+	<string>先ほど設定したアカウントコードでロックを解除するまで、アカウントは閉じたままです。ノードに再接続するには、リカバリーフレーズでネットワーク接続を回復してください。</string>
+	<key>settings.backup.restored.done</key>
+	<string>完了</string>
+	<key>settings.backup.restored.merged</key>
+	<string>アーカイブをこのアカウントに統合しました。このスマートフォンにある新しいデータは保持されています。</string>
+	<key>settings.backup.restored.networking</key>
+	<string>ネットワーク接続は保留中です。</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>ネットワーク接続を回復</string>
 	<key>settings.backup.restored.title</key>
-	<string>アカウントを復元しました</string>
+	<string>コンテンツを復元しました</string>
 	<key>settings.backup.state.cancelled</key>
 	<string>キャンセル済み</string>
 	<key>settings.backup.state.done</key>

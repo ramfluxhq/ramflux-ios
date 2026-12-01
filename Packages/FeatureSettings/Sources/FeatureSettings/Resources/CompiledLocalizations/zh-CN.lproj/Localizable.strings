@@ -136,8 +136,14 @@
 	<string>网络已连接</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>网络连接尚未确认</string>
+	<key>settings.account.networking</key>
+	<string>网络连接</string>
 	<key>settings.account.openOrCreate</key>
 	<string>打开或创建账户</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>恢复网络连接</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>使用恢复短语将此已恢复的账户重新连接到其节点。</string>
 	<key>settings.account.removeLocal</key>
 	<string>从本设备移除</string>
 	<key>settings.account.removeLocal.ack</key>
@@ -244,8 +250,30 @@
 	<string>存储到“文件”</string>
 	<key>settings.backup.archive.created</key>
 	<string>写入于 %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>将作为本机上的新账户恢复，不会合并到现有账户。</string>
 	<key>settings.backup.connecting</key>
 	<string>正在连接。连接后才能开始备份任务。</string>
+	<key>settings.backup.counts.archive</key>
+	<string>归档内容</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>附件</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@（%2$@）</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>联系人</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>会话</string>
+	<key>settings.backup.counts.groups</key>
+	<string>群组</string>
+	<key>settings.backup.counts.kept</key>
+	<string>本机较新数据（已保留）</string>
+	<key>settings.backup.counts.messages</key>
+	<string>消息</string>
+	<key>settings.backup.counts.restored</key>
+	<string>已恢复</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>任务</string>
 	<key>settings.backup.create.action</key>
 	<string>创建备份</string>
 	<key>settings.backup.create.body</key>
@@ -303,11 +331,19 @@
 	<key>settings.backup.restore.title</key>
 	<string>从归档恢复</string>
 	<key>settings.backup.restored.action</key>
-	<string>继续</string>
+	<string>解锁</string>
 	<key>settings.backup.restored.body</key>
-	<string>请使用刚设置的账户码解锁。</string>
+	<string>在使用刚设置的账户码解锁之前，该账户保持关闭。要重新连接到其节点，请使用恢复短语恢复网络连接。</string>
+	<key>settings.backup.restored.done</key>
+	<string>完成</string>
+	<key>settings.backup.restored.merged</key>
+	<string>归档已合并到此账户，本机上较新的数据已保留。</string>
+	<key>settings.backup.restored.networking</key>
+	<string>网络连接待恢复。</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>恢复网络连接</string>
 	<key>settings.backup.restored.title</key>
-	<string>账户已恢复</string>
+	<string>内容已恢复</string>
 	<key>settings.backup.state.cancelled</key>
 	<string>已取消</string>
 	<key>settings.backup.state.done</key>

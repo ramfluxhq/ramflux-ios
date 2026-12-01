@@ -27,7 +27,9 @@ public enum BackupPreviews {
         account.window = RowWindow(rows: [running, done, verified, failed], hasMore: false)
         var connecting = BackupState(account: nil)
         connecting.window = RowWindow(rows: [], hasMore: false)
-        var restored = BackupState(account: nil); restored.step = .restored("preview-account")
+        let counts = BackupRecord.Counts(contacts: 12, conversations: 30, messages: 4_210, groups: 3, surfaces: 30, tasks: 2, attachments: 52, attachmentBytes: 1_200_000_000)
+        var restored = BackupState(account: nil)
+        restored.step = .restored(BackupRestored(account: "preview-account", newAccount: true, networking: .networkingPending, restored: counts))
         return [account, connecting, restored]
     }
 }

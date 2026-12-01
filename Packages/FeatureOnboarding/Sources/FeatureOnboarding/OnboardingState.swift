@@ -52,6 +52,11 @@ public struct OnboardingState: Equatable, Sendable {
     /// The recovery of the locked account is shown inside the app lock cover: `recoveryAccount` is that account and
     /// cannot change, and the flow offers no other onboarding entry (no backup restore, no account picker).
     public var recoversLockedAccount = false
+    /// The recovery of an account restored from a backup on this phone whose networking is pending: `recoveryAccount` is that
+    /// account and cannot change, as in the lock cover, but it is an ordinary page outside the cover.
+    public var recoversRestoredAccount = false
+    /// The account being recovered is fixed by the host: no id field and no other onboarding entry.
+    public var recoveryAccountFixed: Bool { recoversLockedAccount || recoversRestoredAccount }
     public init(stage: OnboardingStage = .connection) { self.stage = stage }
     /// The unlock step for an account this device knows: it asks only for the account code.
     public static func unlockKnown(account: String, name: String) -> OnboardingState {
@@ -63,6 +68,12 @@ public struct OnboardingState: Equatable, Sendable {
     public static func recoverLockedAccount(_ account: String, name: String = "") -> OnboardingState {
         var state = OnboardingState(stage: .recover)
         state.recoveryAccount = account; state.recoversLockedAccount = true; state.knownAccountName = name
+        return state
+    }
+    /// The recovery step for `account`, restored from a backup on this phone and waiting for its node, bound to that account only.
+    public static func recoverRestoredAccount(_ account: String, name: String = "") -> OnboardingState {
+        var state = OnboardingState(stage: .recover)
+        state.recoveryAccount = account; state.recoversRestoredAccount = true; state.knownAccountName = name
         return state
     }
 }

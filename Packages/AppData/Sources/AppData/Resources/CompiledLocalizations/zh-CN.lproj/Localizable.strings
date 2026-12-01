@@ -72,6 +72,8 @@
 	<string>此密码过于常见，请换一个更难猜到的密码。</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>归档密码至少需要 15 个字符。</string>
+	<key>backup.failure.restoreNotCommitted</key>
+	<string>本机上的恢复未完成。请重新选择归档并再次验证。</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>请为恢复的账户设置六位数账户码。</string>
 	<key>backup.failure.title</key>

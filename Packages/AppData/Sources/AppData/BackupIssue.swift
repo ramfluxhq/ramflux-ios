@@ -42,6 +42,9 @@ public enum BackupIssue: String, Equatable, Sendable, CaseIterable {
     case networkingPending
     /// The node or account authority refused the installation (`authorization_rejected`).
     case authorizationRejected
+    /// A new-install installation whose answer was lost is gone from the SDK and installed no account: the archive must be
+    /// verified again (local reconciliation; never a reason to install again).
+    case restoreNotCommitted
     /// Any other SDK code; the job row still shows the state.
     case other
     /// Minimum archive passphrase length in Unicode scalars (`MIN_PASSPHRASE_SCALARS` in the SDK).

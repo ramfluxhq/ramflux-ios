@@ -136,8 +136,14 @@
 	<string>La conexión de red está activa</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>La conexión de red no está confirmada</string>
+	<key>settings.account.networking</key>
+	<string>Conexión de red</string>
 	<key>settings.account.openOrCreate</key>
 	<string>Abrir o crear una cuenta</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>Recuperar la conexión de red</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>Vuelve a conectar esta cuenta restaurada a su nodo con tu frase de recuperación.</string>
 	<key>settings.account.removeLocal</key>
 	<string>Eliminar de este dispositivo</string>
 	<key>settings.account.removeLocal.ack</key>
@@ -244,8 +250,30 @@
 	<string>Guardar en Archivos</string>
 	<key>settings.backup.archive.created</key>
 	<string>Escrito %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>Se restaura como una cuenta nueva en este teléfono. No se fusiona con ninguna cuenta existente.</string>
 	<key>settings.backup.connecting</key>
 	<string>Conectando. Las copias de seguridad podrán empezar cuando esta pantalla esté conectada.</string>
+	<key>settings.backup.counts.archive</key>
+	<string>En este archivo</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>Adjuntos</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@ (%2$@)</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>Contactos</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>Conversaciones</string>
+	<key>settings.backup.counts.groups</key>
+	<string>Grupos</string>
+	<key>settings.backup.counts.kept</key>
+	<string>Más recientes en este teléfono (conservados)</string>
+	<key>settings.backup.counts.messages</key>
+	<string>Mensajes</string>
+	<key>settings.backup.counts.restored</key>
+	<string>Restaurado</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>Tareas</string>
 	<key>settings.backup.create.action</key>
 	<string>Crear copia de seguridad</string>
 	<key>settings.backup.create.body</key>
@@ -303,11 +331,19 @@
 	<key>settings.backup.restore.title</key>
 	<string>Restaurar desde un archivo</string>
 	<key>settings.backup.restored.action</key>
-	<string>Continuar</string>
+	<string>Desbloquear</string>
 	<key>settings.backup.restored.body</key>
-	<string>Desbloquéala con el código de cuenta que acabas de definir.</string>
+	<string>La cuenta permanece cerrada hasta que la desbloquees con el código de cuenta que acabas de definir. Para volver a conectarla a su nodo, recupera la conexión de red con tu frase de recuperación.</string>
+	<key>settings.backup.restored.done</key>
+	<string>Listo</string>
+	<key>settings.backup.restored.merged</key>
+	<string>El archivo se fusionó con esta cuenta. Se conservaron los datos más recientes de este teléfono.</string>
+	<key>settings.backup.restored.networking</key>
+	<string>Conexión de red pendiente.</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>Recuperar la conexión de red</string>
 	<key>settings.backup.restored.title</key>
-	<string>Cuenta restaurada</string>
+	<string>Contenido restaurado</string>
 	<key>settings.backup.state.cancelled</key>
 	<string>Cancelado</string>
 	<key>settings.backup.state.done</key>

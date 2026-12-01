@@ -21,6 +21,11 @@ import AppData
     /// The restore job this screen asked the SDK to verify; once it reads verified, the install step opens
     /// by itself (the person chose the archive to restore it), instead of waiting for a second tap.
     @ObservationIgnored private var verifying: String?
+    /// The merge this screen asked the SDK to install; once it reads done, the done step opens.
+    @ObservationIgnored private var installing: String?
+    /// The new-install reconciliation, run once the attended subscription is live and after a lost install reply.
+    @ObservationIgnored private var reconciling: Task<Void, Never>?
+    @ObservationIgnored private var reconciled = false
     public init(repository: any BackupRepository, account: String?, emit: @escaping (SettingsEvent) -> Void) {
         self.repository = repository; self.emit = emit; state = BackupState(account: account)
     }
@@ -52,11 +57,13 @@ import AppData
             guard case .installCode(let job) = state.step, ready(input) else { return }
             if let issue = input.accountCodeIssue { input.erase(); state.failure = .accountCode(issue); return }
             let account = state.account
-            run { [repository] in await repository.install(account: account, expected: job, credentials: input, operationID: UUID().uuidString) }
+            run({ [repository] in await repository.install(account: account, expected: job, credentials: input, operationID: UUID().uuidString) },
+                failed: { [weak self] failure in if failure == .outcomeUnknown { self?.reconcile(force: true) } })
         case .confirmMerge(let id):
             guard case .confirmMerge(let job) = state.step, job.id == id, !state.busy, state.attended else { return }
             let account = state.account
-            run { [repository] in await repository.install(account: account, expected: job, credentials: nil, operationID: UUID().uuidString) }
+            run({ [repository] in await repository.install(account: account, expected: job, credentials: nil, operationID: UUID().uuidString) },
+                then: { [weak self] job in self?.installing = job.id })
         case .cancelJob(let id):
             guard !state.busy, state.attended else { return }
             let account = state.account
@@ -78,7 +85,12 @@ import AppData
             guard !state.busy, let job = state.window.rows.first(where: { $0.id == id && $0.isTerminal }) else { return }
             discard(job)
         case .back: guard !state.busy else { return }; state.step = .overview
-        case .finish: if case .restored(let id) = state.step { emit(.restored(id)) }
+        case .finish:
+            guard case .restored(let done) = state.step else { return }
+            // A new account is closed: the host opens its unlock. A merge stays in the open account.
+            if done.newAccount { emit(.restored(done.account)) } else { state.step = .overview; reload() }
+        case .recoverNetworking:
+            if case .restored(let done) = state.step, done.networkingPending { emit(.recoverNetworking(done.account)) }
         }
     }
     /// Only one request at a time, and only once the SDK will admit it (attended subscription live).
@@ -87,7 +99,8 @@ import AppData
         guard state.attended else { input.erase(); state.failure = .backup(.attendanceRequired); return false }
         return true
     }
-    private func run(_ operation: @escaping @Sendable () async -> RepositoryResult<BackupRecord>, then: @escaping @MainActor (BackupRecord) -> Void = { _ in }) {
+    private func run(_ operation: @escaping @Sendable () async -> RepositoryResult<BackupRecord>, then: @escaping @MainActor (BackupRecord) -> Void = { _ in },
+                     failed: @escaping @MainActor (AppFailure) -> Void = { _ in }) {
         state.busy = true; state.failure = nil; let current = epoch
         work = Task { [weak self] in
             let result = await operation()
@@ -95,8 +108,28 @@ import AppData
             self.state.busy = false
             switch result {
             case .success(let job): self.state.step = .overview; self.state.window = self.state.window.patching(job); then(job); self.reload()
+            case .failure(let failure): self.state.failure = failure; failed(failure)
+            }
+        }
+    }
+    /// A new install asks what became of an installation it requested and has not seen finish: after a relaunch (the job
+    /// ids in memory are gone) or a lost reply. Committed content opens the done step; a job the SDK no longer holds asks
+    /// for the archive again. Nothing is ever installed again from here.
+    private func reconcile(force: Bool = false) {
+        guard state.account == nil, state.attended, reconciling == nil, force || !reconciled else { return }
+        reconciled = true; let current = epoch
+        reconciling = Task { [weak self, repository] in
+            let result = await repository.reconcile(account: nil)
+            guard !Task.isCancelled, let self, self.epoch == current else { return }
+            self.reconciling = nil
+            switch result {
+            case .success(.committed(let account, let networking)):
+                if !self.state.busy { self.state.failure = nil; self.state.step = .restored(BackupRestored(account: account, newAccount: true, networking: networking)) }
+            case .success(.notCommitted): if !self.state.busy { self.state.step = .overview; self.state.failure = .backup(.restoreNotCommitted) }
+            case .success(.running), .success(.nothingPending): break
             case .failure(let failure): self.state.failure = failure
             }
+            self.reload()
         }
     }
     private func reader() -> RowPageReader<BackupRecord> {
@@ -134,8 +167,14 @@ import AppData
             EventDiagnostics.note("backup job kind=\(job.kind) state=\(job.state) failure=\(job.failure?.code ?? "-") retryable=\(job.failure?.retryable ?? false)")
         }
         for job in rows where job.kind == "restore" && job.isTerminal && !discarded.contains(job.id) { discard(job, quietly: true) }
-        if state.account == nil, case .overview = state.step, let done = rows.first(where: { $0.kind == "restore" && $0.state == "done" && $0.installedAccountID != nil }), let id = done.installedAccountID {
-            state.step = .restored(id)
+        if state.account == nil, case .overview = state.step, let done = rows.lazy.compactMap({ BackupRestored(job: $0, newAccount: true) }).first {
+            state.step = .restored(done)
+        }
+        if let id = installing, let job = rows.first(where: { $0.id == id }) {
+            if let done = BackupRestored(job: job, newAccount: false) {
+                installing = nil
+                if case .overview = state.step, !state.busy { state.step = .restored(done) }
+            } else if job.isTerminal { installing = nil }
         }
         if let id = verifying, let job = rows.first(where: { $0.id == id }) {
             if job.kind == "restore", job.state == "verified", let merge = job.merge {
@@ -167,7 +206,7 @@ import AppData
             for await event in observation.stream {
                 guard !Task.isCancelled, let self, self.epoch == current else { break }
                 switch event {
-                case .invalidated: self.state.attended = true; self.reload()
+                case .invalidated: self.state.attended = true; self.reconcile(); self.reload()
                 case .failed(let failure): self.state.attended = false; self.state.failure = failure
                 }
             }
@@ -176,13 +215,13 @@ import AppData
         }
     }
     private func stop() {
-        epoch &+= 1; readID &+= 1; verifying = nil
-        read?.cancel(); work?.cancel(); observer?.cancel(); poll?.cancel(); observer = nil; poll = nil
+        epoch &+= 1; readID &+= 1; verifying = nil; installing = nil; reconciled = false
+        read?.cancel(); work?.cancel(); observer?.cancel(); poll?.cancel(); reconciling?.cancel(); observer = nil; poll = nil; reconciling = nil
         let account = state.account, step = state.step
         state = BackupState(account: account)
         // A finished new-install restore stays visible; every other step restarts from the overview.
         if case .restored = step { state.step = step }
     }
-    public func settleWork() async { await work?.value; await read?.value }
-    deinit { read?.cancel(); work?.cancel(); observer?.cancel(); poll?.cancel() }
+    public func settleWork() async { await work?.value; await reconciling?.value; await read?.value }
+    deinit { read?.cancel(); work?.cancel(); observer?.cancel(); poll?.cancel(); reconciling?.cancel() }
 }

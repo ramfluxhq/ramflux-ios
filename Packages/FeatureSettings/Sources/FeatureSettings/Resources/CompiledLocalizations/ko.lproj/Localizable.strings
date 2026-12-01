@@ -136,8 +136,14 @@
 	<string>네트워크 연결 작동 중</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>네트워크 연결이 확인되지 않았습니다</string>
+	<key>settings.account.networking</key>
+	<string>네트워크</string>
 	<key>settings.account.openOrCreate</key>
 	<string>계정 열기 또는 만들기</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>네트워크 연결 복구</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>복구 문구로 복원된 이 계정을 노드에 다시 연결합니다.</string>
 	<key>settings.account.removeLocal</key>
 	<string>이 기기에서 제거</string>
 	<key>settings.account.removeLocal.ack</key>
@@ -244,8 +250,30 @@
 	<string>파일에 저장</string>
 	<key>settings.backup.archive.created</key>
 	<string>기록됨 %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>이 휴대폰에 새 계정으로 복원됩니다. 기존 계정에는 병합되지 않습니다.</string>
 	<key>settings.backup.connecting</key>
 	<string>연결 중입니다. 이 화면이 연결되면 백업 작업을 시작할 수 있습니다.</string>
+	<key>settings.backup.counts.archive</key>
+	<string>보관 파일 내용</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>첨부 파일</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@(%2$@)</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>연락처</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>대화</string>
+	<key>settings.backup.counts.groups</key>
+	<string>그룹</string>
+	<key>settings.backup.counts.kept</key>
+	<string>이 휴대폰의 더 새로운 데이터(유지됨)</string>
+	<key>settings.backup.counts.messages</key>
+	<string>메시지</string>
+	<key>settings.backup.counts.restored</key>
+	<string>복원된 항목</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>작업</string>
 	<key>settings.backup.create.action</key>
 	<string>백업 만들기</string>
 	<key>settings.backup.create.body</key>
@@ -303,11 +331,19 @@
 	<key>settings.backup.restore.title</key>
 	<string>보관 파일에서 복원</string>
 	<key>settings.backup.restored.action</key>
-	<string>계속</string>
+	<string>잠금 해제</string>
 	<key>settings.backup.restored.body</key>
-	<string>방금 설정한 계정 코드로 잠금을 해제하세요.</string>
+	<string>방금 정한 계정 코드로 잠금을 해제할 때까지 계정은 닫힌 상태로 유지됩니다. 노드에 다시 연결하려면 복구 문구로 네트워크 연결을 복구하세요.</string>
+	<key>settings.backup.restored.done</key>
+	<string>완료</string>
+	<key>settings.backup.restored.merged</key>
+	<string>보관 파일을 이 계정에 병합했습니다. 이 휴대폰의 더 새로운 데이터는 유지되었습니다.</string>
+	<key>settings.backup.restored.networking</key>
+	<string>네트워크 연결 대기 중입니다.</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>네트워크 연결 복구</string>
 	<key>settings.backup.restored.title</key>
-	<string>계정이 복원됨</string>
+	<string>콘텐츠가 복원됨</string>
 	<key>settings.backup.state.cancelled</key>
 	<string>취소됨</string>
 	<key>settings.backup.state.done</key>

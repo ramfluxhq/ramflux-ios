@@ -11,9 +11,15 @@ public struct SettingsSnapshot: Equatable, Sendable {
     public let requestPolicy: String?
     /// The device's node list was withheld because another account on this device has its app lock engaged.
     public let nodesWithheldByAppLock: Bool
-    public init(accountID: String? = nil, networking: AccountNetworking? = nil, devices: [DeviceRecord] = [], nodes: [NodeRecord] = [], retentionSeconds: Int64? = nil, requestPolicy: String? = nil, nodesWithheldByAppLock: Bool = false) {
+    /// This device may act for the account (`account.status` `local_device_authorized`). A restored account starts without
+    /// that authority: its content is local, and the recovery ceremony brings it back to its node.
+    public let localDeviceAuthorized: Bool?
+    /// The account was restored here and waits for its node: the recovery ceremony is the way to reconnect it.
+    public var needsNetworkingRecovery: Bool { accountID != nil && networking == .networkingPending && localDeviceAuthorized == false }
+    public init(accountID: String? = nil, networking: AccountNetworking? = nil, devices: [DeviceRecord] = [], nodes: [NodeRecord] = [], retentionSeconds: Int64? = nil, requestPolicy: String? = nil, nodesWithheldByAppLock: Bool = false,
+                localDeviceAuthorized: Bool? = nil) {
         self.accountID = accountID; self.networking = networking; self.devices = devices; self.nodes = nodes; self.retentionSeconds = retentionSeconds; self.requestPolicy = requestPolicy
-        self.nodesWithheldByAppLock = nodesWithheldByAppLock
+        self.nodesWithheldByAppLock = nodesWithheldByAppLock; self.localDeviceAuthorized = localDeviceAuthorized
     }
 }
 public enum SettingsUnavailable: Sendable, Equatable { case openAccount, pairing, connectedServices, diagnosticExport }
@@ -102,7 +108,8 @@ public struct NativeSettingsRepository: SettingsRepository {
             }
             guard Set(devices.map(\.id)).count == devices.count else { throw AppFailure.invalidData }
             return .success(SettingsSnapshot(accountID: account, networking: status["networking"]?.string.flatMap(AccountNetworking.init(rawValue:)), devices: devices, nodes: savedNodes,
-                retentionSeconds: ProxyGateway.integer(config["offline_retention_secs"]), requestPolicy: policy["contact_requests"]?.string, nodesWithheldByAppLock: withheld))
+                retentionSeconds: ProxyGateway.integer(config["offline_retention_secs"]), requestPolicy: policy["contact_requests"]?.string, nodesWithheldByAppLock: withheld,
+                localDeviceAuthorized: status["local_device_authorized"]?.bool))
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func pending(account: String?) async -> PendingSettingsMutation? {

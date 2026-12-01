@@ -136,8 +136,14 @@
 	<string>Network connection is live</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>Network connection has not been confirmed</string>
+	<key>settings.account.networking</key>
+	<string>Networking</string>
 	<key>settings.account.openOrCreate</key>
 	<string>Open or create an account</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>Recover networking</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>Reconnect this restored account to its node with your recovery phrase.</string>
 	<key>settings.account.removeLocal</key>
 	<string>Remove from this device</string>
 	<key>settings.account.removeLocal.ack</key>
@@ -244,8 +250,30 @@
 	<string>Save to Files</string>
 	<key>settings.backup.archive.created</key>
 	<string>Written %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>Restores as a new account on this phone. Nothing is merged into an existing account.</string>
 	<key>settings.backup.connecting</key>
 	<string>Connecting. Backup jobs can start once this screen is connected.</string>
+	<key>settings.backup.counts.archive</key>
+	<string>In this archive</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>Attachments</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@ (%2$@)</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>Contacts</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>Conversations</string>
+	<key>settings.backup.counts.groups</key>
+	<string>Groups</string>
+	<key>settings.backup.counts.kept</key>
+	<string>Newer on this phone, kept</string>
+	<key>settings.backup.counts.messages</key>
+	<string>Messages</string>
+	<key>settings.backup.counts.restored</key>
+	<string>Restored</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>Tasks</string>
 	<key>settings.backup.create.action</key>
 	<string>Create backup</string>
 	<key>settings.backup.create.body</key>
@@ -303,11 +331,19 @@
 	<key>settings.backup.restore.title</key>
 	<string>Restore from an archive</string>
 	<key>settings.backup.restored.action</key>
-	<string>Continue</string>
+	<string>Unlock</string>
 	<key>settings.backup.restored.body</key>
-	<string>Unlock it with the account code you just set.</string>
+	<string>The account stays closed until you unlock it with the account code you just set. To reconnect it to its node, recover networking with your recovery phrase.</string>
+	<key>settings.backup.restored.done</key>
+	<string>Done</string>
+	<key>settings.backup.restored.merged</key>
+	<string>The archive was merged into this account. Newer data on this phone was kept.</string>
+	<key>settings.backup.restored.networking</key>
+	<string>Networking pending.</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>Recover networking</string>
 	<key>settings.backup.restored.title</key>
-	<string>Account restored</string>
+	<string>Content restored</string>
 	<key>settings.backup.state.cancelled</key>
 	<string>Cancelled</string>
 	<key>settings.backup.state.done</key>

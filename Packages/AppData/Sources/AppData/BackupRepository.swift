@@ -9,6 +9,10 @@ import RamfluxCore
 /// account subscription (`observe(account:)`); without one (restoring onto a new install) it is the
 /// daemon-scoped job stream (`NativeUpdateSource.observeBackupJobs()`). Callers keep the observation live
 /// while they start, cancel or install a job. `account` is nil only for a new install.
+///
+/// A new install keeps the ids of the restore jobs it started on disk (no secret), so a relaunch after a process kill still
+/// lists them and can tell what happened to an installation whose reply never arrived (`reconcile`). A lost reply is never
+/// permission to install again.
 public protocol BackupRepository: Sendable {
     /// Jobs of `account`, plus jobs this app session started; with no account, only the latter.
     func jobs(account: String?) async -> RepositoryResult<[BackupRecord]>
@@ -26,6 +30,22 @@ public protocol BackupRepository: Sendable {
     func cancel(account: String?, jobID: String, operationID: String) async -> RepositoryResult<Void>
     /// Deletes the private archive file of a finished job (written backup or imported copy).
     func discard(account: String?, job: BackupRecord) async -> RepositoryResult<Void>
+    /// What became of a new-install installation this install asked for and has not seen finish (after a relaunch or a
+    /// lost reply). Committed content is checked first (the account list), then the SDK's retained jobs. Needs the attended
+    /// job subscription, like every job read.
+    func reconcile(account: String?) async -> RepositoryResult<RestoreReconciliation>
+}
+/// The outcome `BackupRepository.reconcile` found for a pending new-install installation.
+public enum RestoreReconciliation: Equatable, Sendable {
+    /// No installation is waiting for an answer.
+    case nothingPending
+    /// The job is still listed and not finished; the job list follows it.
+    case running
+    /// The content is committed: the account exists on this phone, closed until it is unlocked with its new code.
+    /// `networkingPending` is still a successful restore.
+    case committed(account: String, networking: AccountNetworking?)
+    /// The job is gone (the SDK restarted) and no account was installed; the archive must be verified again.
+    case notCommitted
 }
 public actor NativeBackupRepository: BackupRepository {
     /// Session key for jobs started before any account exists.
@@ -46,9 +66,13 @@ public actor NativeBackupRepository: BackupRepository {
     public func jobs(account: String?) async -> RepositoryResult<[BackupRecord]> {
         do {
             let body = try await gateway.call(.accountBackupJobs, account: account)
-            let owned = ownedJobs[account ?? Self.newInstall] ?? []
+            var owned = ownedJobs[account ?? Self.newInstall] ?? []
+            // A relaunch forgets the in-memory ids; the restore jobs this install started are also kept on disk.
+            let pending = account == nil ? await files.pendingRestores() : []
+            owned.formUnion(pending.map(\.jobID))
             let rows = try ProxyGateway.rows(body, "jobs").map(map).filter { (account != nil && $0.accountID == account) || owned.contains($0.id) }
             guard Set(rows.map(\.id)).count == rows.count else { throw AppFailure.invalidData }
+            if account == nil { await notePreviews(rows, pending: pending) }
             return .success(rows.sorted { $0.sequence > $1.sequence })
         } catch { return .failure(Self.failure(error)) }
     }
@@ -73,7 +97,9 @@ public actor NativeBackupRepository: BackupRepository {
         do {
             let path = try await files.copyImport(source); copied = path
             let body = try await gateway.call(.accountRestoreVerify, account: account, body: .object(["input_path": .string(path.path)]), operationID: operationID, secrets: fields)
-            return .success(own(try map(body), account: account))
+            let row = own(try map(body), account: account)
+            if account == nil { try? await remember(PendingRestore(jobID: row.id, accountID: row.accountID, merge: row.merge, installRequested: false)) }
+            return .success(row)
         } catch {
             // A refused request started no job, so nothing else will ever remove the private copy.
             if let copied { await files.remove(path: copied.path) }
@@ -98,8 +124,19 @@ public actor NativeBackupRepository: BackupRepository {
         case .success(let rows):
             guard rows.contains(where: { $0.id == expected.id && $0.sequence == expected.sequence && $0.state == "verified" && $0.accountID == expected.accountID && $0.merge == merge }) else { return .failure(.invalidData) }
         }
+        if account == nil {
+            // An installation whose reply was lost may have been admitted: it is reconciled, never sent again.
+            if await files.pendingRestores().contains(where: { $0.jobID == expected.id && $0.installRequested }) { return .failure(.outcomeUnknown) }
+            do { try await remember(PendingRestore(jobID: expected.id, accountID: expected.accountID, merge: merge, installRequested: true)) }
+            catch { return .failure(.localStorage) }
+        }
         do { return .success(try map(await gateway.call(.accountRestoreInstall, account: account, body: .object(["job_id": .string(expected.id)]), operationID: operationID, secrets: secrets))) }
-        catch { return .failure(Self.failure(error, otherAccountLock: true)) }
+        catch {
+            let failure = Self.failure(error, otherAccountLock: true)
+            // A typed preflight refusal started nothing and keeps the verified job: the same job can be installed again.
+            if account == nil, Self.definite(failure) { await forget([expected.id]) }
+            return .failure(failure)
+        }
     }
     public func cancel(account: String?, jobID: String, operationID: String) async -> RepositoryResult<Void> {
         switch await jobs(account: account) {
@@ -107,14 +144,73 @@ public actor NativeBackupRepository: BackupRepository {
         case .success(let rows):
             guard rows.contains(where: { $0.id == jobID && ["preparing", "writing", "verifying", "verified"].contains($0.state) }) else { return .failure(.invalidInput) }
         }
-        do { _ = try await gateway.call(.accountBackupCancel, account: account, body: .object(["job_id": .string(jobID)]), operationID: operationID); return .success(()) }
+        do {
+            _ = try await gateway.call(.accountBackupCancel, account: account, body: .object(["job_id": .string(jobID)]), operationID: operationID)
+            if account == nil { await forget([jobID]) }
+            return .success(())
+        }
         catch { return .failure(Self.failure(error, otherAccountLock: true)) }
     }
     public func discard(account: String?, job: BackupRecord) async -> RepositoryResult<Void> {
         guard job.isTerminal, ownedJobs[account ?? Self.newInstall]?.contains(job.id) == true || job.accountID == account else { return .failure(.invalidInput) }
         if let path = paths[job.id] ?? job.shareURL?.path { await files.remove(path: path) }
         paths[job.id] = nil
+        if account == nil { await forget([job.id]) }
         return .success(())
+    }
+    public func reconcile(account: String?) async -> RepositoryResult<RestoreReconciliation> {
+        guard account == nil else { return .success(.nothingPending) }
+        let pending = await files.pendingRestores().filter(\.installRequested)
+        guard !pending.isEmpty else { return .success(.nothingPending) }
+        do {
+            // Committed content first: a new-install archive's account exists on this phone only once its generation is committed.
+            let list = try await gateway.call(.accountList)
+            let listed = Set(try ProxyGateway.rows(list, "accounts").compactMap { $0["id"]?.string })
+            for entry in pending where entry.merge == false {
+                guard let id = entry.accountID, listed.contains(id) else { continue }
+                await forget([entry.jobID])
+                let detail = (try? ProxyGateway.rows(list, "account_details"))?.first { ($0["local_account_id"]?.string ?? $0["id"]?.string) == id }
+                return .success(.committed(account: id, networking: detail?["networking"]?.string.flatMap(AccountNetworking.init(rawValue:))))
+            }
+            let jobs = try ProxyGateway.rows(try await gateway.call(.accountBackupJobs), "jobs").map(map)
+            var gone: [String] = [], finished: [String] = [], running = false
+            for entry in pending {
+                guard let row = jobs.first(where: { $0.id == entry.jobID }) else { gone.append(entry.jobID); continue }
+                if row.state == "done", let id = row.installedAccountID {
+                    await forget([entry.jobID]); return .success(.committed(account: id, networking: row.installedNetworking))
+                }
+                // A failed or cancelled job stays listed with its reason; the job list shows it.
+                if row.isTerminal { finished.append(entry.jobID) } else { running = true }
+            }
+            await forget(gone + finished)
+            if running { return .success(.running) }
+            return .success(gone.isEmpty ? .nothingPending : .notCommitted)
+        } catch { return .failure(Self.failure(error)) }
+    }
+    /// A refusal the SDK or the local pre-check named, after which nothing was started.
+    static func definite(_ failure: AppFailure) -> Bool {
+        switch failure { case .backup, .accountCode, .invalidInput: true; default: false }
+    }
+    private func remember(_ entry: PendingRestore) async throws {
+        var entries = await files.pendingRestores().filter { $0.jobID != entry.jobID }
+        entries.append(entry)
+        try await files.savePendingRestores(entries)
+    }
+    private func forget(_ ids: [String]) async {
+        guard !ids.isEmpty else { return }
+        let entries = await files.pendingRestores()
+        let kept = entries.filter { !ids.contains($0.jobID) }
+        if kept.count != entries.count { try? await files.savePendingRestores(kept) }
+    }
+    /// A pending record learns the account and merge mode once its archive is authenticated.
+    private func notePreviews(_ rows: [BackupRecord], pending: [PendingRestore]) async {
+        var changed = false
+        let updated = pending.map { entry -> PendingRestore in
+            guard entry.accountID == nil, let row = rows.first(where: { $0.id == entry.jobID }), let id = row.accountID else { return entry }
+            changed = true
+            return PendingRestore(jobID: entry.jobID, accountID: id, merge: row.merge, installRequested: entry.installRequested)
+        }
+        if changed { try? await files.savePendingRestores(updated) }
     }
     private func own(_ row: BackupRecord, account: String?) -> BackupRecord {
         ownedJobs[account ?? Self.newInstall, default: []].insert(row.id); return row
@@ -149,11 +245,20 @@ public actor NativeBackupRepository: BackupRepository {
                 availableBytes: Self.unsigned(value["available_bytes"]), unavailableCount: Self.unsigned(value["unavailable_count"]))
         }
         let label = body["archive"]?["account_label"]?.string.map { String($0.prefix(256)) }
+        let networking = body["installed_account"]?["networking"]?.string.flatMap(AccountNetworking.init(rawValue:))
         return BackupRecord(id: id, kind: kind, state: state, sequence: sequence,
             accountID: body["archive"]?["local_account_id"]?.string ?? body["installed_account"]?["local_account_id"]?.string,
             merge: body["archive"]?["merge"]?.bool, shareURL: share, progress: progress, failure: failure, accountLabel: label,
             archiveCreatedAt: Self.unsigned(body["archive"]?["created_at"]), archiveBytes: Self.unsigned(body["archive_bytes"]),
-            installedAccountID: body["installed_account"]?["local_account_id"]?.string)
+            installedAccountID: body["installed_account"]?["local_account_id"]?.string,
+            counts: Self.counts(body["counts"]), restored: Self.counts(body["restored"]), keptNewer: Self.counts(body["kept_newer"]), installedNetworking: networking)
+    }
+    /// Protocol `BackupCounts`: all eight fields or none.
+    private static func counts(_ value: JSONValue?) -> BackupRecord.Counts? {
+        guard let value, let contacts = unsigned(value["contacts"]), let conversations = unsigned(value["conversations"]), let messages = unsigned(value["messages"]),
+              let groups = unsigned(value["groups"]), let surfaces = unsigned(value["surfaces"]), let tasks = unsigned(value["tasks"]),
+              let attachments = unsigned(value["attachments"]), let bytes = unsigned(value["attachment_bytes"]) else { return nil }
+        return BackupRecord.Counts(contacts: contacts, conversations: conversations, messages: messages, groups: groups, surfaces: surfaces, tasks: tasks, attachments: attachments, attachmentBytes: bytes)
     }
     private static func unsigned(_ value: JSONValue?) -> UInt64? {
         switch value { case .unsigned(let value): value; case .string(let value): UInt64(value); case .number(let value): UInt64(exactly: value); default: nil }
@@ -169,4 +274,5 @@ public struct UnavailableBackupRepository: BackupRepository {
     public func install(account: String?, expected: BackupRecord, credentials: SensitiveSubmission?, operationID: String) async -> RepositoryResult<BackupRecord> { credentials?.erase(); return .failure(.sdkUnavailable) }
     public func cancel(account: String?, jobID: String, operationID: String) async -> RepositoryResult<Void> { .failure(.sdkUnavailable) }
     public func discard(account: String?, job: BackupRecord) async -> RepositoryResult<Void> { .failure(.sdkUnavailable) }
+    public func reconcile(account: String?) async -> RepositoryResult<RestoreReconciliation> { .failure(.sdkUnavailable) }
 }

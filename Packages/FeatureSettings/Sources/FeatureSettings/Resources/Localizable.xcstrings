@@ -3942,37 +3942,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Account restored"
+            "value": "Content restored"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカウントを復元しました"
+            "value": "コンテンツを復元しました"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "账户已恢复"
+            "value": "内容已恢复"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "帳號已還原"
+            "value": "內容已還原"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계정이 복원됨"
+            "value": "콘텐츠가 복원됨"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuenta restaurada"
+            "value": "Contenido restaurado"
           }
         }
       }
@@ -3983,37 +3983,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock it with the account code you just set."
+            "value": "The account stays closed until you unlock it with the account code you just set. To reconnect it to its node, recover networking with your recovery phrase."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "先ほど設定したアカウントコードでロックを解除してください。"
+            "value": "先ほど設定したアカウントコードでロックを解除するまで、アカウントは閉じたままです。ノードに再接続するには、リカバリーフレーズでネットワーク接続を回復してください。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "请使用刚设置的账户码解锁。"
+            "value": "在使用刚设置的账户码解锁之前，该账户保持关闭。要重新连接到其节点，请使用恢复短语恢复网络连接。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請使用剛設定的帳號代碼解鎖。"
+            "value": "在使用剛設定的帳號代碼解鎖之前，此帳號會保持關閉。若要重新連線到其節點，請使用復原短語恢復網路連線。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "방금 설정한 계정 코드로 잠금을 해제하세요."
+            "value": "방금 정한 계정 코드로 잠금을 해제할 때까지 계정은 닫힌 상태로 유지됩니다. 노드에 다시 연결하려면 복구 문구로 네트워크 연결을 복구하세요."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquéala con el código de cuenta que acabas de definir."
+            "value": "La cuenta permanece cerrada hasta que la desbloquees con el código de cuenta que acabas de definir. Para volver a conectarla a su nodo, recupera la conexión de red con tu frase de recuperación."
           }
         }
       }
@@ -4024,37 +4024,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continue"
+            "value": "Unlock"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "続ける"
+            "value": "ロックを解除"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "继续"
+            "value": "解锁"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "繼續"
+            "value": "解鎖"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계속"
+            "value": "잠금 해제"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continuar"
+            "value": "Desbloquear"
           }
         }
       }
@@ -10581,6 +10581,744 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminar"
+          }
+        }
+      }
+    },
+    "settings.backup.archive.newAccount": {
+      "comment": "Restore preview fact: the archive becomes a new account on this phone and is not merged into an existing one.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restores as a new account on this phone. Nothing is merged into an existing account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンに新しいアカウントとして復元されます。既存のアカウントには統合されません。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将作为本机上的新账户恢复，不会合并到现有账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將以此手機上的新帳號還原，不會合併到現有帳號。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에 새 계정으로 복원됩니다. 기존 계정에는 병합되지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se restaura como una cuenta nueva en este teléfono. No se fusiona con ninguna cuenta existente."
+          }
+        }
+      }
+    },
+    "settings.backup.counts.archive": {
+      "comment": "Heading above the item counts of an archive in the restore preview.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In this archive"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアーカイブの内容"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归档内容"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封存檔內容"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관 파일 내용"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este archivo"
+          }
+        }
+      }
+    },
+    "settings.backup.counts.restored": {
+      "comment": "Heading above the item counts a finished restore wrote.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復元した項目"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已還原"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복원된 항목"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurado"
+          }
+        }
+      }
+    },
+    "settings.backup.counts.kept": {
+      "comment": "Heading above the counts of newer items on this phone that a restore kept instead of the archive's copy.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newer on this phone, kept"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンの新しいデータ（保持）"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机较新数据（已保留）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機較新的資料（已保留）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰의 더 새로운 데이터(유지됨)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más recientes en este teléfono (conservados)"
+          }
+        }
+      }
+    },
+    "settings.backup.counts.contacts": {
+      "comment": "Label of a count row: number of contacts.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacts"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactos"
+          }
+        }
+      }
+    },
+    "settings.backup.counts.conversations": {
+      "comment": "Label of a count row: number of conversations.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversations"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会話"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversaciones"
+          }
+        }
+      }
+    },
+    "settings.backup.counts.messages": {
+      "comment": "Label of a count row: number of messages.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージ"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "消息"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊息"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensajes"
+          }
+        }
+      }
+    },
+    "settings.backup.counts.groups": {
+      "comment": "Label of a count row: number of groups.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループ"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grupos"
+          }
+        }
+      }
+    },
+    "settings.backup.counts.tasks": {
+      "comment": "Label of a count row: number of tasks.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスク"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas"
+          }
+        }
+      }
+    },
+    "settings.backup.counts.attachments": {
+      "comment": "Label of a count row: number of attachments.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attachments"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添付ファイル"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첨부 파일"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjuntos"
+          }
+        }
+      }
+    },
+    "settings.backup.counts.attachmentsValue": {
+      "comment": "Value of the attachments count row: %1$@ is the number of attachments, %2$@ their total size (for example 1.2 GB).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@(%2$@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "settings.backup.restored.networking": {
+      "comment": "Done step of a restore: the account's content is restored but it is not connected to its node yet. A successful result, not an error.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Networking pending."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク接続は保留中です。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络连接待恢复。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網路連線待恢復。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크 연결 대기 중입니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión de red pendiente."
+          }
+        }
+      }
+    },
+    "settings.backup.restored.recoverNetworking": {
+      "comment": "Button on the restore done step: start the recovery ceremony that reconnects the restored account to its node.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover networking"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク接続を回復"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复网络连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復網路連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크 연결 복구"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar la conexión de red"
+          }
+        }
+      }
+    },
+    "settings.backup.restored.merged": {
+      "comment": "Done step of a restore merged into the open account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The archive was merged into this account. Newer data on this phone was kept."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブをこのアカウントに統合しました。このスマートフォンにある新しいデータは保持されています。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归档已合并到此账户，本机上较新的数据已保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封存檔已合併到此帳號，此手機上較新的資料已保留。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관 파일을 이 계정에 병합했습니다. 이 휴대폰의 더 새로운 데이터는 유지되었습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo se fusionó con esta cuenta. Se conservaron los datos más recientes de este teléfono."
+          }
+        }
+      }
+    },
+    "settings.backup.restored.done": {
+      "comment": "Button that closes the done step of a restore merged into the open account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "settings.account.networking": {
+      "comment": "Section heading on the account page for the account's connection to its node.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Networking"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網路連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión de red"
+          }
+        }
+      }
+    },
+    "settings.account.recoverNetworking": {
+      "comment": "Row on the account page of a restored account that waits for its node: starts the recovery ceremony.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover networking"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク接続を回復"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复网络连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復網路連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크 연결 복구"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar la conexión de red"
+          }
+        }
+      }
+    },
+    "settings.account.recoverNetworking.detail": {
+      "comment": "Detail under the Recover networking row of a restored account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnect this restored account to its node with your recovery phrase."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リカバリーフレーズで、復元したこのアカウントをノードに再接続します。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用恢复短语将此已恢复的账户重新连接到其节点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用復原短語將此已還原的帳號重新連線到其節點。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 문구로 복원된 이 계정을 노드에 다시 연결합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a conectar esta cuenta restaurada a su nodo con tu frase de recuperación."
           }
         }
       }

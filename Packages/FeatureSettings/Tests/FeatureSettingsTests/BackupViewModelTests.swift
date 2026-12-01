@@ -38,11 +38,20 @@ private actor BackupFake: BackupRepository {
         guard let job = verifyStarts else { return .failure(.backup(.wrongPassphrase)) }
         rows.insert(job, at: 0); return .success(job)
     }
+    static let restoredCounts = BackupRecord.Counts(contacts: 2, conversations: 3, messages: 40, attachments: 1, attachmentBytes: 1_024)
+    var installReply: AppFailure?
+    func loseInstallReply() { installReply = .outcomeUnknown }
     func install(account: String?, expected: BackupRecord, credentials: SensitiveSubmission?, operationID: String) -> RepositoryResult<BackupRecord> {
         installs.append((expected, credentials != nil)); credentials?.erase()
-        let done = BackupRecord(id: expected.id, kind: "restore", state: "done", sequence: expected.sequence + 1, accountID: expected.accountID, merge: expected.merge, installedAccountID: expected.accountID)
+        if let installReply { return .failure(installReply) }
+        let done = BackupRecord(id: expected.id, kind: "restore", state: "done", sequence: expected.sequence + 1, accountID: expected.accountID, merge: expected.merge, installedAccountID: expected.accountID,
+                                restored: Self.restoredCounts, installedNetworking: expected.merge == true ? nil : .networkingPending)
         rows = [done]; return .success(done)
     }
+    var reconciliation: RestoreReconciliation = .nothingPending
+    private(set) var reconciles = 0
+    func reconcileAs(_ value: RestoreReconciliation) { reconciliation = value }
+    func reconcile(account: String?) -> RepositoryResult<RestoreReconciliation> { reconciles += 1; return .success(reconciliation) }
     func cancel(account: String?, jobID: String, operationID: String) -> RepositoryResult<Void> { .success(()) }
     func discard(account: String?, job: BackupRecord) -> RepositoryResult<Void> { discarded.append(job.id); return .success(()) }
     var installCount: Int { installs.count }
@@ -86,10 +95,71 @@ private actor BackupFake: BackupRepository {
         vm.send(.submitInstallCode(SensitiveSubmission(values: ["passphrase": "111111", "passphraseRepeat": "111111"], accountCode: .new)))
         #expect(vm.state.failure == .accountCode(.trivial)); #expect(await fake.installCount == 0)
         vm.send(.submitInstallCode(SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)))
-        await vm.settleWork(); await waitUntil { vm.state.step == .restored("restore-1") }
-        #expect(await fake.lastInstallHadSecret == true); #expect(vm.state.step == .restored("restore-1"))
-        vm.send(.finish); #expect(events.withLock { $0 } == [.restored("restore-1")])
-        vm.send(.disappeared); #expect(vm.state.step == .restored("restore-1"))
+        let done = BackupRestored(account: "restore-1", newAccount: true, networking: .networkingPending, restored: BackupFake.restoredCounts)
+        await vm.settleWork(); await waitUntil { vm.state.step == .restored(done) }
+        #expect(await fake.lastInstallHadSecret == true); #expect(vm.state.step == .restored(done))
+        // Networking pending is a successful restore: the done step offers the unlock and the recovery that reconnects it.
+        #expect(done.networkingPending)
+        vm.send(.recoverNetworking); #expect(events.withLock { $0 } == [.recoverNetworking("restore-1")])
+        vm.send(.finish); #expect(events.withLock { $0 } == [.recoverNetworking("restore-1"), .restored("restore-1")])
+        vm.send(.disappeared); #expect(vm.state.step == .restored(done))
+    }
+    /// A merge that finishes opens the done step in the open account; Done returns to the overview, and no unlock or
+    /// networking recovery is offered.
+    @Test func finishedMergeShowsTheDoneStepWithoutUnlockOrRecovery() async {
+        let verified = BackupRecord(id: "m", kind: "restore", state: "verified", sequence: 3, accountID: "a", merge: true)
+        let fake = BackupFake(rows: [verified]), events = Mutex<[SettingsEvent]>([])
+        let vm = BackupViewModel(repository: fake, account: "a", emit: { event in events.withLock { $0.append(event) } })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended && !vm.state.window.isEmpty }
+        vm.send(.requestInstall("m")); vm.send(.confirmMerge("m")); await vm.settleWork()
+        let done = BackupRestored(account: "a", newAccount: false, restored: BackupFake.restoredCounts)
+        await waitUntil { vm.state.step == .restored(done) }
+        #expect(vm.state.step == .restored(done)); #expect(!done.networkingPending)
+        vm.send(.recoverNetworking); vm.send(.finish)
+        #expect(events.withLock { $0 }.isEmpty); #expect(vm.state.step == .overview)
+        #expect(await fake.reconciles == 0)
+        vm.send(.disappeared)
+    }
+    /// After a relaunch the new install asks what became of its installation: committed content opens the done step.
+    @Test func relaunchReconcilesCommittedContentIntoTheDoneStep() async {
+        let fake = BackupFake(), events = Mutex<[SettingsEvent]>([])
+        await fake.reconcileAs(.committed(account: "restore-9", networking: .networkingPending))
+        let vm = BackupViewModel(repository: fake, account: nil, emit: { event in events.withLock { $0.append(event) } })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        let done = BackupRestored(account: "restore-9", newAccount: true, networking: .networkingPending)
+        await waitUntil { vm.state.step == .restored(done) }
+        #expect(vm.state.step == .restored(done)); #expect(await fake.installCount == 0)
+        vm.send(.finish); #expect(events.withLock { $0 } == [.restored("restore-9")])
+        vm.send(.disappeared)
+    }
+    /// A job the SDK no longer holds and no installed account: the archive must be verified again, nothing is reinstalled.
+    @Test func relaunchWithoutCommittedContentAsksForTheArchiveAgain() async {
+        let fake = BackupFake()
+        await fake.reconcileAs(.notCommitted)
+        let vm = BackupViewModel(repository: fake, account: nil, emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.failure != nil }
+        #expect(vm.state.failure == .backup(.restoreNotCommitted)); #expect(vm.state.step == .overview); #expect(await fake.installCount == 0)
+        vm.send(.disappeared)
+    }
+    /// A lost install reply is reconciled at once, never answered with a second installation.
+    @Test func aLostInstallReplyIsReconciledNotRetried() async {
+        let verified = BackupRecord(id: "v", kind: "restore", state: "verified", sequence: 3, accountID: "restore-1", merge: false)
+        let fake = BackupFake(rows: [verified])
+        await fake.loseInstallReply()
+        let vm = BackupViewModel(repository: fake, account: nil, emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended && !vm.state.window.isEmpty }
+        await waitUntil { await fake.reconciles == 1 }
+        vm.send(.requestInstall("v"))
+        await fake.reconcileAs(.committed(account: "restore-1", networking: nil))
+        vm.send(.submitInstallCode(SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)))
+        let done = BackupRestored(account: "restore-1", newAccount: true)
+        await vm.settleWork(); await waitUntil { vm.state.step == .restored(done) }
+        #expect(vm.state.step == .restored(done)); #expect(vm.state.failure == nil)
+        #expect(await fake.installCount == 1); #expect(await fake.reconciles == 2)
+        vm.send(.disappeared)
     }
     @Test func aVerifiedArchiveOpensTheInstallStepWithoutASecondTap() async {
         let fake = BackupFake(), vm = BackupViewModel(repository: fake, account: nil, emit: { _ in })
@@ -119,7 +189,8 @@ private actor BackupFake: BackupRepository {
         vm.send(.requestInstall("m")); #expect(vm.state.step == .confirmMerge(verified))
         vm.send(.confirmMerge("other")); #expect(await fake.installCount == 0)
         vm.send(.confirmMerge("m")); await vm.settleWork()
-        #expect(await fake.lastInstallHadSecret == false); #expect(vm.state.step == .overview)
+        // The merge finished: its done step replaces the confirmation.
+        #expect(await fake.lastInstallHadSecret == false); #expect(vm.state.step == .restored(BackupRestored(account: "a", newAccount: false, restored: BackupFake.restoredCounts)))
         vm.send(.disappeared)
     }
     @Test func verifyFailureKeepsThePassphraseSheetWithATypedMessage() async {

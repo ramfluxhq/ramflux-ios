@@ -72,6 +72,8 @@
 	<string>此密碼過於常見，請選擇較難猜到的密碼。</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>封存密碼至少需要 15 個字元。</string>
+	<key>backup.failure.restoreNotCommitted</key>
+	<string>此手機上的還原未完成。請重新選擇封存檔並再次驗證。</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>請為還原的帳號設定六位數帳號代碼。</string>
 	<key>backup.failure.title</key>

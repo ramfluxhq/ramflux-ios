@@ -72,6 +72,8 @@
 	<string>Esta contraseña es demasiado común. Elige una menos predecible.</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>Usa al menos 15 caracteres para la contraseña del archivo.</string>
+	<key>backup.failure.restoreNotCommitted</key>
+	<string>La restauración no terminó en este teléfono. Elige el archivo y verifícalo de nuevo.</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>Define un código de cuenta de 6 dígitos para la cuenta restaurada.</string>
 	<key>backup.failure.title</key>

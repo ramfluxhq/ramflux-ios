@@ -52,6 +52,7 @@ import RFDesign
                         return AnyView(ContactsHost(coordinator: composition.contacts(account: account, mode: mode)))
                     } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.contactsMessage")) }
                 case .onboarding, .recoverAccount, .linkDevice: return AnyView(OnboardingHost(coordinator: composition.onboarding))
+                case .recoverNetworking(let account): return AnyView(OnboardingHost(coordinator: composition.networkingRecovery(account: account)))
                 case .unlockAccount(let account):
                     if let record = coordinator.viewModel.state.session.accounts.first(where: { $0.id == account }) { return composition.lockPage(for: record, pushed: true) }
                     return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage"))

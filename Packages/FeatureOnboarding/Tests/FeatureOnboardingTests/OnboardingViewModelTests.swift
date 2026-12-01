@@ -55,8 +55,9 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
     func showPhrase() -> RepositoryResult<RecoveryDisplay> { .failure(.unsupported) }
     func hideAndChallenge() -> RepositoryResult<[Int]> { .failure(.unsupported) }
     func confirm(_ submission: SensitiveSubmission) -> RepositoryResult<AccountRecord> { submission.erase(); return .failure(.unsupported) }
+    private(set) var begunFor: [String] = []
     func beginRecovery(accountID: String) -> RepositoryResult<CeremonyMetadata> {
-        begins += 1
+        begins += 1; begunFor.append(accountID)
         if beginFails { beginFails = false; return .failure(.offline) }
         return .success(CeremonyMetadata(id: "recovery-\(begins)", expiresInMilliseconds: 60_000, anchor: "anchor-\(begins)"))
     }
@@ -65,6 +66,10 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
     }
     func unlock(accountID: String, submission: SensitiveSubmission) -> RepositoryResult<AccountRecord> { submission.erase(); return .failure(.unsupported) }
     func cancel() -> RepositoryResult<Void> { .success(()) }
+}
+@MainActor private final class EventLog {
+    private(set) var items: [OnboardingEvent] = []
+    func append(_ event: OnboardingEvent) { items.append(event) }
 }
 @Suite(.timeLimit(.minutes(1))) @MainActor struct OnboardingViewModelTests {
     /// The recovery inside the lock cover opens on a neutral step 1: it never asks for the device-wide node list, whose
@@ -91,6 +96,17 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
         let plain = OnboardingViewModel(repository: fake, nodes: fake, emit: { _ in })
         plain.send(.appeared); await plain.settle()
         #expect(await fake.nodeLists == 1); #expect(plain.state.failure == .locked)
+    }
+    /// The recovery of a restored account is bound to that account: no id to type, no backup entry, and the ceremony
+    /// begins for it. It is not the lock cover: no lock-recovery hand-over is emitted.
+    @Test func restoredAccountRecoveryIsBoundToTheRestoredAccount() async {
+        let fake = LockedRecoveryFake(), events = EventLog()
+        let model = OnboardingViewModel(repository: fake, nodes: fake, state: .recoverRestoredAccount("restored-a", name: "Ada"), emit: { events.append($0) })
+        #expect(model.state.recoveryAccountFixed); #expect(!model.state.recoversLockedAccount); #expect(model.state.stage == .recover)
+        model.send(.recoveryAccountChanged("someone-else")); #expect(model.state.recoveryAccount == "restored-a")
+        model.send(.restoreBackup); #expect(events.items.isEmpty)
+        model.send(.beginRecovery); await model.settle()
+        #expect(await fake.begunFor == ["restored-a"]); #expect(model.state.metadata?.anchor == "anchor-1")
     }
     /// A trusted node is pinned without becoming the default: after a relaunch it is still the selected node.
     @Test func aTrustedNodeIsSelectedWithoutADefault() async {

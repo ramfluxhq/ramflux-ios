@@ -72,6 +72,8 @@
 	<string>This passphrase is too common. Choose a less predictable one.</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>Use at least 15 characters for the archive passphrase.</string>
+	<key>backup.failure.restoreNotCommitted</key>
+	<string>The restore did not finish on this phone. Choose the archive and verify it again.</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>Set a six-digit account code for the restored account.</string>
 	<key>backup.failure.title</key>

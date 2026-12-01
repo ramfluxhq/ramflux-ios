@@ -8420,6 +8420,47 @@
           }
         }
       }
+    },
+    "backup.failure.restoreNotCommitted": {
+      "comment": "Failure message: a restore whose answer was lost did not install the account; the user picks the archive and verifies it again.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The restore did not finish on this phone. Choose the archive and verify it again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンでの復元は完了しませんでした。アーカイブを選んで、もう一度検証してください。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机上的恢复未完成。请重新选择归档并再次验证。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機上的還原未完成。請重新選擇封存檔並再次驗證。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 복원이 완료되지 않았습니다. 보관 파일을 선택해 다시 확인하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La restauración no terminó en este teléfono. Elige el archivo y verifícalo de nuevo."
+          }
+        }
+      }
     }
   }
 }

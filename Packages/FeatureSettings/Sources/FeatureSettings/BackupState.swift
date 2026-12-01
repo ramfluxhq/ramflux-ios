@@ -14,8 +14,9 @@ public struct BackupState: Equatable, Sendable {
         case installCode(BackupRecord)
         /// Host-drawn confirmation before merging an archive into the existing account.
         case confirmMerge(BackupRecord)
-        /// A new-install restore finished; the account is unlocked with the code just set.
-        case restored(String)
+        /// An installation finished: the content is committed. A new account stays closed until it is unlocked with the
+        /// code just set, and its networking may still be pending, which is a successful restore.
+        case restored(BackupRestored)
     }
     public let account: String?
     public var window = RowWindow<BackupRecord>()
@@ -30,11 +31,35 @@ public struct BackupState: Equatable, Sendable {
     public var exporting: BackupRecord?
     public init(account: String?) { self.account = account }
 }
+/// A finished installation, as the done step shows it.
+public struct BackupRestored: Equatable, Sendable {
+    /// The installed account.
+    public let account: String
+    /// The archive became a new account on this phone (false: it was merged into the open account).
+    public let newAccount: Bool
+    /// The installed account's networking; nil when not reported (an installation reconciled from the account list).
+    public let networking: AccountNetworking?
+    /// What the installation wrote, and the newer local values it kept, when the job reports them.
+    public let restored: BackupRecord.Counts?
+    public let keptNewer: BackupRecord.Counts?
+    /// A new account that is not yet live reconnects to its node through the recovery ceremony.
+    public var networkingPending: Bool { newAccount && networking != .live }
+    public init(account: String, newAccount: Bool, networking: AccountNetworking? = nil, restored: BackupRecord.Counts? = nil, keptNewer: BackupRecord.Counts? = nil) {
+        self.account = account; self.newAccount = newAccount; self.networking = networking; self.restored = restored; self.keptNewer = keptNewer
+    }
+    /// The done step of a finished restore job; nil when the job names no installed account.
+    public init?(job: BackupRecord, newAccount: Bool) {
+        guard job.kind == "restore", job.state == "done", let account = job.installedAccountID ?? (newAccount ? nil : job.accountID) else { return nil }
+        self.init(account: account, newAccount: newAccount, networking: job.installedNetworking, restored: job.restored, keptNewer: job.keptNewer)
+    }
+}
 public enum BackupAction: Equatable, Sendable, CustomStringConvertible {
     case appeared, disappeared, refresh, loadMore
     case startCreate, retryAllowingMissing, submitCreate(SensitiveSubmission)
     case selectImport, importSelected(URL), importFailed, cancelImport, submitVerify(SensitiveSubmission)
     case requestInstall(String), submitInstallCode(SensitiveSubmission), confirmMerge(String)
     case cancelJob(String), export(String), exportFinished(Bool), discard(String), back, finish
+    /// From the done step of a new account whose networking is pending: start the recovery ceremony for that account.
+    case recoverNetworking
     public var description: String { "BackupAction" }
 }

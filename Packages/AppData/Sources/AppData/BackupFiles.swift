@@ -7,6 +7,15 @@ private final class BackupFileCancellation: Sendable {
     func cancel() { flag.withLock { $0 = true } }
     var cancelled: Bool { flag.withLock { $0 } }
 }
+/// A restore job this install started, kept on disk so a relaunch can find it again (`account.backup.jobs` and the
+/// account list decide what happened to it). It holds no secret, path or archive content: the job id, the local account
+/// the authenticated archive names, and whether an installation was asked for and not definitely refused.
+struct PendingRestore: Codable, Equatable, Sendable {
+    let jobID: String
+    var accountID: String?
+    var merge: Bool?
+    var installRequested: Bool
+}
 /// Bounded file work stays on one worker, outside the UI and Swift cooperative executor.
 final class BackupFiles: Sendable {
     let root: URL
@@ -51,6 +60,29 @@ final class BackupFiles: Sendable {
             try output.write(contentsOf: chunk)
         }
         guard total > 0 else { throw AppFailure.invalidData }; complete = true; return target
+    } }
+    /// The pending-restore record lives in a subdirectory, so no job path (whose parent must be `root`) can name it.
+    private var pendingURL: URL { root.appendingPathComponent("state", isDirectory: true).appendingPathComponent("pending-restores.json") }
+    /// At most this many records are kept, the SDK's retained job history.
+    static let pendingLimit = 32
+    /// The pending restores; an absent or unreadable record reads as none.
+    func pendingRestores() async -> [PendingRestore] {
+        (try? await run { [self] _ in
+            let url = pendingURL
+            guard (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) != true,
+                  let data = try? Data(contentsOf: url), data.count <= 64 * 1024 else { return [] }
+            return Array(((try? JSONDecoder().decode([PendingRestore].self, from: data)) ?? []).suffix(Self.pendingLimit))
+        }) ?? []
+    }
+    /// Replaces the pending restores (an empty list removes the record), newest last.
+    func savePendingRestores(_ entries: [PendingRestore]) async throws { try await run { [self] _ in
+        try prepare()
+        let url = pendingURL, directory = url.deletingLastPathComponent()
+        if entries.isEmpty { try? FileManager.default.removeItem(at: url); return }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        guard try directory.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else { throw AppFailure.invalidInput }
+        try JSONEncoder().encode(Array(entries.suffix(Self.pendingLimit))).write(to: url, options: [.atomic])
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     } }
     /// The phone's import bound; larger archives are refused while copying, before the SDK sees them.
     static let importLimitBytes = 256 * 1024 * 1024

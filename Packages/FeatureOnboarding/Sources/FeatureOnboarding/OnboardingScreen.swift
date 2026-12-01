@@ -476,7 +476,7 @@ public struct OnboardingScreen: View {
         case .recover:
             // No fingerprint ceremony. Every step names the account (name or "Account", and the short id); the first
             // step is a neutral instruction with Continue; the fingerprint is only inside the collapsed technical details.
-            if state.recoversLockedAccount || state.metadata != nil { recoveryAccountRow }
+            if state.recoveryAccountFixed || state.metadata != nil { recoveryAccountRow }
             if let metadata = state.metadata {
                 #if os(iOS)
                 SecureOnboardingForm(fields: [RFSecureEntryField(id: "phrase", label: copy("onboarding.recover.phrase")), RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.existing"), kind: .accountCode)],
@@ -488,8 +488,9 @@ public struct OnboardingScreen: View {
                 Text(copy("onboarding.recover.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("onboarding-recover-instructions")
-                if state.recoversLockedAccount {
-                    // Inside the lock cover the account is the locked one (named in the row above): not editable, and no other entry.
+                if state.recoveryAccountFixed {
+                    // Inside the lock cover, or for a restored account, the account is the one named in the row above: not
+                    // editable, and no other entry.
                     EmptyView()
                 } else {
                     Text(copy("onboarding.recover.scope")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
