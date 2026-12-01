@@ -63,7 +63,8 @@ import AppData
             guard case .confirmMerge(let job) = state.step, job.id == id, !state.busy, state.attended else { return }
             let account = state.account
             run({ [repository] in await repository.install(account: account, expected: job, credentials: nil, operationID: UUID().uuidString) },
-                then: { [weak self] job in self?.installing = job.id })
+                then: { [weak self] job in self?.installing = job.id },
+                failed: { [weak self] failure in if failure == .outcomeUnknown { self?.reconcile(force: true) } })
         case .cancelJob(let id):
             guard !state.busy, state.attended else { return }
             let account = state.account
@@ -90,7 +91,12 @@ import AppData
             // A new account is closed: the host opens its unlock. A merge stays in the open account.
             if done.newAccount { emit(.restored(done.account)) } else { state.step = .overview; reload() }
         case .recoverNetworking:
+            if case .restored(let done) = state.step, done.networkingPending { state.confirmingRecovery = true }
+        case .confirmRecoverNetworking:
+            guard state.confirmingRecovery else { return }
+            state.confirmingRecovery = false
             if case .restored(let done) = state.step, done.networkingPending { emit(.recoverNetworking(done.account)) }
+        case .cancelRecoverNetworking: state.confirmingRecovery = false
         }
     }
     /// Only one request at a time, and only once the SDK will admit it (attended subscription live).
@@ -123,8 +129,8 @@ import AppData
             guard !Task.isCancelled, let self, self.epoch == current else { return }
             self.reconciling = nil
             switch result {
-            case .success(.committed(let account, let networking)):
-                if !self.state.busy { self.state.failure = nil; self.state.step = .restored(BackupRestored(account: account, newAccount: true, networking: networking)) }
+            case .success(.committed(let account, let networking, let merge)):
+                if !self.state.busy { self.state.failure = nil; self.state.step = .restored(BackupRestored(account: account, newAccount: !merge, networking: networking)) }
             case .success(.notCommitted): if !self.state.busy { self.state.step = .overview; self.state.failure = .backup(.restoreNotCommitted) }
             case .success(.running), .success(.nothingPending): break
             case .failure(let failure): self.state.failure = failure
@@ -167,7 +173,7 @@ import AppData
             EventDiagnostics.note("backup job kind=\(job.kind) state=\(job.state) failure=\(job.failure?.code ?? "-") retryable=\(job.failure?.retryable ?? false)")
         }
         for job in rows where job.kind == "restore" && job.isTerminal && !discarded.contains(job.id) { discard(job, quietly: true) }
-        if state.account == nil, case .overview = state.step, let done = rows.lazy.compactMap({ BackupRestored(job: $0, newAccount: true) }).first {
+        if state.account == nil, case .overview = state.step, let done = rows.lazy.compactMap({ BackupRestored(job: $0, newAccount: $0.merge == false) }).first {
             state.step = .restored(done)
         }
         if let id = installing, let job = rows.first(where: { $0.id == id }) {

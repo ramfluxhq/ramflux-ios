@@ -251,11 +251,11 @@
 	<key>settings.backup.archive.created</key>
 	<string>寫入於 %@</string>
 	<key>settings.backup.archive.newAccount</key>
-	<string>將以此手機上的新帳號還原，不會合併到現有帳號。</string>
+	<string>將作為本裝置上的新帳號還原，不會合併到現有帳號。</string>
 	<key>settings.backup.connecting</key>
 	<string>正在連線。連線後才能開始備份工作。</string>
 	<key>settings.backup.counts.archive</key>
-	<string>封存檔內容</string>
+	<string>備份內容</string>
 	<key>settings.backup.counts.attachments</key>
 	<string>附件</string>
 	<key>settings.backup.counts.attachmentsValue</key>
@@ -277,23 +277,25 @@
 	<key>settings.backup.create.action</key>
 	<string>建立備份</string>
 	<key>settings.backup.create.body</key>
-	<string>封存檔會使用你設定的密碼加密。還原封存檔時需要此密碼，任何人都無法幫你找回。</string>
+	<string>備份會使用你設定的備份口令加密。還原備份時需要這個備份口令，任何人都無法幫你找回。</string>
 	<key>settings.backup.create.title</key>
 	<string>備份此帳號</string>
 	<key>settings.backup.install.code.action</key>
 	<string>還原帳號</string>
 	<key>settings.backup.install.code.body</key>
-	<string>該封存檔將成為此手機上的帳號。請設定用來解鎖的六位數代碼。</string>
+	<string>這個備份將成為本裝置上的帳號。請設定用於解鎖的新的帳號代碼。</string>
+	<key>settings.backup.install.code.help</key>
+	<string>這個帳號代碼只在本裝置上使用，它不是備份口令，也不是復原短語。</string>
 	<key>settings.backup.install.code.new</key>
-	<string>帳號代碼</string>
+	<string>新的帳號代碼</string>
 	<key>settings.backup.install.code.repeat</key>
-	<string>再次輸入帳號代碼</string>
+	<string>再次輸入新的帳號代碼</string>
 	<key>settings.backup.install.code.title</key>
-	<string>設定帳號代碼</string>
+	<string>設定新的帳號代碼</string>
 	<key>settings.backup.install.merge.fact</key>
-	<string>封存檔中的訊息、聯絡人和設定將合併到此帳號。此手機上較新的資料會保留。</string>
+	<string>備份中的訊息、聯絡人和設定將合併到此帳號。本裝置上較新的資料會保留。</string>
 	<key>settings.backup.install.merge.summary</key>
-	<string>將封存檔還原到帳號 %@</string>
+	<string>將備份還原到帳號 %@</string>
 	<key>settings.backup.install.merge.title</key>
 	<string>要還原到此帳號嗎？</string>
 	<key>settings.backup.job.title</key>
@@ -307,39 +309,41 @@
 	<key>settings.backup.kind.restore</key>
 	<string>還原</string>
 	<key>settings.backup.passphrase.existing</key>
-	<string>封存密碼</string>
+	<string>備份口令</string>
 	<key>settings.backup.passphrase.new</key>
-	<string>封存密碼</string>
+	<string>備份口令</string>
 	<key>settings.backup.passphrase.repeat</key>
-	<string>再次輸入密碼</string>
+	<string>再次輸入備份口令</string>
 	<key>settings.backup.passphrase.rule</key>
-	<string>至少 15 個字元。使用一句簡短的話會比較容易記住。</string>
+	<string>至少 15 個字元。一句短句更容易記住。</string>
 	<key>settings.backup.passphrase.title</key>
-	<string>設定封存密碼</string>
+	<string>設定備份口令</string>
 	<key>settings.backup.progress.bytes</key>
 	<string>%1$@ / %2$@</string>
 	<key>settings.backup.progress.partial</key>
 	<string>已處理 %@</string>
 	<key>settings.backup.restore.action</key>
-	<string>選擇封存檔</string>
+	<string>選擇備份檔案</string>
 	<key>settings.backup.restore.body</key>
-	<string>從「檔案」中選擇備份封存檔。封存檔會複製到此 App 的私有儲存空間，並在進行任何變更前先行檢查。</string>
+	<string>從「檔案」中選擇備份檔案。備份檔案會複製到本 App 的私有儲存空間，並在任何變更前先行驗證。</string>
 	<key>settings.backup.restore.limit</key>
-	<string>此手機可匯入不超過 256 MiB 的封存檔。</string>
+	<string>本裝置可匯入不超過 256 MiB 的備份。</string>
 	<key>settings.backup.restore.newInstall</key>
-	<string>從「檔案」中選擇備份封存檔。使用其密碼檢查後，它將成為此手機上的一個帳號。</string>
+	<string>從「檔案」中選擇備份檔案。以備份口令驗證後，它會成為本裝置上的一個帳號。</string>
 	<key>settings.backup.restore.title</key>
-	<string>從封存檔還原</string>
+	<string>從備份還原</string>
 	<key>settings.backup.restored.action</key>
-	<string>解鎖</string>
+	<string>用新的帳號代碼解鎖</string>
 	<key>settings.backup.restored.body</key>
-	<string>在使用剛設定的帳號代碼解鎖之前，此帳號會保持關閉。若要重新連線到其節點，請使用復原短語恢復網路連線。</string>
+	<string>網路連線待恢復。請先用新的帳號代碼解鎖，再用復原短語恢復網路連線。</string>
+	<key>settings.backup.restored.bodyClosed</key>
+	<string>在用新的帳號代碼解鎖之前，此帳號會保持關閉。</string>
 	<key>settings.backup.restored.done</key>
 	<string>完成</string>
 	<key>settings.backup.restored.merged</key>
-	<string>封存檔已合併到此帳號，此手機上較新的資料已保留。</string>
+	<string>備份已合併到此帳號，本裝置上較新的資料已保留。</string>
 	<key>settings.backup.restored.networking</key>
-	<string>網路連線待恢復。</string>
+	<string>網路連線待恢復</string>
 	<key>settings.backup.restored.recoverNetworking</key>
 	<string>恢復網路連線</string>
 	<key>settings.backup.restored.title</key>
@@ -363,11 +367,11 @@
 	<key>settings.backup.title</key>
 	<string>備份與復原</string>
 	<key>settings.backup.verify.action</key>
-	<string>檢查封存檔</string>
+	<string>驗證備份</string>
 	<key>settings.backup.verify.body</key>
-	<string>輸入寫入封存檔時使用的密碼。還原前會先在此手機上檢查。</string>
+	<string>輸入寫入備份時使用的備份口令。還原前會先在本裝置上驗證。</string>
 	<key>settings.backup.verify.title</key>
-	<string>開啟封存檔</string>
+	<string>開啟備份</string>
 	<key>settings.busy</key>
 	<string>正在執行操作</string>
 	<key>settings.connectedServices.explanation</key>
@@ -419,7 +423,7 @@
 	<key>settings.index.appearance.detail</key>
 	<string>主題與語言</string>
 	<key>settings.index.backup.detail</key>
-	<string>此手機上的加密封存檔</string>
+	<string>本裝置上的加密備份</string>
 	<key>settings.index.connectedServices.detail</key>
 	<string>伺服器、工具與唯讀狀態</string>
 	<key>settings.index.devices.detail</key>
@@ -442,6 +446,10 @@
 	<string>已翻譯</string>
 	<key>settings.loading</key>
 	<string>正在載入設定</string>
+	<key>settings.networkingRecovery.confirm.fact</key>
+	<string>恢復會用復原短語把此帳號重新連線到其節點，可能會使此帳號的其他裝置登出。</string>
+	<key>settings.networkingRecovery.confirm.title</key>
+	<string>恢復網路連線？</string>
 	<key>settings.nodes.add</key>
 	<string>新增節點</string>
 	<key>settings.nodes.default</key>

@@ -27,6 +27,8 @@ public struct BackupState: Equatable, Sendable {
     public var busy = false
     public var failure: AppFailure?
     public var importSelecting = false
+    /// The done step's confirmation before the networking recovery starts (it may sign out the account's other devices).
+    public var confirmingRecovery = false
     /// The finished backup whose archive is being moved to a place the user picks.
     public var exporting: BackupRecord?
     public init(account: String?) { self.account = account }
@@ -43,7 +45,9 @@ public struct BackupRestored: Equatable, Sendable {
     public let restored: BackupRecord.Counts?
     public let keptNewer: BackupRecord.Counts?
     /// A new account that is not yet live reconnects to its node through the recovery ceremony.
-    public var networkingPending: Bool { newAccount && networking != .live }
+    /// Recovery is offered only when the SDK reports `networking_pending` for a new account (as Settings requires), never for a
+    /// merge or an unreported state.
+    public var networkingPending: Bool { newAccount && networking == .networkingPending }
     public init(account: String, newAccount: Bool, networking: AccountNetworking? = nil, restored: BackupRecord.Counts? = nil, keptNewer: BackupRecord.Counts? = nil) {
         self.account = account; self.newAccount = newAccount; self.networking = networking; self.restored = restored; self.keptNewer = keptNewer
     }
@@ -59,7 +63,9 @@ public enum BackupAction: Equatable, Sendable, CustomStringConvertible {
     case selectImport, importSelected(URL), importFailed, cancelImport, submitVerify(SensitiveSubmission)
     case requestInstall(String), submitInstallCode(SensitiveSubmission), confirmMerge(String)
     case cancelJob(String), export(String), exportFinished(Bool), discard(String), back, finish
-    /// From the done step of a new account whose networking is pending: start the recovery ceremony for that account.
-    case recoverNetworking
+    /// From the done step of a new account whose networking is pending: `recoverNetworking` opens the confirmation that the
+    /// recovery may sign out the account's other devices; `confirmRecoverNetworking` starts the ceremony for that account and
+    /// `cancelRecoverNetworking` closes the confirmation.
+    case recoverNetworking, confirmRecoverNetworking, cancelRecoverNetworking
     public var description: String { "BackupAction" }
 }

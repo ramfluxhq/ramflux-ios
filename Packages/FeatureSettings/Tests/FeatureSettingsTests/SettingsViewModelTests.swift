@@ -132,10 +132,17 @@ private actor SettingsFake: SettingsRepository {
         var events: [SettingsEvent] = []
         var state = SettingsState(route: .account); state.snapshot = SettingsSnapshot(accountID: "a", networking: .live, localDeviceAuthorized: false)
         let vm = SettingsViewModel(repository: SettingsFake(), nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString), account: "a", state: state, emit: { events.append($0) })
-        vm.send(.recoverNetworking); #expect(events.isEmpty)
+        vm.send(.recoverNetworking); #expect(!vm.state.confirmingNetworkingRecovery)
+        vm.send(.confirmRecoverNetworking); #expect(events.isEmpty)
         var pending = SettingsState(route: .account); pending.snapshot = SettingsSnapshot(accountID: "a", networking: .networkingPending, localDeviceAuthorized: false)
         let restored = SettingsViewModel(repository: SettingsFake(), nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString), account: "a", state: pending, emit: { events.append($0) })
-        restored.send(.recoverNetworking); #expect(events == [.recoverNetworking("a")])
+        // The recovery may sign out the account's other devices: it starts only from its confirmation.
+        restored.send(.confirmRecoverNetworking); #expect(events.isEmpty)
+        restored.send(.recoverNetworking); #expect(restored.state.confirmingNetworkingRecovery); #expect(events.isEmpty)
+        restored.send(.dismissModal); #expect(!restored.state.confirmingNetworkingRecovery)
+        restored.send(.confirmRecoverNetworking); #expect(events.isEmpty)
+        restored.send(.recoverNetworking); restored.send(.confirmRecoverNetworking)
+        #expect(events == [.recoverNetworking("a")]); #expect(!restored.state.confirmingNetworkingRecovery)
     }
     @Test func unavailableSettingsNeverInventDevices() async {
         let vm = SettingsViewModel(repository: UnavailableSettingsRepository(), nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString), account: "account", state: SettingsState(route: .devices), emit: { _ in })

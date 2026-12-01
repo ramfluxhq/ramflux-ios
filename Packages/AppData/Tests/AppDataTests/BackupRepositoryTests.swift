@@ -148,6 +148,10 @@ private func verifyNewInstall(_ backups: NativeBackupRepository, _ directory: UR
         #expect(cancel == .backup(.otherAccountLocked))
         #expect(AppFailure.backup(.otherAccountLocked).message(locale: Locale(identifier: "en")) == "Unlock your other accounts first, then restore from backup.")
         #expect(AppFailure.backup(.otherAccountLocked).message(locale: Locale(identifier: "zh-Hans")) == "请先解锁其他账户，再从备份恢复。")
+        // `restore_setup_required` is a refusal next to the code fields, in the shared glossary's words.
+        #expect(AppFailure.backup(.restoreSetupRequired).message(locale: Locale(identifier: "en")) == "Choose a new account code for this device to finish the restore.")
+        #expect(AppFailure.backup(.restoreSetupRequired).message(locale: Locale(identifier: "zh-Hans")) == "请为本设备设置新的账户码，以完成恢复。")
+        #expect(AppFailure.backup(.wrongPassphrase).message(locale: Locale(identifier: "zh-Hans")) == "这个备份口令无法打开该备份。")
         #expect(!methods(transport).contains { $0.hasPrefix("account.app_lock.") })
         let leftovers = try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("private").path)
         #expect(leftovers.isEmpty)
@@ -204,9 +208,124 @@ private func verifyNewInstall(_ backups: NativeBackupRepository, _ directory: UR
         guard case .failure(.backup(.restoreSetupRequired)) = await backups.install(account: nil, expected: verified, credentials: code(), operationID: "i1") else { Issue.record("refusal not typed"); return }
         refusal.withLock { $0 = CoreFailure(code: 5, effect: .unknown, operationID: "op") }
         guard case .failure(.outcomeUnknown) = await backups.install(account: nil, expected: verified, credentials: code(), operationID: "i2") else { Issue.record("lost reply not unknown"); return }
+        // The install mark holds no secret or path: exactly the job id, the account, the merge mode and the mark.
+        let recordURL = directory.appendingPathComponent("private/state/pending-restores.json")
+        let record = try String(contentsOf: recordURL, encoding: .utf8)
+        #expect(!record.contains("274915")); #expect(!record.contains("archive")); #expect(!record.contains(".rfb")); #expect(!record.contains(directory.path))
+        let entries = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: recordURL)) as? [[String: Any]])
+        #expect(entries.count == 1)
+        #expect(entries.map { Set($0.keys) } == [["jobID", "accountID", "merge", "installRequested"]])
+        #expect(entries.first?["installRequested"] as? Bool == true)
         refusal.withLock { $0 = nil }
         guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: nil, expected: verified, credentials: code(), operationID: "i3") else { Issue.record("reinstalled after a lost reply"); return }
         #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 2)
+    }
+    /// The record is written whole and only readable while the device is unlocked.
+    @Test func pendingRecordIsWrittenWithCompleteFileProtection() {
+        #expect(BackupFiles.pendingWriteOptions.contains(.atomic))
+        #expect(BackupFiles.pendingWriteOptions.contains(.completeFileProtection))
+    }
+    /// A record that exists but cannot be read may hold an install mark: the installation is refused before the SDK is
+    /// asked, reconcile reports the storage failure, and the record is left as it was.
+    @Test func anUnreadablePendingRecordRefusesTheInstallation() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let row = restoreRow(merge: false, account: "restore-x")
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.install", "account.restore.verify": return .object(["job": row])
+            default: return .object(["jobs": .array([row])])
+            }
+        }
+        let backups = repository(transport, directory)
+        #expect(try await verifyNewInstall(backups, directory))
+        let recordURL = directory.appendingPathComponent("private/state/pending-restores.json")
+        let garbage = Data("{not json".utf8); try garbage.write(to: recordURL)
+        let verified = BackupRecord(id: "job", kind: "restore", state: "verified", sequence: 7, accountID: "restore-x", merge: false)
+        let code = SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)
+        guard case .failure(.localStorage) = await backups.install(account: nil, expected: verified, credentials: code, operationID: "i") else { Issue.record("install not refused"); return }
+        #expect(!methods(transport).contains("account.restore.install"))
+        guard case .failure(.localStorage) = await repository(transport, directory).reconcile(account: nil) else { Issue.record("reconcile not refused"); return }
+        #expect(try Data(contentsOf: recordURL) == garbage)
+        // An oversize record is refused the same way.
+        try Data(repeating: 0x20, count: 64 * 1024 + 1).write(to: recordURL)
+        let again = SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)
+        guard case .failure(.localStorage) = await backups.install(account: nil, expected: verified, credentials: again, operationID: "j") else { Issue.record("oversize not refused"); return }
+        #expect(!methods(transport).contains("account.restore.install"))
+    }
+    /// A listing that learns a job's preview updates the record as it is on disk, so an install mark written meanwhile is
+    /// kept, and the mark still blocks a second installation.
+    @Test func aPreviewUpdateKeepsAnInstallMark() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let verifying: JSONValue = .object(["job_id": .string("early"), "kind": .string("restore"), "state": .string("verifying"), "seq": .unsigned(1)])
+        let previewed = Mutex(false)
+        let row = restoreRow(merge: false, account: "restore-x")
+        let early = restoreRow(id: "early", merge: true, account: "a", seq: 2)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.verify": return .object(["job": previewed.withLock { $0 } ? row : verifying])
+            case "account.restore.install": throw CoreFailure(code: 5, effect: .unknown, operationID: "op")
+            default: return .object(["jobs": .array(previewed.withLock { $0 } ? [row, early] : [verifying])])
+            }
+        }
+        let backups = repository(transport, directory)
+        #expect(try await verifyNewInstall(backups, directory))
+        previewed.withLock { $0 = true }
+        #expect(try await verifyNewInstall(backups, directory))
+        let verified = BackupRecord(id: "job", kind: "restore", state: "verified", sequence: 7, accountID: "restore-x", merge: false)
+        let code = SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)
+        guard case .failure(.outcomeUnknown) = await backups.install(account: nil, expected: verified, credentials: code, operationID: "i") else { Issue.record("lost reply not unknown"); return }
+        guard case .success = await repository(transport, directory).jobs(account: nil) else { Issue.record("listing failed"); return }
+        let entries = try JSONDecoder().decode([PendingRestore].self, from: Data(contentsOf: directory.appendingPathComponent("private/state/pending-restores.json")))
+        #expect(entries.first { $0.jobID == "early" } == PendingRestore(jobID: "early", accountID: "a", merge: true, installRequested: false))
+        #expect(entries.first { $0.jobID == "job" }?.installRequested == true)
+        let again = SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: nil, expected: verified, credentials: again, operationID: "j") else { Issue.record("reinstalled"); return }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 1)
+    }
+    /// A typed refusal the SDK reports with an unknown effect (`install_in_progress`) keeps the install mark: the same job is
+    /// never sent again, reconcile decides.
+    @Test func aTypedRefusalWithAnUnknownEffectKeepsTheMark() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let row = restoreRow(merge: false, account: "restore-x")
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.install": throw CoreFailure(code: 7, effect: .unknown, operationID: "op", reasonCode: "install_in_progress")
+            case "account.restore.verify": return .object(["job": row])
+            default: return .object(["jobs": .array([row])])
+            }
+        }
+        let backups = repository(transport, directory)
+        #expect(try await verifyNewInstall(backups, directory))
+        let verified = BackupRecord(id: "job", kind: "restore", state: "verified", sequence: 7, accountID: "restore-x", merge: false)
+        let code = { SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new) }
+        guard case .failure(.backup(.interrupted)) = await backups.install(account: nil, expected: verified, credentials: code(), operationID: "i") else { Issue.record("refusal not typed"); return }
+        guard case .failure(.outcomeUnknown) = await backups.install(account: nil, expected: verified, credentials: code(), operationID: "j") else { Issue.record("mark cleared"); return }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 1)
+        #expect(!NativeBackupRepository.startedNothing(.backup(.interrupted), error: CoreFailure(code: 7, effect: .unknown, reasonCode: "install_in_progress")))
+        #expect(NativeBackupRepository.startedNothing(.backup(.interrupted), error: CoreFailure(code: 7, effect: .none, reasonCode: "install_in_progress")))
+        #expect(!NativeBackupRepository.startedNothing(.outcomeUnknown, error: CoreFailure(code: 5, effect: .none)))
+    }
+    /// A merge confirmed on a new install whose reply was lost reconciles as a committed merge, never as a new account.
+    @Test func aReconciledMergeKeepsItsMergeMode() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let jobs = Mutex<[JSONValue]>([restoreRow(merge: true, account: "a")])
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.install": throw CoreFailure(code: 5, effect: .unknown, operationID: "op")
+            case "account.restore.verify": return .object(["job": restoreRow(merge: true, account: "a")])
+            case "account.list": return .object(["accounts": .array([.object(["id": .string("a")])])])
+            default: return .object(["jobs": .array(jobs.withLock { $0 })])
+            }
+        }
+        let backups = repository(transport, directory)
+        #expect(try await verifyNewInstall(backups, directory))
+        let verified = BackupRecord(id: "job", kind: "restore", state: "verified", sequence: 7, accountID: "a", merge: true)
+        guard case .failure(.outcomeUnknown) = await backups.install(account: nil, expected: verified, credentials: nil, operationID: "i") else { Issue.record("lost reply not unknown"); return }
+        // The merged account is listed, but a listed account is no proof for a merge: the job decides.
+        jobs.withLock { $0 = [.object(["job_id": .string("job"), "kind": .string("restore"), "state": .string("done"), "seq": .unsigned(8),
+                                        "archive": .object(["local_account_id": .string("a"), "merge": .bool(true)])])] }
+        guard case .success(.committed(let account, let networking, let merge)) = await repository(transport, directory).reconcile(account: nil) else { Issue.record("merge misread"); return }
+        #expect(account == "a"); #expect(networking == nil); #expect(merge)
     }
     /// After a relaunch, committed content decides first (the account list), then the SDK's retained jobs; a job the SDK no
     /// longer holds with no installed account is not committed. Every answer is given once.
@@ -237,8 +356,8 @@ private func verifyNewInstall(_ backups: NativeBackupRepository, _ directory: UR
         // The account exists: committed, without asking for the jobs.
         accounts.withLock { $0 = [.object(["id": .string("restore-x"), "locked": .bool(true)])] }
         let before = methods(transport).count
-        guard case .success(.committed(let account, let networking)) = await repository(transport, directory).reconcile(account: nil) else { Issue.record("committed misread"); return }
-        #expect(account == "restore-x"); #expect(networking == .networkingPending)
+        guard case .success(.committed(let account, let networking, let merge)) = await repository(transport, directory).reconcile(account: nil) else { Issue.record("committed misread"); return }
+        #expect(account == "restore-x"); #expect(networking == .networkingPending); #expect(!merge)
         #expect(Array(methods(transport).dropFirst(before)) == ["account.list"])
         guard case .success(.nothingPending) = await repository(transport, directory).reconcile(account: nil) else { Issue.record("answered twice"); return }
         // A second lost reply whose job the SDK no longer holds, with no account: not committed.

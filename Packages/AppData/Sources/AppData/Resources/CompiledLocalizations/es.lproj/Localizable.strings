@@ -47,11 +47,11 @@
 	<key>backup.failure.authorizationRejected</key>
 	<string>La cuenta no autorizó esta restauración.</string>
 	<key>backup.failure.conflict</key>
-	<string>El archivo entra en conflicto con los datos de la cuenta de este teléfono.</string>
+	<string>La copia entra en conflicto con datos de cuenta de este dispositivo.</string>
 	<key>backup.failure.damaged</key>
-	<string>El archivo está dañado o se modificó después de escribirse.</string>
+	<string>La copia está dañada o se modificó después de crearse.</string>
 	<key>backup.failure.importTooLarge</key>
-	<string>Este archivo supera el límite de importación de 256 MiB de este teléfono.</string>
+	<string>Esta copia supera el límite de importación de 256 MiB de este dispositivo.</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>No hay suficiente espacio libre en este teléfono.</string>
 	<key>backup.failure.interrupted</key>
@@ -59,31 +59,31 @@
 	<key>backup.failure.networkingPending</key>
 	<string>La cuenta todavía espera a su nodo. Inténtalo de nuevo cuando esté conectada.</string>
 	<key>backup.failure.notWritable</key>
-	<string>No se pudo escribir el archivo.</string>
+	<string>No se pudo escribir la copia de seguridad.</string>
 	<key>backup.failure.other</key>
 	<string>No se pudo terminar la operación.</string>
 	<key>backup.failure.otherAccountLocked</key>
 	<string>Desbloquea primero tus otras cuentas y luego restaura desde la copia de seguridad.</string>
 	<key>backup.failure.passphraseEmpty</key>
-	<string>Introduce la contraseña del archivo de copia.</string>
+	<string>Introduce la frase de acceso de la copia.</string>
 	<key>backup.failure.passphraseMismatch</key>
-	<string>Las dos contraseñas no coinciden.</string>
+	<string>Las dos frases de acceso no coinciden.</string>
 	<key>backup.failure.passphraseTooCommon</key>
-	<string>Esta contraseña es demasiado común. Elige una menos predecible.</string>
+	<string>Esta frase de acceso es demasiado común. Elige una menos previsible.</string>
 	<key>backup.failure.passphraseTooShort</key>
-	<string>Usa al menos 15 caracteres para la contraseña del archivo.</string>
+	<string>Usa al menos 15 caracteres en la frase de acceso de la copia.</string>
 	<key>backup.failure.restoreNotCommitted</key>
-	<string>La restauración no terminó en este teléfono. Elige el archivo y verifícalo de nuevo.</string>
+	<string>La restauración no terminó en este dispositivo y no cambió nada. Elige el archivo de copia y vuelve a comprobarlo.</string>
 	<key>backup.failure.restoreSetupRequired</key>
-	<string>Define un código de cuenta de 6 dígitos para la cuenta restaurada.</string>
+	<string>Elige un nuevo código de cuenta para este dispositivo para terminar la restauración.</string>
 	<key>backup.failure.title</key>
 	<string>La copia de seguridad o la restauración no se realizó</string>
 	<key>backup.failure.unreadable</key>
-	<string>No se pudo leer el archivo.</string>
+	<string>No se pudo leer la copia de seguridad.</string>
 	<key>backup.failure.unsupportedVersion</key>
-	<string>Este archivo necesita una versión más reciente de la app.</string>
+	<string>Esta copia necesita una versión más reciente de la app.</string>
 	<key>backup.failure.wrongPassphrase</key>
-	<string>Esta contraseña no abre el archivo de copia.</string>
+	<string>Esta frase de acceso no abre la copia de seguridad.</string>
 	<key>calls.audioUnavailable</key>
 	<string>El audio de voz no está disponible en esta versión. No se admite iniciar ni responder llamadas. Puedes revisar el historial de llamadas y finalizar una llamada en curso.</string>
 	<key>cards.approval.changed</key>

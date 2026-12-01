@@ -47,11 +47,11 @@
 	<key>backup.failure.authorizationRejected</key>
 	<string>該帳號未授權此次還原。</string>
 	<key>backup.failure.conflict</key>
-	<string>該封存檔與此手機上的帳號資料衝突。</string>
+	<string>該備份與本裝置上已有的帳號資料衝突。</string>
 	<key>backup.failure.damaged</key>
-	<string>該封存檔已損毀，或在寫入後被變更。</string>
+	<string>該備份已損毀或在寫入後被變更。</string>
 	<key>backup.failure.importTooLarge</key>
-	<string>此封存檔超過本手機 256 MiB 的匯入上限。</string>
+	<string>此備份超過本裝置 256 MiB 的匯入上限。</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>此手機的可用儲存空間不足。</string>
 	<key>backup.failure.interrupted</key>
@@ -59,31 +59,31 @@
 	<key>backup.failure.networkingPending</key>
 	<string>帳號仍在等待節點。請在連線後再試一次。</string>
 	<key>backup.failure.notWritable</key>
-	<string>無法寫入該封存檔。</string>
+	<string>無法寫入該備份。</string>
 	<key>backup.failure.other</key>
 	<string>工作無法完成。</string>
 	<key>backup.failure.otherAccountLocked</key>
 	<string>請先解鎖其他帳號，再從備份還原。</string>
 	<key>backup.failure.passphraseEmpty</key>
-	<string>請輸入封存密碼。</string>
+	<string>請輸入備份口令。</string>
 	<key>backup.failure.passphraseMismatch</key>
-	<string>兩次輸入的密碼不一致。</string>
+	<string>兩次輸入的備份口令不一致。</string>
 	<key>backup.failure.passphraseTooCommon</key>
-	<string>此密碼過於常見，請選擇較難猜到的密碼。</string>
+	<string>這個備份口令過於常見，請換一個更難猜到的。</string>
 	<key>backup.failure.passphraseTooShort</key>
-	<string>封存密碼至少需要 15 個字元。</string>
+	<string>備份口令至少需要 15 個字元。</string>
 	<key>backup.failure.restoreNotCommitted</key>
-	<string>此手機上的還原未完成。請重新選擇封存檔並再次驗證。</string>
+	<string>本裝置上的還原未完成，沒有任何變更。請重新選擇備份檔案並再次驗證。</string>
 	<key>backup.failure.restoreSetupRequired</key>
-	<string>請為還原的帳號設定六位數帳號代碼。</string>
+	<string>請為本裝置設定新的帳號代碼，以完成還原。</string>
 	<key>backup.failure.title</key>
 	<string>備份或還原未能進行</string>
 	<key>backup.failure.unreadable</key>
-	<string>無法讀取該封存檔。</string>
+	<string>無法讀取該備份。</string>
 	<key>backup.failure.unsupportedVersion</key>
-	<string>此封存檔需要較新版本的 App。</string>
+	<string>此備份需要較新版本的 App。</string>
 	<key>backup.failure.wrongPassphrase</key>
-	<string>此密碼無法開啟該封存檔。</string>
+	<string>這個備份口令無法開啟該備份。</string>
 	<key>calls.audioUnavailable</key>
 	<string>此版本尚不支援語音音訊，無法撥打或接聽通話。你可以查看通話記錄並結束現有通話。</string>
 	<key>cards.approval.changed</key>

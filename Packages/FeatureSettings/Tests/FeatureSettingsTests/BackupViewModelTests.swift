@@ -100,7 +100,12 @@ private actor BackupFake: BackupRepository {
         #expect(await fake.lastInstallHadSecret == true); #expect(vm.state.step == .restored(done))
         // Networking pending is a successful restore: the done step offers the unlock and the recovery that reconnects it.
         #expect(done.networkingPending)
-        vm.send(.recoverNetworking); #expect(events.withLock { $0 } == [.recoverNetworking("restore-1")])
+        // Recovery may sign out the account's other devices: it starts only from its confirmation, and cancel closes it.
+        vm.send(.confirmRecoverNetworking); #expect(events.withLock { $0 }.isEmpty)
+        vm.send(.recoverNetworking); #expect(vm.state.confirmingRecovery); #expect(events.withLock { $0 }.isEmpty)
+        vm.send(.cancelRecoverNetworking); #expect(!vm.state.confirmingRecovery)
+        vm.send(.recoverNetworking); vm.send(.confirmRecoverNetworking)
+        #expect(events.withLock { $0 } == [.recoverNetworking("restore-1")]); #expect(!vm.state.confirmingRecovery)
         vm.send(.finish); #expect(events.withLock { $0 } == [.recoverNetworking("restore-1"), .restored("restore-1")])
         vm.send(.disappeared); #expect(vm.state.step == .restored(done))
     }
@@ -116,7 +121,7 @@ private actor BackupFake: BackupRepository {
         let done = BackupRestored(account: "a", newAccount: false, restored: BackupFake.restoredCounts)
         await waitUntil { vm.state.step == .restored(done) }
         #expect(vm.state.step == .restored(done)); #expect(!done.networkingPending)
-        vm.send(.recoverNetworking); vm.send(.finish)
+        vm.send(.recoverNetworking); #expect(!vm.state.confirmingRecovery); vm.send(.confirmRecoverNetworking); vm.send(.finish)
         #expect(events.withLock { $0 }.isEmpty); #expect(vm.state.step == .overview)
         #expect(await fake.reconciles == 0)
         vm.send(.disappeared)
@@ -124,7 +129,7 @@ private actor BackupFake: BackupRepository {
     /// After a relaunch the new install asks what became of its installation: committed content opens the done step.
     @Test func relaunchReconcilesCommittedContentIntoTheDoneStep() async {
         let fake = BackupFake(), events = Mutex<[SettingsEvent]>([])
-        await fake.reconcileAs(.committed(account: "restore-9", networking: .networkingPending))
+        await fake.reconcileAs(.committed(account: "restore-9", networking: .networkingPending, merge: false))
         let vm = BackupViewModel(repository: fake, account: nil, emit: { event in events.withLock { $0.append(event) } })
         vm.send(.appeared); fake.live.yield(.invalidated)
         let done = BackupRestored(account: "restore-9", newAccount: true, networking: .networkingPending)
@@ -132,6 +137,55 @@ private actor BackupFake: BackupRepository {
         #expect(vm.state.step == .restored(done)); #expect(await fake.installCount == 0)
         vm.send(.finish); #expect(events.withLock { $0 } == [.restored("restore-9")])
         vm.send(.disappeared)
+    }
+    /// A merge started from onboarding (no open account) that reconciles as committed is never shown as a new account: no
+    /// unlock, no networking recovery, and Done returns to the overview.
+    @Test func onboardingMergeReconciledAsCommittedIsNotANewAccount() async {
+        let fake = BackupFake(), events = Mutex<[SettingsEvent]>([])
+        await fake.reconcileAs(.committed(account: "a", networking: nil, merge: true))
+        let vm = BackupViewModel(repository: fake, account: nil, emit: { event in events.withLock { $0.append(event) } })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        let done = BackupRestored(account: "a", newAccount: false)
+        await waitUntil { vm.state.step == .restored(done) }
+        #expect(vm.state.step == .restored(done)); #expect(!done.networkingPending)
+        vm.send(.recoverNetworking); #expect(!vm.state.confirmingRecovery); vm.send(.confirmRecoverNetworking); vm.send(.finish)
+        #expect(events.withLock { $0 }.isEmpty); #expect(vm.state.step == .overview)
+        vm.send(.disappeared)
+    }
+    /// A finished merge job listed on a new install opens the merged done step, even when the SDK reports no networking.
+    @Test func onboardingMergeDoneJobIsNotANewAccount() async {
+        let merged = BackupRecord(id: "m", kind: "restore", state: "done", sequence: 4, accountID: "a", merge: true, installedAccountID: "a", restored: BackupFake.restoredCounts)
+        let fake = BackupFake(rows: [merged]), events = Mutex<[SettingsEvent]>([])
+        let vm = BackupViewModel(repository: fake, account: nil, emit: { event in events.withLock { $0.append(event) } })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        let done = BackupRestored(account: "a", newAccount: false, restored: BackupFake.restoredCounts)
+        await waitUntil { vm.state.step == .restored(done) }
+        #expect(vm.state.step == .restored(done))
+        vm.send(.recoverNetworking); #expect(events.withLock { $0 }.isEmpty)
+        vm.send(.disappeared)
+    }
+    /// A lost reply to a merge confirmed on a new install is reconciled at once, like a new-account installation.
+    @Test func onboardingMergeLostReplyIsReconciled() async {
+        let verified = BackupRecord(id: "m", kind: "restore", state: "verified", sequence: 3, accountID: "a", merge: true)
+        let fake = BackupFake(rows: [verified])
+        await fake.loseInstallReply()
+        let vm = BackupViewModel(repository: fake, account: nil, emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended && !vm.state.window.isEmpty }
+        await waitUntil { await fake.reconciles == 1 }
+        await fake.reconcileAs(.committed(account: "a", networking: nil, merge: true))
+        vm.send(.requestInstall("m")); vm.send(.confirmMerge("m")); await vm.settleWork()
+        let done = BackupRestored(account: "a", newAccount: false)
+        await waitUntil { vm.state.step == .restored(done) }
+        #expect(vm.state.step == .restored(done)); #expect(await fake.installCount == 1); #expect(await fake.reconciles == 2)
+        vm.send(.disappeared)
+    }
+    /// Networking recovery is offered only for a new account the SDK reports as `networking_pending`.
+    @Test func networkingRecoveryNeedsAnExplicitPendingState() {
+        #expect(BackupRestored(account: "x", newAccount: true, networking: .networkingPending).networkingPending)
+        #expect(!BackupRestored(account: "x", newAccount: true, networking: nil).networkingPending)
+        #expect(!BackupRestored(account: "x", newAccount: true, networking: .live).networkingPending)
+        #expect(!BackupRestored(account: "x", newAccount: false, networking: .networkingPending).networkingPending)
     }
     /// A job the SDK no longer holds and no installed account: the archive must be verified again, nothing is reinstalled.
     @Test func relaunchWithoutCommittedContentAsksForTheArchiveAgain() async {
@@ -153,7 +207,7 @@ private actor BackupFake: BackupRepository {
         await waitUntil { vm.state.attended && !vm.state.window.isEmpty }
         await waitUntil { await fake.reconciles == 1 }
         vm.send(.requestInstall("v"))
-        await fake.reconcileAs(.committed(account: "restore-1", networking: nil))
+        await fake.reconcileAs(.committed(account: "restore-1", networking: nil, merge: false))
         vm.send(.submitInstallCode(SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)))
         let done = BackupRestored(account: "restore-1", newAccount: true)
         await vm.settleWork(); await waitUntil { vm.state.step == .restored(done) }

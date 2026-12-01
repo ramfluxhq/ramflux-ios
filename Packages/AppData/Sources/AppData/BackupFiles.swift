@@ -65,25 +65,46 @@ final class BackupFiles: Sendable {
     private var pendingURL: URL { root.appendingPathComponent("state", isDirectory: true).appendingPathComponent("pending-restores.json") }
     /// At most this many records are kept, the SDK's retained job history.
     static let pendingLimit = 32
-    /// The pending restores; an absent or unreadable record reads as none.
+    /// The pending restores, for listing only: an absent or unreadable record reads as none. Every change goes through
+    /// `updatePendingRestores`, which refuses an unreadable record instead.
     func pendingRestores() async -> [PendingRestore] {
-        (try? await run { [self] _ in
-            let url = pendingURL
-            guard (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) != true,
-                  let data = try? Data(contentsOf: url), data.count <= 64 * 1024 else { return [] }
-            return Array(((try? JSONDecoder().decode([PendingRestore].self, from: data)) ?? []).suffix(Self.pendingLimit))
-        }) ?? []
+        (try? await run { [self] _ in try readPending() }) ?? []
+    }
+    /// Reads, changes and writes the pending restores in one step on the file worker, so no other read or write can land
+    /// between them. A record that exists but cannot be read (a link, oversize, undecodable) is refused with `.localStorage`
+    /// and left as it is: it may hold an install mark. The record is written only when `change` altered it.
+    func updatePendingRestores<T: Sendable>(_ change: @escaping @Sendable (inout [PendingRestore]) throws -> T) async throws -> T {
+        try await run { [self] _ in
+            let current = try readPending()
+            var entries = current
+            let result = try change(&entries)
+            if entries != current { try writePending(entries) }
+            return result
+        }
+    }
+    /// Write options of the record: written whole, and readable only while the device is unlocked.
+    static let pendingWriteOptions: Data.WritingOptions = [.atomic, .completeFileProtection]
+    /// An absent record is none; one that exists and cannot be read is a `.localStorage` failure.
+    private func readPending() throws -> [PendingRestore] {
+        let url = pendingURL
+        let attributes: [FileAttributeKey: Any]
+        do { attributes = try FileManager.default.attributesOfItem(atPath: url.path) }
+        catch CocoaError.fileReadNoSuchFile { return [] }
+        catch { throw AppFailure.localStorage }
+        guard attributes[.type] as? FileAttributeType == .typeRegular, let size = attributes[.size] as? NSNumber, size.intValue <= 64 * 1024,
+              let data = try? Data(contentsOf: url), let entries = try? JSONDecoder().decode([PendingRestore].self, from: data) else { throw AppFailure.localStorage }
+        return Array(entries.suffix(Self.pendingLimit))
     }
     /// Replaces the pending restores (an empty list removes the record), newest last.
-    func savePendingRestores(_ entries: [PendingRestore]) async throws { try await run { [self] _ in
+    private func writePending(_ entries: [PendingRestore]) throws {
         try prepare()
         let url = pendingURL, directory = url.deletingLastPathComponent()
         if entries.isEmpty { try? FileManager.default.removeItem(at: url); return }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         guard try directory.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else { throw AppFailure.invalidInput }
-        try JSONEncoder().encode(Array(entries.suffix(Self.pendingLimit))).write(to: url, options: [.atomic])
+        try JSONEncoder().encode(Array(entries.suffix(Self.pendingLimit))).write(to: url, options: Self.pendingWriteOptions)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-    } }
+    }
     /// The phone's import bound; larger archives are refused while copying, before the SDK sees them.
     static let importLimitBytes = 256 * 1024 * 1024
     /// Removes a private archive file; paths outside the private directory are ignored.

@@ -249,13 +249,13 @@
 	<key>settings.backup.action.save</key>
 	<string>Guardar en Archivos</string>
 	<key>settings.backup.archive.created</key>
-	<string>Escrito %@</string>
+	<string>Creada el %@</string>
 	<key>settings.backup.archive.newAccount</key>
-	<string>Se restaura como una cuenta nueva en este teléfono. No se fusiona con ninguna cuenta existente.</string>
+	<string>Se restaura como una cuenta nueva en este dispositivo. No se combina nada con una cuenta existente.</string>
 	<key>settings.backup.connecting</key>
 	<string>Conectando. Las copias de seguridad podrán empezar cuando esta pantalla esté conectada.</string>
 	<key>settings.backup.counts.archive</key>
-	<string>En este archivo</string>
+	<string>En esta copia</string>
 	<key>settings.backup.counts.attachments</key>
 	<string>Adjuntos</string>
 	<key>settings.backup.counts.attachmentsValue</key>
@@ -277,23 +277,25 @@
 	<key>settings.backup.create.action</key>
 	<string>Crear copia de seguridad</string>
 	<key>settings.backup.create.body</key>
-	<string>El archivo se cifra con una contraseña que tú eliges. La necesitas para restaurar el archivo, y nadie puede recuperarlo por ti.</string>
+	<string>La copia de seguridad se cifra con una frase de acceso que tú eliges. La necesitas para restaurar la copia, y nadie puede recuperarla por ti.</string>
 	<key>settings.backup.create.title</key>
 	<string>Hacer copia de seguridad de esta cuenta</string>
 	<key>settings.backup.install.code.action</key>
 	<string>Restaurar cuenta</string>
 	<key>settings.backup.install.code.body</key>
-	<string>El archivo se convierte en una cuenta de este teléfono. Elige el código de 6 dígitos que la desbloqueará.</string>
+	<string>La copia se convierte en una cuenta de este dispositivo. Elige el nuevo código de cuenta que la desbloquea.</string>
+	<key>settings.backup.install.code.help</key>
+	<string>Este código de cuenta solo funciona en este dispositivo. No es tu frase de acceso de la copia ni tu frase de recuperación.</string>
 	<key>settings.backup.install.code.new</key>
-	<string>Código de cuenta</string>
+	<string>Nuevo código de cuenta</string>
 	<key>settings.backup.install.code.repeat</key>
-	<string>Repetir código de cuenta</string>
+	<string>Repite el nuevo código de cuenta</string>
 	<key>settings.backup.install.code.title</key>
-	<string>Definir un código de cuenta</string>
+	<string>Define un nuevo código de cuenta</string>
 	<key>settings.backup.install.merge.fact</key>
-	<string>Los mensajes, contactos y ajustes del archivo se fusionarán con esta cuenta. Los datos más recientes de este teléfono se conservan.</string>
+	<string>Los mensajes, contactos y ajustes de la copia se combinan en esta cuenta. Se conservan los datos más recientes de este dispositivo.</string>
 	<key>settings.backup.install.merge.summary</key>
-	<string>Restaurar el archivo en la cuenta %@</string>
+	<string>Restaurar la copia en la cuenta %@</string>
 	<key>settings.backup.install.merge.title</key>
 	<string>¿Restaurar en esta cuenta?</string>
 	<key>settings.backup.job.title</key>
@@ -307,39 +309,41 @@
 	<key>settings.backup.kind.restore</key>
 	<string>Restauración</string>
 	<key>settings.backup.passphrase.existing</key>
-	<string>Contraseña del archivo</string>
+	<string>Frase de acceso de la copia</string>
 	<key>settings.backup.passphrase.new</key>
-	<string>Contraseña del archivo</string>
+	<string>Frase de acceso de la copia</string>
 	<key>settings.backup.passphrase.repeat</key>
-	<string>Repetir contraseña</string>
+	<string>Repite la frase de acceso</string>
 	<key>settings.backup.passphrase.rule</key>
 	<string>Usa al menos 15 caracteres. Una frase corta es fácil de recordar.</string>
 	<key>settings.backup.passphrase.title</key>
-	<string>Definir la contraseña del archivo</string>
+	<string>Definir la frase de acceso de la copia</string>
 	<key>settings.backup.progress.bytes</key>
 	<string>%1$@ de %2$@</string>
 	<key>settings.backup.progress.partial</key>
 	<string>%@ hasta ahora</string>
 	<key>settings.backup.restore.action</key>
-	<string>Elegir archivo</string>
+	<string>Elegir archivo de copia</string>
 	<key>settings.backup.restore.body</key>
-	<string>Elige un archivo de copia de seguridad desde Archivos. Se copia al almacenamiento privado de esta app y se comprueba antes de cambiar nada.</string>
+	<string>Elige un archivo de copia de seguridad en Archivos. Se copia en el almacenamiento privado de esta app y se comprueba antes de cambiar nada.</string>
 	<key>settings.backup.restore.limit</key>
-	<string>En este teléfono se pueden importar archivos de hasta 256 MiB.</string>
+	<string>En este dispositivo se pueden importar copias de seguridad de hasta 256 MiB.</string>
 	<key>settings.backup.restore.newInstall</key>
-	<string>Elige un archivo de copia de seguridad desde Archivos. Tras comprobarlo con su contraseña, se convierte en una cuenta de este teléfono.</string>
+	<string>Elige un archivo de copia de seguridad en Archivos. Tras comprobarlo con su frase de acceso, se convierte en una cuenta de este dispositivo.</string>
 	<key>settings.backup.restore.title</key>
-	<string>Restaurar desde un archivo</string>
+	<string>Restaurar desde una copia de seguridad</string>
 	<key>settings.backup.restored.action</key>
-	<string>Desbloquear</string>
+	<string>Desbloquear con el nuevo código</string>
 	<key>settings.backup.restored.body</key>
-	<string>La cuenta permanece cerrada hasta que la desbloquees con el código de cuenta que acabas de definir. Para volver a conectarla a su nodo, recupera la conexión de red con tu frase de recuperación.</string>
+	<string>Conexión de red pendiente. Desbloquea con el nuevo código de cuenta y después recupera la conexión de red con tu frase de recuperación.</string>
+	<key>settings.backup.restored.bodyClosed</key>
+	<string>La cuenta permanece cerrada hasta que la desbloquees con el nuevo código de cuenta.</string>
 	<key>settings.backup.restored.done</key>
 	<string>Listo</string>
 	<key>settings.backup.restored.merged</key>
-	<string>El archivo se fusionó con esta cuenta. Se conservaron los datos más recientes de este teléfono.</string>
+	<string>La copia se combinó con esta cuenta. Se conservaron los datos más recientes de este dispositivo.</string>
 	<key>settings.backup.restored.networking</key>
-	<string>Conexión de red pendiente.</string>
+	<string>Conexión de red pendiente</string>
 	<key>settings.backup.restored.recoverNetworking</key>
 	<string>Recuperar la conexión de red</string>
 	<key>settings.backup.restored.title</key>
@@ -363,11 +367,11 @@
 	<key>settings.backup.title</key>
 	<string>Copia de seguridad y recuperación</string>
 	<key>settings.backup.verify.action</key>
-	<string>Comprobar archivo</string>
+	<string>Comprobar copia</string>
 	<key>settings.backup.verify.body</key>
-	<string>Introduce la contraseña con la que se escribió el archivo. Se comprueba en este teléfono antes de restaurar nada.</string>
+	<string>Introduce la frase de acceso con la que se creó la copia. Se comprueba en este dispositivo antes de restaurar nada.</string>
 	<key>settings.backup.verify.title</key>
-	<string>Abrir el archivo</string>
+	<string>Abrir la copia de seguridad</string>
 	<key>settings.busy</key>
 	<string>Aplicando la operación</string>
 	<key>settings.connectedServices.explanation</key>
@@ -419,7 +423,7 @@
 	<key>settings.index.appearance.detail</key>
 	<string>Tema e idioma</string>
 	<key>settings.index.backup.detail</key>
-	<string>Archivos cifrados en este teléfono</string>
+	<string>Copias de seguridad cifradas en este dispositivo</string>
 	<key>settings.index.connectedServices.detail</key>
 	<string>Servidores, herramientas y estado de solo lectura</string>
 	<key>settings.index.devices.detail</key>
@@ -442,6 +446,10 @@
 	<string>Traducido</string>
 	<key>settings.loading</key>
 	<string>Cargando ajustes</string>
+	<key>settings.networkingRecovery.confirm.fact</key>
+	<string>La recuperación vuelve a conectar esta cuenta a su nodo con tu frase de recuperación. Puede cerrar la sesión de esta cuenta en tus otros dispositivos.</string>
+	<key>settings.networkingRecovery.confirm.title</key>
+	<string>¿Recuperar la conexión de red?</string>
 	<key>settings.nodes.add</key>
 	<string>Añadir nodo</string>
 	<key>settings.nodes.default</key>

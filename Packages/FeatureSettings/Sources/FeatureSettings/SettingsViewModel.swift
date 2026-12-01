@@ -99,7 +99,11 @@ import RamfluxCore
                 }
             }
         case .openSystemLanguage: emit(.openSystemSettings)
-        case .recoverNetworking: if state.snapshot.needsNetworkingRecovery, let account = state.snapshot.accountID { emit(.recoverNetworking(account)) }
+        case .recoverNetworking: if state.snapshot.needsNetworkingRecovery, state.snapshot.accountID != nil, !state.busy { state.failure = nil; state.confirmingNetworkingRecovery = true }
+        case .confirmRecoverNetworking:
+            guard state.confirmingNetworkingRecovery else { return }
+            state.confirmingNetworkingRecovery = false
+            if state.snapshot.needsNetworkingRecovery, let account = state.snapshot.accountID { emit(.recoverNetworking(account)) }
         case .requestRevoke(let id):
             guard !state.busy, !state.unknownMutation, let device = state.snapshot.devices.first(where: { $0.id == id && !$0.isLocal }) else { return }; state.pendingRevoke = device
         case .confirmRevoke(let id):
@@ -130,7 +134,7 @@ import RamfluxCore
         case .unavailable(let capability): state.failure = repository.unavailable(capability)
         case .dismissModal:
             if state.codePrompt { userDismissedCode = true; finishAccountCode(nil) }
-            state.pendingRevoke = nil; if !state.busy { state.confirmingSignOut = false; state.changingCode = false; state.confirmingRemoval = false; state.removalAcknowledged = false; state.claim = nil }
+            state.pendingRevoke = nil; state.confirmingNetworkingRecovery = false; if !state.busy { state.confirmingSignOut = false; state.changingCode = false; state.confirmingRemoval = false; state.removalAcknowledged = false; state.claim = nil }
         case .startClaimUsername:
             guard account != nil, !state.busy else { return }
             state.failure = nil; state.claim = UsernameClaim()

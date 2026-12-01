@@ -43,7 +43,8 @@ public enum RestoreReconciliation: Equatable, Sendable {
     case running
     /// The content is committed: the account exists on this phone, closed until it is unlocked with its new code.
     /// `networkingPending` is still a successful restore.
-    case committed(account: String, networking: AccountNetworking?)
+    /// `merge`: the archive was merged into an account this phone already had; it is never a new account.
+    case committed(account: String, networking: AccountNetworking?, merge: Bool)
     /// The job is gone (the SDK restarted) and no account was installed; the archive must be verified again.
     case notCommitted
 }
@@ -72,7 +73,7 @@ public actor NativeBackupRepository: BackupRepository {
             owned.formUnion(pending.map(\.jobID))
             let rows = try ProxyGateway.rows(body, "jobs").map(map).filter { (account != nil && $0.accountID == account) || owned.contains($0.id) }
             guard Set(rows.map(\.id)).count == rows.count else { throw AppFailure.invalidData }
-            if account == nil { await notePreviews(rows, pending: pending) }
+            if account == nil, !pending.isEmpty { await notePreviews(rows) }
             return .success(rows.sorted { $0.sequence > $1.sequence })
         } catch { return .failure(Self.failure(error)) }
     }
@@ -125,16 +126,24 @@ public actor NativeBackupRepository: BackupRepository {
             guard rows.contains(where: { $0.id == expected.id && $0.sequence == expected.sequence && $0.state == "verified" && $0.accountID == expected.accountID && $0.merge == merge }) else { return .failure(.invalidData) }
         }
         if account == nil {
-            // An installation whose reply was lost may have been admitted: it is reconciled, never sent again.
-            if await files.pendingRestores().contains(where: { $0.jobID == expected.id && $0.installRequested }) { return .failure(.outcomeUnknown) }
-            do { try await remember(PendingRestore(jobID: expected.id, accountID: expected.accountID, merge: merge, installRequested: true)) }
-            catch { return .failure(.localStorage) }
+            // An installation whose reply was lost may have been admitted: it is reconciled, never sent again. The check and
+            // the mark are one step on the record, and a record that cannot be read refuses the installation.
+            let entry = PendingRestore(jobID: expected.id, accountID: expected.accountID, merge: merge, installRequested: true)
+            let blocked: Bool
+            do {
+                blocked = try await files.updatePendingRestores { entries in
+                    if entries.contains(where: { $0.jobID == entry.jobID && $0.installRequested }) { return true }
+                    entries.removeAll { $0.jobID == entry.jobID }; entries.append(entry); return false
+                }
+            } catch { return .failure(.localStorage) }
+            if blocked { return .failure(.outcomeUnknown) }
         }
         do { return .success(try map(await gateway.call(.accountRestoreInstall, account: account, body: .object(["job_id": .string(expected.id)]), operationID: operationID, secrets: secrets))) }
         catch {
             let failure = Self.failure(error, otherAccountLock: true)
-            // A typed preflight refusal started nothing and keeps the verified job: the same job can be installed again.
-            if account == nil, Self.definite(failure) { await forget([expected.id]) }
+            // A typed preflight refusal started nothing and keeps the verified job: the same job can be installed again. A
+            // refusal the SDK reports with an unknown effect keeps the mark; reconcile decides what happened.
+            if account == nil, Self.startedNothing(failure, error: error) { await forget([expected.id]) }
             return .failure(failure)
         }
     }
@@ -160,7 +169,8 @@ public actor NativeBackupRepository: BackupRepository {
     }
     public func reconcile(account: String?) async -> RepositoryResult<RestoreReconciliation> {
         guard account == nil else { return .success(.nothingPending) }
-        let pending = await files.pendingRestores().filter(\.installRequested)
+        let pending: [PendingRestore]
+        do { pending = try await files.updatePendingRestores { $0 }.filter(\.installRequested) } catch { return .failure(.localStorage) }
         guard !pending.isEmpty else { return .success(.nothingPending) }
         do {
             // Committed content first: a new-install archive's account exists on this phone only once its generation is committed.
@@ -170,14 +180,16 @@ public actor NativeBackupRepository: BackupRepository {
                 guard let id = entry.accountID, listed.contains(id) else { continue }
                 await forget([entry.jobID])
                 let detail = (try? ProxyGateway.rows(list, "account_details"))?.first { ($0["local_account_id"]?.string ?? $0["id"]?.string) == id }
-                return .success(.committed(account: id, networking: detail?["networking"]?.string.flatMap(AccountNetworking.init(rawValue:))))
+                return .success(.committed(account: id, networking: detail?["networking"]?.string.flatMap(AccountNetworking.init(rawValue:)), merge: false))
             }
             let jobs = try ProxyGateway.rows(try await gateway.call(.accountBackupJobs), "jobs").map(map)
             var gone: [String] = [], finished: [String] = [], running = false
             for entry in pending {
                 guard let row = jobs.first(where: { $0.id == entry.jobID }) else { gone.append(entry.jobID); continue }
-                if row.state == "done", let id = row.installedAccountID {
-                    await forget([entry.jobID]); return .success(.committed(account: id, networking: row.installedNetworking))
+                // The install request carried the merge mode; a merge restored into an account this phone already had.
+                let merge = entry.merge ?? row.merge ?? false
+                if row.state == "done", let id = row.installedAccountID ?? (merge ? row.accountID : nil) {
+                    await forget([entry.jobID]); return .success(.committed(account: id, networking: row.installedNetworking, merge: merge))
                 }
                 // A failed or cancelled job stays listed with its reason; the job list shows it.
                 if row.isTerminal { finished.append(entry.jobID) } else { running = true }
@@ -191,26 +203,29 @@ public actor NativeBackupRepository: BackupRepository {
     static func definite(_ failure: AppFailure) -> Bool {
         switch failure { case .backup, .accountCode, .invalidInput: true; default: false }
     }
+    /// A definite refusal whose effect the SDK did not report as unknown: only then may the install mark be cleared.
+    static func startedNothing(_ failure: AppFailure, error: any Error) -> Bool {
+        guard definite(failure) else { return false }
+        if let core = error as? CoreFailure { return core.effect != .unknown }
+        return error is AppFailure
+    }
     private func remember(_ entry: PendingRestore) async throws {
-        var entries = await files.pendingRestores().filter { $0.jobID != entry.jobID }
-        entries.append(entry)
-        try await files.savePendingRestores(entries)
+        try await files.updatePendingRestores { entries in entries.removeAll { $0.jobID == entry.jobID }; entries.append(entry) }
     }
     private func forget(_ ids: [String]) async {
         guard !ids.isEmpty else { return }
-        let entries = await files.pendingRestores()
-        let kept = entries.filter { !ids.contains($0.jobID) }
-        if kept.count != entries.count { try? await files.savePendingRestores(kept) }
+        _ = try? await files.updatePendingRestores { entries in entries.removeAll { ids.contains($0.jobID) } }
     }
-    /// A pending record learns the account and merge mode once its archive is authenticated.
-    private func notePreviews(_ rows: [BackupRecord], pending: [PendingRestore]) async {
-        var changed = false
-        let updated = pending.map { entry -> PendingRestore in
-            guard entry.accountID == nil, let row = rows.first(where: { $0.id == entry.jobID }), let id = row.accountID else { return entry }
-            changed = true
-            return PendingRestore(jobID: entry.jobID, accountID: id, merge: row.merge, installRequested: entry.installRequested)
+    /// A pending record learns the account and merge mode once its archive is authenticated. The change is made on the
+    /// record as it is now, never on an earlier snapshot, so a fresh install mark is kept.
+    private func notePreviews(_ rows: [BackupRecord]) async {
+        let previews = rows.compactMap { row in row.accountID.map { (row.id, $0, row.merge) } }
+        _ = try? await files.updatePendingRestores { entries in
+            entries = entries.map { entry in
+                guard entry.accountID == nil, let preview = previews.first(where: { $0.0 == entry.jobID }) else { return entry }
+                return PendingRestore(jobID: entry.jobID, accountID: preview.1, merge: preview.2, installRequested: entry.installRequested)
+            }
         }
-        if changed { try? await files.savePendingRestores(updated) }
     }
     private func own(_ row: BackupRecord, account: String?) -> BackupRecord {
         ownedJobs[account ?? Self.newInstall, default: []].insert(row.id); return row

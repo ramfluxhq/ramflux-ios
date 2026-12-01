@@ -61,6 +61,7 @@ public struct SettingsScreen: View {
         if state.codePrompt { return .appLockCode }
         if state.changingCode { return .changeCode }
         if state.confirmingSignOut { return .signOut }
+        if state.confirmingNetworkingRecovery { return .recoverNetworking }
         if state.confirmingRemoval, let account = state.snapshot.accountID { return .removeLocal(account) }
         if state.claim != nil { return .claimUsername }
         return nil
@@ -293,6 +294,13 @@ public struct SettingsScreen: View {
                 Text(copy("settings.account.signOut.confirm.fact")).foregroundStyle(theme.secondary)
                 RFHostConfirmationActions(summary: copy("settings.account.signOut"), confirmLabel: copy("settings.account.signOut"), enabled: !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, grantsAuthority: true, confirmTag: "confirm-sign-out", cancelTag: "cancel-sign-out", confirm: { onAction(.signOut) }, cancel: { onAction(.dismissModal) })
             }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-sign-out-confirm")
+        case .recoverNetworking:
+            VStack(alignment: .leading, spacing: theme.gap) {
+                Text(copy("settings.networkingRecovery.confirm.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
+                Text(copy("settings.networkingRecovery.confirm.fact")).foregroundStyle(theme.secondary)
+                RFHostConfirmationActions(summary: copy("settings.account.recoverNetworking"), confirmLabel: copy("settings.account.recoverNetworking"), enabled: !state.busy, cancelEnabled: true,
+                    confirmTag: "confirm-recover-networking", cancelTag: "cancel-recover-networking", confirm: { onAction(.confirmRecoverNetworking) }, cancel: { onAction(.dismissModal) })
+            }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-recover-networking-confirm")
         case .removeLocal(let account):
             let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
             // The same confirmation as on the lock page (title, account row, body, "I understand", Remove, Cancel focused).

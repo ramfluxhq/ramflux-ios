@@ -5673,37 +5673,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the archive passphrase."
+            "value": "Enter the backup passphrase."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブのパスフレーズを入力してください。"
+            "value": "バックアップのパスフレーズを入力してください。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "请输入归档密码。"
+            "value": "请输入备份口令。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請輸入封存密碼。"
+            "value": "請輸入備份口令。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일 암호를 입력하세요."
+            "value": "백업 암호문을 입력하세요."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduce la contraseña del archivo de copia."
+            "value": "Introduce la frase de acceso de la copia."
           }
         }
       }
@@ -5714,37 +5714,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use at least 15 characters for the archive passphrase."
+            "value": "Use at least 15 characters for the backup passphrase."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブのパスフレーズは15文字以上にしてください。"
+            "value": "バックアップのパスフレーズは 15 文字以上にしてください。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "归档密码至少需要 15 个字符。"
+            "value": "备份口令至少需要 15 个字符。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "封存密碼至少需要 15 個字元。"
+            "value": "備份口令至少需要 15 個字元。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일 암호는 15자 이상을 사용하세요."
+            "value": "백업 암호문은 15자 이상이어야 합니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa al menos 15 caracteres para la contraseña del archivo."
+            "value": "Usa al menos 15 caracteres en la frase de acceso de la copia."
           }
         }
       }
@@ -5755,37 +5755,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This passphrase is too common. Choose a less predictable one."
+            "value": "This backup passphrase is too common. Choose a less predictable one."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このパスフレーズはよく使われています。より推測されにくいものを選んでください。"
+            "value": "このバックアップのパスフレーズはよく使われすぎています。推測されにくいものにしてください。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此密码过于常见，请换一个更难猜到的密码。"
+            "value": "这个备份口令过于常见，请换一个更难猜到的。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此密碼過於常見，請選擇較難猜到的密碼。"
+            "value": "這個備份口令過於常見，請換一個更難猜到的。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "너무 흔한 암호입니다. 더 예측하기 어려운 암호를 고르세요."
+            "value": "이 백업 암호문은 너무 흔합니다. 더 예측하기 어려운 것을 정하세요."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta contraseña es demasiado común. Elige una menos predecible."
+            "value": "Esta frase de acceso es demasiado común. Elige una menos previsible."
           }
         }
       }
@@ -5796,37 +5796,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The two passphrases do not match."
+            "value": "The two backup passphrases do not match."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "2つのパスフレーズが一致しません。"
+            "value": "2 つのバックアップのパスフレーズが一致しません。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "两次输入的密码不一致。"
+            "value": "两次输入的备份口令不一致。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "兩次輸入的密碼不一致。"
+            "value": "兩次輸入的備份口令不一致。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "두 암호가 일치하지 않습니다."
+            "value": "두 백업 암호문이 일치하지 않습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las dos contraseñas no coinciden."
+            "value": "Las dos frases de acceso no coinciden."
           }
         }
       }
@@ -5837,37 +5837,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This passphrase does not open the archive."
+            "value": "This backup passphrase does not open the backup."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このパスフレーズではアーカイブを開けません。"
+            "value": "このバックアップのパスフレーズではバックアップを開けません。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此密码无法打开该归档。"
+            "value": "这个备份口令无法打开该备份。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此密碼無法開啟該封存檔。"
+            "value": "這個備份口令無法開啟該備份。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 암호로는 보관 파일을 열 수 없습니다."
+            "value": "이 백업 암호문으로는 백업을 열 수 없습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta contraseña no abre el archivo de copia."
+            "value": "Esta frase de acceso no abre la copia de seguridad."
           }
         }
       }
@@ -5878,37 +5878,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This archive exceeds the 256 MiB import limit of this phone."
+            "value": "This backup exceeds the 256 MiB import limit of this device."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このアーカイブは、このスマートフォンのインポート上限である 256 MiB を超えています。"
+            "value": "このバックアップは、このデバイスの読み込み上限 256 MiB を超えています。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此归档超过本机 256 MiB 的导入上限。"
+            "value": "此备份超过本设备 256 MiB 的导入上限。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此封存檔超過本手機 256 MiB 的匯入上限。"
+            "value": "此備份超過本裝置 256 MiB 的匯入上限。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 보관 파일은 이 휴대폰의 가져오기 한도인 256 MiB를 초과합니다."
+            "value": "이 백업은 이 기기의 가져오기 한도인 256MiB를 초과합니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este archivo supera el límite de importación de 256 MiB de este teléfono."
+            "value": "Esta copia supera el límite de importación de 256 MiB de este dispositivo."
           }
         }
       }
@@ -6001,37 +6001,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set a six-digit account code for the restored account."
+            "value": "Choose a new account code for this device to finish the restore."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "復元するアカウント用に、6桁のアカウントコードを設定してください。"
+            "value": "復元を完了するには、このデバイスの新しいアカウントコードを設定してください。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "请为恢复的账户设置六位数账户码。"
+            "value": "请为本设备设置新的账户码，以完成恢复。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請為還原的帳號設定六位數帳號代碼。"
+            "value": "請為本裝置設定新的帳號代碼，以完成還原。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "복원된 계정에 6자리 계정 코드를 설정하세요."
+            "value": "복원을 마치려면 이 기기의 새 계정 코드를 정하세요."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Define un código de cuenta de 6 dígitos para la cuenta restaurada."
+            "value": "Elige un nuevo código de cuenta para este dispositivo para terminar la restauración."
           }
         }
       }
@@ -6083,37 +6083,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The archive is damaged or was changed after it was written."
+            "value": "The backup is damaged or was changed after it was written."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブが破損しているか、書き込み後に変更されました。"
+            "value": "バックアップが破損しているか、作成後に変更されています。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "该归档已损坏或在写入后被更改。"
+            "value": "该备份已损坏或在写入后被更改。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "該封存檔已損毀，或在寫入後被變更。"
+            "value": "該備份已損毀或在寫入後被變更。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일이 손상되었거나 기록된 후에 변경되었습니다."
+            "value": "백업이 손상되었거나 작성 후 변경되었습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El archivo está dañado o se modificó después de escribirse."
+            "value": "La copia está dañada o se modificó después de crearse."
           }
         }
       }
@@ -6124,37 +6124,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This archive needs a newer version of the app."
+            "value": "This backup needs a newer version of the app."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このアーカイブには、より新しいバージョンのアプリが必要です。"
+            "value": "このバックアップには新しいバージョンのアプリが必要です。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此归档需要更新版本的应用。"
+            "value": "此备份需要更新版本的应用。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此封存檔需要較新版本的 App。"
+            "value": "此備份需要較新版本的 App。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 보관 파일에는 더 새로운 버전의 앱이 필요합니다."
+            "value": "이 백업을 사용하려면 최신 버전의 앱이 필요합니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este archivo necesita una versión más reciente de la app."
+            "value": "Esta copia necesita una versión más reciente de la app."
           }
         }
       }
@@ -6165,37 +6165,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The archive could not be read."
+            "value": "The backup could not be read."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブを読み取れませんでした。"
+            "value": "バックアップを読み取れませんでした。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法读取该归档。"
+            "value": "无法读取该备份。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法讀取該封存檔。"
+            "value": "無法讀取該備份。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일을 읽을 수 없습니다."
+            "value": "백업을 읽을 수 없습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo leer el archivo."
+            "value": "No se pudo leer la copia de seguridad."
           }
         }
       }
@@ -6206,37 +6206,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The archive could not be written."
+            "value": "The backup could not be written."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブを書き込めませんでした。"
+            "value": "バックアップを書き込めませんでした。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法写入该归档。"
+            "value": "无法写入该备份。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法寫入該封存檔。"
+            "value": "無法寫入該備份。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일을 기록할 수 없습니다."
+            "value": "백업을 쓸 수 없습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo escribir el archivo."
+            "value": "No se pudo escribir la copia de seguridad."
           }
         }
       }
@@ -6329,37 +6329,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The archive conflicts with account data on this phone."
+            "value": "The backup conflicts with account data on this device."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブが、このスマートフォンにあるアカウントデータと競合しています。"
+            "value": "バックアップがこのデバイス上のアカウントデータと競合しています。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "该归档与本机已有的账户数据冲突。"
+            "value": "该备份与本设备上已有的账户数据冲突。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "該封存檔與此手機上的帳號資料衝突。"
+            "value": "該備份與本裝置上已有的帳號資料衝突。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 보관 파일이 이 휴대폰의 계정 데이터와 충돌합니다."
+            "value": "백업이 이 기기의 계정 데이터와 충돌합니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El archivo entra en conflicto con los datos de la cuenta de este teléfono."
+            "value": "La copia entra en conflicto con datos de cuenta de este dispositivo."
           }
         }
       }
@@ -8427,37 +8427,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The restore did not finish on this phone. Choose the archive and verify it again."
+            "value": "The restore did not finish on this device. Nothing changed. Choose the backup file and check it again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このスマートフォンでの復元は完了しませんでした。アーカイブを選んで、もう一度検証してください。"
+            "value": "このデバイスでの復元は完了せず、何も変更されていません。バックアップファイルを選び直して、もう一度確認してください。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "本机上的恢复未完成。请重新选择归档并再次验证。"
+            "value": "本设备上的恢复未完成，没有任何更改。请重新选择备份文件并再次校验。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此手機上的還原未完成。請重新選擇封存檔並再次驗證。"
+            "value": "本裝置上的還原未完成，沒有任何變更。請重新選擇備份檔案並再次驗證。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 휴대폰에서 복원이 완료되지 않았습니다. 보관 파일을 선택해 다시 확인하세요."
+            "value": "이 기기에서 복원이 완료되지 않았으며 변경된 것은 없습니다. 백업 파일을 다시 선택해 확인하세요."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La restauración no terminó en este teléfono. Elige el archivo y verifícalo de nuevo."
+            "value": "La restauración no terminó en este dispositivo y no cambió nada. Elige el archivo de copia y vuelve a comprobarlo."
           }
         }
       }

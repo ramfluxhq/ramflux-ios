@@ -120,6 +120,7 @@ public struct BackupScreen: View {
             secureForm(.newCode) {
                 onAction(.submitInstallCode(SensitiveSubmission(values: $0, accountCode: .new)))
             }
+            Text(copy("settings.backup.install.code.help")).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("backup-install-code-help")
         case .confirmMerge(let job):
             Text(copy("settings.backup.install.merge.title")).rfFont(.page)
             archiveFacts(job)
@@ -168,20 +169,32 @@ public struct BackupScreen: View {
         RFUnavailableView(title: copy("settings.backup.title"), message: AppFailure.unsupported.message(locale: locale))
         #endif
     }
-    /// The done step: the content is committed. A new account is closed until it is unlocked with the new code, and while
-    /// its networking is pending (still a successful restore) the recovery ceremony reconnects it to its node.
+    /// The done step, opened only once the installation is committed (the job reads done, or reconcile found the account).
+    /// A new account is closed until it is unlocked with the new code, and while its networking is pending (still a
+    /// successful restore) the recovery ceremony reconnects it to its node, after a confirmation. A merge offers neither.
     @ViewBuilder private func restored(_ done: BackupRestored) -> some View {
         KitStatusHero(icon: "check", tag: "backup-restored")
         Text(copy("settings.backup.restored.title")).rfFont(.page)
         if done.networkingPending {
-            Text(copy("settings.backup.restored.networking")).rfFont(.body, weight: .semibold).accessibilityIdentifier("backup-restored-networking")
+            Text(copy("settings.backup.restored.body")).accessibilityIdentifier("backup-restored-networking")
+        } else {
+            Text(copy(done.newAccount ? "settings.backup.restored.bodyClosed" : "settings.backup.restored.merged"))
         }
-        Text(copy(done.newAccount ? "settings.backup.restored.body" : "settings.backup.restored.merged"))
         if let counts = done.restored { countFacts(copy("settings.backup.counts.restored"), counts, tag: "backup-restored-counts") }
         if let kept = done.keptNewer { countFacts(copy("settings.backup.counts.kept"), kept, tag: "backup-restored-kept") }
-        KitButton(copy(done.newAccount ? "settings.backup.restored.action" : "settings.backup.restored.done"), action: { onAction(.finish) }, tag: "backup-restored-continue")
-        if done.networkingPending {
-            KitButton(copy("settings.backup.restored.recoverNetworking"), action: { onAction(.recoverNetworking) }, kind: .secondary, tag: "backup-restored-recover-networking")
+        if state.confirmingRecovery && done.networkingPending {
+            VStack(alignment: .leading, spacing: theme.gap) {
+                Text(copy("settings.networkingRecovery.confirm.title")).rfFont(.body, weight: .semibold).accessibilityAddTraits(.isHeader)
+                Text(copy("settings.networkingRecovery.confirm.fact")).foregroundStyle(theme.secondary)
+                RFHostConfirmationActions(summary: copy("settings.backup.restored.recoverNetworking"), confirmLabel: copy("settings.backup.restored.recoverNetworking"),
+                    enabled: true, cancelEnabled: true, confirmTag: "confirm-recover-networking", cancelTag: "cancel-recover-networking",
+                    confirm: { onAction(.confirmRecoverNetworking) }, cancel: { onAction(.cancelRecoverNetworking) })
+            }.accessibilityElement(children: .contain).accessibilityIdentifier("backup-recover-networking-confirm")
+        } else {
+            KitButton(copy(done.newAccount ? "settings.backup.restored.action" : "settings.backup.restored.done"), action: { onAction(.finish) }, tag: "backup-restored-continue")
+            if done.networkingPending {
+                KitButton(copy("settings.backup.restored.recoverNetworking"), action: { onAction(.recoverNetworking) }, kind: .secondary, tag: "backup-restored-recover-networking")
+            }
         }
     }
 }

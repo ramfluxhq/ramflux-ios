@@ -47,11 +47,11 @@
 	<key>backup.failure.authorizationRejected</key>
 	<string>The account did not authorise this restore.</string>
 	<key>backup.failure.conflict</key>
-	<string>The archive conflicts with account data on this phone.</string>
+	<string>The backup conflicts with account data on this device.</string>
 	<key>backup.failure.damaged</key>
-	<string>The archive is damaged or was changed after it was written.</string>
+	<string>The backup is damaged or was changed after it was written.</string>
 	<key>backup.failure.importTooLarge</key>
-	<string>This archive exceeds the 256 MiB import limit of this phone.</string>
+	<string>This backup exceeds the 256 MiB import limit of this device.</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>There is not enough free storage on this phone.</string>
 	<key>backup.failure.interrupted</key>
@@ -59,31 +59,31 @@
 	<key>backup.failure.networkingPending</key>
 	<string>The account is still waiting for its node. Try again when it is connected.</string>
 	<key>backup.failure.notWritable</key>
-	<string>The archive could not be written.</string>
+	<string>The backup could not be written.</string>
 	<key>backup.failure.other</key>
 	<string>The job could not finish.</string>
 	<key>backup.failure.otherAccountLocked</key>
 	<string>Unlock your other accounts first, then restore from backup.</string>
 	<key>backup.failure.passphraseEmpty</key>
-	<string>Enter the archive passphrase.</string>
+	<string>Enter the backup passphrase.</string>
 	<key>backup.failure.passphraseMismatch</key>
-	<string>The two passphrases do not match.</string>
+	<string>The two backup passphrases do not match.</string>
 	<key>backup.failure.passphraseTooCommon</key>
-	<string>This passphrase is too common. Choose a less predictable one.</string>
+	<string>This backup passphrase is too common. Choose a less predictable one.</string>
 	<key>backup.failure.passphraseTooShort</key>
-	<string>Use at least 15 characters for the archive passphrase.</string>
+	<string>Use at least 15 characters for the backup passphrase.</string>
 	<key>backup.failure.restoreNotCommitted</key>
-	<string>The restore did not finish on this phone. Choose the archive and verify it again.</string>
+	<string>The restore did not finish on this device. Nothing changed. Choose the backup file and check it again.</string>
 	<key>backup.failure.restoreSetupRequired</key>
-	<string>Set a six-digit account code for the restored account.</string>
+	<string>Choose a new account code for this device to finish the restore.</string>
 	<key>backup.failure.title</key>
 	<string>Backup or restore did not go ahead</string>
 	<key>backup.failure.unreadable</key>
-	<string>The archive could not be read.</string>
+	<string>The backup could not be read.</string>
 	<key>backup.failure.unsupportedVersion</key>
-	<string>This archive needs a newer version of the app.</string>
+	<string>This backup needs a newer version of the app.</string>
 	<key>backup.failure.wrongPassphrase</key>
-	<string>This passphrase does not open the archive.</string>
+	<string>This backup passphrase does not open the backup.</string>
 	<key>calls.audioUnavailable</key>
 	<string>Voice audio is unavailable in this build. Starting or answering a call is not supported. You can review call history and end an existing call.</string>
 	<key>cards.approval.changed</key>

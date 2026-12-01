@@ -2220,37 +2220,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The archive is encrypted with a passphrase you choose. You need it to restore the archive, and nobody can recover it for you."
+            "value": "The backup is encrypted with a backup passphrase you choose. You need it to restore the backup, and nobody can recover it for you."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブは、あなたが選んだパスフレーズで暗号化されます。アーカイブの復元にはパスフレーズが必要で、誰もあなたに代わって復旧することはできません。"
+            "value": "バックアップは、あなたが設定したバックアップのパスフレーズで暗号化されます。バックアップの復元にはこのパスフレーズが必要で、誰もあなたに代わって取り戻すことはできません。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "归档使用你设置的密码加密。恢复时需要此密码，任何人都无法帮你找回。"
+            "value": "备份使用你设置的备份口令加密。恢复备份时需要这个备份口令，任何人都无法帮你找回。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "封存檔會使用你設定的密碼加密。還原封存檔時需要此密碼，任何人都無法幫你找回。"
+            "value": "備份會使用你設定的備份口令加密。還原備份時需要這個備份口令，任何人都無法幫你找回。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일은 직접 정한 암호로 암호화됩니다. 보관 파일을 복원하려면 이 암호가 필요하며, 아무도 대신 복구해 줄 수 없습니다."
+            "value": "백업은 직접 정한 백업 암호문으로 암호화됩니다. 백업을 복원하려면 이 백업 암호문이 필요하며, 아무도 대신 찾아 줄 수 없습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El archivo se cifra con una contraseña que tú eliges. La necesitas para restaurar el archivo, y nadie puede recuperarlo por ti."
+            "value": "La copia de seguridad se cifra con una frase de acceso que tú eliges. La necesitas para restaurar la copia, y nadie puede recuperarla por ti."
           }
         }
       }
@@ -2302,37 +2302,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore from an archive"
+            "value": "Restore from a backup"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブから復元"
+            "value": "バックアップから復元"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "从归档恢复"
+            "value": "从备份恢复"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從封存檔還原"
+            "value": "從備份還原"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일에서 복원"
+            "value": "백업에서 복원"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restaurar desde un archivo"
+            "value": "Restaurar desde una copia de seguridad"
           }
         }
       }
@@ -2343,37 +2343,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a backup archive from Files. It is copied into this app's private storage and checked before anything changes."
+            "value": "Choose a backup file from Files. It is copied into this app's private storage and checked before anything changes."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ファイルからバックアップアーカイブを選択してください。アーカイブはこのアプリの非公開ストレージにコピーされ、変更が加えられる前に検証されます。"
+            "value": "「ファイル」からバックアップファイルを選択します。バックアップファイルはこのアプリのプライベートストレージにコピーされ、何かが変更される前に確認されます。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "从“文件”中选择备份归档。归档会复制到本应用的私有存储，并在任何更改前先行校验。"
+            "value": "从“文件”中选择备份文件。备份文件会复制到本应用的私有存储，并在任何更改前先行校验。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從「檔案」中選擇備份封存檔。封存檔會複製到此 App 的私有儲存空間，並在進行任何變更前先行檢查。"
+            "value": "從「檔案」中選擇備份檔案。備份檔案會複製到本 App 的私有儲存空間，並在任何變更前先行驗證。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "파일 앱에서 백업 보관 파일을 고르세요. 파일은 이 앱의 비공개 저장소로 복사되고, 무엇이든 바뀌기 전에 확인됩니다."
+            "value": "파일 앱에서 백업 파일을 선택하세요. 백업 파일은 이 앱의 비공개 저장 공간에 복사되며, 변경 전에 먼저 확인됩니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige un archivo de copia de seguridad desde Archivos. Se copia al almacenamiento privado de esta app y se comprueba antes de cambiar nada."
+            "value": "Elige un archivo de copia de seguridad en Archivos. Se copia en el almacenamiento privado de esta app y se comprueba antes de cambiar nada."
           }
         }
       }
@@ -2384,37 +2384,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a backup archive from Files. After it is checked with its passphrase, it becomes an account on this phone."
+            "value": "Choose a backup file from Files. After it is checked with its backup passphrase, it becomes an account on this device."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ファイルからバックアップアーカイブを選択してください。パスフレーズで検証されると、このスマートフォンのアカウントになります。"
+            "value": "「ファイル」からバックアップファイルを選択します。バックアップのパスフレーズで確認されると、このデバイスのアカウントになります。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "从“文件”中选择备份归档。用其密码校验后，它将成为本机上的一个账户。"
+            "value": "从“文件”中选择备份文件。用备份口令校验后，它将成为本设备上的一个账户。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從「檔案」中選擇備份封存檔。使用其密碼檢查後，它將成為此手機上的一個帳號。"
+            "value": "從「檔案」中選擇備份檔案。以備份口令驗證後，它會成為本裝置上的一個帳號。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "파일 앱에서 백업 보관 파일을 고르세요. 암호로 확인된 뒤 이 휴대폰의 계정이 됩니다."
+            "value": "파일 앱에서 백업 파일을 선택하세요. 백업 암호문으로 확인되면 이 기기의 계정이 됩니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige un archivo de copia de seguridad desde Archivos. Tras comprobarlo con su contraseña, se convierte en una cuenta de este teléfono."
+            "value": "Elige un archivo de copia de seguridad en Archivos. Tras comprobarlo con su frase de acceso, se convierte en una cuenta de este dispositivo."
           }
         }
       }
@@ -2425,37 +2425,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archives up to 256 MiB can be imported on this phone."
+            "value": "Backups up to 256 MiB can be imported on this device."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このスマートフォンでは、256 MiB までのアーカイブをインポートできます。"
+            "value": "このデバイスには最大 256 MiB のバックアップを読み込めます。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "本机可导入不超过 256 MiB 的归档。"
+            "value": "本设备可导入不超过 256 MiB 的备份。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此手機可匯入不超過 256 MiB 的封存檔。"
+            "value": "本裝置可匯入不超過 256 MiB 的備份。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 휴대폰에서는 최대 256 MiB 보관 파일을 가져올 수 있습니다."
+            "value": "이 기기에서는 최대 256MiB의 백업을 가져올 수 있습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En este teléfono se pueden importar archivos de hasta 256 MiB."
+            "value": "En este dispositivo se pueden importar copias de seguridad de hasta 256 MiB."
           }
         }
       }
@@ -2466,37 +2466,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose archive"
+            "value": "Choose backup file"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブを選択"
+            "value": "バックアップファイルを選択"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择归档"
+            "value": "选择备份文件"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇封存檔"
+            "value": "選擇備份檔案"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일 선택"
+            "value": "백업 파일 선택"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elegir archivo"
+            "value": "Elegir archivo de copia"
           }
         }
       }
@@ -3327,37 +3327,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set the archive passphrase"
+            "value": "Set the backup passphrase"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブのパスフレーズを設定"
+            "value": "バックアップのパスフレーズを設定"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "设置归档密码"
+            "value": "设置备份口令"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定封存密碼"
+            "value": "設定備份口令"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일 암호 설정"
+            "value": "백업 암호문 설정"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Definir la contraseña del archivo"
+            "value": "Definir la frase de acceso de la copia"
           }
         }
       }
@@ -3374,25 +3374,25 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "15文字以上にしてください。短い文章にすると覚えやすくなります。"
+            "value": "15 文字以上にしてください。短い文にすると覚えやすくなります。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "至少 15 个字符。一句短语更容易记住。"
+            "value": "至少 15 个字符。一句短句更容易记住。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "至少 15 個字元。使用一句簡短的話會比較容易記住。"
+            "value": "至少 15 個字元。一句短句更容易記住。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "15자 이상을 사용하세요. 짧은 문장은 기억하기 쉽습니다."
+            "value": "15자 이상을 사용하세요. 짧은 문장이 기억하기 쉽습니다."
           }
         },
         "es": {
@@ -3409,37 +3409,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archive passphrase"
+            "value": "Backup passphrase"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブのパスフレーズ"
+            "value": "バックアップのパスフレーズ"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "归档密码"
+            "value": "备份口令"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "封存密碼"
+            "value": "備份口令"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일 암호"
+            "value": "백업 암호문"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contraseña del archivo"
+            "value": "Frase de acceso de la copia"
           }
         }
       }
@@ -3450,37 +3450,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repeat passphrase"
+            "value": "Repeat backup passphrase"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パスフレーズを再入力"
+            "value": "バックアップのパスフレーズをもう一度入力"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "再次输入密码"
+            "value": "再次输入备份口令"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "再次輸入密碼"
+            "value": "再次輸入備份口令"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "암호 다시 입력"
+            "value": "백업 암호문 다시 입력"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repetir contraseña"
+            "value": "Repite la frase de acceso"
           }
         }
       }
@@ -3491,37 +3491,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archive passphrase"
+            "value": "Backup passphrase"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブのパスフレーズ"
+            "value": "バックアップのパスフレーズ"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "归档密码"
+            "value": "备份口令"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "封存密碼"
+            "value": "備份口令"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일 암호"
+            "value": "백업 암호문"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contraseña del archivo"
+            "value": "Frase de acceso de la copia"
           }
         }
       }
@@ -3532,37 +3532,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open the archive"
+            "value": "Open the backup"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブを開く"
+            "value": "バックアップを開く"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开归档"
+            "value": "打开备份"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "開啟封存檔"
+            "value": "開啟備份"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일 열기"
+            "value": "백업 열기"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir el archivo"
+            "value": "Abrir la copia de seguridad"
           }
         }
       }
@@ -3573,37 +3573,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the passphrase the archive was written with. It is checked on this phone before anything is restored."
+            "value": "Enter the backup passphrase the backup was written with. It is checked on this device before anything is restored."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブの作成時に使ったパスフレーズを入力してください。復元の前に、このスマートフォン上で確認されます。"
+            "value": "バックアップの作成時に使ったバックアップのパスフレーズを入力してください。復元の前にこのデバイスで確認されます。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "输入写入归档时使用的密码。恢复前会先在本机校验。"
+            "value": "输入写入备份时使用的备份口令。恢复前会先在本设备上校验。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "輸入寫入封存檔時使用的密碼。還原前會先在此手機上檢查。"
+            "value": "輸入寫入備份時使用的備份口令。還原前會先在本裝置上驗證。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일을 만들 때 사용한 암호를 입력하세요. 무엇이든 복원되기 전에 이 휴대폰에서 확인됩니다."
+            "value": "백업을 만들 때 사용한 백업 암호문을 입력하세요. 복원 전에 이 기기에서 확인됩니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduce la contraseña con la que se escribió el archivo. Se comprueba en este teléfono antes de restaurar nada."
+            "value": "Introduce la frase de acceso con la que se creó la copia. Se comprueba en este dispositivo antes de restaurar nada."
           }
         }
       }
@@ -3614,37 +3614,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set an account code"
+            "value": "Set a new account code"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカウントコードを設定"
+            "value": "新しいアカウントコードを設定"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "设置账户码"
+            "value": "设置新的账户码"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定帳號代碼"
+            "value": "設定新的帳號代碼"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계정 코드 설정"
+            "value": "새 계정 코드 설정"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Definir un código de cuenta"
+            "value": "Define un nuevo código de cuenta"
           }
         }
       }
@@ -3655,37 +3655,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The archive becomes an account on this phone. Choose the six-digit code that unlocks it."
+            "value": "The backup becomes an account on this device. Choose the new account code that unlocks it."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブがこのスマートフォンのアカウントになります。ロック解除に使う6桁のコードを選んでください。"
+            "value": "このバックアップはこのデバイスのアカウントになります。ロック解除に使う新しいアカウントコードを設定してください。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "该归档将成为本机上的账户。请设置用于解锁的六位数账户码。"
+            "value": "这个备份将成为本设备上的账户。请设置用于解锁的新的账户码。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "該封存檔將成為此手機上的帳號。請設定用來解鎖的六位數代碼。"
+            "value": "這個備份將成為本裝置上的帳號。請設定用於解鎖的新的帳號代碼。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일은 이 휴대폰의 계정이 됩니다. 이 계정을 잠금 해제할 6자리 코드를 정하세요."
+            "value": "이 백업은 이 기기의 계정이 됩니다. 잠금 해제에 사용할 새 계정 코드를 정하세요."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El archivo se convierte en una cuenta de este teléfono. Elige el código de 6 dígitos que la desbloqueará."
+            "value": "La copia se convierte en una cuenta de este dispositivo. Elige el nuevo código de cuenta que la desbloquea."
           }
         }
       }
@@ -3696,37 +3696,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Account code"
+            "value": "New account code"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカウントコード"
+            "value": "新しいアカウントコード"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "账户码"
+            "value": "新的账户码"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "帳號代碼"
+            "value": "新的帳號代碼"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계정 코드"
+            "value": "새 계정 코드"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Código de cuenta"
+            "value": "Nuevo código de cuenta"
           }
         }
       }
@@ -3737,37 +3737,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repeat account code"
+            "value": "Repeat new account code"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカウントコードを再入力"
+            "value": "新しいアカウントコードをもう一度入力"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "再次输入账户码"
+            "value": "再次输入新的账户码"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "再次輸入帳號代碼"
+            "value": "再次輸入新的帳號代碼"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계정 코드 다시 입력"
+            "value": "새 계정 코드 다시 입력"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repetir código de cuenta"
+            "value": "Repite el nuevo código de cuenta"
           }
         }
       }
@@ -3819,37 +3819,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Messages, contacts and settings from the archive are merged into this account. Newer data on this phone is kept."
+            "value": "Messages, contacts and settings from the backup are merged into this account. Newer data on this device is kept."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブのメッセージ、連絡先、設定がこのアカウントに統合されます。このスマートフォンにある新しいデータは保持されます。"
+            "value": "バックアップのメッセージ、連絡先、設定はこのアカウントに統合されます。このデバイス上の新しいデータは保持されます。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "归档中的消息、联系人和设置将合并到此账户。本机上较新的数据会保留。"
+            "value": "备份中的消息、联系人和设置将合并到此账户。本设备上较新的数据会保留。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "封存檔中的訊息、聯絡人和設定將合併到此帳號。此手機上較新的資料會保留。"
+            "value": "備份中的訊息、聯絡人和設定將合併到此帳號。本裝置上較新的資料會保留。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일의 메시지, 연락처, 설정이 이 계정에 병합됩니다. 이 휴대폰의 더 새로운 데이터는 유지됩니다."
+            "value": "백업의 메시지, 연락처, 설정이 이 계정에 병합됩니다. 이 기기의 더 최신 데이터는 유지됩니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los mensajes, contactos y ajustes del archivo se fusionarán con esta cuenta. Los datos más recientes de este teléfono se conservan."
+            "value": "Los mensajes, contactos y ajustes de la copia se combinan en esta cuenta. Se conservan los datos más recientes de este dispositivo."
           }
         }
       }
@@ -3860,37 +3860,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore the archive into account %@"
+            "value": "Restore the backup into account %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブをアカウント %@ に復元"
+            "value": "バックアップをアカウント %@ に復元"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "将归档恢复到账户 %@"
+            "value": "将备份恢复到账户 %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "將封存檔還原到帳號 %@"
+            "value": "將備份還原到帳號 %@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계정 %@에 보관 파일 복원"
+            "value": "백업을 계정 %@에 복원"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restaurar el archivo en la cuenta %@"
+            "value": "Restaurar la copia en la cuenta %@"
           }
         }
       }
@@ -3907,7 +3907,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "作成日時: %@"
+            "value": "作成日時 %@"
           }
         },
         "zh-CN": {
@@ -3925,13 +3925,13 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기록됨 %@"
+            "value": "작성 시각 %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escrito %@"
+            "value": "Creada el %@"
           }
         }
       }
@@ -3983,37 +3983,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The account stays closed until you unlock it with the account code you just set. To reconnect it to its node, recover networking with your recovery phrase."
+            "value": "Networking pending. Unlock with the new account code, then recover networking with your recovery phrase."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "先ほど設定したアカウントコードでロックを解除するまで、アカウントは閉じたままです。ノードに再接続するには、リカバリーフレーズでネットワーク接続を回復してください。"
+            "value": "ネットワーク接続の回復待ちです。新しいアカウントコードでロックを解除してから、リカバリーフレーズでネットワーク接続を回復してください。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "在使用刚设置的账户码解锁之前，该账户保持关闭。要重新连接到其节点，请使用恢复短语恢复网络连接。"
+            "value": "网络连接待恢复。请先用新的账户码解锁，再用恢复短语恢复网络连接。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在使用剛設定的帳號代碼解鎖之前，此帳號會保持關閉。若要重新連線到其節點，請使用復原短語恢復網路連線。"
+            "value": "網路連線待恢復。請先用新的帳號代碼解鎖，再用復原短語恢復網路連線。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "방금 정한 계정 코드로 잠금을 해제할 때까지 계정은 닫힌 상태로 유지됩니다. 노드에 다시 연결하려면 복구 문구로 네트워크 연결을 복구하세요."
+            "value": "네트워크 연결 복구 대기 중입니다. 새 계정 코드로 잠금을 해제한 다음 복구 문구로 네트워크 연결을 복구하세요."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La cuenta permanece cerrada hasta que la desbloquees con el código de cuenta que acabas de definir. Para volver a conectarla a su nodo, recupera la conexión de red con tu frase de recuperación."
+            "value": "Conexión de red pendiente. Desbloquea con el nuevo código de cuenta y después recupera la conexión de red con tu frase de recuperación."
           }
         }
       }
@@ -4024,37 +4024,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock"
+            "value": "Unlock with new code"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ロックを解除"
+            "value": "新しいコードでロック解除"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "解锁"
+            "value": "用新的账户码解锁"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "解鎖"
+            "value": "用新的帳號代碼解鎖"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "잠금 해제"
+            "value": "새 코드로 잠금 해제"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear"
+            "value": "Desbloquear con el nuevo código"
           }
         }
       }
@@ -4311,37 +4311,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encrypted archives on this phone"
+            "value": "Encrypted backups on this device"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このスマートフォン上の暗号化アーカイブ"
+            "value": "このデバイス上の暗号化されたバックアップ"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "本机上的加密归档"
+            "value": "本设备上的加密备份"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此手機上的加密封存檔"
+            "value": "本裝置上的加密備份"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 휴대폰의 암호화된 보관 파일"
+            "value": "이 기기의 암호화된 백업"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archivos cifrados en este teléfono"
+            "value": "Copias de seguridad cifradas en este dispositivo"
           }
         }
       }
@@ -9771,37 +9771,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check archive"
+            "value": "Check backup"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブを確認"
+            "value": "バックアップを確認"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "校验归档"
+            "value": "校验备份"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "檢查封存檔"
+            "value": "驗證備份"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일 확인"
+            "value": "백업 확인"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprobar archivo"
+            "value": "Comprobar copia"
           }
         }
       }
@@ -10591,37 +10591,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restores as a new account on this phone. Nothing is merged into an existing account."
+            "value": "Restores as a new account on this device. Nothing is merged into an existing account."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このスマートフォンに新しいアカウントとして復元されます。既存のアカウントには統合されません。"
+            "value": "このデバイスに新しいアカウントとして復元されます。既存のアカウントには統合されません。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "将作为本机上的新账户恢复，不会合并到现有账户。"
+            "value": "将作为本设备上的新账户恢复，不会合并到现有账户。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "將以此手機上的新帳號還原，不會合併到現有帳號。"
+            "value": "將作為本裝置上的新帳號還原，不會合併到現有帳號。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 휴대폰에 새 계정으로 복원됩니다. 기존 계정에는 병합되지 않습니다."
+            "value": "이 기기에 새 계정으로 복원됩니다. 기존 계정에는 병합되지 않습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se restaura como una cuenta nueva en este teléfono. No se fusiona con ninguna cuenta existente."
+            "value": "Se restaura como una cuenta nueva en este dispositivo. No se combina nada con una cuenta existente."
           }
         }
       }
@@ -10632,37 +10632,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In this archive"
+            "value": "In this backup"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このアーカイブの内容"
+            "value": "このバックアップの内容"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "归档内容"
+            "value": "备份内容"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "封存檔內容"
+            "value": "備份內容"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일 내용"
+            "value": "이 백업의 내용"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En este archivo"
+            "value": "En esta copia"
           }
         }
       }
@@ -11042,37 +11042,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Networking pending."
+            "value": "Networking pending"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ネットワーク接続は保留中です。"
+            "value": "ネットワーク接続の回復待ち"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "网络连接待恢复。"
+            "value": "网络连接待恢复"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "網路連線待恢復。"
+            "value": "網路連線待恢復"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "네트워크 연결 대기 중입니다."
+            "value": "네트워크 연결 복구 대기"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conexión de red pendiente."
+            "value": "Conexión de red pendiente"
           }
         }
       }
@@ -11124,37 +11124,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The archive was merged into this account. Newer data on this phone was kept."
+            "value": "The backup was merged into this account. Newer data on this device was kept."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アーカイブをこのアカウントに統合しました。このスマートフォンにある新しいデータは保持されています。"
+            "value": "バックアップはこのアカウントに統合されました。このデバイス上の新しいデータは保持されました。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "归档已合并到此账户，本机上较新的数据已保留。"
+            "value": "备份已合并到此账户，本设备上较新的数据已保留。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "封存檔已合併到此帳號，此手機上較新的資料已保留。"
+            "value": "備份已合併到此帳號，本裝置上較新的資料已保留。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보관 파일을 이 계정에 병합했습니다. 이 휴대폰의 더 새로운 데이터는 유지되었습니다."
+            "value": "백업이 이 계정에 병합되었습니다. 이 기기의 더 최신 데이터는 유지되었습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El archivo se fusionó con esta cuenta. Se conservaron los datos más recientes de este teléfono."
+            "value": "La copia se combinó con esta cuenta. Se conservaron los datos más recientes de este dispositivo."
           }
         }
       }
@@ -11319,6 +11319,170 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vuelve a conectar esta cuenta restaurada a su nodo con tu frase de recuperación."
+          }
+        }
+      }
+    },
+    "settings.backup.install.code.help": {
+      "comment": "Help under the new account code fields of the restore install step: the code is local and differs from the backup passphrase and recovery phrase.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account code works only on this device. It is not your backup passphrase or your recovery phrase."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントコードはこのデバイスでのみ使えます。バックアップのパスフレーズでもリカバリーフレーズでもありません。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个账户码只在本设备上使用，它不是备份口令，也不是恢复短语。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個帳號代碼只在本裝置上使用，它不是備份口令，也不是復原短語。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정 코드는 이 기기에서만 사용됩니다. 백업 암호문이나 복구 문구가 아닙니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este código de cuenta solo funciona en este dispositivo. No es tu frase de acceso de la copia ni tu frase de recuperación."
+          }
+        }
+      }
+    },
+    "settings.backup.restored.bodyClosed": {
+      "comment": "Done step of a restore that became a new account whose networking is not pending: it stays closed until unlocked.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The account stays closed until you unlock it with the new account code."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいアカウントコードでロックを解除するまで、アカウントは閉じたままです。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在用新的账户码解锁之前，该账户保持关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在用新的帳號代碼解鎖之前，此帳號會保持關閉。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 계정 코드로 잠금을 해제할 때까지 계정은 닫힌 상태로 유지됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cuenta permanece cerrada hasta que la desbloquees con el nuevo código de cuenta."
+          }
+        }
+      }
+    },
+    "settings.networkingRecovery.confirm.title": {
+      "comment": "Title of the confirmation shown before the networking recovery of a restored account starts.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover networking?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク接続を回復しますか？"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复网络连接？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復網路連線？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크 연결을 복구할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Recuperar la conexión de red?"
+          }
+        }
+      }
+    },
+    "settings.networkingRecovery.confirm.fact": {
+      "comment": "Fact of the networking recovery confirmation: recovery uses the recovery phrase and may sign out the account on other devices.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery reconnects this account to its node with your recovery phrase. It may sign out this account's other devices."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リカバリーフレーズを使って、このアカウントをノードに再接続します。このアカウントの他のデバイスがサインアウトされることがあります。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复会用恢复短语把此账户重新连接到其节点，可能会使此账户的其他设备退出登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復會用復原短語把此帳號重新連線到其節點，可能會使此帳號的其他裝置登出。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 문구로 이 계정을 노드에 다시 연결합니다. 이 계정의 다른 기기가 로그아웃될 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recuperación vuelve a conectar esta cuenta a su nodo con tu frase de recuperación. Puede cerrar la sesión de esta cuenta en tus otros dispositivos."
           }
         }
       }

@@ -249,13 +249,13 @@
 	<key>settings.backup.action.save</key>
 	<string>ファイルに保存</string>
 	<key>settings.backup.archive.created</key>
-	<string>作成日時: %@</string>
+	<string>作成日時 %@</string>
 	<key>settings.backup.archive.newAccount</key>
-	<string>このスマートフォンに新しいアカウントとして復元されます。既存のアカウントには統合されません。</string>
+	<string>このデバイスに新しいアカウントとして復元されます。既存のアカウントには統合されません。</string>
 	<key>settings.backup.connecting</key>
 	<string>接続中です。この画面が接続されると、バックアップを開始できます。</string>
 	<key>settings.backup.counts.archive</key>
-	<string>このアーカイブの内容</string>
+	<string>このバックアップの内容</string>
 	<key>settings.backup.counts.attachments</key>
 	<string>添付ファイル</string>
 	<key>settings.backup.counts.attachmentsValue</key>
@@ -277,23 +277,25 @@
 	<key>settings.backup.create.action</key>
 	<string>バックアップを作成</string>
 	<key>settings.backup.create.body</key>
-	<string>アーカイブは、あなたが選んだパスフレーズで暗号化されます。アーカイブの復元にはパスフレーズが必要で、誰もあなたに代わって復旧することはできません。</string>
+	<string>バックアップは、あなたが設定したバックアップのパスフレーズで暗号化されます。バックアップの復元にはこのパスフレーズが必要で、誰もあなたに代わって取り戻すことはできません。</string>
 	<key>settings.backup.create.title</key>
 	<string>このアカウントをバックアップ</string>
 	<key>settings.backup.install.code.action</key>
 	<string>アカウントを復元</string>
 	<key>settings.backup.install.code.body</key>
-	<string>アーカイブがこのスマートフォンのアカウントになります。ロック解除に使う6桁のコードを選んでください。</string>
+	<string>このバックアップはこのデバイスのアカウントになります。ロック解除に使う新しいアカウントコードを設定してください。</string>
+	<key>settings.backup.install.code.help</key>
+	<string>このアカウントコードはこのデバイスでのみ使えます。バックアップのパスフレーズでもリカバリーフレーズでもありません。</string>
 	<key>settings.backup.install.code.new</key>
-	<string>アカウントコード</string>
+	<string>新しいアカウントコード</string>
 	<key>settings.backup.install.code.repeat</key>
-	<string>アカウントコードを再入力</string>
+	<string>新しいアカウントコードをもう一度入力</string>
 	<key>settings.backup.install.code.title</key>
-	<string>アカウントコードを設定</string>
+	<string>新しいアカウントコードを設定</string>
 	<key>settings.backup.install.merge.fact</key>
-	<string>アーカイブのメッセージ、連絡先、設定がこのアカウントに統合されます。このスマートフォンにある新しいデータは保持されます。</string>
+	<string>バックアップのメッセージ、連絡先、設定はこのアカウントに統合されます。このデバイス上の新しいデータは保持されます。</string>
 	<key>settings.backup.install.merge.summary</key>
-	<string>アーカイブをアカウント %@ に復元</string>
+	<string>バックアップをアカウント %@ に復元</string>
 	<key>settings.backup.install.merge.title</key>
 	<string>このアカウントに復元しますか？</string>
 	<key>settings.backup.job.title</key>
@@ -307,39 +309,41 @@
 	<key>settings.backup.kind.restore</key>
 	<string>復元</string>
 	<key>settings.backup.passphrase.existing</key>
-	<string>アーカイブのパスフレーズ</string>
+	<string>バックアップのパスフレーズ</string>
 	<key>settings.backup.passphrase.new</key>
-	<string>アーカイブのパスフレーズ</string>
+	<string>バックアップのパスフレーズ</string>
 	<key>settings.backup.passphrase.repeat</key>
-	<string>パスフレーズを再入力</string>
+	<string>バックアップのパスフレーズをもう一度入力</string>
 	<key>settings.backup.passphrase.rule</key>
-	<string>15文字以上にしてください。短い文章にすると覚えやすくなります。</string>
+	<string>15 文字以上にしてください。短い文にすると覚えやすくなります。</string>
 	<key>settings.backup.passphrase.title</key>
-	<string>アーカイブのパスフレーズを設定</string>
+	<string>バックアップのパスフレーズを設定</string>
 	<key>settings.backup.progress.bytes</key>
 	<string>%2$@ 中 %1$@</string>
 	<key>settings.backup.progress.partial</key>
 	<string>これまでに %@</string>
 	<key>settings.backup.restore.action</key>
-	<string>アーカイブを選択</string>
+	<string>バックアップファイルを選択</string>
 	<key>settings.backup.restore.body</key>
-	<string>ファイルからバックアップアーカイブを選択してください。アーカイブはこのアプリの非公開ストレージにコピーされ、変更が加えられる前に検証されます。</string>
+	<string>「ファイル」からバックアップファイルを選択します。バックアップファイルはこのアプリのプライベートストレージにコピーされ、何かが変更される前に確認されます。</string>
 	<key>settings.backup.restore.limit</key>
-	<string>このスマートフォンでは、256 MiB までのアーカイブをインポートできます。</string>
+	<string>このデバイスには最大 256 MiB のバックアップを読み込めます。</string>
 	<key>settings.backup.restore.newInstall</key>
-	<string>ファイルからバックアップアーカイブを選択してください。パスフレーズで検証されると、このスマートフォンのアカウントになります。</string>
+	<string>「ファイル」からバックアップファイルを選択します。バックアップのパスフレーズで確認されると、このデバイスのアカウントになります。</string>
 	<key>settings.backup.restore.title</key>
-	<string>アーカイブから復元</string>
+	<string>バックアップから復元</string>
 	<key>settings.backup.restored.action</key>
-	<string>ロックを解除</string>
+	<string>新しいコードでロック解除</string>
 	<key>settings.backup.restored.body</key>
-	<string>先ほど設定したアカウントコードでロックを解除するまで、アカウントは閉じたままです。ノードに再接続するには、リカバリーフレーズでネットワーク接続を回復してください。</string>
+	<string>ネットワーク接続の回復待ちです。新しいアカウントコードでロックを解除してから、リカバリーフレーズでネットワーク接続を回復してください。</string>
+	<key>settings.backup.restored.bodyClosed</key>
+	<string>新しいアカウントコードでロックを解除するまで、アカウントは閉じたままです。</string>
 	<key>settings.backup.restored.done</key>
 	<string>完了</string>
 	<key>settings.backup.restored.merged</key>
-	<string>アーカイブをこのアカウントに統合しました。このスマートフォンにある新しいデータは保持されています。</string>
+	<string>バックアップはこのアカウントに統合されました。このデバイス上の新しいデータは保持されました。</string>
 	<key>settings.backup.restored.networking</key>
-	<string>ネットワーク接続は保留中です。</string>
+	<string>ネットワーク接続の回復待ち</string>
 	<key>settings.backup.restored.recoverNetworking</key>
 	<string>ネットワーク接続を回復</string>
 	<key>settings.backup.restored.title</key>
@@ -363,11 +367,11 @@
 	<key>settings.backup.title</key>
 	<string>バックアップと復旧</string>
 	<key>settings.backup.verify.action</key>
-	<string>アーカイブを確認</string>
+	<string>バックアップを確認</string>
 	<key>settings.backup.verify.body</key>
-	<string>アーカイブの作成時に使ったパスフレーズを入力してください。復元の前に、このスマートフォン上で確認されます。</string>
+	<string>バックアップの作成時に使ったバックアップのパスフレーズを入力してください。復元の前にこのデバイスで確認されます。</string>
 	<key>settings.backup.verify.title</key>
-	<string>アーカイブを開く</string>
+	<string>バックアップを開く</string>
 	<key>settings.busy</key>
 	<string>操作を適用中</string>
 	<key>settings.connectedServices.explanation</key>
@@ -419,7 +423,7 @@
 	<key>settings.index.appearance.detail</key>
 	<string>テーマと言語</string>
 	<key>settings.index.backup.detail</key>
-	<string>このスマートフォン上の暗号化アーカイブ</string>
+	<string>このデバイス上の暗号化されたバックアップ</string>
 	<key>settings.index.connectedServices.detail</key>
 	<string>サーバー、ツール、読み取り専用の状態</string>
 	<key>settings.index.devices.detail</key>
@@ -442,6 +446,10 @@
 	<string>翻訳済み</string>
 	<key>settings.loading</key>
 	<string>設定を読み込み中</string>
+	<key>settings.networkingRecovery.confirm.fact</key>
+	<string>リカバリーフレーズを使って、このアカウントをノードに再接続します。このアカウントの他のデバイスがサインアウトされることがあります。</string>
+	<key>settings.networkingRecovery.confirm.title</key>
+	<string>ネットワーク接続を回復しますか？</string>
 	<key>settings.nodes.add</key>
 	<string>ノードを追加</string>
 	<key>settings.nodes.default</key>
