@@ -52,6 +52,7 @@ final class RecordingAssertion: MediaBackgroundAssertion {
     func begin(_ name: String) async -> any MediaBackgroundToken { log.withLock { $0.append(name) }; return Token(owner: self) }
 }
 
+extension WorkerHoldingSuites {
 @Suite(.timeLimit(.minutes(1))) struct ChatVaultTests {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("rf-vault-\(UUID().uuidString)", isDirectory: true)
 
@@ -157,10 +158,9 @@ final class RecordingAssertion: MediaBackgroundAssertion {
         #expect(calls.withLock { $0 }.filter { $0 == "conversation.send" }.count == 2)
     }
 
-    /// Polls until `condition` holds (bounded), for steps that end in a task the test does not await.
+    /// Waits until `condition` holds (see `waitUntil`), for steps that end in a task the test does not await.
     private func eventually(_ condition: @Sendable () async -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(30)
-        while !(await condition()), ContinuousClock.now < deadline { await Task.yield() }
+        await waitUntil(condition)
         try #require(await condition())
     }
     private func methods(_ transport: ProxyTransport, _ method: String) -> [CoreRequest] { transport.calls.withLock { $0 }.filter { $0.method == method } }
@@ -485,6 +485,7 @@ final class RecordingAssertion: MediaBackgroundAssertion {
         _ = await repo.download(account: "a", attachment: AttachmentRecord(id: "x#0", name: "", mime: "image/jpeg", messageID: "x", conversationID: "c", availableUntil: 4_000_000_000))
         #expect(assertion.log.withLock { $0 } == ["ramflux.media.upload", "end", "ramflux.media.download", "end"])
     }
+}
 }
 
 /// A stand-in for the shared event source's `message.transient` feed.

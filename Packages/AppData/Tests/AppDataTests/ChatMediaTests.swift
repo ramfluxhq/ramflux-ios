@@ -12,6 +12,7 @@ import RamfluxCore
 private func temporaryRoot() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent("rf-media-\(UUID().uuidString)", isDirectory: true) }
 private func base64URL(_ data: Data) -> String { data.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "") }
 
+extension WorkerHoldingSuites {
 @Suite(.timeLimit(.minutes(1))) struct ChatMediaTests {
     let attachment = AttachmentRecord(id: "msg#1", name: "photo.jpg", mime: "image/jpeg", messageID: "msg", index: 1, size: 700_000, availableUntil: 4_000_000_000)
 
@@ -291,8 +292,7 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         }
         func sends() -> Int { transport.calls.withLock { $0 }.filter { $0.method == "conversation.send" }.count }
         func waitForLane(_ count: Int, sends expected: Int) async throws {
-            let deadline = ContinuousClock.now + .seconds(5)
-            while await engine.laneWaiting != count || sends() != expected, ContinuousClock.now < deadline { await Task.yield() }
+            await waitUntil { await engine.laneWaiting == count && sends() == expected }
             try #require(await engine.laneWaiting == count)
             try #require(sends() == expected)
         }
@@ -467,4 +467,5 @@ private func base64URL(_ data: Data) -> String { data.base64EncodedString().repl
         let file = outbox.appendingPathComponent("g"); try Data([1]).write(to: file)
         #expect(await repo.enqueueMedia(account: "a", conversation: "conv-1", groupID: "group-9", caption: "", items: [MediaUpload(file: file, fileName: "a.bin", mime: "application/octet-stream")], operationID: "op") == .success([SendOutcome(messageID: "m", state: .submitted)]))
     }
+}
 }

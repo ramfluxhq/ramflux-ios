@@ -8,6 +8,7 @@ import RamfluxCore
 
 /// The local cancel before a send's request, one cancel sequence per send at a time, and the commit
 /// point that stores the prepares and the request before `conversation.send`, against `MediaPeer`.
+extension WorkerHoldingSuites {
 @Suite(.serialized, .timeLimit(.minutes(1))) struct ChatMediaCancelTests {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("rf-cancel-\(UUID().uuidString)", isDirectory: true)
     var vaultDirectory: URL { root.appendingPathComponent("vault") }
@@ -20,8 +21,7 @@ import RamfluxCore
     private func methods(_ transport: ProxyTransport, _ method: String) -> [CoreRequest] { transport.calls.withLock { $0 }.filter { $0.method == method } }
     private func mediaSends(_ transport: ProxyTransport) -> [CoreRequest] { methods(transport, "conversation.send").filter { $0.body["prepares"] != nil } }
     private func eventually(_ condition: @Sendable () async -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(30)
-        while !(await condition()), ContinuousClock.now < deadline { await Task.yield() }
+        await waitUntil(condition)
         try #require(await condition())
     }
     private func stage(_ repo: NativeChatRepository, _ name: String, bytes: Int = 2_000) async throws -> MediaUpload {
@@ -406,6 +406,7 @@ import RamfluxCore
         #expect(peer.state("p-op:0") == "fenced")
         #expect(peer.clientDeliveriesAfterDelete == 0)
     }
+}
 }
 
 /// A background assertion that holds each transfer until its gate opens.

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
+import Foundation
+import Synchronization
 import Testing
 import RamfluxCore
 @testable import AppData
@@ -17,7 +19,9 @@ import RamfluxCore
             }
         }
         let client = RamfluxClient(transport: transport), updates = NativeUpdateSource(client: RamfluxClient(transport: transport))
-        let repository = NativeConversationsRepository(client: client, updates: updates, contacts: NativeContactsRepository(client: client, updates: updates))
+        // The reuse window runs on a pinned clock, so a slow run cannot outlast it between the two pages.
+        let now = Mutex(Date(timeIntervalSince1970: 1_767_225_600))
+        let repository = NativeConversationsRepository(client: client, updates: updates, contacts: NativeContactsRepository(client: client, updates: updates), now: { now.withLock { $0 } })
         guard case .success(let page) = await repository.page(account: "account", cursor: nil, limit: 50) else { Issue.record("Directory mapping failed"); return }
         #expect(page.rows.map(\.title) == ["Alice", "\u{2066}stranger-w\u{2026}\u{2069}", "Named by the SDK", "group-1"])
         #expect(page.rows.map(\.titleIsIdentifier) == [false, true, false, false])
@@ -25,6 +29,10 @@ import RamfluxCore
         // A second page within the reuse window does not read contacts again.
         _ = await repository.page(account: "account", cursor: nil, limit: 50)
         #expect(transport.calls.withLock { $0.filter { $0.method == "contact.list" }.count } == 1)
+        // A page that still misses a principal reads contacts again once the miss retry time has passed.
+        now.withLock { $0 += PeerClassifications.missRetryAfter }
+        _ = await repository.page(account: "account", cursor: nil, limit: 50)
+        #expect(transport.calls.withLock { $0.filter { $0.method == "contact.list" }.count } == 2)
     }
     @Test func sealedDirectoryMappingDoesNotInventProfileOrUnreadAndRejectsDuplicates() async {
         let transport = ProxyTransport { _ in .object(["conversations": .array([

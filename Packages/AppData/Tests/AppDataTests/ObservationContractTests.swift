@@ -57,7 +57,7 @@ private final class QueueFactory: Sendable {
 }
 private let changed: JSONValue = .object(["kind": .string("event"), "topic": .string("conversation.changed")])
 private func waitFor(_ condition: @Sendable () -> Bool) async {
-    for _ in 0..<400 where !condition() { try? await Task.sleep(for: .milliseconds(5)) }
+    await waitUntil(condition)
 }
 @Suite(.timeLimit(.minutes(1))) struct ObservationContractTests {
     @Test func backupJobScopeOpensAnAttendedDaemonSubscriptionAndEndsAccountObservers() async {
@@ -257,7 +257,7 @@ private func waitFor(_ condition: @Sendable () -> Bool) async {
         let consumer = Task { let observation = await source.observe(account: "A"); for await _ in observation.stream {} }
         await waitFor { factory.count == 1 }
         consumer.cancel(); await consumer.value
-        for _ in 0..<400 { if await source.observerCount == 0 { break }; try? await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { await source.observerCount == 0 }
         #expect(await source.observerCount == 0)
         await waitFor { factory.last?.finished.withLock { $0 } == true }
         #expect(factory.last?.finished.withLock { $0 } == true)

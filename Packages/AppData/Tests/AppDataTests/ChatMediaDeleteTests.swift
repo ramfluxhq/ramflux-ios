@@ -8,6 +8,7 @@ import RamfluxCore
 
 /// Delete for everyone of an unfinished media send, and the lock gate of the media engine, against
 /// `MediaPeer`, which keeps the state the core keeps.
+extension WorkerHoldingSuites {
 @Suite(.serialized, .timeLimit(.minutes(1))) struct ChatMediaDeleteTests {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("rf-delete-\(UUID().uuidString)", isDirectory: true)
 
@@ -16,9 +17,8 @@ import RamfluxCore
                              vaultRoot: root.appendingPathComponent("vault"), vaultKeys: keys, pause: pause)
     }
     private func methods(_ transport: ProxyTransport, _ method: String) -> [CoreRequest] { transport.calls.withLock { $0 }.filter { $0.method == method } }
-    private func eventually(within seconds: Int = 30, _ condition: @Sendable () async -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(seconds)
-        while !(await condition()), ContinuousClock.now < deadline { await Task.yield() }
+    private func eventually(_ condition: @Sendable () async -> Bool) async throws {
+        await waitUntil(condition)
         try #require(await condition())
     }
     private func stage(_ repo: NativeChatRepository, _ name: String) async throws -> MediaUpload {
@@ -540,7 +540,8 @@ import RamfluxCore
         let checks = Mutex(false)
         let repo = repository(transport) { wait in
             guard wait >= 1_000 else { return }
-            while !checks.withLock({ $0 }) { try Task.checkCancellation(); await Task.yield() }
+            await waitUntil { checks.withLock { $0 } }
+            try Task.checkCancellation()
         }
         try await waitingSend(peer, repo)
         await repo.sealForLock(account: "a")
@@ -735,8 +736,7 @@ import RamfluxCore
         await repo.sealForLock(account: "a")
         peer.refuseResume.withLock { $0 = refused }
         let unlock = Task { await repo.resumeAfterUnlock(account: "a") }
-        let deadline = ContinuousClock.now + .seconds(10)
-        while peer.deliveries.withLock({ $0 }).isEmpty, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        await waitUntil { !peer.deliveries.withLock { $0 }.isEmpty }
         try #require(!peer.deliveries.withLock { $0 }.isEmpty, "The drained replay did not complete")
         try await eventually { await row(repo) == nil }
         #expect(clock.now.withLock { $0 } <= 2_000)
@@ -773,9 +773,13 @@ import RamfluxCore
 
     @Test func liveTwinWaitIsCappedAndStepsAside() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
-        let peer = MediaPeer(); let transport = ProxyTransport(peer.handle); let repo = repository(transport)
+        // Once the text is queued, a wait ends only after the text went: the text must go while the send
+        // waits, and its place in the call order does not depend on how fast the replays run.
+        let queued = Mutex(false), peer = MediaPeer(), transport = ProxyTransport(peer.handle)
+        let repo = repository(transport) { _ in if queued.withLock({ $0 }) { await waitUntil { peer.texts.withLock { $0 }.contains("t") } } }
         try await waitingSend(peer, repo, twin: true)
         // The parked copy never ends: every replay is refused as a live twin.
+        queued.withLock { $0 = true }
         _ = await repo.enqueue(account: "a", conversation: "c", text: "behind", operationID: "t")
         try await eventually { await row(repo)?.state == .failed(.typedRefusal(ChatMediaEngine.liveTwinGaveUp)) }
         // 1, 2, 3, 4 s, then 5 s waits up to five minutes in all: 62 waits, 63 replays.
@@ -1183,9 +1187,9 @@ import RamfluxCore
         let flushed = Mutex(false)
         let flush = Task { let result = await repo.flushOutbox(account: "a", conversation: "c"); flushed.withLock { $0 = true }; return result }
         if stage == .preparing {
-            try await eventually(within: 10) { entered.withLock { $0 } }
+            try await eventually { entered.withLock { $0 } }
         } else {
-            try await eventually(within: 10) { if let key = await repo.outbox(account: "a", conversation: "c").first?.operationID, key != "op" { peer.isParked(key) } else { false } }
+            try await eventually { if let key = await repo.outbox(account: "a", conversation: "c").first?.operationID, key != "op" { peer.isParked(key) } else { false } }
         }
         let fresh = try #require(await repo.outbox(account: "a", conversation: "c").first?.operationID)
         defer { peer.release(fresh) }
@@ -1197,15 +1201,15 @@ import RamfluxCore
             // Stored as cancelled before the delete answered; the stopped send cancels what it began.
             #expect(await row(repo, fresh)?.state == .cancelled)
             held.signal()
-            try await eventually(within: 10) { flushed.withLock { $0 } }
+            try await eventually { flushed.withLock { $0 } }
             _ = await flush.value
             let entry = try #require(await row(repo, fresh))
             #expect(entry.state == .cancelled); #expect(entry.sendAgainOffered); #expect(!entry.mayHaveBeenIssued)
             #expect(peer.state("p-\(fresh):0") == "fenced")
         } else {
-            try await eventually(within: 10) { flushed.withLock { $0 } }
+            try await eventually { flushed.withLock { $0 } }
             _ = await flush.value
-            try await eventually(within: 10) { await repo.outbox(account: "a", conversation: "c").isEmpty }
+            try await eventually { await repo.outbox(account: "a", conversation: "c").isEmpty }
             #expect(peer.state("p-\(fresh):0") == "fenced")
         }
         #expect(methods(transport, "conversation.send").filter { $0.operationID?.rawValue == fresh }.count == (stage == .issued ? 1 : 0))
@@ -1232,14 +1236,14 @@ import RamfluxCore
         peer.sends.withLock { $0 = [{ throw CoreFailure(code: 1, effect: .none, typedName: "expired") }] }
         let flushed = Mutex(false)
         let flush = Task { let result = await repo.flushOutbox(account: "a", conversation: "c"); flushed.withLock { $0 = true }; return result }
-        try await eventually(within: 10) { entered.withLock { $0 } }
+        try await eventually { entered.withLock { $0 } }
         let fresh = try #require(await repo.outbox(account: "a", conversation: "c").first?.operationID)
         #expect(fresh != "op"); #expect(await repo.queue.mintedKey("a", operationID: "op") == fresh)
         // The row the person taps still carries the old key.
         try #require(await repo.cancelOutbox(account: "a", conversation: "c", operationID: "op") == .cancelled)
         #expect(await row(repo, fresh)?.state == .cancelled)
         held.signal()
-        try await eventually(within: 10) { flushed.withLock { $0 } }
+        try await eventually { flushed.withLock { $0 } }
         _ = await flush.value
         let entry = try #require(await row(repo, fresh))
         #expect(entry.state == .cancelled); #expect(!entry.mayHaveBeenIssued)
@@ -1276,7 +1280,7 @@ import RamfluxCore
         #expect(peer.deliveries.withLock { $0 }.isEmpty)
         refuseWrites(false)
         _ = await repo.retryOutbox(account: "a", conversation: "c", operationID: "op")
-        try await eventually(within: 10) { await repo.outbox(account: "a", conversation: "c").isEmpty }
+        try await eventually { await repo.outbox(account: "a", conversation: "c").isEmpty }
         let operations = deliveredOperations(peer)
         #expect(operations.count == 1); #expect(!operations.contains("op"))
         #expect(peer.deliveries.withLock { $0 }.count == 2)
@@ -1567,4 +1571,5 @@ import RamfluxCore
         #expect(keys.uses("a") > uses)
         #expect(await repo.queue.entries("a", "c").first?.prepareGenerations == [7])
     }
+}
 }
