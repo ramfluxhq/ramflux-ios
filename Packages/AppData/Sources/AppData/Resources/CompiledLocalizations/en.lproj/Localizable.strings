@@ -78,6 +78,8 @@
 	<string>Choose a new account code for this device to finish the restore.</string>
 	<key>backup.failure.title</key>
 	<string>Backup or restore did not go ahead</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>Too many restores are still waiting for an answer. Wait for them to finish, or discard them, before you start another.</string>
 	<key>backup.failure.unreadable</key>
 	<string>The backup could not be read.</string>
 	<key>backup.failure.unsupportedVersion</key>

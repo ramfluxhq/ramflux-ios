@@ -78,6 +78,8 @@
 	<string>復元を完了するには、このデバイスの新しいアカウントコードを設定してください。</string>
 	<key>backup.failure.title</key>
 	<string>バックアップまたは復元を実行できませんでした</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>結果を待っている復元が多すぎます。完了するまで待つか、破棄してから新しい復元を始めてください。</string>
 	<key>backup.failure.unreadable</key>
 	<string>バックアップを読み取れませんでした。</string>
 	<key>backup.failure.unsupportedVersion</key>

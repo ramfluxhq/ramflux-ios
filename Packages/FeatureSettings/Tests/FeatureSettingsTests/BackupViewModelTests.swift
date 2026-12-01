@@ -41,6 +41,7 @@ private actor BackupFake: BackupRepository {
     static let restoredCounts = BackupRecord.Counts(contacts: 2, conversations: 3, messages: 40, attachments: 1, attachmentBytes: 1_024)
     var installReply: AppFailure?
     func loseInstallReply() { installReply = .outcomeUnknown }
+    func refuseInstall(_ failure: AppFailure) { installReply = failure }
     func install(account: String?, expected: BackupRecord, credentials: SensitiveSubmission?, operationID: String) -> RepositoryResult<BackupRecord> {
         installs.append((expected, credentials != nil)); credentials?.erase()
         if let installReply { return .failure(installReply) }
@@ -205,6 +206,23 @@ private actor BackupFake: BackupRepository {
         vm.send(.waitForInstall); await vm.settleWork(); #expect(vm.state.failure == nil)
         vm.send(.discardAndVerify("v")); await vm.settleWork()
         #expect(await fake.cancels == ["v"]); #expect(vm.state.importSelecting); #expect(await fake.installCount == 1)
+        vm.send(.disappeared)
+    }
+    /// A full set of unknown install outcomes refuses the installation: the code step closes with its message (no code can
+    /// start it), and the job is not marked, so it can be installed once a mark is settled.
+    @Test func aFullMarkSetClosesTheStepWithItsMessage() async {
+        let verified = BackupRecord(id: "v", kind: "restore", state: "verified", sequence: 3, accountID: "restore-1", merge: false)
+        let fake = BackupFake(rows: [verified])
+        await fake.refuseInstall(.backup(.unknownInstallsFull))
+        let vm = BackupViewModel(repository: fake, account: nil, emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended && !vm.state.window.isEmpty }
+        vm.send(.requestInstall("v")); #expect(vm.state.step == .installCode(verified))
+        vm.send(.submitInstallCode(SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)))
+        await vm.settleWork(); await waitUntil { vm.state.step == .overview }
+        #expect(vm.state.step == .overview); #expect(vm.state.failure == .backup(.unknownInstallsFull)); #expect(await fake.installCount == 1)
+        #expect(AppFailure.backup(.unknownInstallsFull).message(locale: Locale(identifier: "en")) != "backup.failure.unknownInstallsFull")
+        vm.send(.requestInstall("v")); #expect(vm.state.step == .installCode(verified))
         vm.send(.disappeared)
     }
     /// After a relaunch the repository marks the job; the list never reopens its installation, even the verify step's own.

@@ -66,8 +66,24 @@ final class BackupFiles: Sendable {
     } }
     /// The pending-restore record lives in a subdirectory, so no job path (whose parent must be `root`) can name it.
     private var pendingURL: URL { root.appendingPathComponent("state", isDirectory: true).appendingPathComponent("pending-restores.json") }
-    /// At most this many records are kept, the SDK's retained job history.
+    /// At most this many install marks (`installRequested`) are kept at once, matching Android. A mark is never dropped to
+    /// make room: while this many are held, a new installation is refused (`BackupIssue.unknownInstallsFull`) until a mark is
+    /// settled by positive evidence.
+    static let markLimit = 16
+    /// At most this many entries are kept in all, the SDK's retained job history. Room is made only by dropping the oldest
+    /// entry without a mark (a job remembered for listing after a relaunch); a mark is never dropped.
     static let pendingLimit = 32
+    /// The largest record read or written; a change that would write a larger record is refused, never truncated.
+    static let pendingRecordBytes = 64 * 1024
+    /// Makes room for one more entry in `entries` by dropping the oldest entries that hold no install mark. Returns false
+    /// when there is no room without dropping a mark: the caller then leaves the entry out (or refuses the installation).
+    static func makeRoom(in entries: inout [PendingRestore]) -> Bool {
+        while entries.count >= pendingLimit {
+            guard let oldest = entries.firstIndex(where: { !$0.installRequested }) else { return false }
+            entries.remove(at: oldest)
+        }
+        return true
+    }
     /// The pending restores, for listing only: an absent or unreadable record reads as none. Every change goes through
     /// `updatePendingRestores`, which refuses an unreadable record instead.
     func pendingRestores() async -> [PendingRestore] {
@@ -94,18 +110,23 @@ final class BackupFiles: Sendable {
         do { attributes = try FileManager.default.attributesOfItem(atPath: url.path) }
         catch CocoaError.fileReadNoSuchFile { return [] }
         catch { throw AppFailure.localStorage }
-        guard attributes[.type] as? FileAttributeType == .typeRegular, let size = attributes[.size] as? NSNumber, size.intValue <= 64 * 1024,
+        guard attributes[.type] as? FileAttributeType == .typeRegular, let size = attributes[.size] as? NSNumber, size.intValue <= Self.pendingRecordBytes,
               let data = try? Data(contentsOf: url), let entries = try? JSONDecoder().decode([PendingRestore].self, from: data) else { throw AppFailure.localStorage }
-        return Array(entries.suffix(Self.pendingLimit))
+        // Every entry is kept, even beyond the limits (a record from an earlier build): an entry may hold an install mark.
+        return entries
     }
-    /// Replaces the pending restores (an empty list removes the record), newest last.
+    /// Replaces the pending restores (an empty list removes the record), newest last. Nothing is truncated here: a record
+    /// that would exceed `pendingRecordBytes` is refused with `.localStorage`, so the change (and any installation that
+    /// waits on it) does not go ahead.
     private func writePending(_ entries: [PendingRestore]) throws {
         try prepare()
         let url = pendingURL, directory = url.deletingLastPathComponent()
         if entries.isEmpty { try? FileManager.default.removeItem(at: url); return }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         guard try directory.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else { throw AppFailure.invalidInput }
-        try JSONEncoder().encode(Array(entries.suffix(Self.pendingLimit))).write(to: url, options: Self.pendingWriteOptions)
+        let data = try JSONEncoder().encode(entries)
+        guard data.count <= Self.pendingRecordBytes else { throw AppFailure.localStorage }
+        try data.write(to: url, options: Self.pendingWriteOptions)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
     /// The phone's import bound; larger archives are refused while copying, before the SDK sees them.

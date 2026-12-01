@@ -144,14 +144,18 @@ public actor NativeBackupRepository: BackupRepository {
             // and in an open account alike. The check and the mark are one step on the record, and a record that cannot be
             // read refuses the installation.
             let entry = { var entry = PendingRestore(jobID: expected.id, accountID: expected.accountID, merge: merge, installRequested: true); entry.scope = account; return entry }()
-            let blocked: Bool
+            // The marks are a bounded set: when it is full the installation is refused, and no mark is ever dropped for it.
+            let refusal: AppFailure?
             do {
-                blocked = try await files.updatePendingRestores { entries in
-                    if entries.contains(where: { $0.jobID == entry.jobID && $0.installRequested }) { return true }
-                    entries.removeAll { $0.jobID == entry.jobID }; entries.append(entry); return false
+                refusal = try await files.updatePendingRestores { entries -> AppFailure? in
+                    if entries.contains(where: { $0.jobID == entry.jobID && $0.installRequested }) { return .outcomeUnknown }
+                    guard entries.count(where: \.installRequested) < BackupFiles.markLimit else { return .backup(.unknownInstallsFull) }
+                    entries.removeAll { $0.jobID == entry.jobID }
+                    guard BackupFiles.makeRoom(in: &entries) else { return .backup(.unknownInstallsFull) }
+                    entries.append(entry); return nil
                 }
             } catch { return .failure(.localStorage) }
-            if blocked { return .failure(.outcomeUnknown) }
+            if let refusal { return .failure(refusal) }
         }
         do { return .success(try map(await gateway.call(.accountRestoreInstall, account: account, body: .object(["job_id": .string(expected.id)]), operationID: operationID, secrets: secrets))) }
         catch {
@@ -213,14 +217,15 @@ public actor NativeBackupRepository: BackupRepository {
             return .success(.notCommitted)
         } catch { return .failure(Self.failure(error)) }
     }
-    /// A pending new-account installation whose account the account list holds: its content is committed (positive evidence,
-    /// so the mark is cleared).
+    /// A pending new-account installation whose account the account list holds: its content is committed. That is positive
+    /// evidence for the job only when it is the one marked job naming that account, so only then is its mark cleared; with
+    /// several, the account says nothing about which of them committed, and each keeps its mark until the job list settles it.
     private func committedAccount(_ pending: [PendingRestore]) async throws -> RestoreReconciliation? {
         let list = try await gateway.call(.accountList)
         let listed = Set(try ProxyGateway.rows(list, "accounts").compactMap { $0["id"]?.string })
         for entry in pending where entry.merge == false {
             guard let id = entry.accountID, listed.contains(id) else { continue }
-            await forget([entry.jobID])
+            if pending.count(where: { $0.accountID == id }) == 1 { await forget([entry.jobID]) }
             let detail = (try? ProxyGateway.rows(list, "account_details"))?.first { ($0["local_account_id"]?.string ?? $0["id"]?.string) == id }
             return .committed(account: id, networking: detail?["networking"]?.string.flatMap(AccountNetworking.init(rawValue:)), merge: false)
         }
@@ -237,11 +242,14 @@ public actor NativeBackupRepository: BackupRepository {
         return error is AppFailure
     }
     /// Records a job this new install started. An install mark already held for the same job id is kept: only positive
-    /// evidence clears a mark.
+    /// evidence clears a mark. A full record makes room by dropping its oldest unmarked entry; when every entry is a mark the
+    /// job is not recorded (it is listed for this session only) rather than dropping one.
     private func remember(_ entry: PendingRestore) async throws {
         try await files.updatePendingRestores { entries in
             if entries.contains(where: { $0.jobID == entry.jobID && $0.installRequested }) { return }
-            entries.removeAll { $0.jobID == entry.jobID }; entries.append(entry)
+            entries.removeAll { $0.jobID == entry.jobID }
+            guard BackupFiles.makeRoom(in: &entries) else { return }
+            entries.append(entry)
         }
     }
     private func forget(_ ids: [String]) async {

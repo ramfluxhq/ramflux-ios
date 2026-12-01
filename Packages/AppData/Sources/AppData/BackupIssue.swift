@@ -45,6 +45,9 @@ public enum BackupIssue: String, Equatable, Sendable, CaseIterable {
     /// An installation was asked for and its answer never arrived: it may have started. The same job is never installed
     /// again; the person waits while the job list follows it, or discards it and verifies the backup again (local).
     case installOutcomeUnknown
+    /// As many installations as the phone keeps track of have an unknown outcome: no other installation starts until one of
+    /// them is settled (it finishes, or is discarded). No mark is ever dropped to make room (local).
+    case unknownInstallsFull
     /// Any other SDK code; the job row still shows the state.
     case other
     /// Minimum archive passphrase length in Unicode scalars (`MIN_PASSPHRASE_SCALARS` in the SDK).

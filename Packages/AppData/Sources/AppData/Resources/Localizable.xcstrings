@@ -8461,6 +8461,47 @@
           }
         }
       }
+    },
+    "backup.failure.unknownInstallsFull": {
+      "comment": "Shown when a restore installation is refused because the phone already follows as many installations with an unknown outcome as it keeps; none is ever forgotten to make room.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many restores are still waiting for an answer. Wait for them to finish, or discard them, before you start another."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果を待っている復元が多すぎます。完了するまで待つか、破棄してから新しい復元を始めてください。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍有过多恢复在等待结果。请等待它们完成，或先放弃它们，再开始新的恢复。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍有過多還原在等待結果。請等待它們完成，或先放棄它們，再開始新的還原。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결과를 기다리는 복원이 너무 많습니다. 완료될 때까지 기다리거나, 취소한 후 새 복원을 시작하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay demasiadas restauraciones esperando una respuesta. Espera a que terminen, o descártalas, antes de empezar otra."
+          }
+        }
+      }
     }
   }
 }

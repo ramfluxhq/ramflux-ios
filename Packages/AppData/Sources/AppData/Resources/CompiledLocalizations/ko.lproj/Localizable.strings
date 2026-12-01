@@ -78,6 +78,8 @@
 	<string>복원을 마치려면 이 기기의 새 계정 코드를 정하세요.</string>
 	<key>backup.failure.title</key>
 	<string>백업 또는 복원이 진행되지 않았습니다</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>결과를 기다리는 복원이 너무 많습니다. 완료될 때까지 기다리거나, 취소한 후 새 복원을 시작하세요.</string>
 	<key>backup.failure.unreadable</key>
 	<string>백업을 읽을 수 없습니다.</string>
 	<key>backup.failure.unsupportedVersion</key>

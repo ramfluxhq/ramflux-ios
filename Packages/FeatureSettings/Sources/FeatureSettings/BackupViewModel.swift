@@ -62,13 +62,13 @@ import AppData
             if let issue = input.accountCodeIssue { input.erase(); state.failure = .accountCode(issue); return }
             let account = state.account
             run({ [repository] in await repository.install(account: account, expected: job, credentials: input, operationID: UUID().uuidString) },
-                failed: { [weak self] failure in if failure == .outcomeUnknown { self?.installOutcomeUnknown(job.id) } })
+                failed: { [weak self] failure in self?.installRefused(job.id, failure) })
         case .confirmMerge(let id):
             guard case .confirmMerge(let job) = state.step, job.id == id, !unknownInstalls.contains(job.id), !state.busy, state.attended else { return }
             let account = state.account
             run({ [repository] in await repository.install(account: account, expected: job, credentials: nil, operationID: UUID().uuidString) },
                 then: { [weak self] job in self?.installing = job.id },
-                failed: { [weak self] failure in if failure == .outcomeUnknown { self?.installOutcomeUnknown(job.id) } })
+                failed: { [weak self] failure in self?.installRefused(job.id, failure) })
         case .cancelJob(let id):
             guard !state.busy, state.attended else { return }
             let account = state.account
@@ -150,6 +150,15 @@ import AppData
     private func installOutcomeUnknown(_ id: String) {
         unknownInstalls.insert(id); state.step = .overview; state.failure = .backup(.installOutcomeUnknown)
         reconcile(force: true); reload()
+    }
+    /// An installation the repository did not complete: an unknown outcome is followed (rule 7); a full set of unknown
+    /// outcomes closes the step with its message, since no code or retry can start the installation until one is settled.
+    private func installRefused(_ id: String, _ failure: AppFailure) {
+        switch failure {
+        case .outcomeUnknown: installOutcomeUnknown(id)
+        case .backup(.unknownInstallsFull): state.step = .overview; reload()
+        default: break
+        }
     }
     private func reconcile(force: Bool = false) {
         guard state.account == nil, state.attended, reconciling == nil, force || !reconciled else { return }

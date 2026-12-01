@@ -78,6 +78,8 @@
 	<string>Elige un nuevo código de cuenta para este dispositivo para terminar la restauración.</string>
 	<key>backup.failure.title</key>
 	<string>La copia de seguridad o la restauración no se realizó</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>Hay demasiadas restauraciones esperando una respuesta. Espera a que terminen, o descártalas, antes de empezar otra.</string>
 	<key>backup.failure.unreadable</key>
 	<string>No se pudo leer la copia de seguridad.</string>
 	<key>backup.failure.unsupportedVersion</key>

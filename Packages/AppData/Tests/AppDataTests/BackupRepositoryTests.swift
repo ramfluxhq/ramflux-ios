@@ -535,6 +535,143 @@ private func verifyNewInstall(_ backups: NativeBackupRepository, _ directory: UR
         guard case .failure(.outcomeUnknown) = await backups.install(account: nil, expected: verified, credentials: code(), operationID: "j") else { Issue.record("mark cleared by a verify"); return }
         #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 1)
     }
+    /// Rule 7, bounded set: once `markLimit` installations have an unknown outcome, a new installation is refused before it
+    /// is sent (never by dropping a mark), every mark survives a relaunch, and the set takes a new job only after one mark is
+    /// settled by positive evidence.
+    @Test func aFullMarkSetRefusesNewInstallsAndKeepsEveryMark() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let limit = BackupFiles.markLimit
+        let rows = Mutex<[JSONValue]>((0...limit).map { restoreRow(id: "r\($0)", merge: true, account: "a", seq: UInt64($0 + 1)) })
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.install": throw CoreFailure(code: 5, effect: .unknown, operationID: "op")
+            default: return .object(["jobs": .array(rows.withLock { $0 })])
+            }
+        }
+        let job = { (index: Int) in BackupRecord(id: "r\(index)", kind: "restore", state: "verified", sequence: UInt64(index + 1), accountID: "a", merge: true) }
+        for index in 0..<limit {
+            guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: "a", expected: job(index), credentials: nil, operationID: "m\(index)") else { Issue.record("r\(index) lost reply not unknown"); return }
+        }
+        let full = await repository(transport, directory).install(account: "a", expected: job(limit), credentials: nil, operationID: "full")
+        guard case .failure(.backup(.unknownInstallsFull)) = full else { Issue.record("install past the mark limit not refused: \(full)"); return }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == limit)
+        // A relaunch keeps every mark: each marked job is still refused and listed as having an unknown outcome.
+        for index in 0..<limit {
+            guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: "a", expected: job(index), credentials: nil, operationID: "again\(index)") else { Issue.record("mark r\(index) dropped"); return }
+        }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == limit)
+        guard case .success(let listed) = await repository(transport, directory).jobs(account: "a") else { Issue.record("listing failed"); return }
+        #expect(Set(listed.filter(\.installOutcomeUnknown).map(\.id)) == Set((0..<limit).map { "r\($0)" }))
+        // Positive evidence for one job (listed installing) frees one place; the other marks stay.
+        rows.withLock { $0[0] = restoreRow(id: "r0", state: "installing", merge: true, account: "a", seq: 100) }
+        guard case .success = await repository(transport, directory).jobs(account: "a") else { Issue.record("listing failed"); return }
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: "a", expected: job(limit), credentials: nil, operationID: "freed") else { Issue.record("freed place not used"); return }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == limit + 1)
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: "a", expected: job(1), credentials: nil, operationID: "kept") else { Issue.record("mark r1 dropped"); return }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == limit + 1)
+    }
+    /// Rule 7: jobs remembered only for listing make room for each other, never by dropping a mark, however many archives
+    /// are verified after the lost reply.
+    @Test func manyVerifiesNeverDropAMark() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let verifies = Mutex(0)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.install": throw CoreFailure(code: 5, effect: .unknown, operationID: "op")
+            case "account.restore.verify":
+                let index = verifies.withLock { $0 += 1; return $0 - 1 }
+                return .object(["job": restoreRow(id: "v\(index)", merge: false, account: "x\(index)", seq: UInt64(index + 1))])
+            default: return .object(["jobs": .array([restoreRow(id: "v0", merge: false, account: "x0", seq: 1)])])
+            }
+        }
+        let backups = repository(transport, directory)
+        #expect(try await verifyNewInstall(backups, directory))
+        let marked = BackupRecord(id: "v0", kind: "restore", state: "verified", sequence: 1, accountID: "x0", merge: false)
+        let code = { SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new) }
+        guard case .failure(.outcomeUnknown) = await backups.install(account: nil, expected: marked, credentials: code(), operationID: "i") else { Issue.record("lost reply not unknown"); return }
+        for _ in 0..<(BackupFiles.pendingLimit + 8) { #expect(try await verifyNewInstall(backups, directory)) }
+        let entries = await BackupFiles(root: directory.appendingPathComponent("private")).pendingRestores()
+        #expect(entries.count <= BackupFiles.pendingLimit)
+        #expect(entries.contains { $0.jobID == "v0" && $0.installRequested })
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: nil, expected: marked, credentials: code(), operationID: "j") else { Issue.record("mark dropped by later verifies"); return }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 1)
+    }
+    /// A record holding more entries than the limits (written by an earlier build) is read whole: no mark in it is dropped,
+    /// and it refuses a new installation while it holds that many marks.
+    @Test func anOversizedRecordIsReadWhole() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let count = BackupFiles.pendingLimit + 8
+        let state = directory.appendingPathComponent("private/state", isDirectory: true)
+        try FileManager.default.createDirectory(at: state, withIntermediateDirectories: true)
+        let legacy = (0..<count).map { index -> PendingRestore in var entry = PendingRestore(jobID: "r\(index)", accountID: "a", merge: true, installRequested: true); entry.scope = "a"; return entry }
+        try JSONEncoder().encode(legacy).write(to: state.appendingPathComponent("pending-restores.json"))
+        let rows = (0...count).map { restoreRow(id: "r\($0)", merge: true, account: "a", seq: UInt64($0 + 1)) }
+        let transport = ProxyTransport { request in
+            if request.method == "account.restore.install" { return .object(["job": restoreRow(id: "r0", state: "installing", merge: true, account: "a")]) }
+            return .object(["jobs": .array(rows)])
+        }
+        let oldest = BackupRecord(id: "r0", kind: "restore", state: "verified", sequence: 1, accountID: "a", merge: true)
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: "a", expected: oldest, credentials: nil, operationID: "o") else { Issue.record("oldest mark dropped on read"); return }
+        let fresh = BackupRecord(id: "r\(count)", kind: "restore", state: "verified", sequence: UInt64(count + 1), accountID: "a", merge: true)
+        guard case .failure(.backup(.unknownInstallsFull)) = await repository(transport, directory).install(account: "a", expected: fresh, credentials: nil, operationID: "f") else { Issue.record("install past the mark limit not refused"); return }
+        #expect(!methods(transport).contains("account.restore.install"))
+        #expect(await BackupFiles(root: directory.appendingPathComponent("private")).pendingRestores().count == count)
+    }
+    /// A mark that would make the record larger than it can read back is refused (nothing is sent), never truncated.
+    @Test func aMarkTooLargeToKeepRefusesTheInstallation() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let long = String(repeating: "j", count: BackupFiles.pendingRecordBytes / 4)
+        let ids = (0..<5).map { long + String($0) }
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.install": throw CoreFailure(code: 5, effect: .unknown, operationID: "op")
+            default: return .object(["jobs": .array(ids.enumerated().map { restoreRow(id: $1, merge: true, account: "a", seq: UInt64($0 + 1)) })])
+            }
+        }
+        var refused = 0
+        for (index, id) in ids.enumerated() {
+            let job = BackupRecord(id: id, kind: "restore", state: "verified", sequence: UInt64(index + 1), accountID: "a", merge: true)
+            switch await repository(transport, directory).install(account: "a", expected: job, credentials: nil, operationID: "\(index)") {
+            case .failure(.outcomeUnknown): break
+            case .failure(.localStorage): refused += 1
+            case let other: Issue.record("unexpected: \(other)")
+            }
+        }
+        #expect(refused >= 1)
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == ids.count - refused)
+        // Every mark that was written is still there and still refuses its job.
+        let kept = await BackupFiles(root: directory.appendingPathComponent("private")).pendingRestores()
+        #expect(kept.count == ids.count - refused); #expect(kept.allSatisfy { $0.installRequested })
+    }
+    /// Reconcile clears a mark on a found account only when one marked job names it: with two, the account does not say
+    /// which committed, so both keep their marks and neither is installed again.
+    @Test func aFoundAccountNamedByTwoMarksClearsNeither() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let verifies = Mutex(0)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.install": throw CoreFailure(code: 5, effect: .unknown, operationID: "op")
+            case "account.restore.verify":
+                let index = verifies.withLock { $0 += 1; return $0 }
+                return .object(["job": restoreRow(id: "r\(index)", merge: false, account: "x", seq: UInt64(index))])
+            case "account.list": return .object(["accounts": .array([.object(["id": .string("x")])])])
+            default: return .object(["jobs": .array([restoreRow(id: "r1", merge: false, account: "x", seq: 1), restoreRow(id: "r2", merge: false, account: "x", seq: 2)])])
+            }
+        }
+        let backups = repository(transport, directory)
+        let code = { SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new) }
+        let r1 = BackupRecord(id: "r1", kind: "restore", state: "verified", sequence: 1, accountID: "x", merge: false)
+        let r2 = BackupRecord(id: "r2", kind: "restore", state: "verified", sequence: 2, accountID: "x", merge: false)
+        #expect(try await verifyNewInstall(backups, directory)); #expect(try await verifyNewInstall(backups, directory))
+        guard case .failure(.outcomeUnknown) = await backups.install(account: nil, expected: r1, credentials: code(), operationID: "1") else { Issue.record("r1 lost reply not unknown"); return }
+        guard case .failure(.outcomeUnknown) = await backups.install(account: nil, expected: r2, credentials: code(), operationID: "2") else { Issue.record("r2 lost reply not unknown"); return }
+        guard case .success(.committed(let account, _, false)) = await repository(transport, directory).reconcile(account: nil) else { Issue.record("committed account not found"); return }
+        #expect(account == "x")
+        for job in [r1, r2] {
+            guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: nil, expected: job, credentials: code(), operationID: "again") else { Issue.record("\(job.id) mark cleared by an ambiguous account"); return }
+        }
+        #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 2)
+    }
     @Test func oversizeImportIsRefusedBeforeCopying() async throws {
         let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
         let source = directory.appendingPathComponent("large.rfb")

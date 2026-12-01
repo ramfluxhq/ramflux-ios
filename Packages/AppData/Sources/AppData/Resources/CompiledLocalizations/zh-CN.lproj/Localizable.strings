@@ -78,6 +78,8 @@
 	<string>请为本设备设置新的账户码，以完成恢复。</string>
 	<key>backup.failure.title</key>
 	<string>备份或恢复未能进行</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>仍有过多恢复在等待结果。请等待它们完成，或先放弃它们，再开始新的恢复。</string>
 	<key>backup.failure.unreadable</key>
 	<string>无法读取该备份。</string>
 	<key>backup.failure.unsupportedVersion</key>

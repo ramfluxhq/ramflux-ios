@@ -78,6 +78,8 @@
 	<string>請為本裝置設定新的帳號代碼，以完成還原。</string>
 	<key>backup.failure.title</key>
 	<string>備份或還原未能進行</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>仍有過多還原在等待結果。請等待它們完成，或先放棄它們，再開始新的還原。</string>
 	<key>backup.failure.unreadable</key>
 	<string>無法讀取該備份。</string>
 	<key>backup.failure.unsupportedVersion</key>
