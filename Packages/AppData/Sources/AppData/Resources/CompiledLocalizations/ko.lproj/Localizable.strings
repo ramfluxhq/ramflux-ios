@@ -74,8 +74,6 @@
 	<string>이 백업 암호문은 너무 흔합니다. 더 예측하기 어려운 것을 정하세요.</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>백업 암호문은 15자 이상이어야 합니다.</string>
-	<key>backup.failure.restoreNotCommitted</key>
-	<string>이 기기에서 복원이 완료되지 않았으며 변경된 것은 없습니다. 백업 파일을 다시 선택해 확인하세요.</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>복원을 마치려면 이 기기의 새 계정 코드를 정하세요.</string>
 	<key>backup.failure.title</key>

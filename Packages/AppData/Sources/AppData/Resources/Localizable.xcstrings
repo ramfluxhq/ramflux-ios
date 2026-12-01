@@ -8421,47 +8421,6 @@
         }
       }
     },
-    "backup.failure.restoreNotCommitted": {
-      "comment": "Failure message: a restore whose answer was lost did not install the account; the user picks the archive and verifies it again.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The restore did not finish on this device. Nothing changed. Choose the backup file and check it again."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このデバイスでの復元は完了せず、何も変更されていません。バックアップファイルを選び直して、もう一度確認してください。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本设备上的恢复未完成，没有任何更改。请重新选择备份文件并再次校验。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本裝置上的還原未完成，沒有任何變更。請重新選擇備份檔案並再次驗證。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 기기에서 복원이 완료되지 않았으며 변경된 것은 없습니다. 백업 파일을 다시 선택해 확인하세요."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La restauración no terminó en este dispositivo y no cambió nada. Elige el archivo de copia y vuelve a comprobarlo."
-          }
-        }
-      }
-    },
     "backup.failure.installOutcomeUnknown": {
       "comment": "Shown after a restore installation whose answer never arrived: it may have started and is never sent again.",
       "localizations": {

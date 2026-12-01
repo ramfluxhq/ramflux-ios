@@ -74,8 +74,6 @@
 	<string>This backup passphrase is too common. Choose a less predictable one.</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>Use at least 15 characters for the backup passphrase.</string>
-	<key>backup.failure.restoreNotCommitted</key>
-	<string>The restore did not finish on this device. Nothing changed. Choose the backup file and check it again.</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>Choose a new account code for this device to finish the restore.</string>
 	<key>backup.failure.title</key>

@@ -74,8 +74,6 @@
 	<string>このバックアップのパスフレーズはよく使われすぎています。推測されにくいものにしてください。</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>バックアップのパスフレーズは 15 文字以上にしてください。</string>
-	<key>backup.failure.restoreNotCommitted</key>
-	<string>このデバイスでの復元は完了せず、何も変更されていません。バックアップファイルを選び直して、もう一度確認してください。</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>復元を完了するには、このデバイスの新しいアカウントコードを設定してください。</string>
 	<key>backup.failure.title</key>

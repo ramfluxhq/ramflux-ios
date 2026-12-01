@@ -74,8 +74,6 @@
 	<string>這個備份口令過於常見，請換一個更難猜到的。</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>備份口令至少需要 15 個字元。</string>
-	<key>backup.failure.restoreNotCommitted</key>
-	<string>本裝置上的還原未完成，沒有任何變更。請重新選擇備份檔案並再次驗證。</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>請為本裝置設定新的帳號代碼，以完成還原。</string>
 	<key>backup.failure.title</key>

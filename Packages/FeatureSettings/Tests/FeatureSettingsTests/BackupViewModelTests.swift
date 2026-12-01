@@ -227,14 +227,71 @@ private actor BackupFake: BackupRepository {
         #expect(!BackupRestored(account: "x", newAccount: true, networking: .live).networkingPending)
         #expect(!BackupRestored(account: "x", newAccount: false, networking: .networkingPending).networkingPending)
     }
-    /// A job the SDK no longer holds and no installed account: the archive must be verified again, nothing is reinstalled.
+    /// Rule 7 in memory: a job missing from a successful list read (the SDK hides an app-locked account's jobs) keeps the
+    /// session mark, so the job is not offered again once it is listed again without the repository's flag.
+    @Test func aHiddenRowKeepsTheSessionMark() async {
+        let verified = BackupRecord(id: "m", kind: "restore", state: "verified", sequence: 3, accountID: "a", merge: true)
+        let fake = BackupFake(rows: [verified])
+        await fake.loseInstallReply()
+        let vm = BackupViewModel(repository: fake, account: "a", emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended && !vm.state.window.isEmpty }
+        vm.send(.requestInstall("m")); vm.send(.confirmMerge("m")); await vm.settleWork()
+        await waitUntil { vm.state.failure == .backup(.installOutcomeUnknown) }
+        #expect(await fake.installCount == 1)
+        await fake.set([])
+        vm.send(.refresh); await waitUntil { vm.state.window.isEmpty }
+        #expect(vm.state.window.isEmpty)
+        await fake.set([verified])
+        vm.send(.refresh); await waitUntil { !vm.state.window.isEmpty }
+        vm.send(.requestInstall("m")); #expect(vm.state.step == .overview)
+        vm.send(.confirmMerge("m")); await vm.settleWork(); #expect(await fake.installCount == 1)
+        // Discard stays the way forward; a successful cancel clears the mark.
+        vm.send(.discardAndVerify("m")); await vm.settleWork(); #expect(await fake.cancels == ["m"])
+        vm.send(.disappeared)
+    }
+    /// The install step never opens by itself for a verified job the repository reports as marked.
+    @Test func aMarkedJobNeverOpensTheInstallStepAfterVerify() async {
+        let fake = BackupFake(), vm = BackupViewModel(repository: fake, account: nil, emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended }
+        await fake.startVerifying(as: BackupRecord(id: "v", kind: "restore", state: "verifying", sequence: 1))
+        vm.send(.importSelected(URL(fileURLWithPath: "/tmp/archive.rfb")))
+        vm.send(.submitVerify(SensitiveSubmission(values: ["passphrase": "a long archive passphrase"], archivePassphrase: .existing))); await vm.settleWork()
+        var marked = BackupRecord(id: "v", kind: "restore", state: "verified", sequence: 2, accountID: "restore-1", merge: false)
+        marked.installOutcomeUnknown = true
+        await fake.set([marked])
+        // The read that lists the job verified (and settles it) does not open the code step.
+        vm.send(.refresh); await waitUntil { vm.state.window.rows.first?.state == "verified" }
+        #expect(vm.state.window.rows.first?.state == "verified")
+        #expect(vm.state.step == .overview); #expect(await fake.installCount == 0)
+        vm.send(.disappeared)
+    }
+    /// A job marked while its code step is open (another screen, an earlier launch) is never sent with a new code.
+    @Test func aCodeIsNeverSubmittedForAJobMarkedWhileItsStepIsOpen() async {
+        let verified = BackupRecord(id: "v", kind: "restore", state: "verified", sequence: 3, accountID: "restore-1", merge: false)
+        let fake = BackupFake(rows: [verified])
+        let vm = BackupViewModel(repository: fake, account: nil, emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended && !vm.state.window.isEmpty }
+        vm.send(.requestInstall("v")); #expect(vm.state.step == .installCode(verified))
+        var marked = verified; marked.installOutcomeUnknown = true
+        await fake.set([marked])
+        vm.send(.refresh); await waitUntil { vm.state.window.rows.first?.installOutcomeUnknown == true }
+        #expect(vm.state.step == .installCode(verified))
+        vm.send(.submitInstallCode(SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new)))
+        await vm.settleWork(); #expect(await fake.installCount == 0)
+        vm.send(.disappeared)
+    }
+    /// A job the SDK does not list and no installed account: a hidden job is no proof that nothing changed, so the rule-7
+    /// message is shown (wait, or check the backup again), and nothing is reinstalled.
     @Test func relaunchWithoutCommittedContentAsksForTheArchiveAgain() async {
         let fake = BackupFake()
         await fake.reconcileAs(.notCommitted)
         let vm = BackupViewModel(repository: fake, account: nil, emit: { _ in })
         vm.send(.appeared); fake.live.yield(.invalidated)
         await waitUntil { vm.state.failure != nil }
-        #expect(vm.state.failure == .backup(.restoreNotCommitted)); #expect(vm.state.step == .overview); #expect(await fake.installCount == 0)
+        #expect(vm.state.failure == .backup(.installOutcomeUnknown)); #expect(vm.state.step == .overview); #expect(await fake.installCount == 0)
         vm.send(.disappeared)
     }
     /// A lost install reply is reconciled at once, never answered with a second installation.

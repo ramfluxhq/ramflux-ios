@@ -45,7 +45,9 @@ public enum RestoreReconciliation: Equatable, Sendable {
     /// `networkingPending` is still a successful restore.
     /// `merge`: the archive was merged into an account this phone already had; it is never a new account.
     case committed(account: String, networking: AccountNetworking?, merge: Bool)
-    /// The job is gone (the SDK restarted) and no account was installed; the archive must be verified again.
+    /// The job is not listed and no committed account was found. A missing job is no proof that nothing happened (the SDK
+    /// hides an app-locked account's jobs), so the mark is kept: the job is never installed again, and the person is asked
+    /// to wait or to verify the archive again.
     case notCommitted
 }
 public actor NativeBackupRepository: BackupRepository {
@@ -78,10 +80,12 @@ public actor NativeBackupRepository: BackupRepository {
             // A verified job whose installation has an unknown outcome is marked, and never offered for installation again.
             let marked = Set(records.filter { $0.installRequested && $0.scope == account }.map(\.jobID))
             for index in rows.indices where rows[index].state == "verified" && marked.contains(rows[index].id) { rows[index].installOutcomeUnknown = true }
-            // In an open account the job list itself settles a mark: once the job left `verified` (or is gone) nothing can
-            // install it again. A new install's marks are settled by `reconcile`.
+            // In an open account the job list itself settles a mark, but only on positive evidence: the job is listed in a
+            // state other than `verified`, so nothing can install it again. A job missing from the listing keeps its mark: the
+            // SDK hides an app-locked account's jobs from a successful listing, so absence proves nothing. A new install's marks
+            // are settled by `reconcile`.
             if let account {
-                let settled = marked.filter { id in !rows.contains { $0.id == id && $0.state == "verified" } }
+                let settled = marked.filter { id in rows.contains { $0.id == id && $0.state != "verified" } }
                 if !settled.isEmpty { _ = try? await files.updatePendingRestores { entries in entries.removeAll { $0.scope == account && settled.contains($0.jobID) } } }
             }
             return .success(rows.sorted { $0.sequence > $1.sequence })
@@ -185,18 +189,12 @@ public actor NativeBackupRepository: BackupRepository {
         guard !pending.isEmpty else { return .success(.nothingPending) }
         do {
             // Committed content first: a new-install archive's account exists on this phone only once its generation is committed.
-            let list = try await gateway.call(.accountList)
-            let listed = Set(try ProxyGateway.rows(list, "accounts").compactMap { $0["id"]?.string })
-            for entry in pending where entry.merge == false {
-                guard let id = entry.accountID, listed.contains(id) else { continue }
-                await forget([entry.jobID])
-                let detail = (try? ProxyGateway.rows(list, "account_details"))?.first { ($0["local_account_id"]?.string ?? $0["id"]?.string) == id }
-                return .success(.committed(account: id, networking: detail?["networking"]?.string.flatMap(AccountNetworking.init(rawValue:)), merge: false))
-            }
+            if let committed = try await committedAccount(pending) { return .success(committed) }
             let jobs = try ProxyGateway.rows(try await gateway.call(.accountBackupJobs), "jobs").map(map)
-            var gone: [String] = [], finished: [String] = [], running = false
+            var unlisted = false, finished: [String] = [], running = false
             for entry in pending {
-                guard let row = jobs.first(where: { $0.id == entry.jobID }) else { gone.append(entry.jobID); continue }
+                // A missing job keeps its mark: the listing hides an app-locked account's jobs, so absence proves nothing.
+                guard let row = jobs.first(where: { $0.id == entry.jobID }) else { unlisted = true; continue }
                 // The install request carried the merge mode; a merge restored into an account this phone already had.
                 let merge = entry.merge ?? row.merge ?? false
                 if row.state == "done", let id = row.installedAccountID ?? (merge ? row.accountID : nil) {
@@ -205,10 +203,28 @@ public actor NativeBackupRepository: BackupRepository {
                 // A failed or cancelled job stays listed with its reason; the job list shows it.
                 if row.isTerminal { finished.append(entry.jobID) } else { running = true }
             }
-            await forget(gone + finished)
+            // Listed in a finished state is positive evidence; only those marks are cleared.
+            await forget(finished)
             if running { return .success(.running) }
-            return .success(gone.isEmpty ? .nothingPending : .notCommitted)
+            guard unlisted else { return .success(.nothingPending) }
+            // The installation may have committed after the account list was read and before the job left the listing (an SDK
+            // restart in between): the account list is read again before the job is reported as not committed.
+            if let committed = try await committedAccount(pending) { return .success(committed) }
+            return .success(.notCommitted)
         } catch { return .failure(Self.failure(error)) }
+    }
+    /// A pending new-account installation whose account the account list holds: its content is committed (positive evidence,
+    /// so the mark is cleared).
+    private func committedAccount(_ pending: [PendingRestore]) async throws -> RestoreReconciliation? {
+        let list = try await gateway.call(.accountList)
+        let listed = Set(try ProxyGateway.rows(list, "accounts").compactMap { $0["id"]?.string })
+        for entry in pending where entry.merge == false {
+            guard let id = entry.accountID, listed.contains(id) else { continue }
+            await forget([entry.jobID])
+            let detail = (try? ProxyGateway.rows(list, "account_details"))?.first { ($0["local_account_id"]?.string ?? $0["id"]?.string) == id }
+            return .committed(account: id, networking: detail?["networking"]?.string.flatMap(AccountNetworking.init(rawValue:)), merge: false)
+        }
+        return nil
     }
     /// A refusal the SDK or the local pre-check named, after which nothing was started.
     static func definite(_ failure: AppFailure) -> Bool {
@@ -220,8 +236,13 @@ public actor NativeBackupRepository: BackupRepository {
         if let core = error as? CoreFailure { return core.effect != .unknown }
         return error is AppFailure
     }
+    /// Records a job this new install started. An install mark already held for the same job id is kept: only positive
+    /// evidence clears a mark.
     private func remember(_ entry: PendingRestore) async throws {
-        try await files.updatePendingRestores { entries in entries.removeAll { $0.jobID == entry.jobID }; entries.append(entry) }
+        try await files.updatePendingRestores { entries in
+            if entries.contains(where: { $0.jobID == entry.jobID && $0.installRequested }) { return }
+            entries.removeAll { $0.jobID == entry.jobID }; entries.append(entry)
+        }
     }
     private func forget(_ ids: [String]) async {
         guard !ids.isEmpty else { return }

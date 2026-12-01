@@ -77,7 +77,11 @@ import AppData
                 let result = await repository.cancel(account: account, jobID: id, operationID: UUID().uuidString)
                 guard !Task.isCancelled, let self, self.epoch == current else { return }
                 self.state.busy = false
-                if case .failure(let failure) = result { self.state.failure = failure }
+                switch result {
+                // A successful cancel is positive evidence: the job can never be installed.
+                case .success: self.unknownInstalls.remove(id)
+                case .failure(let failure): self.state.failure = failure
+                }
                 self.reload()
             }
         case .export(let id):
@@ -138,8 +142,9 @@ import AppData
         }
     }
     /// A new install asks what became of an installation it requested and has not seen finish: after a relaunch (the job
-    /// ids in memory are gone) or a lost reply. Committed content opens the done step; a job the SDK no longer holds asks
-    /// for the archive again. Nothing is ever installed again from here.
+    /// ids in memory are gone) or a lost reply. Committed content opens the done step; a job the SDK does not list says that
+    /// the outcome is still unknown (rule 7: wait, or check the backup again), since a hidden job is no proof that nothing
+    /// changed. Nothing is ever installed again from here.
     /// The installation of `id` has an unknown outcome: its sheet closes, the rule's message replaces the step, the job list
     /// follows the job, and nothing offers to install it again (in this session; the repository's mark covers relaunches).
     private func installOutcomeUnknown(_ id: String) {
@@ -156,7 +161,7 @@ import AppData
             switch result {
             case .success(.committed(let account, let networking, let merge)):
                 if !self.state.busy { self.state.failure = nil; self.state.step = .restored(BackupRestored(account: account, newAccount: !merge, networking: networking)) }
-            case .success(.notCommitted): if !self.state.busy { self.state.step = .overview; self.state.failure = .backup(.restoreNotCommitted) }
+            case .success(.notCommitted): if !self.state.busy { self.state.step = .overview; self.state.failure = .backup(.installOutcomeUnknown) }
             case .success(.running), .success(.nothingPending): break
             case .failure(let failure): self.state.failure = failure
             }
@@ -207,8 +212,12 @@ import AppData
                 if case .overview = state.step, !state.busy { state.step = .restored(done) }
             } else if job.isTerminal { installing = nil }
         }
-        // A job that left `verified` can no longer be installed: its unknown outcome is settled by the job list.
-        unknownInstalls = unknownInstalls.filter { id in rows.contains { $0.id == id && $0.state == "verified" } }
+        // The session set also learns the marks the repository reports (another screen, an earlier launch), so an open code
+        // or merge step never sends a job marked meanwhile. A job listed in a state other than `verified` can no longer be
+        // installed: its unknown outcome is settled by the job list. A job missing from the list stays marked: the SDK hides
+        // an app-locked account's jobs, so absence proves nothing.
+        unknownInstalls.formUnion(rows.lazy.filter { $0.state == "verified" && $0.installOutcomeUnknown }.map(\.id))
+        unknownInstalls.subtract(rows.lazy.filter { $0.state != "verified" }.map(\.id))
         if let id = verifying, let job = rows.first(where: { $0.id == id }) {
             if job.kind == "restore", job.state == "verified", !job.installOutcomeUnknown, !unknownInstalls.contains(job.id), let merge = job.merge {
                 verifying = nil

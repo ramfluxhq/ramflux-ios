@@ -74,8 +74,6 @@
 	<string>这个备份口令过于常见，请换一个更难猜到的。</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>备份口令至少需要 15 个字符。</string>
-	<key>backup.failure.restoreNotCommitted</key>
-	<string>本设备上的恢复未完成，没有任何更改。请重新选择备份文件并再次校验。</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>请为本设备设置新的账户码，以完成恢复。</string>
 	<key>backup.failure.title</key>

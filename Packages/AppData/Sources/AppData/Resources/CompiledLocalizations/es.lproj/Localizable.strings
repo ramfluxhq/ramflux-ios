@@ -74,8 +74,6 @@
 	<string>Esta frase de acceso es demasiado común. Elige una menos previsible.</string>
 	<key>backup.failure.passphraseTooShort</key>
 	<string>Usa al menos 15 caracteres en la frase de acceso de la copia.</string>
-	<key>backup.failure.restoreNotCommitted</key>
-	<string>La restauración no terminó en este dispositivo y no cambió nada. Elige el archivo de copia y vuelve a comprobarlo.</string>
 	<key>backup.failure.restoreSetupRequired</key>
 	<string>Elige un nuevo código de cuenta para este dispositivo para terminar la restauración.</string>
 	<key>backup.failure.title</key>
