@@ -59,8 +59,9 @@ public actor NativeBackupRepository: BackupRepository {
     private var ownedJobs: [String: Set<String>] = [:]
     private var paths: [String: String] = [:]
     private let pager = SnapshotPager<BackupRecord>()
-    public init(client: RamfluxClient, directory: URL, updates: NativeUpdateSource) {
-        gateway = ProxyGateway(proxy: SDKProxy(client: client)); files = BackupFiles(root: directory); self.updates = updates
+    /// `now` is the wall clock install marks are set and expired by (rule 7, expiry); tests pass their own.
+    public init(client: RamfluxClient, directory: URL, updates: NativeUpdateSource, now: @escaping @Sendable () -> Date = { Date() }) {
+        gateway = ProxyGateway(proxy: SDKProxy(client: client)); files = BackupFiles(root: directory, now: now); self.updates = updates
     }
     public func observe(account: String?) async -> RepositoryObservation {
         if let account { return await updates.observe(account: account) }
@@ -70,7 +71,8 @@ public actor NativeBackupRepository: BackupRepository {
         do {
             let body = try await gateway.call(.accountBackupJobs, account: account)
             var owned = ownedJobs[account ?? Self.newInstall] ?? []
-            // A relaunch forgets the in-memory ids; the restore jobs this install started are also kept on disk.
+            // A relaunch forgets the in-memory ids; the restore jobs this install started are also kept on disk. Expired marks
+            // are already cleared in what is read here, before the listing marks or settles anything.
             let records = await files.pendingRestores()
             let pending = records.filter { $0.scope == nil }
             if account == nil { owned.formUnion(pending.map(\.jobID)) }
@@ -145,9 +147,13 @@ public actor NativeBackupRepository: BackupRepository {
             // read refuses the installation.
             let entry = { var entry = PendingRestore(jobID: expected.id, accountID: expected.accountID, merge: merge, installRequested: true); entry.scope = account; return entry }()
             // The marks are a bounded set: when it is full the installation is refused, and no mark is ever dropped for it.
+            // The record reaches this check with expired marks cleared, so an expired mark neither refuses its job nor holds
+            // a place in the set; the new mark carries the time it is set.
             let refusal: AppFailure?
             do {
+                let markedAt = files.now()
                 refusal = try await files.updatePendingRestores { entries -> AppFailure? in
+                    var entry = entry; entry.markedAt = markedAt
                     if entries.contains(where: { $0.jobID == entry.jobID && $0.installRequested }) { return .outcomeUnknown }
                     guard entries.count(where: \.installRequested) < BackupFiles.markLimit else { return .backup(.unknownInstallsFull) }
                     entries.removeAll { $0.jobID == entry.jobID }
@@ -263,7 +269,7 @@ public actor NativeBackupRepository: BackupRepository {
         _ = try? await files.updatePendingRestores { entries in
             entries = entries.map { entry in
                 guard entry.scope == nil, entry.accountID == nil, let preview = previews.first(where: { $0.0 == entry.jobID }) else { return entry }
-                return PendingRestore(jobID: entry.jobID, accountID: preview.1, merge: preview.2, installRequested: entry.installRequested)
+                var entry = entry; entry.accountID = preview.1; entry.merge = preview.2; return entry
             }
         }
     }

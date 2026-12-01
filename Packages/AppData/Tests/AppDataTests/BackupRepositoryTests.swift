@@ -11,10 +11,31 @@ private func temporaryDirectory() throws -> URL {
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     return directory
 }
-private func repository(_ transport: ProxyTransport, _ directory: URL) -> NativeBackupRepository {
+private func repository(_ transport: ProxyTransport, _ directory: URL, clock: TestClock? = nil) -> NativeBackupRepository {
     let client = RamfluxClient(transport: transport)
-    return NativeBackupRepository(client: client, directory: directory.appendingPathComponent("private"), updates: NativeUpdateSource(client: client))
+    guard let clock else { return NativeBackupRepository(client: client, directory: directory.appendingPathComponent("private"), updates: NativeUpdateSource(client: client)) }
+    return NativeBackupRepository(client: client, directory: directory.appendingPathComponent("private"), updates: NativeUpdateSource(client: client), now: { clock.now })
 }
+/// A wall clock the test moves by hand.
+private final class TestClock: Sendable {
+    private let time: Mutex<Date>
+    init(_ start: Date) { time = Mutex(start) }
+    var now: Date { time.withLock { $0 } }
+    func set(_ date: Date) { time.withLock { $0 = date } }
+}
+/// Writes a pending-restore record as an earlier run (or an earlier build) left it.
+private func writeRecord(_ entries: [PendingRestore], _ directory: URL) throws {
+    let state = directory.appendingPathComponent("private/state", isDirectory: true)
+    try FileManager.default.createDirectory(at: state, withIntermediateDirectories: true)
+    try JSONEncoder().encode(entries).write(to: state.appendingPathComponent("pending-restores.json"))
+}
+private func readRecord(_ directory: URL) throws -> [PendingRestore] {
+    try JSONDecoder().decode([PendingRestore].self, from: Data(contentsOf: directory.appendingPathComponent("private/state/pending-restores.json")))
+}
+private func mergeMark(_ id: String, at time: Date?) -> PendingRestore {
+    var entry = PendingRestore(jobID: id, accountID: "a", merge: true, installRequested: true, markedAt: time); entry.scope = "a"; return entry
+}
+private func installCount(_ transport: ProxyTransport) -> Int { methods(transport).filter { $0 == "account.restore.install" }.count }
 private func restoreRow(id: String = "job", state: String = "verified", merge: Bool, account: String = "a", seq: UInt64 = 7) -> JSONValue {
     .object(["job_id": .string(id), "kind": .string("restore"), "state": .string(state), "seq": .unsigned(seq),
              "archive": .object(["local_account_id": .string(account), "merge": .bool(merge), "account_label": .string("Ada"), "created_at": .unsigned(1_700_000_000)])])
@@ -218,7 +239,7 @@ private func verifyNewInstall(_ backups: NativeBackupRepository, _ directory: UR
         #expect(!record.contains("274915")); #expect(!record.contains("archive")); #expect(!record.contains(".rfb")); #expect(!record.contains(directory.path))
         let entries = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: recordURL)) as? [[String: Any]])
         #expect(entries.count == 1)
-        #expect(entries.map { Set($0.keys) } == [["jobID", "accountID", "merge", "installRequested"]])
+        #expect(entries.map { Set($0.keys) } == [["jobID", "accountID", "merge", "installRequested", "markedAt"]])
         #expect(entries.first?["installRequested"] as? Bool == true)
         refusal.withLock { $0 = nil }
         guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: nil, expected: verified, credentials: code(), operationID: "i3") else { Issue.record("reinstalled after a lost reply"); return }
@@ -671,6 +692,107 @@ private func verifyNewInstall(_ backups: NativeBackupRepository, _ directory: UR
             guard case .failure(.outcomeUnknown) = await repository(transport, directory).install(account: nil, expected: job, credentials: code(), operationID: "again") else { Issue.record("\(job.id) mark cleared by an ambiguous account"); return }
         }
         #expect(methods(transport).filter { $0 == "account.restore.install" }.count == 2)
+    }
+    /// Rule 7, expiry: a mark clears 35 minutes after it was set (core's 30-minute staging window has ended), so its job may
+    /// be installed again; the listing no longer reports the outcome as unknown.
+    @Test func aMarkOlderThanThirtyFiveMinutesClearsAndItsJobMayInstallAgain() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let start = Date(timeIntervalSince1970: 1_800_000_000), clock = TestClock(start)
+        let lost = Mutex(true)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.restore.install":
+                if lost.withLock({ $0 }) { throw CoreFailure(code: 5, effect: .unknown, operationID: "op") }
+                return .object(["job": restoreRow(id: "m", state: "installing", merge: true)])
+            default: return .object(["jobs": .array([restoreRow(id: "m", merge: true)])])
+            }
+        }
+        let job = BackupRecord(id: "m", kind: "restore", state: "verified", sequence: 7, accountID: "a", merge: true)
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory, clock: clock).install(account: "a", expected: job, credentials: nil, operationID: "1") else { Issue.record("lost reply not unknown"); return }
+        #expect(try readRecord(directory).map(\.markedAt) == [start])
+        lost.withLock { $0 = false }
+        clock.set(start.addingTimeInterval(35 * 60))
+        guard case .success(let listed) = await repository(transport, directory, clock: clock).jobs(account: "a") else { Issue.record("listing failed"); return }
+        #expect(listed.first?.installOutcomeUnknown == false)
+        guard case .success(let row) = await repository(transport, directory, clock: clock).install(account: "a", expected: job, credentials: nil, operationID: "2") else { Issue.record("expired mark still refuses"); return }
+        #expect(row.state == "installing")
+        #expect(installCount(transport) == 2)
+    }
+    /// Rule 7, expiry: a mark younger than 35 minutes still refuses its job and is listed as an unknown outcome.
+    @Test func aThirtyFourMinuteMarkStillRefuses() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let start = Date(timeIntervalSince1970: 1_800_000_000), clock = TestClock(start)
+        let transport = ProxyTransport { request in
+            if request.method == "account.restore.install" { throw CoreFailure(code: 5, effect: .unknown, operationID: "op") }
+            return .object(["jobs": .array([restoreRow(id: "m", merge: true)])])
+        }
+        let job = BackupRecord(id: "m", kind: "restore", state: "verified", sequence: 7, accountID: "a", merge: true)
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory, clock: clock).install(account: "a", expected: job, credentials: nil, operationID: "1") else { Issue.record("lost reply not unknown"); return }
+        clock.set(start.addingTimeInterval(34 * 60 + 59))
+        guard case .success(let listed) = await repository(transport, directory, clock: clock).jobs(account: "a") else { Issue.record("listing failed"); return }
+        #expect(listed.first?.installOutcomeUnknown == true)
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory, clock: clock).install(account: "a", expected: job, credentials: nil, operationID: "2") else { Issue.record("young mark cleared"); return }
+        #expect(installCount(transport) == 1)
+        #expect(try readRecord(directory).map(\.markedAt) == [start])
+    }
+    /// Rule 7, expiry: a set-time in the future (a clock that moved back) counts as now, so the mark still expires 35
+    /// minutes later instead of never.
+    @Test func aFutureSetTimeCountsAsNow() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let start = Date(timeIntervalSince1970: 1_800_000_000), clock = TestClock(start)
+        try writeRecord([mergeMark("m", at: start.addingTimeInterval(10 * 3600))], directory)
+        let transport = ProxyTransport { request in
+            if request.method == "account.restore.install" { return .object(["job": restoreRow(id: "m", state: "installing", merge: true)]) }
+            return .object(["jobs": .array([restoreRow(id: "m", merge: true)])])
+        }
+        let job = BackupRecord(id: "m", kind: "restore", state: "verified", sequence: 7, accountID: "a", merge: true)
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory, clock: clock).install(account: "a", expected: job, credentials: nil, operationID: "1") else { Issue.record("future mark not kept"); return }
+        #expect(try readRecord(directory).map(\.markedAt) == [start])
+        clock.set(start.addingTimeInterval(35 * 60))
+        guard case .success = await repository(transport, directory, clock: clock).install(account: "a", expected: job, credentials: nil, operationID: "2") else { Issue.record("future set-time never expires"); return }
+        #expect(installCount(transport) == 1)
+    }
+    /// Rule 7, expiry: a record from an earlier build has no set-times; each mark is stamped with the time it is first read,
+    /// written back, and kept until 35 minutes after that.
+    @Test func aLegacyMarkWithoutSetTimeIsStampedAndKept() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let start = Date(timeIntervalSince1970: 1_800_000_000), clock = TestClock(start)
+        try writeRecord([PendingRestore(jobID: "n", accountID: "x", merge: false, installRequested: true)], directory)
+        #expect(!(try String(contentsOf: directory.appendingPathComponent("private/state/pending-restores.json"), encoding: .utf8)).contains("markedAt"))
+        let transport = ProxyTransport { request in
+            if request.method == "account.restore.install" { return .object(["job": restoreRow(id: "n", state: "installing", merge: false, account: "x")]) }
+            return .object(["jobs": .array([restoreRow(id: "n", merge: false, account: "x")])])
+        }
+        guard case .success(let listed) = await repository(transport, directory, clock: clock).jobs(account: nil) else { Issue.record("listing failed"); return }
+        #expect(listed.first?.installOutcomeUnknown == true)
+        #expect(try readRecord(directory) == [PendingRestore(jobID: "n", accountID: "x", merge: false, installRequested: true, markedAt: start)])
+        let job = BackupRecord(id: "n", kind: "restore", state: "verified", sequence: 7, accountID: "x", merge: false)
+        let code = { SensitiveSubmission(values: ["passphrase": "274915", "passphraseRepeat": "274915"], accountCode: .new) }
+        clock.set(start.addingTimeInterval(34 * 60))
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory, clock: clock).install(account: nil, expected: job, credentials: code(), operationID: "1") else { Issue.record("legacy mark not kept"); return }
+        #expect(installCount(transport) == 0)
+        clock.set(start.addingTimeInterval(35 * 60))
+        guard case .success = await repository(transport, directory, clock: clock).install(account: nil, expected: job, credentials: code(), operationID: "2") else { Issue.record("legacy mark never expires"); return }
+        #expect(installCount(transport) == 1)
+    }
+    /// Rule 7, expiry before the cap: a full set of 16 marks with one expired admits exactly one new installation.
+    @Test func aFullSetWithOneExpiredMarkAdmitsExactlyOneInstall() async throws {
+        let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }
+        let start = Date(timeIntervalSince1970: 1_800_000_000), clock = TestClock(start)
+        let limit = BackupFiles.markLimit
+        try writeRecord((0..<limit).map { mergeMark("r\($0)", at: start.addingTimeInterval($0 == 0 ? -36 * 60 : -60)) }, directory)
+        let rows = (0...(limit + 1)).map { restoreRow(id: "r\($0)", merge: true, account: "a", seq: UInt64($0 + 1)) }
+        let transport = ProxyTransport { request in
+            if request.method == "account.restore.install" { throw CoreFailure(code: 5, effect: .unknown, operationID: "op") }
+            return .object(["jobs": .array(rows)])
+        }
+        let job = { (index: Int) in BackupRecord(id: "r\(index)", kind: "restore", state: "verified", sequence: UInt64(index + 1), accountID: "a", merge: true) }
+        guard case .failure(.outcomeUnknown) = await repository(transport, directory, clock: clock).install(account: "a", expected: job(limit), credentials: nil, operationID: "one") else { Issue.record("expired mark still holds a place"); return }
+        guard case .failure(.backup(.unknownInstallsFull)) = await repository(transport, directory, clock: clock).install(account: "a", expected: job(limit + 1), credentials: nil, operationID: "two") else { Issue.record("second install admitted past the cap"); return }
+        #expect(installCount(transport) == 1)
+        let kept = try readRecord(directory)
+        #expect(kept.count == limit); #expect(!kept.contains { $0.jobID == "r0" }); #expect(kept.allSatisfy { $0.installRequested })
+        #expect(kept.first { $0.jobID == "r\(limit)" }?.markedAt == start)
     }
     @Test func oversizeImportIsRefusedBeforeCopying() async throws {
         let directory = try temporaryDirectory(); defer { try? FileManager.default.removeItem(at: directory) }

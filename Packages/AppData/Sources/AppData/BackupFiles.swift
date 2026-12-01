@@ -12,18 +12,22 @@ private final class BackupFileCancellation: Sendable {
 /// the authenticated archive names, and whether an installation was asked for and not definitely refused.
 /// `scope` is the open account a merge was installed into (absent for a new install); such an entry only carries the
 /// install mark, so a lost reply never leads to a second installation after a relaunch either.
+/// `markedAt` is when the install mark was set; a mark clears `BackupFiles.markLifetime` after it (rule 7, expiry).
 struct PendingRestore: Codable, Equatable, Sendable {
     let jobID: String
     var accountID: String?
     var merge: Bool?
     var scope: String? = nil
     var installRequested: Bool
+    var markedAt: Date? = nil
 }
 /// Bounded file work stays on one worker, outside the UI and Swift cooperative executor.
 final class BackupFiles: Sendable {
     let root: URL
+    /// The wall clock install marks are set and expired by; a mark must outlive a relaunch, so it is never a monotonic clock.
+    let now: @Sendable () -> Date
     private let worker = OperationQueue()
-    init(root: URL) { self.root = root; worker.maxConcurrentOperationCount = 1 }
+    init(root: URL, now: @escaping @Sendable () -> Date = { Date() }) { self.root = root; self.now = now; worker.maxConcurrentOperationCount = 1 }
     private func run<T: Sendable>(_ operation: @escaping @Sendable (BackupFileCancellation) throws -> T) async throws -> T {
         let cancellation = BackupFileCancellation()
         return try await withTaskCancellationHandler {
@@ -75,6 +79,29 @@ final class BackupFiles: Sendable {
     static let pendingLimit = 32
     /// The largest record read or written; a change that would write a larger record is refused, never truncated.
     static let pendingRecordBytes = 64 * 1024
+    /// An install mark clears this long after it was set: core's staging window (30 minutes) has then ended, so the job can
+    /// no longer be installed. That is positive evidence, and it covers removed accounts, process death and jobs that left
+    /// the listing. The 5 minutes beyond the window are a margin for clock and delivery skew.
+    static let markLifetime: TimeInterval = 35 * 60
+    /// Applies the expiry to every install mark, as of `now`. A mark without a set-time (a record from an earlier build) is
+    /// stamped with `now`, the time it is first read; a set-time in the future is treated as `now`. A mark at least
+    /// `markLifetime` old is cleared: an open account's entry only carries the mark and is removed, a new install's entry is
+    /// kept for listing without its mark. Nothing else is ever cleared here.
+    static func expireMarks(in entries: inout [PendingRestore], now: Date) {
+        entries = entries.compactMap { entry in
+            guard entry.installRequested else { return entry }
+            var entry = entry
+            if let set = entry.markedAt, set <= now {
+                guard now.timeIntervalSince(set) < markLifetime else {
+                    if entry.scope != nil { return nil }
+                    entry.installRequested = false; entry.markedAt = nil; return entry
+                }
+            } else {
+                entry.markedAt = now
+            }
+            return entry
+        }
+    }
     /// Makes room for one more entry in `entries` by dropping the oldest entries that hold no install mark. Returns false
     /// when there is no room without dropping a mark: the caller then leaves the entry out (or refuses the installation).
     static func makeRoom(in entries: inout [PendingRestore]) -> Bool {
@@ -86,17 +113,29 @@ final class BackupFiles: Sendable {
     }
     /// The pending restores, for listing only: an absent or unreadable record reads as none. Every change goes through
     /// `updatePendingRestores`, which refuses an unreadable record instead.
+    /// Expired marks are left out and a record from an earlier build is stamped; that change is written back when it can be.
     func pendingRestores() async -> [PendingRestore] {
-        (try? await run { [self] _ in try readPending() }) ?? []
+        (try? await run { [self] _ in
+            let current = try readPending()
+            var entries = current
+            Self.expireMarks(in: &entries, now: now())
+            if entries != current { try? writePending(entries) }
+            return entries
+        }) ?? []
     }
     /// Reads, changes and writes the pending restores in one step on the file worker, so no other read or write can land
     /// between them. A record that exists but cannot be read (a link, oversize, undecodable) is refused with `.localStorage`
-    /// and left as it is: it may hold an install mark. The record is written only when `change` altered it.
+    /// and left as it is: it may hold an install mark. `change` sees the record with expired marks already cleared (so the
+    /// mark cap counts live marks only), and a mark it sets without a set-time is stamped with the current time. The record
+    /// is written only when it changed.
     func updatePendingRestores<T: Sendable>(_ change: @escaping @Sendable (inout [PendingRestore]) throws -> T) async throws -> T {
         try await run { [self] _ in
             let current = try readPending()
             var entries = current
+            let time = now()
+            Self.expireMarks(in: &entries, now: time)
             let result = try change(&entries)
+            Self.expireMarks(in: &entries, now: time)
             if entries != current { try writePending(entries) }
             return result
         }
