@@ -73,7 +73,8 @@ public enum StreamLag {
 }
 
 /// The stream/iterator retains its native subscription independently of this handle.
-/// Explicit stop is clean termination; gaps and unexpected native failures remain errors.
+/// Explicit stop is clean termination; gaps and unexpected native failures remain errors. A terminal
+/// `stream.lagged` from the core ends the stream with `SubscriptionTerminated`.
 public final class EventSubscription: Sendable {
     public let stream: EventUpdates
     public let initialSnapshot: JSONValue
@@ -94,6 +95,8 @@ public final class EventSubscription: Sendable {
                 while !requestedStop.isRequested {
                     let events = try queue.poll()
                     for event in events {
+                        // A terminal close (app lock, failed permission check) ends the stream; no resubscription here.
+                        if let terminated = SubscriptionTerminated(frame: event) { throw terminated }
                         if event["kind"]?.string == "lagged" || StreamLag.resubscribes(event) { throw BridgeError.resyncRequired }
                         switch pair.continuation.yield(try BufferedEvent(event, budget: budget)) {
                         case .enqueued: break

@@ -30,8 +30,11 @@ public final class RepositoryObservation: Sendable {
 /// observer to reload (`.invalidated`). A subscription the SDK closed without being asked (`closed`, or a
 /// stream that simply ended) is not terminal either: the SDK can drop an unread subscription with a large
 /// backlog without a preceding lag notice, so the hub opens a fresh one from the head with a bounded backoff
-/// and every observer reloads. That never locks an account; the app lock reaches the shell through its own
-/// refusals. Any other failure is broadcast as `.failed` and ends all observers.
+/// and every observer reloads. That never locks an account.
+/// A terminal close from the core (`SubscriptionTerminated`: the account locked, or a permission check failed) is
+/// neither: no backoff reopens it; the scope stays closed with its observers registered, the locked account is
+/// reported on `terminations()`, and a fresh subscription opens only once `unlocked(account:)` names that account.
+/// Any other failure is broadcast as `.failed` and ends all observers.
 /// Observing a different scope ends the previous scope's observers before the new subscription opens.
 /// Whether one `unattended` call holds a count of `detached`.
 final class LeaseMark: Sendable { let flag = Mutex(false) }
@@ -85,6 +88,12 @@ public actor NativeUpdateSource {
     private var suspended = false
     /// Leases that keep the subscription closed (see `unattended`); nothing opens while this is above zero.
     private var detached = 0
+    /// A subscription the core closed for good, and the account its lock names (nil when the core named none and the
+    /// scope has no account). Its scope does not open again until that account is unlocked.
+    struct Termination: Equatable, Sendable { let scope: Scope; let account: String? }
+    private var terminated: Termination?
+    /// Readers of terminal closes; each receives the id of the account to show locked.
+    private var terminationReaders: [UUID: AsyncStream<String>.Continuation] = [:]
     public init(client: RamfluxClient) { self.client = client }
     /// Closes the native subscription before the SDK suspends; observers are kept.
     public func suspendForBackground() async {
@@ -145,6 +154,30 @@ public actor NativeUpdateSource {
     private func dropTransfer(_ id: UUID) { transfers[id] = nil }
     /// Number of live observers; for tests and diagnostics.
     public var observerCount: Int { observers.count }
+    /// Whether the core closed the current or last scope's subscription for good; for tests and diagnostics.
+    public var isTerminated: Bool { terminated != nil }
+    /// The account ids whose lock (or failed permission check) made the core close the subscription for good, in order.
+    /// Reading does not open a subscription; the stream ends when the caller stops reading.
+    public func terminations() -> AsyncStream<String> {
+        let id = UUID()
+        let pair = AsyncStream<String>.makeStream(bufferingPolicy: .bufferingNewest(8))
+        pair.continuation.onTermination = { [weak self] _ in Task { await self?.dropTerminationReader(id) } }
+        terminationReaders[id] = pair.continuation
+        return pair.stream
+    }
+    private func dropTerminationReader(_ id: UUID) { terminationReaders[id] = nil }
+    /// `account` was unlocked: a subscription the core closed for good because of that account is opened afresh (new
+    /// subscription, nothing carried over from the closed one), which tells every observer to reload. Any other
+    /// unlock leaves a terminated scope closed. Nothing happens when no termination is held.
+    public func unlocked(account: String) async {
+        await serialized { hub in await hub.reopenAfterUnlock(account) }
+    }
+    private func reopenAfterUnlock(_ account: String) async {
+        guard let held = terminated, held.account == nil || held.account == account else { return }
+        terminated = nil
+        EventDiagnostics.note("subscription termination cleared by unlock")
+        if subscription == nil, detached == 0, !suspended, scope != nil, !observers.isEmpty { await open() }
+    }
     /// Registers an observer. With `transientFrames`, the observation also carries the live
     /// `message.transient` frames of the account (bounded to the newest 32).
     public func observe(account: String, transientFrames: Bool = false) async -> RepositoryObservation {
@@ -181,7 +214,7 @@ public actor NativeUpdateSource {
         if observers.isEmpty { await close(finishing: false); scope = nil }
     }
     private func open() async {
-        guard !suspended, detached == 0, let scope, !observers.isEmpty else { return }
+        guard !suspended, detached == 0, let scope, !observers.isEmpty, terminated?.scope != scope else { return }
         do {
             try await client.resetEvents()
             let filter = try SubscriptionFilter(accountID: scope.accountID, topics: scope.topics, attendedFrontend: true)
@@ -226,6 +259,14 @@ public actor NativeUpdateSource {
     private func recover(epoch current: UInt64, failure: (any Error)?) async {
         guard current == epoch else { return }
         EventDiagnostics.note("subscription ended epoch=\(current) failure=\(failure.map { String(describing: type(of: $0)) } ?? "none")")
+        if let ended = failure as? SubscriptionTerminated, let scope {
+            // Terminal: no automatic resubscription. Observers stay registered and reload once the unlock reopens it.
+            await close(finishing: false)
+            resyncs = 0; closes = 0
+            terminated = Termination(scope: scope, account: ended.account ?? scope.accountID)
+            if let account = ended.account ?? scope.accountID { for reader in terminationReaders.values { reader.yield(account) } }
+            return
+        }
         let wait: Duration
         // A subscription that stayed open for a while before the SDK closed it starts the count again.
         if let openedAt, ContinuousClock.now - openedAt >= Self.closeQuietPeriod { closes = 0 }

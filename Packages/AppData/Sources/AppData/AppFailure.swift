@@ -203,6 +203,8 @@ public enum AppFailure: Error, Sendable, Equatable {
             default: EventDiagnostics.note("refusal code \(failure.rawCode)"); return .sdkRefusal(failure.rawCode)
             }
         }
+        // The core closed a subscription because the account locked (or a permission check failed).
+        if error is SubscriptionTerminated { return .locked }
         if let bridge = error as? BridgeError {
             switch bridge {
             case .resyncRequired: return .resyncRequired

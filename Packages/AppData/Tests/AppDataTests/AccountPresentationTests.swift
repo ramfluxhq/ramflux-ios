@@ -174,6 +174,43 @@ import RamfluxCore
         #expect(snapshot.accounts.first { $0.id == "a" }?.isLocked == true)
     }
 
+    /// A terminal close of A's subscription keeps it closed through activations that find A locked; the activation that finds A
+    /// open again (the unlock) opens a fresh subscription. Configuring the lock while open never reopens anything.
+    @Test func terminalCloseResubscribesOnlyAfterTheUnlock() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let core = ScriptedCore()
+        core.set(["a": .openLockOn, "b": .open], active: "a")
+        let client = RamfluxClient(transport: core)
+        let hub = NativeUpdateSource(client: client)
+        let repository = NativeSessionRepository(client: client, dataRoot: root, updates: hub)
+        var closes = await repository.subscriptionTerminations().makeAsyncIterator()
+        _ = try #require(await repository.activate().value)
+        let observation = await hub.observe(account: "a")
+        var updates = observation.stream.makeAsyncIterator()
+        #expect(await updates.next() == .invalidated)
+        #expect(core.subscriptions == 1)
+        // A configure while open is only a flag change: no close, no reopen.
+        await repository.appLockConfigured(enabled: true)
+        #expect(core.subscriptions == 1)
+        core.set(["a": .engaged, "b": .open], active: "a")
+        core.pushTerminal(account: "a", locked: "a")
+        #expect(await closes.next() == "a")
+        // The shell reads the session again: A is covered and its subscription stays closed.
+        var snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "a" && snapshot.appLocked)
+        #expect(core.subscriptions == 1)
+        // The unlock: the next activation finds A open and the subscription opens afresh.
+        core.set(["a": .openLockOn, "b": .open], active: "a")
+        snapshot = try #require(await repository.activate().value)
+        #expect(snapshot.activeAccountID == "a" && !snapshot.appLocked)
+        #expect(core.subscriptions == 2)
+        #expect(await !hub.isTerminated)
+        #expect(await updates.next() == .invalidated)
+        await observation.stop()
+    }
+
     /// With only the held account open in the core, leaving its cover lands on the picker (two listed) and stays there.
     @Test func leavingTheCoverWithNoOtherOpenAccountShowsTheAccountList() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -203,8 +240,17 @@ private extension RepositoryResult {
 private struct NoCancellation: CancellationHandle { func cancel() {} }
 /// A core that answers `account.list` and the app-lock calls from a scripted state, and records which accounts' locks were read.
 private final class ScriptedCore: CoreTransport {
-    private struct State { var accounts: [(String, AccountPresentationTests.Class)] = []; var active: String?; var reads: [String] = []; var methods: [(method: String, account: String?)] = [] }
+    private struct State { var accounts: [(String, AccountPresentationTests.Class)] = []; var active: String?; var reads: [String] = []; var methods: [(method: String, account: String?)] = []; var queues: [PushQueue] = [] }
     private let state = Mutex(State())
+    /// Native subscriptions opened so far.
+    var subscriptions: Int { state.withLock { $0.queues.count } }
+    /// The core closes the newest subscription with its terminal notice.
+    func pushTerminal(account: String, locked: String?) {
+        var body: [String: JSONValue] = ["reason": .string("app_locked"), "terminal": .bool(true), "resubscribe": .bool(true), "last_delivered_seq": .null]
+        if let locked { body["locked_account_id"] = .string(locked) }
+        state.withLock { $0.queues.last }?.push(.object(["kind": .string("event"), "method": .string("stream.lagged"), "ok": .bool(false),
+                                                          "account_id": .string(account), "body": .object(body)]))
+    }
     var lockReads: [String] { state.withLock { $0.reads } }
     /// Every call other than `account.list`, by method and request account.
     var methods: [(method: String, account: String?)] { state.withLock { $0.methods } }
@@ -247,5 +293,20 @@ private final class ScriptedCore: CoreTransport {
     func resume() throws {}
     func close() throws {}
     func resetEvents() throws {}
-    func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { throw BridgeError.invalidInput }
+    func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue {
+        let queue = PushQueue(); state.withLock { $0.queues.append(queue) }; return queue
+    }
+}
+/// A native subscription the test feeds one frame at a time.
+private final class PushQueue: EventQueue {
+    let initialSnapshot: JSONValue = .object([:])
+    private let pending = Mutex<[JSONValue]>([])
+    private let closed = Mutex(false)
+    func push(_ frame: JSONValue) { pending.withLock { $0.append(frame) } }
+    func poll() throws -> [JSONValue] {
+        if closed.withLock({ $0 }) { throw BridgeError.closed }
+        if let next = pending.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { return [next] }
+        usleep(5_000); return []
+    }
+    func cancel() { closed.withLock { $0 = true } }
 }

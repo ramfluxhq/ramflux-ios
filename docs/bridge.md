@@ -99,7 +99,10 @@ active account and multicasts to any number of `RepositoryObservation`s:
   and sends `.invalidated` to every observer so each reloads from read models. After
   four consecutive resubscriptions without a delivered event it reports `.failed`. A
   `stream.lagged` frame whose reason is in `StreamLag.resubscribeReasons` (`backlog_overflow`) is
-  handled the same way; the terminal `app_locked` close is delivered as before and reopens nothing.
+  handled the same way. The terminal close (`terminal:true`, reason `app_locked`) is not: the stream
+  ends with `SubscriptionTerminated`, the scope stays closed with its observers kept (no backoff
+  reopens it), the account is reported on `terminations()` so the shell shows its lock, and a fresh
+  subscription from the head opens only once an activation or selection finds that account open.
 - A subscription the SDK closes without being asked (`closed`, or a stream that ends without an
   error) is not terminal either: the SDK can drop an unread subscription with a large backlog
   without a lag notice first. The hub opens a fresh subscription from the head after a bounded

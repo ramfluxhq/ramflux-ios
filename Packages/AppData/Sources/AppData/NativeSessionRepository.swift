@@ -108,6 +108,8 @@ public actor NativeSessionRepository: SessionRepository {
             // The suspend armed the deadline of every open account; the presented one was told above, the others now.
             await otherAccounts(.foreground, in: value.accounts, except: value.activeAccountID)
             guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
+            // The shown account is open: a subscription the core closed for good on its lock opens afresh now.
+            if !value.appLocked, let open = value.activeAccountID { await updates?.unlocked(account: open) }
             // Card sessions come back only once the app-lock decision is known: an engaged lock keeps them suspended.
             if value.appLocked { forgetCards(account: value.activeAccountID) } else { await resumeCards() }
             publish(value); return .success(value)
@@ -310,6 +312,12 @@ public actor NativeSessionRepository: SessionRepository {
         catch { let failure = AppFailure.map(error); if epoch == revision { publish(SessionSnapshot(phase: .failed(failure))) }; outcome = .failure(failure) }
         return outcome
     }
+    /// Terminal subscription closes from the event hub (none without a hub). Configuring the app lock while unlocked no
+    /// longer closes the subscription, so nothing here reopens it after a configure.
+    public func subscriptionTerminations() async -> AsyncStream<String> {
+        guard let updates else { return AsyncStream { $0.finish() } }
+        return await updates.terminations()
+    }
     /// The app lock of the active account was configured in Settings: the flag the shell reads follows at once.
     public func appLockConfigured(enabled: Bool) async {
         publish(SessionSnapshot(phase: current.phase, accounts: current.accounts, activeAccountID: current.activeAccountID, appLocked: current.appLocked, appLockEnabled: enabled))
@@ -322,6 +330,7 @@ public actor NativeSessionRepository: SessionRepository {
             do { try Self.validateMutation(result) } catch { return .failure(.outcomeUnknown) }
             guard epoch == revision, !Task.isCancelled else { return .failure(.outcomeUnknown) }
             let snapshot = try await withAppLock(SessionSnapshot(phase: .ready, accounts: current.accounts, activeAccountID: id))
+            if !snapshot.appLocked { await updates?.unlocked(account: id) }
             publish(snapshot); return .success(snapshot)
         } catch where AppFailure.isAppLocked(error) {
             return await raiseAppLock(account: id, epoch: epoch)

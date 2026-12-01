@@ -207,19 +207,35 @@ private func waitFor(_ condition: @Sendable () -> Bool) async {
         #expect(await source.observerCount == 1)
         await observation.stop()
     }
-    @Test func theTerminalAppLockedCloseIsDeliveredAsBeforeAndDoesNotReopen() async {
-        let factory = QueueFactory()
-        let transport = ProxyTransport(onSubscribe: { _ in factory.make() }) { _ in .object([:]) }
+    @Test func theResubscribeBackoffReopensACloseAndABacklogOverflowButNeverATerminalAppLockedClose() async {
+        let factory = QueueFactory(), resets = Mutex(0)
+        let transport = ProxyTransport(onReset: { resets.withLock { $0 += 1 } }, onSubscribe: { _ in factory.make() }) { _ in .object([:]) }
         let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+        var closes = await source.terminations().makeAsyncIterator()
         let observation = await source.observe(account: "A")
         var updates = observation.stream.makeAsyncIterator(); _ = await updates.next()
+        // A backlog_overflow lag notice and an SDK close both reopen from the head.
+        factory.last?.push([.object(["kind": .string("event"), "method": .string("stream.lagged"), "body": .object(["reason": .string("backlog_overflow")])])])
+        await waitFor { factory.count == 2 }
+        #expect(factory.count == 2); #expect(await updates.next() == .invalidated)
+        factory.last?.closeNatively()
+        await waitFor { factory.count == 3 }
+        #expect(factory.count == 3); #expect(await updates.next() == .invalidated)
+        // The terminal app_locked close is not a resubscribe signal: it is reported, the observer is kept, and no backoff
+        // step reopens it.
         let locked: JSONValue = .object(["kind": .string("event"), "method": .string("stream.lagged"), "account_id": .string("A"),
             "body": .object(["terminal": .bool(true), "reason": .string("app_locked")])])
         #expect(!StreamLag.resubscribes(locked))
         factory.last?.push([locked])
+        #expect(await closes.next() == "A")
+        #expect(await source.isTerminated)
+        try? await Task.sleep(for: NativeUpdateSource.closeBackoff(attempt: 2) + .milliseconds(300))
+        #expect(factory.count == 3); #expect(resets.withLock { $0 } == 3)
+        #expect(await source.observerCount == 1)
+        // Only the unlock of A opens a fresh subscription.
+        await source.unlocked(account: "A")
+        #expect(factory.count == 4); #expect(await !source.isTerminated)
         #expect(await updates.next() == .invalidated)
-        try? await Task.sleep(for: .milliseconds(100))
-        #expect(factory.count == 1)
         await observation.stop()
     }
     @Test func repeatedResyncWithoutDeliveryFailsEveryObserver() async {
@@ -264,5 +280,83 @@ private func waitFor(_ condition: @Sendable () -> Bool) async {
         var next = new.stream.makeAsyncIterator(); #expect(await next.next() == .invalidated)
         #expect(Array(trace.snapshot().prefix(6)) == ["reset", "subscribe:A", "finish-start:A", "finish-end:A", "reset", "subscribe:B"])
         await new.stop()
+    }
+    // MARK: terminal close (`stream.lagged`, `terminal:true`, `reason:"app_locked"`)
+    private static func terminal(account: String, locked: String?) -> JSONValue {
+        var body: [String: JSONValue] = ["reason": .string("app_locked"), "terminal": .bool(true), "resubscribe": .bool(true), "last_delivered_seq": .null]
+        if let locked { body["locked_account_id"] = .string(locked) }
+        return .object(["kind": .string("event"), "sdk_api": .string("stream"), "method": .string("stream.lagged"), "ok": .bool(false), "seq": .null,
+                        "account_id": .string(account), "error": .object(["code": .string("app_locked")]), "body": .object(body)])
+    }
+    @Test(arguments: [Optional("A"), nil])
+    func terminalCloseHoldsTheScopeClosedUntilTheAccountIsUnlocked(locked: String?) async {
+        let factory = QueueFactory(), resets = Mutex(0)
+        let transport = ProxyTransport(onReset: { resets.withLock { $0 += 1 } }, onSubscribe: { _ in factory.make() }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+        var closes = await source.terminations().makeAsyncIterator()
+        let observation = await source.observe(account: "A")
+        var updates = observation.stream.makeAsyncIterator()
+        #expect(await updates.next() == .invalidated)
+        factory.last?.push([Self.terminal(account: "A", locked: locked)])
+        // The lock is reported for A (named, or the subscription's own account), and the subscription is marked terminated.
+        #expect(await closes.next() == "A")
+        #expect(await source.isTerminated)
+        await waitFor { factory.last?.finished.withLock { $0 } == true }
+        // No automatic resubscription, and the observer is kept (no failure is broadcast).
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(factory.count == 1); #expect(resets.withLock { $0 } == 1)
+        #expect(await source.observerCount == 1)
+        // A background round trip and an unlock of another account leave it closed.
+        await source.suspendForBackground(); await source.resumeAfterBackground()
+        await source.unlocked(account: "B")
+        #expect(factory.count == 1); #expect(await source.isTerminated)
+        // The unlock of A opens a fresh subscription (reset first, nothing carried over) and tells the observer to reload.
+        await source.unlocked(account: "A")
+        #expect(factory.count == 2); #expect(resets.withLock { $0 } == 2)
+        #expect(await !source.isTerminated)
+        #expect(await updates.next() == .invalidated)
+        factory.last?.push([changed])
+        #expect(await updates.next() == .invalidated)
+        await observation.stop()
+    }
+    @Test func terminalCloseOfOneAccountLeavesAnotherAccountsSubscriptionOpen() async {
+        let factory = QueueFactory(), filters = Mutex<[String?]>([])
+        let transport = ProxyTransport(onSubscribe: { filter in filters.withLock { $0.append(filter.accountID) }; return factory.make() }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+        var closes = await source.terminations().makeAsyncIterator()
+        let first = await source.observe(account: "A")
+        var a = first.stream.makeAsyncIterator(); _ = await a.next()
+        factory.last?.push([Self.terminal(account: "A", locked: "A")])
+        #expect(await closes.next() == "A")
+        // Switching to B opens B's subscription at once: only A's scope waits for A's unlock.
+        let second = await source.observe(account: "B")
+        var b = second.stream.makeAsyncIterator()
+        #expect(await b.next() == .invalidated)
+        #expect(filters.withLock { $0 } == ["A", "B"])
+        factory.last?.push([changed])
+        #expect(await b.next() == .invalidated)
+        // Back on A while A is still locked: nothing opens until A is unlocked.
+        await second.stop()
+        let again = await source.observe(account: "A")
+        #expect(factory.count == 2)
+        await source.unlocked(account: "A")
+        #expect(factory.count == 3); #expect(filters.withLock { $0 } == ["A", "B", "A"])
+        await again.stop(); await first.stop()
+    }
+    @Test func nonTerminalLagEventKeepsTheOldBehaviour() async {
+        let factory = QueueFactory()
+        let transport = ProxyTransport(onSubscribe: { _ in factory.make() }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+        let observation = await source.observe(account: "A")
+        var updates = observation.stream.makeAsyncIterator(); _ = await updates.next()
+        // A `stream.lagged` event without `terminal:true` is an ordinary event: observers reload, the subscription stays.
+        factory.last?.push([.object(["kind": .string("event"), "method": .string("stream.lagged"), "body": .object(["last_delivered_seq": .number(3)])])])
+        #expect(await updates.next() == .invalidated)
+        #expect(factory.count == 1); #expect(await !source.isTerminated)
+        // The bridge's lag kind still resubscribes automatically.
+        factory.last?.push([.object(["kind": .string("lagged")])])
+        await waitFor { factory.count == 2 }
+        #expect(factory.count == 2); #expect(await !source.isTerminated)
+        await observation.stop()
     }
 }
