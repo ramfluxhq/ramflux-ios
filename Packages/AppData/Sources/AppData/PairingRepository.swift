@@ -21,8 +21,8 @@ public protocol PairingRepository: Sendable {
 
 public struct NativePairingRepository: PairingRepository {
     private let gateway: ProxyGateway
-    /// The rights a linked device receives (the reference caller's default set).
-    static let capabilities = ["message", "register", "sync"]
+    /// The rights a linked device receives: every capability, so the owner's own new device can take calls and join groups.
+    static let capabilities = ["call", "group", "message", "register", "sync"]
     /// The device lease: the SDK's maximum branch lease (`MAX_BRANCH_LEASE_SECONDS`, 30 days).
     static let leaseSeconds: UInt64 = 2_592_000
     private let now: @Sendable () -> Date
