@@ -27,7 +27,11 @@ public final class RepositoryObservation: Sendable {
 /// backup job stream used before any account exists), multicast to every observer.
 /// The subscription opens with the first observer and stops with the last. A queue overflow, lag
 /// notification or byte-credit exhaustion (`resyncRequired`) resubscribes automatically and tells every
-/// observer to reload (`.invalidated`); any other failure is broadcast as `.failed` and ends all observers.
+/// observer to reload (`.invalidated`). A subscription the SDK closed without being asked (`closed`, or a
+/// stream that simply ended) is not terminal either: the SDK can drop an unread subscription with a large
+/// backlog without a preceding lag notice, so the hub opens a fresh one from the head with a bounded backoff
+/// and every observer reloads. That never locks an account; the app lock reaches the shell through its own
+/// refusals. Any other failure is broadcast as `.failed` and ends all observers.
 /// Observing a different scope ends the previous scope's observers before the new subscription opens.
 /// Whether one `unattended` call holds a count of `detached`.
 final class LeaseMark: Sendable { let flag = Mutex(false) }
@@ -55,6 +59,14 @@ public actor NativeUpdateSource {
     static let backupJobTopic = "account.backup.job.changed"
     /// Consecutive resubscriptions without a delivered event before the hub reports a failure.
     static let resyncLimit = 4
+    /// Consecutive reopens after the SDK closed the subscription before the hub reports a failure. A subscription
+    /// that delivered an event, or stayed open for `closeQuietPeriod`, starts the count again.
+    static let closeLimit = 6
+    static let closeQuietPeriod: Duration = .seconds(30)
+    /// The wait before reopen `attempt` (1-based) after the SDK closed the subscription: 250 ms doubling, at most 4 s.
+    static func closeBackoff(attempt: Int) -> Duration {
+        .milliseconds(min(250 << min(max(attempt - 1, 0), 4), 4_000))
+    }
     private let client: RamfluxClient
     private var scope: Scope?
     private var observers: [UUID: AsyncStream<RepositoryUpdate>.Continuation] = [:]
@@ -65,6 +77,8 @@ public actor NativeUpdateSource {
     private var pump: Task<Void, Never>?
     private var epoch: UInt64 = 0
     private var resyncs = 0
+    private var closes = 0
+    private var openedAt: ContinuousClock.Instant?
     private var tail: Task<Void, Never>?
     /// The SDK is suspended for the background: observers stay registered and the subscription reopens
     /// on resume, which invalidates every observer once so each screen re-reads what changed meanwhile.
@@ -80,7 +94,7 @@ public actor NativeUpdateSource {
     public func resumeAfterBackground() async {
         await serialized { hub in await hub.unpause() }
     }
-    private func pause() async { suspended = true; resyncs = 0; await close(finishing: false) }
+    private func pause() async { suspended = true; resyncs = 0; closes = 0; await close(finishing: false) }
     private func unpause() async {
         guard suspended else { return }
         suspended = false
@@ -173,7 +187,7 @@ public actor NativeUpdateSource {
             let filter = try SubscriptionFilter(accountID: scope.accountID, topics: scope.topics, attendedFrontend: true)
             let opened = try await client.events(filter)
             epoch &+= 1; let current = epoch
-            subscription = opened
+            subscription = opened; openedAt = .now
             EventDiagnostics.note("subscription open epoch=\(current) observers=\(observers.count)")
             pump = Task { [weak self] in
                 do {
@@ -189,11 +203,11 @@ public actor NativeUpdateSource {
         let stopping = subscription, joining = pump
         subscription = nil; pump = nil
         stopping?.cancel(); await stopping?.stop(); await joining?.value
-        if finishing { for continuation in observers.values { continuation.finish() }; observers.removeAll(); finishTransients(); resyncs = 0 }
+        if finishing { for continuation in observers.values { continuation.finish() }; observers.removeAll(); finishTransients(); resyncs = 0; closes = 0 }
     }
     private func delivered(_ frame: JSONValue, epoch current: UInt64) {
         guard current == epoch else { return }
-        resyncs = 0
+        resyncs = 0; closes = 0
         let topic = frame["method"]?.string ?? frame["topic"]?.string
         EventDiagnostics.note("frame topic=\(topic ?? "?") epoch=\(current) observers=\(observers.count)")
         if topic == Self.transferTopic {
@@ -212,22 +226,41 @@ public actor NativeUpdateSource {
     private func recover(epoch current: UInt64, failure: (any Error)?) async {
         guard current == epoch else { return }
         EventDiagnostics.note("subscription ended epoch=\(current) failure=\(failure.map { String(describing: type(of: $0)) } ?? "none")")
-        let resync = (failure as? BridgeError) == .resyncRequired || (failure as? CoreFailure)?.code == .resyncRequired
-        guard resync, resyncs < Self.resyncLimit else {
+        let wait: Duration
+        // A subscription that stayed open for a while before the SDK closed it starts the count again.
+        if let openedAt, ContinuousClock.now - openedAt >= Self.closeQuietPeriod { closes = 0 }
+        switch Self.ending(failure) {
+        case .resync where resyncs < Self.resyncLimit:
+            resyncs += 1; wait = .milliseconds(25 * resyncs)
+        case .closed where closes < Self.closeLimit:
+            closes += 1; wait = Self.closeBackoff(attempt: closes)
+            EventDiagnostics.note("subscription closed by the SDK; reopening from the head attempt=\(closes)")
+        default:
             await close(finishing: false)
             if let failure { fail(AppFailure.map(failure)) } else { finishAll() }
             return
         }
-        resyncs += 1
         await close(finishing: false)
-        try? await Task.sleep(for: .milliseconds(25 * resyncs))
+        try? await Task.sleep(for: wait)
+        // A pause, a lease or a scope change that ran during the wait owns the subscription now.
+        guard subscription == nil, !suspended, detached == 0 else { return }
         await open()
+    }
+    /// How a subscription ended that nobody asked to stop.
+    enum Ending: Equatable { case resync, closed, failed }
+    /// Resync (overflow, lag, credit exhaustion, and a lag notice with reason `backlog_overflow`) and a close by the SDK
+    /// (`closed`, or an end without an error) both reopen from the head; anything else is a failure.
+    static func ending(_ failure: (any Error)?) -> Ending {
+        guard let failure else { return .closed }
+        if (failure as? BridgeError) == .resyncRequired || (failure as? CoreFailure)?.code == .resyncRequired { return .resync }
+        if (failure as? BridgeError) == .closed || (failure as? CoreFailure)?.code == .closed { return .closed }
+        return .failed
     }
     private func broadcast(_ update: RepositoryUpdate) { for continuation in observers.values { continuation.yield(update) } }
     private func fail(_ failure: AppFailure) { broadcast(.failed(failure)); finishAll() }
     private func finishAll() {
         for continuation in observers.values { continuation.finish() }
-        observers.removeAll(); finishTransients(); scope = nil; resyncs = 0
+        observers.removeAll(); finishTransients(); scope = nil; resyncs = 0; closes = 0
     }
     private func finishTransients() { for continuation in transients.values { continuation.finish() }; transients.removeAll() }
     deinit { subscription?.cancel(); pump?.cancel() }

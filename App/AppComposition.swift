@@ -463,6 +463,11 @@ import Push
     }
     #endif
     private func accountLocked() { unlockedAccount = nil; banner = nil; callService.stop() }
+    /// The device is locking (protected data becomes unavailable): the open accounts' app-lock deadlines are armed while the
+    /// SDK still runs. Never blocks the main thread; failures are logged by the repository.
+    func deviceLocked() {
+        Task { [session = repositories.session] in await session.deviceLocked() }
+    }
     /// The scene is active again: the SDK resumed without asking for anything and the account stayed
     /// unlocked, so a send the suspension interrupted (it completes as suspended and stays queued) is
     /// flushed again with its operation id once the session is back.

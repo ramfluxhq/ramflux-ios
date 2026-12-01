@@ -12,10 +12,13 @@ public protocol SessionRepository: Sendable {
     /// The user left the app-lock cover of `account` for the account list. The account stays locked and its session is not
     /// opened; the snapshot names no open account and lists `account` as a locked row. Refused unless the cover binds to it.
     func leaveAppLock(account: String) async -> RepositoryResult<SessionSnapshot>
+    /// The device locked while the app runs: the open accounts' app-lock deadlines are armed (`device_locked`).
+    func deviceLocked() async
 }
 
 public extension SessionRepository {
     func appLockConfigured(enabled: Bool) async {}
+    func deviceLocked() async {}
     /// Fails closed: a repository that cannot leave the cover keeps it up.
     func leaveAppLock(account: String) async -> RepositoryResult<SessionSnapshot> { .failure(.locked) }
 }

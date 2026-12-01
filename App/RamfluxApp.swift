@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import SwiftUI
+import UIKit
 import FeatureAppShell
 import AppData
 import FeatureOnboarding
@@ -94,6 +95,8 @@ import RFDesign
                 .onAppear { composition.permissions.send(phase == .active ? .foreground : .sceneInactive); composition.startPreferences(); coordinator.send(phase == .active ? .appeared : .sceneInactive) }
                 .onDisappear { coordinator.send(.disappeared) }
                 .onOpenURL { coordinator.send(.deepLink($0)) }
+                // The device locked: the app-lock lifecycle `device_locked` (background and foreground follow the scene phase below).
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)) { _ in composition.deviceLocked() }
                 // The lock and privacy cover lives in the window, above every sheet and pushed screen; sheets are dismissed as it rises.
                 .onChange(of: coverWanted, initial: true) { _, wanted in
                     if wanted { composition.dismissPresentedSheets() }

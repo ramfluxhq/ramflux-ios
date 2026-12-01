@@ -97,7 +97,16 @@ active account and multicasts to any number of `RepositoryObservation`s:
 - A lag notification, queue overflow or byte-credit exhaustion (`resyncRequired`)
   never reaches features as a failure: the hub stops the stream, resets, resubscribes
   and sends `.invalidated` to every observer so each reloads from read models. After
-  four consecutive resubscriptions without a delivered event it reports `.failed`.
+  four consecutive resubscriptions without a delivered event it reports `.failed`. A
+  `stream.lagged` frame whose reason is in `StreamLag.resubscribeReasons` (`backlog_overflow`) is
+  handled the same way; the terminal `app_locked` close is delivered as before and reopens nothing.
+- A subscription the SDK closes without being asked (`closed`, or a stream that ends without an
+  error) is not terminal either: the SDK can drop an unread subscription with a large backlog
+  without a lag notice first. The hub opens a fresh subscription from the head after a bounded
+  backoff (250 ms doubling, at most 4 s) and sends `.invalidated` to every observer. It never locks
+  an account and is not the app lock. After six such reopens in a row (counted again after a
+  delivered event or 30 s open) it reports `.failed`. The native poll runs on its own queue and never
+  waits for a reader, so a slow screen cannot stall the subscription.
 - Observing a different account finishes the previous account's observers and joins
   their native stop before resetting and subscribing for the new account.
 - Transient frames: `observe(account:transientFrames: true)` also returns `observation.transient`, an

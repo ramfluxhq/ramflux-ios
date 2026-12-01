@@ -105,6 +105,9 @@ public actor NativeSessionRepository: SessionRepository {
             guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
             let value = try await present(snapshot.value)
             guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
+            // The suspend armed the deadline of every open account; the presented one was told above, the others now.
+            await otherAccounts(.foreground, in: value.accounts, except: value.activeAccountID)
+            guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
             // Card sessions come back only once the app-lock decision is known: an engaged lock keeps them suspended.
             if value.appLocked { forgetCards(account: value.activeAccountID) } else { await resumeCards() }
             publish(value); return .success(value)
@@ -144,6 +147,27 @@ public actor NativeSessionRepository: SessionRepository {
         guard let account = value.activeAccountID else { return value }
         let record = try await foregroundLock(account)
         return SessionSnapshot(phase: value.phase, accounts: value.accounts, activeAccountID: value.activeAccountID, appLocked: record.state == .locked, appLockEnabled: record.enabled)
+    }
+    /// Best effort: the app-lock lifecycle `phase` for every open account listed in `accounts` other than `except`, inside one
+    /// lease of the event hub (core refuses app-lock calls for another account on an attended connection). A refusal is
+    /// logged and changes nothing here: the account's own lock decides when it is shown again.
+    private func otherAccounts(_ phase: AppLockPhase, in accounts: [AccountRecord], except: String?) async {
+        let others = accounts.filter { !$0.isLocked && $0.id != except }.map(\.id)
+        guard !others.isEmpty else { return }
+        let service = appLock
+        _ = try? await leased(for: nil) {
+            for account in others {
+                do { _ = try await service.lifecycle(account: account, phase) }
+                catch { EventDiagnostics.failed("app lock lifecycle \(phase.rawValue) of another account", error) }
+            }
+        }
+    }
+    /// The device locked (protected data is about to become unavailable): every open account gets the `device_locked`
+    /// lifecycle, which arms an enabled app lock's deadline as the background does. Only while the SDK runs: the suspend
+    /// already armed every enabled lock, and a suspended SDK refuses calls. An account behind its cover is left alone.
+    public func deviceLocked() async {
+        guard current.phase == .ready, await lifecycle.state == .running else { return }
+        await otherAccounts(.deviceLocked, in: current.accounts, except: current.appLocked ? current.activeAccountID : nil)
     }
     /// The app lock of an open account, with the foreground lifecycle sent when it is not engaged.
     private func foregroundLock(_ account: String) async throws -> AppLockRecord {
@@ -272,6 +296,8 @@ public actor NativeSessionRepository: SessionRepository {
                 catch { EventDiagnostics.failed("app lock lifecycle at background", error) }
             }
         }
+        // The other open accounts too: the SDK suspend arms them as well, but a suspend refused as busy (a live call) does not.
+        if epoch == revision { await otherAccounts(.background, in: current.accounts, except: current.activeAccountID) }
         guard epoch == revision else { return .failure(.busy) }
         // Card sessions are suspended while the SDK still runs; the client suspend below refuses card calls.
         suspendCards()

@@ -60,6 +60,18 @@ public struct EventUpdates: AsyncSequence, Sendable {
     public func makeAsyncIterator() -> AsyncIterator { AsyncIterator(iterator: stream.makeAsyncIterator(), lifetime: lifetime) }
 }
 
+/// In-band lag notices that end the subscription without being terminal.
+public enum StreamLag {
+    /// The reasons of a `stream.lagged` frame after which the subscription is opened again from the head and every reader
+    /// reloads. `backlog_overflow`: the SDK dropped an unread subscription whose backlog grew too large. The terminal
+    /// `app_locked` close is not one of them: it is delivered as it was, and the app lock handles it.
+    public static let resubscribeReasons: Set<String> = ["backlog_overflow"]
+    public static func resubscribes(_ frame: JSONValue) -> Bool {
+        guard frame["method"]?.string == "stream.lagged", let reason = frame["body"]?["reason"]?.string else { return false }
+        return resubscribeReasons.contains(reason)
+    }
+}
+
 /// The stream/iterator retains its native subscription independently of this handle.
 /// Explicit stop is clean termination; gaps and unexpected native failures remain errors.
 public final class EventSubscription: Sendable {
@@ -82,7 +94,7 @@ public final class EventSubscription: Sendable {
                 while !requestedStop.isRequested {
                     let events = try queue.poll()
                     for event in events {
-                        if event["kind"]?.string == "lagged" { throw BridgeError.resyncRequired }
+                        if event["kind"]?.string == "lagged" || StreamLag.resubscribes(event) { throw BridgeError.resyncRequired }
                         switch pair.continuation.yield(try BufferedEvent(event, budget: budget)) {
                         case .enqueued: break
                         case .dropped: throw BridgeError.resyncRequired

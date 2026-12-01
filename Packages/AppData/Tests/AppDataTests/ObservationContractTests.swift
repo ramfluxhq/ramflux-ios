@@ -37,12 +37,17 @@ private final class ScriptedQueue: EventQueue {
     func poll() throws -> [JSONValue] {
         while true {
             if closed.withLock({ $0 }) { throw BridgeError.closed }
+            if nativelyClosed() { throw CoreFailure(code: CoreErrorCode.closed.rawValue, effect: .none) }
             if let next = pending.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { return next }
             _ = signal.wait(timeout: .now() + 0.05)
         }
     }
     func cancel() { closed.withLock { $0 = true }; signal.signal() }
     func finish() throws { finished.withLock { $0 = true } }
+    /// The SDK closes the subscription by itself (no stop was asked): the next poll fails with `closed` (26).
+    func closeNatively() { push([]); nativeClose.withLock { $0 = true }; signal.signal() }
+    private let nativeClose = Mutex(false)
+    fileprivate func nativelyClosed() -> Bool { nativeClose.withLock { $0 } }
 }
 private final class QueueFactory: Sendable {
     let queues = Mutex<[ScriptedQueue]>([])
@@ -159,6 +164,63 @@ private func waitFor(_ condition: @Sendable () -> Bool) async {
         #expect(await a.next() == .invalidated); #expect(await b.next() == .invalidated)
         #expect(await source.observerCount == 2)
         await first.stop(); await second.stop()
+    }
+    @Test func aSubscriptionTheSDKClosedReopensFromTheHeadAndEveryObserverReloads() async {
+        let factory = QueueFactory(), resets = Mutex(0)
+        let transport = ProxyTransport(onReset: { resets.withLock { $0 += 1 } }, onSubscribe: { _ in factory.make() }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+        let first = await source.observe(account: "A"), second = await source.observe(account: "A")
+        var a = first.stream.makeAsyncIterator(), b = second.stream.makeAsyncIterator()
+        _ = await a.next(); _ = await b.next()
+        let started = ContinuousClock.now
+        // "local bus closed" with no lag notice before it: not terminal, and not the app lock.
+        factory.last?.closeNatively()
+        await waitFor { factory.count == 2 }
+        #expect(factory.count == 2); #expect(resets.withLock { $0 } == 2)
+        // The first reopen waits the first backoff step.
+        #expect(ContinuousClock.now - started >= NativeUpdateSource.closeBackoff(attempt: 1))
+        #expect(await a.next() == .invalidated); #expect(await b.next() == .invalidated)
+        factory.last?.push([changed])
+        #expect(await a.next() == .invalidated); #expect(await b.next() == .invalidated)
+        #expect(await source.observerCount == 2)
+        await first.stop(); await second.stop()
+    }
+    @Test func theCloseBackoffIsBoundedAndTheEndingsAreToldApart() {
+        #expect((1...8).map { NativeUpdateSource.closeBackoff(attempt: $0) } == [250, 500, 1_000, 2_000, 4_000, 4_000, 4_000, 4_000].map { Duration.milliseconds($0) })
+        #expect(NativeUpdateSource.ending(nil) == .closed)
+        #expect(NativeUpdateSource.ending(BridgeError.closed) == .closed)
+        #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.closed.rawValue)) == .closed)
+        #expect(NativeUpdateSource.ending(BridgeError.resyncRequired) == .resync)
+        #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.resyncRequired.rawValue)) == .resync)
+        #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.timeout.rawValue)) == .failed)
+    }
+    @Test func aBacklogOverflowLagNoticeReopensLikeALag() async {
+        let factory = QueueFactory(), resets = Mutex(0)
+        let transport = ProxyTransport(onReset: { resets.withLock { $0 += 1 } }, onSubscribe: { _ in factory.make() }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+        let observation = await source.observe(account: "A")
+        var updates = observation.stream.makeAsyncIterator(); _ = await updates.next()
+        factory.last?.push([.object(["kind": .string("event"), "method": .string("stream.lagged"), "body": .object(["reason": .string("backlog_overflow")])])])
+        await waitFor { factory.count == 2 }
+        #expect(factory.count == 2); #expect(resets.withLock { $0 } == 2)
+        #expect(await updates.next() == .invalidated)
+        #expect(await source.observerCount == 1)
+        await observation.stop()
+    }
+    @Test func theTerminalAppLockedCloseIsDeliveredAsBeforeAndDoesNotReopen() async {
+        let factory = QueueFactory()
+        let transport = ProxyTransport(onSubscribe: { _ in factory.make() }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+        let observation = await source.observe(account: "A")
+        var updates = observation.stream.makeAsyncIterator(); _ = await updates.next()
+        let locked: JSONValue = .object(["kind": .string("event"), "method": .string("stream.lagged"), "account_id": .string("A"),
+            "body": .object(["terminal": .bool(true), "reason": .string("app_locked")])])
+        #expect(!StreamLag.resubscribes(locked))
+        factory.last?.push([locked])
+        #expect(await updates.next() == .invalidated)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(factory.count == 1)
+        await observation.stop()
     }
     @Test func repeatedResyncWithoutDeliveryFailsEveryObserver() async {
         let factory = QueueFactory()

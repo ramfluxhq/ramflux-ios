@@ -104,7 +104,12 @@ By default the app asks for nothing when it returns from the background or is re
   lock is on. On return, after `resume`, `account.app_lock.state` is read: when it reports `locked`, the
   snapshot carries `appLocked`, the shell covers the records and an overlay asks for the account code (the
   existing code-only unlock step; a successful unlock retries the activation). Otherwise the session sends
-  `account.app_lock.lifecycle foreground`. While the lock is on, the shell is covered from the return until
+  `account.app_lock.lifecycle foreground`. The other open accounts get the same `background` before the
+  suspend and `foreground` after the return (the suspend arms every enabled lock, so without the foreground
+  they would lock while the app is in use). When the device locks while the SDK still runs
+  (`UIApplication.protectedDataWillBecomeUnavailableNotification`), every open account gets
+  `device_locked`; once suspended nothing is sent (the suspend armed the locks already). A covered account
+  gets none of these. While the lock is on, the shell is covered from the return until
   that read answers. Unlock is by account code only; biometric unlock waits for core APP-LOCK-01. Nothing
   of the code is stored on the device. The SDK's `account.app_lock.changed` event is not observed on iOS:
   the core is suspended while the app is away, so each return reads the state.
