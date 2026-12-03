@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>tasks.accept</key>
+	<string>작업 수락</string>
+	<key>tasks.account</key>
+	<string>계정</string>
+	<key>tasks.approval</key>
+	<string>승인 요청</string>
+	<key>tasks.approval.appSignature</key>
+	<string>이 요청을 승인하려면 이 휴대폰이 아직 만들 수 없는 앱 서명이 필요합니다. 그래도 거부할 수 있습니다.</string>
+	<key>tasks.approval.approve</key>
+	<string>승인</string>
+	<key>tasks.approval.approve.summary</key>
+	<string>%2$@의 %1$@ 승인</string>
+	<key>tasks.approval.approve.title</key>
+	<string>이 요청을 승인할까요?</string>
+	<key>tasks.approval.deny</key>
+	<string>거부</string>
+	<key>tasks.approval.deny.summary</key>
+	<string>%2$@의 %1$@ 거부</string>
+	<key>tasks.approval.deny.title</key>
+	<string>이 요청을 거부할까요?</string>
+	<key>tasks.approval.scope</key>
+	<string>범위</string>
+	<key>tasks.assignee</key>
+	<string>담당자</string>
+	<key>tasks.cancel</key>
+	<string>작업 취소</string>
+	<key>tasks.cancelled</key>
+	<string>취소됨</string>
+	<key>tasks.capability</key>
+	<string>기능</string>
+	<key>tasks.confirm</key>
+	<string>확인</string>
+	<key>tasks.confirm.summary</key>
+	<string>%1$@ · %2$@ · %3$@</string>
+	<key>tasks.context</key>
+	<string>작업은 채팅에 속합니다. 실제 로컬 기록을 선택하세요.</string>
+	<key>tasks.conversation</key>
+	<string>채팅</string>
+	<key>tasks.conversations</key>
+	<string>채팅 선택</string>
+	<key>tasks.create</key>
+	<string>새 에이전트 작업 시작</string>
+	<key>tasks.decision</key>
+	<string>결정</string>
+	<key>tasks.decline</key>
+	<string>작업 거절</string>
+	<key>tasks.delivery</key>
+	<string>결정 전달</string>
+	<key>tasks.dismiss</key>
+	<string>닫기</string>
+	<key>tasks.done</key>
+	<string>완료</string>
+	<key>tasks.empty</key>
+	<string>이 맥락에는 기록이 없습니다</string>
+	<key>tasks.expiry</key>
+	<string>만료</string>
+	<key>tasks.failed</key>
+	<string>실패</string>
+	<key>tasks.grant</key>
+	<string>기존 권한</string>
+	<key>tasks.hash</key>
+	<string>인수 해시</string>
+	<key>tasks.intervention</key>
+	<string>신뢰할 수 있는 클라이언트에서 개입 검토</string>
+	<key>tasks.loading</key>
+	<string>불러오는 중</string>
+	<key>tasks.needs_me</key>
+	<string>입력이 필요함</string>
+	<key>tasks.noAuthority</key>
+	<string>이 휴대폰에서는 승인할 수 없습니다.</string>
+	<key>tasks.notRevoked</key>
+	<string>취소 표시 없음</string>
+	<key>tasks.operationBoundary</key>
+	<string>한 단계를 허용해도 전체 작업이 완료되는 것은 아닙니다.</string>
+	<key>tasks.pending</key>
+	<string>해결되지 않은 작업 동작</string>
+	<key>tasks.pendingItems</key>
+	<string>대기 중인 항목 보기</string>
+	<key>tasks.permission.applied</key>
+	<string>적용됨</string>
+	<key>tasks.permission.approved</key>
+	<string>승인됨</string>
+	<key>tasks.permission.denied</key>
+	<string>거부됨</string>
+	<key>tasks.permission.failed</key>
+	<string>실패</string>
+	<key>tasks.permission.pending</key>
+	<string>대기 중</string>
+	<key>tasks.permission.rejected</key>
+	<string>거절됨</string>
+	<key>tasks.permission.submitted</key>
+	<string>보냄</string>
+	<key>tasks.permissions</key>
+	<string>권한 및 승인</string>
+	<key>tasks.proposed</key>
+	<string>제안됨</string>
+	<key>tasks.reason.intervention_closed</key>
+	<string>개입이 종료됨</string>
+	<key>tasks.reason.invalid_decision</key>
+	<string>잘못된 결정</string>
+	<key>tasks.reason.retry_exhausted</key>
+	<string>결정 전달 재시도 횟수를 모두 사용함</string>
+	<key>tasks.reason.submit_conflict</key>
+	<string>결정 제출 충돌</string>
+	<key>tasks.reason.transport_unavailable</key>
+	<string>전송 경로를 사용할 수 없음</string>
+	<key>tasks.receipt</key>
+	<string>결정 영수증</string>
+	<key>tasks.reconcile</key>
+	<string>원래 동작 확인</string>
+	<key>tasks.refresh</key>
+	<string>새로 고침</string>
+	<key>tasks.requester</key>
+	<string>요청자</string>
+	<key>tasks.result</key>
+	<string>결과 요약</string>
+	<key>tasks.review</key>
+	<string>이 작업 동작 검토</string>
+	<key>tasks.revoked</key>
+	<string>취소됨</string>
+	<key>tasks.running</key>
+	<string>진행 중</string>
+	<key>tasks.scope</key>
+	<string>도구 범위</string>
+	<key>tasks.server</key>
+	<string>서비스</string>
+	<key>tasks.stale</key>
+	<string>마지막으로 확인된 데이터입니다. 행동하기 전에 새로 고치세요.</string>
+	<key>tasks.stalled</key>
+	<string>담당자가 진행을 멈춤</string>
+	<key>tasks.startProposed</key>
+	<string>작업 시작</string>
+	<key>tasks.status</key>
+	<string>상태</string>
+	<key>tasks.step</key>
+	<string>작업 단계</string>
+	<key>tasks.submitted</key>
+	<string>작업 동작을 보냈습니다. 전달은 확인되지 않았습니다.</string>
+	<key>tasks.task</key>
+	<string>작업</string>
+	<key>tasks.title</key>
+	<string>작업 및 권한</string>
+	<key>tasks.tool</key>
+	<string>도구</string>
+	<key>tasks.unknown</key>
+	<string>알 수 없는 상태</string>
+	<key>tasks.version</key>
+	<string>확인한 버전</string>
+	<key>tasks.waiting</key>
+	<string>작업 결정이 확인되기를 기다리는 중</string>
+</dict>
+</plist>

@@ -8,7 +8,7 @@ let native: [SwiftSetting] = ProcessInfo.processInfo.environment["RAMFLUX_CORE_X
 let mlsGallery: [SwiftSetting] = [.define("RAMFLUX_MLS_GALLERY", .when(configuration: .debug))]
 let package = Package(name: "AppData", defaultLocalization: "en", platforms: [.iOS(.v18), .macOS(.v15)],
     products: [.library(name: "AppData", targets: ["AppData"])],
-    dependencies: [.package(name: "RamfluxCoreBridge", path: "../.."), .package(path: "../RFLocalization"), .package(path: "../Push")], targets: [
-        .target(name: "AppData", dependencies: [.product(name: "RamfluxCore", package: "RamfluxCoreBridge"), "RFLocalization", "Push"], exclude: ["Resources/Localizable.xcstrings"], resources: [.process("Resources/CompiledLocalizations")], swiftSettings: native + mlsGallery),
+    dependencies: [.package(name: "RamfluxCoreBridge", path: "../.."), .package(path: "../RFLocalization"), .package(path: "../Push"), .package(path: "../RFMedia")], targets: [
+        .target(name: "AppData", dependencies: [.product(name: "RamfluxCore", package: "RamfluxCoreBridge"), "RFLocalization", "Push", "RFMedia"], exclude: ["Resources/Localizable.xcstrings"], resources: [.process("Resources/CompiledLocalizations"), .copy("Resources/builtin-nodes.json")], swiftSettings: native + mlsGallery),
         .testTarget(name: "AppDataTests", dependencies: ["AppData"], swiftSettings: native + mlsGallery),
     ], swiftLanguageModes: [.v6])

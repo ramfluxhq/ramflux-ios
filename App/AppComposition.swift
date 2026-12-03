@@ -83,6 +83,32 @@ import Push
                                  onRemoved: { [weak self] in self?.lockedAccountRemoved(account) })
         appLockScreens[account] = model; return model
     }
+    /// The user left the app-lock cover for the account list ("Back to accounts") or for a new account ("Add another
+    /// account"). The recovery inside the cover is dropped (its ceremony is cancelled, as on going to the background), and every
+    /// screen kept for the locked account is retired before the cover comes down, so none stays on the navigation path or in
+    /// memory to be reached by back, a link or a notification. Nothing builds them again meanwhile: the shell host gives the
+    /// tabs no account under the shield, and `sessionChanged` retires anything built for the account once the lock ends
+    /// without it open. The lock itself is untouched: the account stays locked, its wait and attempts stay as the core holds them.
+    func leaveLockCover(_ exit: AppLockCoverExit) {
+        guard shell.viewModel.state.appLocked else { return }
+        clearLockRecovery()
+        retireAccountScreens()
+        shell.sheet = nil
+        shell.path = []
+        shell.send(exit.action)
+    }
+    /// Drops the feature coordinators kept for the account the window showed (inbox, chat, contacts, groups, calls, agents,
+    /// tasks and settings pages); the next account builds its own.
+    private func retireAccountScreens() {
+        inbox?.2.send(.disappeared); inbox = nil
+        currentChat?.3.send(.disappeared); currentChat = nil
+        currentContacts?.2.send(.disappeared); currentContacts = nil
+        currentGroups?.1.send(.disappeared); currentGroups = nil
+        currentCalls?.2.send(.disappeared); currentCalls = nil
+        currentAgents?.1.send(.disappeared); currentAgents = nil
+        currentTasks?.2.send(.disappeared); currentTasks = nil
+        settingsPages.values.forEach(retireSettings); settingsPages = [:]; settingsAccount = nil
+    }
     /// Shown at the top after an account was removed from this device ("<name> was removed from this device."); clears itself.
     private(set) var removedNotice: String?
     @ObservationIgnored private var removedNoticeTask: Task<Void, Never>?
@@ -151,11 +177,51 @@ import Push
         }
         lockRecovery = (account, coordinator)
     }
+    /// The recovery ceremony for a restored account whose networking is pending, opened from the backup done step or the
+    /// account page. It is bound to that account (no id to type); its local code field takes the code set at restore. Any
+    /// end leaves the page, and a recovered account makes the shell read the accounts again.
+    @ObservationIgnored private var networkingRecoveries: (account: String, coordinator: OnboardingCoordinator)?
+    func networkingRecovery(account: String) -> OnboardingCoordinator {
+        if let networkingRecoveries, networkingRecoveries.account == account { return networkingRecoveries.coordinator }
+        networkingRecoveries?.coordinator.send(.disappeared)
+        let name = shell.viewModel.state.session.accounts.first { $0.id == account }?.displayName ?? ""
+        let coordinator = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, initialState: .recoverRestoredAccount(account, name: name)) { [weak self] recovered in
+            guard let self else { return }
+            if self.networkingRecoveries?.account == account { self.networkingRecoveries = nil }
+            self.shell.path = []
+            if recovered != nil { self.shell.send(.retry) }
+        }
+        networkingRecoveries = (account, coordinator)
+        return coordinator
+    }
     /// Drops the lock's recovery flow so the next lock shows the code form, not the recovery page.
     func clearLockRecovery() {
         lockRecovery?.coordinator.send(.disappeared)
         lockRecovery = nil
         for model in appLockScreens.values { model.conceal() }
+    }
+    /// The content of a tab for `account`, as the shell host asks for it (the host passes no account while its shield is up).
+    /// The Messages, Groups and Agents tabs build and keep that account's coordinator; More needs no account.
+    func tabContent(_ tab: AppTab, account: String?) -> AnyView? {
+        if tab == .messages, let account { return AnyView(VStack(spacing: 0) { NotificationPermissionBanner(state: permissions.viewModel.state, onAction: permissions.send); ConversationsHost(coordinator: conversations(account: account)) }) }
+        if tab == .groups, let account { return AnyView(GroupsHost(coordinator: groups(account: account))) }
+        if tab == .agents, let account { return AnyView(AgentsHost(coordinator: agents(account: account))) }
+        if tab == .more {
+            let shell = shell
+            return AnyView(MoreHubScreen(
+                order: Binding(get: { shell.shortcutOrder }, set: { shell.shortcutOrder = $0 }),
+                hidden: Binding(get: { shell.shortcutHidden }, set: { shell.shortcutHidden = $0 }),
+                onAction: { shell.send($0) }
+            ))
+        }
+        return nil
+    }
+    /// The accounts whose feature coordinators are kept in memory (inbox, chat, contacts, groups, calls, agents, tasks and
+    /// settings pages).
+    var accountsWithScreens: Set<String> {
+        var accounts = Set([inbox?.0, currentChat?.0, currentContacts?.0, currentGroups?.0, currentCalls?.0, currentAgents?.0, currentTasks?.0].compactMap { $0 })
+        if !settingsPages.isEmpty, let settingsAccount { accounts.insert(settingsAccount) }
+        return accounts
     }
     @ObservationIgnored private var inbox: (String, String, ConversationsCoordinator)?
     func conversations(account: String) -> ConversationsCoordinator {
@@ -298,6 +364,7 @@ import Push
             case .appearanceChanged(let mode): self?.appearance = mode
             case .appLockChanged(let enabled): Task { [session = self?.repositories.session] in await session?.appLockConfigured(enabled: enabled) }
             case .restored: self?.shell.path = []; self?.shell.send(.retry)
+            case .recoverNetworking(let account): self?.shell.send(.open(.recoverNetworking(account)))
             case .removed(let name): self?.accountRemovedFromSettings(name)
             case .openSystemSettings: if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
@@ -337,15 +404,38 @@ import Push
     /// The scene is about to become inactive: no banner may be on screen for the snapshot.
     private func sceneResigning() { banner = nil; bannerFeed.setForeground(false) }
     /// Follows the active unlocked account; a locked session stops notifications, a concealed one keeps them.
+    /// Whether this launch already looked at its first ready session (KI-23).
+    @ObservationIgnored private var firstLaunchChecked = false
     func sessionChanged(_ session: SessionSnapshot) {
         // The lock-recovery state is keyed by the locked account: a change of account drops it (G05f audit F4).
         if let lockRecovery, lockRecovery.account != session.activeAccountID { clearLockRecovery() }
         // Not ready (opening, failed, stopped): nothing of the account is followed for banners or notifications.
         guard session.phase == .ready else { notifier.follow(account: nil); bannerFeed.follow(account: nil); banner = nil; return }
+        // KI-23: the first ready session of a launch with no account on the device opens onboarding, as on Android.
+        if !firstLaunchChecked {
+            firstLaunchChecked = true
+            if session.accounts.isEmpty, session.activeAccountID == nil, shell.path.isEmpty { shell.send(.open(.onboarding)) }
+        }
         // An engaged app lock: nothing of the account runs (notifications, banners, calls, sends) until the code is entered.
         // The delivered notifications go with the lock; while it is on, posts carry only the generic "New message".
-        guard !session.appLocked else { notifier.follow(account: nil); bannerFeed.follow(account: nil); notifier.appLockEngaged(); lockWasEngaged = true; accountLocked(); return }
-        if lockWasEngaged { lockWasEngaged = false; clearLockRecovery(); reloadScreensAfterAppLock() }
+        guard !session.appLocked else {
+            // The app lock seals every account open in the chat (not only the one on screen), queued in
+            // order with the unlocks so a fast unlock never runs before it.
+            chatLifecycle.seal(chat: repositories.chat)
+            // The chat drops its decoded unsent rows (captions, file names, prepare ids) while locked;
+            // it reads them again from the sealed store after the unlock.
+            currentChat?.3.send(.appLocked)
+            notifier.follow(account: nil); bannerFeed.follow(account: nil); notifier.appLockEngaged()
+            lockWasEngaged = true; lockHeldAccount = session.activeAccountID; accountLocked(); return
+        }
+        if lockWasEngaged {
+            lockWasEngaged = false; clearLockRecovery()
+            // Only the code of the account the lock held brings its screens back. The lock can also end with no account open
+            // (the user left the cover for the account list or a new account) or with another one: the held account stays
+            // locked, so nothing of it may stay in memory or read again; screens built for it meanwhile are retired too.
+            if let held = lockHeldAccount, session.activeAccountID == held { reloadScreensAfterAppLock() } else { retireAccountScreens() }
+            lockHeldAccount = nil
+        }
         notifier.follow(account: session.activeAccountID)
         bannerFeed.follow(account: session.activeAccountID)
         if banner?.account != session.activeAccountID { banner = nil }
@@ -356,12 +446,14 @@ import Push
         // The account is admitted again: the MLS session accepts writes after a lock cleared it.
         if let mls = mlsSessions[account] { Task { await mls.admit() } }
         // After unlock: queued sends resume with their operation ids, and the system call UI follows the account.
-        Task { [chat = repositories.chat] in _ = await chat.resumeAfterUnlock(account: account) }
+        chatLifecycle.unlock(account: account, chat: repositories.chat)
         callService.start(account: account)
         Task { [routeRegistrar] in await routeRegistrar.register(account: account) }
     }
     /// The app lock was engaged and has not been released yet.
     @ObservationIgnored private var lockWasEngaged = false
+    /// The account the engaged app lock held (the active account of the locked session).
+    @ObservationIgnored private var lockHeldAccount: String?
     /// The code was accepted: the screens kept as they were (same navigation path) failed their reads while the lock was
     /// engaged, so each open one reads again instead of showing the locked state it caught.
     private func reloadScreensAfterAppLock() {
@@ -376,6 +468,8 @@ import Push
     }
     /// The account the composition last saw unlocked; calls and the outbox follow it.
     @ObservationIgnored private var unlockedAccount: String?
+    /// The chat's seals and unlocks, run in the order they were asked for.
+    @ObservationIgnored private let chatLifecycle = ChatLifecycleQueue()
     /// One system call integration per process (one CallKit provider). It reports nothing while the
     /// media engine refuses (see docs/app-shell.md, "Calls and the media engine boundary").
     @ObservationIgnored private(set) lazy var callService = CallSystemService(repository: repositories.calls, provider: CallKitProvider(supportsVideo: false), audio: CallAudioSession())
@@ -400,27 +494,44 @@ import Push
     }
     #endif
     private func accountLocked() { unlockedAccount = nil; banner = nil; callService.stop() }
+    /// The device is locking (protected data becomes unavailable): the open accounts' app-lock deadlines are armed while the
+    /// SDK still runs. Never blocks the main thread; failures are logged by the repository.
+    func deviceLocked() {
+        Task { [session = repositories.session] in await session.deviceLocked() }
+    }
     /// The scene is active again: the SDK resumed without asking for anything and the account stayed
     /// unlocked, so a send the suspension interrupted (it completes as suspended and stays queued) is
     /// flushed again with its operation id once the session is back.
     func returnedToForeground() {
         Task { [weak self, chat = repositories.chat] in
             await self?.shell.viewModel.settle()
-            guard let account = self?.unlockedAccount else { return }
-            _ = await chat.resumeAfterUnlock(account: account)
+            guard let self, let account = self.unlockedAccount else { return }
+            self.chatLifecycle.unlock(account: account, chat: chat)
         }
     }
     /// Account-scoped stores react before the SDK locks or removes the account.
     private func registerLifecycle() {
-        repositories.lifecycle.register { [weak self, chat = repositories.chat] event in
+        repositories.lifecycle.register { [weak self, chat = repositories.chat, chatLifecycle = self.chatLifecycle] event in
             switch event {
             case .willLock(let account):
                 await MainActor.run { self?.accountLocked() }
                 await self?.clearMlsSession(account, forget: false)
-                await chat.sealForLock(account: account)
+                await chatLifecycle.seal(account: account, chat: chat).value
+                ImagePipeline.shared.purge()
+            case .willAppLock:
+                // "Lock now" engages the app lock: every account open in the chat is sealed.
+                await MainActor.run { self?.accountLocked() }
+                if let accounts = await MainActor.run(body: { self.map { Array($0.mlsSessions.keys) } ?? [] }) {
+                    for account in accounts { await self?.clearMlsSession(account, forget: false) }
+                }
+                await chatLifecycle.seal(chat: chat).value
                 ImagePipeline.shared.purge()
             case .willLeave(let account):
                 await self?.routeRegistrar.deregister(account: account)
+            case .willPurgeMedia(let account):
+                await MainActor.run { self?.accountLocked() }
+                await chat.purgeMedia(account: account)
+                ImagePipeline.shared.purge()
             case .willRemove(let account):
                 await MainActor.run { self?.accountLocked() }
                 await self?.clearMlsSession(account, forget: true)
@@ -440,11 +551,15 @@ import Push
         }
     }
     deinit { preferenceTask?.cancel() }
-    init() { _ = DesignFonts.registered; let repositories = AppDataFactory.repositories(); self.repositories = repositories; shell = AppShellCoordinator(repository: repositories.session)
+    convenience init() { self.init(repositories: AppDataFactory.repositories(), installsSystemHooks: true) }
+    /// `installsSystemHooks` false builds the composition without taking over the process-wide hooks (notification
+    /// delegate and categories, remote wakes, push token changes, the window covers), for a composition that is not the app's.
+    init(repositories: AppRepositories, installsSystemHooks: Bool) { _ = DesignFonts.registered; self.repositories = repositories; shell = AppShellCoordinator(repository: repositories.session)
+        registerLifecycle()
+        guard installsSystemHooks else { return }
         let delegate = MessageNotificationDelegate { [weak self] token in self?.openNotification(token) }
         notificationDelegate = delegate; UNUserNotificationCenter.current().delegate = delegate
         UNUserNotificationCenter.current().setNotificationCategories(MessageNotificationSlot.categories())
-        registerLifecycle()
         AppDelegate.remoteWake = { [weak self] userInfo in await self?.handleRemoteWake(userInfo) ?? .noData }
         #if RAMFLUX_DEBUG_WAKE
         if let mode = DebugWakeInjector.launchMode() { Task { [weak self] in await self?.runDebugWake(mode, payload: WakePayload(userInfo: ["rf": ["v": 1, "c": mode == .voip ? "call" : (mode == .remote ? "x" : (mode == .test ? "t" : "m")), "t": RouteRegistry()?.anyTag() ?? "AAAAAAAAAAAAAAAAAAAAAA", "w": "debug-launch"]])) } }

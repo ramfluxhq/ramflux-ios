@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>confirmation.action</key>
+	<string>確定: %@</string>
+	<key>confirmation.cancel</key>
+	<string>キャンセル</string>
+	<key>confirmation.confirm</key>
+	<string>確定</string>
+	<key>kit.ai.marker</key>
+	<string>AI</string>
+	<key>kit.ai.marker.accessibility</key>
+	<string>AI エージェント</string>
+	<key>kit.attach</key>
+	<string>添付</string>
+	<key>kit.back</key>
+	<string>戻る</string>
+	<key>kit.call</key>
+	<string>通話</string>
+	<key>kit.clear</key>
+	<string>消去</string>
+	<key>kit.close</key>
+	<string>閉じる</string>
+	<key>kit.copy</key>
+	<string>コピー</string>
+	<key>kit.info</key>
+	<string>情報</string>
+	<key>kit.load.loading</key>
+	<string>読み込み中</string>
+	<key>kit.load.readingRecords</key>
+	<string>ローカルの記録を読み取り中</string>
+	<key>kit.load.retry</key>
+	<string>もう一度試す</string>
+	<key>kit.more</key>
+	<string>その他</string>
+	<key>kit.receipt.delivered</key>
+	<string>配信済み</string>
+	<key>kit.receipt.pending</key>
+	<string>送信中</string>
+	<key>kit.receipt.read</key>
+	<string>既読</string>
+	<key>kit.receipt.sent</key>
+	<string>送信済み</string>
+	<key>kit.search</key>
+	<string>検索</string>
+	<key>kit.secret.hide</key>
+	<string>非表示</string>
+	<key>kit.secret.show</key>
+	<string>表示</string>
+	<key>kit.send</key>
+	<string>送信</string>
+	<key>theme.dark</key>
+	<string>ダーク</string>
+	<key>theme.light</key>
+	<string>ライト</string>
+</dict>
+</plist>

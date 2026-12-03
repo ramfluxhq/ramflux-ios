@@ -16,4 +16,8 @@ public struct AppShellState: Equatable, Sendable {
         self.session = session; self.tab = tab; self.privacyShield = privacyShield
         self.busy = busy; self.failure = failure; self.unavailableFeature = unavailableFeature; self.appLocked = appLocked
     }
+    /// The account whose tab content may be built: the active account, and none while the shield is up. The shield draws no
+    /// tab content, and building it would create (and keep) screens of an account held by its app lock, which then read
+    /// that account in the background; the screens already kept are left as they are.
+    public var featureAccount: String? { privacyShield ? nil : session.activeAccountID }
 }

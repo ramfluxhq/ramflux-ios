@@ -9,7 +9,7 @@ import RamfluxCore
 @Suite(.timeLimit(.minutes(1))) struct ChatNativeBridgeTests {
     @Test func bothDeleteScopesReachThePinnedSdkAndAreRefused() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("rf-ios-chat-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         defer { try? FileManager.default.removeItem(at: root) }
         let core = try NativeCore(dataRoot: root, custody: HostCustodyProvider())
         let client = RamfluxClient(transport: core)

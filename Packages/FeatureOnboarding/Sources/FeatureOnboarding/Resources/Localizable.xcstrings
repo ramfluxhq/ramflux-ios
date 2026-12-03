@@ -11,10 +11,34 @@
             "value": "Create an account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを作成"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "创建账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 만들기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear cuenta"
           }
         }
       }
@@ -28,10 +52,34 @@
             "value": "Create account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを作成"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "创建账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 만들기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear cuenta"
           }
         }
       }
@@ -44,10 +92,34 @@
             "value": "Display name"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示名"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "显示名称"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示名稱"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표시 이름"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre visible"
           }
         }
       }
@@ -60,10 +132,34 @@
             "value": "This name is shown for the new account. You can change it later."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この名前が新しいアカウントに表示されます。後から変更できます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此名称用于新账户，之后可以修改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此名稱將用於新帳號，之後可以修改。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 이름은 새 계정에 표시됩니다. 나중에 바꿀 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este nombre se mostrará en la nueva cuenta. Puedes cambiarlo más tarde."
           }
         }
       }
@@ -77,10 +173,34 @@
             "value": "Node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodo"
           }
         }
       }
@@ -94,10 +214,34 @@
             "value": "Ramflux official node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 公式ノード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "Ramflux 官方节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 官方節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 공식 노드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodo oficial de Ramflux"
           }
         }
       }
@@ -111,10 +255,34 @@
             "value": "Selected node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択中のノード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已选择的节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已選擇的節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택된 노드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodo seleccionado"
           }
         }
       }
@@ -127,10 +295,34 @@
             "value": "The recovery phrase is created on this phone and shown only once. Have pen and paper ready."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズはこのスマートフォンで作成され、一度だけ表示されます。ペンと紙を用意してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复短语在这部手机上生成，并且只显示一次。请先准备好纸和笔。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原詞組會在這支手機上產生，且只會顯示一次。請先準備好紙和筆。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문은 이 휴대폰에서 만들어지며 한 번만 표시됩니다. 펜과 종이를 준비하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase de recuperación se crea en este teléfono y solo se muestra una vez. Ten a mano papel y bolígrafo."
           }
         }
       }
@@ -144,10 +336,34 @@
             "value": "Unable to save this node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このノードを保存できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法保存此节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存此節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드를 저장할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar este nodo"
           }
         }
       }
@@ -161,10 +377,34 @@
             "value": "Private recovery phrase display"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズの非公開表示"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "私密恢复短语显示区域"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私密復原詞組顯示區域"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 복구 구문 표시"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista privada de la frase de recuperación"
           }
         }
       }
@@ -178,10 +418,34 @@
             "value": "Account is ready"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントの準備ができました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户已就绪"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號已就緒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정이 준비되었습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cuenta está lista"
           }
         }
       }
@@ -195,10 +459,34 @@
             "value": "Your last confirmed connection is preserved."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後に確認された接続は保持されています。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "上次已确认的连接已保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次確認的連線已保留。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막으로 확인된 연결은 유지됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu última conexión confirmada se conserva."
           }
         }
       }
@@ -212,10 +500,34 @@
             "value": "Local account is ready. Network connection has not been confirmed."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルアカウントの準備ができました。ネットワーク接続は確認されていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "本地账户已就绪。网络连接尚未确认。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機帳號已就緒。尚未確認網路連線。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 계정이 준비되었습니다. 네트워크 연결은 아직 확인되지 않았습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cuenta local está lista. La conexión de red aún no se ha confirmado."
           }
         }
       }
@@ -229,10 +541,34 @@
             "value": "Connect to"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続先"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "连接到"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線到"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 대상"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar a"
           }
         }
       }
@@ -246,10 +582,34 @@
             "value": "Recovery resumes an account already stored on this phone."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧では、このスマートフォンに保存済みのアカウントを再開するだけです。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复操作将继续使用此手机上已存储的账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原操作將繼續使用此手機上已儲存的帳號。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구는 이 휴대폰에 이미 저장된 계정을 다시 이어서 사용합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recuperación solo reanuda una cuenta que ya está guardada en este teléfono."
           }
         }
       }
@@ -263,10 +623,34 @@
             "value": "Continue"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
           }
         }
       }
@@ -280,10 +664,34 @@
             "value": "Keep these words private and save them offline. They cannot be shown again in this setup."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらの単語は他の人に見せず、オフラインで保管してください。この設定中は再表示できません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请妥善保密并离线保存这些词。在本次设置中，它们只显示一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請妥善保密並離線保存這些詞語。在本次設定中，它們只會顯示一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 단어들은 비공개로 보관하고 오프라인에 저장하세요. 이 설정에서는 다시 표시할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda estas palabras en privado y sin conexión. No se volverán a mostrar en esta configuración."
           }
         }
       }
@@ -297,10 +705,34 @@
             "value": "Edit node address"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードのアドレスを編集"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "编辑节点地址"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯節點位址"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 주소 수정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar la dirección del nodo"
           }
         }
       }
@@ -314,10 +746,34 @@
             "value": "Connected"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectada"
           }
         }
       }
@@ -331,7 +787,31 @@
             "value": "Ramflux"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Ramflux"
@@ -348,10 +828,34 @@
             "value": "Other node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のノード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "其他节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 노드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro nodo"
           }
         }
       }
@@ -365,10 +869,34 @@
             "value": "Continue"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
           }
         }
       }
@@ -382,10 +910,34 @@
             "value": "This node is saved on this device."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このノードはこのデバイスに保存されました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此节点已保存在本设备上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此節點已儲存在此裝置上。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드는 이 기기에 저장되었습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este nodo se ha guardado en este dispositivo."
           }
         }
       }
@@ -399,10 +951,34 @@
             "value": "Set account code"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードを設定"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "设置账户码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定帳號代碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드 설정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Definir código de cuenta"
           }
         }
       }
@@ -416,10 +992,34 @@
             "value": "Continue"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
           }
         }
       }
@@ -433,10 +1033,34 @@
             "value": "Recovery phrase"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复短语"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原詞組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frase de recuperación"
           }
         }
       }
@@ -450,10 +1074,34 @@
             "value": "Existing local account ID"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既存のローカルアカウント ID"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "现有本地账户 ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現有本機帳號 ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 로컬 계정 ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID de cuenta local existente"
           }
         }
       }
@@ -467,10 +1115,34 @@
             "value": "You are offline"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフラインです"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "当前离线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前離線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오프라인 상태입니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión"
           }
         }
       }
@@ -484,10 +1156,34 @@
             "value": "Recover this account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントを復旧"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复此账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原此帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정 복구"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar esta cuenta"
           }
         }
       }
@@ -501,10 +1197,34 @@
             "value": "This phone can be your primary device."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンをプライマリデバイスにできます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这部手机可以作为你的主设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這支手機可以作為你的主要裝置。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰을 기본 기기로 사용할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este teléfono puede ser tu dispositivo principal."
           }
         }
       }
@@ -518,10 +1238,34 @@
             "value": "Saving your node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードを保存中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在保存节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在儲存節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드를 저장하는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardando tu nodo"
           }
         }
       }
@@ -535,10 +1279,34 @@
             "value": "I saved it. Hide and continue"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存しました。非表示にして続ける"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "我已保存，隐藏并继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我已儲存，隱藏並繼續"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장했습니다. 숨기고 계속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya lo he guardado. Ocultar y continuar"
           }
         }
       }
@@ -552,10 +1320,34 @@
             "value": "Link an existing account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既存のアカウントをリンク"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "关联现有账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連結現有帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 계정 연결"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincular una cuenta existente"
           }
         }
       }
@@ -569,10 +1361,34 @@
             "value": "Trust this node?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このノードを信頼しますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "要信任此节点吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要信任此節點嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드를 신뢰할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Confiar en este nodo?"
           }
         }
       }
@@ -586,10 +1402,34 @@
             "value": "Please wait"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しばらくお待ちください"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请稍候"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請稍候"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠시 기다리세요"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera un momento"
           }
         }
       }
@@ -603,10 +1443,34 @@
             "value": "Local account ID"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルアカウント ID"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "本地账户 ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機帳號 ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 계정 ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID de cuenta local"
           }
         }
       }
@@ -620,10 +1484,34 @@
             "value": "Use as default node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デフォルトのノードとして使用"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "设为默认节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設為預設節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 노드로 사용"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar como nodo predeterminado"
           }
         }
       }
@@ -637,10 +1525,34 @@
             "value": "Verifying the node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードを検証中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在验证节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在驗證節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드를 확인하는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificando el nodo"
           }
         }
       }
@@ -654,10 +1566,34 @@
             "value": "Review your connection"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続設定を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "检查连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢查連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 설정 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar tu conexión"
           }
         }
       }
@@ -671,10 +1607,34 @@
             "value": "Create an account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを作成"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "创建账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 만들기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear cuenta"
           }
         }
       }
@@ -688,10 +1648,34 @@
             "value": "Unlock existing account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既存のアカウントのロックを解除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "解锁现有账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖現有帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 계정 잠금 해제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear cuenta existente"
           }
         }
       }
@@ -705,10 +1689,34 @@
             "value": "Choose a node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードを選択"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "选择节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 선택"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir un nodo"
           }
         }
       }
@@ -722,10 +1730,34 @@
             "value": "Next, enter the words at these positions in order:"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に、これらの位置の単語を順番に入力してください:"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "接下来，请按顺序输入恢复短语中以下位置的词："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接下來，請依序輸入復原詞組中以下位置的詞語："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음으로 이 위치의 단어를 순서대로 입력하세요:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora introduce las palabras de estas posiciones, en orden:"
           }
         }
       }
@@ -739,10 +1771,34 @@
             "value": "Check the node address"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードのアドレスを確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "检查节点地址"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢查節點位址"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 주소 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar la dirección del nodo"
           }
         }
       }
@@ -756,10 +1812,34 @@
             "value": "Complete secure input in the iOS app."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS アプリでセキュア入力を完了してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请在 iOS 应用中完成安全输入。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在 iOS App 中完成安全輸入。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 앱에서 보안 입력을 완료하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa la entrada segura en la app de iOS."
           }
         }
       }
@@ -773,10 +1853,34 @@
             "value": "Linking this phone to an account on another device is not available yet: joining needs the new device to hand its new account code to the account securely, which this version of the app cannot do. You can create an account, recover with your recovery phrase or restore a backup. If this phone is your primary device, you can link other devices from Settings › Devices."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のデバイス上のアカウントにこのスマートフォンをリンクする機能は、まだ利用できません。参加するには、新しいデバイスが新しいアカウントコードをアカウントへ安全に渡す必要がありますが、このバージョンのアプリでは対応していません。アカウントの作成、復旧フレーズによる復旧、バックアップからの復元は可能です。このスマートフォンがプライマリデバイスの場合は、設定 › デバイスから他のデバイスをリンクできます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不支持将这部手机关联到其他设备上的账户：加入时需要新设备安全地提交新的账户码，此版本的应用还无法做到。你可以创建账户、用恢复短语恢复或从备份恢复。如果这部手机是主设备，可以在“设置 › 设备”中关联其他设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援將這支手機連結到其他裝置上的帳號：加入時需要新裝置安全地將新的帳號代碼交給該帳號，此版本的 App 還無法做到。你可以建立帳號、使用復原詞組復原，或還原備份。如果這支手機是主要裝置，可以在「設定 › 裝置」中連結其他裝置。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰을 다른 기기의 계정에 연결하는 기능은 아직 사용할 수 없습니다. 참여하려면 새 기기가 새 계정 코드를 계정에 안전하게 전달해야 하는데, 이 버전의 앱은 그렇게 할 수 없습니다. 계정을 만들거나, 복구 구문으로 복구하거나, 백업을 복원할 수 있습니다. 이 휴대폰이 기본 기기라면 설정 › 기기에서 다른 기기를 연결할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincular este teléfono a una cuenta de otro dispositivo aún no está disponible: unirse requiere que el dispositivo nuevo entregue su nuevo código de cuenta a la cuenta de forma segura, y esta versión de la app no puede hacerlo. Puedes crear una cuenta, recuperarla con tu frase de recuperación o restaurar una copia de seguridad. Si este teléfono es tu dispositivo principal, puedes vincular otros dispositivos desde Ajustes › Dispositivos."
           }
         }
       }
@@ -790,10 +1894,34 @@
             "value": "Confirm your recovery phrase"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズを確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "确认你的恢复短语"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認你的復原詞組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma tu frase de recuperación"
           }
         }
       }
@@ -807,10 +1935,34 @@
             "value": "Node verification failed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードの検証に失敗しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "节点验证失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "節點驗證失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 확인 실패"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falló la verificación del nodo"
           }
         }
       }
@@ -824,10 +1976,34 @@
             "value": "Keep chats and collaboration connected"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットとコラボレーションをつなげておく"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "让聊天与协作保持连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讓聊天與協作保持連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅과 협업을 연결된 상태로 유지하세요"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén tus chats y tu colaboración conectados"
           }
         }
       }
@@ -841,10 +2017,34 @@
             "value": "Node address"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードのアドレス"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "节点地址"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "節點位址"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 주소"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección del nodo"
           }
         }
       }
@@ -858,10 +2058,34 @@
             "value": "Recover an account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを復旧"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 복구"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar una cuenta"
           }
         }
       }
@@ -875,10 +2099,34 @@
             "value": "No confirmed node is available. Add and confirm a node before preparing your account."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認済みのノードがありません。アカウントを準備する前に、ノードを追加して確認してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "没有可用的已确认节点。请先添加并确认节点，再准备账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可用的已確認節點。請先新增並確認節點，再準備帳號。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인된 노드가 없습니다. 계정을 준비하기 전에 노드를 추가하고 확인하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ningún nodo confirmado. Añade y confirma un nodo antes de preparar tu cuenta."
           }
         }
       }
@@ -892,10 +2140,34 @@
             "value": "Custom node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタムノード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "自定义节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 지정 노드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodo personalizado"
           }
         }
       }
@@ -909,10 +2181,34 @@
             "value": "Entered"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力内容"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "输入的地址"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入的位址"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력한 주소"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introducida"
           }
         }
       }
@@ -926,10 +2222,34 @@
             "value": "Open this secure phrase display in the iOS app."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS アプリで、このセキュアなフレーズ表示を開いてください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请在 iOS 应用中打开安全恢复短语显示界面。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在 iOS App 中開啟安全的復原詞組顯示畫面。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱에서 이 보안 구문 화면을 여세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre esta vista segura de la frase en la app de iOS."
           }
         }
       }
@@ -943,10 +2263,34 @@
             "value": "Save your recovery phrase"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズを保存"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "保存恢复短语"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存復原詞組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문 저장"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda tu frase de recuperación"
           }
         }
       }
@@ -960,10 +2304,34 @@
             "value": "The full phrase has been hidden and its display storage erased."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フレーズ全体を非表示にし、表示用のメモリを消去しました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "完整恢复短语已隐藏，显示缓冲区已擦除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整復原詞組已隱藏，顯示用的記憶體也已清除。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 구문이 가려졌고 표시 저장소가 지워졌습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase completa se ha ocultado y su almacenamiento de visualización se ha borrado."
           }
         }
       }
@@ -977,10 +2345,34 @@
             "value": "Restoring your connection"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続を復元中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在恢复连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在恢復連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결을 복원하는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurando tu conexión"
           }
         }
       }
@@ -994,10 +2386,34 @@
             "value": "Unable to connect"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede conectar"
           }
         }
       }
@@ -1011,10 +2427,34 @@
             "value": "Node saved"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードを保存しました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "节点已保存"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "節點已儲存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드가 저장됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodo guardado"
           }
         }
       }
@@ -1028,10 +2468,34 @@
             "value": "Show recovery phrase once"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズを一度だけ表示"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "显示恢复短语（仅一次）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示復原詞組（僅一次）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문 한 번 보기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar la frase de recuperación una vez"
           }
         }
       }
@@ -1045,10 +2509,34 @@
             "value": "Word %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 番目の単語"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "第 %@ 个词"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %@ 個詞"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단어 %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palabra %@"
           }
         }
       }
@@ -1061,10 +2549,34 @@
             "value": "If your node operator gave you the node's public key, enter it here."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードの運営者からノードの公開鍵を受け取っている場合は、ここに入力してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "如果节点运营方提供了节点公钥，请在此输入。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果節點營運者提供了節點的公開金鑰，請在此輸入。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 운영자가 노드 공개 키를 주었다면 여기에 입력하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si el operador del nodo te dio la clave pública del nodo, introdúcela aquí."
           }
         }
       },
@@ -1079,10 +2591,34 @@
             "value": "Operator key"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オペレーターキー"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "运营者密钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "營運者金鑰"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "운영자 키"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave del operador"
           }
         }
       }
@@ -1096,10 +2632,34 @@
             "value": "Enter operator key"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オペレーターキーを入力"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "输入运营者密钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入營運者金鑰"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "운영자 키 입력"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introducir clave del operador"
           }
         }
       }
@@ -1113,10 +2673,34 @@
             "value": "Account code"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號代碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de cuenta"
           }
         }
       }
@@ -1130,10 +2714,34 @@
             "value": "Repeat account code"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードを再入力"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "再次输入账户码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次輸入帳號代碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드 다시 입력"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir código de cuenta"
           }
         }
       }
@@ -1147,10 +2755,34 @@
             "value": "Account code"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號代碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de cuenta"
           }
         }
       }
@@ -1164,10 +2796,34 @@
             "value": "Restore from a backup"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップから復元"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "从备份恢复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從備份還原"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업에서 복원"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar desde una copia de seguridad"
           }
         }
       }
@@ -1181,10 +2837,34 @@
             "value": "On a new install, restore the account from a backup archive first."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規インストールでは、先にバックアップアーカイブからアカウントを復元してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "如果是新安装，请先从备份归档恢复账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果是全新安裝，請先從備份封存檔還原帳號。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로 설치한 경우 먼저 백업 보관 파일에서 계정을 복원하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En una instalación nueva, restaura primero la cuenta desde un archivo de copia de seguridad."
           }
         }
       }
@@ -1198,7 +2878,31 @@
             "value": "R"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "R"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "R"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "R"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "R"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "R"
@@ -1215,10 +2919,34 @@
             "value": "Starting"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起動中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在啟動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciando"
           }
         }
       }
@@ -1232,10 +2960,34 @@
             "value": "Create an account, or continue with an existing one."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを作成するか、既存のアカウントで続けてください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "创建账户，或继续使用已有账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立帳號，或繼續使用現有帳號。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정을 만들거나 기존 계정으로 계속하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una cuenta o continúa con una existente."
           }
         }
       }
@@ -1249,10 +3001,34 @@
             "value": "Official node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公式ノード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "官方节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "官方節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공식 노드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodo oficial"
           }
         }
       }
@@ -1266,10 +3042,34 @@
             "value": "Default connection"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デフォルトの接続"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "默认连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預設連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 연결"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión predeterminada"
           }
         }
       }
@@ -1283,10 +3083,34 @@
             "value": "Change node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードを変更"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "更改节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "變更節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 변경"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar nodo"
           }
         }
       }
@@ -1300,10 +3124,34 @@
             "value": "You can also use your own node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ご自身のノードも使えます"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "你也可以使用自己的节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你也可以使用自己的節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자체 노드를 사용할 수도 있습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También puedes usar tu propio nodo"
           }
         }
       }
@@ -1317,10 +3165,34 @@
             "value": "Continue with an existing account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既存のアカウントで続ける"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "关联已有账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續使用現有帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 계정으로 계속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar con una cuenta existente"
           }
         }
       }
@@ -1334,10 +3206,34 @@
             "value": "Recover with recovery phrase"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズで復旧"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "从恢复短语恢复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用復原詞組復原"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문으로 복구"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar con la frase de recuperación"
           }
         }
       }
@@ -1351,10 +3247,34 @@
             "value": "Continue with existing identity"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既存の ID で続ける"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "继续使用已有身份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續使用現有身分"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 신원으로 계속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar con una identidad existente"
           }
         }
       }
@@ -1368,10 +3288,34 @@
             "value": "Connection and account are confirmed separately"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続とアカウントは別々に確認されます"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "连接与账户分别确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線與帳號分別確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결과 계정은 따로 확인됩니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conexión y la cuenta se confirman por separado"
           }
         }
       }
@@ -1385,10 +3329,34 @@
             "value": "Does not change the account's node or authorisation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントのノードや権限は変更されません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "不会改变账户所属节点或授权"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不會變更帳號所屬的節點或授權"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 노드를 바꿔도 계정의 노드나 승인 상태는 바뀌지 않습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar el nodo aquí no cambia el nodo ni la autorización de la cuenta"
           }
         }
       }
@@ -1402,10 +3370,34 @@
             "value": "Accounts on this phone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンのアカウント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已有本机账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機上的帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰의 계정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuentas en este teléfono"
           }
         }
       }
@@ -1419,10 +3411,34 @@
             "value": "Device not yet authorised"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスはまだ承認されていません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "设备尚未获授权"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置尚未獲得授權"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기가 아직 승인되지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo aún no autorizado"
           }
         }
       }
@@ -1436,10 +3452,34 @@
             "value": "See the ways to join that are available now"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在利用できる参加方法を見る"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "查看当前可用的接入方式"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看目前可用的加入方式"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 사용할 수 있는 참여 방법 보기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver las formas de unirse disponibles ahora"
           }
         }
       }
@@ -1453,10 +3493,34 @@
             "value": "No account? Create one on this phone, or recover with a recovery phrase."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントがありませんか？このスマートフォンで作成するか、復旧フレーズで復旧してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "没有账户？可以在这部手机上创建，或从恢复短语恢复。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有帳號？可以在這支手機上建立，或使用復原詞組復原。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정이 없나요? 이 휴대폰에서 만들거나 복구 구문으로 복구하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No tienes cuenta? Crea una en este teléfono o recupérala con una frase de recuperación."
           }
         }
       }
@@ -1470,10 +3534,34 @@
             "value": "Unlock on this phone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンでロック解除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "需要在本机完成解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此手機上解鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 잠금 해제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear en este teléfono"
           }
         }
       }
@@ -1487,10 +3575,34 @@
             "value": "View device unlock info"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスのロック解除について見る"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "查看设备解锁说明"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看裝置解鎖說明"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 잠금 해제 정보 보기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver información de desbloqueo del dispositivo"
           }
         }
       }
@@ -1504,10 +3616,34 @@
             "value": "Device unlock info"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスのロック解除について"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "设备解锁说明"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置解鎖說明"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 잠금 해제 정보"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información de desbloqueo del dispositivo"
           }
         }
       }
@@ -1521,10 +3657,34 @@
             "value": "Unlocking happens on this phone only. Your six-digit account code is never sent to the node or to your other devices."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック解除はこのスマートフォン上でのみ行われます。6桁のアカウントコードが、ノードや他のデバイスに送信されることはありません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "解锁只在这部手机上进行。你的 6 位账户码不会发送到节点或你的其他设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖只會在這支手機上進行。你的 6 位數帳號代碼不會傳送到節點或你的其他裝置。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠금 해제는 이 휴대폰에서만 이루어집니다. 6자리 계정 코드는 노드나 다른 기기로 절대 전송되지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El desbloqueo se hace solo en este teléfono. Tu código de cuenta de 6 dígitos nunca se envía al nodo ni a tus otros dispositivos."
           }
         }
       }
@@ -1538,10 +3698,34 @@
             "value": "Unlock with your account code"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードでロック解除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "用账户码解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用帳號代碼解鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드로 잠금 해제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear con tu código de cuenta"
           }
         }
       }
@@ -1555,10 +3739,34 @@
             "value": "Enter the six-digit code you set when you created or recovered the account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントの作成時または復旧時に設定した6桁のコードを入力してください"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "输入创建或恢复账户时设置的 6 位账户码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入建立或復原帳號時設定的 6 位數代碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정을 만들거나 복구할 때 설정한 6자리 코드를 입력하세요"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce el código de 6 dígitos que definiste al crear o recuperar la cuenta"
           }
         }
       }
@@ -1572,10 +3780,34 @@
             "value": "Checked on this phone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンで確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "仅在本机校验"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅在此手機上驗證"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se comprueba en este teléfono"
           }
         }
       }
@@ -1589,10 +3821,34 @@
             "value": "Wrong attempts are limited. Unlocking never widens what this device may do."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誤入力の回数には上限があります。ロック解除によって、このデバイスで許可される操作が広がることはありません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "错误尝试次数有限。解锁不会扩大此设备的权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錯誤嘗試次數有限。解鎖不會擴大此裝置的權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘못된 시도 횟수는 제한됩니다. 잠금 해제는 이 기기가 할 수 있는 일을 늘리지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los intentos fallidos están limitados. El desbloqueo nunca amplía lo que puede hacer este dispositivo."
           }
         }
       }
@@ -1606,10 +3862,34 @@
             "value": "Forgot your account code"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードを忘れた場合"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "忘记账户码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘記帳號代碼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드를 잊었습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvidaste tu código de cuenta"
           }
         }
       }
@@ -1623,10 +3903,34 @@
             "value": "Recover the account on this phone with your recovery phrase"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧フレーズを使って、このスマートフォンでアカウントを復旧します"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "用恢复短语在这部手机上恢复账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用復原詞組在這支手機上復原帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구 구문으로 이 휴대폰에서 계정을 복구하세요"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recupera la cuenta en este teléfono con tu frase de recuperación"
           }
         }
       }
@@ -1640,10 +3944,34 @@
             "value": "Unlock with account code"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードでロック解除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "用账户码解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用帳號代碼解鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드로 잠금 해제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear con código de cuenta"
           }
         }
       }
@@ -1657,10 +3985,34 @@
             "value": "Enter the address your node operator gave you."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードの運営者から伝えられたアドレスを入力してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "输入节点运营方提供的地址。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入節點營運者提供的位址。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 운영자가 알려준 주소를 입력하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce la dirección que te dio el operador del nodo."
           }
         }
       }
@@ -1674,7 +4026,31 @@
             "value": "node.example.org"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "node.example.org"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "node.example.org"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "node.example.org"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "node.example.org"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "node.example.org"
@@ -1691,10 +4067,34 @@
             "value": "Keep chats"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットとコラボレーションを"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "让聊天与协作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讓聊天"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅과"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén tus chats"
           }
         }
       }
@@ -1708,10 +4108,34 @@
             "value": "and collaboration connected"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "つなげておく"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "保持连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與協作保持連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "협업을 연결된 상태로 유지하세요"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "y tu colaboración conectados"
           }
         }
       }
@@ -1725,10 +4149,34 @@
             "value": "Account on this phone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンのアカウント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机上的账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機上的帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰의 계정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta de este teléfono"
           }
         }
       }
@@ -1742,10 +4190,34 @@
             "value": "Remove from this phone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンから削除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "从此手机移除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從此手機移除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 제거"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar de este teléfono"
           }
         }
       }
@@ -1759,10 +4231,34 @@
             "value": "Local account is ready. Connecting to the network…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルアカウントの準備ができました。ネットワークに接続中…"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "本地账户已就绪。正在连接网络…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機帳號已就緒。正在連線到網路…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 계정이 준비되었습니다. 네트워크에 연결하는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cuenta local está lista. Conectando a la red…"
           }
         }
       }
@@ -1776,10 +4272,34 @@
             "value": "This erases the account's messages, keys and settings on this phone. Your other devices and the account itself are not affected. To use it here again you need the recovery phrase or a backup."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォン上のアカウントのメッセージ、鍵、設定が消去されます。他のデバイスとアカウント自体には影響しません。ここで再び使うには、復旧フレーズまたはバックアップが必要です。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这会清除此手机上该账户的消息、密钥和设置。你的其他设备和账户本身不受影响。若要在此手机上再次使用，需要恢复短语或备份。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這會清除此手機上該帳號的訊息、金鑰和設定。你的其他裝置和帳號本身不受影響。若要在此手機上再次使用，需要復原詞組或備份。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 계정의 메시지, 키, 설정이 지워집니다. 다른 기기와 계정 자체는 영향을 받지 않습니다. 이 휴대폰에서 다시 사용하려면 복구 구문이나 백업이 필요합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto borra los mensajes, las claves y los ajustes de la cuenta en este teléfono. Tus otros dispositivos y la propia cuenta no se ven afectados. Para volver a usarla aquí necesitarás la frase de recuperación o una copia de seguridad."
           }
         }
       }
@@ -1793,10 +4313,34 @@
             "value": "Remove"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "移除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
           }
         }
       }
@@ -1810,10 +4354,34 @@
             "value": "Keep the account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを残す"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "保留账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 유지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener la cuenta"
           }
         }
       }
@@ -1827,10 +4395,34 @@
             "value": "6 digits. Checked on this device only; never sent to your node."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6桁。このデバイス上でのみ確認され、ノードには送信されません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "6 位数字。仅在本设备上校验，不会发送到节点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 位數字。僅在此裝置上驗證，不會傳送到你的節點。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6자리 숫자. 이 기기에서만 확인되며 노드로 전송되지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 dígitos. Se comprueba solo en este dispositivo y nunca se envía a tu nodo."
           }
         }
       }
@@ -1844,10 +4436,34 @@
             "value": "The codes do not match."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードが一致しません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "两次输入的账户码不一致。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兩次輸入的代碼不一致。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드가 일치하지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los códigos no coinciden."
           }
         }
       }
@@ -1861,10 +4477,34 @@
             "value": "Continue"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
           }
         }
       }
@@ -1878,10 +4518,34 @@
             "value": "Create account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを作成"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "创建账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 만들기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear cuenta"
           }
         }
       }
@@ -1895,10 +4559,34 @@
             "value": "Unlock"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック解除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠금 해제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
           }
         }
       }
@@ -1912,10 +4600,34 @@
             "value": "Recover"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復旧"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복구"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar"
           }
         }
       }
@@ -1929,10 +4641,34 @@
             "value": "Locked"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已锁定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已鎖定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠김"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueada"
           }
         }
       }
@@ -1946,10 +4682,34 @@
             "value": "You have one try. If a word does not match, this setup ends and you have to start again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認のチャンスは1回だけです。単語が一致しない場合、この設定は終了し、最初からやり直す必要があります。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "只有一次机会。如有词语不匹配，本次设置将结束，需要重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你只有一次機會。如果有詞語不符，本次設定將會結束，你需要重新開始。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기회는 한 번뿐입니다. 단어가 맞지 않으면 설정이 끝나고 처음부터 다시 시작해야 합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienes una sola oportunidad. Si una palabra no coincide, la configuración termina y tendrás que empezar de nuevo."
           }
         }
       }
@@ -1963,10 +4723,34 @@
             "value": "For example node.example.org"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例: node.example.org"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "例如 node.example.org"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如 node.example.org"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예: node.example.org"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo, node.example.org"
           }
         }
       }
@@ -1980,10 +4764,34 @@
             "value": "Details"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "详细信息"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細資料"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세부 정보"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles"
           }
         }
       }
@@ -1997,10 +4805,34 @@
             "value": "Key fingerprint"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍵のフィンガープリント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "密钥指纹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金鑰指紋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 지문"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huella de la clave"
           }
         }
       }
@@ -2014,10 +4846,34 @@
             "value": "Trust this node"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このノードを信頼"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "信任此节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信任此節點"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드 신뢰"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confiar en este nodo"
           }
         }
       }
@@ -2031,10 +4887,34 @@
             "value": "Trust this node · %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このノードを信頼・%@"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "信任此节点 · %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信任此節點 · %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드 신뢰 · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confiar en este nodo · %@"
           }
         }
       }
@@ -2048,10 +4928,34 @@
             "value": "First connection. Ramflux will warn you if this node's key ever changes."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初回の接続です。このノードの鍵が変更された場合は、Ramflux が警告します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "首次连接。如果此节点的密钥发生变化，Ramflux 会提醒你。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次連線。如果此節點的金鑰有任何變更，Ramflux 會提醒你。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 연결입니다. 이 노드의 키가 바뀌면 Ramflux가 경고합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primera conexión. Ramflux te avisará si la clave de este nodo cambia."
           }
         }
       }
@@ -2065,10 +4969,34 @@
             "value": "You already trust this node."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このノードはすでに信頼済みです。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "你已信任此节点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已信任此節點。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기는 이미 이 노드를 신뢰합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo ya confía en este nodo."
           }
         }
       }
@@ -2082,10 +5010,34 @@
             "value": "This node's key has changed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このノードの鍵が変更されました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此节点的密钥已更改"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此節點的金鑰已變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노드의 키가 바뀌었습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave de este nodo ha cambiado"
           }
         }
       }
@@ -2099,10 +5051,34 @@
             "value": "Don't continue unless you expected this change."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この変更を想定していた場合を除き、続行しないでください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "除非你预期此变化，否则请勿继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除非你預期會有此變更，否則請勿繼續。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예상한 변경이 아니라면 계속하지 마세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No continúes a menos que esperabas este cambio."
           }
         }
       }
@@ -2116,10 +5092,34 @@
             "value": "Trust new key"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい鍵を信頼"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "信任新密钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信任新金鑰"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 키 신뢰"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confiar en la nueva clave"
           }
         }
       }
@@ -2133,10 +5133,34 @@
             "value": "Key confirmed by your invite."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "招待により鍵が確認されました。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "密钥已由邀请确认。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金鑰已由你的邀請確認。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대로 키가 확인되었습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave confirmada por tu invitación."
           }
         }
       }
@@ -2150,10 +5174,34 @@
             "value": "Use an https address."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https のアドレスを使用してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请使用 https 地址。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請使用 https 位址。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https 주소를 사용하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa una dirección https."
           }
         }
       }
@@ -2167,10 +5215,34 @@
             "value": "Key changed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍵が変更されました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "密钥已更改"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金鑰已變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 변경됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave cambiada"
           }
         }
       }
@@ -2184,10 +5256,34 @@
             "value": "%@. Don't continue unless you expected this change. Enter the operator key to use this node again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。この変更を想定していた場合を除き、続行しないでください。このノードを再び使うには、オペレーターキーを入力してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "%@。除非你预期此变化，否则请勿继续。输入运营者密钥后才能再次使用此节点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。除非你預期會有此變更，否則請勿繼續。輸入營運者金鑰後才能再次使用此節點。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 예상한 변경이 아니라면 계속하지 마세요. 이 노드를 다시 사용하려면 운영자 키를 입력하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. No continúes a menos que esperabas este cambio. Introduce la clave del operador para volver a usar este nodo."
           }
         }
       }
@@ -2201,10 +5297,34 @@
             "value": "Expanded"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已展开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展開"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "펼쳐짐"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desplegado"
           }
         }
       }
@@ -2218,10 +5338,34 @@
             "value": "Collapsed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折りたたみ済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已收起"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收合"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접힘"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plegado"
           }
         }
       }
@@ -2235,10 +5379,34 @@
             "value": "To recover this account you need its recovery phrase and its account code. After recovery, the account's other devices are removed."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントを復旧するには、復旧フレーズとアカウントコードが必要です。復旧後、このアカウントの他のデバイスは削除されます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "恢复此账户需要它的恢复短语和账户码。恢复后，此账户的其他设备将被移除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原此帳號需要其復原詞組和帳號代碼。復原後，此帳號的其他裝置將被移除。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정을 복구하려면 복구 구문과 계정 코드가 필요합니다. 복구 후에는 계정의 다른 기기가 제거됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para recuperar esta cuenta necesitas su frase de recuperación y su código de cuenta. Tras la recuperación, se eliminarán los demás dispositivos de la cuenta."
           }
         }
       }
@@ -2252,10 +5420,34 @@
             "value": "Technical details"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "技術的な詳細"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "技术详情"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "技術詳細資料"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기술 세부 정보"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles técnicos"
           }
         }
       }
@@ -2269,10 +5461,34 @@
             "value": "Account fingerprint"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントのフィンガープリント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户指纹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號指紋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 지문"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huella de la cuenta"
           }
         }
       }

@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>chat.attach.camera</key>
+	<string>카메라</string>
+	<key>chat.attach.file</key>
+	<string>파일</string>
+	<key>chat.attach.photos</key>
+	<string>사진</string>
+	<key>chat.attach.title</key>
+	<string>첨부</string>
+	<key>chat.attachment.typeSize</key>
+	<string>%1$@ · %2$@</string>
+	<key>chat.composer.cancel</key>
+	<string>취소</string>
+	<key>chat.composer.placeholder</key>
+	<string>메시지</string>
+	<key>chat.delete.everyone</key>
+	<string>모두에게서 삭제</string>
+	<key>chat.delete.everyone.fact</key>
+	<string>채팅의 모든 사람에게서 이 메시지를 삭제합니다.</string>
+	<key>chat.delete.everyone.summary</key>
+	<string>모두에게서 삭제</string>
+	<key>chat.delete.mine.fact</key>
+	<string>다른 사람의 기기에 있는 사본은 지워지지 않습니다.</string>
+	<key>chat.delete.mine.summary</key>
+	<string>메시지 삭제</string>
+	<key>chat.delete.mine.title</key>
+	<string>내 기기에서 삭제할까요?</string>
+	<key>chat.details.close</key>
+	<string>완료</string>
+	<key>chat.details.conversationID</key>
+	<string>채팅 ID</string>
+	<key>chat.details.groupMembers</key>
+	<string>그룹을 열어 구성원과 역할을 관리하세요.</string>
+	<key>chat.details.members</key>
+	<string>구성원</string>
+	<key>chat.details.mute</key>
+	<string>알림 끄기</string>
+	<key>chat.details.muteUnknown</key>
+	<string>이 채팅의 음소거 상태는 아직 사용할 수 없습니다.</string>
+	<key>chat.details.safety</key>
+	<string>보안 번호</string>
+	<key>chat.details.safetyUnavailable</key>
+	<string>이 사람이 연락처가 되고 메시지를 보내면 보안 번호를 볼 수 있습니다.</string>
+	<key>chat.details.title</key>
+	<string>채팅 정보</string>
+	<key>chat.details.you</key>
+	<string>나</string>
+	<key>chat.draft.caption</key>
+	<string>설명 추가</string>
+	<key>chat.draft.remove</key>
+	<string>제거</string>
+	<key>chat.draft.send</key>
+	<string>보내기</string>
+	<key>chat.edit.banner</key>
+	<string>편집 중</string>
+	<key>chat.edited</key>
+	<string>편집됨</string>
+	<key>chat.empty.message</key>
+	<string>이 채팅의 메시지가 여기에 표시됩니다.</string>
+	<key>chat.empty.title</key>
+	<string>아직 메시지가 없습니다</string>
+	<key>chat.erase.completed</key>
+	<string>삭제되었습니다.</string>
+	<key>chat.erase.failed</key>
+	<string>에이전트 기록을 삭제할 수 없습니다.</string>
+	<key>chat.erase.inProgress</key>
+	<string>삭제하는 중… 완료되면 알려 드립니다.</string>
+	<key>chat.erase.retry</key>
+	<string>다시 시도</string>
+	<key>chat.gallery.empty</key>
+	<string>아직 아무것도 없습니다</string>
+	<key>chat.gallery.files</key>
+	<string>파일</string>
+	<key>chat.gallery.media</key>
+	<string>미디어</string>
+	<key>chat.gallery.more</key>
+	<string>이전 항목 불러오기</string>
+	<key>chat.gallery.newest</key>
+	<string>최신으로 돌아가기</string>
+	<key>chat.gallery.title</key>
+	<string>미디어 및 파일</string>
+	<key>chat.loading</key>
+	<string>메시지를 불러오는 중</string>
+	<key>chat.media.accessibility</key>
+	<string>%1$@, %2$@</string>
+	<key>chat.media.cancelDownload</key>
+	<string>다운로드 취소</string>
+	<key>chat.media.deleteMayHaveReached</key>
+	<string>채팅에 이미 도착했을 수 있습니다.</string>
+	<key>chat.media.deleteNotDone</key>
+	<string>모두에게서 삭제되지 않았습니다.</string>
+	<key>chat.media.deviceFull</key>
+	<string>이 기기의 저장 공간이 부족합니다.</string>
+	<key>chat.media.download</key>
+	<string>다운로드</string>
+	<key>chat.media.downloading</key>
+	<string>다운로드 중</string>
+	<key>chat.media.expired</key>
+	<string>더 이상 사용할 수 없음</string>
+	<key>chat.media.failed</key>
+	<string>다운로드 실패, 탭하여 다시 시도</string>
+	<key>chat.media.integrityFailed</key>
+	<string>파일을 확인할 수 없습니다. 다시 시도하세요.</string>
+	<key>chat.media.notAvailable</key>
+	<string>이 기기에서 사용할 수 없음</string>
+	<key>chat.media.notEnabled</key>
+	<string>이 계정에서는 아직 미디어를 사용할 수 없습니다.</string>
+	<key>chat.media.open</key>
+	<string>탭하여 열기</string>
+	<key>chat.media.openFile</key>
+	<string>열기</string>
+	<key>chat.media.peerUpgrade</key>
+	<string>상대방이 첨부 파일을 받으려면 Ramflux를 업데이트해야 합니다.</string>
+	<key>chat.media.peerUpgradeNamed</key>
+	<string>%@님이 미디어를 받으려면 Ramflux를 업데이트해야 합니다.</string>
+	<key>chat.media.photo</key>
+	<string>사진</string>
+	<key>chat.media.preparing</key>
+	<string>첨부 파일을 준비하는 중…</string>
+	<key>chat.media.recipientLimit</key>
+	<string>미디어를 보낼 수 있는 기기 수를 넘었습니다(한도 %@).</string>
+	<key>chat.media.removed</key>
+	<string>보낸 사람이 삭제함</string>
+	<key>chat.media.save</key>
+	<string>사진에 저장</string>
+	<key>chat.media.saveFailed</key>
+	<string>사진에 저장할 수 없음</string>
+	<key>chat.media.saved</key>
+	<string>사진에 저장됨</string>
+	<key>chat.media.sendFailed</key>
+	<string>보낼 수 없습니다.</string>
+	<key>chat.media.sendStopped</key>
+	<string>보내기가 중지되었습니다.</string>
+	<key>chat.media.serverFull</key>
+	<string>서버의 저장 공간이 가득 찼습니다.</string>
+	<key>chat.media.share</key>
+	<string>공유</string>
+	<key>chat.media.show</key>
+	<string>보기</string>
+	<key>chat.media.tapToDownload</key>
+	<string>탭하여 다운로드, %@</string>
+	<key>chat.media.tooLarge</key>
+	<string>이 파일은 너무 커서 보낼 수 없습니다.</string>
+	<key>chat.media.tooManyItems</key>
+	<string>한 번에 보내기에는 항목이 너무 많습니다. 나눠서 보내세요.</string>
+	<key>chat.media.untrusted</key>
+	<string>연락처에 없는 사람이 보냄</string>
+	<key>chat.media.video</key>
+	<string>동영상</string>
+	<key>chat.message.actions</key>
+	<string>메시지 동작</string>
+	<key>chat.message.callHistory</key>
+	<string>통화 기록</string>
+	<key>chat.message.copy</key>
+	<string>텍스트 복사</string>
+	<key>chat.message.deleteMine</key>
+	<string>내 기기에서 삭제</string>
+	<key>chat.message.deleted</key>
+	<string>이 메시지는 삭제되었습니다</string>
+	<key>chat.message.deletedOwn</key>
+	<string>직접 삭제한 메시지입니다</string>
+	<key>chat.message.edit</key>
+	<string>편집</string>
+	<key>chat.message.forward</key>
+	<string>전달</string>
+	<key>chat.message.react</key>
+	<string>반응 추가</string>
+	<key>chat.message.selectText</key>
+	<string>텍스트 선택</string>
+	<key>chat.message.selectText.done</key>
+	<string>완료</string>
+	<key>chat.offline.banner</key>
+	<string>오프라인 · 연결이 돌아오면 메시지를 보냅니다</string>
+	<key>chat.outbox.cancel</key>
+	<string>취소</string>
+	<key>chat.outbox.cancelled</key>
+	<string>취소됨</string>
+	<key>chat.outbox.deleteSending.fact</key>
+	<string>업로드가 중지되고 채팅의 모든 사람에게서 메시지가 삭제됩니다.</string>
+	<key>chat.outbox.deleteSending.keep</key>
+	<string>계속 보내기</string>
+	<key>chat.outbox.deleteSending.title</key>
+	<string>모두에게서 삭제할까요?</string>
+	<key>chat.outbox.deleting</key>
+	<string>모두에게서 삭제 중</string>
+	<key>chat.outbox.details</key>
+	<string>전송 세부 정보</string>
+	<key>chat.outbox.discard</key>
+	<string>보내지 않은 메시지 삭제</string>
+	<key>chat.outbox.failed</key>
+	<string>보내지 않음</string>
+	<key>chat.outbox.pause</key>
+	<string>일시 정지</string>
+	<key>chat.outbox.paused</key>
+	<string>일시 정지됨</string>
+	<key>chat.outbox.pausedPercent</key>
+	<string>%@에서 일시 정지됨</string>
+	<key>chat.outbox.pending</key>
+	<string>대기 중</string>
+	<key>chat.outbox.preparingPercent</key>
+	<string>준비 중 %@</string>
+	<key>chat.outbox.removeLocal</key>
+	<string>이 휴대폰에서 제거</string>
+	<key>chat.outbox.removeLocal.confirm</key>
+	<string>제거</string>
+	<key>chat.outbox.removeLocal.fact</key>
+	<string>이미 받은 사람은 계속 보관합니다.</string>
+	<key>chat.outbox.removeLocal.title</key>
+	<string>이 휴대폰에서 제거할까요?</string>
+	<key>chat.outbox.resume</key>
+	<string>재개</string>
+	<key>chat.outbox.retry</key>
+	<string>다시 시도</string>
+	<key>chat.outbox.sendAgain</key>
+	<string>다시 보내기</string>
+	<key>chat.outbox.sending</key>
+	<string>보내는 중</string>
+	<key>chat.outbox.sendingPercent</key>
+	<string>보내는 중 %@</string>
+	<key>chat.reaction.add</key>
+	<string>반응 추가</string>
+	<key>chat.reaction.remove</key>
+	<string>반응 제거</string>
+	<key>chat.reaction.title</key>
+	<string>반응</string>
+	<key>chat.reply.banner</key>
+	<string>답장 중</string>
+	<key>chat.reply.quote</key>
+	<string>답장</string>
+	<key>chat.send.retry</key>
+	<string>원래 전송 다시 시도</string>
+	<key>chat.storage.clear</key>
+	<string>다운로드한 미디어 지우기</string>
+	<key>chat.storage.clearAll</key>
+	<string>다운로드한 모든 미디어 지우기</string>
+	<key>chat.storage.clearFact</key>
+	<string>다운로드한 사진, 동영상, 파일이 이 기기에서 삭제됩니다. 하루가 지난 항목은 다시 다운로드하지 못할 수 있습니다. 보내기 대기 중인 메시지는 유지됩니다.</string>
+	<key>chat.storage.conversation</key>
+	<string>이 기기의 미디어</string>
+	<key>chat.storage.downloaded</key>
+	<string>다운로드한 미디어</string>
+	<key>chat.storage.policy</key>
+	<string>다운로드한 미디어는 당신이나 보낸 사람이 삭제하거나 여기서 지울 때까지 이 기기에 남습니다. 자동으로 삭제되는 항목은 없습니다.</string>
+	<key>chat.storage.title</key>
+	<string>미디어 저장 공간</string>
+	<key>chat.storage.waiting</key>
+	<string>보내기 대기 중</string>
+	<key>chat.timeline.jumpToLatest</key>
+	<string>최신으로 이동</string>
+	<key>chat.timeline.loadingOlder</key>
+	<string>이전 메시지를 불러오는 중</string>
+	<key>chat.timeline.unreadDivider</key>
+	<string>아래에 읽지 않은 메시지</string>
+	<key>chat.typing</key>
+	<string>입력 중…</string>
+	<key>common.action.reply</key>
+	<string>답장</string>
+</dict>
+</plist>

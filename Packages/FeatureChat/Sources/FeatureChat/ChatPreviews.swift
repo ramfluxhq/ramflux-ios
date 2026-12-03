@@ -57,6 +57,62 @@ public enum ChatPreviews {
         return state
     }()
 
+    /// Media send states: a sent photo and a sent file, then unadmitted sends waiting,
+    /// preparing at 42 %, uploading, refused and cancelled.
+    public static let mediaSend: ChatState = {
+        let day: Int64 = 1_767_258_000
+        let stored = URL(fileURLWithPath: "/dev/null")
+        func sent(_ id: String, name: String, mime: String, size: Int64) -> MessageRecord {
+            MessageRecord(id: id, sender: "", kind: .text(""), isOwn: true, timestamp: day, delivery: .delivered,
+                          attachments: [AttachmentRecord(id: id + "#0", name: name, mime: mime, messageID: id, index: 0, size: size, thumbnail: AttachmentThumbnail(mime: "image/png", width: 4, height: 3, data: Data()))])
+        }
+        var state = ChatState(messages: [sent("s2", name: "Quarterly report.pdf", mime: "application/pdf", size: 1_250_000), sent("s1", name: "IMG_20260101_101500.jpg", mime: "image/jpeg", size: 2_400_000)])
+        state.conversationID = "preview-media-send"; state.displayTitle = "Alex"
+        state.media = ["s1#0": .ready(stored), "s2#0": .ready(stored)]
+        let photo = MediaUpload(file: stored, fileName: "IMG_20260101_101600.jpg", mime: "image/jpeg")
+        let file = MediaUpload(file: stored, fileName: "Notes.pdf", mime: "application/pdf")
+        state.outbox = [
+            OutboxEntry(operationID: "w", text: "", created: day + 60, state: .queued, media: [photo]),
+            OutboxEntry(operationID: "p", text: "Site photos", created: day + 120, state: .sending, media: [photo, photo], progress: .preparing(0.42)),
+            OutboxEntry(operationID: "u", text: "", created: day + 180, state: .sending, media: [file], progress: .uploading(nil)),
+            OutboxEntry(operationID: "f", text: "", created: day + 240, state: .failed(.typedRefusal("peer_upgrade_required")), media: [photo]),
+            OutboxEntry(operationID: "c", text: "", created: day + 300, state: .cancelled, media: [file]),
+        ]
+        return state
+    }()
+
+    /// Media of the second release: a received video that is not downloaded yet, boxed and timed
+    /// from the sender's metadata (no thumbnail).
+    public static let mediaTransfer: ChatState = {
+        let day: Int64 = 1_767_258_000
+        let video = MessageRecord(id: "v1", sender: "Alex", kind: .text("Site walk"), isOwn: false, timestamp: day,
+                                  attachments: [AttachmentRecord(id: "v1#0", name: "VID_20260101_101500.mp4", mime: "video/mp4", messageID: "v1", index: 0, size: 48_200_000, width: 1_280, height: 720, durationMs: 30_500)])
+        var state = ChatState(messages: [video])
+        state.conversationID = "preview-media-transfer"; state.displayTitle = "Alex"
+        state.media = ["v1#0": .idle]
+        let stored = URL(fileURLWithPath: "/dev/null")
+        let photo = MediaUpload(file: stored, fileName: "IMG_20260101_101600.jpg", mime: "image/jpeg")
+        let clip = MediaUpload(file: stored, fileName: "VID_20260101_101700.mp4", mime: "video/mp4")
+        let file = MediaUpload(file: stored, fileName: "Survey data.zip", mime: "application/zip")
+        state.outbox = [
+            // Sending at 60 % with Pause and Cancel.
+            OutboxEntry(operationID: "s2", text: "", created: day + 60, state: .sending, media: [clip], progress: .uploading(0.6, tiles: [.init(fraction: 0.6)])),
+            // Paused by the user at 35 %, frozen ring with Resume and Cancel.
+            OutboxEntry(operationID: "s3", text: "", created: day + 120, state: .sending, media: [file], progress: .uploading(0.35, tiles: [.init(fraction: 0.35, paused: true)]), paused: true),
+            // An album: one item paused by the SDK, one sending.
+            OutboxEntry(operationID: "al", text: "Site photos", created: day + 180, state: .sending, media: [photo, photo],
+                        progress: .uploading(0.45, tiles: [.init(fraction: 0.3, paused: true), .init(fraction: 0.6)])),
+            // Deleted for everyone while it uploaded: the delete is running.
+            OutboxEntry(operationID: "dl", text: "", created: day + 200, state: .sending, media: [clip], deleting: true),
+            // That delete did not go through: said so, with Retry.
+            OutboxEntry(operationID: "df", text: "", created: day + 220, state: .failed(.typedRefusal(OutboxEntry.deleteFailed)), media: [file], deleting: true, deleteMessage: "m"),
+        ] + ["peer_upgrade_required", "recipient_limit", "manifest_too_large", "quota_exceeded"].enumerated().map { index, code in
+            // Not sent, each with the reason the SDK gave.
+            OutboxEntry(operationID: "f-" + code, text: "", created: day + 240 + Int64(index), state: .failed(.typedRefusal(code)), media: [photo])
+        }
+        return state
+    }()
+
     /// Mixed-direction fixture: Arabic and English messages on both sides, a mention, a link, a
     /// reply excerpt, a spoofed file name, two calendar days and the unread divider.
     public static let mixedDirection: ChatState = {

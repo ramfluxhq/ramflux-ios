@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (c) 2026 Span Brain
 name: iOS
-# Runs on the promotion to main and on main only; next is gated by real verification.
+# Runs on pushes and pull requests to main and next.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, next]
   push:
-    branches: [main]
+    branches: [main, next]
 permissions:
   contents: read
 concurrency:

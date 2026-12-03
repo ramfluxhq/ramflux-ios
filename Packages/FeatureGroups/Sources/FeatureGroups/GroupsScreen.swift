@@ -59,7 +59,7 @@ public struct GroupsScreen: View {
                 }
             }
             if let outcome = state.outcome {
-                Text(FeatureGroupsStrings.text(outcome.expired ? "groups.requestExpired" : outcome.waitingForOwner ? "groups.waitingOwner" : "groups.acknowledged", locale: locale)).rfFont(.body, weight: .semibold)
+                Text(FeatureGroupsStrings.text(outcome.leaving ? "groups.leaving" : outcome.expired ? "groups.requestExpired" : outcome.waitingForOwner ? "groups.waitingOwner" : "groups.acknowledged", locale: locale)).rfFont(.body, weight: .semibold)
                 Text(outcome.groupID).rfFont(.caption).textSelection(.enabled)
                 if outcome.waitingForOwner || outcome.expired { Text(FeatureGroupsStrings.text("groups.waitingOwner.message", locale: locale)) }
             }
@@ -114,8 +114,10 @@ public struct GroupsScreen: View {
                 Button(FeatureGroupsStrings.text("groups.messages", locale: locale)) { onAction(.openMessages(detail.group.id)) }
                 Button(FeatureGroupsStrings.text("groups.history", locale: locale)) { onAction(.unavailable(.threads)) }
                 if state.canManage {
-                    KitTextField(value: Binding(get: { state.name }, set: { onAction(.name($0)) }), label: FeatureGroupsStrings.text("groups.name", locale: locale), tag: "rename-group")
-                    Button(FeatureGroupsStrings.text("groups.rename", locale: locale)) { onAction(.prepareRename) }.disabled(state.name.isEmpty || state.busy || state.pending != nil)
+                    // Renaming moved to `group.settings.set`, which batch GROUP-MLS-UI brings; the control stays, disabled.
+                    KitTextField(value: Binding(get: { state.name }, set: { onAction(.name($0)) }), label: FeatureGroupsStrings.text("groups.name", locale: locale), tag: "rename-group").disabled(true)
+                    Button(FeatureGroupsStrings.text("groups.rename", locale: locale)) { onAction(.prepareRename) }.disabled(true)
+                    notInThisBuild
                 } else { Text(FeatureGroupsStrings.text("groups.permissions.info", locale: locale)).rfFont(.caption) }
                 Button(FeatureGroupsStrings.text("groups.transfer", locale: locale)) { onAction(.unavailable(.ownershipTransfer)) }
                 Button(FeatureGroupsStrings.text("groups.leave", locale: locale), role: .destructive) { onAction(.prepareLeave) }
@@ -134,7 +136,7 @@ public struct GroupsScreen: View {
                         }
                         if member.displayName != nil, !member.principal.isEmpty { KitIdentifierText(member.principal) }
                         KitIdentifierText(member.device).textSelection(.enabled)
-                        if let root = member.root { Text(root).rfFont(.caption).textSelection(.enabled) }
+                        if let root = member.root, root != member.device { Text(root).rfFont(.caption).textSelection(.enabled) }
                         Text(role(member.role))
                         if !member.isActive { Text(FeatureGroupsStrings.text("groups.inactive", locale: locale)) }
                         if row.canManage {
@@ -146,10 +148,13 @@ public struct GroupsScreen: View {
                     .onAppear { if row.id == state.memberRows.last?.id && state.canLoadMoreMembers { onAction(.loadMore) } }
                 }
                 if state.canManage {
+                    // Members join MLS groups by invite link (`group.invite.create`), which batch GROUP-MLS-UI brings; adding a
+                    // contact directly is gone from the SDK, so the list stays, disabled.
                     Text(FeatureGroupsStrings.text("groups.add", locale: locale)).rfFont(.body, weight: .semibold)
+                    notInThisBuild
                     if state.eligibleContacts.isEmpty { Text(FeatureGroupsStrings.text("groups.addNone", locale: locale)) }
                     ForEach(state.eligibleContacts) { contact in
-                        Button(contact.displayName) { onAction(.prepareAdd(contact.id)) }.disabled(state.busy || state.pending != nil)
+                        Button(contact.displayName) { onAction(.prepareAdd(contact.id)) }.disabled(true)
                             .onAppear { if contact.id == state.eligibleContacts.last?.id && state.canLoadMoreContacts { onAction(.loadMoreContacts) } }
                     }
                     if state.canLoadMoreContacts && state.eligibleContacts.isEmpty { Button(FeatureGroupsStrings.text("groups.refresh", locale: locale)) { onAction(.loadMoreContacts) } }
@@ -163,14 +168,20 @@ public struct GroupsScreen: View {
                 Text(untrusted: invitation.name ?? invitation.id).rfFont(.page); Text(invitation.id)
                 LabeledContent(FeatureGroupsStrings.text("groups.creator", locale: locale), value: invitation.creator)
                 LabeledContent(FeatureGroupsStrings.text("groups.inviter", locale: locale), value: invitation.inviter); expiry(invitation.expiresAt)
-                Button(FeatureGroupsStrings.text("groups.accept", locale: locale)) { onAction(.prepareInvitation(id, true)) }.disabled(state.pending != nil || state.busy).accessibilityIdentifier("group-invitation-accept")
-                Button(FeatureGroupsStrings.text("groups.decline", locale: locale), role: .destructive) { onAction(.prepareInvitation(id, false)) }.disabled(state.pending != nil || state.busy).accessibilityIdentifier("group-invitation-decline")
+                // Invitations are replaced by invite links (`group.join`), which batch GROUP-MLS-UI brings.
+                Button(FeatureGroupsStrings.text("groups.accept", locale: locale)) { onAction(.prepareInvitation(id, true)) }.disabled(true).accessibilityIdentifier("group-invitation-accept")
+                Button(FeatureGroupsStrings.text("groups.decline", locale: locale), role: .destructive) { onAction(.prepareInvitation(id, false)) }.disabled(true).accessibilityIdentifier("group-invitation-decline")
+                notInThisBuild
             }
         case .managementUnavailable:
             RFFailureView(title: FeatureGroupsStrings.text("groups.manageUnavailable", locale: locale), message: FeatureGroupsStrings.text("groups.manageUnavailable.message", locale: locale))
         case .accessChanged:
             RFFailureView(title: FeatureGroupsStrings.text("groups.accessChanged", locale: locale), message: FeatureGroupsStrings.text("groups.accessChanged.message", locale: locale))
         }
+    }
+    /// The caption under a control whose SDK call this build no longer has.
+    private var notInThisBuild: some View {
+        Text(FeatureGroupsStrings.text("groups.unavailable.build", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("groups-not-in-build")
     }
     private func groupRow(_ group: GroupRecord) -> some View {
         KitRow(RFUntrustedText.clean(group.name ?? group.id), action: { onAction(.mode(.detail(group.id))) }, icon: "users", value: group.id, tag: group.id)

@@ -47,11 +47,13 @@
 	<key>backup.failure.authorizationRejected</key>
 	<string>该账户未授权此次恢复。</string>
 	<key>backup.failure.conflict</key>
-	<string>该归档与本机已有的账户数据冲突。</string>
+	<string>该备份与本设备上已有的账户数据冲突。</string>
 	<key>backup.failure.damaged</key>
-	<string>该归档已损坏或在写入后被更改。</string>
+	<string>该备份已损坏或在写入后被更改。</string>
 	<key>backup.failure.importTooLarge</key>
-	<string>此归档超过本机 256 MiB 的导入上限。</string>
+	<string>此备份超过本设备 256 MiB 的导入上限。</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>暂时无法确认恢复是否已开始。请稍候，或放弃本次恢复并重新检查备份。</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>本机可用存储空间不足。</string>
 	<key>backup.failure.interrupted</key>
@@ -59,33 +61,41 @@
 	<key>backup.failure.networkingPending</key>
 	<string>账户仍在等待节点，请在连接后再试。</string>
 	<key>backup.failure.notWritable</key>
-	<string>无法写入该归档。</string>
+	<string>无法写入该备份。</string>
 	<key>backup.failure.other</key>
 	<string>任务未能完成。</string>
+	<key>backup.failure.otherAccountLocked</key>
+	<string>请先解锁其他账户，再从备份恢复。</string>
 	<key>backup.failure.passphraseEmpty</key>
-	<string>请输入归档密码。</string>
+	<string>请输入备份口令。</string>
 	<key>backup.failure.passphraseMismatch</key>
-	<string>两次输入的密码不一致。</string>
+	<string>两次输入的备份口令不一致。</string>
 	<key>backup.failure.passphraseTooCommon</key>
-	<string>此密码过于常见，请换一个更难猜到的密码。</string>
+	<string>这个备份口令过于常见，请换一个更难猜到的。</string>
 	<key>backup.failure.passphraseTooShort</key>
-	<string>归档密码至少需要 15 个字符。</string>
+	<string>备份口令至少需要 15 个字符。</string>
 	<key>backup.failure.restoreSetupRequired</key>
-	<string>请为恢复的账户设置六位数账户码。</string>
+	<string>请为本设备设置新的账户码，以完成恢复。</string>
 	<key>backup.failure.title</key>
 	<string>备份或恢复未能进行</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>仍有过多恢复在等待结果。请等待它们完成，或先放弃它们，再开始新的恢复。</string>
 	<key>backup.failure.unreadable</key>
-	<string>无法读取该归档。</string>
+	<string>无法读取该备份。</string>
 	<key>backup.failure.unsupportedVersion</key>
-	<string>此归档需要更新版本的应用。</string>
+	<string>此备份需要更新版本的应用。</string>
 	<key>backup.failure.wrongPassphrase</key>
-	<string>此密码无法打开该归档。</string>
+	<string>这个备份口令无法打开该备份。</string>
 	<key>calls.audioUnavailable</key>
 	<string>此版本暂不支持语音音频，无法发起或接听通话。你可以查看通话记录并结束现有通话。</string>
 	<key>cards.approval.changed</key>
 	<string>此请求已变更。请重新查看。</string>
 	<key>cards.unavailable</key>
 	<string>本设备暂不支持交互卡片。你可以继续使用消息和账户功能。</string>
+	<key>chat.media.deleteFailed</key>
+	<string>未能为所有人删除。请重试。</string>
+	<key>chat.media.metadataNotRemoved</key>
+	<string>此图片未发送。无法移除其中的位置和其他信息。</string>
 	<key>chat.message.unsupported</key>
 	<string>无法显示此消息。</string>
 	<key>chat.send.deliveryFailed</key>
@@ -160,6 +170,8 @@
 	<string>需要更新</string>
 	<key>groups.unavailable.archive</key>
 	<string>当前 SDK 暂不支持归档群组。</string>
+	<key>groups.unavailable.build</key>
+	<string>此版本暂不可用。</string>
 	<key>groups.unavailable.history</key>
 	<string>当前 SDK 暂不支持更改新成员的历史记录策略。</string>
 	<key>groups.unavailable.permission</key>
@@ -168,6 +180,8 @@
 	<string>此手机版本暂不支持群组线程和论坛帖子。</string>
 	<key>groups.unavailable.transfer</key>
 	<string>转让群主身份需要新群主的已认证接受操作和证书。此手机集成暂不支持该流程。</string>
+	<key>notification.historyErased.title</key>
+	<string>智能体历史已清除</string>
 	<key>notification.message.title</key>
 	<string>新消息</string>
 	<key>onboarding.failure.pairingUnavailable</key>
@@ -230,6 +244,8 @@
 	<string>此设备无法执行这一步关联。</string>
 	<key>pairing.failure.comparisonChanged</key>
 	<string>符号已变化。请重新比对后再确认。</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>输入已取消或被拒绝，请重试。</string>
 	<key>pairing.failure.deviceName</key>
 	<string>请输入不超过 128 字节、不含控制字符的设备名称。</string>
 	<key>pairing.failure.invitationTooLarge</key>
@@ -296,6 +312,16 @@
 	<string>对方需要更新应用后才能继续。</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>需要更新</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX 拒绝了其中一个值。</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>头像未被接受。</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>职责未被接受。</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>名称未被接受。</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>指令未被接受。</string>
 	<key>refusal.rate_limited</key>
 	<string>尝试次数过多，请稍后再试。</string>
 	<key>refusal.rate_limited.title</key>

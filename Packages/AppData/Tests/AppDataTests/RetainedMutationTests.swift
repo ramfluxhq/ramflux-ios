@@ -5,6 +5,7 @@ import Synchronization
 import Testing
 import RamfluxCore
 @testable import AppData
+extension WorkerHoldingSuites {
 @Suite(.timeLimit(.minutes(1))) struct RetainedMutationTests {
     @Test func retryRefusalDoesNotProveAnEarlierUnknownAttemptHadNoEffect() async {
         let owner = RetainedMutation<String, String>()
@@ -57,4 +58,5 @@ import RamfluxCore
         if case .failure(.outcomeUnknown) = await contacts.decide(account: "a", request: "r", decision: .accept, operationID: "fresh") {} else { Issue.record("Conflicting contact action was admitted") }
         #expect(transport.calls.withLock { $0.map(\.method) } == ["conversation.send", "contact.add"])
     }
+}
 }

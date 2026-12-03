@@ -9,8 +9,21 @@ public protocol SessionRepository: Sendable {
     func selectAccount(_ id: String) async -> RepositoryResult<SessionSnapshot>
     /// The active account's app lock was configured to `enabled` in Settings; the shell's flag follows at once.
     func appLockConfigured(enabled: Bool) async
+    /// The user left the app-lock cover of `account` for the account list. The account stays locked and its session is not
+    /// opened; the snapshot names no open account and lists `account` as a locked row. Refused unless the cover binds to it.
+    func leaveAppLock(account: String) async -> RepositoryResult<SessionSnapshot>
+    /// The device locked while the app runs: the open accounts' app-lock deadlines are armed (`device_locked`).
+    func deviceLocked() async
+    /// The ids of accounts whose live-update subscription the core closed for good (the account locked, or a permission
+    /// check failed). The shell reads the session again for such an account so its lock screen shows; the subscription
+    /// itself opens afresh only after that account is unlocked.
+    func subscriptionTerminations() async -> AsyncStream<String>
 }
 
 public extension SessionRepository {
     func appLockConfigured(enabled: Bool) async {}
+    func deviceLocked() async {}
+    /// Fails closed: a repository that cannot leave the cover keeps it up.
+    func leaveAppLock(account: String) async -> RepositoryResult<SessionSnapshot> { .failure(.locked) }
+    func subscriptionTerminations() async -> AsyncStream<String> { AsyncStream { $0.finish() } }
 }

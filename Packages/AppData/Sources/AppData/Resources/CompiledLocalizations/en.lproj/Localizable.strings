@@ -47,11 +47,13 @@
 	<key>backup.failure.authorizationRejected</key>
 	<string>The account did not authorise this restore.</string>
 	<key>backup.failure.conflict</key>
-	<string>The archive conflicts with account data on this phone.</string>
+	<string>The backup conflicts with account data on this device.</string>
 	<key>backup.failure.damaged</key>
-	<string>The archive is damaged or was changed after it was written.</string>
+	<string>The backup is damaged or was changed after it was written.</string>
 	<key>backup.failure.importTooLarge</key>
-	<string>This archive exceeds the 256 MiB import limit of this phone.</string>
+	<string>This backup exceeds the 256 MiB import limit of this device.</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>We don't know yet whether the restore started. Wait, or discard it and check the backup again.</string>
 	<key>backup.failure.insufficientSpace</key>
 	<string>There is not enough free storage on this phone.</string>
 	<key>backup.failure.interrupted</key>
@@ -59,33 +61,41 @@
 	<key>backup.failure.networkingPending</key>
 	<string>The account is still waiting for its node. Try again when it is connected.</string>
 	<key>backup.failure.notWritable</key>
-	<string>The archive could not be written.</string>
+	<string>The backup could not be written.</string>
 	<key>backup.failure.other</key>
 	<string>The job could not finish.</string>
+	<key>backup.failure.otherAccountLocked</key>
+	<string>Unlock your other accounts first, then restore from backup.</string>
 	<key>backup.failure.passphraseEmpty</key>
-	<string>Enter the archive passphrase.</string>
+	<string>Enter the backup passphrase.</string>
 	<key>backup.failure.passphraseMismatch</key>
-	<string>The two passphrases do not match.</string>
+	<string>The two backup passphrases do not match.</string>
 	<key>backup.failure.passphraseTooCommon</key>
-	<string>This passphrase is too common. Choose a less predictable one.</string>
+	<string>This backup passphrase is too common. Choose a less predictable one.</string>
 	<key>backup.failure.passphraseTooShort</key>
-	<string>Use at least 15 characters for the archive passphrase.</string>
+	<string>Use at least 15 characters for the backup passphrase.</string>
 	<key>backup.failure.restoreSetupRequired</key>
-	<string>Set a six-digit account code for the restored account.</string>
+	<string>Choose a new account code for this device to finish the restore.</string>
 	<key>backup.failure.title</key>
 	<string>Backup or restore did not go ahead</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>Too many restores are still waiting for an answer. Wait for them to finish, or discard them, before you start another.</string>
 	<key>backup.failure.unreadable</key>
-	<string>The archive could not be read.</string>
+	<string>The backup could not be read.</string>
 	<key>backup.failure.unsupportedVersion</key>
-	<string>This archive needs a newer version of the app.</string>
+	<string>This backup needs a newer version of the app.</string>
 	<key>backup.failure.wrongPassphrase</key>
-	<string>This passphrase does not open the archive.</string>
+	<string>This backup passphrase does not open the backup.</string>
 	<key>calls.audioUnavailable</key>
 	<string>Voice audio is unavailable in this build. Starting or answering a call is not supported. You can review call history and end an existing call.</string>
 	<key>cards.approval.changed</key>
 	<string>This request changed. Review it again.</string>
 	<key>cards.unavailable</key>
 	<string>Interactive cards are not available on this device yet. You can continue using messages and your account.</string>
+	<key>chat.media.deleteFailed</key>
+	<string>Not deleted for everyone. Try again.</string>
+	<key>chat.media.metadataNotRemoved</key>
+	<string>This image was not sent. Its location and other details could not be removed.</string>
 	<key>chat.message.unsupported</key>
 	<string>This message can't be shown.</string>
 	<key>chat.send.deliveryFailed</key>
@@ -160,6 +170,8 @@
 	<string>An update is required</string>
 	<key>groups.unavailable.archive</key>
 	<string>Group archive is not available in the current SDK.</string>
+	<key>groups.unavailable.build</key>
+	<string>Not available in this build.</string>
 	<key>groups.unavailable.history</key>
 	<string>Changing new-member history policy is not available in the current SDK.</string>
 	<key>groups.unavailable.permission</key>
@@ -168,6 +180,8 @@
 	<string>Group threads and forum posts are not available in this phone build.</string>
 	<key>groups.unavailable.transfer</key>
 	<string>Ownership transfer requires the new owner’s authenticated acceptance and certificate. This phone integration does not provide that flow yet.</string>
+	<key>notification.historyErased.title</key>
+	<string>Agent history erased</string>
 	<key>notification.message.title</key>
 	<string>New message</string>
 	<key>onboarding.failure.pairingUnavailable</key>
@@ -230,6 +244,8 @@
 	<string>This device cannot do this step of linking.</string>
 	<key>pairing.failure.comparisonChanged</key>
 	<string>The symbols changed. Compare them again before confirming.</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>Input was cancelled or refused; try again.</string>
 	<key>pairing.failure.deviceName</key>
 	<string>Enter a device name of up to 128 bytes without control characters.</string>
 	<key>pairing.failure.invitationTooLarge</key>
@@ -296,6 +312,16 @@
 	<string>The other side needs a newer app before this can continue.</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>Update required</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX rejected one of the values.</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>Avatar was not accepted.</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>Responsibility was not accepted.</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>Name was not accepted.</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>Instructions were not accepted.</string>
 	<key>refusal.rate_limited</key>
 	<string>Too many attempts. Wait and try again.</string>
 	<key>refusal.rate_limited.title</key>

@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>chat.attach.camera</key>
+	<string>Cámara</string>
+	<key>chat.attach.file</key>
+	<string>Archivo</string>
+	<key>chat.attach.photos</key>
+	<string>Fotos</string>
+	<key>chat.attach.title</key>
+	<string>Adjuntar</string>
+	<key>chat.attachment.typeSize</key>
+	<string>%1$@ · %2$@</string>
+	<key>chat.composer.cancel</key>
+	<string>Cancelar</string>
+	<key>chat.composer.placeholder</key>
+	<string>Mensaje</string>
+	<key>chat.delete.everyone</key>
+	<string>Eliminar para todos</string>
+	<key>chat.delete.everyone.fact</key>
+	<string>Esto elimina el mensaje para todas las personas del chat.</string>
+	<key>chat.delete.everyone.summary</key>
+	<string>Eliminar para todos</string>
+	<key>chat.delete.mine.fact</key>
+	<string>Esto no borra las copias de los dispositivos de otras personas.</string>
+	<key>chat.delete.mine.summary</key>
+	<string>Eliminar mensaje</string>
+	<key>chat.delete.mine.title</key>
+	<string>¿Eliminar de tus dispositivos?</string>
+	<key>chat.details.close</key>
+	<string>Listo</string>
+	<key>chat.details.conversationID</key>
+	<string>ID del chat</string>
+	<key>chat.details.groupMembers</key>
+	<string>Abre el grupo para gestionar miembros y roles.</string>
+	<key>chat.details.members</key>
+	<string>Miembros</string>
+	<key>chat.details.mute</key>
+	<string>Silenciar notificaciones</string>
+	<key>chat.details.muteUnknown</key>
+	<string>El estado de silencio de este chat aún no está disponible.</string>
+	<key>chat.details.safety</key>
+	<string>Número de seguridad</string>
+	<key>chat.details.safetyUnavailable</key>
+	<string>El número de seguridad estará disponible cuando esta persona sea tu contacto y te haya escrito.</string>
+	<key>chat.details.title</key>
+	<string>Detalles del chat</string>
+	<key>chat.details.you</key>
+	<string>Tú</string>
+	<key>chat.draft.caption</key>
+	<string>Añadir un pie de foto</string>
+	<key>chat.draft.remove</key>
+	<string>Quitar</string>
+	<key>chat.draft.send</key>
+	<string>Enviar</string>
+	<key>chat.edit.banner</key>
+	<string>Editando</string>
+	<key>chat.edited</key>
+	<string>Editado</string>
+	<key>chat.empty.message</key>
+	<string>Aquí aparecerán los mensajes de este chat.</string>
+	<key>chat.empty.title</key>
+	<string>Aún no hay mensajes</string>
+	<key>chat.erase.completed</key>
+	<string>Borrado.</string>
+	<key>chat.erase.failed</key>
+	<string>No se pudo borrar el historial del agente.</string>
+	<key>chat.erase.inProgress</key>
+	<string>Borrando… te avisaremos.</string>
+	<key>chat.erase.retry</key>
+	<string>Reintentar</string>
+	<key>chat.gallery.empty</key>
+	<string>Todavía no hay nada aquí</string>
+	<key>chat.gallery.files</key>
+	<string>Archivos</string>
+	<key>chat.gallery.media</key>
+	<string>Multimedia</string>
+	<key>chat.gallery.more</key>
+	<string>Cargar elementos anteriores</string>
+	<key>chat.gallery.newest</key>
+	<string>Volver a lo más reciente</string>
+	<key>chat.gallery.title</key>
+	<string>Multimedia y archivos</string>
+	<key>chat.loading</key>
+	<string>Cargando mensajes</string>
+	<key>chat.media.accessibility</key>
+	<string>%1$@, %2$@</string>
+	<key>chat.media.cancelDownload</key>
+	<string>Cancelar descarga</string>
+	<key>chat.media.deleteMayHaveReached</key>
+	<string>Puede que ya haya llegado al chat.</string>
+	<key>chat.media.deleteNotDone</key>
+	<string>No se eliminó para todos.</string>
+	<key>chat.media.deviceFull</key>
+	<string>No hay suficiente almacenamiento en este dispositivo.</string>
+	<key>chat.media.download</key>
+	<string>Descargar</string>
+	<key>chat.media.downloading</key>
+	<string>Descargando</string>
+	<key>chat.media.expired</key>
+	<string>Ya no está disponible</string>
+	<key>chat.media.failed</key>
+	<string>Error de descarga; toca para reintentar</string>
+	<key>chat.media.integrityFailed</key>
+	<string>No se pudo verificar el archivo. Inténtalo de nuevo.</string>
+	<key>chat.media.notAvailable</key>
+	<string>No disponible en este dispositivo</string>
+	<key>chat.media.notEnabled</key>
+	<string>El contenido multimedia todavía no está disponible para esta cuenta.</string>
+	<key>chat.media.open</key>
+	<string>Toca para abrir</string>
+	<key>chat.media.openFile</key>
+	<string>Abrir</string>
+	<key>chat.media.peerUpgrade</key>
+	<string>La otra persona necesita actualizar Ramflux para recibir archivos adjuntos.</string>
+	<key>chat.media.peerUpgradeNamed</key>
+	<string>%@ necesita actualizar Ramflux para recibir contenido multimedia.</string>
+	<key>chat.media.photo</key>
+	<string>Foto</string>
+	<key>chat.media.preparing</key>
+	<string>Preparando los archivos adjuntos…</string>
+	<key>chat.media.recipientLimit</key>
+	<string>Demasiados dispositivos para enviar contenido multimedia (límite %@).</string>
+	<key>chat.media.removed</key>
+	<string>Eliminado por el remitente</string>
+	<key>chat.media.save</key>
+	<string>Guardar en Fotos</string>
+	<key>chat.media.saveFailed</key>
+	<string>No se pudo guardar en Fotos</string>
+	<key>chat.media.saved</key>
+	<string>Guardado en Fotos</string>
+	<key>chat.media.sendFailed</key>
+	<string>No se pudo enviar.</string>
+	<key>chat.media.sendStopped</key>
+	<string>Envío detenido.</string>
+	<key>chat.media.serverFull</key>
+	<string>Tu almacenamiento en el servidor está lleno.</string>
+	<key>chat.media.share</key>
+	<string>Compartir</string>
+	<key>chat.media.show</key>
+	<string>Mostrar</string>
+	<key>chat.media.tapToDownload</key>
+	<string>Toca para descargar, %@</string>
+	<key>chat.media.tooLarge</key>
+	<string>Este archivo es demasiado grande para enviarlo.</string>
+	<key>chat.media.tooManyItems</key>
+	<string>Demasiados elementos para enviar juntos. Envía menos cada vez.</string>
+	<key>chat.media.untrusted</key>
+	<string>De alguien que no está en tus contactos</string>
+	<key>chat.media.video</key>
+	<string>Vídeo</string>
+	<key>chat.message.actions</key>
+	<string>Acciones del mensaje</string>
+	<key>chat.message.callHistory</key>
+	<string>Historial de llamadas</string>
+	<key>chat.message.copy</key>
+	<string>Copiar texto</string>
+	<key>chat.message.deleteMine</key>
+	<string>Eliminar de mis dispositivos</string>
+	<key>chat.message.deleted</key>
+	<string>Este mensaje se ha eliminado</string>
+	<key>chat.message.deletedOwn</key>
+	<string>Has eliminado este mensaje</string>
+	<key>chat.message.edit</key>
+	<string>Editar</string>
+	<key>chat.message.forward</key>
+	<string>Reenviar</string>
+	<key>chat.message.react</key>
+	<string>Reaccionar</string>
+	<key>chat.message.selectText</key>
+	<string>Seleccionar texto</string>
+	<key>chat.message.selectText.done</key>
+	<string>Listo</string>
+	<key>chat.offline.banner</key>
+	<string>Sin conexión · los mensajes se enviarán cuando vuelva la conexión</string>
+	<key>chat.outbox.cancel</key>
+	<string>Cancelar</string>
+	<key>chat.outbox.cancelled</key>
+	<string>Cancelado</string>
+	<key>chat.outbox.deleteSending.fact</key>
+	<string>La subida se detiene y el mensaje se elimina para todas las personas del chat.</string>
+	<key>chat.outbox.deleteSending.keep</key>
+	<string>Seguir enviando</string>
+	<key>chat.outbox.deleteSending.title</key>
+	<string>¿Eliminar para todos?</string>
+	<key>chat.outbox.deleting</key>
+	<string>Eliminando para todos</string>
+	<key>chat.outbox.details</key>
+	<string>Detalles del envío</string>
+	<key>chat.outbox.discard</key>
+	<string>Eliminar mensaje no enviado</string>
+	<key>chat.outbox.failed</key>
+	<string>No enviado</string>
+	<key>chat.outbox.pause</key>
+	<string>Pausar</string>
+	<key>chat.outbox.paused</key>
+	<string>En pausa</string>
+	<key>chat.outbox.pausedPercent</key>
+	<string>En pausa en %@</string>
+	<key>chat.outbox.pending</key>
+	<string>Pendiente</string>
+	<key>chat.outbox.preparingPercent</key>
+	<string>Preparando %@</string>
+	<key>chat.outbox.removeLocal</key>
+	<string>Quitar de este teléfono</string>
+	<key>chat.outbox.removeLocal.confirm</key>
+	<string>Quitar</string>
+	<key>chat.outbox.removeLocal.fact</key>
+	<string>Quien ya lo haya recibido lo conservará.</string>
+	<key>chat.outbox.removeLocal.title</key>
+	<string>¿Quitar de este teléfono?</string>
+	<key>chat.outbox.resume</key>
+	<string>Reanudar</string>
+	<key>chat.outbox.retry</key>
+	<string>Reintentar</string>
+	<key>chat.outbox.sendAgain</key>
+	<string>Enviar de nuevo</string>
+	<key>chat.outbox.sending</key>
+	<string>Enviando</string>
+	<key>chat.outbox.sendingPercent</key>
+	<string>Enviando %@</string>
+	<key>chat.reaction.add</key>
+	<string>Añadir reacción</string>
+	<key>chat.reaction.remove</key>
+	<string>Quitar reacción</string>
+	<key>chat.reaction.title</key>
+	<string>Reacción</string>
+	<key>chat.reply.banner</key>
+	<string>Respondiendo</string>
+	<key>chat.reply.quote</key>
+	<string>Respuesta</string>
+	<key>chat.send.retry</key>
+	<string>Reintentar el envío original</string>
+	<key>chat.storage.clear</key>
+	<string>Borrar multimedia descargado</string>
+	<key>chat.storage.clearAll</key>
+	<string>Borrar todo el multimedia descargado</string>
+	<key>chat.storage.clearFact</key>
+	<string>Las fotos, vídeos y archivos descargados se eliminarán de este dispositivo. Los elementos de más de un día podrían no estar disponibles para descargarlos de nuevo. Los mensajes pendientes de envío se conservan.</string>
+	<key>chat.storage.conversation</key>
+	<string>Multimedia en este dispositivo</string>
+	<key>chat.storage.downloaded</key>
+	<string>Multimedia descargado</string>
+	<key>chat.storage.policy</key>
+	<string>El multimedia descargado se queda en este dispositivo hasta que lo elimines tú o el remitente, o lo borres aquí. No se elimina nada automáticamente.</string>
+	<key>chat.storage.title</key>
+	<string>Almacenamiento de multimedia</string>
+	<key>chat.storage.waiting</key>
+	<string>Pendiente de envío</string>
+	<key>chat.timeline.jumpToLatest</key>
+	<string>Ir a lo más reciente</string>
+	<key>chat.timeline.loadingOlder</key>
+	<string>Cargando mensajes anteriores</string>
+	<key>chat.timeline.unreadDivider</key>
+	<string>Mensajes no leídos abajo</string>
+	<key>chat.typing</key>
+	<string>Escribiendo…</string>
+	<key>common.action.reply</key>
+	<string>Responder</string>
+</dict>
+</plist>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>push.call.body</key>
+	<string>Llamada entrante</string>
+	<key>push.locked.body</key>
+	<string>Desbloquea tu iPhone para recibir mensajes nuevos</string>
+	<key>push.message.body</key>
+	<string>Mensaje nuevo</string>
+	<key>push.missedCall.body</key>
+	<string>Llamada perdida</string>
+	<key>push.test.body</key>
+	<string>Notificación de prueba</string>
+</dict>
+</plist>

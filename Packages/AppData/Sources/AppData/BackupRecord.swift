@@ -25,6 +25,21 @@ public struct BackupRecord: Identifiable, Equatable, Sendable {
             self.code = code; self.retryable = retryable; self.neededBytes = neededBytes; self.availableBytes = availableBytes; self.unavailableCount = unavailableCount
         }
     }
+    /// Item counts of an archive or of an installation (protocol `BackupCounts`); every field is reported together.
+    public struct Counts: Equatable, Sendable {
+        public let contacts: UInt64
+        public let conversations: UInt64
+        public let messages: UInt64
+        public let groups: UInt64
+        public let surfaces: UInt64
+        public let tasks: UInt64
+        public let attachments: UInt64
+        public let attachmentBytes: UInt64
+        public init(contacts: UInt64 = 0, conversations: UInt64 = 0, messages: UInt64 = 0, groups: UInt64 = 0, surfaces: UInt64 = 0, tasks: UInt64 = 0, attachments: UInt64 = 0, attachmentBytes: UInt64 = 0) {
+            self.contacts = contacts; self.conversations = conversations; self.messages = messages; self.groups = groups
+            self.surfaces = surfaces; self.tasks = tasks; self.attachments = attachments; self.attachmentBytes = attachmentBytes
+        }
+    }
     public static let runningStates: Set<String> = ["preparing", "writing", "verifying", "installing"]
     public static let terminalStates: Set<String> = ["done", "failed", "cancelled"]
     public let id: String
@@ -44,13 +59,26 @@ public struct BackupRecord: Identifiable, Equatable, Sendable {
     public let archiveBytes: UInt64?
     /// The account an installation created or merged into, once the job is done.
     public let installedAccountID: String?
+    /// What the archive holds (job `counts`); for a restore it is known once the archive is authenticated.
+    public let counts: Counts?
+    /// What an installation wrote (job `restored`) and the newer local values it kept (job `kept_newer`).
+    public let restored: Counts?
+    public let keptNewer: Counts?
+    /// The installed account's networking (`installed_account.networking`). `networkingPending` is a successful restore:
+    /// the content is committed and the account waits for the recovery ceremony to reach its node.
+    public let installedNetworking: AccountNetworking?
+    /// An installation of this verified job was asked for and its outcome is unknown (the reply was lost): the job is never
+    /// installed again from this device; it is followed until it reads installing, done or failed, or discarded.
+    public var installOutcomeUnknown = false
     public var isRunning: Bool { Self.runningStates.contains(state) }
     public var isTerminal: Bool { Self.terminalStates.contains(state) }
     public init(id: String, kind: String, state: String, sequence: UInt64, accountID: String? = nil, merge: Bool? = nil, shareURL: URL? = nil,
                 progress: Progress? = nil, failure: Failure? = nil, accountLabel: String? = nil, archiveCreatedAt: UInt64? = nil,
-                archiveBytes: UInt64? = nil, installedAccountID: String? = nil) {
+                archiveBytes: UInt64? = nil, installedAccountID: String? = nil, counts: Counts? = nil, restored: Counts? = nil, keptNewer: Counts? = nil,
+                installedNetworking: AccountNetworking? = nil) {
         self.id = id; self.kind = kind; self.state = state; self.sequence = sequence; self.accountID = accountID; self.merge = merge; self.shareURL = shareURL
         self.progress = progress; self.failure = failure; self.accountLabel = accountLabel; self.archiveCreatedAt = archiveCreatedAt
         self.archiveBytes = archiveBytes; self.installedAccountID = installedAccountID
+        self.counts = counts; self.restored = restored; self.keptNewer = keptNewer; self.installedNetworking = installedNetworking
     }
 }

@@ -18,9 +18,10 @@ public actor NativeSessionRepository: SessionRepository {
     /// the chain, so no suspend can land after the resume that brings the cards back.
     private var cardSuspend: Task<Void, Never>?
     private let appLock: AppLockService
-    /// Display names by account id. The core redacts the name of an account whose app lock is engaged
-    /// (`account.list` then returns `{id, locked}` only), so the name seen while the account was open is kept
-    /// here, in memory only, to title the lock page, and is dropped with the account.
+    /// Display names by account id, in memory only. Core strips the row of an app-locked account to `{id, locked}`
+    /// unless the request header names that account, so a locked row without a known name is asked for once with its
+    /// own header (`lockedName`), and the name read here (or seen while the account was open) titles its lock page.
+    /// A name is dropped with the account.
     private let names: AccountNameMemory
     public init(client: RamfluxClient, dataRoot: URL, updates: NativeUpdateSource? = nil, cards: CardSessionRegistry? = nil) {
         self.client = client; self.updates = updates; self.cards = cards; proxy = SDKProxy(client: client); lifecycle = PhoneLifecycle(client: client, dataRoot: dataRoot)
@@ -72,9 +73,16 @@ public actor NativeSessionRepository: SessionRepository {
     /// only when the user switches, unlocks a picked account or adds one, when P is removed, or when P is merely closed;
     /// never because P's app lock engaged. A relaunch starts without one.
     private var presented: String?
+    /// The account whose app-lock cover the user left for the account list, in memory only. While its lock stays engaged it
+    /// is listed as a locked row and never shown or covered again by an activation of this process; it is forgotten once it
+    /// is shown again (unlocked, or covered after a new pick), when its lock reads unlocked, or when it is no longer listed.
+    private var leftCover: String?
     private func publish(_ value: SessionSnapshot) {
         current = value
-        if value.phase == .ready { presented = value.activeAccountID }
+        if value.phase == .ready {
+            presented = value.activeAccountID
+            if let left = leftCover, value.activeAccountID == left { leftCover = nil }
+        }
         observer?.yield(value)
     }
     /// Opens the SDK on the first foreground and resumes it after the background; neither asks for
@@ -97,6 +105,11 @@ public actor NativeSessionRepository: SessionRepository {
             guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
             let value = try await present(snapshot.value)
             guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
+            // The suspend armed the deadline of every open account; the presented one was told above, the others now.
+            await otherAccounts(.foreground, in: value.accounts, except: value.activeAccountID)
+            guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
+            // The shown account is open: a subscription the core closed for good on its lock opens afresh now.
+            if !value.appLocked, let open = value.activeAccountID { await updates?.unlocked(account: open) }
             // Card sessions come back only once the app-lock decision is known: an engaged lock keeps them suspended.
             if value.appLocked { forgetCards(account: value.activeAccountID) } else { await resumeCards() }
             publish(value); return .success(value)
@@ -137,6 +150,27 @@ public actor NativeSessionRepository: SessionRepository {
         let record = try await foregroundLock(account)
         return SessionSnapshot(phase: value.phase, accounts: value.accounts, activeAccountID: value.activeAccountID, appLocked: record.state == .locked, appLockEnabled: record.enabled)
     }
+    /// Best effort: the app-lock lifecycle `phase` for every open account listed in `accounts` other than `except`, inside one
+    /// lease of the event hub (core refuses app-lock calls for another account on an attended connection). A refusal is
+    /// logged and changes nothing here: the account's own lock decides when it is shown again.
+    private func otherAccounts(_ phase: AppLockPhase, in accounts: [AccountRecord], except: String?) async {
+        let others = accounts.filter { !$0.isLocked && $0.id != except }.map(\.id)
+        guard !others.isEmpty else { return }
+        let service = appLock
+        _ = try? await leased(for: nil) {
+            for account in others {
+                do { _ = try await service.lifecycle(account: account, phase) }
+                catch { EventDiagnostics.failed("app lock lifecycle \(phase.rawValue) of another account", error) }
+            }
+        }
+    }
+    /// The device locked (protected data is about to become unavailable): every open account gets the `device_locked`
+    /// lifecycle, which arms an enabled app lock's deadline as the background does. Only while the SDK runs: the suspend
+    /// already armed every enabled lock, and a suspended SDK refuses calls. An account behind its cover is left alone.
+    public func deviceLocked() async {
+        guard current.phase == .ready, await lifecycle.state == .running else { return }
+        await otherAccounts(.deviceLocked, in: current.accounts, except: current.appLocked ? current.activeAccountID : nil)
+    }
     /// The app lock of an open account, with the foreground lifecycle sent when it is not engaged.
     private func foregroundLock(_ account: String) async throws -> AppLockRecord {
         let service = appLock
@@ -149,7 +183,8 @@ public actor NativeSessionRepository: SessionRepository {
     /// The rule on the account list (`value`) and the presented account. Only P's own lock is read while P is
     /// closed (a refusal or a failed read fails closed: held), and the lock of the account that is to be shown; no other
     /// closed account is asked about, so a merely closed account never covers an open one.
-    private func present(_ value: SessionSnapshot) async throws -> SessionSnapshot {
+    private func present(_ listed: SessionSnapshot) async throws -> SessionSnapshot {
+        let value = await withoutLeftCover(listed)
         var locks: [String: AccountPresentation.LockRead] = [:]
         let previous = presented
         if let id = previous, value.accounts.contains(where: { $0.id == id && $0.isLocked }) { locks[id] = await closedLock(id) }
@@ -176,6 +211,35 @@ public actor NativeSessionRepository: SessionRepository {
             return SessionSnapshot(phase: value.phase, accounts: value.accounts, activeAccountID: nil)
         }
     }
+    /// The account list with the account whose cover was left kept out of view while its lock is engaged: its row reads locked
+    /// (closed) and it is not the active account of the decision, so the rule shows another open account or the picker, as
+    /// after a relaunch. Only that account's lock is read (a read: no lifecycle, attempt counter or deadline is touched); a
+    /// refused or failed read keeps it out of view (fail closed). An unlocked or unlisted account is forgotten.
+    private func withoutLeftCover(_ value: SessionSnapshot) async -> SessionSnapshot {
+        guard let left = leftCover else { return value }
+        guard let row = value.accounts.first(where: { $0.id == left }) else { leftCover = nil; return value }
+        // A closed row is already a locked row that never covers unless presented, and P is none after the cover was left.
+        if row.isLocked { return value }
+        switch await closedLock(left) {
+        case .off, .on(engaged: false): leftCover = nil; return value
+        case .on(engaged: true), .unreadable: return Self.leaving(value, account: left)
+        }
+    }
+    /// `value` with `account` listed as a locked row and no longer the active account.
+    static func leaving(_ value: SessionSnapshot, account: String) -> SessionSnapshot {
+        let rows = value.accounts.map { $0.id == account ? AccountRecord(id: $0.id, displayName: $0.displayName, isLocked: true, networking: $0.networking) : $0 }
+        return SessionSnapshot(phase: value.phase, accounts: rows, activeAccountID: value.activeAccountID == account ? nil : value.activeAccountID)
+    }
+    /// The user left the cover of `account` for the account list: no account is presented, and the covered account is listed
+    /// as a locked row. Nothing is sent to the SDK: the lock, its wait and its attempts stay as the core holds them, and the
+    /// account's session is not opened.
+    public func leaveAppLock(account: String) async -> RepositoryResult<SessionSnapshot> {
+        guard current.phase == .ready, current.appLocked, current.activeAccountID == account else { return .failure(.locked) }
+        revision &+= 1
+        let value = Self.leaving(current, account: account)
+        leftCover = account
+        publish(value); return .success(value)
+    }
     /// The app lock of the closed presented account. A refusal means it is engaged; any other failure is unreadable.
     private func closedLock(_ account: String) async -> AccountPresentation.LockRead {
         do { return AccountPresentation.LockRead(try await appLock.state(account: account)) }
@@ -189,9 +253,24 @@ public actor NativeSessionRepository: SessionRepository {
     }
     private func accounts() async throws -> (value: SessionSnapshot, restorePending: Bool) {
         let list = try Self.decodeAccountList(try await proxy.accountList(context: context()))
-        let rows = names.remember(list.value.accounts)
+        var listed = list.value.accounts
+        for index in listed.indices where listed[index].isLocked && listed[index].displayName.isEmpty && !names.knows(listed[index].id) {
+            let row = listed[index]
+            guard let name = await lockedName(row.id) else { continue }
+            listed[index] = AccountRecord(id: row.id, displayName: name, isLocked: row.isLocked, networking: row.networking)
+        }
+        let rows = names.remember(listed)
         let value = SessionSnapshot(phase: list.value.phase, accounts: rows, activeAccountID: list.value.activeAccountID)
         return (value, list.restorePending)
+    }
+    /// The name of the app-locked account `account`, for its lock page. Core keeps `display_name` on a locked row only
+    /// when the request header names that account, so `account.list` is asked once more with `account` in the header.
+    /// The call is a read: core takes no app-control guard for it, touches no attempt counter, deadline or session, and
+    /// does not refuse it on a connection attended for another account, so it needs no detach of the subscription.
+    /// Only the name of that one row is taken from the answer; any failure leaves the row unnamed.
+    private func lockedName(_ account: String) async -> String? {
+        guard let sealed = try? await proxy.accountList(context: context(account: account)) else { return nil }
+        return Self.decodeLockedName(sealed, account: account)
     }
     /// The app went to the background: live updates pause (observers stay registered) and the SDK
     /// suspends. The session snapshot is kept, so nothing is torn down or asked for on return.
@@ -219,6 +298,8 @@ public actor NativeSessionRepository: SessionRepository {
                 catch { EventDiagnostics.failed("app lock lifecycle at background", error) }
             }
         }
+        // The other open accounts too: the SDK suspend arms them as well, but a suspend refused as busy (a live call) does not.
+        if epoch == revision { await otherAccounts(.background, in: current.accounts, except: current.activeAccountID) }
         guard epoch == revision else { return .failure(.busy) }
         // Card sessions are suspended while the SDK still runs; the client suspend below refuses card calls.
         suspendCards()
@@ -230,6 +311,12 @@ public actor NativeSessionRepository: SessionRepository {
         do { try await lifecycle.background(); outcome = .success(()) }
         catch { let failure = AppFailure.map(error); if epoch == revision { publish(SessionSnapshot(phase: .failed(failure))) }; outcome = .failure(failure) }
         return outcome
+    }
+    /// Terminal subscription closes from the event hub (none without a hub). Configuring the app lock while unlocked no
+    /// longer closes the subscription, so nothing here reopens it after a configure.
+    public func subscriptionTerminations() async -> AsyncStream<String> {
+        guard let updates else { return AsyncStream { $0.finish() } }
+        return await updates.terminations()
     }
     /// The app lock of the active account was configured in Settings: the flag the shell reads follows at once.
     public func appLockConfigured(enabled: Bool) async {
@@ -243,6 +330,7 @@ public actor NativeSessionRepository: SessionRepository {
             do { try Self.validateMutation(result) } catch { return .failure(.outcomeUnknown) }
             guard epoch == revision, !Task.isCancelled else { return .failure(.outcomeUnknown) }
             let snapshot = try await withAppLock(SessionSnapshot(phase: .ready, accounts: current.accounts, activeAccountID: id))
+            if !snapshot.appLocked { await updates?.unlocked(account: id) }
             publish(snapshot); return .success(snapshot)
         } catch where AppFailure.isAppLocked(error) {
             return await raiseAppLock(account: id, epoch: epoch)
@@ -257,8 +345,8 @@ public actor NativeSessionRepository: SessionRepository {
             let completion = try JSONDecoder().decode(JSONValue.self, from: Data(bytes))
             guard completion["code"] == .number(0), completion["response"]?["ok"] == .bool(true),
                   let body = completion["response"]?["body"], case .array(let values) = body["accounts"], values.count <= 4096 else { throw AppFailure.invalidData }
-            // Every account held on this phone, open or locked, with its display name (`account.list` rows
-            // `{id, display_name, locked}`); the active account is always an open one.
+            // Every account held on this phone, open or locked (`account.list` rows `{id, display_name, locked}`; an
+            // app-locked row carries no display name unless the header names it); the active account is always an open one.
             // `active_account_id` names an open account. Right after a cold start the SDK's silent reopen can
             // finish between the two halves of one `account.list` answer, so the picker row may still say
             // locked; the active account is open either way.
@@ -273,6 +361,18 @@ public actor NativeSessionRepository: SessionRepository {
             var pending = false
             if case .array(let details) = body["account_details"] { pending = details.contains { $0["state"]?.string == "restore_pending" } }
             return (SessionSnapshot(phase: .ready, accounts: accounts, activeAccountID: active), pending)
+        }
+    }
+    /// The display name of the row `account` in an `account.list` answer, and nothing else of it or of any other row;
+    /// nil when the answer is not a success, the row is missing, or it carries no usable name.
+    static func decodeLockedName(_ sealed: SecretBytes, account: String) -> String? {
+        try? sealed.consume { bytes -> String? in
+            let completion = try JSONDecoder().decode(JSONValue.self, from: Data(bytes))
+            guard completion["code"] == .number(0), completion["response"]?["ok"] == .bool(true),
+                  case .array(let values) = completion["response"]?["body"]?["accounts"], values.count <= 4096,
+                  let row = values.first(where: { $0["id"]?.string == account }),
+                  let name = row["display_name"]?.string, !name.isEmpty, name.utf8.count <= 1024 else { return nil }
+            return name
         }
     }
     private static func validateMutation(_ sealed: SecretBytes) throws {

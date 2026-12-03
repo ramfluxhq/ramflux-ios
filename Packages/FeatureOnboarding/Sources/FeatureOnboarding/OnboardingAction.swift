@@ -17,6 +17,8 @@ public enum OnboardingAction: Equatable, Sendable, CustomStringConvertible, Cust
     /// The way on for a listed node whose key changed: the address step for that node, prefilled with its
     /// address, which leads to the trust step where only a matching operator key moves on. The node is never selected.
     case enterOperatorKey(nodeID: String)
+    /// A node from the build's built-in list: its address and operator key are filled in and its identity is checked.
+    case builtinNode(String)
     public var description: String { switch self { case .submit: "submit"; default: "OnboardingAction" } }
     public var debugDescription: String { description }
 }

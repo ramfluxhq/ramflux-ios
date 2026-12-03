@@ -35,7 +35,9 @@ public struct PickedMedia: Equatable, Sendable {
     public let kind: Kind
     /// The original file name; sent unchanged only for files, never for compressed photos.
     public let name: String
-    public init(url: URL, kind: Kind, name: String) { self.url = url; self.kind = kind; self.name = name }
+    /// The picked file is over the send limit; it was not copied (`url` names no file).
+    public let tooLarge: Bool
+    public init(url: URL, kind: Kind, name: String, tooLarge: Bool = false) { self.url = url; self.kind = kind; self.name = name; self.tooLarge = tooLarge }
 }
 /// Picked media staged in the outbox and shown in the send preview; nothing is queued until the
 /// user sends. Cancel, removal and leaving the chat erase the staged files.
@@ -43,7 +45,10 @@ public struct MediaDraft: Equatable, Sendable {
     public let operationID: String
     public var items: [MediaUpload]
     public var caption: String
-    public init(operationID: String, items: [MediaUpload], caption: String = "") { self.operationID = operationID; self.items = items; self.caption = caption }
+    /// Staged files of the items sent as files (exact bytes). Each goes as its own message; the
+    /// other items go together as one message (an album when there are several).
+    public var fileItems: Set<URL>
+    public init(operationID: String, items: [MediaUpload], caption: String = "", fileItems: Set<URL> = []) { self.operationID = operationID; self.items = items; self.caption = caption; self.fileItems = fileItems }
 }
 /// What the full-screen viewer or Quick Look shows.
 public struct MediaPreview: Equatable, Sendable {
@@ -79,12 +84,18 @@ public struct ChatState: Equatable, Sendable {
     public var draft = ""
     /// A peer is typing (from `message.transient`).
     public var peerTyping = false
+    /// The PRX agent history erase after a delete for everyone: running, done, or stopped for good (with Retry).
+    public var historyErase: HistoryEraseStatus?
     public var loading = false
     public var sending = false
     /// The last flush could not reach the account service; queued sends wait for it.
     public var offline = false
     public var failure: AppFailure?
     public var pendingDelete: PendingMessageDelete?
+    /// The uploading media send the user asked to stop; the delete-for-everyone confirmation is open.
+    public var pendingOutboxDelete: String?
+    /// The stopped delete for everyone the user asked to remove from this phone; its confirmation is open.
+    public var pendingOutboxRemove: String?
     public var composer: ComposerIntent?
     /// The message whose action menu (reactions, reply, copy, edit, delete) is open.
     public var actionTarget: String?

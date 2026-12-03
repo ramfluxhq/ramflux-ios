@@ -170,9 +170,8 @@ public final class NativeCore: CoreTransport {
         guard let frame = terminal["response"] else { throw CoreFailure(code: 16, effect: .unknown, operationID: request.operationID?.rawValue, reasonCode: "missing_response") }
         return frame
     }
-    private func requestResult<T: Sendable>(_ bytes: UnsafeRawBufferPointer, request: CoreRequest,
-        cancellation: any CancellationHandle, keepOperation: Bool = false,
-        parse: (UnsafeMutablePointer<RamfluxBuffer>) throws -> T) throws -> (response: T, operation: NativeOperation?) {
+    /// Admits one request: the checks before submission, `ramflux_v2_execute`, and the cancellation hook.
+    private func submit(_ bytes: UnsafeRawBufferPointer, request: CoreRequest, cancellation: any CancellationHandle) throws -> (cancellation: NativeCancellation, owner: NativeOperation) {
         guard let cancellation = cancellation as? NativeCancellation else { throw BridgeError.invalidInput }
         guard methods.contains(request.method) else { throw CoreFailure(code: 3, effect: .none, operationID: request.operationID?.rawValue) }
         if cancellation.isCancelled { throw CoreFailure(code: 25, effect: .none, operationID: request.operationID?.rawValue) }
@@ -184,29 +183,49 @@ public final class NativeCore: CoreTransport {
         let status = ramflux_v2_execute(client, bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &operation)
         guard status == 0, operation != 0 else { throw CoreFailure(code: status == 0 ? 16 : status, effect: .none, operationID: request.operationID?.rawValue) }
         cancellation.attach(client: client, operation: operation)
-        let owner = NativeOperation(client: client, id: operation)
+        return (cancellation, NativeOperation(client: client, id: operation))
+    }
+    /// One non-blocking poll of an admitted request: the parsed completion, or nil while it is pending.
+    /// A cancelled waiter or a passed deadline ends the wait with an unknown effect.
+    static func poll<T>(_ owner: NativeOperation, request: CoreRequest, cancellation: NativeCancellation,
+                        parse: (UnsafeMutablePointer<RamfluxBuffer>) throws -> T) throws -> T? {
+        var response: UnsafeMutablePointer<RamfluxBuffer>?
+        let code = ramflux_v2_operation_poll(owner.client, owner.id, &response)
+        if code == 0 {
+            guard let response else { throw CoreFailure(code: 16, effect: .unknown, operationID: request.operationID?.rawValue) }
+            defer { rf_buffer_wipe_free(response) }
+            return try parse(response)
+        }
+        if let response { rf_buffer_wipe_free(response) }
+        guard code == 24 else { throw CoreFailure(code: code, effect: .unknown, operationID: request.operationID?.rawValue) }
+        if cancellation.isCancelled { throw CoreFailure(code: 25, effect: .unknown, operationID: request.operationID?.rawValue) }
+        if Date().timeIntervalSince1970 * 1_000 >= Double(request.deadlineUnixMilliseconds) {
+            cancellation.cancel()
+            throw CoreFailure(code: 10, effect: .unknown, operationID: request.operationID?.rawValue)
+        }
+        return nil
+    }
+    private func requestResult<T: Sendable>(_ bytes: UnsafeRawBufferPointer, request: CoreRequest,
+        cancellation: any CancellationHandle, keepOperation: Bool = false,
+        parse: (UnsafeMutablePointer<RamfluxBuffer>) throws -> T) throws -> (response: T, operation: NativeOperation?) {
+        let (cancellation, owner) = try submit(bytes, request: request, cancellation: cancellation)
         var transferred = false
         defer { cancellation.detach(); if !transferred { owner.finish() } }
         while true {
-            var response: UnsafeMutablePointer<RamfluxBuffer>?
-            let code = ramflux_v2_operation_poll(client, operation, &response)
-            if code == 0 {
-                guard let response else { throw CoreFailure(code: 16, effect: .unknown, operationID: request.operationID?.rawValue) }
-                defer { rf_buffer_wipe_free(response) }
-                let value = try parse(response)
+            if let value = try Self.poll(owner, request: request, cancellation: cancellation, parse: parse) {
                 transferred = keepOperation
                 return (value, keepOperation ? owner : nil)
-            }
-            if let response { rf_buffer_wipe_free(response) }
-            guard code == 24 else { throw CoreFailure(code: code, effect: .unknown, operationID: request.operationID?.rawValue) }
-            if cancellation.isCancelled { throw CoreFailure(code: 25, effect: .unknown, operationID: request.operationID?.rawValue) }
-            if Date().timeIntervalSince1970 * 1_000 >= Double(request.deadlineUnixMilliseconds) {
-                cancellation.cancel()
-                throw CoreFailure(code: 10, effect: .unknown, operationID: request.operationID?.rawValue)
             }
             usleep(10_000)
         }
     }
+    /// Submits a secret request and hands back its completion to be polled; the caller's worker is free at once.
+    public func submitSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> any PendingCall {
+        guard let policy = SDKOperation(rawValue: request.request.method), policy.requiresSecureInput, policy.requiresSecureOutput else { throw BridgeError.invalidInput }
+        let (cancellation, owner) = try request.json.consume { try submit($0, request: request.request, cancellation: cancellation) }
+        return NativePendingCall(core: self, request: request.request, cancellation: cancellation, owner: owner)
+    }
+    fileprivate func sealed(_ buffer: UnsafeMutablePointer<RamfluxBuffer>, request: CoreRequest) throws -> SecretBytes { try sealedCompletion(buffer, request: request) }
     public func start() throws {
         let shouldOpen = try state.withLock { state in
             guard !state.closing, !state.opening, !state.lifecycleBusy else { throw BridgeError.closed }
@@ -381,4 +400,22 @@ public final class NativeCore: CoreTransport {
             if code != 0 && code != 26 { _ = ramflux_v2_client_release(handle) }
         } }
     }
+}
+
+/// A request admitted by `NativeCore.submitSecretRequestResponse`, read with non-blocking polls.
+/// Release (explicit, or when the last reference goes) detaches the cancellation hook and gives
+/// the native operation back, which cancels it when it is still pending.
+final class NativePendingCall: PendingCall {
+    private let core: NativeCore
+    private let request: CoreRequest
+    private let cancellation: NativeCancellation
+    private let owner: NativeOperation
+    init(core: NativeCore, request: CoreRequest, cancellation: NativeCancellation, owner: NativeOperation) {
+        self.core = core; self.request = request; self.cancellation = cancellation; self.owner = owner
+    }
+    func poll() throws -> SecretBytes? {
+        try NativeCore.poll(owner, request: request, cancellation: cancellation) { try core.sealed($0, request: request) }
+    }
+    func release() { cancellation.detach(); owner.finish() }
+    deinit { release() }
 }

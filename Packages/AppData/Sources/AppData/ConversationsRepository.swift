@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
+import Foundation
 import RamfluxCore
 /// One page of the conversation directory. `nextCursor` is the SDK's opaque cursor; nil means the end.
 public struct ConversationPage: Sendable, Equatable {
@@ -20,7 +21,11 @@ public struct NativeConversationsRepository: ConversationsRepository {
     private let updates: NativeUpdateSource
     private let peers: PeerClassifications?
     public init(client: RamfluxClient, updates: NativeUpdateSource, contacts: (any ContactsRepository)? = nil) {
-        gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.updates = updates; peers = contacts.map(PeerClassifications.init)
+        self.init(client: client, updates: updates, contacts: contacts, now: { Date() })
+    }
+    /// `now` is the clock of the contacts reuse window (tests pin it).
+    init(client: RamfluxClient, updates: NativeUpdateSource, contacts: (any ContactsRepository)?, now: @escaping @Sendable () -> Date) {
+        gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.updates = updates; peers = contacts.map { PeerClassifications($0, now: now) }
     }
     public static let pageLimit = 50
     public func page(account: String, cursor: String?, limit: Int) async -> RepositoryResult<ConversationPage> {

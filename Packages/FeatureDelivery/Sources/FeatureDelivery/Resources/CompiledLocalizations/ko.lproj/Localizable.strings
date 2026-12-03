@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>background.late</key>
+	<string>다른 기기에서 읽음 처리한 알림 지우기가 늦어질 수 있습니다.</string>
+	<key>background.lowPower</key>
+	<string>저전력 모드</string>
+	<key>background.refresh</key>
+	<string>백그라운드 앱 새로 고침</string>
+	<key>calls.interim</key>
+	<string>iPhone에서 통화를 사용할 수 있을 때까지 수신 통화는 알림으로 표시됩니다.</string>
+	<key>guidance.focus</key>
+	<string>집중 모드: Ramflux를 허용하거나 시간에 민감을 켜세요.</string>
+	<key>guidance.swipe</key>
+	<string>Ramflux를 위로 밀어 닫으면 메시지 알림은 계속 오지만, 지우기는 앱을 다시 열 때까지 기다립니다.</string>
+	<key>late</key>
+	<string>iPhone 설정이나 노드의 푸시 제한 때문에 발생할 수 있습니다.</string>
+	<key>phone.allowed</key>
+	<string>알림 허용</string>
+	<key>phone.badges</key>
+	<string>배지</string>
+	<key>phone.banners</key>
+	<string>배너</string>
+	<key>phone.lockScreen</key>
+	<string>잠금 화면</string>
+	<key>phone.notificationCenter</key>
+	<string>알림 센터</string>
+	<key>phone.previews</key>
+	<string>미리보기 표시</string>
+	<key>phone.scheduledSummary</key>
+	<string>예약 요약</string>
+	<key>phone.sounds</key>
+	<string>사운드</string>
+	<key>phone.summaryOn</key>
+	<string>메시지가 요약 시간까지 보류될 수 있습니다.</string>
+	<key>phone.timeSensitive</key>
+	<string>시간에 민감</string>
+	<key>previews.always</key>
+	<string>항상</string>
+	<key>previews.never</key>
+	<string>안 함</string>
+	<key>previews.whenUnlocked</key>
+	<string>잠금 해제 시</string>
+	<key>refresh.disabled</key>
+	<string>꺼짐</string>
+	<key>refresh.enabled</key>
+	<string>켜짐</string>
+	<key>refresh.restricted</key>
+	<string>제한됨</string>
+	<key>section.background</key>
+	<string>백그라운드</string>
+	<key>section.calls</key>
+	<string>통화</string>
+	<key>section.guidance</key>
+	<string>Ramflux가 확인하지 않음</string>
+	<key>section.lastWake</key>
+	<string>마지막 깨움</string>
+	<key>section.phone</key>
+	<string>이 iPhone</string>
+	<key>section.selfTest</key>
+	<string>자가 진단</string>
+	<key>section.status</key>
+	<string>상태</string>
+	<key>selfTest.action</key>
+	<string>테스트 알림 보내기</string>
+	<key>selfTest.failed</key>
+	<string>알림이 꺼져 있어 테스트를 표시할 수 없습니다.</string>
+	<key>selfTest.hint</key>
+	<string>iPhone을 잠그세요. 알림은 5초 후에 도착합니다.</string>
+	<key>selfTest.sent</key>
+	<string>전송됨. 지금 iPhone을 잠그세요.</string>
+	<key>status.appleFailed</key>
+	<string>Apple에 등록하지 못함</string>
+	<key>status.notConfigured</key>
+	<string>이 빌드에서 구성되지 않음</string>
+	<key>status.notificationsOff</key>
+	<string>알림이 꺼져 있음</string>
+	<key>status.pending</key>
+	<string>노드에 등록 대기 중</string>
+	<key>status.ready</key>
+	<string>준비됨</string>
+	<key>status.retrying</key>
+	<string>등록에 실패해 다시 시도 중</string>
+	<key>status.serverNoPush</key>
+	<string>노드가 푸시 알림을 보내지 않음</string>
+	<key>status.waitingForCentre</key>
+	<string>중앙 서비스를 기다리는 중</string>
+	<key>title</key>
+	<string>메시지 전달</string>
+	<key>value.notSupported</key>
+	<string>지원되지 않음</string>
+	<key>value.off</key>
+	<string>꺼짐</string>
+	<key>value.on</key>
+	<string>켜짐</string>
+	<key>wake.call</key>
+	<string>통화</string>
+	<key>wake.clear</key>
+	<string>지우기</string>
+	<key>wake.justNow</key>
+	<string>방금</string>
+	<key>wake.message</key>
+	<string>메시지</string>
+	<key>wake.never</key>
+	<string>없음</string>
+	<key>wake.test</key>
+	<string>테스트</string>
+</dict>
+</plist>

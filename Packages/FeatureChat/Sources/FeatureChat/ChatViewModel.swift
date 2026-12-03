@@ -32,6 +32,9 @@ import FeatureCards
     @ObservationIgnored private var detailsTask: Task<Void, Never>?
     @ObservationIgnored var galleryTask: Task<Void, Never>?
     @ObservationIgnored var typingTask: Task<Void, Never>?
+    @ObservationIgnored var eraseTask: Task<Void, Never>?
+    /// The latest erase state of each PRX target of this conversation (nil key: a target PRX could not name).
+    @ObservationIgnored var eraseTargets: [String: HistoryEraseUpdate.State] = [:]
     @ObservationIgnored var cardsTask: Task<Void, Never>?
     @ObservationIgnored var cardsPending = false
     /// The host's colour scheme and locale that the cards are drawn in.
@@ -44,7 +47,7 @@ import FeatureCards
     @ObservationIgnored var typingExpiry: Task<Void, Never>?
     @ObservationIgnored var typingPeers: [String: Int64] = [:]
     @ObservationIgnored var galleryCursor: MessageCursor?
-    @ObservationIgnored private var sideTasks: [Task<Void, Never>] = []
+    @ObservationIgnored var sideTasks: [Task<Void, Never>] = []
     @ObservationIgnored var epoch: UInt64 = 0
     @ObservationIgnored private var readID: UInt64 = 0
     @ObservationIgnored private var watchID: UInt64 = 0
@@ -66,8 +69,12 @@ import FeatureCards
         switch action {
         case .mlsRetry, .mlsDiscard, .mlsRequestDelete, .mlsConfirmDelete, .mlsCancelDelete, .mlsMentionPicker, .mlsMention, .mlsDismissError, .mlsSkipCatchUp, .mlsCancelSkip, .mlsConfirmSkip, .mlsHideBanner, .mlsShowUndecryptable, .mlsVoid, .mlsCancelVoid, .mlsConfirmVoid, .mlsOpenInvite: break   // handled by MlsGroupChatModel
         case .callRequested: if state.isGroup { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }
-        case .appeared: restoreDraft(); reload(); observe(); followTyping(); loadCards(); loadAgentAuthors(); startIdentity()
+        case .appeared: restoreDraft(); reload(); observe(); followTyping(); followHistoryErase(); followSendProgress(); loadCards(); loadAgentAuthors(); startIdentity()
         case .refresh: reload(); observe()
+        case .appLocked:
+            outboxTask?.cancel(); outboxTask = nil
+            state.outbox = []; state.pendingOutboxDelete = nil; state.pendingOutboxRemove = nil
+        case .retryHistoryErase: retryHistoryErase()
         case .loadOlder: loadOlder()
         case .jumpToLatest: reload()
         case .displayed(let id): markRead(id)
@@ -80,6 +87,56 @@ import FeatureCards
         case .discardOutbox(let id):
             outboxTask = Task { [weak self, repository, account, conversation] in
                 _ = await repository.discardOutbox(account: account, conversation: conversation, operationID: id)
+                let entries = await repository.outbox(account: account, conversation: conversation)
+                guard let self, !Task.isCancelled else { return }
+                self.state.outbox = entries
+            }
+        case .cancelOutbox(let id):
+            guard state.outbox.first(where: { $0.operationID == id })?.cancellable == true else { return }
+            let current = epoch
+            outboxTask = Task { [weak self, repository, account, conversation] in
+                let result = await repository.cancelOutbox(account: account, conversation: conversation, operationID: id)
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                await self.mirrorOutbox([])
+                // The send stored its request first (it may have been sent): its Cancel is the delete
+                // for everyone, so the confirm opens instead.
+                if result == .tooLate, self.state.outbox.first(where: { $0.operationID == id })?.deletableWhileSending == true { self.state.pendingOutboxDelete = id }
+            }
+        case .pauseOutbox(let id), .resumeOutbox(let id):
+            let pausing = if case .pauseOutbox = action { true } else { false }
+            guard let index = state.outbox.firstIndex(where: { $0.operationID == id }), pausing ? state.outbox[index].pausable : state.outbox[index].resumable else { return }
+            // The row shows the choice at once; the repository seals it and tells the SDK.
+            state.outbox[index].paused = pausing
+            runOutbox { repository, account, conversation in
+                _ = await repository.setOutboxPaused(account: account, conversation: conversation, operationID: id, paused: pausing)
+                return []
+            }
+        case .requestOutboxDelete(let id):
+            guard state.outbox.first(where: { $0.operationID == id })?.deletableWhileSending == true else { return }
+            state.pendingOutboxDelete = id
+        case .cancelOutboxDelete: state.pendingOutboxDelete = nil
+        case .confirmOutboxDelete:
+            guard let id = state.pendingOutboxDelete else { return }
+            state.pendingOutboxDelete = nil
+            // The row shows the delete running only once the repository has stored its intent (it
+            // tells the open chat, which reads the outbox again), until the message is deleted for
+            // everyone (the row goes) or the delete failed (the row says so and offers Retry).
+            let current = epoch
+            outboxTask = Task { [weak self, repository, account, conversation] in
+                let accepted = await repository.deleteSendingOutbox(account: account, conversation: conversation, operationID: id)
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                await self.mirrorOutbox([])
+                if !accepted { self.state.failure = .unavailableResource("chat.media.deleteFailed") }
+            }
+        case .requestOutboxRemove(let id):
+            guard state.outbox.first(where: { $0.operationID == id })?.removableLocally == true else { return }
+            state.pendingOutboxRemove = id
+        case .cancelOutboxRemove: state.pendingOutboxRemove = nil
+        case .confirmOutboxRemove:
+            guard let id = state.pendingOutboxRemove else { return }
+            state.pendingOutboxRemove = nil
+            outboxTask = Task { [weak self, repository, account, conversation] in
+                _ = await repository.removeOutboxLocally(account: account, conversation: conversation, operationID: id)
                 let entries = await repository.outbox(account: account, conversation: conversation)
                 guard let self, !Task.isCancelled else { return }
                 self.state.outbox = entries
@@ -130,7 +187,7 @@ import FeatureCards
             state.composer = nil; state.reactionTarget = nil; state.reactionRemove = false; state.held = nil; state.actionTarget = nil; state.details = nil
             state.olderAvailable = false; state.detached = false
             // Concealed UI keeps no message text; the draft stays in the repository's memory store.
-            stopMedia(conceal: action == .conceal); stopTyping(); stopCards()
+            stopMedia(conceal: action == .conceal); stopTyping(); stopHistoryErase(); stopCards()
             if action == .conceal { state.draft = "" }
             stopIdentity()
         }
@@ -202,8 +259,14 @@ import FeatureCards
         let current = epoch
         let entries = await repository.outbox(account: account, conversation: conversation)
         guard epoch == current else { return }
-        state.outbox = entries
-        state.offline = entries.contains { $0.state == .queued }
+        // Progress is the chat's own view of an in-flight send; the queue does not keep it.
+        let progress = Dictionary(state.outbox.compactMap { entry in entry.progress.map { (entry.operationID, $0) } }, uniquingKeysWith: { first, _ in first })
+        state.outbox = entries.map { entry in
+            var entry = entry
+            if entry.state == .sending, let known = progress[entry.operationID] ?? entry.progress { entry.progress = known } else if entry.state == .sending { entry.progress = nil }
+            return entry
+        }
+        state.offline = entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
         for outcome in admitted { emit(.messageSubmitted(outcome.messageID)) }
         if !admitted.isEmpty { refresh() }
     }

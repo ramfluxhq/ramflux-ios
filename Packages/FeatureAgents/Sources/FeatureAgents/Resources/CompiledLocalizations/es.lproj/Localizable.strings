@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>agents.access</key>
+	<string>Quién puede contactar con este agente</string>
+	<key>agents.access.change</key>
+	<string>Cambiar acceso</string>
+	<key>agents.access.dm</key>
+	<string>Mensajes directos</string>
+	<key>agents.access.groups</key>
+	<string>Invitaciones a grupos</string>
+	<key>agents.cancel</key>
+	<string>Cancelar</string>
+	<key>agents.creation.approve</key>
+	<string>Aprobar</string>
+	<key>agents.creation.decline</key>
+	<string>Rechazar</string>
+	<key>agents.creation.expires</key>
+	<string>Caduca</string>
+	<key>agents.creation.message</key>
+	<string>Tu escritorio ha pedido crear un agente con esta cuenta. Revisa la solicitud antes de que caduque.</string>
+	<key>agents.creation.title</key>
+	<string>Creación de agente pendiente de tu respuesta</string>
+	<key>agents.desktop</key>
+	<string>Crea agentes en tu escritorio</string>
+	<key>agents.directory.note</key>
+	<string>Los ajustes de colaboración y el estado de las tareas se muestran por separado.</string>
+	<key>agents.edit</key>
+	<string>Editar datos básicos</string>
+	<key>agents.edit.confirm</key>
+	<string>¿Guardar estos cambios de perfil? Todas las personas que puedan contactar con este agente verán el nuevo nombre y la nueva responsabilidad.</string>
+	<key>agents.empty.message</key>
+	<string>Prueba con otro nombre o palabra clave.</string>
+	<key>agents.empty.title</key>
+	<string>No se han encontrado agentes</string>
+	<key>agents.goal</key>
+	<string>Responsabilidad</string>
+	<key>agents.loading</key>
+	<string>Cargando agentes</string>
+	<key>agents.loadingMore</key>
+	<string>Cargando más agentes</string>
+	<key>agents.multi</key>
+	<string>Iniciar un chat con varios agentes</string>
+	<key>agents.name</key>
+	<string>Nombre</string>
+	<key>agents.none.message</key>
+	<string>Crea un agente en tu escritorio. Aparecerá aquí cuando esté listo.</string>
+	<key>agents.none.title</key>
+	<string>Aún no hay agentes</string>
+	<key>agents.profile</key>
+	<string>Perfil del agente</string>
+	<key>agents.remove</key>
+	<string>Eliminar agente</string>
+	<key>agents.remove.confirm</key>
+	<string>¿Eliminar este agente? Sus claves en esta cuenta se borrarán y ya no podrá recibir contactos. Esta acción no se puede deshacer.</string>
+	<key>agents.retry</key>
+	<string>Reintentar</string>
+	<key>agents.save</key>
+	<string>Guardar</string>
+	<key>agents.search</key>
+	<string>Buscar por nombre…</string>
+	<key>agents.title</key>
+	<string>Agentes</string>
+</dict>
+</plist>

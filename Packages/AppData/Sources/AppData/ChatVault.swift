@@ -10,7 +10,7 @@ import RamfluxCore
 /// Media items are stored by their outbox file name only; the directory is resolved again on load
 /// because the app container path can change between launches.
 struct ChatVaultSnapshot: Codable, Equatable, Sendable {
-    struct Item: Codable, Equatable, Sendable { var name: String; var fileName: String; var mime: String }
+    struct Item: Codable, Equatable, Sendable { var name: String; var fileName: String; var mime: String; var metadata: MediaMetadata? = nil }
     struct Entry: Codable, Equatable, Sendable {
         var operationID: String
         var text: String
@@ -19,6 +19,20 @@ struct ChatVaultSnapshot: Codable, Equatable, Sendable {
         var failure: String?
         var groupID: String?
         var media: [Item]
+        /// The user paused the upload; nil reads as false.
+        var paused: Bool? = nil
+        var prepareIDs: [String]? = nil
+        var prepareGenerations: [UInt64]? = nil
+        /// The exact `conversation.send` request object of a media send, sealed before it was issued.
+        var sendBody: JSONValue? = nil
+        var reprepared: Bool? = nil
+        /// A prepare read `fenced` after the phone's cancel: the send may go again under a new key.
+        var fencedProof: Bool? = nil
+        /// The user deleted the send for everyone; the delete is finished after unlock.
+        var deleting: Bool? = nil
+        var deleteMessage: String? = nil
+        /// How a delete for everyone that stopped ended (`undecided`, `notDone`); nil while it runs.
+        var deleteOutcome: String? = nil
     }
     var outbox: [String: [Entry]] = [:]
     var drafts: [String: String] = [:]
@@ -70,20 +84,32 @@ struct ChatVault: Sendable {
     }
     func file(_ account: String) -> URL { base.appendingPathComponent(MediaStore.hash(account) + ".sealed") }
 
-    /// The stored snapshot; empty when nothing was stored or the file cannot be opened (a key
-    /// lost with a reinstall makes the old file unreadable, and it is replaced on the next save).
-    func load(_ account: String) async -> ChatVaultSnapshot {
+    /// The sealed file exists but could not be read, opened or decoded.
+    struct Unreadable: Error {}
+
+    /// The stored snapshot; empty when nothing was stored. A file that exists but cannot be read,
+    /// opened or decoded (the device is locked, or its key is gone) throws: the outbox then never
+    /// writes over it.
+    func read(_ account: String) async throws(Unreadable) -> ChatVaultSnapshot {
         let url = file(account)
-        guard FileManager.default.fileExists(atPath: url.path), let sealed = try? Data(contentsOf: url),
-              let key = try? await keys.key(account: MediaStore.hash(account), sealedFile: url),
-              let box = try? AES.GCM.SealedBox(combined: sealed), let plain = try? AES.GCM.open(box, using: key, authenticating: Data(account.utf8)) else { return ChatVaultSnapshot() }
-        return (try? JSONDecoder().decode(ChatVaultSnapshot.self, from: plain)) ?? ChatVaultSnapshot()
+        guard FileManager.default.fileExists(atPath: url.path) else { return ChatVaultSnapshot() }
+        guard let sealed = try? Data(contentsOf: url), let key = try? await keys.key(account: MediaStore.hash(account), sealedFile: url),
+              let box = try? AES.GCM.SealedBox(combined: sealed), let plain = try? AES.GCM.open(box, using: key, authenticating: Data(account.utf8)),
+              let snapshot = try? JSONDecoder().decode(ChatVaultSnapshot.self, from: plain) else { throw Unreadable() }
+        return snapshot
     }
 
-    /// Seals and writes the snapshot, or erases the file when nothing is left to keep.
+    /// The stored snapshot, or an empty one when nothing was stored or it cannot be read.
+    func load(_ account: String) async -> ChatVaultSnapshot { (try? await read(account)) ?? ChatVaultSnapshot() }
+
+    /// Seals and writes the snapshot atomically (a temporary file renamed over the old one), or
+    /// erases the file when nothing is left to keep. It returns only once the file is in place.
     func save(_ account: String, _ snapshot: ChatVaultSnapshot) async throws {
         let url = file(account)
-        guard !snapshot.isEmpty else { try? FileManager.default.removeItem(at: url); return }
+        guard !snapshot.isEmpty else {
+            if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+            return
+        }
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         var root = base, values = URLResourceValues(); values.isExcludedFromBackup = true
         try? root.setResourceValues(values)
@@ -107,27 +133,49 @@ struct ChatVault: Sendable {
     static func encode(_ entry: OutboxEntry) -> ChatVaultSnapshot.Entry {
         let failure: String? = switch entry.state {
         case .queued, .sending: nil
+        case .cancelled: "c"
         case .failed(.typedRefusal(let name)): "t:" + name
         case .failed(.unavailableResource(let key)): "u:" + key
         case .failed(.offline): nil
         case .failed: "f"
         }
         return ChatVaultSnapshot.Entry(operationID: entry.operationID, text: entry.text, created: entry.created, failure: failure, groupID: entry.groupID,
-                                       media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime) })
+                                       media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) },
+                                       paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs,
+                                       prepareGenerations: entry.prepareGenerations.isEmpty ? nil : entry.prepareGenerations, sendBody: entry.sendBody, reprepared: entry.reprepared ? true : nil,
+                                       fencedProof: entry.fencedProof ? true : nil, deleting: entry.deleting ? true : nil,
+                                       deleteMessage: entry.deleting || entry.stopped ? entry.deleteMessage : nil,
+                                       deleteOutcome: entry.deleting ? entry.deleteOutcome?.rawValue : nil)
     }
 
-    /// A media entry whose staged files are gone cannot be sent again: it comes back failed.
+    /// A media entry whose staged files are gone cannot be sent again: it comes back failed. A send
+    /// deleted for everyone needs no files to finish its delete and keeps its state.
     func decode(_ entry: ChatVaultSnapshot.Entry, account: String) -> OutboxEntry {
         let directory = outbox(account)
         let unsafe = entry.media.contains { $0.name.contains("/") || $0.name == "." || $0.name == ".." || $0.name.isEmpty }
-        let media = unsafe ? [] : entry.media.map { MediaUpload(file: directory.appendingPathComponent($0.name), fileName: $0.fileName, mime: $0.mime) }
+        let media = unsafe ? [] : entry.media.map { MediaUpload(file: directory.appendingPathComponent($0.name), fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) }
         var state: OutboxEntry.State = switch entry.failure {
         case nil: .queued
+        case "c"?: .cancelled
         case let value? where value.hasPrefix("t:"): .failed(.typedRefusal(String(value.dropFirst(2))))
         case let value? where value.hasPrefix("u:"): .failed(.unavailableResource(String(value.dropFirst(2))))
         default: .failed(.failed)
         }
-        if unsafe || media.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) { state = .failed(.localStorage) }
-        return OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media)
+        let deleting = entry.deleting == true && !entry.media.isEmpty
+        // A stopped send needs no files either: its only ways out are the delete and the removal.
+        let stopped = !deleting && !entry.media.isEmpty && entry.failure == "t:" + OutboxEntry.sendStopped
+        if !deleting, !stopped, unsafe || media.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) { state = .failed(.localStorage) }
+        let prepares = (entry.prepareIDs ?? []).filter { !$0.isEmpty && $0.utf8.count <= 256 }.prefix(MessagePage.maxAttachments)
+        let generations = (entry.prepareGenerations ?? []).prefix(MessagePage.maxAttachments)
+        let message = entry.deleteMessage.flatMap { !$0.isEmpty && $0.utf8.count <= 256 ? $0 : nil }
+        let outcome = deleting ? entry.deleteOutcome.flatMap(OutboxEntry.DeleteOutcome.init(rawValue:)) : nil
+        // A delete still running when it was sealed goes on after unlock.
+        if deleting, outcome == nil { state = .queued }
+        var restored = OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media,
+                           paused: entry.paused == true && state == .queued && !deleting, prepareIDs: Array(prepares),
+                           prepareGenerations: generations.count == prepares.count ? Array(generations) : [], reprepared: entry.reprepared == true,
+                           fencedProof: entry.fencedProof == true, deleting: deleting, deleteMessage: deleting || stopped ? message : nil, deleteOutcome: outcome)
+        restored.sendBody = entry.sendBody
+        return restored
     }
 }

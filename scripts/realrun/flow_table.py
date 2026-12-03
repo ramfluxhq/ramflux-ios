@@ -22,6 +22,8 @@ FLOWS = [
     ("17-in-app-banner", "17 In-app banner: found by its id, a tap opens the conversation, none while the thread is open"),
     ("18-snapshot-keyboard", "18 Snapshot privacy: Home with a chat open and the keyboard up (snapshots inspected from the data container)"),
     ("07-media", "7 Media M1: receive image and file, view, send an image the peer decodes at the expected kind and size"),
+    ("07n-media-send", "7 Media M1 send: cancel a photo while it is prepared and send it again, send a file byte for byte, open the sent photo, no error on any page"),
+    ("07v-media-m2", "7v Media M2: home-relay enable, album with a GPS photo and a GIF (GIF byte for byte, photos without GPS, metadata at alice), 30 s video without location, 120 MB file paused and resumed, 120 MB file resumed after termination, uploads deleted for everyone while paused (also after a relaunch) never reaching alice and one deleted while sending ending consistently on both sides, an upload across Lock now and unlock with a text delivered meanwhile, an upload across 30 s in the background, no error on any page"),
     ("05-groups", "5 Groups: create with alice and bob, send and receive, members"),
     ("05b-group-image", "5 Groups: the phone sends an image to the group"),
     ("05c-group-invitation", "5 Groups: an invitation from a non-contact, listed and accepted"),
@@ -37,6 +39,7 @@ FLOWS = [
     ("15-privacy", "15 Privacy: request policy and open-account unavailable state"),
     ("15b-usernames", "15 Usernames: status in Settings, add a contact by @name"),
     ("22-exhaust-recover-remove", "22 App lock exhausted: recover with phrase and code, then remove from this device (alone, about 45 min)"),
+    ("24-no-app-lock-no-lock-page", "24 Fresh account without app lock: no lock page after background, return and cold launch (alone, about 5 min)"),
 ]
 
 

@@ -28,7 +28,11 @@ import Testing
         var waited = 0
         while await outbox.entries("a", "c").first?.state != .sending && waited < 200 { try? await Task.sleep(for: .milliseconds(5)); waited += 1 }
         await outbox.seal("a")
+        // Sealed: nothing is read or queued for the account until the unlock pass opens it.
+        await outbox.enqueue("a", "c", entry: entry("refused"))
+        #expect(await outbox.entries("a", "c").isEmpty)
         // After unlock (here without a vault, so the queue restarts empty) a new flush runs at once.
+        await outbox.open("a")
         await outbox.enqueue("a", "c", entry: entry("next"))
         let resumed = await outbox.flush("a", "c") { entry in .success(SendOutcome(messageID: "m-" + entry.operationID, state: .submitted)) }
         #expect(resumed.map(\.messageID) == ["m-next"])

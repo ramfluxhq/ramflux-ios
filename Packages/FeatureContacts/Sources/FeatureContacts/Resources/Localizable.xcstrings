@@ -11,10 +11,34 @@
             "value": "No contacts found"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先が見つかりません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未找到联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처를 찾을 수 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han encontrado contactos"
           }
         }
       }
@@ -28,10 +52,34 @@
             "value": "Batch actions"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一括操作"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "批量操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "批次操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일괄 작업"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones por lotes"
           }
         }
       }
@@ -45,10 +93,34 @@
             "value": "Stranger request"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "知らない相手からのリクエスト"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "陌生人请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "陌生人請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모르는 사람의 요청"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud de un desconocido"
           }
         }
       }
@@ -62,10 +134,34 @@
             "value": "Block"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブロック"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "屏蔽"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차단"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear"
           }
         }
       }
@@ -79,10 +175,34 @@
             "value": "No requests"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエストはありません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂无请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청이 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay solicitudes"
           }
         }
       }
@@ -96,10 +216,34 @@
             "value": "Contact"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacto"
           }
         }
       }
@@ -113,10 +257,34 @@
             "value": "Strangers"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "知らない相手"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "陌生人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "陌生人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모르는 사람"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconocidos"
           }
         }
       }
@@ -130,10 +298,34 @@
             "value": "Apply this decision to this incoming request?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この着信リクエストにこの判断を適用しますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "要对这条收到的请求执行此操作吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要對這則收到的請求執行此操作嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 결정을 이 받은 요청에 적용할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Aplicar esta decisión a esta solicitud recibida?"
           }
         }
       }
@@ -147,10 +339,34 @@
             "value": "Filter contacts"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先を絞り込む"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "筛选联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "篩選聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 필터링"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar contactos"
           }
         }
       }
@@ -164,10 +380,34 @@
             "value": "First contact · identity not verified"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初めての連絡・本人確認未完了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "首次联系 · 身份未验证"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次聯絡 · 身分未驗證"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 연락 · 신원 미확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primer contacto · identidad no verificada"
           }
         }
       }
@@ -181,10 +421,34 @@
             "value": "Replying does not accept a request or add a contact."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返信しても、リクエストの承認や連絡先の追加にはなりません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "回复不会接受请求或添加联系人。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回覆不會接受請求或新增聯絡人。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답장해도 요청을 수락하거나 연락처를 추가하지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder no acepta la solicitud ni añade un contacto."
           }
         }
       }
@@ -198,10 +462,34 @@
             "value": "Sent requests"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信したリクエスト"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已发送的请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已傳送的請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보낸 요청"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitudes enviadas"
           }
         }
       }
@@ -215,10 +503,34 @@
             "value": "Accept"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "接受"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接受"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수락"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar"
           }
         }
       }
@@ -232,10 +544,34 @@
             "value": "Add"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "添加"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir"
           }
         }
       }
@@ -249,10 +585,34 @@
             "value": "Add contact"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先を追加"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "添加联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 추가"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir contacto"
           }
         }
       }
@@ -266,10 +626,34 @@
             "value": "Applying decision"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判断を適用中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在执行操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在執行操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결정 적용 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicando decisión"
           }
         }
       }
@@ -283,10 +667,34 @@
             "value": "Decline"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒絕"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar"
           }
         }
       }
@@ -300,10 +708,34 @@
             "value": "Send contact request"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先リクエストを送信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "发送联系人请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送聯絡人請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 요청 보내기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar solicitud de contacto"
           }
         }
       }
@@ -317,10 +749,34 @@
             "value": "Loading contacts"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先を読み込み中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在加载联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처를 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando contactos"
           }
         }
       }
@@ -334,10 +790,34 @@
             "value": "This request is no longer present. Refresh for its current status."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストはもう存在しません。更新して現在の状態を確認してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此请求已不存在。刷新以查看最新状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此請求已不存在。請重新整理以查看最新狀態。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 요청은 더 이상 없습니다. 현재 상태를 보려면 새로고침하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta solicitud ya no existe. Actualiza para ver su estado actual."
           }
         }
       }
@@ -351,10 +831,34 @@
             "value": "Contacts"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactos"
           }
         }
       }
@@ -368,10 +872,34 @@
             "value": "Report"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通報"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "举报"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢舉"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신고"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denunciar"
           }
         }
       }
@@ -385,10 +913,34 @@
             "value": "Reply"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "回复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回覆"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답장"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder"
           }
         }
       }
@@ -402,10 +954,34 @@
             "value": "Reconcile original contact action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の連絡先操作を照合"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "核实原始联系人操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核對原始聯絡人操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원래 연락처 작업 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar la acción de contacto original"
           }
         }
       }
@@ -419,10 +995,34 @@
             "value": "Account address, @username or contact card"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントアドレス、@ユーザー名、または連絡先カード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户地址、@用户名或联系人名片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號位址、@使用者名稱或聯絡人名片"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 주소, @사용자명 또는 연락처 카드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección de cuenta, @usuario o tarjeta de contacto"
           }
         }
       }
@@ -436,10 +1036,34 @@
             "value": "Add a contact using their account address."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントアドレスを使って連絡先を追加します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "使用对方的账户地址添加联系人。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用對方的帳號位址新增聯絡人。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 주소로 연락처를 추가하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un contacto con su dirección de cuenta."
           }
         }
       }
@@ -453,10 +1077,34 @@
             "value": "This contact is unavailable. Refresh your contacts."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この連絡先を利用できません。連絡先を更新してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此联系人不可用。请刷新联系人列表。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此聯絡人無法使用。請重新整理聯絡人列表。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처를 사용할 수 없습니다. 연락처를 새로고침하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este contacto no está disponible. Actualiza tus contactos."
           }
         }
       }
@@ -470,10 +1118,34 @@
             "value": "Accept this request and add this account to your contacts?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリクエストを承認して、このアカウントを連絡先に追加しますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "要接受此请求并将此账户添加为联系人吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要接受此請求並將此帳號加入聯絡人嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 요청을 수락하고 이 계정을 연락처에 추가할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Aceptar esta solicitud y añadir esta cuenta a tus contactos?"
           }
         }
       }
@@ -487,10 +1159,34 @@
             "value": "Requests for this account will appear here."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウント宛てのリクエストがここに表示されます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此账户的请求将在这里显示。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳號收到的請求會顯示在這裡。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정에 대한 요청이 여기에 표시됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí aparecerán las solicitudes para esta cuenta."
           }
         }
       }
@@ -504,10 +1200,34 @@
             "value": "Sent request · %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信したリクエスト・%@"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已发送请求 · %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已傳送請求 · %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보낸 요청 · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud enviada · %@"
           }
         }
       }
@@ -521,7 +1241,31 @@
             "value": "%1$@ · %2$@ · %3$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@・%3$@"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@ · %3$@"
@@ -538,10 +1282,34 @@
             "value": "Remove contact"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先を削除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "删除联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 삭제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar contacto"
           }
         }
       }
@@ -555,10 +1323,34 @@
             "value": "Block contact"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先をブロック"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "屏蔽联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封鎖聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 차단"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear contacto"
           }
         }
       }
@@ -572,10 +1364,34 @@
             "value": "Unblock contact"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先のブロックを解除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "取消屏蔽"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除封鎖聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 차단 해제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear contacto"
           }
         }
       }
@@ -589,10 +1405,34 @@
             "value": "Blocked"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブロック済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已屏蔽"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已封鎖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차단됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado"
           }
         }
       }
@@ -606,10 +1446,34 @@
             "value": "Remove this contact? You can add them again later with a new request."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この連絡先を削除しますか？後から新しいリクエストで再度追加できます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "删除该联系人？之后可以重新发送请求添加。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除此聯絡人嗎？之後可以重新傳送請求再次新增。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처를 삭제할까요? 나중에 새 요청으로 다시 추가할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este contacto? Podrás volver a añadirlo más tarde con una nueva solicitud."
           }
         }
       }
@@ -623,10 +1487,34 @@
             "value": "Block this contact? They can no longer reach you until you unblock them."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この連絡先をブロックしますか？ブロックを解除するまで、相手はあなたに連絡できなくなります。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "屏蔽该联系人？取消屏蔽之前，对方无法联系你。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要封鎖此聯絡人嗎？在你解除封鎖之前，對方無法聯絡你。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처를 차단할까요? 차단 해제할 때까지 나에게 연락할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Bloquear este contacto? No podrá contactar contigo hasta que lo desbloquees."
           }
         }
       }
@@ -640,10 +1528,34 @@
             "value": "Unblock this contact? They can reach you again."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この連絡先のブロックを解除しますか？相手は再びあなたに連絡できるようになります。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "取消屏蔽该联系人？对方将可以再次联系你。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要解除封鎖此聯絡人嗎？對方將可以再次聯絡你。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처의 차단을 해제할까요? 다시 나에게 연락할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desbloquear este contacto? Podrá volver a contactar contigo."
           }
         }
       }
@@ -657,10 +1569,34 @@
             "value": "Applying change"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更を適用中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在应用更改"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在套用變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 적용 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicando cambio"
           }
         }
       }
@@ -674,10 +1610,34 @@
             "value": "Loading more"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "さらに読み込み中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在加载更多"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入更多"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando más"
           }
         }
       }
@@ -691,10 +1651,34 @@
             "value": "My contact card"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の連絡先カード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "我的联系人名片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的聯絡人名片"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 연락처 카드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi tarjeta de contacto"
           }
         }
       }
@@ -708,10 +1692,34 @@
             "value": "Someone who adds this card can reach you through your home node. It expires after seven days; open this screen again for a new one."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このカードを追加した相手は、あなたのホームノード経由で連絡できます。有効期限は7日間です。新しいカードが必要な場合は、この画面をもう一度開いてください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "对方添加此名片后，即可通过你的主节点联系你。名片七天后失效，届时请重新打开此页面获取新名片。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對方新增此名片後，即可透過你的主節點聯絡你。名片七天後失效，屆時請重新開啟此頁面取得新名片。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 카드를 추가하는 사람은 내 홈 노드를 통해 나에게 연락할 수 있습니다. 카드는 7일 후 만료됩니다. 새 카드가 필요하면 이 화면을 다시 여세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quien añada esta tarjeta podrá contactar contigo a través de tu nodo de inicio. Caduca a los siete días; vuelve a abrir esta pantalla para obtener una nueva."
           }
         }
       }
@@ -725,10 +1733,34 @@
             "value": "QR code of your contact card"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの連絡先カードの QR コード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "你的联系人名片二维码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的聯絡人名片 QR Code"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 연락처 카드의 QR 코드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código QR de tu tarjeta de contacto"
           }
         }
       }
@@ -742,10 +1774,34 @@
             "value": "Share contact card"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先カードを共有"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "分享联系人名片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享聯絡人名片"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 카드 공유"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir tarjeta de contacto"
           }
         }
       }
@@ -759,10 +1815,34 @@
             "value": "Card as text"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テキストのカード"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "名片文本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字格式名片"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "텍스트 형식의 카드"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjeta en texto"
           }
         }
       }
@@ -776,10 +1856,34 @@
             "value": "Found @%@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "@%@ が見つかりました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "找到 @%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找到 @%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "@%@ 찾음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrado @%@"
           }
         }
       }
@@ -793,10 +1897,34 @@
             "value": "Send contact request"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先リクエストを送信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "发送联系人请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送聯絡人請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 요청 보내기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar solicitud de contacto"
           }
         }
       }
@@ -810,10 +1938,34 @@
             "value": "Look up"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "查找"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查詢"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "찾기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
           }
         }
       }
@@ -827,10 +1979,34 @@
             "value": "Looking up…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索中…"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在查找…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在查詢…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "찾는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando…"
           }
         }
       }

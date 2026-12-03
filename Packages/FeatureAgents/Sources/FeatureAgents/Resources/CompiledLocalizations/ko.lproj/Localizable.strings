@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>agents.access</key>
+	<string>이 에이전트에 연락할 수 있는 사람</string>
+	<key>agents.access.change</key>
+	<string>접근 권한 변경</string>
+	<key>agents.access.dm</key>
+	<string>다이렉트 메시지</string>
+	<key>agents.access.groups</key>
+	<string>그룹 초대</string>
+	<key>agents.cancel</key>
+	<string>취소</string>
+	<key>agents.creation.approve</key>
+	<string>승인</string>
+	<key>agents.creation.decline</key>
+	<string>거절</string>
+	<key>agents.creation.expires</key>
+	<string>만료</string>
+	<key>agents.creation.message</key>
+	<string>데스크톱에서 이 계정으로 에이전트 생성을 요청했습니다. 만료되기 전에 요청을 검토하세요.</string>
+	<key>agents.creation.title</key>
+	<string>에이전트 생성 대기 중</string>
+	<key>agents.desktop</key>
+	<string>데스크톱에서 에이전트를 만드세요</string>
+	<key>agents.directory.note</key>
+	<string>협업 설정과 작업 상태는 따로 표시됩니다.</string>
+	<key>agents.edit</key>
+	<string>기본 정보 편집</string>
+	<key>agents.edit.confirm</key>
+	<string>이 프로필 변경 사항을 저장할까요? 이 에이전트에 연락할 수 있는 모든 사람에게 새 이름과 역할이 표시됩니다.</string>
+	<key>agents.empty.message</key>
+	<string>다른 이름이나 키워드로 검색해 보세요.</string>
+	<key>agents.empty.title</key>
+	<string>에이전트를 찾을 수 없습니다</string>
+	<key>agents.goal</key>
+	<string>역할</string>
+	<key>agents.loading</key>
+	<string>에이전트를 불러오는 중</string>
+	<key>agents.loadingMore</key>
+	<string>에이전트를 더 불러오는 중</string>
+	<key>agents.multi</key>
+	<string>여러 에이전트와 채팅 시작</string>
+	<key>agents.name</key>
+	<string>이름</string>
+	<key>agents.none.message</key>
+	<string>데스크톱에서 에이전트를 만드세요. 준비되면 여기에 표시됩니다.</string>
+	<key>agents.none.title</key>
+	<string>아직 에이전트가 없습니다</string>
+	<key>agents.profile</key>
+	<string>에이전트 프로필</string>
+	<key>agents.remove</key>
+	<string>에이전트 삭제</string>
+	<key>agents.remove.confirm</key>
+	<string>이 에이전트를 삭제할까요? 이 계정의 키가 지워지며 더 이상 연락할 수 없습니다. 이 작업은 되돌릴 수 없습니다.</string>
+	<key>agents.retry</key>
+	<string>다시 시도</string>
+	<key>agents.save</key>
+	<string>저장</string>
+	<key>agents.search</key>
+	<string>이름으로 검색…</string>
+	<key>agents.title</key>
+	<string>에이전트</string>
+</dict>
+</plist>

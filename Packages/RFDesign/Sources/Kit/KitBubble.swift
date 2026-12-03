@@ -22,6 +22,10 @@ public struct KitBubble: View {
     var fileName: String?
     var fileMeta: String?
     var fileIcon: String
+    /// Replaces the file glyph in the tile (for example a progress ring while a file downloads).
+    var fileLeading: AnyView?
+    /// Actions under the file's meta line (Cancel, Retry, Download).
+    var fileActions: AnyView?
     var maxWidth: CGFloat?
     var tag: String?
     @Environment(\.rfTheme) private var theme
@@ -43,6 +47,8 @@ public struct KitBubble: View {
         fileName: String? = nil,
         fileMeta: String? = nil,
         fileIcon: String = "file-text",
+        fileLeading: AnyView? = nil,
+        fileActions: AnyView? = nil,
         maxWidth: CGFloat? = nil,
         tag: String? = nil
     ) {
@@ -61,6 +67,8 @@ public struct KitBubble: View {
         self.fileName = fileName
         self.fileMeta = fileMeta
         self.fileIcon = fileIcon
+        self.fileLeading = fileLeading
+        self.fileActions = fileActions
         self.maxWidth = maxWidth
         self.tag = tag
     }
@@ -115,32 +123,7 @@ public struct KitBubble: View {
     }
 
     private func metaCluster(own: Bool, ink: Color, meta: Color) -> some View {
-        HStack(spacing: KitMetrics.replyRadius) {
-            if let edited, !edited.isEmpty {
-                KitLabel(edited, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
-            }
-            if let time, !time.isEmpty {
-                KitLabel(time, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
-            }
-            if pending { KitIcon(name: "clock-3", size: KitMetrics.metaIcon, tint: meta) }
-            // One check: sent, no device has confirmed delivery yet. Two checks: delivered; two
-            // checks in the text colour: read on at least one device.
-            if own && !deleted && !pending && (read || !(time ?? "").isEmpty) {
-                KitIcon(name: sentOnly && !read ? "check" : "check-check", size: KitMetrics.metaIcon, tint: read ? ink : meta)
-            }
-        }
-        .fixedSize()
-        // The ticks and the clock are drawn as hidden icons; their meaning is the cluster's value.
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(receiptStatus(own: own)))
-    }
-
-    /// What the ticks or the clock say, for assistive technology (empty when nothing is drawn).
-    private func receiptStatus(own: Bool) -> String {
-        if pending { return RFDesignStrings.text("kit.receipt.pending") }
-        guard own, !deleted, read || !(time ?? "").isEmpty else { return "" }
-        if read { return RFDesignStrings.text("kit.receipt.read") }
-        return RFDesignStrings.text(sentOnly ? "kit.receipt.sent" : "kit.receipt.delivered")
+        KitReceiptMeta(edited: edited, time: time, pending: pending, own: own, deleted: deleted, read: read, sentOnly: sentOnly, ink: ink, meta: meta)
     }
 
     private var bubbleShape: UnevenRoundedRectangle {
@@ -160,22 +143,87 @@ public struct KitBubble: View {
         )
     }
 
+    /// The file card. At default sizes the glyph sits beside the name and the meta line. At the
+    /// accessibility sizes it stacks above them, the name wraps (middle truncation only past
+    /// three lines) and the state, the time and the actions each get their own wrapping line, so
+    /// nothing is truncated away.
     private func fileRow(meta: Color) -> some View {
-        HStack(spacing: KitMetrics.headerGap) {
-            KitIcon(name: fileIcon, size: KitMetrics.fileGlyph, tint: theme.text)
-                .frame(width: KitMetrics.fileTile, height: KitMetrics.fileTile)
-                .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_md))
+        let large = typeSize.isAccessibilitySize
+        let layout = large
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: KitMetrics.headerGap))
+            : AnyLayout(HStackLayout(spacing: KitMetrics.headerGap))
+        let tile = Group {
+            if let fileLeading { fileLeading } else { KitIcon(name: fileIcon, size: KitMetrics.fileGlyph, tint: theme.text) }
+        }
+        .frame(width: KitMetrics.fileTile, height: KitMetrics.fileTile)
+        .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_md))
+        return layout {
+            tile
             VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
-                KitFileName(fileName ?? "")
-                HStack(spacing: KitMetrics.headerGap) {
+                KitFileName(fileName ?? "", wraps: large)
+                let details = large
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: KitMetrics.labelGap))
+                    : AnyLayout(HStackLayout(spacing: KitMetrics.headerGap))
+                details {
                     if let fileMeta, !fileMeta.isEmpty {
-                        KitLabel(fileMeta, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin, tracking: 1)
+                        KitLabel(fileMeta, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin, tracking: 1, lines: nil)
                     }
                     if let time, !time.isEmpty {
                         KitLabel(time, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
                     }
                 }
+                if let fileActions { fileActions }
             }
         }
+    }
+}
+
+/// The time and delivery cluster of a message: edited mark, clock, then the pending clock or the
+/// sent, delivered and read ticks. Text bubbles carry it inside the bubble; media tiles carry it on
+/// their own line under the tile, in the same order.
+public struct KitReceiptMeta: View {
+    var edited: String?
+    var time: String?
+    var pending: Bool
+    var own: Bool
+    var deleted: Bool
+    var read: Bool
+    var sentOnly: Bool
+    var ink: Color
+    var meta: Color
+    @Environment(\.rfTheme) private var theme
+
+    public init(edited: String? = nil, time: String?, pending: Bool = false, own: Bool, deleted: Bool = false, read: Bool = false, sentOnly: Bool = false, ink: Color, meta: Color) {
+        self.edited = edited; self.time = time; self.pending = pending; self.own = own; self.deleted = deleted
+        self.read = read; self.sentOnly = sentOnly; self.ink = ink; self.meta = meta
+    }
+
+    public var body: some View {
+        HStack(spacing: KitMetrics.replyRadius) {
+            if let edited, !edited.isEmpty {
+                KitLabel(edited, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
+            }
+            if let time, !time.isEmpty {
+                KitLabel(time, size: theme.size_mobile_caption, weight: .regular, color: meta, line: KitMetrics.lineTitle, role: .latin)
+            }
+            if pending { KitIcon(name: "clock-3", size: KitMetrics.metaIcon, tint: meta) }
+            // One check: sent, no device has confirmed delivery yet. Two checks: delivered; two
+            // checks in the text colour: read on at least one device.
+            if own && !deleted && !pending && (read || !(time ?? "").isEmpty) {
+                KitIcon(name: sentOnly && !read ? "check" : "check-check", size: KitMetrics.metaIcon, tint: read ? ink : meta)
+            }
+        }
+        .fixedSize()
+        // The ticks and the clock are drawn as hidden icons; their meaning is the cluster's value.
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(receiptStatus))
+    }
+
+    /// What the ticks or the clock say, for assistive technology (empty when nothing is drawn).
+    private var receiptStatus: String {
+        if pending { return RFDesignStrings.text("kit.receipt.pending") }
+        guard own, !deleted, read || !(time ?? "").isEmpty else { return "" }
+        if read { return RFDesignStrings.text("kit.receipt.read") }
+        return RFDesignStrings.text(sentOnly ? "kit.receipt.sent" : "kit.receipt.delivered")
     }
 }

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>confirmation.action</key>
+	<string>확인: %@</string>
+	<key>confirmation.cancel</key>
+	<string>취소</string>
+	<key>confirmation.confirm</key>
+	<string>확인</string>
+	<key>kit.ai.marker</key>
+	<string>AI</string>
+	<key>kit.ai.marker.accessibility</key>
+	<string>AI 에이전트</string>
+	<key>kit.attach</key>
+	<string>첨부</string>
+	<key>kit.back</key>
+	<string>뒤로</string>
+	<key>kit.call</key>
+	<string>통화</string>
+	<key>kit.clear</key>
+	<string>지우기</string>
+	<key>kit.close</key>
+	<string>닫기</string>
+	<key>kit.copy</key>
+	<string>복사</string>
+	<key>kit.info</key>
+	<string>정보</string>
+	<key>kit.load.loading</key>
+	<string>불러오는 중</string>
+	<key>kit.load.readingRecords</key>
+	<string>로컬 기록을 읽는 중</string>
+	<key>kit.load.retry</key>
+	<string>다시 시도</string>
+	<key>kit.more</key>
+	<string>더보기</string>
+	<key>kit.receipt.delivered</key>
+	<string>전달됨</string>
+	<key>kit.receipt.pending</key>
+	<string>보내는 중</string>
+	<key>kit.receipt.read</key>
+	<string>읽음</string>
+	<key>kit.receipt.sent</key>
+	<string>전송됨</string>
+	<key>kit.search</key>
+	<string>검색</string>
+	<key>kit.secret.hide</key>
+	<string>숨기기</string>
+	<key>kit.secret.show</key>
+	<string>표시</string>
+	<key>kit.send</key>
+	<string>보내기</string>
+	<key>theme.dark</key>
+	<string>어둡게</string>
+	<key>theme.light</key>
+	<string>밝게</string>
+</dict>
+</plist>

@@ -6,16 +6,24 @@ import RamfluxCore
 /// Internal gateway. Only AppData knows SDK operation names, envelopes and secret policy.
 struct ProxyGateway: Sendable {
     let proxy: SDKProxy
-    func context(_ operation: SDKOperation, account: String? = nil, operationID: String? = nil) throws -> RequestContext {
+    func context(_ operation: SDKOperation, account: String? = nil, operationID: String? = nil, deadline: UInt64 = defaultDeadlineMilliseconds) throws -> RequestContext {
         RequestContext(accountID: account, operationID: operation.requiresOperationID ? (try operationID.map(OperationID.init) ?? .fresh()) : nil,
-                       deadlineUnixMilliseconds: UInt64(Date().timeIntervalSince1970 * 1000) + 10_000)
+                       deadlineUnixMilliseconds: UInt64(Date().timeIntervalSince1970 * 1000) + deadline)
     }
+    /// How long the bridge waits for one call before it cancels it.
+    static let defaultDeadlineMilliseconds: UInt64 = 10_000
+    /// A media `conversation.send` uploads inside the call and stays pending while the user has paused it;
+    /// it is bounded by the prepare's 24-hour hard deadline, not by the default wait.
+    static let mediaSendDeadlineMilliseconds: UInt64 = 86_400_000
+    /// `long` marks a call that may stay pending for hours (a media `conversation.send`): the bridge
+    /// polls it without holding a worker thread, so it never delays other calls.
     func call(_ operation: SDKOperation, account: String? = nil, body: JSONValue = .object([:]),
-              operationID: String? = nil, secrets: [String: SecretField] = [:]) async throws -> JSONValue {
-        let ctx = try context(operation, account: account, operationID: operationID)
+              operationID: String? = nil, secrets: [String: SecretField] = [:], deadline: UInt64 = defaultDeadlineMilliseconds, long: Bool = false) async throws -> JSONValue {
+        let ctx = try context(operation, account: account, operationID: operationID, deadline: deadline)
         if operation.requiresSecureOutput {
             let value = operation.requiresSecureInput
-                ? try await proxy.performSecretRequestResponse(operation, context: ctx, body: body, secrets: secrets)
+                ? (long ? try await proxy.performLongSecretRequestResponse(operation, context: ctx, body: body, secrets: secrets)
+                        : try await proxy.performSecretRequestResponse(operation, context: ctx, body: body, secrets: secrets))
                 : try await proxy.performSecretResponse(operation, context: ctx, body: body)
             do { return try Self.body(value) }
             catch { if operation.requiresOperationID { throw AppFailure.outcomeUnknown }; throw error }

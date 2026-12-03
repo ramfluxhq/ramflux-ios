@@ -30,12 +30,54 @@ struct MediaAttachmentView: View {
         if attachment.kind != .file {
             imageBox
         } else {
-            Button { onAction(.mediaTapped(attachment.id)) } label: {
-                KitBubble("", kind: .file, time: time, fileName: attachment.name, fileMeta: ChatMediaText.fileMeta(attachment, state: state, locale: locale), fileIcon: ChatAttachmentText.icon(attachment), tag: attachment.id)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(ChatMediaText.accessibility(attachment, state: state, locale: locale)))
+            fileCard
         }
+    }
+    /// The file card with its state: a download glyph and the size before the download, a spinner
+    /// and a visible Cancel while it downloads, a "file with a check" glyph and Open once it is on the
+    /// phone, and Retry after a failure. The whole card opens, downloads or retries on tap; the
+    /// buttons repeat that for people who look for a control.
+    private var fileCard: some View {
+        KitBubble("", kind: .file, time: time, fileName: attachment.name, fileMeta: ChatMediaText.fileMeta(attachment, state: state, locale: locale), fileIcon: Self.fileGlyph(state),
+                  fileLeading: state == .downloading ? AnyView(ProgressView().controlSize(.small)) : nil, fileActions: fileActions, tag: attachment.id)
+            .contentShape(Rectangle())
+            .onTapGesture { onAction(.mediaTapped(attachment.id)) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(ChatMediaText.accessibility(attachment, state: state, locale: locale)))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onAction(.mediaTapped(attachment.id)) }
+            .accessibilityActions {
+                if state == .downloading { Button(FeatureChatStrings.text("chat.media.cancelDownload", locale: locale)) { onAction(.cancelMedia(attachment.id)) } }
+            }
+    }
+    /// The glyph of the file tile: download before the transfer, retry after a failure, a checked
+    /// file once it is on the phone, the plain file otherwise.
+    static func fileGlyph(_ state: MediaTransferState) -> String {
+        switch state {
+        case .idle: "download"
+        case .failed: "refresh-cw"
+        case .ready: "file-check"
+        default: "file-text"
+        }
+    }
+    /// The label and action of the file card's visible button for a state, nil when there is none.
+    static func fileAction(_ state: MediaTransferState) -> (labelKey: String, cancels: Bool)? {
+        switch state {
+        case .idle, .blockedByPolicy: ("chat.media.download", false)
+        case .downloading: ("chat.outbox.cancel", true)
+        case .failed(_, let retryable): retryable ? ("chat.outbox.retry", false) : nil
+        case .ready: ("chat.media.openFile", false)
+        case .expired, .removed, .notAvailable: nil
+        }
+    }
+    private var fileActions: AnyView? {
+        guard let action = Self.fileAction(state) else { return nil }
+        return AnyView(
+            Button(FeatureChatStrings.text(action.labelKey, locale: locale)) { onAction(action.cancels ? .cancelMedia(attachment.id) : .mediaTapped(attachment.id)) }
+                .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
+                .padding(.vertical, theme.gap / 2)
+                .accessibilityIdentifier("file-action-" + attachment.id)
+        )
     }
     private var imageBox: some View {
         MediaTile(attachment: attachment, state: state, revealed: revealed, compact: false, onAction: onAction)
@@ -75,7 +117,7 @@ struct MediaTile: View {
     @ViewBuilder private var content: some View {
         if case .ready(let url) = state {
             switch attachment.kind {
-            case .video: VideoPoster(file: url)
+            case .video: VideoPoster(file: url, declared: attachment.duration)
             case .animated: TimelineAnimation(id: attachment.id, file: url)
             default: PipelineImage(source: .file(url), maxPixel: compact ? ChatMediaText.bubblePixels / 2 : ChatMediaText.bubblePixels)
             }
@@ -86,6 +128,10 @@ struct MediaTile: View {
         }
     }
     @ViewBuilder private var status: some View {
+        // Before the download a video shows the duration the sender declared (bottom trailing).
+        if attachment.kind == .video, !compact, let duration = attachment.duration, !state.isReady, state != .blockedByPolicy || revealed, state != .removed {
+            DurationChip(seconds: duration).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
         switch state {
         case .ready: if attachment.kind == .video { KitIcon(name: "play", size: KitMetrics.iconInfo, tint: theme.text).padding(theme.gap).background(theme.overlay, in: Circle()) }
         case .downloading:
@@ -232,24 +278,32 @@ struct MediaViewer: View {
     }
 }
 
-/// A received video's first frame and duration, derived on this device after download because
-/// the message carries neither (request R2).
+/// A downloaded video's first frame, derived on this device, with its duration: the one the
+/// sender declared when the message carries it, else the stored file's.
 struct VideoPoster: View {
     let file: URL
-    @Environment(\.locale) private var locale
+    var declared: Double?
     @Environment(\.rfTheme) private var theme
     @State private var poster: (image: CGImage, duration: Double)?
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             if let poster { Image(decorative: poster.image, scale: 1).resizable().scaledToFill() } else { theme.surface }
-            if let duration = poster?.duration {
-                // Media time is not text: Western digits, left to right.
-                Text(Duration.seconds(duration).formatted(.time(pattern: duration >= 3600 ? .hourMinuteSecond : .minuteSecond)))
-                    .environment(\.locale, Locale(identifier: "en_US_POSIX")).environment(\.layoutDirection, .leftToRight)
-                    .rfFont(.caption).padding(.horizontal, theme.gap / 2).background(theme.overlay, in: Capsule()).padding(theme.gap / 2)
-            }
+            if let duration = declared ?? poster?.duration { DurationChip(seconds: duration) }
         }
         .task(id: file) { poster = await VideoMedia.poster(file: file, maxPixel: ChatMediaText.bubblePixels) }
+    }
+}
+
+/// A video duration on a poster. Media time is not text: Western digits, left to right, in every
+/// language.
+struct DurationChip: View {
+    let seconds: Double
+    @Environment(\.rfTheme) private var theme
+    var body: some View {
+        Text(Duration.seconds(seconds).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond)))
+            .environment(\.locale, Locale(identifier: "en_US_POSIX")).environment(\.layoutDirection, .leftToRight)
+            .rfFont(.caption).padding(.horizontal, theme.gap / 2).background(theme.overlay, in: Capsule()).padding(theme.gap / 2)
+            .accessibilityHidden(true)
     }
 }
 
@@ -334,7 +388,11 @@ struct PickedFile: Transferable {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let target = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        guard (try? FileManager.default.copyItem(at: url, to: target)) != nil else { return nil }
+        // Checked before the copy, so a file over the limit never fills the device.
+        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, Int64(size) > ChatMediaLimits.fileBytes {
+            return PickedMedia(url: target, kind: .file, name: url.lastPathComponent, tooLarge: true)
+        }
+        guard (try? FileManager.default.copyItem(at: url, to: target)) != nil else { try? FileManager.default.removeItem(at: target); return nil }
         return PickedMedia(url: target, kind: .file, name: url.lastPathComponent)
     }
 }
@@ -393,6 +451,19 @@ struct CameraCapture: UIViewControllerRepresentable {
 }
 #endif
 
+extension MediaTransferState {
+    var isReady: Bool { if case .ready = self { true } else { false } }
+}
+
+/// The other person's display name in a direct chat, for sentences that name them; nil in groups.
+struct ChatPeerNameKey: EnvironmentKey { static let defaultValue: String? = nil }
+extension EnvironmentValues {
+    var chatPeerName: String? {
+        get { self[ChatPeerNameKey.self] }
+        set { self[ChatPeerNameKey.self] = newValue }
+    }
+}
+
 /// Display text for media states, sizes and accessibility.
 enum ChatMediaText {
     static let boxWidth: CGFloat = 240
@@ -403,6 +474,10 @@ enum ChatMediaText {
     static let albumCell: CGFloat = 96
     static let bubblePixels = 720
     static let viewerPixels = 2_560
+    /// A whole percentage, rounded down: 99.9 % reads 99 %.
+    static func percent(_ fraction: Double, locale: Locale) -> String {
+        (floor(min(1, max(0, fraction)) * 100) / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+    }
     static func size(_ attachment: AttachmentRecord, locale: Locale) -> String? {
         attachment.size.map { $0.formatted(.byteCount(style: .file).locale(locale)) }
     }
@@ -410,6 +485,9 @@ enum ChatMediaText {
         switch state {
         case .idle: size(attachment, locale: locale).map { RFSentence.compose(FeatureChatStrings.text("chat.media.tapToDownload", locale: locale), [.localized($0)], locale: locale) } ?? FeatureChatStrings.text("chat.media.download", locale: locale)
         case .downloading: FeatureChatStrings.text("chat.media.downloading", locale: locale)
+        case .failed(.typedRefusal("integrity_failed"), _): FeatureChatStrings.text("chat.media.integrityFailed", locale: locale)
+        case .failed(.typedRefusal("disk_full"), _): FeatureChatStrings.text("chat.media.deviceFull", locale: locale)
+        case .failed(.typedRefusal("large_attachments"), _): FeatureChatStrings.text("chat.media.notEnabled", locale: locale)
         case .failed: FeatureChatStrings.text("chat.media.failed", locale: locale)
         case .expired: FeatureChatStrings.text("chat.media.expired", locale: locale)
         case .removed: FeatureChatStrings.text("chat.media.removed", locale: locale)
@@ -420,22 +498,36 @@ enum ChatMediaText {
     }
     static func fileMeta(_ attachment: AttachmentRecord, state: MediaTransferState, locale: Locale) -> String {
         switch state {
-        case .ready, .idle: ChatAttachmentText.meta(attachment, locale: locale)
+        // Type and size only; the Download word belongs to the action button.
+        case .idle, .ready: ChatAttachmentText.meta(attachment, locale: locale)
         default: RFSentence.compose(FeatureChatStrings.text("chat.attachment.typeSize", locale: locale), [.identifier(ChatAttachmentText.typeLabel(attachment)), .localized(stateLine(attachment, state: state, locale: locale))], locale: locale)
         }
     }
     static func accessibility(_ attachment: AttachmentRecord, state: MediaTransferState, locale: Locale) -> String {
-        let kind = attachment.kind == .file ? RFUntrustedText.clean(attachment.name) : FeatureChatStrings.text("chat.media.photo", locale: locale)
+        let kind = attachment.kind == .file ? RFUntrustedText.clean(attachment.name) : FeatureChatStrings.text(attachment.kind == .video ? "chat.media.video" : "chat.media.photo", locale: locale)
         return RFSentence.compose(FeatureChatStrings.text("chat.media.accessibility", locale: locale), [.localized(kind), .localized(stateLine(attachment, state: state, locale: locale))], locale: locale)
     }
-    static func sendFailure(_ failure: AppFailure, locale: Locale) -> String {
+    /// Recipient devices per attachment until the node publishes its own limit.
+    static let maxDevices = 64
+    /// The "Not sent" line of a media send. `peer` is the other person's name in a
+    /// direct chat; without it the sentence names no one.
+    static func sendFailure(_ failure: AppFailure, peer: String? = nil, locale: Locale) -> String {
         switch failure {
-        case .typedRefusal("peer_upgrade_required"): FeatureChatStrings.text("chat.media.peerUpgrade", locale: locale)
-        case .typedRefusal("recipient_limit"): FeatureChatStrings.text("chat.media.recipientLimit", locale: locale)
+        case .typedRefusal("peer_upgrade_required"):
+            if let peer, !peer.isEmpty { RFSentence.compose(FeatureChatStrings.text("chat.media.peerUpgradeNamed", locale: locale), [.untrusted(peer)], locale: locale) }
+            else { FeatureChatStrings.text("chat.media.peerUpgrade", locale: locale) }
+        case .typedRefusal("recipient_limit"): RFSentence.compose(FeatureChatStrings.text("chat.media.recipientLimit", locale: locale), [.count(maxDevices)], locale: locale)
         case .typedRefusal("file_too_large"): FeatureChatStrings.text("chat.media.tooLarge", locale: locale)
-        case .typedRefusal("disk_full"), .typedRefusal("quota_exceeded"): FeatureChatStrings.text("chat.media.storageFull", locale: locale)
+        case .typedRefusal("manifest_too_large"): FeatureChatStrings.text("chat.media.tooManyItems", locale: locale)
+        case .typedRefusal("quota_exceeded"): FeatureChatStrings.text("chat.media.serverFull", locale: locale)
+        case .typedRefusal("disk_full"): FeatureChatStrings.text("chat.media.deviceFull", locale: locale)
+        case .typedRefusal("expired"): FeatureChatStrings.text("chat.media.expired", locale: locale)
+        case .typedRefusal("large_attachments"): FeatureChatStrings.text("chat.media.notEnabled", locale: locale)
+        case .typedRefusal(OutboxEntry.deleteFailed): FeatureChatStrings.text("chat.media.deleteNotDone", locale: locale)
+        case .typedRefusal(OutboxEntry.sendStopped): FeatureChatStrings.text("chat.media.sendStopped", locale: locale)
         case .offline: FeatureChatStrings.text("chat.offline.banner", locale: locale)
-        default: failure.message(locale: locale)
+        case .localStorage: failure.message(locale: locale)
+        default: FeatureChatStrings.text("chat.media.sendFailed", locale: locale)
         }
     }
 }

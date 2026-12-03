@@ -7,7 +7,7 @@ import CoreGraphics
 /// Video for chat (media design 4.3, owner decision O6): sent videos are transcoded on the device
 /// to H.264/AAC MP4 with the long edge at most 1,280 px, at most 10 minutes and 200 MB, with no
 /// metadata. Received videos are played only after the full download (no streaming); the poster
-/// and duration are derived on this device because the message cannot carry them yet (R2).
+/// is derived on this device after download, and the duration too when the message carries none.
 public enum VideoMedia {
     public static let maxDuration: Double = 600
     public static let maxBytes: Int64 = 200 * 1_048_576
@@ -36,14 +36,15 @@ public enum VideoMedia {
         return Result(file: file, fileName: ImageNormalizer.name(now, ext: "mp4").replacingOccurrences(of: "IMG_", with: "VID_"), mime: "video/mp4", duration: duration)
     }
 
-    /// The first frame (orientation applied) and the duration of a stored video, off the main thread.
-    public static func poster(file: URL, maxPixel: Int) async -> (image: CGImage, duration: Double)? {
+    /// A frame (orientation applied; the first one by default) and the duration of a stored video,
+    /// off the main thread.
+    public static func poster(file: URL, maxPixel: Int, at seconds: Double = 0) async -> (image: CGImage, duration: Double)? {
         guard MediaSniffer.format(of: file).isVideo else { return nil }
         let asset = AVURLAsset(url: file)
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: maxPixel, height: maxPixel)
-        guard let image = try? await generator.image(at: .zero).image, let duration = try? await asset.load(.duration).seconds, duration.isFinite else { return nil }
+        guard let image = try? await generator.image(at: CMTime(seconds: max(0, seconds), preferredTimescale: 600)).image, let duration = try? await asset.load(.duration).seconds, duration.isFinite else { return nil }
         return (image, duration)
     }
 }

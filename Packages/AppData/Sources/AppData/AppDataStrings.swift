@@ -35,6 +35,11 @@ public enum AppDataStrings {
     public static func text(_ key: String, locale: Locale = .current) -> String {
         CatalogLookup.text(key, bundle: .module, locale: locale)
     }
+    /// The wrong-code line with the failures left, with the language's plural form.
+    public static func attemptsLeft(_ count: Int, locale: Locale = .current) -> String {
+        let resolved = CatalogLookup.resolve("accountCode.failure.wrongAttempts %lld", in: .module, locale: locale)
+        return String(localized: "accountCode.failure.wrongAttempts \(count)", bundle: resolved.bundle, locale: resolved.locale)
+    }
     public static func format(_ key: String, _ arguments: CVarArg..., locale: Locale = .current) -> String {
         CatalogLookup.format(key, arguments, bundle: .module, locale: locale)
     }

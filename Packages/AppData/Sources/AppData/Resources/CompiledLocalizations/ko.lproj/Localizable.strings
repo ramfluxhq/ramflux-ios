@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>account.unnamed</key>
+	<string>계정</string>
+	<key>accountCode.failure.attemptsExhausted</key>
+	<string>잘못된 계정 코드를 너무 많이 입력했습니다. 복구 구문으로 계정을 복원하세요.</string>
+	<key>accountCode.failure.deviceUnlockUnavailable</key>
+	<string>이 휴대폰에는 더 이상 이 계정의 잠금을 해제하는 키가 없습니다. 복구 구문으로 계정을 복원하세요.</string>
+	<key>accountCode.failure.mismatch</key>
+	<string>두 계정 코드가 일치하지 않습니다. 다시 입력하세요.</string>
+	<key>accountCode.failure.notSixDigits</key>
+	<string>계정 코드는 정확히 6자리 숫자(0–9)여야 합니다.</string>
+	<key>accountCode.failure.reauthRequired</key>
+	<string>앱 잠금이 변경되지 않았습니다. 이 변경에는 계정 코드가 필요합니다.</string>
+	<key>accountCode.failure.required</key>
+	<string>이 계정은 잠겨 있습니다. 계정 코드를 입력하세요.</string>
+	<key>accountCode.failure.retryLater</key>
+	<string>잘못된 계정 코드를 너무 많이 입력했습니다. 다음 시도 전에 잠시 기다리세요.</string>
+	<key>accountCode.failure.title</key>
+	<string>계정 코드</string>
+	<key>accountCode.failure.trivial</key>
+	<string>추측하기 쉬운 코드입니다(같은 숫자 반복이나 연속된 숫자). 다른 코드를 고르세요.</string>
+	<key>accountCode.failure.wait</key>
+	<string>잘못된 계정 코드를 너무 많이 입력했습니다. %@ 후에 다시 시도하세요.</string>
+	<key>accountCode.failure.wrong</key>
+	<string>계정 코드가 올바르지 않습니다.</string>
+	<key>agents.unavailable.access</key>
+	<string>이 휴대폰에서는 아직 이 에이전트에 연락할 수 있는 사람을 바꿀 수 없습니다.</string>
+	<key>agents.unavailable.chat</key>
+	<string>이 휴대폰에서는 이 에이전트와의 채팅을 열 수 없습니다.</string>
+	<key>agents.unavailable.creationDecision</key>
+	<string>이 휴대폰에서는 아직 이 에이전트 생성을 승인하거나 거절할 수 없습니다. 요청을 시작한 데스크톱에서 결정하세요.</string>
+	<key>agents.unavailable.goal</key>
+	<string>목표 설정은 아직 사용할 수 없습니다.</string>
+	<key>agents.unavailable.hide</key>
+	<string>에이전트 숨기기는 아직 사용할 수 없습니다.</string>
+	<key>agents.unavailable.pause</key>
+	<string>에이전트 일시 정지는 아직 사용할 수 없습니다.</string>
+	<key>backup.failure.accountLocked</key>
+	<string>먼저 계정의 잠금을 해제하세요.</string>
+	<key>backup.failure.attachmentsUnavailable</key>
+	<string>일부 첨부 파일이 이 휴대폰에 없습니다.</string>
+	<key>backup.failure.attendanceRequired</key>
+	<string>이 화면을 열어 두고 연결되면 다시 시도하세요.</string>
+	<key>backup.failure.authorizationRejected</key>
+	<string>계정이 이 복원을 승인하지 않았습니다.</string>
+	<key>backup.failure.conflict</key>
+	<string>백업이 이 기기의 계정 데이터와 충돌합니다.</string>
+	<key>backup.failure.damaged</key>
+	<string>백업이 손상되었거나 작성 후 변경되었습니다.</string>
+	<key>backup.failure.importTooLarge</key>
+	<string>이 백업은 이 기기의 가져오기 한도인 256MiB를 초과합니다.</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>복원이 시작되었는지 아직 알 수 없습니다. 기다리거나, 취소하고 백업을 다시 확인하세요.</string>
+	<key>backup.failure.insufficientSpace</key>
+	<string>이 휴대폰에 여유 저장 공간이 충분하지 않습니다.</string>
+	<key>backup.failure.interrupted</key>
+	<string>작업이 끝나기 전에 중단되었습니다. 다시 시작하세요.</string>
+	<key>backup.failure.networkingPending</key>
+	<string>계정이 아직 노드를 기다리고 있습니다. 연결되면 다시 시도하세요.</string>
+	<key>backup.failure.notWritable</key>
+	<string>백업을 쓸 수 없습니다.</string>
+	<key>backup.failure.other</key>
+	<string>작업을 끝낼 수 없었습니다.</string>
+	<key>backup.failure.otherAccountLocked</key>
+	<string>먼저 다른 계정의 잠금을 해제한 다음 백업에서 복원하세요.</string>
+	<key>backup.failure.passphraseEmpty</key>
+	<string>백업 암호문을 입력하세요.</string>
+	<key>backup.failure.passphraseMismatch</key>
+	<string>두 백업 암호문이 일치하지 않습니다.</string>
+	<key>backup.failure.passphraseTooCommon</key>
+	<string>이 백업 암호문은 너무 흔합니다. 더 예측하기 어려운 것을 정하세요.</string>
+	<key>backup.failure.passphraseTooShort</key>
+	<string>백업 암호문은 15자 이상이어야 합니다.</string>
+	<key>backup.failure.restoreSetupRequired</key>
+	<string>복원을 마치려면 이 기기의 새 계정 코드를 정하세요.</string>
+	<key>backup.failure.title</key>
+	<string>백업 또는 복원이 진행되지 않았습니다</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>결과를 기다리는 복원이 너무 많습니다. 완료될 때까지 기다리거나, 취소한 후 새 복원을 시작하세요.</string>
+	<key>backup.failure.unreadable</key>
+	<string>백업을 읽을 수 없습니다.</string>
+	<key>backup.failure.unsupportedVersion</key>
+	<string>이 백업을 사용하려면 최신 버전의 앱이 필요합니다.</string>
+	<key>backup.failure.wrongPassphrase</key>
+	<string>이 백업 암호문으로는 백업을 열 수 없습니다.</string>
+	<key>calls.audioUnavailable</key>
+	<string>이 빌드에서는 음성 오디오를 사용할 수 없습니다. 통화 시작이나 응답은 지원되지 않습니다. 통화 기록을 보고 진행 중인 통화를 끝낼 수 있습니다.</string>
+	<key>cards.approval.changed</key>
+	<string>이 요청이 바뀌었습니다. 다시 검토하세요.</string>
+	<key>cards.unavailable</key>
+	<string>이 기기에서는 대화형 카드를 아직 사용할 수 없습니다. 메시지와 계정은 계속 사용할 수 있습니다.</string>
+	<key>chat.media.deleteFailed</key>
+	<string>모두에게서 삭제되지 않았습니다. 다시 시도하세요.</string>
+	<key>chat.media.metadataNotRemoved</key>
+	<string>이 이미지는 보내지 않았습니다. 위치 등 세부 정보를 제거할 수 없었습니다.</string>
+	<key>chat.message.unsupported</key>
+	<string>이 메시지는 표시할 수 없습니다.</string>
+	<key>chat.send.deliveryFailed</key>
+	<string>보내지 않음. 다시 시도하세요.</string>
+	<key>chat.unavailable.attachmentTransfer</key>
+	<string>첨부 파일 전송에는 휴대폰 파일 저장소 연동이 필요합니다. 아직 다운로드한 파일이 없습니다.</string>
+	<key>chat.unavailable.calls</key>
+	<string>그룹 통화는 사용할 수 없습니다. 통화는 일대일로만 가능합니다.</string>
+	<key>chat.unavailable.details</key>
+	<string>아직 사용할 수 없습니다.</string>
+	<key>common.connection.failed</key>
+	<string>연결할 수 없음</string>
+	<key>common.tab.agents</key>
+	<string>에이전트</string>
+	<key>common.tab.groups</key>
+	<string>그룹</string>
+	<key>common.tab.messages</key>
+	<string>채팅</string>
+	<key>common.tab.more</key>
+	<string>더보기</string>
+	<key>contacts.unavailable.batch</key>
+	<string>일괄 결정은 아직 사용할 수 없습니다. 요청을 하나씩 검토하세요.</string>
+	<key>contacts.unavailable.contactGone</key>
+	<string>이 연락처는 더 이상 없습니다.</string>
+	<key>contacts.unavailable.identityCommitment</key>
+	<string>아직 사용할 수 없습니다.</string>
+	<key>contacts.unavailable.replyWithoutAcceptance</key>
+	<string>아직 사용할 수 없습니다. 연락처는 수락되지 않았습니다.</string>
+	<key>contacts.unavailable.reporting</key>
+	<string>신고 기능은 아직 사용할 수 없습니다. 그래도 거절하거나 차단할 수 있습니다.</string>
+	<key>conversations.preview.attachment</key>
+	<string>첨부 파일</string>
+	<key>conversations.unavailable.search</key>
+	<string>로컬 메시지 검색은 아직 사용할 수 없습니다.</string>
+	<key>failure.busy.message</key>
+	<string>다른 작업이 아직 실행 중입니다. 잠시 후 다시 시도하세요.</string>
+	<key>failure.busy.title</key>
+	<string>잠시 후 다시 시도하세요</string>
+	<key>failure.invalidData.message</key>
+	<string>문제가 발생했습니다. 다시 시도하세요.</string>
+	<key>failure.invalidData.title</key>
+	<string>이 정보를 읽을 수 없음</string>
+	<key>failure.invalidInput.message</key>
+	<string>계속하기 전에 필수 항목을 입력하세요.</string>
+	<key>failure.invalidInput.title</key>
+	<string>입력 내용을 확인하세요</string>
+	<key>failure.locked.message</key>
+	<string>로컬 기록을 열기 전에 이 기기의 잠금을 해제하세요.</string>
+	<key>failure.locked.title</key>
+	<string>이 계정 잠금 해제</string>
+	<key>failure.offline.message</key>
+	<string>연결을 확인하세요. 로컬 기록과 초안은 유지됩니다.</string>
+	<key>failure.outcomeUnknown.message</key>
+	<string>작업이 완료되었을 수 있습니다. 다시 시도하기 전에 현재 상태를 확인하세요.</string>
+	<key>failure.outcomeUnknown.title</key>
+	<string>결과를 확인할 수 없음</string>
+	<key>failure.resyncRequired.message</key>
+	<string>일부 업데이트를 놓쳤습니다. 이 화면을 다시 열어 최신 내용을 불러오세요.</string>
+	<key>failure.resyncRequired.title</key>
+	<string>로컬 기록을 새로 고치세요</string>
+	<key>failure.sdkUnavailable.message</key>
+	<string>다시 시도하세요. 저장된 데이터는 변경되지 않았습니다.</string>
+	<key>failure.sdkUnavailable.title</key>
+	<string>문제가 발생했습니다</string>
+	<key>failure.unavailable.title</key>
+	<string>아직 사용할 수 없음</string>
+	<key>failure.unsupported.message</key>
+	<string>아직 사용할 수 없습니다.</string>
+	<key>failure.upgradeRequired.message</key>
+	<string>이 계정을 계속 사용하려면 Ramflux를 업데이트하세요.</string>
+	<key>failure.upgradeRequired.title</key>
+	<string>업데이트가 필요합니다</string>
+	<key>groups.unavailable.archive</key>
+	<string>현재 SDK에서는 그룹 보관을 사용할 수 없습니다.</string>
+	<key>groups.unavailable.build</key>
+	<string>이 빌드에서는 사용할 수 없습니다.</string>
+	<key>groups.unavailable.history</key>
+	<string>현재 SDK에서는 새 구성원의 이전 기록 정책을 변경할 수 없습니다.</string>
+	<key>groups.unavailable.permission</key>
+	<string>이 기기에는 이 그룹을 관리할 현재 루트 권한이 없습니다. 관리 변경 사항은 제출되지 않았습니다.</string>
+	<key>groups.unavailable.threads</key>
+	<string>이 휴대폰 빌드에서는 그룹 스레드와 포럼 게시물을 사용할 수 없습니다.</string>
+	<key>groups.unavailable.transfer</key>
+	<string>소유권 이전에는 새 소유자의 인증된 수락과 인증서가 필요합니다. 이 휴대폰 연동은 아직 이 절차를 제공하지 않습니다.</string>
+	<key>notification.historyErased.title</key>
+	<string>에이전트 기록이 삭제되었습니다</string>
+	<key>notification.message.title</key>
+	<string>새 메시지</string>
+	<key>onboarding.failure.pairingUnavailable</key>
+	<string>새 기기 연결은 아직 사용할 수 없습니다.</string>
+	<key>onboarding.failure.setupExpired</key>
+	<string>설정 시간이 초과되었습니다. 다시 시작하세요.</string>
+	<key>onboarding.nodeKeyMismatch</key>
+	<string>운영자 키가 이 노드와 일치하지 않습니다.</string>
+	<key>onboarding.nodeRequired</key>
+	<string>계정을 준비하기 전에 확인된 노드를 선택하세요.</string>
+	<key>onboarding.protocol</key>
+	<string>문제가 발생했습니다. 다시 시도하세요.</string>
+	<key>onboarding.refusal.title</key>
+	<string>계정 설정에 확인이 필요합니다</string>
+	<key>onboarding.sdkRefusal</key>
+	<string>문제가 발생했습니다. 다시 시도하세요.</string>
+	<key>onboarding.vaultBusy</key>
+	<string>비공개 키체인이 사용 중입니다. 현재 계정 작업을 마친 뒤 다시 시도하세요.</string>
+	<key>onboarding.vaultCorrupt</key>
+	<string>비공개 키체인의 자격 증명을 확인할 수 없습니다. 계속하기 전에 계정을 복구하세요.</string>
+	<key>onboarding.vaultLocked</key>
+	<string>비공개 키체인이 잠겨 있습니다. 이 기기의 잠금을 해제하고 다시 시도하세요.</string>
+	<key>onboarding.vaultMissing</key>
+	<string>비공개 키체인에 필요한 계정 자격 증명이 없습니다. 계속하기 전에 계정을 복구하세요.</string>
+	<key>onboarding.vaultPermission</key>
+	<string>이 앱은 비공개 키체인에 접근할 수 없습니다. 앱의 키체인 권한이 포함된 올바르게 서명된 빌드를 설치하세요.</string>
+	<key>onboarding.vaultUnavailable</key>
+	<string>이 기기에서 비공개 키체인 제공자를 사용할 수 없습니다.</string>
+	<key>pairing.failure.Busy</key>
+	<string>다른 연결 단계가 아직 실행 중입니다. 잠시 후 다시 시도하세요.</string>
+	<key>pairing.failure.Expired</key>
+	<string>초대 시간이 만료되었습니다. 다시 시작해 새 초대를 만드세요.</string>
+	<key>pairing.failure.HeadChanged</key>
+	<string>연결하는 동안 계정의 기기 목록이 바뀌었습니다. 다시 시작하세요.</string>
+	<key>pairing.failure.InvalidInput</key>
+	<string>연결 요청이 올바르지 않습니다. 다시 시작하세요.</string>
+	<key>pairing.failure.NotFound</key>
+	<string>이 노드에서는 연결을 사용할 수 없거나 이 연결 세션이 더 이상 없습니다.</string>
+	<key>pairing.failure.PrimaryRequired</key>
+	<string>기본 기기만 새 기기를 연결할 수 있습니다.</string>
+	<key>pairing.failure.PublicationPending</key>
+	<string>변경 사항을 아직 노드에 게시하는 중입니다. 잠시 후 다시 확인하세요.</string>
+	<key>pairing.failure.Replay</key>
+	<string>반복된 메시지가 감지되어 안전을 위해 연결을 중지했습니다. 다시 시작하세요.</string>
+	<key>pairing.failure.Retired</key>
+	<string>이 연결 세션이 종료되었습니다. 다시 시작하세요.</string>
+	<key>pairing.failure.SasMismatch</key>
+	<string>기호가 일치하지 않아 두 기기 모두에서 연결을 중단했습니다.</string>
+	<key>pairing.failure.TransferCapacity</key>
+	<string>계정 데이터를 옮길 용량이 부족합니다.</string>
+	<key>pairing.failure.TransferFloorsTooLarge</key>
+	<string>옮길 계정 데이터가 너무 큽니다.</string>
+	<key>pairing.failure.UpdateRequired</key>
+	<string>연결하기 전에 노드 또는 다른 기기를 업데이트해야 합니다.</string>
+	<key>pairing.failure.VaultUnavailable</key>
+	<string>이 휴대폰의 보호된 키 저장소를 지금 사용할 수 없습니다.</string>
+	<key>pairing.failure.WrongContext</key>
+	<string>다른 기기가 이 계정이나 노드에 속하지 않습니다.</string>
+	<key>pairing.failure.WrongRole</key>
+	<string>이 기기는 연결의 이 단계를 수행할 수 없습니다.</string>
+	<key>pairing.failure.comparisonChanged</key>
+	<string>기호가 바뀌었습니다. 확인하기 전에 다시 비교하세요.</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>입력이 취소되었거나 거부되었습니다. 다시 시도하세요.</string>
+	<key>pairing.failure.deviceName</key>
+	<string>128바이트 이하이고 제어 문자가 없는 기기 이름을 입력하세요.</string>
+	<key>pairing.failure.invitationTooLarge</key>
+	<string>초대가 QR 코드로 표시하기에 너무 커서 연결이 취소되었습니다.</string>
+	<key>pairing.failure.other</key>
+	<string>이 앱이 알 수 없는 이유로 연결이 중지되었습니다.</string>
+	<key>pairing.failure.title</key>
+	<string>연결이 완료되지 않았습니다</string>
+	<key>recovery.failure.expired</key>
+	<string>복구에 너무 오래 걸렸습니다. 다시 시작하세요.</string>
+	<key>recovery.failure.phraseMismatch</key>
+	<string>복구 구문이 이 계정의 것이 아닙니다.</string>
+	<key>recovery.failure.title</key>
+	<string>이 계정 복구</string>
+	<key>refusal.already_contact</key>
+	<string>이 계정은 이미 연락처입니다. 카드는 적용되지 않았습니다.</string>
+	<key>refusal.already_contact.title</key>
+	<string>이미 연락처임</string>
+	<key>refusal.card_limit_exceeded</key>
+	<string>활성 카드가 너무 많습니다. 잠시 후 다시 시도하세요.</string>
+	<key>refusal.card_limit_exceeded.title</key>
+	<string>카드</string>
+	<key>refusal.crypto_failure</key>
+	<string>이 메시지를 보호할 수 없었습니다.</string>
+	<key>refusal.crypto_failure.title</key>
+	<string>보호 실패</string>
+	<key>refusal.edit_conflict</key>
+	<string>편집을 저장하기 전에 그 메시지가 바뀌었습니다.</string>
+	<key>refusal.edit_conflict.title</key>
+	<string>편집 충돌</string>
+	<key>refusal.ephemeral_unavailable</key>
+	<string>이곳에서는 자동 삭제 메시지를 사용할 수 없습니다.</string>
+	<key>refusal.ephemeral_unavailable.title</key>
+	<string>사용할 수 없음</string>
+	<key>refusal.internal</key>
+	<string>문제가 발생했습니다. 다시 시도하세요.</string>
+	<key>refusal.internal.title</key>
+	<string>문제가 발생했습니다</string>
+	<key>refusal.invalid_argument</key>
+	<string>이 메시지를 수락할 수 없습니다.</string>
+	<key>refusal.invalid_argument.title</key>
+	<string>메시지가 수락되지 않음</string>
+	<key>refusal.invalid_json</key>
+	<string>이 메시지를 읽을 수 없습니다.</string>
+	<key>refusal.invalid_json.title</key>
+	<string>메시지를 읽지 않음</string>
+	<key>refusal.not_authorized</key>
+	<string>그 메시지는 변경할 수 없습니다.</string>
+	<key>refusal.not_authorized.title</key>
+	<string>허용되지 않음</string>
+	<key>refusal.not_connected</key>
+	<string>연결되어 있지 않습니다.</string>
+	<key>refusal.not_connected.title</key>
+	<string>연결되지 않음</string>
+	<key>refusal.payload_too_large</key>
+	<string>그 메시지는 너무 큽니다.</string>
+	<key>refusal.payload_too_large.title</key>
+	<string>메시지가 너무 큼</string>
+	<key>refusal.peer_upgrade_required</key>
+	<string>상대방은 계속하려면 더 새로운 앱이 필요합니다.</string>
+	<key>refusal.peer_upgrade_required.title</key>
+	<string>업데이트 필요</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX가 값 중 하나를 거부했습니다.</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>아바타가 받아들여지지 않았습니다.</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>역할이 받아들여지지 않았습니다.</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>이름이 받아들여지지 않았습니다.</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>지침이 받아들여지지 않았습니다.</string>
+	<key>refusal.rate_limited</key>
+	<string>시도 횟수가 너무 많습니다. 기다렸다가 다시 시도하세요.</string>
+	<key>refusal.rate_limited.title</key>
+	<string>시도 횟수가 너무 많음</string>
+	<key>refusal.resync_required</key>
+	<string>이 채팅을 다시 동기화해야 합니다.</string>
+	<key>refusal.resync_required.title</key>
+	<string>동기화 필요</string>
+	<key>refusal.schema_reset_required</key>
+	<string>이 채팅은 계속하려면 초기화가 필요합니다.</string>
+	<key>refusal.schema_reset_required.title</key>
+	<string>초기화 필요</string>
+	<key>refusal.sdkReason</key>
+	<string>문제가 발생했습니다. 다시 시도하세요. 아무것도 변경되지 않았습니다.</string>
+	<key>refusal.storage_capacity</key>
+	<string>이것을 저장할 공간이 충분하지 않습니다.</string>
+	<key>refusal.storage_capacity.title</key>
+	<string>공간 부족</string>
+	<key>refusal.target_deleted</key>
+	<string>그 메시지는 삭제되었습니다.</string>
+	<key>refusal.target_deleted.title</key>
+	<string>메시지가 삭제됨</string>
+	<key>refusal.target_not_found</key>
+	<string>그 메시지는 더 이상 사용할 수 없습니다.</string>
+	<key>refusal.target_not_found.title</key>
+	<string>메시지를 사용할 수 없음</string>
+	<key>request.localFailure</key>
+	<string>로컬 시스템 작업을 완료할 수 없습니다. 현재 상태를 유지하고, 다시 시도하기 전에 화면을 다시 열어 확인하세요.</string>
+	<key>request.localStorage</key>
+	<string>로컬 파일 작업에 실패했습니다. 다시 시도하기 전에 사용 가능한 저장 공간과 파일 접근을 확인하세요.</string>
+	<key>request.refusal.title</key>
+	<string>요청을 완료할 수 없음</string>
+	<key>session.unavailable.custodyProvider</key>
+	<string>계정 설정에는 휴대폰의 보호된 키 제공자가 필요합니다.</string>
+	<key>session.unavailable.featureNotInstalled</key>
+	<string>이 기능 모듈은 아직 설치되지 않았습니다.</string>
+	<key>session.unavailable.nativeCore</key>
+	<string>문제가 발생했습니다. 다시 시도하세요. 저장된 데이터는 변경되지 않았습니다.</string>
+	<key>settings.unavailable.connectedServices</key>
+	<string>고급 연결 서비스 설정은 데스크톱 앱에서 관리합니다.</string>
+	<key>settings.unavailable.diagnosticExport</key>
+	<string>이 빌드에서는 정리된 진단 내보내기를 사용할 수 없습니다. 개인 계정 데이터는 공유되지 않았습니다.</string>
+	<key>settings.unavailable.openAccount</key>
+	<string>아직 사용할 수 없습니다.</string>
+	<key>settings.unavailable.pairing</key>
+	<string>새 기기 연결은 아직 사용할 수 없습니다.</string>
+	<key>status.accept</key>
+	<string>수락</string>
+	<key>status.accepted</key>
+	<string>수락됨</string>
+	<key>status.auto_accept</key>
+	<string>자동 수락</string>
+	<key>status.backup</key>
+	<string>백업</string>
+	<key>status.block</key>
+	<string>차단</string>
+	<key>status.blocked</key>
+	<string>차단됨</string>
+	<key>status.cancelled</key>
+	<string>취소됨</string>
+	<key>status.decline</key>
+	<string>거절</string>
+	<key>status.declined</key>
+	<string>거절됨</string>
+	<key>status.delivered</key>
+	<string>전달됨</string>
+	<key>status.done</key>
+	<string>완료</string>
+	<key>status.failed</key>
+	<string>실패</string>
+	<key>status.installing</key>
+	<string>설치 중</string>
+	<key>status.manual</key>
+	<string>수동 승인</string>
+	<key>status.pending</key>
+	<string>대기 중</string>
+	<key>status.preparing</key>
+	<string>준비 중</string>
+	<key>status.read</key>
+	<string>읽음</string>
+	<key>status.restore</key>
+	<string>복원</string>
+	<key>status.sent</key>
+	<string>보냄</string>
+	<key>status.unavailable</key>
+	<string>사용할 수 없음</string>
+	<key>status.verified</key>
+	<string>확인됨</string>
+	<key>status.verifying</key>
+	<string>확인 중</string>
+	<key>status.writing</key>
+	<string>기록 중</string>
+	<key>tasks.approval.appSignature</key>
+	<string>이 요청을 승인하려면 이 휴대폰이 아직 만들 수 없는 앱 서명이 필요합니다. 그래도 거부할 수 있습니다.</string>
+	<key>tasks.unavailable</key>
+	<string>에이전트 작업 생성과 모바일 승인 및 개입 결정에는 추가 검증된 맥락이 필요합니다. 이 동작은 신뢰할 수 있는 클라이언트에서 검토하세요. 권한은 부여되지 않았습니다.</string>
+	<key>username.claim.invalid</key>
+	<string>올바르지 않은 사용자 이름입니다</string>
+	<key>username.claim.phraseMismatch</key>
+	<string>복구 구문이 이 계정과 일치하지 않습니다</string>
+	<key>username.claim.taken</key>
+	<string>이미 사용 중인 사용자 이름입니다</string>
+	<key>username.retryIn</key>
+	<string>%@초 후에 다시 시도</string>
+	<key>username.unavailable.directory</key>
+	<string>지금은 이 노드에서 사용자 이름을 사용할 수 없습니다.</string>
+	<key>username.unavailable.notConfigured</key>
+	<string>아직 사용할 수 없습니다.</string>
+	<key>username.unavailable.notFound</key>
+	<string>해당 사용자 이름의 사용자가 없습니다</string>
+	<key>username.unavailable.retry</key>
+	<string>지금은 이 노드에서 사용자 이름을 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
+</dict>
+</plist>

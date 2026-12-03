@@ -10,10 +10,34 @@
             "value": "Groups"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grupos"
           }
         }
       }
@@ -26,10 +50,34 @@
             "value": "Create group"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループを作成"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "创建群组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 만들기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear grupo"
           }
         }
       }
@@ -42,10 +90,34 @@
             "value": "Filter groups"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループを絞り込む"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "筛选群组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "篩選群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 필터링"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar grupos"
           }
         }
       }
@@ -58,10 +130,34 @@
             "value": "Loading groups"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループを読み込み中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在加载群组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹을 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando grupos"
           }
         }
       }
@@ -74,10 +170,34 @@
             "value": "No groups yet"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループはまだありません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "还没有群组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 그룹이 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay grupos"
           }
         }
       }
@@ -90,10 +210,34 @@
             "value": "Create a group, or wait for someone to invite you."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループを作成するか、招待されるのをお待ちください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "创建一个群组，或等待别人邀请你加入。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立一個群組，或等待別人邀請你加入。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹을 만들거나 누군가 초대하기를 기다리세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un grupo o espera a que alguien te invite."
           }
         }
       }
@@ -106,10 +250,34 @@
             "value": "Refresh"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로 고침"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar"
           }
         }
       }
@@ -122,10 +290,34 @@
             "value": "Permissions come from the current signed group state. A request may still need its owner’s approval."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "権限は、現在の署名済みグループの状態に基づきます。リクエストには、オーナーの承認が必要な場合があります。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "权限来自当前已签名的群组状态。请求仍可能需要群主批准。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "權限來自目前已簽署的群組狀態。請求仍可能需要擁有者核准。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "권한은 현재 서명된 그룹 상태에서 나옵니다. 요청은 여전히 소유자의 승인이 필요할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los permisos proceden del estado firmado actual del grupo. Una solicitud aún puede necesitar la aprobación del propietario."
           }
         }
       }
@@ -138,10 +330,34 @@
             "value": "Group name"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループ名"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群组名称"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組名稱"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 이름"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del grupo"
           }
         }
       }
@@ -154,10 +370,34 @@
             "value": "Review group creation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループの作成を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核群组创建"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核群組建立"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 만들기 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la creación del grupo"
           }
         }
       }
@@ -170,10 +410,34 @@
             "value": "The group starts with your account. Add contacts separately after creation."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループは、あなたのアカウントだけで始まります。作成後に連絡先を個別に追加してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群组创建时仅包含你的账户。创建后可单独添加联系人。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組建立時僅包含你的帳號。建立後可另外新增聯絡人。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹은 내 계정으로 시작합니다. 만든 뒤에 연락처를 따로 추가하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El grupo empieza con tu cuenta. Añade contactos después de crearlo."
           }
         }
       }
@@ -187,10 +451,34 @@
             "value": "Invitations"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "招待"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "邀请"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitaciones"
           }
         }
       }
@@ -203,10 +491,34 @@
             "value": "Group details"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループの詳細"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群组详情"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組詳細資料"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 정보"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles del grupo"
           }
         }
       }
@@ -219,10 +531,34 @@
             "value": "Members and permissions"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバーと権限"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "成员与权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成員與權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 및 권한"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miembros y permisos"
           }
         }
       }
@@ -236,10 +572,34 @@
             "value": "Change requests"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更リクエスト"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "变更请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "變更請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 요청"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitudes de cambio"
           }
         }
       }
@@ -253,10 +613,34 @@
             "value": "Review name change"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前の変更を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核名称变更"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核名稱變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름 변경 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar cambio de nombre"
           }
         }
       }
@@ -270,10 +654,34 @@
             "value": "Threads and posts"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スレッドと投稿"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "线程与帖子"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "討論串與貼文"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스레드 및 게시물"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilos y publicaciones"
           }
         }
       }
@@ -286,10 +694,34 @@
             "value": "Transfer ownership"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オーナー権限を譲渡"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "转让群主身份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉讓擁有者身分"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소유권 이전"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transferir propiedad"
           }
         }
       }
@@ -302,10 +734,34 @@
             "value": "Leave group"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループを退出"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "退出群组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 나가기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir del grupo"
           }
         }
       }
@@ -319,10 +775,34 @@
             "value": "New-member history"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規メンバーへの履歴"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "新成员历史记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新成員歷史記錄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 구성원의 이전 기록"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial para nuevos miembros"
           }
         }
       }
@@ -335,10 +815,34 @@
             "value": "Archive group"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループをアーカイブ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "归档群组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封存群組"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 보관"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivar grupo"
           }
         }
       }
@@ -351,10 +855,34 @@
             "value": "This is the last confirmed group state. Refresh before applying changes."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは最後に確認されたグループの状態です。変更を適用する前に更新してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这是上次已确认的群组状态。执行变更前请刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是上次確認的群組狀態。執行變更前請先重新整理。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막으로 확인된 그룹 상태입니다. 변경을 적용하기 전에 새로 고치세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este es el último estado confirmado del grupo. Actualiza antes de aplicar cambios."
           }
         }
       }
@@ -368,10 +896,34 @@
             "value": "Group version"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループのバージョン"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群组版本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組版本"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 버전"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión del grupo"
           }
         }
       }
@@ -384,10 +936,34 @@
             "value": "Management unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理は利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "管理操作不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法執行管理操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리 기능을 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestión no disponible"
           }
         }
       }
@@ -400,10 +976,34 @@
             "value": "No management change has been submitted. Refresh permissions or use a supported device."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理に関する変更は送信されていません。権限を更新するか、対応しているデバイスを使用してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未提交任何管理变更。请刷新权限或使用受支持的设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未提交任何管理變更。請重新整理權限或使用受支援的裝置。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리 변경 사항이 제출되지 않았습니다. 권한을 새로 고치거나 지원되는 기기를 사용하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha enviado ningún cambio de gestión. Actualiza los permisos o usa un dispositivo compatible."
           }
         }
       }
@@ -416,10 +1016,34 @@
             "value": "Access has changed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセス権が変更されました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "访问权限已变化"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存取權限已變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접근 권한이 변경됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acceso ha cambiado"
           }
         }
       }
@@ -432,10 +1056,34 @@
             "value": "The account service refused this operation. Refresh the group before continuing."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントサービスがこの操作を拒否しました。続行する前にグループを更新してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户服务拒绝了此操作。请刷新群组后再继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號服務拒絕了此操作。請重新整理群組後再繼續。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 서비스가 이 작업을 거부했습니다. 계속하기 전에 그룹을 새로 고치세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio de cuenta rechazó esta operación. Actualiza el grupo antes de continuar."
           }
         }
       }
@@ -448,10 +1096,34 @@
             "value": "Group creation acknowledged"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループの作成を受け付けました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群组创建已确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組建立已確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 생성이 확인됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creación del grupo confirmada"
           }
         }
       }
@@ -464,10 +1136,34 @@
             "value": "The account service committed the group. This does not confirm delivery to other devices."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントサービスがグループを確定しました。他のデバイスへの配信が確認されたわけではありません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户服务已提交群组状态。这不表示其他设备已收到更新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號服務已提交群組狀態。這並不表示其他裝置已收到更新。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 서비스가 그룹을 저장했습니다. 다른 기기에 전달되었다는 뜻은 아닙니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio de cuenta guardó el grupo. Esto no confirma la entrega a otros dispositivos."
           }
         }
       }
@@ -480,10 +1176,34 @@
             "value": "Waiting for the group owner"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループオーナーの承認待ち"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在等待群主处理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待擁有者處理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 소유자를 기다리는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando al propietario del grupo"
           }
         }
       }
@@ -496,10 +1216,34 @@
             "value": "The request is retained by the SDK. Group permissions have not been changed here."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエストは SDK に保持されています。ここではグループの権限は変更されていません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "SDK 已保留此请求。此处尚未更改群组权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDK 已保留此請求。此處尚未變更群組權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청은 SDK에 보관됩니다. 여기에서는 그룹 권한이 변경되지 않았습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La solicitud la conserva el SDK. Aquí no se han cambiado los permisos del grupo."
           }
         }
       }
@@ -513,10 +1257,34 @@
             "value": "Change acknowledged by the account service"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更はアカウントサービスに受け付けられました"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户服务已确认变更"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號服務已確認變更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 서비스가 변경을 확인함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio confirmado por el servicio de cuenta"
           }
         }
       }
@@ -529,10 +1297,34 @@
             "value": "An earlier operation is unresolved. Reconcile the original attempt before starting another."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前の操作が未解決です。別の操作を始める前に、元の操作を照合してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "先前操作的结果尚未确认。请先核实原始操作，再开始其他操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先前操作的結果尚未確認。請先核對原始操作，再開始其他操作。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 작업이 해결되지 않았습니다. 다른 작업을 시작하기 전에 원래 시도를 확인하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una operación anterior sin resolver. Comprueba el intento original antes de iniciar otro."
           }
         }
       }
@@ -546,10 +1338,34 @@
             "value": "Reconcile original operation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の操作を照合"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "核实原始操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核對原始操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원래 작업 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar la operación original"
           }
         }
       }
@@ -563,10 +1379,34 @@
             "value": "Add known contact"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "知っている連絡先を追加"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "添加已有联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增現有聯絡人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알고 있는 연락처 추가"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un contacto conocido"
           }
         }
       }
@@ -579,10 +1419,34 @@
             "value": "No contact with a current identity commitment is available."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効な本人情報コミットメントを持つ連絡先はありません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "没有具备当前身份承诺的可用联系人。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有具備目前身分承諾的可用聯絡人。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 신원 정보가 있는 연락처가 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay contactos con un compromiso de identidad actual."
           }
         }
       }
@@ -596,10 +1460,34 @@
             "value": "Review administrator role"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者の役割を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核管理员角色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核管理員角色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자 역할 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar el rol de administrador"
           }
         }
       }
@@ -613,10 +1501,34 @@
             "value": "Review member role"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバーの役割を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核成员角色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核成員角色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 역할 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar el rol de miembro"
           }
         }
       }
@@ -630,10 +1542,34 @@
             "value": "Review member removal"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバーの削除を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核移除成员"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核移除成員"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 제거 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la eliminación del miembro"
           }
         }
       }
@@ -647,10 +1583,34 @@
             "value": "Excluded device"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除外されたデバイス"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已排除的设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已排除的裝置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제외된 기기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo excluido"
           }
         }
       }
@@ -664,10 +1624,34 @@
             "value": "Owner"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オーナー"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群主"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "擁有者"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소유자"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propietario"
           }
         }
       }
@@ -681,10 +1665,34 @@
             "value": "Administrator"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "管理员"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理員"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrador"
           }
         }
       }
@@ -698,10 +1706,34 @@
             "value": "Member"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバー"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "成员"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成員"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miembro"
           }
         }
       }
@@ -715,10 +1747,34 @@
             "value": "Bot"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボット"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "机器人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "機器人"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봇"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bot"
           }
         }
       }
@@ -732,10 +1788,34 @@
             "value": "Role unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "役割を取得できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "角色不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得角色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "역할을 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rol no disponible"
           }
         }
       }
@@ -749,10 +1829,34 @@
             "value": "Review acceptance"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承諾を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核接受邀请"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核接受邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수락 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar aceptación"
           }
         }
       }
@@ -766,10 +1870,34 @@
             "value": "Review decline"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辞退を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核拒绝邀请"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核拒絕邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar rechazo"
           }
         }
       }
@@ -783,10 +1911,34 @@
             "value": "Expires"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効期限"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "到期时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caduca"
           }
         }
       }
@@ -800,10 +1952,34 @@
             "value": "Creator identity"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作成者の本人情報"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "创建者身份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立者身分"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생성자 신원"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identidad del creador"
           }
         }
       }
@@ -817,10 +1993,34 @@
             "value": "Inviter identity"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "招待者の本人情報"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "邀请者身份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邀請者身分"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대자 신원"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identidad de quien invita"
           }
         }
       }
@@ -833,10 +2033,34 @@
             "value": "No change requests"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更リクエストはありません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂无变更请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有變更請求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 요청 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay solicitudes de cambio"
           }
         }
       }
@@ -850,10 +2074,34 @@
             "value": "Pending owner approval"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オーナーの承認待ち"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "等待群主批准"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待擁有者核准"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소유자 승인 대기 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendiente de aprobación del propietario"
           }
         }
       }
@@ -867,10 +2115,34 @@
             "value": "Applied"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適用済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已套用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "적용됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicada"
           }
         }
       }
@@ -884,10 +2156,34 @@
             "value": "Expired"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限切れ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已过期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已過期"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caducada"
           }
         }
       }
@@ -901,10 +2197,34 @@
             "value": "Not applied"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未適用"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未套用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "적용되지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No aplicada"
           }
         }
       }
@@ -918,10 +2238,34 @@
             "value": "Status unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状態を取得できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "状态不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得狀態"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태를 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado no disponible"
           }
         }
       }
@@ -935,10 +2279,34 @@
             "value": "Review exact operation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作の詳細を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核确切操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核確切操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정확한 작업 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar la operación exacta"
           }
         }
       }
@@ -951,10 +2319,34 @@
             "value": "Check the account, group and target identity. Tap Confirm for these displayed facts. The SDK still checks authority."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント、グループ、対象の本人情報を確認してください。表示されている内容でよければ「確定」をタップしてください。権限は SDK が引き続き確認します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请核对账户、群组和目标身份。轻点确认这里显示的事实。SDK 仍会检查权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請核對帳號、群組和目標身分。點一下「確認」即表示確認此處顯示的資訊。SDK 仍會檢查權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정, 그룹, 대상 신원을 확인하세요. 표시된 사실에 대해 확인을 누르세요. SDK가 여전히 권한을 검사합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la cuenta, el grupo y la identidad del destino. Toca Confirmar para estos datos mostrados. El SDK sigue comprobando la autoridad."
           }
         }
       }
@@ -968,10 +2360,34 @@
             "value": "Account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta"
           }
         }
       }
@@ -985,10 +2401,34 @@
             "value": "Group ID"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループ ID"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群组 ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組 ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID del grupo"
           }
         }
       }
@@ -1002,10 +2442,34 @@
             "value": "Principal"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プリンシパル"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "主体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主體"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주체"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Principal"
           }
         }
       }
@@ -1019,10 +2483,34 @@
             "value": "Identity commitment"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本人情報コミットメント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "身份承诺"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身分承諾"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신원 약속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compromiso de identidad"
           }
         }
       }
@@ -1036,10 +2524,34 @@
             "value": "Device"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイス"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo"
           }
         }
       }
@@ -1053,10 +2565,34 @@
             "value": "Requested role"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエストされた役割"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "请求的角色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求的角色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청한 역할"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rol solicitado"
           }
         }
       }
@@ -1069,10 +2605,34 @@
             "value": "Confirm this operation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この操作を確定"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "确认此操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認此操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 작업 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar esta operación"
           }
         }
       }
@@ -1086,10 +2646,34 @@
             "value": "Cancel"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
           }
         }
       }
@@ -1102,10 +2686,34 @@
             "value": "Applying operation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作を適用中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在执行操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在執行操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 적용 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicando la operación"
           }
         }
       }
@@ -1118,10 +2726,34 @@
             "value": "Group invitation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループへの招待"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "群组邀请"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 초대"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitación a grupo"
           }
         }
       }
@@ -1134,10 +2766,34 @@
             "value": "Remove member device"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバーのデバイスを削除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "移除成员设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除成員裝置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 기기 제거"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar dispositivo del miembro"
           }
         }
       }
@@ -1150,10 +2806,34 @@
             "value": "Add member"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバーを追加"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "添加成员"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增成員"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성원 추가"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir miembro"
           }
         }
       }
@@ -1166,10 +2846,34 @@
             "value": "Accept invitation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "招待を承諾"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "接受邀请"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接受邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대 수락"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar invitación"
           }
         }
       }
@@ -1182,10 +2886,34 @@
             "value": "Decline invitation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "招待を辞退"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝邀请"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒絕邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대 거절"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar invitación"
           }
         }
       }
@@ -1199,10 +2927,34 @@
             "value": "Open group conversation"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループチャットを開く"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "打开群组会话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟群組聊天"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 채팅 열기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir chat de grupo"
           }
         }
       }
@@ -1216,7 +2968,31 @@
             "value": "%1$@ · %2$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@"
+          }
+        },
         "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -1233,10 +3009,116 @@
             "value": "Leave this group. You stop receiving its messages; the other members are told."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このグループを退出します。グループのメッセージは届かなくなり、他のメンバーに通知されます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "退出该群组。你将不再收到群消息，其他成员会收到通知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出此群組。你將不再收到群組訊息，其他成員會收到通知。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 그룹을 나갑니다. 메시지를 더 받지 않으며 다른 구성원에게 알림이 갑니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales de este grupo. Dejarás de recibir sus mensajes y se avisará a los demás miembros."
+          }
+        }
+      }
+    },
+    "groups.unavailable.build": {
+      "comment": "Caption under a group control whose SDK call this build does not have yet.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available in this build."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本暂不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本暫不提供。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドでは利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 빌드에서는 사용할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible en esta versión."
+          }
+        }
+      }
+    },
+    "groups.leaving": {
+      "comment": "Shown after Leave while the server is still pacing the leave; the app completes it on its own.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaving…"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在退出…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在退出…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出しています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나가는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saliendo…"
           }
         }
       }

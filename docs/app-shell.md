@@ -104,10 +104,31 @@ By default the app asks for nothing when it returns from the background or is re
   lock is on. On return, after `resume`, `account.app_lock.state` is read: when it reports `locked`, the
   snapshot carries `appLocked`, the shell covers the records and an overlay asks for the account code (the
   existing code-only unlock step; a successful unlock retries the activation). Otherwise the session sends
-  `account.app_lock.lifecycle foreground`. While the lock is on, the shell is covered from the return until
+  `account.app_lock.lifecycle foreground`. The other open accounts get the same `background` before the
+  suspend and `foreground` after the return (the suspend arms every enabled lock, so without the foreground
+  they would lock while the app is in use). When the device locks while the SDK still runs
+  (`UIApplication.protectedDataWillBecomeUnavailableNotification`), every open account gets
+  `device_locked`; once suspended nothing is sent (the suspend armed the locks already). A covered account
+  gets none of these. While the lock is on, the shell is covered from the return until
   that read answers. Unlock is by account code only; biometric unlock waits for core APP-LOCK-01. Nothing
   of the code is stored on the device. The SDK's `account.app_lock.changed` event is not observed on iOS:
   the core is suspended while the app is away, so each return reads the state.
+- The cover is never a dead end. In every state (code entry, wait, exhausted, recovery) it offers a quiet
+  "Back to accounts" when the phone holds more than one account, else "Add another account". Either one
+  first drops the recovery inside the cover (taken from the recovery steps, this cancels the recovery
+  ceremony, as going to the background does; it grants nothing and changes no attempt count) and every
+  screen kept for the locked account (navigation path, sheets and feature coordinators), then asks the
+  session repository to leave the cover (`leaveAppLock(account:)`). That call sends nothing to the SDK:
+  the lock, its wait and its attempts stay as the core holds them, and the account's session is not
+  opened. No screen of the account is built again meanwhile: while the shield is up the shell host gives
+  the tabs no account (`AppShellState.featureAccount`), so no coordinator, subscription or read of the
+  locked account starts under the cover. When the lock ends without the account it held being open (left
+  for the list, or another account shown), the composition retires the account screens again instead of
+  reloading them; only that account's own code brings its kept screens back. The repository presents no account and
+  lists the covered one as a locked row, so the shell shows the account list (or, with one account, its
+  lock page under onboarding). Until the lock reads unlocked, later activations of the same process list
+  that account as locked and never cover it again; another open account is shown as after a relaunch.
+  Choosing the locked row opens its own lock page, whose state is read from the core again.
 
 No recovery words, keys, message bodies or operation payloads are logged or exported by the shell.
 

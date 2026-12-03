@@ -20,6 +20,9 @@ public enum BackupIssue: String, Equatable, Sendable, CaseIterable {
     case attendanceRequired
     /// The account must be unlocked (SDK `account_locked`).
     case accountLocked
+    /// Another account on this phone is app-locked, so the SDK refuses to restore or cancel until it is unlocked (local mapping of
+    /// `app_locked`; nothing started).
+    case otherAccountLocked
     /// Restoring onto a new install needs a new six-digit account code (SDK `restore_setup_required`).
     case restoreSetupRequired
     case insufficientSpace
@@ -39,6 +42,12 @@ public enum BackupIssue: String, Equatable, Sendable, CaseIterable {
     case networkingPending
     /// The node or account authority refused the installation (`authorization_rejected`).
     case authorizationRejected
+    /// An installation was asked for and its answer never arrived: it may have started. The same job is never installed
+    /// again; the person waits while the job list follows it, or discards it and verifies the backup again (local).
+    case installOutcomeUnknown
+    /// As many installations as the phone keeps track of have an unknown outcome: no other installation starts until one of
+    /// them is settled (it finishes, or is discarded). No mark is ever dropped to make room (local).
+    case unknownInstallsFull
     /// Any other SDK code; the job row still shows the state.
     case other
     /// Minimum archive passphrase length in Unicode scalars (`MIN_PASSPHRASE_SCALARS` in the SDK).

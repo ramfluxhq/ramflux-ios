@@ -36,8 +36,9 @@ public struct AppLockRecord: Equatable, Sendable {
     }
 }
 
-/// The lifecycle the SDK arms or cancels the app-lock deadline with (`account.app_lock.lifecycle`).
-enum AppLockPhase: String, Sendable { case background, foreground }
+/// The lifecycle the SDK arms or cancels the app-lock deadline with (`account.app_lock.lifecycle`). `background` and
+/// `deviceLocked` arm it, `foreground` cancels it (and engages a lock whose deadline has passed).
+enum AppLockPhase: String, Sendable { case background, foreground, deviceLocked = "device_locked" }
 
 /// The timeouts the App lock page offers, in milliseconds (the SDK accepts 0 to 86_400_000).
 public enum AppLockTimeout: UInt64, CaseIterable, Identifiable, Sendable {

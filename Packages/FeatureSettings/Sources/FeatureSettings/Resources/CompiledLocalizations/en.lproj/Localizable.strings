@@ -136,8 +136,14 @@
 	<string>Network connection is live</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>Network connection has not been confirmed</string>
+	<key>settings.account.networking</key>
+	<string>Networking</string>
 	<key>settings.account.openOrCreate</key>
 	<string>Open or create an account</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>Recover networking</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>Reconnect this restored account to its node with your recovery phrase.</string>
 	<key>settings.account.removeLocal</key>
 	<string>Remove from this device</string>
 	<key>settings.account.removeLocal.ack</key>
@@ -238,34 +244,62 @@
 	<string>Cancel job</string>
 	<key>settings.backup.action.delete</key>
 	<string>Delete from this phone</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>Discard and check again</string>
 	<key>settings.backup.action.install</key>
 	<string>Restore</string>
 	<key>settings.backup.action.save</key>
 	<string>Save to Files</string>
+	<key>settings.backup.action.wait</key>
+	<string>Wait</string>
 	<key>settings.backup.archive.created</key>
 	<string>Written %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>Restores as a new account on this device. Nothing is merged into an existing account.</string>
 	<key>settings.backup.connecting</key>
 	<string>Connecting. Backup jobs can start once this screen is connected.</string>
+	<key>settings.backup.counts.archive</key>
+	<string>In this backup</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>Attachments</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@ (%2$@)</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>Contacts</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>Conversations</string>
+	<key>settings.backup.counts.groups</key>
+	<string>Groups</string>
+	<key>settings.backup.counts.kept</key>
+	<string>Newer on this phone, kept</string>
+	<key>settings.backup.counts.messages</key>
+	<string>Messages</string>
+	<key>settings.backup.counts.restored</key>
+	<string>Restored</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>Tasks</string>
 	<key>settings.backup.create.action</key>
 	<string>Create backup</string>
 	<key>settings.backup.create.body</key>
-	<string>The archive is encrypted with a passphrase you choose. You need it to restore the archive, and nobody can recover it for you.</string>
+	<string>The backup is encrypted with a backup passphrase you choose. You need it to restore the backup, and nobody can recover it for you.</string>
 	<key>settings.backup.create.title</key>
 	<string>Back up this account</string>
 	<key>settings.backup.install.code.action</key>
 	<string>Restore account</string>
 	<key>settings.backup.install.code.body</key>
-	<string>The archive becomes an account on this phone. Choose the six-digit code that unlocks it.</string>
+	<string>The backup becomes an account on this device. Choose the new account code that unlocks it.</string>
+	<key>settings.backup.install.code.help</key>
+	<string>This account code works only on this device. It is not your backup passphrase or your recovery phrase.</string>
 	<key>settings.backup.install.code.new</key>
-	<string>Account code</string>
+	<string>New account code</string>
 	<key>settings.backup.install.code.repeat</key>
-	<string>Repeat account code</string>
+	<string>Repeat new account code</string>
 	<key>settings.backup.install.code.title</key>
-	<string>Set an account code</string>
+	<string>Set a new account code</string>
 	<key>settings.backup.install.merge.fact</key>
-	<string>Messages, contacts and settings from the archive are merged into this account. Newer data on this phone is kept.</string>
+	<string>Messages, contacts and settings from the backup are merged into this account. Newer data on this device is kept.</string>
 	<key>settings.backup.install.merge.summary</key>
-	<string>Restore the archive into account %@</string>
+	<string>Restore the backup into account %@</string>
 	<key>settings.backup.install.merge.title</key>
 	<string>Restore into this account?</string>
 	<key>settings.backup.job.title</key>
@@ -279,35 +313,45 @@
 	<key>settings.backup.kind.restore</key>
 	<string>Restore</string>
 	<key>settings.backup.passphrase.existing</key>
-	<string>Archive passphrase</string>
+	<string>Backup passphrase</string>
 	<key>settings.backup.passphrase.new</key>
-	<string>Archive passphrase</string>
+	<string>Backup passphrase</string>
 	<key>settings.backup.passphrase.repeat</key>
-	<string>Repeat passphrase</string>
+	<string>Repeat backup passphrase</string>
 	<key>settings.backup.passphrase.rule</key>
 	<string>Use at least 15 characters. A short sentence is easy to remember.</string>
 	<key>settings.backup.passphrase.title</key>
-	<string>Set the archive passphrase</string>
+	<string>Set the backup passphrase</string>
 	<key>settings.backup.progress.bytes</key>
 	<string>%1$@ of %2$@</string>
 	<key>settings.backup.progress.partial</key>
 	<string>%@ so far</string>
 	<key>settings.backup.restore.action</key>
-	<string>Choose archive</string>
+	<string>Choose backup file</string>
 	<key>settings.backup.restore.body</key>
-	<string>Choose a backup archive from Files. It is copied into this app's private storage and checked before anything changes.</string>
+	<string>Choose a backup file from Files. It is copied into this app's private storage and checked before anything changes.</string>
 	<key>settings.backup.restore.limit</key>
-	<string>Archives up to 256 MiB can be imported on this phone.</string>
+	<string>Backups up to 256 MiB can be imported on this device.</string>
 	<key>settings.backup.restore.newInstall</key>
-	<string>Choose a backup archive from Files. After it is checked with its passphrase, it becomes an account on this phone.</string>
+	<string>Choose a backup file from Files. After it is checked with its backup passphrase, it becomes an account on this device.</string>
 	<key>settings.backup.restore.title</key>
-	<string>Restore from an archive</string>
+	<string>Restore from a backup</string>
 	<key>settings.backup.restored.action</key>
-	<string>Continue</string>
+	<string>Unlock with new code</string>
 	<key>settings.backup.restored.body</key>
-	<string>Unlock it with the account code you just set.</string>
+	<string>Networking pending. Unlock with the new account code, then recover networking with your recovery phrase.</string>
+	<key>settings.backup.restored.bodyClosed</key>
+	<string>The account stays closed until you unlock it with the new account code.</string>
+	<key>settings.backup.restored.done</key>
+	<string>Done</string>
+	<key>settings.backup.restored.merged</key>
+	<string>The backup was merged into this account. Newer data on this device was kept.</string>
+	<key>settings.backup.restored.networking</key>
+	<string>Networking pending</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>Recover networking</string>
 	<key>settings.backup.restored.title</key>
-	<string>Account restored</string>
+	<string>Content restored</string>
 	<key>settings.backup.state.cancelled</key>
 	<string>Cancelled</string>
 	<key>settings.backup.state.done</key>
@@ -327,11 +371,11 @@
 	<key>settings.backup.title</key>
 	<string>Backup and recovery</string>
 	<key>settings.backup.verify.action</key>
-	<string>Check archive</string>
+	<string>Check backup</string>
 	<key>settings.backup.verify.body</key>
-	<string>Enter the passphrase the archive was written with. It is checked on this phone before anything is restored.</string>
+	<string>Enter the backup passphrase the backup was written with. It is checked on this device before anything is restored.</string>
 	<key>settings.backup.verify.title</key>
-	<string>Open the archive</string>
+	<string>Open the backup</string>
 	<key>settings.busy</key>
 	<string>Applying operation</string>
 	<key>settings.connectedServices.explanation</key>
@@ -383,7 +427,7 @@
 	<key>settings.index.appearance.detail</key>
 	<string>Theme and language</string>
 	<key>settings.index.backup.detail</key>
-	<string>Encrypted archives on this phone</string>
+	<string>Encrypted backups on this device</string>
 	<key>settings.index.connectedServices.detail</key>
 	<string>Servers, tools and read-only state</string>
 	<key>settings.index.devices.detail</key>
@@ -406,6 +450,10 @@
 	<string>Translated</string>
 	<key>settings.loading</key>
 	<string>Loading settings</string>
+	<key>settings.networkingRecovery.confirm.fact</key>
+	<string>Recovery reconnects this account to its node with your recovery phrase. It may sign out this account's other devices.</string>
+	<key>settings.networkingRecovery.confirm.title</key>
+	<string>Recover networking?</string>
 	<key>settings.nodes.add</key>
 	<string>Add node</string>
 	<key>settings.nodes.default</key>

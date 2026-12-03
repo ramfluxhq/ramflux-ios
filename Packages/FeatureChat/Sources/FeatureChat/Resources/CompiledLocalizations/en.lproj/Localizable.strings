@@ -60,6 +60,14 @@
 	<string>Messages in this chat will appear here.</string>
 	<key>chat.empty.title</key>
 	<string>No messages yet</string>
+	<key>chat.erase.completed</key>
+	<string>Erased.</string>
+	<key>chat.erase.failed</key>
+	<string>The agent's history could not be erased.</string>
+	<key>chat.erase.inProgress</key>
+	<string>Erasing… you will be notified.</string>
+	<key>chat.erase.retry</key>
+	<string>Retry</string>
 	<key>chat.gallery.empty</key>
 	<string>Nothing here yet</string>
 	<key>chat.gallery.files</key>
@@ -78,6 +86,12 @@
 	<string>%1$@, %2$@</string>
 	<key>chat.media.cancelDownload</key>
 	<string>Cancel download</string>
+	<key>chat.media.deleteMayHaveReached</key>
+	<string>It may have reached the chat.</string>
+	<key>chat.media.deleteNotDone</key>
+	<string>Not deleted for everyone.</string>
+	<key>chat.media.deviceFull</key>
+	<string>Not enough storage on this device.</string>
 	<key>chat.media.download</key>
 	<string>Download</string>
 	<key>chat.media.downloading</key>
@@ -86,18 +100,26 @@
 	<string>No longer available</string>
 	<key>chat.media.failed</key>
 	<string>Download failed, tap to retry</string>
+	<key>chat.media.integrityFailed</key>
+	<string>Could not verify the file. Try again.</string>
 	<key>chat.media.notAvailable</key>
 	<string>Not available on this device</string>
+	<key>chat.media.notEnabled</key>
+	<string>Media is not available for this account yet.</string>
 	<key>chat.media.open</key>
 	<string>Tap to open</string>
+	<key>chat.media.openFile</key>
+	<string>Open</string>
 	<key>chat.media.peerUpgrade</key>
 	<string>The other person needs to update Ramflux to receive attachments.</string>
+	<key>chat.media.peerUpgradeNamed</key>
+	<string>%@ needs to update Ramflux to receive media.</string>
 	<key>chat.media.photo</key>
 	<string>Photo</string>
 	<key>chat.media.preparing</key>
 	<string>Preparing attachments…</string>
 	<key>chat.media.recipientLimit</key>
-	<string>This group is too large for attachments.</string>
+	<string>Too many devices to send media to (limit %@).</string>
 	<key>chat.media.removed</key>
 	<string>Removed by sender</string>
 	<key>chat.media.save</key>
@@ -106,16 +128,22 @@
 	<string>Could not save to Photos</string>
 	<key>chat.media.saved</key>
 	<string>Saved to Photos</string>
+	<key>chat.media.sendFailed</key>
+	<string>Could not send.</string>
+	<key>chat.media.sendStopped</key>
+	<string>Sending stopped.</string>
+	<key>chat.media.serverFull</key>
+	<string>Your storage on the server is full.</string>
 	<key>chat.media.share</key>
 	<string>Share</string>
 	<key>chat.media.show</key>
 	<string>Show</string>
-	<key>chat.media.storageFull</key>
-	<string>Not enough storage to send this attachment.</string>
 	<key>chat.media.tapToDownload</key>
 	<string>Tap to download, %@</string>
 	<key>chat.media.tooLarge</key>
 	<string>This file is too large to send.</string>
+	<key>chat.media.tooManyItems</key>
+	<string>Too many items to send together. Send fewer at a time.</string>
 	<key>chat.media.untrusted</key>
 	<string>From someone not in your contacts</string>
 	<key>chat.media.video</key>
@@ -144,18 +172,52 @@
 	<string>Done</string>
 	<key>chat.offline.banner</key>
 	<string>Offline · messages will be sent when the connection returns</string>
+	<key>chat.outbox.cancel</key>
+	<string>Cancel</string>
+	<key>chat.outbox.cancelled</key>
+	<string>Cancelled</string>
+	<key>chat.outbox.deleteSending.fact</key>
+	<string>The upload stops and the message is removed for everyone in the chat.</string>
+	<key>chat.outbox.deleteSending.keep</key>
+	<string>Keep sending</string>
+	<key>chat.outbox.deleteSending.title</key>
+	<string>Delete for everyone?</string>
+	<key>chat.outbox.deleting</key>
+	<string>Deleting for everyone</string>
 	<key>chat.outbox.details</key>
 	<string>Send details</string>
 	<key>chat.outbox.discard</key>
 	<string>Delete unsent message</string>
 	<key>chat.outbox.failed</key>
 	<string>Not sent</string>
+	<key>chat.outbox.pause</key>
+	<string>Pause</string>
+	<key>chat.outbox.paused</key>
+	<string>Paused</string>
+	<key>chat.outbox.pausedPercent</key>
+	<string>Paused at %@</string>
 	<key>chat.outbox.pending</key>
 	<string>Pending</string>
+	<key>chat.outbox.preparingPercent</key>
+	<string>Preparing %@</string>
+	<key>chat.outbox.removeLocal</key>
+	<string>Remove from this phone</string>
+	<key>chat.outbox.removeLocal.confirm</key>
+	<string>Remove</string>
+	<key>chat.outbox.removeLocal.fact</key>
+	<string>Anyone who already received it keeps it.</string>
+	<key>chat.outbox.removeLocal.title</key>
+	<string>Remove from this phone?</string>
+	<key>chat.outbox.resume</key>
+	<string>Resume</string>
 	<key>chat.outbox.retry</key>
 	<string>Retry</string>
+	<key>chat.outbox.sendAgain</key>
+	<string>Send again</string>
 	<key>chat.outbox.sending</key>
 	<string>Sending</string>
+	<key>chat.outbox.sendingPercent</key>
+	<string>Sending %@</string>
 	<key>chat.reaction.add</key>
 	<string>Add reaction</string>
 	<key>chat.reaction.remove</key>

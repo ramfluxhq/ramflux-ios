@@ -32,7 +32,7 @@ import RamfluxCore
         guard case .success(let invitation) = await repository.begin(account: "a", deviceName: "  Office Mac ", operationID: "op-1") else { Issue.record("begin failed"); return }
         let body = try #require(transport.calls.withLock { $0.last?.body })
         #expect(body["display_name"] == .string("Office Mac"))
-        #expect(body["capabilities"] == .array([.string("message"), .string("register"), .string("sync")]))
+        #expect(body["capabilities"] == .array([.string("call"), .string("group"), .string("message"), .string("register"), .string("sync")]))
         #expect(body["lease_not_before"] == .unsigned(1_900_000_000) && body["lease_expires_at"] == .unsigned(1_902_592_000))
         #expect(invitation.operation == PairingOperation(id: Self.operation, generation: 3))
         #expect(invitation.expiresAt == Date(timeIntervalSince1970: 1_900_000_300))

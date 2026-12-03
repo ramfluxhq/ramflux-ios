@@ -1,0 +1,570 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.appName</key>
+	<string>Ramflux</string>
+	<key>pairing.approve.confirm.action</key>
+	<string>Aprobar dispositivo</string>
+	<key>pairing.approve.confirm.summary</key>
+	<string>¿Añadir %1$@ (%2$@) a esta cuenta?</string>
+	<key>pairing.approve.confirm.title</key>
+	<string>Confirmar aprobación</string>
+	<key>pairing.cancel</key>
+	<string>Cancelar vinculación</string>
+	<key>pairing.compare.body</key>
+	<string>Comprueba que el nuevo dispositivo muestra los mismos siete símbolos en el mismo orden. Si algo no coincide, es posible que otra persona intente unirse.</string>
+	<key>pairing.compare.match</key>
+	<string>Coinciden</string>
+	<key>pairing.compare.mismatch</key>
+	<string>No coinciden</string>
+	<key>pairing.compare.title</key>
+	<string>Compara los símbolos</string>
+	<key>pairing.done</key>
+	<string>Listo</string>
+	<key>pairing.facts.device</key>
+	<string>ID del dispositivo</string>
+	<key>pairing.facts.lease</key>
+	<string>Válido hasta %@</string>
+	<key>pairing.facts.name</key>
+	<string>Nombre en ese dispositivo</string>
+	<key>pairing.facts.rights</key>
+	<string>Permisos</string>
+	<key>pairing.failure.SasMismatch.body</key>
+	<string>Los símbolos no coincidían, así que la vinculación se detuvo en ambos dispositivos. Si no lo esperabas, es posible que otra persona haya intentado unirse.</string>
+	<key>pairing.finished.cancelled</key>
+	<string>Vinculación cancelada</string>
+	<key>pairing.finished.cancelled.body</key>
+	<string>No se ha añadido ningún dispositivo. La invitación ya no se puede usar.</string>
+	<key>pairing.finished.completed</key>
+	<string>Dispositivo vinculado</string>
+	<key>pairing.finished.completed.body</key>
+	<string>El nuevo dispositivo está en tu lista de dispositivos. Puedes revocarlo allí.</string>
+	<key>pairing.finished.expired</key>
+	<string>Invitación caducada</string>
+	<key>pairing.finished.expired.body</key>
+	<string>La invitación no se usó a tiempo. Empieza de nuevo para crear una nueva.</string>
+	<key>pairing.finished.rejected</key>
+	<string>Dispositivo rechazado</string>
+	<key>pairing.finished.rejected.body</key>
+	<string>El dispositivo no se ha añadido a tu cuenta.</string>
+	<key>pairing.invitation.body</key>
+	<string>En el nuevo dispositivo, elige vincular a una cuenta existente y escanea este código. Mantén esta pantalla abierta hasta que los dispositivos estén vinculados.</string>
+	<key>pairing.invitation.covered</key>
+	<string>La invitación se oculta mientras Ramflux no está en uso.</string>
+	<key>pairing.invitation.expires</key>
+	<string>Caduca en %@</string>
+	<key>pairing.invitation.qrLabel</key>
+	<string>Código QR de invitación para el nuevo dispositivo</string>
+	<key>pairing.invitation.secret</key>
+	<string>Cualquiera que escanee este código antes que el nuevo dispositivo puede intentar unirse. Muéstralo solo a tu nuevo dispositivo.</string>
+	<key>pairing.join.unavailable</key>
+	<string>Unirse a otra cuenta desde este teléfono todavía no está disponible: la app aún no puede recibir el código del nuevo dispositivo que necesita la unión. Este teléfono sí puede invitar a otros dispositivos.</string>
+	<key>pairing.name.body</key>
+	<string>Este teléfono es el dispositivo principal de la cuenta. Dale un nombre al nuevo dispositivo y muestra la invitación en él. El nuevo dispositivo se une con Ramflux en ese dispositivo.</string>
+	<key>pairing.name.create</key>
+	<string>Crear invitación</string>
+	<key>pairing.name.label</key>
+	<string>Nombre del dispositivo</string>
+	<key>pairing.name.note</key>
+	<string>Se muestra en tu lista de dispositivos. Hasta 128 bytes.</string>
+	<key>pairing.name.placeholder</key>
+	<string>Por ejemplo: portátil de la oficina</string>
+	<key>pairing.restart</key>
+	<string>Empezar de nuevo</string>
+	<key>pairing.review.approve</key>
+	<string>Aprobar</string>
+	<key>pairing.review.body</key>
+	<string>El dispositivo de abajo pide unirse a tu cuenta. Al aprobarlo, recibirá los permisos indicados hasta la fecha mostrada; puedes revocarlo en cualquier momento en Dispositivos.</string>
+	<key>pairing.review.decline</key>
+	<string>Rechazar</string>
+	<key>pairing.review.title</key>
+	<string>¿Aprobar este dispositivo?</string>
+	<key>pairing.review.warning.body</key>
+	<string>Un dispositivo vinculado puede enviar y leer mensajes de esta cuenta.</string>
+	<key>pairing.review.warning.title</key>
+	<string>Aprueba solo tus propios dispositivos</string>
+	<key>pairing.right.call</key>
+	<string>Llamadas</string>
+	<key>pairing.right.group</key>
+	<string>Grupos</string>
+	<key>pairing.right.message</key>
+	<string>Mensajes</string>
+	<key>pairing.right.other</key>
+	<string>Otro permiso</string>
+	<key>pairing.right.register</key>
+	<string>Registrarse en el nodo</string>
+	<key>pairing.right.sync</key>
+	<string>Sincronizar con tus dispositivos</string>
+	<key>pairing.title</key>
+	<string>Vincular nuevo dispositivo</string>
+	<key>pairing.waiting.install</key>
+	<string>Añadiendo el dispositivo a tu cuenta…</string>
+	<key>pairing.waiting.joiner</key>
+	<string>Esperando al nuevo dispositivo…</string>
+	<key>pairing.waiting.peerConfirm</key>
+	<string>Esperando a que el otro dispositivo confirme los símbolos…</string>
+	<key>pairing.waiting.proposal</key>
+	<string>Esperando la solicitud del nuevo dispositivo…</string>
+	<key>privacy.requestApproval</key>
+	<string>Solicitar aprobación: %@</string>
+	<key>settings.about.exportDiagnostics</key>
+	<string>Exportar diagnósticos depurados</string>
+	<key>settings.about.license</key>
+	<string>AGPL-3.0-or-later with App Store Exception</string>
+	<key>settings.about.notificationPrivacy</key>
+	<string>Las notificaciones contienen solo una alerta genérica. No se envía ninguna vista previa del mensaje por push.</string>
+	<key>settings.about.title</key>
+	<string>Acerca de y diagnósticos</string>
+	<key>settings.account.changeCode</key>
+	<string>Cambiar código de cuenta</string>
+	<key>settings.account.changeCode.body</key>
+	<string>Introduce el código actual y luego el nuevo código de 6 dígitos dos veces. El nuevo código desbloquea esta cuenta en este teléfono.</string>
+	<key>settings.account.changeCode.cancel</key>
+	<string>Cancelar</string>
+	<key>settings.account.changeCode.current</key>
+	<string>Código de cuenta actual</string>
+	<key>settings.account.changeCode.detail</key>
+	<string>El código de 6 dígitos que desbloquea esta cuenta</string>
+	<key>settings.account.changeCode.done</key>
+	<string>El código de cuenta se ha cambiado.</string>
+	<key>settings.account.changeCode.new</key>
+	<string>Nuevo código de cuenta</string>
+	<key>settings.account.changeCode.repeat</key>
+	<string>Repetir nuevo código de cuenta</string>
+	<key>settings.account.networkLive</key>
+	<string>La conexión de red está activa</string>
+	<key>settings.account.networkUnconfirmed</key>
+	<string>La conexión de red no está confirmada</string>
+	<key>settings.account.networking</key>
+	<string>Conexión de red</string>
+	<key>settings.account.openOrCreate</key>
+	<string>Abrir o crear una cuenta</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>Recuperar la conexión de red</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>Vuelve a conectar esta cuenta restaurada a su nodo con tu frase de recuperación.</string>
+	<key>settings.account.removeLocal</key>
+	<string>Eliminar de este dispositivo</string>
+	<key>settings.account.removeLocal.ack</key>
+	<string>Lo entiendo</string>
+	<key>settings.account.removeLocal.confirm</key>
+	<string>Eliminar</string>
+	<key>settings.account.removeLocal.detail</key>
+	<string>Borra los datos y las claves de esta cuenta en este dispositivo</string>
+	<key>settings.account.removeLocal.fact</key>
+	<string>Se perderá el historial local que no esté en una copia de seguridad. Esta acción no se puede deshacer. Más tarde puedes restaurar la cuenta desde una copia de seguridad y su frase de recuperación.</string>
+	<key>settings.account.removeLocal.summary</key>
+	<string>Eliminar de este dispositivo · %@</string>
+	<key>settings.account.removeLocal.title</key>
+	<string>¿Eliminar esta cuenta de este dispositivo?</string>
+	<key>settings.account.security</key>
+	<string>Seguridad</string>
+	<key>settings.account.signOut</key>
+	<string>Cerrar sesión</string>
+	<key>settings.account.signOut.confirm.fact</key>
+	<string>La cuenta se queda en este dispositivo. Necesitas el código de cuenta para volver a abrirla.</string>
+	<key>settings.account.signOut.confirm.title</key>
+	<string>¿Cerrar sesión en esta cuenta?</string>
+	<key>settings.account.signOut.detail</key>
+	<string>Cierra la cuenta aquí; tu código de cuenta la vuelve a abrir.</string>
+	<key>settings.account.thisPhone</key>
+	<string>En este dispositivo</string>
+	<key>settings.account.title</key>
+	<string>Cuenta y seguridad</string>
+	<key>settings.appLock.biometric</key>
+	<string>Desbloquear con Face ID</string>
+	<key>settings.appLock.biometric.detail</key>
+	<string>Todavía no disponible</string>
+	<key>settings.appLock.biometric.section</key>
+	<string>Desbloqueo biométrico</string>
+	<key>settings.appLock.code.exhausted</key>
+	<string>Demasiados códigos de cuenta incorrectos. Restaura la cuenta con tu frase de recuperación.</string>
+	<key>settings.appLock.code.field</key>
+	<string>Código de cuenta</string>
+	<key>settings.appLock.code.longer</key>
+	<string>Introduce tu código de cuenta para bloquear con menos frecuencia.</string>
+	<key>settings.appLock.code.restore</key>
+	<string>Restaurar con frase de recuperación</string>
+	<key>settings.appLock.code.submit.change</key>
+	<string>Continuar</string>
+	<key>settings.appLock.code.submit.turnOff</key>
+	<string>Desactivar bloqueo de la app</string>
+	<key>settings.appLock.code.title</key>
+	<string>Confirma con tu código de cuenta</string>
+	<key>settings.appLock.code.turnOff</key>
+	<string>Introduce tu código de cuenta para desactivar el bloqueo de la app.</string>
+	<key>settings.appLock.code.wait</key>
+	<string>Demasiados códigos de cuenta incorrectos. Vuelve a intentarlo en %@.</string>
+	<key>settings.appLock.explanation</key>
+	<string>Cuando está activado, Ramflux pide tu código de cuenta tras el tiempo fuera que elijas.</string>
+	<key>settings.appLock.lockNow</key>
+	<string>Bloquear ahora</string>
+	<key>settings.appLock.lockNow.detail</key>
+	<string>Pedir el código de cuenta antes del próximo uso</string>
+	<key>settings.appLock.lockNow.off</key>
+	<string>Activa el bloqueo de la app para usar esto.</string>
+	<key>settings.appLock.lockNow.section</key>
+	<string>Bloqueo</string>
+	<key>settings.appLock.noAccount</key>
+	<string>Abre una cuenta para configurar el bloqueo de la app.</string>
+	<key>settings.appLock.off</key>
+	<string>Desactivado</string>
+	<key>settings.appLock.on</key>
+	<string>Activado</string>
+	<key>settings.appLock.section</key>
+	<string>Bloqueo de la app</string>
+	<key>settings.appLock.timeout</key>
+	<string>Bloquear después de</string>
+	<key>settings.appLock.timeout.fifteenMinutes</key>
+	<string>15 minutos</string>
+	<key>settings.appLock.timeout.fiveMinutes</key>
+	<string>5 minutos</string>
+	<key>settings.appLock.timeout.immediately</key>
+	<string>Inmediatamente</string>
+	<key>settings.appLock.timeout.oneHour</key>
+	<string>1 hora</string>
+	<key>settings.appLock.timeout.oneMinute</key>
+	<string>1 minuto</string>
+	<key>settings.appLock.title</key>
+	<string>Bloqueo de la app</string>
+	<key>settings.appLock.toggle</key>
+	<string>Bloqueo de la app</string>
+	<key>settings.appLock.unavailable</key>
+	<string>El bloqueo de la app no está disponible en este dispositivo</string>
+	<key>settings.appearance.system</key>
+	<string>Sistema</string>
+	<key>settings.appearance.theme</key>
+	<string>Apariencia</string>
+	<key>settings.appearance.title</key>
+	<string>Apariencia e idioma</string>
+	<key>settings.backup.action.allowMissing</key>
+	<string>Hacer copia sin los archivos adjuntos que faltan</string>
+	<key>settings.backup.action.cancel</key>
+	<string>Cancelar operación</string>
+	<key>settings.backup.action.delete</key>
+	<string>Eliminar de este teléfono</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>Descartar y volver a comprobar</string>
+	<key>settings.backup.action.install</key>
+	<string>Restaurar</string>
+	<key>settings.backup.action.save</key>
+	<string>Guardar en Archivos</string>
+	<key>settings.backup.action.wait</key>
+	<string>Esperar</string>
+	<key>settings.backup.archive.created</key>
+	<string>Creada el %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>Se restaura como una cuenta nueva en este dispositivo. No se combina nada con una cuenta existente.</string>
+	<key>settings.backup.connecting</key>
+	<string>Conectando. Las copias de seguridad podrán empezar cuando esta pantalla esté conectada.</string>
+	<key>settings.backup.counts.archive</key>
+	<string>En esta copia</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>Adjuntos</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@ (%2$@)</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>Contactos</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>Conversaciones</string>
+	<key>settings.backup.counts.groups</key>
+	<string>Grupos</string>
+	<key>settings.backup.counts.kept</key>
+	<string>Más recientes en este teléfono (conservados)</string>
+	<key>settings.backup.counts.messages</key>
+	<string>Mensajes</string>
+	<key>settings.backup.counts.restored</key>
+	<string>Restaurado</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>Tareas</string>
+	<key>settings.backup.create.action</key>
+	<string>Crear copia de seguridad</string>
+	<key>settings.backup.create.body</key>
+	<string>La copia de seguridad se cifra con una frase de acceso que tú eliges. La necesitas para restaurar la copia, y nadie puede recuperarla por ti.</string>
+	<key>settings.backup.create.title</key>
+	<string>Hacer copia de seguridad de esta cuenta</string>
+	<key>settings.backup.install.code.action</key>
+	<string>Restaurar cuenta</string>
+	<key>settings.backup.install.code.body</key>
+	<string>La copia se convierte en una cuenta de este dispositivo. Elige el nuevo código de cuenta que la desbloquea.</string>
+	<key>settings.backup.install.code.help</key>
+	<string>Este código de cuenta solo funciona en este dispositivo. No es tu frase de acceso de la copia ni tu frase de recuperación.</string>
+	<key>settings.backup.install.code.new</key>
+	<string>Nuevo código de cuenta</string>
+	<key>settings.backup.install.code.repeat</key>
+	<string>Repite el nuevo código de cuenta</string>
+	<key>settings.backup.install.code.title</key>
+	<string>Define un nuevo código de cuenta</string>
+	<key>settings.backup.install.merge.fact</key>
+	<string>Los mensajes, contactos y ajustes de la copia se combinan en esta cuenta. Se conservan los datos más recientes de este dispositivo.</string>
+	<key>settings.backup.install.merge.summary</key>
+	<string>Restaurar la copia en la cuenta %@</string>
+	<key>settings.backup.install.merge.title</key>
+	<string>¿Restaurar en esta cuenta?</string>
+	<key>settings.backup.job.title</key>
+	<string>%1$@: %2$@</string>
+	<key>settings.backup.jobs.empty</key>
+	<string>Todavía no hay operaciones de copia de seguridad ni de restauración.</string>
+	<key>settings.backup.jobs.title</key>
+	<string>Operaciones</string>
+	<key>settings.backup.kind.backup</key>
+	<string>Copia de seguridad</string>
+	<key>settings.backup.kind.restore</key>
+	<string>Restauración</string>
+	<key>settings.backup.passphrase.existing</key>
+	<string>Frase de acceso de la copia</string>
+	<key>settings.backup.passphrase.new</key>
+	<string>Frase de acceso de la copia</string>
+	<key>settings.backup.passphrase.repeat</key>
+	<string>Repite la frase de acceso</string>
+	<key>settings.backup.passphrase.rule</key>
+	<string>Usa al menos 15 caracteres. Una frase corta es fácil de recordar.</string>
+	<key>settings.backup.passphrase.title</key>
+	<string>Definir la frase de acceso de la copia</string>
+	<key>settings.backup.progress.bytes</key>
+	<string>%1$@ de %2$@</string>
+	<key>settings.backup.progress.partial</key>
+	<string>%@ hasta ahora</string>
+	<key>settings.backup.restore.action</key>
+	<string>Elegir archivo de copia</string>
+	<key>settings.backup.restore.body</key>
+	<string>Elige un archivo de copia de seguridad en Archivos. Se copia en el almacenamiento privado de esta app y se comprueba antes de cambiar nada.</string>
+	<key>settings.backup.restore.limit</key>
+	<string>En este dispositivo se pueden importar copias de seguridad de hasta 256 MiB.</string>
+	<key>settings.backup.restore.newInstall</key>
+	<string>Elige un archivo de copia de seguridad en Archivos. Tras comprobarlo con su frase de acceso, se convierte en una cuenta de este dispositivo.</string>
+	<key>settings.backup.restore.title</key>
+	<string>Restaurar desde una copia de seguridad</string>
+	<key>settings.backup.restored.action</key>
+	<string>Desbloquear con el nuevo código</string>
+	<key>settings.backup.restored.body</key>
+	<string>Conexión de red pendiente. Desbloquea con el nuevo código de cuenta y después recupera la conexión de red con tu frase de recuperación.</string>
+	<key>settings.backup.restored.bodyClosed</key>
+	<string>La cuenta permanece cerrada hasta que la desbloquees con el nuevo código de cuenta.</string>
+	<key>settings.backup.restored.done</key>
+	<string>Listo</string>
+	<key>settings.backup.restored.merged</key>
+	<string>La copia se combinó con esta cuenta. Se conservaron los datos más recientes de este dispositivo.</string>
+	<key>settings.backup.restored.networking</key>
+	<string>Conexión de red pendiente</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>Recuperar la conexión de red</string>
+	<key>settings.backup.restored.title</key>
+	<string>Contenido restaurado</string>
+	<key>settings.backup.state.cancelled</key>
+	<string>Cancelado</string>
+	<key>settings.backup.state.done</key>
+	<string>Hecho</string>
+	<key>settings.backup.state.failed</key>
+	<string>Fallido</string>
+	<key>settings.backup.state.installing</key>
+	<string>Restaurando</string>
+	<key>settings.backup.state.preparing</key>
+	<string>Preparando</string>
+	<key>settings.backup.state.verified</key>
+	<string>Listo para restaurar</string>
+	<key>settings.backup.state.verifying</key>
+	<string>Comprobando</string>
+	<key>settings.backup.state.writing</key>
+	<string>Escribiendo</string>
+	<key>settings.backup.title</key>
+	<string>Copia de seguridad y recuperación</string>
+	<key>settings.backup.verify.action</key>
+	<string>Comprobar copia</string>
+	<key>settings.backup.verify.body</key>
+	<string>Introduce la frase de acceso con la que se creó la copia. Se comprueba en este dispositivo antes de restaurar nada.</string>
+	<key>settings.backup.verify.title</key>
+	<string>Abrir la copia de seguridad</string>
+	<key>settings.busy</key>
+	<string>Aplicando la operación</string>
+	<key>settings.connectedServices.explanation</key>
+	<string>Los servicios conectados pueden solicitar acciones. Las aprobaciones deben mostrar la operación exacta y su origen en la app nativa.</string>
+	<key>settings.connectedServices.manage</key>
+	<string>Gestionar servicios</string>
+	<key>settings.connectedServices.title</key>
+	<string>Servicios conectados</string>
+	<key>settings.delivery</key>
+	<string>Entrega de mensajes</string>
+	<key>settings.details.accountId</key>
+	<string>ID de la cuenta</string>
+	<key>settings.details.copy</key>
+	<string>Copiar</string>
+	<key>settings.details.deviceId</key>
+	<string>ID del dispositivo</string>
+	<key>settings.details.section</key>
+	<string>Más</string>
+	<key>settings.details.title</key>
+	<string>Detalles</string>
+	<key>settings.devices.link</key>
+	<string>Vincular un dispositivo</string>
+	<key>settings.devices.linked</key>
+	<string>Dispositivo vinculado</string>
+	<key>settings.devices.missing</key>
+	<string>Este registro de dispositivo no está disponible. Actualiza antes de continuar.</string>
+	<key>settings.devices.noAccount</key>
+	<string>Abre una cuenta para ver sus dispositivos.</string>
+	<key>settings.devices.otherDevice</key>
+	<string>Otro dispositivo</string>
+	<key>settings.devices.revoke</key>
+	<string>Revocar dispositivo</string>
+	<key>settings.devices.revoke.fact</key>
+	<string>Esto elimina el acceso futuro. Las copias que ya se leyeron no se pueden borrar a distancia.</string>
+	<key>settings.devices.revoke.summary</key>
+	<string>Revocar dispositivo · %@</string>
+	<key>settings.devices.revoke.title</key>
+	<string>¿Revocar este dispositivo?</string>
+	<key>settings.devices.thisDevice</key>
+	<string>Este dispositivo</string>
+	<key>settings.devices.title</key>
+	<string>Mis dispositivos</string>
+	<key>settings.devices.webOriginWarning</key>
+	<string>El operador de este sitio puede leer el contenido en texto plano en este dispositivo web.</string>
+	<key>settings.index.about.detail</key>
+	<string>Versión, licencia y diagnósticos</string>
+	<key>settings.index.account.detail</key>
+	<string>Bloqueo, código de cuenta y privacidad</string>
+	<key>settings.index.appearance.detail</key>
+	<string>Tema e idioma</string>
+	<key>settings.index.backup.detail</key>
+	<string>Copias de seguridad cifradas en este dispositivo</string>
+	<key>settings.index.connectedServices.detail</key>
+	<string>Servidores, herramientas y estado de solo lectura</string>
+	<key>settings.index.devices.detail</key>
+	<string>Dispositivos vinculados y revocación</string>
+	<key>settings.index.nodes.detail</key>
+	<string>Nodo en uso y predeterminado</string>
+	<key>settings.index.privacy.detail</key>
+	<string>Solicitudes de contacto y cuenta abierta</string>
+	<key>settings.index.storage.detail</key>
+	<string>Almacenamiento de multimedia y archivos</string>
+	<key>settings.language.change</key>
+	<string>Abrir Ajustes de iOS</string>
+	<key>settings.language.note</key>
+	<string>Cambia el idioma de la app en Ajustes de iOS.</string>
+	<key>settings.language.pending</key>
+	<string>Traducción en curso</string>
+	<key>settings.language.title</key>
+	<string>Idioma</string>
+	<key>settings.language.translated</key>
+	<string>Traducido</string>
+	<key>settings.loading</key>
+	<string>Cargando ajustes</string>
+	<key>settings.networkingRecovery.confirm.fact</key>
+	<string>La recuperación vuelve a conectar esta cuenta a su nodo con tu frase de recuperación. Puede cerrar la sesión de esta cuenta en tus otros dispositivos.</string>
+	<key>settings.networkingRecovery.confirm.title</key>
+	<string>¿Recuperar la conexión de red?</string>
+	<key>settings.nodes.add</key>
+	<string>Añadir nodo</string>
+	<key>settings.nodes.default</key>
+	<string>Nodo predeterminado</string>
+	<key>settings.nodes.disabled</key>
+	<string>Desactivado</string>
+	<key>settings.nodes.empty</key>
+	<string>No se devolvió ningún nodo guardado.</string>
+	<key>settings.nodes.enabled</key>
+	<string>Activado</string>
+	<key>settings.nodes.keyChanged.body</key>
+	<string>No continúes a menos que esperabas este cambio.</string>
+	<key>settings.nodes.keyChanged.row</key>
+	<string>Clave cambiada</string>
+	<key>settings.nodes.keyChanged.title</key>
+	<string>La clave de este nodo ha cambiado</string>
+	<key>settings.nodes.title</key>
+	<string>Nodos</string>
+	<key>settings.nodes.useAsDefault</key>
+	<string>Usar como predeterminado</string>
+	<key>settings.nodes.useAsDefault.disabled</key>
+	<string>Este nodo está desactivado.</string>
+	<key>settings.nodes.useAsDefault.keyChanged</key>
+	<string>La clave de este nodo ha cambiado. Para volver a usarlo, elige Añadir nodo en la página de nodos e introduce esta dirección y la clave del operador.</string>
+	<key>settings.nodes.withheld.title</key>
+	<string>Nodos ocultos</string>
+	<key>settings.nodes.withheldByAppLock</key>
+	<string>No se pueden mostrar los nodos mientras otra cuenta de este dispositivo está bloqueada. Desbloquea esa cuenta para ver o añadir nodos.</string>
+	<key>settings.pending</key>
+	<string>Hay una acción de ajustes anterior sin resolver.</string>
+	<key>settings.privacy.autoAccept</key>
+	<string>Aceptar solicitudes de contacto automáticamente</string>
+	<key>settings.privacy.autoAccept.off</key>
+	<string>Revisas cada solicitud.</string>
+	<key>settings.privacy.autoAccept.on</key>
+	<string>Cualquiera que tenga tu tarjeta de contacto se convierte en contacto sin preguntarte.</string>
+	<key>settings.privacy.openAccount</key>
+	<string>Permitir que te encuentren por cuenta abierta o nombre de usuario</string>
+	<key>settings.privacy.openAccount.section</key>
+	<string>Cuenta abierta</string>
+	<key>settings.privacy.requests</key>
+	<string>Solicitudes de contacto</string>
+	<key>settings.privacy.retention.label</key>
+	<string>Retención de los mensajes enviados nuevos</string>
+	<key>settings.privacy.retention.note</key>
+	<string>Los mensajes existentes conservan su retención original.</string>
+	<key>settings.privacy.retention.oneDay</key>
+	<string>1 día</string>
+	<key>settings.privacy.retention.oneHour</key>
+	<string>1 hora</string>
+	<key>settings.privacy.retention.save</key>
+	<string>Guardar retención</string>
+	<key>settings.privacy.retention.sevenDays</key>
+	<string>7 días</string>
+	<key>settings.privacy.title</key>
+	<string>Privacidad</string>
+	<key>settings.privacy.username</key>
+	<string>Encontrar personas por @nombre de usuario</string>
+	<key>settings.reconcile</key>
+	<string>Comprobar la acción original</string>
+	<key>settings.section.accountDevices</key>
+	<string>Cuenta y dispositivos</string>
+	<key>settings.section.app</key>
+	<string>App</string>
+	<key>settings.section.connectionData</key>
+	<string>Conexión y datos</string>
+	<key>settings.state.notAvailable</key>
+	<string>Todavía no disponible.</string>
+	<key>settings.storage.title</key>
+	<string>Almacenamiento</string>
+	<key>settings.systemPermissions</key>
+	<string>Permisos del sistema</string>
+	<key>settings.title</key>
+	<string>Ajustes</string>
+	<key>settings.username.aborted</key>
+	<string>El último cambio no se publicó.</string>
+	<key>settings.username.change</key>
+	<string>Cambiar nombre de usuario</string>
+	<key>settings.username.claim</key>
+	<string>Reclamar un nombre de usuario</string>
+	<key>settings.username.claim.continue</key>
+	<string>Continuar</string>
+	<key>settings.username.claim.name</key>
+	<string>Nombre de usuario</string>
+	<key>settings.username.claim.phrase</key>
+	<string>Confirma con tu frase de recuperación</string>
+	<key>settings.username.claim.phraseField</key>
+	<string>Frase de recuperación</string>
+	<key>settings.username.claim.phraseNote</key>
+	<string>Tu frase de recuperación autoriza este cambio. No se guarda.</string>
+	<key>settings.username.claim.submit</key>
+	<string>Reclamar nombre de usuario</string>
+	<key>settings.username.claim.title</key>
+	<string>Reclamar un nombre de usuario</string>
+	<key>settings.username.committed</key>
+	<string>Otras personas pueden añadirte con este nombre.</string>
+	<key>settings.username.noAccount</key>
+	<string>Abre o crea una cuenta para reclamar un nombre de usuario.</string>
+	<key>settings.username.none</key>
+	<string>Sin nombre de usuario</string>
+	<key>settings.username.note</key>
+	<string>Cambiar tu nombre de usuario requiere tu frase de recuperación. Los mensajes no se ven afectados.</string>
+	<key>settings.username.pending</key>
+	<string>Todavía se está publicando. Vuelve a comprobarlo en un momento.</string>
+	<key>settings.username.refresh</key>
+	<string>Actualizar</string>
+	<key>settings.username.title</key>
+	<string>Nombre de usuario</string>
+	<key>settings.version</key>
+	<string>Versión %1$@ (compilación %2$@)</string>
+	<key>tasks.title</key>
+	<string>Tareas</string>
+</dict>
+</plist>

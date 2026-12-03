@@ -21,8 +21,8 @@ public protocol PairingRepository: Sendable {
 
 public struct NativePairingRepository: PairingRepository {
     private let gateway: ProxyGateway
-    /// The rights a linked device receives (the reference caller's default set).
-    static let capabilities = ["message", "register", "sync"]
+    /// The rights a linked device receives: every capability, so the owner's own new device can take calls and join groups.
+    static let capabilities = ["call", "group", "message", "register", "sync"]
     /// The device lease: the SDK's maximum branch lease (`MAX_BRANCH_LEASE_SECONDS`, 30 days).
     static let leaseSeconds: UInt64 = 2_592_000
     private let now: @Sendable () -> Date
@@ -112,6 +112,7 @@ public struct NativePairingRepository: PairingRepository {
         if let failure = error as? CoreFailure {
             let error = failure.response?["error"]
             if let issue = PairingIssue.sdk(failure.reasonCode) ?? PairingIssue.sdk(error?["code"]?.string) { return .pairing(issue) }
+            if AppFailure.credentialInputRefused(failure) { return .pairing(.credentialInputRefused) }
             // The bus reports `SdkError::PairingCode` as "pairing <Code>".
             if let message = error?["message"]?.string, message.hasPrefix("pairing "), let issue = PairingIssue.sdk(String(message.dropFirst(8))) { return .pairing(issue) }
         }

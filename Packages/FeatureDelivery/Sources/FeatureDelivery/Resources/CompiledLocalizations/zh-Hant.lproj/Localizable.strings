@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>background.late</key>
+	<string>在其他裝置上已讀後的清除操作可能延遲。</string>
+	<key>background.lowPower</key>
+	<string>低耗電模式</string>
+	<key>background.refresh</key>
+	<string>背景 App 重新整理</string>
+	<key>calls.interim</key>
+	<string>在 iPhone 支援通話之前，來電會以通知形式顯示。</string>
+	<key>guidance.focus</key>
+	<string>專注模式：請允許 Ramflux，或開啟即時通知。</string>
+	<key>guidance.swipe</key>
+	<string>如果你將 Ramflux 從背景中滑掉，訊息仍會通知，但清除操作要等到你再次開啟後才會生效。</string>
+	<key>late</key>
+	<string>這可能是 iPhone 設定或你的節點推播限制所造成。</string>
+	<key>phone.allowed</key>
+	<string>允許通知</string>
+	<key>phone.badges</key>
+	<string>標記</string>
+	<key>phone.banners</key>
+	<string>橫幅</string>
+	<key>phone.lockScreen</key>
+	<string>鎖定畫面</string>
+	<key>phone.notificationCenter</key>
+	<string>通知中心</string>
+	<key>phone.previews</key>
+	<string>顯示預覽</string>
+	<key>phone.scheduledSummary</key>
+	<string>排程摘要</string>
+	<key>phone.sounds</key>
+	<string>聲音</string>
+	<key>phone.summaryOn</key>
+	<string>訊息可能會延後到你的摘要時間。</string>
+	<key>phone.timeSensitive</key>
+	<string>即時通知</string>
+	<key>previews.always</key>
+	<string>永遠</string>
+	<key>previews.never</key>
+	<string>永不</string>
+	<key>previews.whenUnlocked</key>
+	<string>解鎖時</string>
+	<key>refresh.disabled</key>
+	<string>關閉</string>
+	<key>refresh.enabled</key>
+	<string>開啟</string>
+	<key>refresh.restricted</key>
+	<string>受限制</string>
+	<key>section.background</key>
+	<string>背景</string>
+	<key>section.calls</key>
+	<string>通話</string>
+	<key>section.guidance</key>
+	<string>Ramflux 無法檢查</string>
+	<key>section.lastWake</key>
+	<string>最近喚醒</string>
+	<key>section.phone</key>
+	<string>此 iPhone</string>
+	<key>section.selfTest</key>
+	<string>自我測試</string>
+	<key>section.status</key>
+	<string>狀態</string>
+	<key>selfTest.action</key>
+	<string>傳送測試通知</string>
+	<key>selfTest.failed</key>
+	<string>通知已關閉，無法顯示測試通知。</string>
+	<key>selfTest.hint</key>
+	<string>請鎖定你的 iPhone，通知將在 5 秒後送達。</string>
+	<key>selfTest.sent</key>
+	<string>已傳送，請現在鎖定 iPhone。</string>
+	<key>status.appleFailed</key>
+	<string>無法向 Apple 註冊</string>
+	<key>status.notConfigured</key>
+	<string>此版本未設定</string>
+	<key>status.notificationsOff</key>
+	<string>通知已關閉</string>
+	<key>status.pending</key>
+	<string>等待向你的節點註冊</string>
+	<key>status.ready</key>
+	<string>就緒</string>
+	<key>status.retrying</key>
+	<string>註冊失敗，正在重試</string>
+	<key>status.serverNoPush</key>
+	<string>你的節點不會傳送推播通知</string>
+	<key>status.waitingForCentre</key>
+	<string>等待中央服務</string>
+	<key>title</key>
+	<string>訊息送達</string>
+	<key>value.notSupported</key>
+	<string>不支援</string>
+	<key>value.off</key>
+	<string>關閉</string>
+	<key>value.on</key>
+	<string>開啟</string>
+	<key>wake.call</key>
+	<string>來電</string>
+	<key>wake.clear</key>
+	<string>清除</string>
+	<key>wake.justNow</key>
+	<string>剛剛</string>
+	<key>wake.message</key>
+	<string>訊息</string>
+	<key>wake.never</key>
+	<string>從未</string>
+	<key>wake.test</key>
+	<string>測試</string>
+</dict>
+</plist>

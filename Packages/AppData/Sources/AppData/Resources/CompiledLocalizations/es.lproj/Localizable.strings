@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>account.unnamed</key>
+	<string>Cuenta</string>
+	<key>accountCode.failure.attemptsExhausted</key>
+	<string>Demasiados códigos de cuenta incorrectos. Restaura la cuenta con su frase de recuperación.</string>
+	<key>accountCode.failure.deviceUnlockUnavailable</key>
+	<string>Este teléfono ya no guarda la clave que desbloquea esta cuenta. Restaura la cuenta con su frase de recuperación.</string>
+	<key>accountCode.failure.mismatch</key>
+	<string>Los dos códigos de cuenta no coinciden. Vuelve a introducirlos.</string>
+	<key>accountCode.failure.notSixDigits</key>
+	<string>El código de cuenta debe tener exactamente 6 dígitos (0–9).</string>
+	<key>accountCode.failure.reauthRequired</key>
+	<string>El bloqueo de la app no se ha cambiado. Este cambio necesita tu código de cuenta.</string>
+	<key>accountCode.failure.required</key>
+	<string>Esta cuenta está bloqueada. Introduce su código de cuenta.</string>
+	<key>accountCode.failure.retryLater</key>
+	<string>Demasiados códigos de cuenta incorrectos. Espera un momento antes del siguiente intento.</string>
+	<key>accountCode.failure.title</key>
+	<string>Código de cuenta</string>
+	<key>accountCode.failure.trivial</key>
+	<string>Este código es demasiado fácil de adivinar (dígitos repetidos o una secuencia). Elige otro.</string>
+	<key>accountCode.failure.wait</key>
+	<string>Demasiados códigos de cuenta incorrectos. Vuelve a intentarlo en %@.</string>
+	<key>accountCode.failure.wrong</key>
+	<string>El código de cuenta no es correcto.</string>
+	<key>agents.unavailable.access</key>
+	<string>Todavía no se puede cambiar quién puede contactar con este agente desde el teléfono.</string>
+	<key>agents.unavailable.chat</key>
+	<string>No se puede abrir un chat con este agente desde este teléfono.</string>
+	<key>agents.unavailable.creationDecision</key>
+	<string>Todavía no se puede aprobar ni rechazar esta creación de agente desde este teléfono. Decide en el escritorio que la inició.</string>
+	<key>agents.unavailable.goal</key>
+	<string>La configuración de objetivos todavía no está disponible.</string>
+	<key>agents.unavailable.hide</key>
+	<string>Ocultar un agente todavía no está disponible.</string>
+	<key>agents.unavailable.pause</key>
+	<string>Pausar un agente todavía no está disponible.</string>
+	<key>backup.failure.accountLocked</key>
+	<string>Desbloquea primero la cuenta.</string>
+	<key>backup.failure.attachmentsUnavailable</key>
+	<string>Algunos archivos adjuntos no están en este teléfono.</string>
+	<key>backup.failure.attendanceRequired</key>
+	<string>Mantén abierta esta pantalla y vuelve a intentarlo cuando esté conectada.</string>
+	<key>backup.failure.authorizationRejected</key>
+	<string>La cuenta no autorizó esta restauración.</string>
+	<key>backup.failure.conflict</key>
+	<string>La copia entra en conflicto con datos de cuenta de este dispositivo.</string>
+	<key>backup.failure.damaged</key>
+	<string>La copia está dañada o se modificó después de crearse.</string>
+	<key>backup.failure.importTooLarge</key>
+	<string>Esta copia supera el límite de importación de 256 MiB de este dispositivo.</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>Aún no sabemos si la restauración empezó. Espera, o descártala y vuelve a comprobar la copia de seguridad.</string>
+	<key>backup.failure.insufficientSpace</key>
+	<string>No hay suficiente espacio libre en este teléfono.</string>
+	<key>backup.failure.interrupted</key>
+	<string>La operación se detuvo antes de terminar. Empieza de nuevo.</string>
+	<key>backup.failure.networkingPending</key>
+	<string>La cuenta todavía espera a su nodo. Inténtalo de nuevo cuando esté conectada.</string>
+	<key>backup.failure.notWritable</key>
+	<string>No se pudo escribir la copia de seguridad.</string>
+	<key>backup.failure.other</key>
+	<string>No se pudo terminar la operación.</string>
+	<key>backup.failure.otherAccountLocked</key>
+	<string>Desbloquea primero tus otras cuentas y luego restaura desde la copia de seguridad.</string>
+	<key>backup.failure.passphraseEmpty</key>
+	<string>Introduce la frase de acceso de la copia.</string>
+	<key>backup.failure.passphraseMismatch</key>
+	<string>Las dos frases de acceso no coinciden.</string>
+	<key>backup.failure.passphraseTooCommon</key>
+	<string>Esta frase de acceso es demasiado común. Elige una menos previsible.</string>
+	<key>backup.failure.passphraseTooShort</key>
+	<string>Usa al menos 15 caracteres en la frase de acceso de la copia.</string>
+	<key>backup.failure.restoreSetupRequired</key>
+	<string>Elige un nuevo código de cuenta para este dispositivo para terminar la restauración.</string>
+	<key>backup.failure.title</key>
+	<string>La copia de seguridad o la restauración no se realizó</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>Hay demasiadas restauraciones esperando una respuesta. Espera a que terminen, o descártalas, antes de empezar otra.</string>
+	<key>backup.failure.unreadable</key>
+	<string>No se pudo leer la copia de seguridad.</string>
+	<key>backup.failure.unsupportedVersion</key>
+	<string>Esta copia necesita una versión más reciente de la app.</string>
+	<key>backup.failure.wrongPassphrase</key>
+	<string>Esta frase de acceso no abre la copia de seguridad.</string>
+	<key>calls.audioUnavailable</key>
+	<string>El audio de voz no está disponible en esta versión. No se admite iniciar ni responder llamadas. Puedes revisar el historial de llamadas y finalizar una llamada en curso.</string>
+	<key>cards.approval.changed</key>
+	<string>Esta solicitud ha cambiado. Revísala de nuevo.</string>
+	<key>cards.unavailable</key>
+	<string>Las tarjetas interactivas todavía no están disponibles en este dispositivo. Puedes seguir usando los mensajes y tu cuenta.</string>
+	<key>chat.media.deleteFailed</key>
+	<string>No se eliminó para todos. Inténtalo de nuevo.</string>
+	<key>chat.media.metadataNotRemoved</key>
+	<string>Esta imagen no se envió. No se pudieron eliminar su ubicación ni otros detalles.</string>
+	<key>chat.message.unsupported</key>
+	<string>No se puede mostrar este mensaje.</string>
+	<key>chat.send.deliveryFailed</key>
+	<string>No enviado. Inténtalo de nuevo.</string>
+	<key>chat.unavailable.attachmentTransfer</key>
+	<string>La transferencia de archivos adjuntos requiere la integración de almacenamiento de archivos del teléfono. No se ha descargado ningún archivo.</string>
+	<key>chat.unavailable.calls</key>
+	<string>Las llamadas de grupo no están disponibles. Las llamadas son uno a uno.</string>
+	<key>chat.unavailable.details</key>
+	<string>Todavía no disponible.</string>
+	<key>common.connection.failed</key>
+	<string>No se puede conectar</string>
+	<key>common.tab.agents</key>
+	<string>Agentes</string>
+	<key>common.tab.groups</key>
+	<string>Grupos</string>
+	<key>common.tab.messages</key>
+	<string>Chats</string>
+	<key>common.tab.more</key>
+	<string>Más</string>
+	<key>contacts.unavailable.batch</key>
+	<string>Las decisiones en lote todavía no están disponibles. Revisa cada solicitud por separado.</string>
+	<key>contacts.unavailable.contactGone</key>
+	<string>Este contacto ya no existe.</string>
+	<key>contacts.unavailable.identityCommitment</key>
+	<string>Todavía no disponible.</string>
+	<key>contacts.unavailable.replyWithoutAcceptance</key>
+	<string>Todavía no disponible. No se ha aceptado ningún contacto.</string>
+	<key>contacts.unavailable.reporting</key>
+	<string>La denuncia todavía no está disponible. Aun así puedes rechazar o bloquear.</string>
+	<key>conversations.preview.attachment</key>
+	<string>Archivo adjunto</string>
+	<key>conversations.unavailable.search</key>
+	<string>La búsqueda local de mensajes todavía no está disponible.</string>
+	<key>failure.busy.message</key>
+	<string>Otra operación sigue en curso. Inténtalo de nuevo en un momento.</string>
+	<key>failure.busy.title</key>
+	<string>Vuelve a intentarlo en un momento</string>
+	<key>failure.invalidData.message</key>
+	<string>Algo salió mal. Inténtalo de nuevo.</string>
+	<key>failure.invalidData.title</key>
+	<string>No se puede leer esta información</string>
+	<key>failure.invalidInput.message</key>
+	<string>Completa los campos obligatorios antes de continuar.</string>
+	<key>failure.invalidInput.title</key>
+	<string>Revisa lo que has escrito</string>
+	<key>failure.locked.message</key>
+	<string>Desbloquea este dispositivo antes de abrir tus registros locales.</string>
+	<key>failure.locked.title</key>
+	<string>Desbloquea esta cuenta</string>
+	<key>failure.offline.message</key>
+	<string>Revisa tu conexión. Tus registros locales y borradores se conservan.</string>
+	<key>failure.outcomeUnknown.message</key>
+	<string>La acción puede haberse completado. Comprueba su estado actual antes de intentarlo de nuevo.</string>
+	<key>failure.outcomeUnknown.title</key>
+	<string>Resultado no confirmado</string>
+	<key>failure.resyncRequired.message</key>
+	<string>Se han perdido algunas actualizaciones. Vuelve a abrir esta pantalla para cargar lo más reciente.</string>
+	<key>failure.resyncRequired.title</key>
+	<string>Actualiza tus registros locales</string>
+	<key>failure.sdkUnavailable.message</key>
+	<string>Inténtalo de nuevo. Los datos guardados no han cambiado.</string>
+	<key>failure.sdkUnavailable.title</key>
+	<string>Algo salió mal</string>
+	<key>failure.unavailable.title</key>
+	<string>Aún no disponible</string>
+	<key>failure.unsupported.message</key>
+	<string>Todavía no disponible.</string>
+	<key>failure.upgradeRequired.message</key>
+	<string>Actualiza Ramflux antes de seguir con esta cuenta.</string>
+	<key>failure.upgradeRequired.title</key>
+	<string>Se requiere una actualización</string>
+	<key>groups.unavailable.archive</key>
+	<string>El archivo de grupos no está disponible en el SDK actual.</string>
+	<key>groups.unavailable.build</key>
+	<string>No disponible en esta versión.</string>
+	<key>groups.unavailable.history</key>
+	<string>El SDK actual no permite cambiar la política de historial para nuevos miembros.</string>
+	<key>groups.unavailable.permission</key>
+	<string>Este dispositivo no tiene el permiso raíz actual para gestionar este grupo. No se ha enviado ningún cambio de gestión.</string>
+	<key>groups.unavailable.threads</key>
+	<string>Los hilos de grupo y las publicaciones del foro no están disponibles en esta versión del teléfono.</string>
+	<key>groups.unavailable.transfer</key>
+	<string>La transferencia de propiedad requiere la aceptación autenticada del nuevo propietario y su certificado. Esta integración del teléfono aún no ofrece ese proceso.</string>
+	<key>notification.historyErased.title</key>
+	<string>Historial del agente borrado</string>
+	<key>notification.message.title</key>
+	<string>Mensaje nuevo</string>
+	<key>onboarding.failure.pairingUnavailable</key>
+	<string>La vinculación de un nuevo dispositivo todavía no está disponible.</string>
+	<key>onboarding.failure.setupExpired</key>
+	<string>La configuración ha caducado. Empieza de nuevo.</string>
+	<key>onboarding.nodeKeyMismatch</key>
+	<string>La clave del operador no coincide con este nodo.</string>
+	<key>onboarding.nodeRequired</key>
+	<string>Selecciona un nodo confirmado antes de preparar tu cuenta.</string>
+	<key>onboarding.protocol</key>
+	<string>Algo salió mal. Inténtalo de nuevo.</string>
+	<key>onboarding.refusal.title</key>
+	<string>La configuración de la cuenta necesita atención</string>
+	<key>onboarding.sdkRefusal</key>
+	<string>Algo salió mal. Inténtalo de nuevo.</string>
+	<key>onboarding.vaultBusy</key>
+	<string>El llavero privado está ocupado. Termina la operación de cuenta actual e inténtalo de nuevo.</string>
+	<key>onboarding.vaultCorrupt</key>
+	<string>No se pudieron verificar las credenciales del llavero privado. Recupera la cuenta antes de continuar.</string>
+	<key>onboarding.vaultLocked</key>
+	<string>El llavero privado está bloqueado. Desbloquea este dispositivo e inténtalo de nuevo.</string>
+	<key>onboarding.vaultMissing</key>
+	<string>Faltan las credenciales de cuenta necesarias en el llavero privado. Recupera la cuenta antes de continuar.</string>
+	<key>onboarding.vaultPermission</key>
+	<string>Esta app no puede acceder a su llavero privado. Instala una versión firmada correctamente con el derecho de llavero de la app.</string>
+	<key>onboarding.vaultUnavailable</key>
+	<string>El proveedor de llavero privado no está disponible en este dispositivo.</string>
+	<key>pairing.failure.Busy</key>
+	<string>Otro paso de vinculación sigue en curso. Inténtalo de nuevo en un momento.</string>
+	<key>pairing.failure.Expired</key>
+	<string>La invitación ha caducado. Empieza de nuevo para crear una nueva.</string>
+	<key>pairing.failure.HeadChanged</key>
+	<string>La lista de dispositivos de la cuenta cambió durante la vinculación. Empieza de nuevo.</string>
+	<key>pairing.failure.InvalidInput</key>
+	<string>La solicitud de vinculación no es válida. Empieza de nuevo.</string>
+	<key>pairing.failure.NotFound</key>
+	<string>La vinculación no está disponible en este nodo, o esta sesión ya no existe.</string>
+	<key>pairing.failure.PrimaryRequired</key>
+	<string>Solo el dispositivo principal de la cuenta puede vincular nuevos dispositivos.</string>
+	<key>pairing.failure.PublicationPending</key>
+	<string>El cambio todavía se está publicando en el nodo. Vuelve a comprobarlo en un momento.</string>
+	<key>pairing.failure.Replay</key>
+	<string>Se ha detectado un mensaje repetido, así que la vinculación se detuvo por seguridad. Empieza de nuevo.</string>
+	<key>pairing.failure.Retired</key>
+	<string>Esta sesión de vinculación se ha cerrado. Empieza de nuevo.</string>
+	<key>pairing.failure.SasMismatch</key>
+	<string>Los símbolos no coinciden, así que la vinculación se detuvo en ambos dispositivos.</string>
+	<key>pairing.failure.TransferCapacity</key>
+	<string>No hay capacidad suficiente para mover los datos de la cuenta.</string>
+	<key>pairing.failure.TransferFloorsTooLarge</key>
+	<string>Los datos de la cuenta que se van a mover son demasiado grandes.</string>
+	<key>pairing.failure.UpdateRequired</key>
+	<string>Antes de vincular, el nodo o el otro dispositivo necesitan una actualización.</string>
+	<key>pairing.failure.VaultUnavailable</key>
+	<string>El almacenamiento de claves protegido de este teléfono no está disponible ahora.</string>
+	<key>pairing.failure.WrongContext</key>
+	<string>El otro dispositivo no pertenece a esta cuenta ni a este nodo.</string>
+	<key>pairing.failure.WrongRole</key>
+	<string>Este dispositivo no puede hacer este paso de la vinculación.</string>
+	<key>pairing.failure.comparisonChanged</key>
+	<string>Los símbolos han cambiado. Compáralos de nuevo antes de confirmar.</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>La entrada se canceló o se rechazó; inténtalo de nuevo.</string>
+	<key>pairing.failure.deviceName</key>
+	<string>Introduce un nombre de dispositivo de hasta 128 bytes sin caracteres de control.</string>
+	<key>pairing.failure.invitationTooLarge</key>
+	<string>La invitación es demasiado grande para mostrarla como código QR, así que la vinculación se ha cancelado.</string>
+	<key>pairing.failure.other</key>
+	<string>La vinculación se detuvo por un motivo que esta app no reconoce.</string>
+	<key>pairing.failure.title</key>
+	<string>La vinculación no se completó</string>
+	<key>recovery.failure.expired</key>
+	<string>La recuperación tardó demasiado. Empieza de nuevo.</string>
+	<key>recovery.failure.phraseMismatch</key>
+	<string>La frase de recuperación no pertenece a la cuenta que se recupera.</string>
+	<key>recovery.failure.title</key>
+	<string>Recuperar esta cuenta</string>
+	<key>refusal.already_contact</key>
+	<string>Esta cuenta ya es uno de tus contactos. Su tarjeta no se ha aplicado.</string>
+	<key>refusal.already_contact.title</key>
+	<string>Ya es un contacto</string>
+	<key>refusal.card_limit_exceeded</key>
+	<string>Hay demasiadas tarjetas activas. Inténtalo de nuevo en un momento.</string>
+	<key>refusal.card_limit_exceeded.title</key>
+	<string>Tarjetas</string>
+	<key>refusal.crypto_failure</key>
+	<string>No se pudo proteger este mensaje.</string>
+	<key>refusal.crypto_failure.title</key>
+	<string>Error de protección</string>
+	<key>refusal.edit_conflict</key>
+	<string>Ese mensaje cambió antes de que se guardara la edición.</string>
+	<key>refusal.edit_conflict.title</key>
+	<string>Conflicto de edición</string>
+	<key>refusal.ephemeral_unavailable</key>
+	<string>Los mensajes temporales no están disponibles aquí.</string>
+	<key>refusal.ephemeral_unavailable.title</key>
+	<string>No disponible</string>
+	<key>refusal.internal</key>
+	<string>Algo salió mal. Inténtalo de nuevo.</string>
+	<key>refusal.internal.title</key>
+	<string>Algo salió mal</string>
+	<key>refusal.invalid_argument</key>
+	<string>No se pudo aceptar este mensaje.</string>
+	<key>refusal.invalid_argument.title</key>
+	<string>Mensaje no aceptado</string>
+	<key>refusal.invalid_json</key>
+	<string>No se pudo leer este mensaje.</string>
+	<key>refusal.invalid_json.title</key>
+	<string>Mensaje no leído</string>
+	<key>refusal.not_authorized</key>
+	<string>No puedes cambiar ese mensaje.</string>
+	<key>refusal.not_authorized.title</key>
+	<string>No permitido</string>
+	<key>refusal.not_connected</key>
+	<string>No estás conectado.</string>
+	<key>refusal.not_connected.title</key>
+	<string>Sin conexión</string>
+	<key>refusal.payload_too_large</key>
+	<string>Ese mensaje es demasiado grande.</string>
+	<key>refusal.payload_too_large.title</key>
+	<string>Mensaje demasiado grande</string>
+	<key>refusal.peer_upgrade_required</key>
+	<string>La otra parte necesita una app más reciente para continuar.</string>
+	<key>refusal.peer_upgrade_required.title</key>
+	<string>Se requiere actualización</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX rechazó uno de los valores.</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>No se aceptó el avatar.</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>No se aceptó la responsabilidad.</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>No se aceptó el nombre.</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>No se aceptaron las instrucciones.</string>
+	<key>refusal.rate_limited</key>
+	<string>Demasiados intentos. Espera y vuelve a intentarlo.</string>
+	<key>refusal.rate_limited.title</key>
+	<string>Demasiados intentos</string>
+	<key>refusal.resync_required</key>
+	<string>Este chat necesita sincronizarse de nuevo.</string>
+	<key>refusal.resync_required.title</key>
+	<string>Se requiere sincronizar</string>
+	<key>refusal.schema_reset_required</key>
+	<string>Este chat necesita restablecerse antes de continuar.</string>
+	<key>refusal.schema_reset_required.title</key>
+	<string>Se requiere restablecer</string>
+	<key>refusal.sdkReason</key>
+	<string>Algo salió mal. Inténtalo de nuevo. No se ha cambiado nada.</string>
+	<key>refusal.storage_capacity</key>
+	<string>No hay espacio suficiente para guardar esto.</string>
+	<key>refusal.storage_capacity.title</key>
+	<string>Espacio insuficiente</string>
+	<key>refusal.target_deleted</key>
+	<string>Ese mensaje se ha eliminado.</string>
+	<key>refusal.target_deleted.title</key>
+	<string>Mensaje eliminado</string>
+	<key>refusal.target_not_found</key>
+	<string>Ese mensaje ya no está disponible.</string>
+	<key>refusal.target_not_found.title</key>
+	<string>Mensaje no disponible</string>
+	<key>request.localFailure</key>
+	<string>No se pudo completar una operación local del sistema. Mantén el estado actual y vuelve a abrir la pantalla para revisarlo antes de reintentar.</string>
+	<key>request.localStorage</key>
+	<string>La operación de archivo local ha fallado. Comprueba el almacenamiento disponible y el acceso a los archivos antes de intentarlo de nuevo.</string>
+	<key>request.refusal.title</key>
+	<string>No se pudo completar la solicitud</string>
+	<key>session.unavailable.custodyProvider</key>
+	<string>La configuración de la cuenta requiere el proveedor de claves protegido del teléfono.</string>
+	<key>session.unavailable.featureNotInstalled</key>
+	<string>Este módulo de funciones aún no está instalado.</string>
+	<key>session.unavailable.nativeCore</key>
+	<string>Algo salió mal. Inténtalo de nuevo. Los datos guardados no han cambiado.</string>
+	<key>settings.unavailable.connectedServices</key>
+	<string>La configuración avanzada de servicios conectados se gestiona en la app de escritorio.</string>
+	<key>settings.unavailable.diagnosticExport</key>
+	<string>La exportación de diagnósticos depurada no está disponible en esta versión. No se ha compartido ningún dato privado de la cuenta.</string>
+	<key>settings.unavailable.openAccount</key>
+	<string>Todavía no disponible.</string>
+	<key>settings.unavailable.pairing</key>
+	<string>La vinculación de un nuevo dispositivo todavía no está disponible.</string>
+	<key>status.accept</key>
+	<string>Aceptar</string>
+	<key>status.accepted</key>
+	<string>Aceptada</string>
+	<key>status.auto_accept</key>
+	<string>Aceptación automática</string>
+	<key>status.backup</key>
+	<string>Copia de seguridad</string>
+	<key>status.block</key>
+	<string>Bloquear</string>
+	<key>status.blocked</key>
+	<string>Bloqueada</string>
+	<key>status.cancelled</key>
+	<string>Cancelado</string>
+	<key>status.decline</key>
+	<string>Rechazar</string>
+	<key>status.declined</key>
+	<string>Rechazada</string>
+	<key>status.delivered</key>
+	<string>Entregado</string>
+	<key>status.done</key>
+	<string>Hecho</string>
+	<key>status.failed</key>
+	<string>Fallido</string>
+	<key>status.installing</key>
+	<string>Instalando</string>
+	<key>status.manual</key>
+	<string>Aprobación manual</string>
+	<key>status.pending</key>
+	<string>Pendiente</string>
+	<key>status.preparing</key>
+	<string>Preparando</string>
+	<key>status.read</key>
+	<string>Leído</string>
+	<key>status.restore</key>
+	<string>Restauración</string>
+	<key>status.sent</key>
+	<string>Enviado</string>
+	<key>status.unavailable</key>
+	<string>No disponible</string>
+	<key>status.verified</key>
+	<string>Verificado</string>
+	<key>status.verifying</key>
+	<string>Verificando</string>
+	<key>status.writing</key>
+	<string>Escribiendo</string>
+	<key>tasks.approval.appSignature</key>
+	<string>Aprobar esta solicitud requiere una firma de la app que este teléfono aún no puede generar. Aún puedes denegarla.</string>
+	<key>tasks.unavailable</key>
+	<string>La creación de tareas de agente y las decisiones de aprobación o intervención en el móvil requieren contexto verificado adicional. Revísalas en un cliente de confianza; no se ha concedido ningún permiso.</string>
+	<key>username.claim.invalid</key>
+	<string>Ese nombre de usuario no es válido</string>
+	<key>username.claim.phraseMismatch</key>
+	<string>La frase de recuperación no coincide con esta cuenta</string>
+	<key>username.claim.taken</key>
+	<string>Ese nombre de usuario ya está en uso</string>
+	<key>username.retryIn</key>
+	<string>Vuelve a intentarlo en %@ s</string>
+	<key>username.unavailable.directory</key>
+	<string>Los nombres de usuario no están disponibles en este nodo en este momento.</string>
+	<key>username.unavailable.notConfigured</key>
+	<string>Todavía no disponible.</string>
+	<key>username.unavailable.notFound</key>
+	<string>No hay nadie con ese nombre de usuario</string>
+	<key>username.unavailable.retry</key>
+	<string>Los nombres de usuario no están disponibles en este nodo en este momento. Inténtalo más tarde.</string>
+</dict>
+</plist>

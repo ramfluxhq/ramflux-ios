@@ -6,6 +6,9 @@ import FeatureChat
 import RFDesign
 import RFLocalization
 public struct ContactsScreen: View {
+    /// The line under a contact's name in the list: never the internal principal id, so a contact
+    /// whose subtitle is its id shows no subtitle.
+    static func listSubtitle(_ contact: ContactRecord) -> String { contact.subtitle == contact.id ? "" : contact.subtitle }
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -80,7 +83,7 @@ public struct ContactsScreen: View {
             let rows = state.contacts
             if rows.isEmpty && !state.loading { RFUnavailableView(title: FeatureContactsStrings.text("contacts.empty.title", locale: locale), message: FeatureContactsStrings.text("contacts.empty.message", locale: locale)) }
             ForEach(rows) { contact in
-                KitConversationRow(contact.displayName, preview: contact.subtitle, time: "", aiMarker: contact.classification.isAIAgent, tag: contact.id, action: { onAction(.mode(.profile(contact.id))) }) {
+                KitConversationRow(contact.displayName, preview: Self.listSubtitle(contact), time: "", aiMarker: contact.classification.isAIAgent, tag: contact.id, action: { onAction(.mode(.profile(contact.id))) }) {
                     KitAvatar(String(contact.displayName.prefix(1)), size: 44, kind: .person, tag: contact.id + "-avatar")
                 }
                 .background { pageTriggers(id: contact.id, first: rows.first?.id, last: rows.last?.id) }
@@ -136,7 +139,7 @@ public struct ContactsScreen: View {
         }
     }
     private func requestRow(_ request: ContactRequestRecord) -> some View {
-        KitRow(RFUntrustedText.clean(request.name), action: { onAction(.mode(.request(request.id))) }, value: request.direction == "outbound" ? FeatureContactsStrings.format("request.sentStatus", AppDataStrings.status(request.state, locale: locale), locale: locale) : RFIdentifier.display(request.principal), tagLabel: AppDataStrings.status(request.state, locale: locale), aiMarker: request.classification.isAIAgent, tag: request.id)
+        KitRow(RFUntrustedText.clean(request.name), action: { onAction(.mode(.request(request.id))) }, value: request.direction == "outbound" ? FeatureContactsStrings.format("request.sentStatus", AppDataStrings.status(request.state, locale: locale), locale: locale) : RFUntrustedText.clean(request.preview ?? ""), tagLabel: AppDataStrings.status(request.state, locale: locale), aiMarker: request.classification.isAIAgent, tag: request.id)
     }
     private func requestDetails(_ request: ContactRequestRecord) -> some View {
         VStack(alignment: .leading, spacing: theme.gap) {

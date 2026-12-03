@@ -10,6 +10,8 @@ public enum AppFailure: Error, Sendable, Equatable {
     /// A refusal the SDK named with a typed reason that has no screen of its own (a token of letters, digits and underscores).
     case sdkReason(String)
     case accountCode(AccountCodeIssue)
+    /// A wrong account code on the lock page, with the failures the SDK says are left before the checks are used up (always above zero).
+    case accountCodeWrong(attemptsLeft: Int)
     /// The recovery phrase is not the account's (`CustodyConfirmationFailed`); no counter changed.
     case recoveryPhraseMismatch
     /// The recovery ceremony ran out before it was confirmed (`CustodyExpired`).
@@ -41,7 +43,7 @@ public enum AppFailure: Error, Sendable, Equatable {
         case .outcomeUnknown: AppDataStrings.text("failure.outcomeUnknown.title", locale: locale)
         case .failed, .sdkReason: AppDataStrings.text("request.refusal.title", locale: locale)
         case .typedRefusal(let name): AppDataStrings.text(Self.refusalTitle(name), locale: locale)
-        case .accountCode, .accountCodeWait: AppDataStrings.text("accountCode.failure.title", locale: locale)
+        case .accountCode, .accountCodeWrong, .accountCodeWait: AppDataStrings.text("accountCode.failure.title", locale: locale)
         case .recoveryPhraseMismatch, .recoveryExpired: AppDataStrings.text("recovery.failure.title", locale: locale)
         case .usernameRetry: AppDataStrings.text("failure.unavailable.title", locale: locale)
         case .backup: AppDataStrings.text("backup.failure.title", locale: locale)
@@ -81,6 +83,7 @@ public enum AppFailure: Error, Sendable, Equatable {
         case .sdkReason: AppDataStrings.text("refusal.sdkReason", locale: locale)
         case .typedRefusal(let name): AppDataStrings.text(Self.refusalMessage(name), locale: locale)
         case .accountCode(let issue): AppDataStrings.text(Self.accountCodeMessage(issue), locale: locale)
+        case .accountCodeWrong(let left): AppDataStrings.attemptsLeft(left, locale: locale)
         case .recoveryPhraseMismatch: AppDataStrings.text("recovery.failure.phraseMismatch", locale: locale)
         case .recoveryExpired: AppDataStrings.text("recovery.failure.expired", locale: locale)
         case .accountCodeWait(let seconds, _):
@@ -94,6 +97,7 @@ public enum AppFailure: Error, Sendable, Equatable {
     /// A refusal of the typed account code itself (wrong, malformed, retry later), not of the account.
     public var isAccountCodeEntry: Bool {
         if case .accountCode = self { return true }
+        if case .accountCodeWrong = self { return true }
         if case .accountCodeWait = self { return true }
         return self == .invalidInput || self == .busy
     }
@@ -103,6 +107,26 @@ public enum AppFailure: Error, Sendable, Equatable {
         if case .identityChangePending = self { return false }
         if case .accountCode(let issue) = self { return issue != .attemptsExhausted && issue != .deviceUnlockUnavailable }
         return self != .outcomeUnknown && self != .sdkUnavailable && self != .unsupported
+    }
+    /// A refusal of `account.unlock`: as `map`, but a wrong code carries the failures left before the checks are used up when the
+    /// SDK sent a sane count (a whole number from 1 to 100). Only that one number is read from the refusal; a missing, negative,
+    /// fractional or absurd value leaves the plain wrong-code failure.
+    public static func mapUnlock(_ error: any Error) -> Self {
+        let mapped = map(error)
+        guard mapped == .accountCode(.wrong), let failure = error as? CoreFailure, let left = attemptsLeft(failure) else { return mapped }
+        return .accountCodeWrong(attemptsLeft: left)
+    }
+    private static func attemptsLeft(_ failure: CoreFailure) -> Int? {
+        func count(_ frame: JSONValue?) -> Int? {
+            let value = frame?["error"]?["code_attempts_before_exhausted"] ?? frame?["response"]?["error"]?["code_attempts_before_exhausted"]
+            let number: Int64?
+            switch value { case .unsigned(let n)?: number = Int64(exactly: n); case .number(let n)?: number = Int64(exactly: n); default: number = nil }
+            guard let number, (1...100).contains(number) else { return nil }
+            return Int(number)
+        }
+        if let left = count(failure.response) { return left }
+        guard let sealed = failure.sealedResponse, let frame = try? sealed.consume({ try JSONDecoder().decode(JSONValue.self, from: Data($0)) }) else { return nil }
+        return count(frame)
     }
     /// A username directory call: the directory's typed refusals (`username_directory` codes) become an
     /// honest unavailable state; anything else maps as usual.
@@ -162,6 +186,8 @@ public enum AppFailure: Error, Sendable, Equatable {
             }
             // A definite refusal named by its reason, whatever effect the bridge reports.
             if let reason = failure.reasonCode, reason == "already_contact" { return .typedRefusal(reason) }
+            // The credential provider cancelled or refused the input: the user can simply try again.
+            if credentialInputRefused(failure) { return .pairing(.credentialInputRefused) }
             // Codes 1, 16 and 25 now carry the SDK's typed reason. A named reason is a definite refusal, whatever
             // effect the bridge reports; without one the code keeps its usual mapping below.
             if let reason = failure.specificReason, !reason.hasPrefix("vault_"), [.invalidArgument, .internalFailure, .cancelled].contains(failure.code) { EventDiagnostics.note("refusal reason \(reason)"); return .sdkReason(reason) }
@@ -186,6 +212,8 @@ public enum AppFailure: Error, Sendable, Equatable {
             default: EventDiagnostics.note("refusal code \(failure.rawCode)"); return .sdkRefusal(failure.rawCode)
             }
         }
+        // The core closed a subscription because the account locked (or a permission check failed).
+        if error is SubscriptionTerminated { return .locked }
         if let bridge = error as? BridgeError {
             switch bridge {
             case .resyncRequired: return .resyncRequired
@@ -207,6 +235,13 @@ public enum AppFailure: Error, Sendable, Equatable {
         if native.domain == NSCocoaErrorDomain { return .localStorage }
         if error is BridgeError { return .invalidData }
         return .localFailure
+    }
+    /// `credential_input_refused` as the SDK reports it: the reason, the `pairing` detail token, or "pairing <code>".
+    static func credentialInputRefused(_ failure: CoreFailure) -> Bool {
+        let token = PairingIssue.credentialInputRefused.rawValue
+        let error = failure.response?["error"]
+        return failure.reasonCode == token || failure.reason == token || error?["code"]?.string == token
+            || error?["details"]?["pairing"]?.string == token || error?["message"]?.string == "pairing " + token
     }
     /// The SDK's wait before the next attempt, from the public error frame or the sealed error completion.
     private static func retryAfterMilliseconds(_ failure: CoreFailure) -> UInt64? {
@@ -281,6 +316,11 @@ public enum AppFailure: Error, Sendable, Equatable {
         case "internal": "refusal.internal"
         case "already_contact": "refusal.already_contact"
         case "card_limit_exceeded": "refusal.card_limit_exceeded"
+        case "prx_field_invalid_name": "refusal.prx_field_invalid_name"
+        case "prx_field_invalid_description": "refusal.prx_field_invalid_description"
+        case "prx_field_invalid_avatar": "refusal.prx_field_invalid_avatar"
+        case "prx_field_invalid_system_prompt": "refusal.prx_field_invalid_system_prompt"
+        case "prx_field_invalid": "refusal.prx_field_invalid"
         default: "request.localFailure"
         }
     }

@@ -136,8 +136,14 @@
 	<string>网络已连接</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>网络连接尚未确认</string>
+	<key>settings.account.networking</key>
+	<string>网络连接</string>
 	<key>settings.account.openOrCreate</key>
 	<string>打开或创建账户</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>恢复网络连接</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>使用恢复短语将此已恢复的账户重新连接到其节点。</string>
 	<key>settings.account.removeLocal</key>
 	<string>从本设备移除</string>
 	<key>settings.account.removeLocal.ack</key>
@@ -238,34 +244,62 @@
 	<string>取消任务</string>
 	<key>settings.backup.action.delete</key>
 	<string>从本机删除</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>放弃并重新检查</string>
 	<key>settings.backup.action.install</key>
 	<string>恢复</string>
 	<key>settings.backup.action.save</key>
 	<string>存储到“文件”</string>
+	<key>settings.backup.action.wait</key>
+	<string>稍候</string>
 	<key>settings.backup.archive.created</key>
 	<string>写入于 %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>将作为本设备上的新账户恢复，不会合并到现有账户。</string>
 	<key>settings.backup.connecting</key>
 	<string>正在连接。连接后才能开始备份任务。</string>
+	<key>settings.backup.counts.archive</key>
+	<string>备份内容</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>附件</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@（%2$@）</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>联系人</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>会话</string>
+	<key>settings.backup.counts.groups</key>
+	<string>群组</string>
+	<key>settings.backup.counts.kept</key>
+	<string>本机较新数据（已保留）</string>
+	<key>settings.backup.counts.messages</key>
+	<string>消息</string>
+	<key>settings.backup.counts.restored</key>
+	<string>已恢复</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>任务</string>
 	<key>settings.backup.create.action</key>
 	<string>创建备份</string>
 	<key>settings.backup.create.body</key>
-	<string>归档使用你设置的密码加密。恢复时需要此密码，任何人都无法帮你找回。</string>
+	<string>备份使用你设置的备份口令加密。恢复备份时需要这个备份口令，任何人都无法帮你找回。</string>
 	<key>settings.backup.create.title</key>
 	<string>备份此账户</string>
 	<key>settings.backup.install.code.action</key>
 	<string>恢复账户</string>
 	<key>settings.backup.install.code.body</key>
-	<string>该归档将成为本机上的账户。请设置用于解锁的六位数账户码。</string>
+	<string>这个备份将成为本设备上的账户。请设置用于解锁的新的账户码。</string>
+	<key>settings.backup.install.code.help</key>
+	<string>这个账户码只在本设备上使用，它不是备份口令，也不是恢复短语。</string>
 	<key>settings.backup.install.code.new</key>
-	<string>账户码</string>
+	<string>新的账户码</string>
 	<key>settings.backup.install.code.repeat</key>
-	<string>再次输入账户码</string>
+	<string>再次输入新的账户码</string>
 	<key>settings.backup.install.code.title</key>
-	<string>设置账户码</string>
+	<string>设置新的账户码</string>
 	<key>settings.backup.install.merge.fact</key>
-	<string>归档中的消息、联系人和设置将合并到此账户。本机上较新的数据会保留。</string>
+	<string>备份中的消息、联系人和设置将合并到此账户。本设备上较新的数据会保留。</string>
 	<key>settings.backup.install.merge.summary</key>
-	<string>将归档恢复到账户 %@</string>
+	<string>将备份恢复到账户 %@</string>
 	<key>settings.backup.install.merge.title</key>
 	<string>恢复到此账户？</string>
 	<key>settings.backup.job.title</key>
@@ -279,35 +313,45 @@
 	<key>settings.backup.kind.restore</key>
 	<string>恢复</string>
 	<key>settings.backup.passphrase.existing</key>
-	<string>归档密码</string>
+	<string>备份口令</string>
 	<key>settings.backup.passphrase.new</key>
-	<string>归档密码</string>
+	<string>备份口令</string>
 	<key>settings.backup.passphrase.repeat</key>
-	<string>再次输入密码</string>
+	<string>再次输入备份口令</string>
 	<key>settings.backup.passphrase.rule</key>
-	<string>至少 15 个字符。一句短语更容易记住。</string>
+	<string>至少 15 个字符。一句短句更容易记住。</string>
 	<key>settings.backup.passphrase.title</key>
-	<string>设置归档密码</string>
+	<string>设置备份口令</string>
 	<key>settings.backup.progress.bytes</key>
 	<string>%1$@ / %2$@</string>
 	<key>settings.backup.progress.partial</key>
 	<string>已处理 %@</string>
 	<key>settings.backup.restore.action</key>
-	<string>选择归档</string>
+	<string>选择备份文件</string>
 	<key>settings.backup.restore.body</key>
-	<string>从“文件”中选择备份归档。归档会复制到本应用的私有存储，并在任何更改前先行校验。</string>
+	<string>从“文件”中选择备份文件。备份文件会复制到本应用的私有存储，并在任何更改前先行校验。</string>
 	<key>settings.backup.restore.limit</key>
-	<string>本机可导入不超过 256 MiB 的归档。</string>
+	<string>本设备可导入不超过 256 MiB 的备份。</string>
 	<key>settings.backup.restore.newInstall</key>
-	<string>从“文件”中选择备份归档。用其密码校验后，它将成为本机上的一个账户。</string>
+	<string>从“文件”中选择备份文件。用备份口令校验后，它将成为本设备上的一个账户。</string>
 	<key>settings.backup.restore.title</key>
-	<string>从归档恢复</string>
+	<string>从备份恢复</string>
 	<key>settings.backup.restored.action</key>
-	<string>继续</string>
+	<string>用新的账户码解锁</string>
 	<key>settings.backup.restored.body</key>
-	<string>请使用刚设置的账户码解锁。</string>
+	<string>网络连接待恢复。请先用新的账户码解锁，再用恢复短语恢复网络连接。</string>
+	<key>settings.backup.restored.bodyClosed</key>
+	<string>在用新的账户码解锁之前，该账户保持关闭。</string>
+	<key>settings.backup.restored.done</key>
+	<string>完成</string>
+	<key>settings.backup.restored.merged</key>
+	<string>备份已合并到此账户，本设备上较新的数据已保留。</string>
+	<key>settings.backup.restored.networking</key>
+	<string>网络连接待恢复</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>恢复网络连接</string>
 	<key>settings.backup.restored.title</key>
-	<string>账户已恢复</string>
+	<string>内容已恢复</string>
 	<key>settings.backup.state.cancelled</key>
 	<string>已取消</string>
 	<key>settings.backup.state.done</key>
@@ -327,11 +371,11 @@
 	<key>settings.backup.title</key>
 	<string>备份与恢复</string>
 	<key>settings.backup.verify.action</key>
-	<string>校验归档</string>
+	<string>校验备份</string>
 	<key>settings.backup.verify.body</key>
-	<string>输入写入归档时使用的密码。恢复前会先在本机校验。</string>
+	<string>输入写入备份时使用的备份口令。恢复前会先在本设备上校验。</string>
 	<key>settings.backup.verify.title</key>
-	<string>打开归档</string>
+	<string>打开备份</string>
 	<key>settings.busy</key>
 	<string>正在执行操作</string>
 	<key>settings.connectedServices.explanation</key>
@@ -383,7 +427,7 @@
 	<key>settings.index.appearance.detail</key>
 	<string>主题与语言</string>
 	<key>settings.index.backup.detail</key>
-	<string>本机上的加密归档</string>
+	<string>本设备上的加密备份</string>
 	<key>settings.index.connectedServices.detail</key>
 	<string>服务器、工具与只读状态</string>
 	<key>settings.index.devices.detail</key>
@@ -406,6 +450,10 @@
 	<string>已翻译</string>
 	<key>settings.loading</key>
 	<string>正在加载设置</string>
+	<key>settings.networkingRecovery.confirm.fact</key>
+	<string>恢复会用恢复短语把此账户重新连接到其节点，可能会使此账户的其他设备退出登录。</string>
+	<key>settings.networkingRecovery.confirm.title</key>
+	<string>恢复网络连接？</string>
 	<key>settings.nodes.add</key>
 	<string>添加节点</string>
 	<key>settings.nodes.default</key>

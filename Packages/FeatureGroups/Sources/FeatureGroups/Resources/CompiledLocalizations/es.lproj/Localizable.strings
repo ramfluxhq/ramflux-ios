@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>groups.accept</key>
+	<string>Revisar aceptación</string>
+	<key>groups.accept.action</key>
+	<string>Aceptar invitación</string>
+	<key>groups.accessChanged</key>
+	<string>El acceso ha cambiado</string>
+	<key>groups.accessChanged.message</key>
+	<string>El servicio de cuenta rechazó esta operación. Actualiza el grupo antes de continuar.</string>
+	<key>groups.account</key>
+	<string>Cuenta</string>
+	<key>groups.acknowledged</key>
+	<string>Cambio confirmado por el servicio de cuenta</string>
+	<key>groups.add</key>
+	<string>Añadir un contacto conocido</string>
+	<key>groups.add.action</key>
+	<string>Añadir miembro</string>
+	<key>groups.addNone</key>
+	<string>No hay contactos con un compromiso de identidad actual.</string>
+	<key>groups.admin</key>
+	<string>Administrador</string>
+	<key>groups.applying</key>
+	<string>Aplicando la operación</string>
+	<key>groups.archive</key>
+	<string>Archivar grupo</string>
+	<key>groups.bot</key>
+	<string>Bot</string>
+	<key>groups.cancel</key>
+	<string>Cancelar</string>
+	<key>groups.confirm</key>
+	<string>Confirmar esta operación</string>
+	<key>groups.confirm.summary</key>
+	<string>%1$@ · %2$@</string>
+	<key>groups.create</key>
+	<string>Crear grupo</string>
+	<key>groups.created</key>
+	<string>Creación del grupo confirmada</string>
+	<key>groups.created.message</key>
+	<string>El servicio de cuenta guardó el grupo. Esto no confirma la entrega a otros dispositivos.</string>
+	<key>groups.creator</key>
+	<string>Identidad del creador</string>
+	<key>groups.creatorOnly</key>
+	<string>El grupo empieza con tu cuenta. Añade contactos después de crearlo.</string>
+	<key>groups.decline</key>
+	<string>Revisar rechazo</string>
+	<key>groups.decline.action</key>
+	<string>Rechazar invitación</string>
+	<key>groups.demote</key>
+	<string>Revisar el rol de miembro</string>
+	<key>groups.detail</key>
+	<string>Detalles del grupo</string>
+	<key>groups.device</key>
+	<string>Dispositivo</string>
+	<key>groups.empty.message</key>
+	<string>Crea un grupo o espera a que alguien te invite.</string>
+	<key>groups.empty.title</key>
+	<string>Aún no hay grupos</string>
+	<key>groups.epoch</key>
+	<string>Versión del grupo</string>
+	<key>groups.expires</key>
+	<string>Caduca</string>
+	<key>groups.filter</key>
+	<string>Filtrar grupos</string>
+	<key>groups.history</key>
+	<string>Hilos y publicaciones</string>
+	<key>groups.historyPolicy</key>
+	<string>Historial para nuevos miembros</string>
+	<key>groups.id</key>
+	<string>ID del grupo</string>
+	<key>groups.inactive</key>
+	<string>Dispositivo excluido</string>
+	<key>groups.invitation</key>
+	<string>Invitación a grupo</string>
+	<key>groups.inviter</key>
+	<string>Identidad de quien invita</string>
+	<key>groups.invites</key>
+	<string>Invitaciones</string>
+	<key>groups.lastConfirmed</key>
+	<string>Este es el último estado confirmado del grupo. Actualiza antes de aplicar cambios.</string>
+	<key>groups.leave</key>
+	<string>Salir del grupo</string>
+	<key>groups.leave.action</key>
+	<string>Sales de este grupo. Dejarás de recibir sus mensajes y se avisará a los demás miembros.</string>
+	<key>groups.leaving</key>
+	<string>Saliendo…</string>
+	<key>groups.loading</key>
+	<string>Cargando grupos</string>
+	<key>groups.manageUnavailable</key>
+	<string>Gestión no disponible</string>
+	<key>groups.manageUnavailable.message</key>
+	<string>No se ha enviado ningún cambio de gestión. Actualiza los permisos o usa un dispositivo compatible.</string>
+	<key>groups.member</key>
+	<string>Miembro</string>
+	<key>groups.members</key>
+	<string>Miembros y permisos</string>
+	<key>groups.messages</key>
+	<string>Abrir chat de grupo</string>
+	<key>groups.name</key>
+	<string>Nombre del grupo</string>
+	<key>groups.newRole</key>
+	<string>Rol solicitado</string>
+	<key>groups.noRequests</key>
+	<string>No hay solicitudes de cambio</string>
+	<key>groups.owner</key>
+	<string>Propietario</string>
+	<key>groups.pending</key>
+	<string>Hay una operación anterior sin resolver. Comprueba el intento original antes de iniciar otro.</string>
+	<key>groups.permissions.info</key>
+	<string>Los permisos proceden del estado firmado actual del grupo. Una solicitud aún puede necesitar la aprobación del propietario.</string>
+	<key>groups.principal</key>
+	<string>Principal</string>
+	<key>groups.promote</key>
+	<string>Revisar el rol de administrador</string>
+	<key>groups.reconcile</key>
+	<string>Comprobar la operación original</string>
+	<key>groups.refresh</key>
+	<string>Actualizar</string>
+	<key>groups.remove</key>
+	<string>Revisar la eliminación del miembro</string>
+	<key>groups.remove.action</key>
+	<string>Eliminar dispositivo del miembro</string>
+	<key>groups.rename</key>
+	<string>Revisar cambio de nombre</string>
+	<key>groups.requestApplied</key>
+	<string>Aplicada</string>
+	<key>groups.requestExpired</key>
+	<string>Caducada</string>
+	<key>groups.requestPending</key>
+	<string>Pendiente de aprobación del propietario</string>
+	<key>groups.requestRefused</key>
+	<string>No aplicada</string>
+	<key>groups.requestUnknown</key>
+	<string>Estado no disponible</string>
+	<key>groups.requests</key>
+	<string>Solicitudes de cambio</string>
+	<key>groups.review</key>
+	<string>Revisar la operación exacta</string>
+	<key>groups.review.message</key>
+	<string>Revisa la cuenta, el grupo y la identidad del destino. Toca Confirmar para estos datos mostrados. El SDK sigue comprobando la autoridad.</string>
+	<key>groups.reviewCreate</key>
+	<string>Revisar la creación del grupo</string>
+	<key>groups.root</key>
+	<string>Compromiso de identidad</string>
+	<key>groups.title</key>
+	<string>Grupos</string>
+	<key>groups.transfer</key>
+	<string>Transferir propiedad</string>
+	<key>groups.unavailable.build</key>
+	<string>No disponible en esta versión.</string>
+	<key>groups.unknownRole</key>
+	<string>Rol no disponible</string>
+	<key>groups.waitingOwner</key>
+	<string>Esperando al propietario del grupo</string>
+	<key>groups.waitingOwner.message</key>
+	<string>La solicitud la conserva el SDK. Aquí no se han cambiado los permisos del grupo.</string>
+</dict>
+</plist>

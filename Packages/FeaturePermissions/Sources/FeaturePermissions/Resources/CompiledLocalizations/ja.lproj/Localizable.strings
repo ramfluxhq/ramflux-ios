@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>background</key>
+	<string>バックグラウンド配信</string>
+	<key>background.detail</key>
+	<string>リモート通知が唯一のバックグラウンドモードです。この項目には、システムのバックグラウンド更新の制限が反映されます。</string>
+	<key>camera</key>
+	<string>カメラ</string>
+	<key>camera.detail</key>
+	<string>写真の撮影または QR コードのスキャン時にのみ確認します。利用できない機能については要求しません。</string>
+	<key>camera.needed</key>
+	<string>カメラへのアクセスが必要です</string>
+	<key>camera.scope</key>
+	<string>カメラは、カメラまたはスキャナを開いている間のみ動作します。</string>
+	<key>camera.title</key>
+	<string>カメラへのアクセスを許可しますか？</string>
+	<key>camera.why</key>
+	<string>カメラを使って、写真を撮影したり QR コードをスキャンしたりします。</string>
+	<key>camera.without</key>
+	<string>これらの機能が利用できる場合は、ペアリングコードを手入力するか、システムのピッカーで写真を選べます。</string>
+	<key>cancel</key>
+	<string>キャンセル</string>
+	<key>continue</key>
+	<string>続ける</string>
+	<key>denied</key>
+	<string>この権限は利用できないか、オフになっています。Ramflux が自動的に再度要求することはありません。設定アプリでトップページが開いた場合は、設定 › アプリ › Ramflux に進み、変更したい権限を選択してください。</string>
+	<key>files</key>
+	<string>ファイルとストレージ</string>
+	<key>files.detail</key>
+	<string>システムの書類ピッカーとエクスポート機能にストレージの権限は不要です。広範なストレージへのアクセスは要求しません。</string>
+	<key>incomingCalls</key>
+	<string>着信画面</string>
+	<key>incomingCalls.detail</key>
+	<string>着信にはシステムの通話画面が使われ、権限は不要です。このビルドに通話メディアが含まれるまで、音声通話とビデオ通話は利用できないため、通話画面から応答することはまだできません。</string>
+	<key>intro</key>
+	<string>権限の状態はこのデバイスにのみ保存されます。同期されたり、ノードに送信されたりすることはありません。Ramflux に戻ると更新されます。</string>
+	<key>loading</key>
+	<string>システムの権限を読み取り中</string>
+	<key>microphone</key>
+	<string>マイク</string>
+	<key>microphone.detail</key>
+	<string>このバージョンでは音声メディアを利用できません。マイクの権限は、音声通話に対応したときにのみ要求されます。</string>
+	<key>microphone.needed</key>
+	<string>マイクへのアクセスが必要です</string>
+	<key>microphone.scope</key>
+	<string>通話中のみ使用され、通話が終わると停止します。</string>
+	<key>microphone.title</key>
+	<string>マイクへのアクセスを許可しますか？</string>
+	<key>microphone.why</key>
+	<string>マイクを使うと、音声通話で相手に声が届きます。</string>
+	<key>microphone.without</key>
+	<string>マイクへのアクセスがなくても、メッセージと通話履歴は利用できます。</string>
+	<key>notNow</key>
+	<string>今はしない</string>
+	<key>notifications</key>
+	<string>通知</string>
+	<key>notifications.detail</key>
+	<string>汎用の通知のみで、送信者やメッセージの内容は含まれません。「限定」は、仮配信またはサイレント配信を意味します。</string>
+	<key>notifications.needed</key>
+	<string>通知はオフです</string>
+	<key>notifications.off</key>
+	<string>通知はオフです。新しいメッセージのお知らせは届きません。</string>
+	<key>notifications.scope</key>
+	<string>通知には「新着メッセージ」とだけ表示され、送信者やメッセージの内容は表示されません。</string>
+	<key>notifications.title</key>
+	<string>通知をオンにしますか？</string>
+	<key>notifications.why</key>
+	<string>通知で、新しいメッセージや着信をお知らせします。</string>
+	<key>notifications.without</key>
+	<string>通知がなくても、Ramflux を開いている間はメッセージが届きますが、お知らせはありません。</string>
+	<key>openSettings</key>
+	<string>設定を開く</string>
+	<key>photoAdd</key>
+	<string>写真に保存</string>
+	<key>photoAdd.detail</key>
+	<string>追加のみのアクセスです。写真を選ぶのに、ライブラリへのアクセスは必要ありません。</string>
+	<key>photoAdd.needed</key>
+	<string>写真に保存できません</string>
+	<key>photoAdd.scope</key>
+	<string>追加のみ: Ramflux が写真ライブラリを見ることはできません。</string>
+	<key>photoAdd.title</key>
+	<string>画像を写真に保存しますか？</string>
+	<key>photoAdd.why</key>
+	<string>選択した画像を写真ライブラリに追加します。</string>
+	<key>photoAdd.without</key>
+	<string>画像はチャットに残ります。共有が利用できる場合は、ファイルにも保存できます。</string>
+	<key>photoPicker</key>
+	<string>写真を選択</string>
+	<key>photoPicker.detail</key>
+	<string>システムの写真ピッカーは、ライブラリ全体の権限なしで、選択した項目にのみアクセスを許可します。</string>
+	<key>promptBoundary</key>
+	<string>「続ける」を選ぶとシステムの確認画面が開きます。「今はしない」を選ぶと、権限は要求されません。</string>
+	<key>status.allowed</key>
+	<string>許可</string>
+	<key>status.denied</key>
+	<string>拒否</string>
+	<key>status.limited</key>
+	<string>限定</string>
+	<key>status.notAsked</key>
+	<string>未確認</string>
+	<key>status.notRequired</key>
+	<string>権限は不要</string>
+	<key>status.restricted</key>
+	<string>システムにより制限</string>
+	<key>status.unavailable</key>
+	<string>利用不可</string>
+	<key>title</key>
+	<string>権限</string>
+</dict>
+</plist>

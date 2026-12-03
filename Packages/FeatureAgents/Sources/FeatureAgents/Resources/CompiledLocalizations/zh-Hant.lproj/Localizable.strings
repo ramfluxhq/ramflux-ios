@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>agents.access</key>
+	<string>誰可以聯絡此智慧代理</string>
+	<key>agents.access.change</key>
+	<string>變更存取權限</string>
+	<key>agents.access.dm</key>
+	<string>私訊</string>
+	<key>agents.access.groups</key>
+	<string>群組邀請</string>
+	<key>agents.cancel</key>
+	<string>取消</string>
+	<key>agents.creation.approve</key>
+	<string>核准</string>
+	<key>agents.creation.decline</key>
+	<string>拒絕</string>
+	<key>agents.creation.expires</key>
+	<string>到期時間</string>
+	<key>agents.creation.message</key>
+	<string>你的桌面版請求使用此帳號建立智慧代理。請在請求過期前處理。</string>
+	<key>agents.creation.title</key>
+	<string>有智慧代理建立等待你處理</string>
+	<key>agents.desktop</key>
+	<string>在桌面版建立智慧代理</string>
+	<key>agents.directory.note</key>
+	<string>協作設定與任務狀態會分開顯示。</string>
+	<key>agents.edit</key>
+	<string>編輯基本資料</string>
+	<key>agents.edit.confirm</key>
+	<string>要儲存這些檔案變更嗎？所有可以聯絡此智慧代理的人都會看到新的名稱和職責。</string>
+	<key>agents.empty.message</key>
+	<string>試試其他名稱或關鍵字。</string>
+	<key>agents.empty.title</key>
+	<string>找不到智慧代理</string>
+	<key>agents.goal</key>
+	<string>職責</string>
+	<key>agents.loading</key>
+	<string>正在載入智慧代理</string>
+	<key>agents.loadingMore</key>
+	<string>正在載入更多智慧代理</string>
+	<key>agents.multi</key>
+	<string>發起多智慧代理聊天</string>
+	<key>agents.name</key>
+	<string>名稱</string>
+	<key>agents.none.message</key>
+	<string>請在桌面版建立智慧代理，準備好後會顯示在這裡。</string>
+	<key>agents.none.title</key>
+	<string>尚無智慧代理</string>
+	<key>agents.profile</key>
+	<string>智慧代理檔案</string>
+	<key>agents.remove</key>
+	<string>移除智慧代理</string>
+	<key>agents.remove.confirm</key>
+	<string>要刪除此智慧代理嗎？它在此帳號上的金鑰將被清除，之後無法再聯絡它。此操作無法復原。</string>
+	<key>agents.retry</key>
+	<string>重試</string>
+	<key>agents.save</key>
+	<string>儲存</string>
+	<key>agents.search</key>
+	<string>依名稱搜尋…</string>
+	<key>agents.title</key>
+	<string>智慧代理</string>
+</dict>
+</plist>

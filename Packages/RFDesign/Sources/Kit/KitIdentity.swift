@@ -76,10 +76,13 @@ public struct KitFileName: View {
     var size: CGFloat?
     var weight: Font.Weight
     var color: Color?
+    /// Wrap the whole name over up to three lines instead of truncating the stem to one.
+    var wraps: Bool
     @Environment(\.rfTheme) private var theme
     @Environment(\.layoutDirection) private var layoutDirection
 
-    public init(_ raw: String, size: CGFloat? = nil, weight: Font.Weight = .medium, color: Color? = nil) {
+    public init(_ raw: String, size: CGFloat? = nil, weight: Font.Weight = .medium, color: Color? = nil, wraps: Bool = false) {
+        self.wraps = wraps
         self.name = RFFileName(raw)
         self.size = size
         self.weight = weight
@@ -89,6 +92,20 @@ public struct KitFileName: View {
     public var body: some View {
         let points = size ?? theme.size_body
         let ink = color ?? theme.text
+        Group {
+            if wraps {
+                KitLabel(name.fileExtension.map { name.stem + "." + RFBidi.isolateLeftToRight($0) } ?? name.stem, size: points, weight: weight, color: ink, line: KitMetrics.lineBody, lines: 3)
+                    .truncationMode(.middle)
+            } else {
+                splitName(points: points, ink: ink)
+            }
+        }
+        .environment(\.layoutDirection, RFBidi.contentDirection(of: name.stem) ?? layoutDirection)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: name.fileExtension.map { name.stem + "." + $0 } ?? name.stem))
+    }
+
+    private func splitName(points: CGFloat, ink: Color) -> some View {
         HStack(spacing: 0) {
             KitLabel(name.stem, size: points, weight: weight, color: ink, line: KitMetrics.lineBody)
                 .truncationMode(.middle)
@@ -100,8 +117,5 @@ public struct KitFileName: View {
                     .layoutPriority(1)
             }
         }
-        .environment(\.layoutDirection, RFBidi.contentDirection(of: name.stem) ?? layoutDirection)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: name.fileExtension.map { name.stem + "." + $0 } ?? name.stem))
     }
 }

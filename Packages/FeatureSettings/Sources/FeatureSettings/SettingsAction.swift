@@ -18,5 +18,8 @@ public enum SettingsAction: Equatable, Sendable, CustomStringConvertible {
     case startClaimUsername, claimNameChanged(String), continueClaimUsername, submitClaimUsername(SensitiveSubmission), cancelClaimUsername, refreshUsername
     /// The scene leaves `.active`: the claim sheet closes (its phrase field is erased) and a claim in flight is cancelled.
     case conceal
+    /// The recovery ceremony that reconnects this restored, networking-pending account to its node: `recoverNetworking` opens
+    /// the confirmation that it may sign out the account's other devices, `confirmRecoverNetworking` starts it.
+    case recoverNetworking, confirmRecoverNetworking
     public var description: String { "SettingsAction" }
 }

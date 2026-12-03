@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cards.approval.agentSays</key>
+	<string>El agente dice:</string>
+	<key>cards.approval.allow</key>
+	<string>Permitir</string>
+	<key>cards.approval.confirm</key>
+	<string>Confirmar</string>
+	<key>cards.approval.deny</key>
+	<string>Denegar</string>
+	<key>cards.approval.pending</key>
+	<string>Decide en tareas</string>
+	<key>cards.approval.request</key>
+	<string>Solicitud</string>
+	<key>cards.approval.requester</key>
+	<string>Solicitado por %@</string>
+	<key>cards.approval.risk</key>
+	<string>Riesgo: %@</string>
+	<key>cards.approval.scopeRow</key>
+	<string>%1$@: %2$@</string>
+	<key>cards.approval.sheetTitle</key>
+	<string>Confirma esta aprobación</string>
+	<key>cards.approval.title</key>
+	<string>Solicitud de aprobación</string>
+	<key>cards.chart.chart</key>
+	<string>Gráfico</string>
+	<key>cards.chart.empty</key>
+	<string>No hay datos para este periodo</string>
+	<key>cards.chart.table</key>
+	<string>Tabla</string>
+	<key>cards.chip.closed</key>
+	<string>Cerrada</string>
+	<key>cards.chip.generating</key>
+	<string>Generando</string>
+	<key>cards.chip.refused</key>
+	<string>No se pudo enviar</string>
+	<key>cards.chip.submitting</key>
+	<string>Enviando…</string>
+	<key>cards.chip.updated</key>
+	<string>Actualizada</string>
+	<key>cards.chip.waiting</key>
+	<string>Esperando confirmación</string>
+	<key>cards.chip.waitingForYou</key>
+	<string>Esperando tu respuesta</string>
+	<key>cards.closed</key>
+	<string>Esta tarjeta está cerrada</string>
+	<key>cards.contentChanged</key>
+	<string>Este contenido ha cambiado. Revísalo e inténtalo de nuevo.</string>
+	<key>cards.contentUnavailable</key>
+	<string>Contenido de la tarjeta no disponible</string>
+	<key>cards.draftDiscarded</key>
+	<string>Tu edición se ha sustituido por una versión más reciente.</string>
+	<key>cards.gallery.run</key>
+	<string>Ejecutar prueba de conformidad</string>
+	<key>cards.gallery.title</key>
+	<string>Galería de tarjetas</string>
+	<key>cards.image.unavailable</key>
+	<string>Imagen no disponible</string>
+	<key>cards.image.view</key>
+	<string>Abre la imagen en pantalla completa</string>
+	<key>cards.link</key>
+	<string>Este enlace no se puede abrir</string>
+	<key>cards.link.cancel</key>
+	<string>Cancelar</string>
+	<key>cards.link.confirm.message</key>
+	<string>El agente eligió este enlace. Se abrirá en tu navegador; revisa la dirección antes de continuar.</string>
+	<key>cards.link.confirm.title</key>
+	<string>¿Abrir una página en %@?</string>
+	<key>cards.link.from</key>
+	<string>De %@</string>
+	<key>cards.link.open</key>
+	<string>Abrir</string>
+	<key>cards.list.empty</key>
+	<string>Nada que mostrar</string>
+	<key>cards.list.showAll</key>
+	<string>Mostrar todo (%lld)</string>
+	<key>cards.modal.close</key>
+	<string>Cerrar</string>
+	<key>cards.outOfSync</key>
+	<string>Esta tarjeta no está sincronizada; las acciones están en pausa</string>
+	<key>cards.overLimit</key>
+	<string>Hay demasiadas tarjetas activas. Inténtalo de nuevo en un momento.</string>
+	<key>cards.refused.body</key>
+	<string>No se pudo enviar. Tu entrada se ha conservado.</string>
+	<key>cards.resync</key>
+	<string>Volver a sincronizar</string>
+	<key>cards.sending</key>
+	<string>Enviando…</string>
+	<key>cards.streaming</key>
+	<string>Aún escribiendo</string>
+	<key>cards.superseded.body</key>
+	<string>La versión que viste ha cambiado. Revisa la nueva versión antes de decidir.</string>
+	<key>cards.superseded.title</key>
+	<string>Contenido actualizado</string>
+	<key>cards.table.empty</key>
+	<string>No hay filas</string>
+	<key>cards.table.no</key>
+	<string>No</string>
+	<key>cards.table.showing</key>
+	<string>Mostrando %1$lld de %2$lld</string>
+	<key>cards.table.yes</key>
+	<string>Sí</string>
+	<key>cards.task.ownerTitle</key>
+	<string>%1$@ · %2$@</string>
+	<key>cards.task.progress</key>
+	<string>%lld %%</string>
+	<key>cards.task.refusedNote</key>
+	<string>La tarea ha terminado. Los pasos se conservan.</string>
+	<key>cards.task.status.cancelled</key>
+	<string>Cancelada</string>
+	<key>cards.task.status.completed</key>
+	<string>Completada</string>
+	<key>cards.task.status.delivered</key>
+	<string>Entregada</string>
+	<key>cards.task.status.pending</key>
+	<string>Esperando para empezar</string>
+	<key>cards.task.status.refused</key>
+	<string>Rechazada</string>
+	<key>cards.task.status.running</key>
+	<string>En curso</string>
+	<key>cards.task.steps</key>
+	<string>Pasos (%1$lld de %2$lld)</string>
+	<key>cards.unsupported</key>
+	<string>Esta parte de la tarjeta no es compatible con esta app</string>
+	<key>cards.unsupportedValue</key>
+	<string>No se muestra en esta app</string>
+</dict>
+</plist>

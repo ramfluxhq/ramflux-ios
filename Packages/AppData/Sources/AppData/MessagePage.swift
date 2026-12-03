@@ -186,8 +186,12 @@ enum MessagePage {
             let manifest = field("largeManifest", "large_manifest")
             let expires = ProxyGateway.integer(manifest?["expiresAt"] ?? manifest?["expires_at"]).flatMap { $0 > 0 ? $0 : nil }
             let length = ProxyGateway.integer(manifest?["plaintextLength"] ?? manifest?["plaintext_length"])
+            // ProtoJSON writes `durationMs` (uint64) as a decimal string; numbers are accepted too.
+            let duration = ProxyGateway.integer(field("durationMs", "duration_ms"))
+            let width = ProxyGateway.integer(field("width", "width")).flatMap { Int(exactly: $0) }, height = ProxyGateway.integer(field("height", "height")).flatMap { Int(exactly: $0) }
             return AttachmentRecord(id: messageID + "#" + String(index), name: name, mime: mime.lowercased(), messageID: messageID, conversationID: conversation, index: index,
-                                    size: size ?? length, thumbnail: thumbnail(field("inlineThumbnail", "inline_thumbnail")), availableUntil: expires)
+                                    size: size ?? length, thumbnail: thumbnail(field("inlineThumbnail", "inline_thumbnail")), availableUntil: expires,
+                                    width: width, height: height, durationMs: duration, animated: field("animated", "animated")?.bool)
         }
     }
 
