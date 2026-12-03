@@ -13,7 +13,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 个智能体</string>
+			<string>%lld 個智慧代理</string>
 		</dict>
 	</dict>
 	<key>group.info.members</key>
@@ -27,7 +27,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 位成员</string>
+			<string>%lld 位成員</string>
 		</dict>
 	</dict>
 	<key>group.invite.duration.day</key>
@@ -69,7 +69,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 个智能体</string>
+			<string>%lld 個智慧代理</string>
 		</dict>
 	</dict>
 	<key>group.list.members</key>
@@ -83,7 +83,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 位成员</string>
+			<string>%lld 位成員</string>
 		</dict>
 	</dict>
 	<key>group.list.unread</key>
@@ -97,7 +97,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 条未读</string>
+			<string>%lld 則未讀</string>
 		</dict>
 	</dict>
 	<key>group.members.devices</key>
@@ -111,7 +111,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 台设备</string>
+			<string>%lld 台裝置</string>
 		</dict>
 	</dict>
 	<key>group.requests.entry</key>
@@ -125,7 +125,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 个加入申请</string>
+			<string>%lld 筆加入申請</string>
 		</dict>
 	</dict>
 </dict>

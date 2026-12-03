@@ -3,376 +3,376 @@
 <plist version="1.0">
 <dict>
 	<key>group.agent.reset.body</key>
-	<string>The shared group history for %@ will be cleared for all members.</string>
+	<string>このグループでの %@ の共有履歴がすべてのメンバーに対して消去されます。</string>
 	<key>group.agent.reset.button</key>
-	<string>Reset chat</string>
+	<string>チャットをリセット</string>
 	<key>group.agent.reset.confirm</key>
-	<string>Reset chat</string>
+	<string>チャットをリセット</string>
 	<key>group.agent.reset.title</key>
-	<string>Reset agent chat?</string>
+	<string>エージェントとのチャットをリセットしますか？</string>
 	<key>group.avatar.change</key>
-	<string>Change photo</string>
+	<string>写真を変更</string>
 	<key>group.avatar.remove</key>
-	<string>Remove photo</string>
+	<string>写真を削除</string>
 	<key>group.bans.empty</key>
-	<string>No banned members.</string>
+	<string>追放されたメンバーはいません。</string>
 	<key>group.bans.title</key>
-	<string>Banned members</string>
+	<string>追放されたメンバー</string>
 	<key>group.bans.unban</key>
-	<string>Unban</string>
+	<string>追放を解除</string>
 	<key>group.bans.unbanConfirm.body</key>
-	<string>They will be able to request to join again; they are not added back.</string>
+	<string>再び参加をリクエストできるようになります。自動的にはグループに戻りません。</string>
 	<key>group.bans.unbanConfirm.title</key>
-	<string>Unban member?</string>
+	<string>メンバーの追放を解除しますか？</string>
 	<key>group.common.cancel</key>
-	<string>Cancel</string>
+	<string>キャンセル</string>
 	<key>group.common.close</key>
-	<string>Close</string>
+	<string>閉じる</string>
 	<key>group.create.approval</key>
-	<string>New members need approval</string>
+	<string>新しいメンバーに承認が必要</string>
 	<key>group.create.approvalOffHelp</key>
-	<string>Anyone with the link can join. A join completes only while a member's device or an agent is online.</string>
+	<string>リンクを知っている人は誰でも参加できます。参加はメンバーのデバイスまたはエージェントがオンラインのときにのみ完了します。</string>
 	<key>group.create.approvalOnHelp</key>
-	<string>An admin approves each request before someone joins.</string>
+	<string>参加には毎回管理者の承認が必要になります。</string>
 	<key>group.create.creating</key>
-	<string>Creating…</string>
+	<string>作成中…</string>
 	<key>group.create.name</key>
-	<string>Group name</string>
+	<string>グループ名</string>
 	<key>group.create.nameRequired</key>
-	<string>Enter a group name.</string>
+	<string>グループ名を入力してください。</string>
 	<key>group.create.nameTooLong</key>
-	<string>Use at most 64 characters.</string>
+	<string>64 文字以内で入力してください。</string>
 	<key>group.create.size</key>
-	<string>Up to 1,000 members</string>
+	<string>最大 1,000 人のメンバー</string>
 	<key>group.create.submit</key>
-	<string>Create</string>
+	<string>作成</string>
 	<key>group.create.title</key>
-	<string>New group</string>
+	<string>新しいグループ</string>
 	<key>group.dissolve.body</key>
-	<string>The group will be closed for everyone. History stays readable; nobody can send.</string>
+	<string>グループは全員に対して閉鎖されます。履歴は閲覧できますが、誰も送信できなくなります。</string>
 	<key>group.dissolve.confirm</key>
-	<string>Dissolve group</string>
+	<string>グループを解散</string>
 	<key>group.dissolve.placeholder</key>
-	<string>Group name</string>
+	<string>グループ名</string>
 	<key>group.dissolve.title</key>
-	<string>Dissolve group</string>
+	<string>グループを解散</string>
 	<key>group.dissolve.typePrompt</key>
-	<string>Type %@ to confirm.</string>
+	<string>確認のため「%@」と入力してください。</string>
 	<key>group.info.admission</key>
-	<string>Admission</string>
+	<string>参加方法</string>
 	<key>group.info.approvalOff</key>
-	<string>Anyone with the link can join</string>
+	<string>リンクを知っている人は誰でも参加可能</string>
 	<key>group.info.approvalOn</key>
-	<string>New members need approval</string>
+	<string>新しいメンバーに承認が必要</string>
 	<key>group.info.invitesEntry</key>
-	<string>Invite links</string>
+	<string>招待リンク</string>
 	<key>group.info.leave</key>
-	<string>Leave group</string>
+	<string>グループを退出</string>
 	<key>group.info.membersEntry</key>
-	<string>Members</string>
+	<string>メンバー</string>
 	<key>group.info.push</key>
-	<string>Notifications</string>
+	<string>通知</string>
 	<key>group.info.refresh</key>
-	<string>Refresh</string>
+	<string>更新</string>
 	<key>group.info.requestsEntry</key>
-	<string>Join requests</string>
+	<string>参加リクエスト</string>
 	<key>group.info.settingsEntry</key>
-	<string>Group settings</string>
+	<string>グループ設定</string>
 	<key>group.info.title</key>
-	<string>Group info</string>
+	<string>グループ情報</string>
 	<key>group.info.warnings</key>
-	<string>Alerts</string>
+	<string>警告</string>
 	<key>group.invite.contactsButton</key>
-	<string>Invite contacts</string>
+	<string>連絡先を招待</string>
 	<key>group.invite.contactsSend</key>
-	<string>Send invites</string>
+	<string>招待を送信</string>
 	<key>group.invite.contactsSent</key>
-	<string>Sent %d invites.</string>
+	<string>%d 件の招待を送信しました。</string>
 	<key>group.invite.contactsTitle</key>
-	<string>Invite contacts</string>
+	<string>連絡先を招待</string>
 	<key>group.invite.copied</key>
-	<string>Link copied</string>
+	<string>リンクをコピーしました</string>
 	<key>group.invite.copy</key>
-	<string>Copy link</string>
+	<string>リンクをコピー</string>
 	<key>group.invite.duration</key>
-	<string>Valid for</string>
+	<string>有効期間</string>
 	<key>group.invite.expired</key>
-	<string>Expired</string>
+	<string>期限切れ</string>
 	<key>group.invite.expires</key>
-	<string>Expires %1$@</string>
+	<string>%1$@ に期限切れ</string>
 	<key>group.invite.list</key>
-	<string>Invite links</string>
+	<string>招待リンク</string>
 	<key>group.invite.new</key>
-	<string>New link</string>
+	<string>新しいリンク</string>
 	<key>group.invite.qr</key>
-	<string>QR code</string>
+	<string>QR コード</string>
 	<key>group.invite.revoke</key>
-	<string>Revoke</string>
+	<string>取り消す</string>
 	<key>group.invite.revokeConfirm.body</key>
-	<string>People who haven't joined yet can no longer use it.</string>
+	<string>まだ参加していない人はこのリンクを使えなくなります。</string>
 	<key>group.invite.revokeConfirm.title</key>
-	<string>Revoke this link?</string>
+	<string>このリンクを取り消しますか？</string>
 	<key>group.invite.revoked</key>
-	<string>Revoked</string>
+	<string>取り消し済み</string>
 	<key>group.invite.secretNote</key>
-	<string>Anyone with this link can ask to join. Share it only with people you trust.</string>
+	<string>このリンクを知っている人は誰でも参加リクエストを送れます。信頼できる人にのみ共有してください。</string>
 	<key>group.invite.secretNoteOpen</key>
-	<string>Anyone with this link can join without approval. Share it only with people you trust.</string>
+	<string>このリンクを知っている人は誰でも承認なしで参加できます。信頼できる人にのみ共有してください。</string>
 	<key>group.invite.share</key>
-	<string>Share</string>
+	<string>共有</string>
 	<key>group.invite.title</key>
-	<string>Invite link</string>
+	<string>招待リンク</string>
 	<key>group.invite.uses</key>
-	<string>Uses</string>
+	<string>使用回数</string>
 	<key>group.invite.usesLeft</key>
-	<string>%1$lld of %2$lld uses left</string>
+	<string>残り %1$lld / %2$lld 回</string>
 	<key>group.join.cancelConfirm.action</key>
-	<string>Cancel request</string>
+	<string>リクエストをキャンセル</string>
 	<key>group.join.cancelConfirm.body</key>
-	<string>Your pending request to join this group will be cancelled.</string>
+	<string>このグループへの保留中の参加リクエストがキャンセルされます。</string>
 	<key>group.join.cancelConfirm.title</key>
-	<string>Cancel join request?</string>
+	<string>参加リクエストをキャンセルしますか？</string>
 	<key>group.join.field</key>
-	<string>Invite link</string>
+	<string>招待リンク</string>
 	<key>group.join.joined</key>
-	<string>You joined %1$@.</string>
+	<string>%1$@ に参加しました。</string>
 	<key>group.join.joinedUnnamed</key>
-	<string>You joined the group.</string>
+	<string>グループに参加しました。</string>
 	<key>group.join.joining</key>
-	<string>Joining…</string>
+	<string>参加中…</string>
 	<key>group.join.open</key>
-	<string>Open group</string>
+	<string>グループを開く</string>
 	<key>group.join.paste</key>
-	<string>Paste</string>
+	<string>ペースト</string>
 	<key>group.join.pending.admin</key>
-	<string>Request sent. An admin needs to approve it by %1$@.</string>
+	<string>リクエストを送信しました。%1$@ までに管理者の承認が必要です。</string>
 	<key>group.join.pending.online</key>
-	<string>Waiting for a member to come online. This can take until %1$@.</string>
+	<string>メンバーがオンラインになるのを待っています。最長で %1$@ までかかる場合があります。</string>
 	<key>group.join.pending.onlineNote</key>
-	<string>This group admits new members only while a member's device or an agent is online.</string>
+	<string>このグループは、メンバーのデバイスまたはエージェントがオンラインのときにのみ新しいメンバーを受け入れます。</string>
 	<key>group.join.pending.row</key>
-	<string>Waiting to join a group</string>
+	<string>グループへの参加を待機中</string>
 	<key>group.join.refused.alreadyMember</key>
-	<string>You're already in this group.</string>
+	<string>すでにこのグループに参加しています。</string>
 	<key>group.join.refused.generic</key>
-	<string>This invite can't be used.</string>
+	<string>この招待は使用できません。</string>
 	<key>group.join.refused.groupFull</key>
-	<string>This group is full.</string>
+	<string>このグループは満員です。</string>
 	<key>group.join.refused.inviteExpired</key>
-	<string>This invite expired on %1$@.</string>
+	<string>この招待は %1$@ に期限切れになりました。</string>
 	<key>group.join.refused.inviteInvalid</key>
-	<string>This invite can't be used. It may have expired, been used up or been revoked.</string>
+	<string>この招待は使用できません。期限切れ、使用回数上限、または取り消された可能性があります。</string>
 	<key>group.join.refused.linkInvalid</key>
-	<string>This link isn't a valid group invite.</string>
+	<string>このリンクは有効なグループ招待ではありません。</string>
 	<key>group.join.refused.queueFull</key>
-	<string>Too many people are waiting to join. Try again later.</string>
+	<string>参加待ちの人数が多すぎます。後でもう一度お試しください。</string>
 	<key>group.join.refused.rateLimited</key>
-	<string>Too many attempts. Try again in %1$@.</string>
+	<string>試行回数が多すぎます。%1$@ 後にもう一度お試しください。</string>
 	<key>group.join.refused.requestExpired</key>
-	<string>Your request wasn't accepted in time. Ask for a new invite.</string>
+	<string>リクエストが時間内に承認されませんでした。新しい招待を依頼してください。</string>
 	<key>group.join.submit</key>
-	<string>Join</string>
+	<string>参加</string>
 	<key>group.join.title</key>
-	<string>Join a group</string>
+	<string>グループに参加</string>
 	<key>group.leave</key>
 	<string>`{group_id}` → `{state: committed, log_seq}`</string>
 	<key>group.leave.body</key>
-	<string>You'll stop getting messages from this group. You need a new invite to join again.</string>
+	<string>このグループからのメッセージを受信しなくなります。再参加するには新しい招待が必要です。</string>
 	<key>group.leave.confirm</key>
-	<string>Leave</string>
+	<string>退出</string>
 	<key>group.leave.done</key>
-	<string>You left this group.</string>
+	<string>このグループから退出しました。</string>
 	<key>group.leave.owner</key>
-	<string>The owner can't leave the group.</string>
+	<string>オーナーはグループから退出できません。</string>
 	<key>group.leave.ownerTitle</key>
-	<string>Transfer or dissolve</string>
+	<string>譲渡または解散</string>
 	<key>group.leave.title</key>
-	<string>Leave this group?</string>
+	<string>このグループから退出しますか？</string>
 	<key>group.leave.transferFirst</key>
-	<string>Transfer ownership first</string>
+	<string>先にオーナー権限を譲渡</string>
 	<key>group.list.create</key>
-	<string>New group</string>
+	<string>新しいグループ</string>
 	<key>group.list.empty</key>
-	<string>No groups yet</string>
+	<string>グループはまだありません</string>
 	<key>group.list.error</key>
-	<string>Couldn't load groups.</string>
+	<string>グループを読み込めませんでした。</string>
 	<key>group.list.join</key>
-	<string>Join with a link</string>
+	<string>リンクで参加</string>
 	<key>group.list.lastPostAttachment</key>
-	<string>Attachment</string>
+	<string>添付ファイル</string>
 	<key>group.list.loading</key>
-	<string>Loading groups…</string>
+	<string>グループを読み込み中…</string>
 	<key>group.list.offline</key>
-	<string>You're offline. Groups update when you reconnect.</string>
+	<string>オフラインです。再接続するとグループが更新されます。</string>
 	<key>group.list.retry</key>
-	<string>Try again</string>
+	<string>再試行</string>
 	<key>group.list.title</key>
-	<string>Groups</string>
+	<string>グループ</string>
 	<key>group.member.action.ban</key>
-	<string>Ban from group</string>
+	<string>グループから追放</string>
 	<key>group.member.action.busy</key>
-	<string>Another change is in progress. Try again when it's done.</string>
+	<string>別の変更が進行中です。完了してからもう一度お試しください。</string>
 	<key>group.member.action.makeAdmin</key>
-	<string>Make admin</string>
+	<string>管理者に設定</string>
 	<key>group.member.action.makeMember</key>
-	<string>Make regular member</string>
+	<string>一般メンバーにする</string>
 	<key>group.member.action.remove</key>
-	<string>Remove from group</string>
+	<string>グループから削除</string>
 	<key>group.member.action.updating</key>
-	<string>Updating…</string>
+	<string>更新中…</string>
 	<key>group.member.adminConfirm.body</key>
-	<string>Admins can approve requests, remove and ban members, change group settings and undo the latest change.</string>
+	<string>管理者はリクエストの承認、メンバーの削除と追放、グループ設定の変更、直前の変更の取り消しができます。</string>
 	<key>group.member.adminConfirm.confirm</key>
-	<string>Make admin</string>
+	<string>管理者に設定</string>
 	<key>group.member.adminConfirm.title</key>
-	<string>Make %1$@ an admin of %2$@?</string>
+	<string>%1$@ さんを %2$@ の管理者に設定しますか？</string>
 	<key>group.member.agentNote</key>
-	<string>This member is an agent.</string>
+	<string>このメンバーはエージェントです。</string>
 	<key>group.member.banConfirm.body</key>
-	<string>They're removed and can't join again, even with an invite.</string>
+	<string>削除され、招待があっても再参加できなくなります。</string>
 	<key>group.member.banConfirm.confirm</key>
-	<string>Ban</string>
+	<string>追放</string>
 	<key>group.member.banConfirm.title</key>
-	<string>Ban %1$@ from %2$@?</string>
+	<string>%1$@ さんを %2$@ から追放しますか？</string>
 	<key>group.member.demoteConfirm.body</key>
-	<string>They'll lose their admin rights in this group.</string>
+	<string>このグループでの管理者権限を失います。</string>
 	<key>group.member.demoteConfirm.confirm</key>
-	<string>Make member</string>
+	<string>メンバーにする</string>
 	<key>group.member.demoteConfirm.title</key>
-	<string>Make %1$@ a regular member of %2$@?</string>
+	<string>%1$@ さんを %2$@ の一般メンバーにしますか？</string>
 	<key>group.member.menu</key>
-	<string>Member actions</string>
+	<string>メンバー操作</string>
 	<key>group.member.removeConfirm.body</key>
-	<string>They can come back only with a new invite.</string>
+	<string>新しい招待がない限り戻れません。</string>
 	<key>group.member.removeConfirm.confirm</key>
-	<string>Remove</string>
+	<string>削除</string>
 	<key>group.member.removeConfirm.title</key>
-	<string>Remove %1$@ from %2$@?</string>
+	<string>%1$@ さんを %2$@ から削除しますか？</string>
 	<key>group.member.this</key>
-	<string>this member</string>
+	<string>このメンバー</string>
 	<key>group.members.loadingAll</key>
-	<string>Loading all members… %1$lld of %2$lld</string>
+	<string>すべてのメンバーを読み込み中… %1$lld / %2$lld</string>
 	<key>group.members.noResults</key>
-	<string>No members found</string>
+	<string>メンバーが見つかりません</string>
 	<key>group.members.pageError</key>
-	<string>Couldn't load more members.</string>
+	<string>メンバーをさらに読み込めませんでした。</string>
 	<key>group.members.search</key>
-	<string>Search members</string>
+	<string>メンバーを検索</string>
 	<key>group.members.section.admins</key>
-	<string>Admins</string>
+	<string>管理者</string>
 	<key>group.members.section.members</key>
-	<string>Members</string>
+	<string>メンバー</string>
 	<key>group.members.section.owner</key>
-	<string>Owner</string>
+	<string>オーナー</string>
 	<key>group.members.title</key>
-	<string>Members</string>
+	<string>メンバー</string>
 	<key>group.message.delete</key>
 	<string>`{group_id, post_id}` → `{state: committed, log_seq}` (assumed, Q10)</string>
 	<key>group.notice.hostIp.body</key>
-	<string>The group's node (%1$@) can see your network address. Messages stay end-to-end encrypted.</string>
+	<string>グループのノード（%1$@）はあなたのネットワークアドレスを確認できます。メッセージは引き続きエンドツーエンドで暗号化されます。</string>
 	<key>group.notice.hostIp.ok</key>
 	<string>OK</string>
 	<key>group.notice.hostIp.title</key>
-	<string>About this group's node</string>
+	<string>このグループのノードについて</string>
 	<key>group.push.all</key>
-	<string>All messages</string>
+	<string>すべてのメッセージ</string>
 	<key>group.push.failed</key>
-	<string>Couldn't change notifications. Try again.</string>
+	<string>通知設定を変更できませんでした。もう一度お試しください。</string>
 	<key>group.push.help</key>
-	<string>This applies only to this device.</string>
+	<string>この設定はこのデバイスにのみ適用されます。</string>
 	<key>group.push.mentionsReplies</key>
-	<string>Mentions and replies</string>
+	<string>メンションと返信</string>
 	<key>group.push.none</key>
-	<string>None</string>
+	<string>なし</string>
 	<key>group.push.saving</key>
-	<string>Saving…</string>
+	<string>保存中…</string>
 	<key>group.push.title</key>
-	<string>Notifications on this device</string>
+	<string>このデバイスでの通知</string>
 	<key>group.requests.adding</key>
-	<string>Adding to the group…</string>
+	<string>グループに追加中…</string>
 	<key>group.requests.approvalOff</key>
-	<string>Approval is off. People with a link join without a request.</string>
+	<string>承認制はオフです。リンクを持つ人はリクエストなしで参加できます。</string>
 	<key>group.requests.approve</key>
-	<string>Approve</string>
+	<string>承認</string>
 	<key>group.requests.approveConfirm.body</key>
-	<string>They'll be able to read new messages and see the member list.</string>
+	<string>新しいメッセージを読み、メンバー一覧を閲覧できるようになります。</string>
 	<key>group.requests.approveConfirm.confirm</key>
-	<string>Approve</string>
+	<string>承認</string>
 	<key>group.requests.approveConfirm.title</key>
-	<string>Let %1$@ join %2$@?</string>
+	<string>%1$@ さんの %2$@ への参加を許可しますか？</string>
 	<key>group.requests.approving</key>
-	<string>Approving…</string>
+	<string>承認中…</string>
 	<key>group.requests.decline</key>
-	<string>Decline</string>
+	<string>拒否</string>
 	<key>group.requests.declineConfirm.body</key>
-	<string>They won't be notified. The request is hidden for you and expires %@.</string>
+	<string>相手には通知されません。リクエストはあなたに非表示になり、%@ に期限切れになります。</string>
 	<key>group.requests.declineConfirm.confirm</key>
-	<string>Decline</string>
+	<string>拒否</string>
 	<key>group.requests.declineConfirm.title</key>
-	<string>Decline %@'s request?</string>
+	<string>%@ さんのリクエストを拒否しますか？</string>
 	<key>group.requests.declining</key>
-	<string>Declining…</string>
+	<string>拒否中…</string>
 	<key>group.requests.empty</key>
-	<string>No pending requests</string>
+	<string>保留中のリクエストはありません</string>
 	<key>group.requests.entryMore</key>
-	<string>More than %lld join requests</string>
+	<string>%lld 件以上の参加リクエスト</string>
 	<key>group.requests.expired</key>
-	<string>Expired</string>
+	<string>期限切れ</string>
 	<key>group.requests.expires</key>
-	<string>Expires %@</string>
+	<string>%@ に期限切れ</string>
 	<key>group.requests.loadError</key>
-	<string>Couldn't load requests.</string>
+	<string>リクエストを読み込めませんでした。</string>
 	<key>group.requests.pageError</key>
-	<string>Couldn't load more requests.</string>
+	<string>リクエストをさらに読み込めませんでした。</string>
 	<key>group.requests.requested</key>
-	<string>Asked %@</string>
+	<string>%@ にリクエスト</string>
 	<key>group.requests.retry</key>
-	<string>Try again</string>
+	<string>再試行</string>
 	<key>group.requests.title</key>
-	<string>Join requests</string>
+	<string>参加リクエスト</string>
 	<key>group.restore.connecting</key>
-	<string>Connecting…</string>
+	<string>接続中…</string>
 	<key>group.restore.contentRestored</key>
-	<string>Content restored — authorize this device</string>
+	<string>コンテンツを復元しました — このデバイスを承認してください</string>
 	<key>group.restore.joined</key>
-	<string>Joined</string>
+	<string>参加済み</string>
 	<key>group.restore.joining</key>
-	<string>Waiting for approval / Joining…</string>
+	<string>承認待ち / 参加中…</string>
 	<key>group.restore.needNewInvite</key>
-	<string>Account online — groups need a new invite</string>
+	<string>アカウントがオンラインになりました — グループには新しい招待が必要です</string>
 	<key>group.restore.ownerUnavailable</key>
-	<string>Owner authority unavailable — recreate the group</string>
+	<string>オーナー権限を利用できません — グループを作成し直してください</string>
 	<key>group.settings.approval</key>
-	<string>New members need approval</string>
+	<string>新しいメンバーに承認が必要</string>
 	<key>group.settings.approvalOffConfirm.body</key>
-	<string>Anyone with an invite link will join without an admin's approval. A join completes only while a member's device or an agent is online.</string>
+	<string>招待リンクを持つ人は誰でも管理者の承認なしで参加できるようになります。参加はメンバーのデバイスまたはエージェントがオンラインのときにのみ完了します。</string>
 	<key>group.settings.approvalOffConfirm.confirm</key>
-	<string>Turn off</string>
+	<string>オフにする</string>
 	<key>group.settings.approvalOffConfirm.title</key>
-	<string>Turn off approval?</string>
+	<string>承認制をオフにしますか？</string>
 	<key>group.settings.name</key>
-	<string>Group name</string>
+	<string>グループ名</string>
 	<key>group.settings.save</key>
-	<string>Save</string>
+	<string>保存</string>
 	<key>group.settings.saving</key>
-	<string>Saving…</string>
+	<string>保存中…</string>
 	<key>group.settings.title</key>
-	<string>Group settings</string>
+	<string>グループ設定</string>
 	<key>group.transfer.confirm.action</key>
-	<string>Transfer ownership</string>
+	<string>オーナー権限を譲渡</string>
 	<key>group.transfer.confirm.body</key>
-	<string>You will become an admin. %@ will be the owner and can dissolve the group.</string>
+	<string>あなたは管理者になります。%@ さんがオーナーとなり、グループを解散できるようになります。</string>
 	<key>group.transfer.confirm.title</key>
-	<string>Transfer ownership?</string>
+	<string>オーナー権限を譲渡しますか？</string>
 	<key>group.transfer.empty</key>
-	<string>No eligible members to transfer ownership to.</string>
+	<string>オーナー権限を譲渡できるメンバーがいません。</string>
 	<key>group.transfer.retry</key>
-	<string>Still working — tap to retry</string>
+	<string>処理中 — タップして再試行</string>
 	<key>group.transfer.subtitle</key>
-	<string>Choose an active member to become the new group owner.</string>
+	<string>新しいグループオーナーになるアクティブなメンバーを選択してください。</string>
 	<key>group.transfer.title</key>
-	<string>Transfer ownership</string>
+	<string>オーナー権限を譲渡</string>
 	<key>group.warning.hostIpVisible</key>
-	<string>The group's node (%1$@) can see your network address.</string>
+	<string>グループのノード（%1$@）はあなたのネットワークアドレスを確認できます。</string>
 </dict>
 </plist>

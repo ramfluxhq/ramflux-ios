@@ -13,7 +13,7 @@
 	<key>chat.attachment.typeSize</key>
 	<string>%1$@ · %2$@</string>
 	<key>chat.common.close</key>
-	<string>Close</string>
+	<string>Cerrar</string>
 	<key>chat.composer.cancel</key>
 	<string>Cancelar</string>
 	<key>chat.composer.placeholder</key>
@@ -81,11 +81,11 @@
 	<key>chat.gallery.title</key>
 	<string>Multimedia y archivos</string>
 	<key>chat.groupInvite.body</key>
-	<string>Tap to join this group with the invite link.</string>
+	<string>Toca para unirte a este grupo con el enlace de invitación.</string>
 	<key>chat.groupInvite.join</key>
-	<string>Join group</string>
+	<string>Unirse al grupo</string>
 	<key>chat.groupInvite.title</key>
-	<string>Group invite</string>
+	<string>Invitación al grupo</string>
 	<key>chat.loading</key>
 	<string>Cargando mensajes</string>
 	<key>chat.media.accessibility</key>
@@ -263,248 +263,248 @@
 	<key>common.action.reply</key>
 	<string>Responder</string>
 	<key>group.catchup.rejoining</key>
-	<string>Rejoining the group. A member's device or an agent needs to be online.</string>
+	<string>Volviendo a unirse al grupo. El dispositivo de un miembro o un agente debe estar en línea.</string>
 	<key>group.catchup.running</key>
-	<string>Catching up on messages… %1$lld of %2$lld</string>
+	<string>Poniéndose al día con los mensajes… %1$lld de %2$lld</string>
 	<key>group.catchup.runningIndeterminate</key>
-	<string>Catching up on messages…</string>
+	<string>Poniéndose al día con los mensajes…</string>
 	<key>group.catchup.skip</key>
-	<string>Skip</string>
+	<string>Omitir</string>
 	<key>group.delete.action</key>
-	<string>Delete for everyone</string>
+	<string>Eliminar para todos</string>
 	<key>group.delete.confirm</key>
-	<string>Delete</string>
+	<string>Eliminar</string>
 	<key>group.delete.deleting</key>
-	<string>Deleting…</string>
+	<string>Eliminando…</string>
 	<key>group.delete.title</key>
-	<string>Delete this message for everyone?</string>
+	<string>¿Eliminar este mensaje para todos?</string>
 	<key>group.error.generic</key>
-	<string>Something went wrong. Try again.</string>
+	<string>Algo salió mal. Inténtalo de nuevo.</string>
 	<key>group.error.groupFull</key>
-	<string>This group is full.</string>
+	<string>Este grupo está lleno.</string>
 	<key>group.error.hostUnreachable</key>
-	<string>Can't reach the group's node.</string>
+	<string>No se puede conectar con el nodo del grupo.</string>
 	<key>group.error.messageNotFound</key>
-	<string>This message no longer exists.</string>
+	<string>Este mensaje ya no existe.</string>
 	<key>group.error.notAdmin</key>
-	<string>Only admins can do this.</string>
+	<string>Solo los administradores pueden hacer esto.</string>
 	<key>group.error.notAuthor</key>
-	<string>You can only delete your own messages.</string>
+	<string>Solo puedes eliminar tus propios mensajes.</string>
 	<key>group.error.notMember</key>
-	<string>You're not a member of this group.</string>
+	<string>No eres miembro de este grupo.</string>
 	<key>group.error.notOwner</key>
-	<string>Only the owner can do this.</string>
+	<string>Solo el propietario puede hacer esto.</string>
 	<key>group.error.ownerProtected</key>
-	<string>This can't be done to the group owner.</string>
+	<string>No se puede hacer esto al propietario del grupo.</string>
 	<key>group.error.paced</key>
-	<string>Please wait until %1$@ and try again.</string>
+	<string>Espera hasta las %1$@ e inténtalo de nuevo.</string>
 	<key>group.error.rateLimited</key>
-	<string>You've reached the limit. Try again later.</string>
+	<string>Has alcanzado el límite. Inténtalo más tarde.</string>
 	<key>group.error.rejoinNeeded</key>
-	<string>This device needs to rejoin the group.</string>
+	<string>Este dispositivo necesita volver a unirse al grupo.</string>
 	<key>group.error.requestNotFound</key>
-	<string>This request is no longer pending.</string>
+	<string>Esta solicitud ya no está pendiente.</string>
 	<key>group.error.tierUnavailable</key>
-	<string>This group size isn't available.</string>
+	<string>Este tamaño de grupo no está disponible.</string>
 	<key>group.error.tooLarge</key>
-	<string>This is too large. The limit is %1$@.</string>
+	<string>Es demasiado grande. El límite es %1$@.</string>
 	<key>group.error.unavailable</key>
-	<string>Groups aren't available in this version yet.</string>
+	<string>Los grupos aún no están disponibles en esta versión.</string>
 	<key>group.error.unknownInvite</key>
-	<string>This invite doesn't exist.</string>
+	<string>Esta invitación no existe.</string>
 	<key>group.error.voidNotHead</key>
-	<string>Only the latest change can be undone.</string>
+	<string>Solo se puede deshacer el último cambio.</string>
 	<key>group.hint.agent.invite</key>
-	<string>Get invite link</string>
+	<string>Obtener enlace de invitación</string>
 	<key>group.hint.agent.mobile</key>
-	<string>You can add an agent from your desktop to keep the group open for joins.</string>
+	<string>Puedes añadir un agente desde tu escritorio para mantener el grupo abierto a nuevas uniones.</string>
 	<key>group.info.entry</key>
-	<string>Group info</string>
+	<string>Información del grupo</string>
 	<key>group.leave.done</key>
-	<string>You left this group.</string>
+	<string>Saliste de este grupo.</string>
 	<key>group.member.unnamed</key>
-	<string>Member</string>
+	<string>Miembro</string>
 	<key>group.members.you</key>
-	<string>You</string>
+	<string>Tú</string>
 	<key>group.mention.action</key>
-	<string>Mention</string>
+	<string>Mencionar</string>
 	<key>group.mention.title</key>
-	<string>Mention a member</string>
+	<string>Mencionar a un miembro</string>
 	<key>group.message.attachment</key>
-	<string>Attachment</string>
+	<string>Archivo adjunto</string>
 	<key>group.privacyDelay.eta</key>
-	<string>Messages you send now go out around %@.</string>
+	<string>Los mensajes que envíes ahora saldrán alrededor de %@.</string>
 	<key>group.privacyDelay.info</key>
-	<string>Messages are sent with a short random delay for privacy.</string>
+	<string>Los mensajes se envían con un breve retraso aleatorio por privacidad.</string>
 	<key>group.quota.commit</key>
-	<string>%1$lld of %2$lld group changes left today on this device</string>
+	<string>Quedan %1$lld de %2$lld cambios del grupo hoy en este dispositivo</string>
 	<key>group.quota.post</key>
-	<string>%1$lld of %2$lld messages left today</string>
+	<string>Quedan %1$lld de %2$lld mensajes hoy</string>
 	<key>group.quota.postFirstDay</key>
-	<string>First day: %1$lld of %2$lld messages left</string>
+	<string>Primer día: quedan %1$lld de %2$lld mensajes</string>
 	<key>group.quota.resets</key>
-	<string>Resets %@</string>
+	<string>Se restablece %@</string>
 	<key>group.send.delayed</key>
-	<string>Sends around %1$@ for privacy</string>
+	<string>Se envía alrededor de %1$@ por privacidad</string>
 	<key>group.send.failed</key>
-	<string>Not sent</string>
+	<string>No enviado</string>
 	<key>group.send.queued.catchingUp</key>
-	<string>Waiting until this device is up to date</string>
+	<string>Esperando a que este dispositivo se ponga al día</string>
 	<key>group.send.queued.fetchingTokens</key>
-	<string>Preparing to send</string>
+	<string>Preparando envío</string>
 	<key>group.send.queued.generic</key>
-	<string>Waiting to send</string>
+	<string>Esperando para enviar</string>
 	<key>group.send.queued.hostUnreachable</key>
-	<string>Waiting for the group's node</string>
+	<string>Esperando al nodo del grupo</string>
 	<key>group.send.rateLimited</key>
-	<string>Daily limit reached. You can send again at %1$@.</string>
+	<string>Límite diario alcanzado. Puedes volver a enviar a las %1$@.</string>
 	<key>group.send.rateLimited.noReset</key>
-	<string>Daily limit reached. Try again later.</string>
+	<string>Límite diario alcanzado. Inténtalo más tarde.</string>
 	<key>group.send.retry</key>
-	<string>Retry</string>
+	<string>Reintentar</string>
 	<key>group.send.sending</key>
-	<string>Sending…</string>
+	<string>Enviando…</string>
 	<key>group.skip.body</key>
-	<string>Messages in the skipped range can never be read on this device.</string>
+	<string>Los mensajes del intervalo omitido nunca podrán leerse en este dispositivo.</string>
 	<key>group.skip.bodyMore</key>
-	<string>Messages you already read stay. Your other devices keep what they have.</string>
+	<string>Los mensajes que ya leíste se conservan. Tus otros dispositivos mantienen lo que tienen.</string>
 	<key>group.skip.cancel</key>
-	<string>Keep catching up</string>
+	<string>Seguir sincronizando</string>
 	<key>group.skip.confirm</key>
-	<string>Skip</string>
+	<string>Omitir</string>
 	<key>group.skip.skipping</key>
-	<string>Skipping…</string>
+	<string>Omitiendo…</string>
 	<key>group.skip.title</key>
-	<string>Skip catching up?</string>
+	<string>¿Omitir la sincronización?</string>
 	<key>group.state.banned</key>
-	<string>You were banned from this group.</string>
+	<string>Fuiste vetado de este grupo.</string>
 	<key>group.state.dissolved</key>
-	<string>Group closed</string>
+	<string>Grupo cerrado</string>
 	<key>group.state.dissolvedBy</key>
-	<string>Group closed by %@</string>
+	<string>Grupo cerrado por %@</string>
 	<key>group.state.removed</key>
-	<string>You were removed from this group.</string>
+	<string>Fuiste eliminado de este grupo.</string>
 	<key>group.timeline.approvalOff</key>
-	<string>%1$@ turned off approval for new members</string>
+	<string>%1$@ desactivó la aprobación para nuevos miembros</string>
 	<key>group.timeline.approvalOn</key>
-	<string>%1$@ turned on approval for new members</string>
+	<string>%1$@ activó la aprobación para nuevos miembros</string>
 	<key>group.timeline.banned</key>
-	<string>%1$@ banned %2$@</string>
+	<string>%1$@ vetó a %2$@</string>
 	<key>group.timeline.bannedPassive</key>
-	<string>%1$@ was banned</string>
+	<string>%1$@ fue vetado</string>
 	<key>group.timeline.bannedYou</key>
-	<string>%1$@ banned you</string>
+	<string>%1$@ te vetó</string>
 	<key>group.timeline.deleted</key>
-	<string>Message deleted</string>
+	<string>Mensaje eliminado</string>
 	<key>group.timeline.floor</key>
-	<string>Earlier messages are not available on this device</string>
+	<string>Los mensajes anteriores no están disponibles en este dispositivo</string>
 	<key>group.timeline.joined</key>
-	<string>%1$@ joined</string>
+	<string>%1$@ se unió</string>
 	<key>group.timeline.left</key>
-	<string>%1$@ left</string>
+	<string>%1$@ salió</string>
 	<key>group.timeline.name</key>
-	<string>%1$@ changed the group name to %2$@</string>
+	<string>%1$@ cambió el nombre del grupo a %2$@</string>
 	<key>group.timeline.removed</key>
-	<string>%1$@ removed %2$@</string>
+	<string>%1$@ eliminó a %2$@</string>
 	<key>group.timeline.removedPassive</key>
-	<string>%1$@ was removed</string>
+	<string>%1$@ fue eliminado</string>
 	<key>group.timeline.removedYou</key>
-	<string>%1$@ removed you</string>
+	<string>%1$@ te eliminó</string>
 	<key>group.timeline.roleAdmin</key>
-	<string>%1$@ made %2$@ an admin</string>
+	<string>%1$@ hizo administrador a %2$@</string>
 	<key>group.timeline.roleAdminYou</key>
-	<string>%1$@ made you an admin</string>
+	<string>%1$@ te hizo administrador</string>
 	<key>group.timeline.roleMember</key>
-	<string>%1$@ made %2$@ a member</string>
+	<string>%1$@ hizo miembro a %2$@</string>
 	<key>group.timeline.roleMemberYou</key>
-	<string>%1$@ made you a member</string>
+	<string>%1$@ te hizo miembro</string>
 	<key>group.timeline.updated</key>
-	<string>Group updated</string>
+	<string>Grupo actualizado</string>
 	<key>group.timeline.void</key>
-	<string>Change undone</string>
+	<string>Cambio deshecho</string>
 	<key>group.timeline.voidBy</key>
-	<string>%@ undid a change</string>
+	<string>%@ deshizo un cambio</string>
 	<key>group.void.action</key>
-	<string>Undo this change</string>
+	<string>Deshacer este cambio</string>
 	<key>group.void.body</key>
-	<string>The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while.</string>
+	<string>El grupo vuelve a como estaba antes de este cambio. Los miembros cuyos dispositivos ya lo aplicaron deberán volver a unirse al grupo. Esto ocurre automáticamente, pero puede tardar un poco.</string>
 	<key>group.void.confirm</key>
-	<string>Undo</string>
+	<string>Deshacer</string>
 	<key>group.void.title</key>
-	<string>Undo this change?</string>
+	<string>¿Deshacer este cambio?</string>
 	<key>group.void.undoing</key>
-	<string>Undoing…</string>
+	<string>Deshaciendo…</string>
 	<key>group.void.undone</key>
-	<string>Undone</string>
+	<string>Deshecho</string>
 	<key>group.warning.admissionNeedsOnline</key>
-	<string>New members can join only while a member's device or an agent is online.</string>
+	<string>Los nuevos miembros solo pueden unirse mientras el dispositivo de un miembro o un agente esté en línea.</string>
 	<key>group.warning.forkAlarm</key>
-	<string>This group's history has split. Messages may not reach everyone. Tell an admin.</string>
+	<string>El historial de este grupo se dividió. Es posible que los mensajes no lleguen a todos. Avisa a un administrador.</string>
 	<key>group.warning.generic</key>
-	<string>This group reported a problem.</string>
+	<string>Este grupo informó de un problema.</string>
 	<key>group.warning.headCommitRejected</key>
-	<string>Members' devices refused the latest group change. The group can't change again until it's undone.</string>
+	<string>Los dispositivos de los miembros rechazaron el último cambio del grupo. El grupo no puede volver a cambiar hasta deshacerlo.</string>
 	<key>group.warning.headCommitRejected.action</key>
-	<string>Undo the change</string>
+	<string>Deshacer el cambio</string>
 	<key>group.warning.hide</key>
-	<string>Hide</string>
+	<string>Ocultar</string>
 	<key>group.warning.hostUnusual</key>
-	<string>The group's node is behaving unusually. Messages may be delayed.</string>
+	<string>El nodo del grupo se comporta de forma inusual. Los mensajes pueden retrasarse.</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
-	<string>This device couldn't apply a group change. It is rejoining the group.</string>
+	<string>Este dispositivo no pudo aplicar un cambio del grupo. Está volviendo a unirse al grupo.</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>
-	<string>A change from this device was refused. It is rejoining the group.</string>
+	<string>Se rechazó un cambio de este dispositivo. Está volviendo a unirse al grupo.</string>
 	<key>group.warning.rejoinNeeded.generic</key>
-	<string>This device needs to rejoin the group to read new messages.</string>
+	<string>Este dispositivo necesita volver a unirse al grupo para leer mensajes nuevos.</string>
 	<key>group.warning.rejoinNeeded.pruned</key>
-	<string>This device was away too long and is rejoining the group. Messages from that time can't be read here.</string>
+	<string>Este dispositivo estuvo desconectado demasiado tiempo y está volviendo a unirse al grupo. Los mensajes de ese periodo no pueden leerse aquí.</string>
 	<key>group.warning.rejoinNeeded.stateLost</key>
-	<string>This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite.</string>
+	<string>Este dispositivo perdió sus claves para este grupo. Abre el grupo en tu otro dispositivo o pide a un miembro que envíe una nueva invitación.</string>
 	<key>group.warning.rejoinNeeded.welcomeExpired</key>
-	<string>This device's invitation to the group expired. It is rejoining the group.</string>
+	<string>La invitación de este dispositivo al grupo caducó. Está volviendo a unirse al grupo.</string>
 	<key>group.warning.undecryptable.show</key>
-	<string>Show</string>
+	<string>Mostrar</string>
 	<key>identity.accept.again</key>
-	<string>The identity changed again. Review it again.</string>
+	<string>La identidad volvió a cambiar. Revísala de nuevo.</string>
 	<key>identity.accept.already</key>
-	<string>This change was already handled.</string>
+	<string>Este cambio ya se gestionó.</string>
 	<key>identity.accept.failed</key>
-	<string>Couldn't accept the new identity. Try again.</string>
+	<string>No se pudo aceptar la nueva identidad. Inténtalo de nuevo.</string>
 	<key>identity.changed.banner</key>
-	<string>%@'s identity changed. Review it before you continue.</string>
+	<string>La identidad de %@ cambió. Revísala antes de continuar.</string>
 	<key>identity.changed.review</key>
-	<string>Review</string>
+	<string>Revisar</string>
 	<key>identity.send.blocked</key>
-	<string>Message not sent. %@'s identity changed. Review it before sending.</string>
+	<string>Mensaje no enviado. La identidad de %@ cambió. Revísala antes de enviar.</string>
 	<key>identity.sheet.accept</key>
-	<string>Accept new identity</string>
+	<string>Aceptar nueva identidad</string>
 	<key>identity.sheet.body</key>
-	<string>%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way.</string>
+	<string>%@ ahora usa una nueva identidad. Esto ocurre al reinstalar, restaurar o cambiar de dispositivo, pero también puede significar que alguien intenta apropiarse de la cuenta. Acéptala solo si esperabas este cambio o lo confirmaste con esa persona por otra vía.</string>
 	<key>identity.sheet.later</key>
-	<string>Not now</string>
+	<string>Ahora no</string>
 	<key>identity.sheet.title</key>
-	<string>New identity for %@</string>
+	<string>Nueva identidad de %@</string>
 	<key>identity.sheet.waiting</key>
-	<string>Waiting for the new identity…</string>
+	<string>Esperando la nueva identidad…</string>
 	<key>identity.state.changed</key>
-	<string>Identity changed</string>
+	<string>La identidad cambió</string>
 	<key>identity.state.tofu</key>
-	<string>Identity seen first on this device</string>
+	<string>Identidad vista por primera vez en este dispositivo</string>
 	<key>identity.state.verified</key>
-	<string>Verified</string>
+	<string>Verificado</string>
 	<key>identity.timeline.accepted</key>
-	<string>You accepted %@'s new identity</string>
+	<string>Aceptaste la nueva identidad de %@</string>
 	<key>identity.timeline.changed</key>
-	<string>%@'s identity changed</string>
+	<string>La identidad de %@ cambió</string>
 	<key>security.section.title</key>
-	<string>Encryption</string>
+	<string>Cifrado</string>
 	<key>security.state.ok</key>
-	<string>End-to-end encrypted</string>
+	<string>Cifrado de extremo a extremo</string>
 	<key>security.state.pending</key>
-	<string>Setting up encryption…</string>
+	<string>Configurando el cifrado…</string>
 	<key>security.state.re_established</key>
-	<string>Encryption was re-established</string>
+	<string>El cifrado se restableció</string>
 	<key>security.warning.fork_recovered</key>
-	<string>Encryption was re-established. Some messages may not have arrived.</string>
+	<string>El cifrado se restableció. Es posible que algunos mensajes no hayan llegado.</string>
 </dict>
 </plist>

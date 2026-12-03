@@ -39,6 +39,6 @@
 	<key>conversations.time.yesterday</key>
 	<string>Ayer</string>
 	<key>identity.state.changed</key>
-	<string>Identity changed</string>
+	<string>La identidad cambió</string>
 </dict>
 </plist>

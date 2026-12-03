@@ -281,9 +281,9 @@
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>利用できません</string>
 	<key>refusal.identity_change_pending</key>
-	<string>Message not sent. Review the new identity before sending.</string>
+	<string>メッセージは送信されませんでした。送信する前に新しい ID を確認してください。</string>
 	<key>refusal.identity_change_pending.title</key>
-	<string>Identity changed</string>
+	<string>ID が変更されました</string>
 	<key>refusal.internal</key>
 	<string>問題が発生しました。もう一度お試しください。</string>
 	<key>refusal.internal.title</key>

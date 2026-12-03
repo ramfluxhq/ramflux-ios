@@ -13,7 +13,7 @@
 	<key>chat.attachment.typeSize</key>
 	<string>%1$@・%2$@</string>
 	<key>chat.common.close</key>
-	<string>Close</string>
+	<string>閉じる</string>
 	<key>chat.composer.cancel</key>
 	<string>キャンセル</string>
 	<key>chat.composer.placeholder</key>
@@ -81,11 +81,11 @@
 	<key>chat.gallery.title</key>
 	<string>メディアとファイル</string>
 	<key>chat.groupInvite.body</key>
-	<string>Tap to join this group with the invite link.</string>
+	<string>タップして招待リンクからこのグループに参加します。</string>
 	<key>chat.groupInvite.join</key>
-	<string>Join group</string>
+	<string>グループに参加</string>
 	<key>chat.groupInvite.title</key>
-	<string>Group invite</string>
+	<string>グループ招待</string>
 	<key>chat.loading</key>
 	<string>メッセージを読み込み中</string>
 	<key>chat.media.accessibility</key>
@@ -263,248 +263,248 @@
 	<key>common.action.reply</key>
 	<string>返信</string>
 	<key>group.catchup.rejoining</key>
-	<string>Rejoining the group. A member's device or an agent needs to be online.</string>
+	<string>グループに再参加しています。メンバーのデバイスまたはエージェントがオンラインである必要があります。</string>
 	<key>group.catchup.running</key>
-	<string>Catching up on messages… %1$lld of %2$lld</string>
+	<string>メッセージを同期中… %1$lld / %2$lld</string>
 	<key>group.catchup.runningIndeterminate</key>
-	<string>Catching up on messages…</string>
+	<string>メッセージを同期中…</string>
 	<key>group.catchup.skip</key>
-	<string>Skip</string>
+	<string>スキップ</string>
 	<key>group.delete.action</key>
-	<string>Delete for everyone</string>
+	<string>全員から削除</string>
 	<key>group.delete.confirm</key>
-	<string>Delete</string>
+	<string>削除</string>
 	<key>group.delete.deleting</key>
-	<string>Deleting…</string>
+	<string>削除中…</string>
 	<key>group.delete.title</key>
-	<string>Delete this message for everyone?</string>
+	<string>このメッセージを全員から削除しますか？</string>
 	<key>group.error.generic</key>
-	<string>Something went wrong. Try again.</string>
+	<string>問題が発生しました。もう一度お試しください。</string>
 	<key>group.error.groupFull</key>
-	<string>This group is full.</string>
+	<string>このグループは満員です。</string>
 	<key>group.error.hostUnreachable</key>
-	<string>Can't reach the group's node.</string>
+	<string>グループのノードに接続できません。</string>
 	<key>group.error.messageNotFound</key>
-	<string>This message no longer exists.</string>
+	<string>このメッセージはもう存在しません。</string>
 	<key>group.error.notAdmin</key>
-	<string>Only admins can do this.</string>
+	<string>管理者のみがこの操作を行えます。</string>
 	<key>group.error.notAuthor</key>
-	<string>You can only delete your own messages.</string>
+	<string>削除できるのは自分のメッセージのみです。</string>
 	<key>group.error.notMember</key>
-	<string>You're not a member of this group.</string>
+	<string>あなたはこのグループのメンバーではありません。</string>
 	<key>group.error.notOwner</key>
-	<string>Only the owner can do this.</string>
+	<string>オーナーのみがこの操作を行えます。</string>
 	<key>group.error.ownerProtected</key>
-	<string>This can't be done to the group owner.</string>
+	<string>グループオーナーに対してこの操作はできません。</string>
 	<key>group.error.paced</key>
-	<string>Please wait until %1$@ and try again.</string>
+	<string>%1$@ まで待ってからもう一度お試しください。</string>
 	<key>group.error.rateLimited</key>
-	<string>You've reached the limit. Try again later.</string>
+	<string>上限に達しました。後でもう一度お試しください。</string>
 	<key>group.error.rejoinNeeded</key>
-	<string>This device needs to rejoin the group.</string>
+	<string>このデバイスはグループに再参加する必要があります。</string>
 	<key>group.error.requestNotFound</key>
-	<string>This request is no longer pending.</string>
+	<string>このリクエストは保留中ではなくなりました。</string>
 	<key>group.error.tierUnavailable</key>
-	<string>This group size isn't available.</string>
+	<string>このグループサイズは利用できません。</string>
 	<key>group.error.tooLarge</key>
-	<string>This is too large. The limit is %1$@.</string>
+	<string>サイズが大きすぎます。上限は %1$@ です。</string>
 	<key>group.error.unavailable</key>
-	<string>Groups aren't available in this version yet.</string>
+	<string>このバージョンではグループ機能はまだ利用できません。</string>
 	<key>group.error.unknownInvite</key>
-	<string>This invite doesn't exist.</string>
+	<string>この招待は存在しません。</string>
 	<key>group.error.voidNotHead</key>
-	<string>Only the latest change can be undone.</string>
+	<string>取り消せるのは直前の変更のみです。</string>
 	<key>group.hint.agent.invite</key>
-	<string>Get invite link</string>
+	<string>招待リンクを取得</string>
 	<key>group.hint.agent.mobile</key>
-	<string>You can add an agent from your desktop to keep the group open for joins.</string>
+	<string>デスクトップからエージェントを追加すると、いつでもグループに参加できる状態を保てます。</string>
 	<key>group.info.entry</key>
-	<string>Group info</string>
+	<string>グループ情報</string>
 	<key>group.leave.done</key>
-	<string>You left this group.</string>
+	<string>このグループから退出しました。</string>
 	<key>group.member.unnamed</key>
-	<string>Member</string>
+	<string>メンバー</string>
 	<key>group.members.you</key>
-	<string>You</string>
+	<string>あなた</string>
 	<key>group.mention.action</key>
-	<string>Mention</string>
+	<string>メンション</string>
 	<key>group.mention.title</key>
-	<string>Mention a member</string>
+	<string>メンバーをメンション</string>
 	<key>group.message.attachment</key>
-	<string>Attachment</string>
+	<string>添付ファイル</string>
 	<key>group.privacyDelay.eta</key>
-	<string>Messages you send now go out around %@.</string>
+	<string>今送信したメッセージは %@ ごろに送信されます。</string>
 	<key>group.privacyDelay.info</key>
-	<string>Messages are sent with a short random delay for privacy.</string>
+	<string>プライバシー保護のため、メッセージは短いランダムな遅延の後に送信されます。</string>
 	<key>group.quota.commit</key>
-	<string>%1$lld of %2$lld group changes left today on this device</string>
+	<string>このデバイスでの本日の残りグループ変更回数: %1$lld / %2$lld 回</string>
 	<key>group.quota.post</key>
-	<string>%1$lld of %2$lld messages left today</string>
+	<string>本日の残りメッセージ数: %1$lld / %2$lld 件</string>
 	<key>group.quota.postFirstDay</key>
-	<string>First day: %1$lld of %2$lld messages left</string>
+	<string>初日: 残り %1$lld / %2$lld 件</string>
 	<key>group.quota.resets</key>
-	<string>Resets %@</string>
+	<string>%@ にリセット</string>
 	<key>group.send.delayed</key>
-	<string>Sends around %1$@ for privacy</string>
+	<string>プライバシー保護のため %1$@ ごろに送信されます</string>
 	<key>group.send.failed</key>
-	<string>Not sent</string>
+	<string>未送信</string>
 	<key>group.send.queued.catchingUp</key>
-	<string>Waiting until this device is up to date</string>
+	<string>このデバイスの同期完了を待機中</string>
 	<key>group.send.queued.fetchingTokens</key>
-	<string>Preparing to send</string>
+	<string>送信を準備中</string>
 	<key>group.send.queued.generic</key>
-	<string>Waiting to send</string>
+	<string>送信待機中</string>
 	<key>group.send.queued.hostUnreachable</key>
-	<string>Waiting for the group's node</string>
+	<string>グループのノードを待機中</string>
 	<key>group.send.rateLimited</key>
-	<string>Daily limit reached. You can send again at %1$@.</string>
+	<string>1 日の上限に達しました。%1$@ に再び送信できます。</string>
 	<key>group.send.rateLimited.noReset</key>
-	<string>Daily limit reached. Try again later.</string>
+	<string>1 日の上限に達しました。後でもう一度お試しください。</string>
 	<key>group.send.retry</key>
-	<string>Retry</string>
+	<string>再試行</string>
 	<key>group.send.sending</key>
-	<string>Sending…</string>
+	<string>送信中…</string>
 	<key>group.skip.body</key>
-	<string>Messages in the skipped range can never be read on this device.</string>
+	<string>スキップした範囲のメッセージは、このデバイスでは二度と読むことができません。</string>
 	<key>group.skip.bodyMore</key>
-	<string>Messages you already read stay. Your other devices keep what they have.</string>
+	<string>すでに読んだメッセージは残ります。他のデバイスにある内容はそのまま保持されます。</string>
 	<key>group.skip.cancel</key>
-	<string>Keep catching up</string>
+	<string>同期を続ける</string>
 	<key>group.skip.confirm</key>
-	<string>Skip</string>
+	<string>スキップ</string>
 	<key>group.skip.skipping</key>
-	<string>Skipping…</string>
+	<string>スキップ中…</string>
 	<key>group.skip.title</key>
-	<string>Skip catching up?</string>
+	<string>同期をスキップしますか？</string>
 	<key>group.state.banned</key>
-	<string>You were banned from this group.</string>
+	<string>このグループから追放されました。</string>
 	<key>group.state.dissolved</key>
-	<string>Group closed</string>
+	<string>グループは閉鎖されました</string>
 	<key>group.state.dissolvedBy</key>
-	<string>Group closed by %@</string>
+	<string>%@ さんがグループを閉鎖しました</string>
 	<key>group.state.removed</key>
-	<string>You were removed from this group.</string>
+	<string>このグループから削除されました。</string>
 	<key>group.timeline.approvalOff</key>
-	<string>%1$@ turned off approval for new members</string>
+	<string>%1$@ さんが新規メンバーの承認制をオフにしました</string>
 	<key>group.timeline.approvalOn</key>
-	<string>%1$@ turned on approval for new members</string>
+	<string>%1$@ さんが新規メンバーの承認制をオンにしました</string>
 	<key>group.timeline.banned</key>
-	<string>%1$@ banned %2$@</string>
+	<string>%1$@ さんが %2$@ さんを追放しました</string>
 	<key>group.timeline.bannedPassive</key>
-	<string>%1$@ was banned</string>
+	<string>%1$@ さんが追放されました</string>
 	<key>group.timeline.bannedYou</key>
-	<string>%1$@ banned you</string>
+	<string>%1$@ さんがあなたを追放しました</string>
 	<key>group.timeline.deleted</key>
-	<string>Message deleted</string>
+	<string>メッセージが削除されました</string>
 	<key>group.timeline.floor</key>
-	<string>Earlier messages are not available on this device</string>
+	<string>これ以前のメッセージはこのデバイスでは利用できません</string>
 	<key>group.timeline.joined</key>
-	<string>%1$@ joined</string>
+	<string>%1$@ さんが参加しました</string>
 	<key>group.timeline.left</key>
-	<string>%1$@ left</string>
+	<string>%1$@ さんが退出しました</string>
 	<key>group.timeline.name</key>
-	<string>%1$@ changed the group name to %2$@</string>
+	<string>%1$@ さんがグループ名を「%2$@」に変更しました</string>
 	<key>group.timeline.removed</key>
-	<string>%1$@ removed %2$@</string>
+	<string>%1$@ さんが %2$@ さんを削除しました</string>
 	<key>group.timeline.removedPassive</key>
-	<string>%1$@ was removed</string>
+	<string>%1$@ さんが削除されました</string>
 	<key>group.timeline.removedYou</key>
-	<string>%1$@ removed you</string>
+	<string>%1$@ さんがあなたを削除しました</string>
 	<key>group.timeline.roleAdmin</key>
-	<string>%1$@ made %2$@ an admin</string>
+	<string>%1$@ さんが %2$@ さんを管理者に設定しました</string>
 	<key>group.timeline.roleAdminYou</key>
-	<string>%1$@ made you an admin</string>
+	<string>%1$@ さんがあなたを管理者に設定しました</string>
 	<key>group.timeline.roleMember</key>
-	<string>%1$@ made %2$@ a member</string>
+	<string>%1$@ さんが %2$@ さんを一般メンバーに変更しました</string>
 	<key>group.timeline.roleMemberYou</key>
-	<string>%1$@ made you a member</string>
+	<string>%1$@ さんがあなたを一般メンバーに変更しました</string>
 	<key>group.timeline.updated</key>
-	<string>Group updated</string>
+	<string>グループが更新されました</string>
 	<key>group.timeline.void</key>
-	<string>Change undone</string>
+	<string>変更が取り消されました</string>
 	<key>group.timeline.voidBy</key>
-	<string>%@ undid a change</string>
+	<string>%@ さんが変更を取り消しました</string>
 	<key>group.void.action</key>
-	<string>Undo this change</string>
+	<string>この変更を取り消す</string>
 	<key>group.void.body</key>
-	<string>The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while.</string>
+	<string>グループはこの変更前の状態に戻ります。すでにこの変更を適用したメンバーのデバイスは、グループへの再参加が必要です。これは自動的に行われますが、少し時間がかかる場合があります。</string>
 	<key>group.void.confirm</key>
-	<string>Undo</string>
+	<string>取り消す</string>
 	<key>group.void.title</key>
-	<string>Undo this change?</string>
+	<string>この変更を取り消しますか？</string>
 	<key>group.void.undoing</key>
-	<string>Undoing…</string>
+	<string>取り消し中…</string>
 	<key>group.void.undone</key>
-	<string>Undone</string>
+	<string>取り消しました</string>
 	<key>group.warning.admissionNeedsOnline</key>
-	<string>New members can join only while a member's device or an agent is online.</string>
+	<string>新しいメンバーは、既存メンバーのデバイスまたはエージェントがオンラインのときにのみ参加できます。</string>
 	<key>group.warning.forkAlarm</key>
-	<string>This group's history has split. Messages may not reach everyone. Tell an admin.</string>
+	<string>このグループの履歴が分岐しました。全員にメッセージが届かない可能性があります。管理者に伝えてください。</string>
 	<key>group.warning.generic</key>
-	<string>This group reported a problem.</string>
+	<string>このグループで問題が報告されました。</string>
 	<key>group.warning.headCommitRejected</key>
-	<string>Members' devices refused the latest group change. The group can't change again until it's undone.</string>
+	<string>メンバーのデバイスが最新のグループ変更を拒否しました。取り消すまでグループを変更できません。</string>
 	<key>group.warning.headCommitRejected.action</key>
-	<string>Undo the change</string>
+	<string>変更を取り消す</string>
 	<key>group.warning.hide</key>
-	<string>Hide</string>
+	<string>非表示</string>
 	<key>group.warning.hostUnusual</key>
-	<string>The group's node is behaving unusually. Messages may be delayed.</string>
+	<string>グループのノードの動作が不安定です。メッセージが遅れる場合があります。</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
-	<string>This device couldn't apply a group change. It is rejoining the group.</string>
+	<string>このデバイスでグループの変更を適用できませんでした。グループに再参加しています。</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>
-	<string>A change from this device was refused. It is rejoining the group.</string>
+	<string>このデバイスからの変更が拒否されました。グループに再参加しています。</string>
 	<key>group.warning.rejoinNeeded.generic</key>
-	<string>This device needs to rejoin the group to read new messages.</string>
+	<string>新しいメッセージを読むには、このデバイスをグループに再参加させる必要があります。</string>
 	<key>group.warning.rejoinNeeded.pruned</key>
-	<string>This device was away too long and is rejoining the group. Messages from that time can't be read here.</string>
+	<string>このデバイスは長期間オフラインだったため、グループに再参加しています。その期間のメッセージはここでは読めません。</string>
 	<key>group.warning.rejoinNeeded.stateLost</key>
-	<string>This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite.</string>
+	<string>このデバイスはこのグループの鍵を失いました。別のデバイスでグループを開くか、メンバーに新しい招待を依頼してください。</string>
 	<key>group.warning.rejoinNeeded.welcomeExpired</key>
-	<string>This device's invitation to the group expired. It is rejoining the group.</string>
+	<string>このデバイスのグループへの招待が期限切れになりました。グループに再参加しています。</string>
 	<key>group.warning.undecryptable.show</key>
-	<string>Show</string>
+	<string>表示</string>
 	<key>identity.accept.again</key>
-	<string>The identity changed again. Review it again.</string>
+	<string>ID が再び変更されました。もう一度確認してください。</string>
 	<key>identity.accept.already</key>
-	<string>This change was already handled.</string>
+	<string>この変更はすでに処理されました。</string>
 	<key>identity.accept.failed</key>
-	<string>Couldn't accept the new identity. Try again.</string>
+	<string>新しい ID を承認できませんでした。もう一度お試しください。</string>
 	<key>identity.changed.banner</key>
-	<string>%@'s identity changed. Review it before you continue.</string>
+	<string>%@ さんの ID が変更されました。続ける前に確認してください。</string>
 	<key>identity.changed.review</key>
-	<string>Review</string>
+	<string>確認</string>
 	<key>identity.send.blocked</key>
-	<string>Message not sent. %@'s identity changed. Review it before sending.</string>
+	<string>メッセージは送信されませんでした。%@ さんの ID が変更されています。送信する前に確認してください。</string>
 	<key>identity.sheet.accept</key>
-	<string>Accept new identity</string>
+	<string>新しい ID を承認</string>
 	<key>identity.sheet.body</key>
-	<string>%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way.</string>
+	<string>%@ さんは現在新しい ID を使用しています。再インストール、復元、または新しいデバイスへの移行時に発生しますが、他の誰かがアカウントを乗っ取ろうとしている可能性もあります。この変更に心当たりがある場合、または別の方法で本人に確認した場合にのみ承認してください。</string>
 	<key>identity.sheet.later</key>
-	<string>Not now</string>
+	<string>今はしない</string>
 	<key>identity.sheet.title</key>
-	<string>New identity for %@</string>
+	<string>%@ さんの新しい ID</string>
 	<key>identity.sheet.waiting</key>
-	<string>Waiting for the new identity…</string>
+	<string>新しい ID を待機中…</string>
 	<key>identity.state.changed</key>
-	<string>Identity changed</string>
+	<string>ID が変更されました</string>
 	<key>identity.state.tofu</key>
-	<string>Identity seen first on this device</string>
+	<string>このデバイスで最初に確認された ID</string>
 	<key>identity.state.verified</key>
-	<string>Verified</string>
+	<string>検証済み</string>
 	<key>identity.timeline.accepted</key>
-	<string>You accepted %@'s new identity</string>
+	<string>%@ さんの新しい ID を承認しました</string>
 	<key>identity.timeline.changed</key>
-	<string>%@'s identity changed</string>
+	<string>%@ さんの ID が変更されました</string>
 	<key>security.section.title</key>
-	<string>Encryption</string>
+	<string>暗号化</string>
 	<key>security.state.ok</key>
-	<string>End-to-end encrypted</string>
+	<string>エンドツーエンドで暗号化</string>
 	<key>security.state.pending</key>
-	<string>Setting up encryption…</string>
+	<string>暗号化を設定中…</string>
 	<key>security.state.re_established</key>
-	<string>Encryption was re-established</string>
+	<string>暗号化が再確立されました</string>
 	<key>security.warning.fork_recovered</key>
-	<string>Encryption was re-established. Some messages may not have arrived.</string>
+	<string>暗号化が再確立されました。一部のメッセージが届いていない可能性があります。</string>
 </dict>
 </plist>

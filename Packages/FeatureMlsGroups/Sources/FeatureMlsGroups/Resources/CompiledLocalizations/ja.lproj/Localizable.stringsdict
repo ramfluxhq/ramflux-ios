@@ -13,7 +13,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld agents</string>
+			<string>%lld 体のエージェント</string>
 		</dict>
 	</dict>
 	<key>group.info.members</key>
@@ -27,7 +27,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld members</string>
+			<string>%lld 人のメンバー</string>
 		</dict>
 	</dict>
 	<key>group.invite.duration.day</key>
@@ -41,7 +41,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld days</string>
+			<string>%lld 日</string>
 		</dict>
 	</dict>
 	<key>group.invite.maxUses</key>
@@ -55,7 +55,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>Up to %lld uses</string>
+			<string>最大 %lld 回使用</string>
 		</dict>
 	</dict>
 	<key>group.list.agents</key>
@@ -69,7 +69,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld agents</string>
+			<string>%lld 体のエージェント</string>
 		</dict>
 	</dict>
 	<key>group.list.members</key>
@@ -83,7 +83,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld members</string>
+			<string>%lld 人のメンバー</string>
 		</dict>
 	</dict>
 	<key>group.list.unread</key>
@@ -97,7 +97,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld unread</string>
+			<string>未読 %lld 件</string>
 		</dict>
 	</dict>
 	<key>group.members.devices</key>
@@ -111,7 +111,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld devices</string>
+			<string>%lld 台のデバイス</string>
 		</dict>
 	</dict>
 	<key>group.requests.entry</key>
@@ -125,7 +125,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld join requests</string>
+			<string>%lld 件の参加リクエスト</string>
 		</dict>
 	</dict>
 </dict>

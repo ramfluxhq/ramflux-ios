@@ -8848,26 +8848,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity changed"
+            "state": "translated",
+            "value": "La identidad cambió"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity changed"
+            "state": "translated",
+            "value": "ID が変更されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity changed"
+            "state": "translated",
+            "value": "신원이 변경됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "身份已更改"
+            "state": "translated",
+            "value": "身分已變更"
           }
         }
       }
@@ -8889,26 +8889,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Message not sent. Review the new identity before sending."
+            "state": "translated",
+            "value": "Mensaje no enviado. Revisa la nueva identidad antes de enviar."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Message not sent. Review the new identity before sending."
+            "state": "translated",
+            "value": "メッセージは送信されませんでした。送信する前に新しい ID を確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Message not sent. Review the new identity before sending."
+            "state": "translated",
+            "value": "메시지가 전송되지 않았습니다. 보내기 전에 새 신원을 확인하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "消息未发送。请先查看新身份再发送。"
+            "state": "translated",
+            "value": "訊息未傳送。請先檢視新身分再傳送。"
           }
         }
       }

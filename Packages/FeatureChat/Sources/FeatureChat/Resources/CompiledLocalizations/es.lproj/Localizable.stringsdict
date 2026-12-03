@@ -85,11 +85,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>New members can send %lld messages on their first day.</string>
+			<string>Los nuevos miembros pueden enviar %lld mensajes en su primer día.</string>
 			<key>one</key>
-			<string>New members can send %lld message on their first day.</string>
+			<string>Los nuevos miembros pueden enviar %lld mensaje en su primer día.</string>
 			<key>other</key>
-			<string>New members can send %lld messages on their first day.</string>
+			<string>Los nuevos miembros pueden enviar %lld mensajes en su primer día.</string>
 		</dict>
 	</dict>
 	<key>group.timeline.joinedMany</key>
@@ -103,11 +103,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%1$@ and %2$lld others joined</string>
+			<string>%1$@ y %2$lld más se unieron</string>
 			<key>one</key>
-			<string>%1$@ and %2$lld other joined</string>
+			<string>%1$@ y %2$lld más se unieron</string>
 			<key>other</key>
-			<string>%1$@ and %2$lld others joined</string>
+			<string>%1$@ y %2$lld más se unieron</string>
 		</dict>
 	</dict>
 	<key>group.timeline.leftMany</key>
@@ -121,11 +121,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%1$@ and %2$lld others left</string>
+			<string>%1$@ y %2$lld más salieron</string>
 			<key>one</key>
-			<string>%1$@ and %2$lld other left</string>
+			<string>%1$@ y %2$lld más salieron</string>
 			<key>other</key>
-			<string>%1$@ and %2$lld others left</string>
+			<string>%1$@ y %2$lld más salieron</string>
 		</dict>
 	</dict>
 	<key>group.timeline.undecryptable</key>
@@ -139,11 +139,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld messages can't be read on this device</string>
+			<string>%lld mensajes no pueden leerse en este dispositivo</string>
 			<key>one</key>
-			<string>%lld message can't be read on this device</string>
+			<string>%lld mensaje no puede leerse en este dispositivo</string>
 			<key>other</key>
-			<string>%lld messages can't be read on this device</string>
+			<string>%lld mensajes no pueden leerse en este dispositivo</string>
 		</dict>
 	</dict>
 	<key>group.warning.more</key>
@@ -157,11 +157,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld more alerts</string>
+			<string>%lld alertas más</string>
 			<key>one</key>
-			<string>%lld more alert</string>
+			<string>%lld alerta más</string>
 			<key>other</key>
-			<string>%lld more alerts</string>
+			<string>%lld alertas más</string>
 		</dict>
 	</dict>
 	<key>group.warning.undecryptable</key>
@@ -175,11 +175,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld messages can't be read on this device.</string>
+			<string>%lld mensajes no pueden leerse en este dispositivo.</string>
 			<key>one</key>
-			<string>%lld message can't be read on this device.</string>
+			<string>%lld mensaje no puede leerse en este dispositivo.</string>
 			<key>other</key>
-			<string>%lld messages can't be read on this device.</string>
+			<string>%lld mensajes no pueden leerse en este dispositivo.</string>
 		</dict>
 	</dict>
 	<key>security.devices</key>
@@ -193,11 +193,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld devices</string>
+			<string>%lld dispositivos</string>
 			<key>one</key>
-			<string>%lld device</string>
+			<string>%lld dispositivo</string>
 			<key>other</key>
-			<string>%lld devices</string>
+			<string>%lld dispositivos</string>
 		</dict>
 	</dict>
 </dict>

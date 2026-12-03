@@ -69,7 +69,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>新成员第一天最多可发送 %lld 条消息。</string>
+			<string>新成員第一天最多可傳送 %lld 則訊息。</string>
 		</dict>
 	</dict>
 	<key>group.timeline.joinedMany</key>
@@ -83,7 +83,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%1$@ 和其他 %2$lld 人加入了群组</string>
+			<string>%1$@ 和其他 %2$lld 人加入了群組</string>
 		</dict>
 	</dict>
 	<key>group.timeline.leftMany</key>
@@ -97,7 +97,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%1$@ 和其他 %2$lld 人退出了群组</string>
+			<string>%1$@ 和其他 %2$lld 人退出了群組</string>
 		</dict>
 	</dict>
 	<key>group.timeline.undecryptable</key>
@@ -111,7 +111,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 条消息无法在本设备上阅读</string>
+			<string>%lld 則訊息無法在此裝置上閱讀</string>
 		</dict>
 	</dict>
 	<key>group.warning.more</key>
@@ -125,7 +125,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>另有 %lld 条提醒</string>
+			<string>另有 %lld 則提醒</string>
 		</dict>
 	</dict>
 	<key>group.warning.undecryptable</key>
@@ -139,7 +139,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 条消息无法在本设备上阅读。</string>
+			<string>%lld 則訊息無法在此裝置上閱讀。</string>
 		</dict>
 	</dict>
 	<key>security.devices</key>
@@ -153,7 +153,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 台设备</string>
+			<string>%lld 台裝置</string>
 		</dict>
 	</dict>
 </dict>

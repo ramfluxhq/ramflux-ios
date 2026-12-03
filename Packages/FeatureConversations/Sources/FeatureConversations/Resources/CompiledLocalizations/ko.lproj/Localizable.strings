@@ -39,6 +39,6 @@
 	<key>conversations.time.yesterday</key>
 	<string>어제</string>
 	<key>identity.state.changed</key>
-	<string>Identity changed</string>
+	<string>신원이 변경됨</string>
 </dict>
 </plist>

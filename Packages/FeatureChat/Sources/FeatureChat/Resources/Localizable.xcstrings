@@ -838,26 +838,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Close"
+            "state": "translated",
+            "value": "Cerrar"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Close"
+            "state": "translated",
+            "value": "閉じる"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Close"
+            "state": "translated",
+            "value": "닫기"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "关闭"
+            "state": "translated",
+            "value": "關閉"
           }
         }
       }
@@ -3717,26 +3717,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group info"
+            "state": "translated",
+            "value": "Información del grupo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group info"
+            "state": "translated",
+            "value": "グループ情報"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group info"
+            "state": "translated",
+            "value": "그룹 정보"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "群组信息"
+            "state": "translated",
+            "value": "群組資訊"
           }
         }
       }
@@ -5644,26 +5644,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@'s identity changed. Review it before you continue."
+            "state": "translated",
+            "value": "La identidad de %@ cambió. Revísala antes de continuar."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@'s identity changed. Review it before you continue."
+            "state": "translated",
+            "value": "%@ さんの ID が変更されました。続ける前に確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@'s identity changed. Review it before you continue."
+            "state": "translated",
+            "value": "%@ 님의 신원이 변경되었습니다. 계속하기 전에 확인하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ 的身份已更改。请先查看再继续。"
+            "state": "translated",
+            "value": "%@ 的身分已變更。請先檢視再繼續。"
           }
         }
       }
@@ -5685,26 +5685,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Review"
+            "state": "translated",
+            "value": "Revisar"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Review"
+            "state": "translated",
+            "value": "確認"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Review"
+            "state": "translated",
+            "value": "확인"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "查看"
+            "state": "translated",
+            "value": "檢視"
           }
         }
       }
@@ -5726,26 +5726,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "New identity for %@"
+            "state": "translated",
+            "value": "Nueva identidad de %@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "New identity for %@"
+            "state": "translated",
+            "value": "%@ さんの新しい ID"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "New identity for %@"
+            "state": "translated",
+            "value": "%@ 님의 새 신원"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ 的新身份"
+            "state": "translated",
+            "value": "%@ 的新身分"
           }
         }
       }
@@ -5767,26 +5767,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way."
+            "state": "translated",
+            "value": "%@ ahora usa una nueva identidad. Esto ocurre al reinstalar, restaurar o cambiar de dispositivo, pero también puede significar que alguien intenta apropiarse de la cuenta. Acéptala solo si esperabas este cambio o lo confirmaste con esa persona por otra vía."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way."
+            "state": "translated",
+            "value": "%@ さんは現在新しい ID を使用しています。再インストール、復元、または新しいデバイスへの移行時に発生しますが、他の誰かがアカウントを乗っ取ろうとしている可能性もあります。この変更に心当たりがある場合、または別の方法で本人に確認した場合にのみ承認してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way."
+            "state": "translated",
+            "value": "%@ 님이 이제 새 신원을 사용합니다. 앱을 다시 설치하거나 복원하거나 새 기기로 옮길 때 발생하지만, 다른 사람이 계정을 탈취하려 할 때도 나타날 수 있습니다. 예상된 변경이거나 다른 방법으로 본인에게 확인한 경우에만 수락하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ 现在使用新的身份。重装、恢复或换用新设备时会出现这种情况，但也可能是有人试图接管该账户。只有在你预料到这一变化，或已通过其他方式与对方确认后才接受。"
+            "state": "translated",
+            "value": "%@ 目前使用新的身分。重新安裝、還原或換用新裝置時會出現這種情況，但也可能代表有人試圖接管此帳號。只有在你預期會有此變更，或已透過其他方式向對方確認後才接受。"
           }
         }
       }
@@ -5808,26 +5808,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Accept new identity"
+            "state": "translated",
+            "value": "Aceptar nueva identidad"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Accept new identity"
+            "state": "translated",
+            "value": "新しい ID を承認"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Accept new identity"
+            "state": "translated",
+            "value": "새 신원 수락"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "接受新身份"
+            "state": "translated",
+            "value": "接受新身分"
           }
         }
       }
@@ -5849,26 +5849,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Not now"
+            "state": "translated",
+            "value": "Ahora no"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Not now"
+            "state": "translated",
+            "value": "今はしない"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Not now"
+            "state": "translated",
+            "value": "나중에"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "暂不"
+            "state": "translated",
+            "value": "稍後再說"
           }
         }
       }
@@ -5890,26 +5890,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting for the new identity…"
+            "state": "translated",
+            "value": "Esperando la nueva identidad…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting for the new identity…"
+            "state": "translated",
+            "value": "新しい ID を待機中…"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting for the new identity…"
+            "state": "translated",
+            "value": "새 신원을 기다리는 중…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在等待新身份…"
+            "state": "translated",
+            "value": "正在等待新身分…"
           }
         }
       }
@@ -5931,26 +5931,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This change was already handled."
+            "state": "translated",
+            "value": "Este cambio ya se gestionó."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This change was already handled."
+            "state": "translated",
+            "value": "この変更はすでに処理されました。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This change was already handled."
+            "state": "translated",
+            "value": "이 변경 사항은 이미 처리되었습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "此更改已处理。"
+            "state": "translated",
+            "value": "此變更已處理。"
           }
         }
       }
@@ -5972,26 +5972,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The identity changed again. Review it again."
+            "state": "translated",
+            "value": "La identidad volvió a cambiar. Revísala de nuevo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The identity changed again. Review it again."
+            "state": "translated",
+            "value": "ID が再び変更されました。もう一度確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The identity changed again. Review it again."
+            "state": "translated",
+            "value": "신원이 다시 변경되었습니다. 다시 확인하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "身份再次更改。请重新查看。"
+            "state": "translated",
+            "value": "身分再次變更。請重新檢視。"
           }
         }
       }
@@ -6013,26 +6013,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Couldn't accept the new identity. Try again."
+            "state": "translated",
+            "value": "No se pudo aceptar la nueva identidad. Inténtalo de nuevo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Couldn't accept the new identity. Try again."
+            "state": "translated",
+            "value": "新しい ID を承認できませんでした。もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Couldn't accept the new identity. Try again."
+            "state": "translated",
+            "value": "새 신원을 수락하지 못했습니다. 다시 시도하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "无法接受新身份。请重试。"
+            "state": "translated",
+            "value": "無法接受新身分。請再試一次。"
           }
         }
       }
@@ -6054,26 +6054,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Message not sent. %@'s identity changed. Review it before sending."
+            "state": "translated",
+            "value": "Mensaje no enviado. La identidad de %@ cambió. Revísala antes de enviar."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Message not sent. %@'s identity changed. Review it before sending."
+            "state": "translated",
+            "value": "メッセージは送信されませんでした。%@ さんの ID が変更されています。送信する前に確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Message not sent. %@'s identity changed. Review it before sending."
+            "state": "translated",
+            "value": "메시지가 전송되지 않았습니다. %@ 님의 신원이 변경되었습니다. 보내기 전에 확인하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "消息未发送。%@ 的身份已更改，请先查看再发送。"
+            "state": "translated",
+            "value": "訊息未傳送。%@ 的身分已變更，請先檢視再傳送。"
           }
         }
       }
@@ -6095,26 +6095,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Verified"
+            "state": "translated",
+            "value": "Verificado"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Verified"
+            "state": "translated",
+            "value": "検証済み"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Verified"
+            "state": "translated",
+            "value": "확인됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "已验证"
+            "state": "translated",
+            "value": "已驗證"
           }
         }
       }
@@ -6136,26 +6136,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity seen first on this device"
+            "state": "translated",
+            "value": "Identidad vista por primera vez en este dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity seen first on this device"
+            "state": "translated",
+            "value": "このデバイスで最初に確認された ID"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity seen first on this device"
+            "state": "translated",
+            "value": "이 기기에서 처음 확인된 신원"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "首次在此设备上见到此身份"
+            "state": "translated",
+            "value": "首次在此裝置上見到的身分"
           }
         }
       }
@@ -6177,26 +6177,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity changed"
+            "state": "translated",
+            "value": "La identidad cambió"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity changed"
+            "state": "translated",
+            "value": "ID が変更されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity changed"
+            "state": "translated",
+            "value": "신원이 변경됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "身份已更改"
+            "state": "translated",
+            "value": "身分已變更"
           }
         }
       }
@@ -6218,26 +6218,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@'s identity changed"
+            "state": "translated",
+            "value": "La identidad de %@ cambió"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@'s identity changed"
+            "state": "translated",
+            "value": "%@ さんの ID が変更されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@'s identity changed"
+            "state": "translated",
+            "value": "%@ 님의 신원이 변경되었습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ 的身份已更改"
+            "state": "translated",
+            "value": "%@ 的身分已變更"
           }
         }
       }
@@ -6259,26 +6259,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You accepted %@'s new identity"
+            "state": "translated",
+            "value": "Aceptaste la nueva identidad de %@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You accepted %@'s new identity"
+            "state": "translated",
+            "value": "%@ さんの新しい ID を承認しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You accepted %@'s new identity"
+            "state": "translated",
+            "value": "%@ 님의 새 신원을 수락했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "你已接受 %@ 的新身份"
+            "state": "translated",
+            "value": "你已接受 %@ 的新身分"
           }
         }
       }
@@ -6300,25 +6300,25 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Encryption"
+            "state": "translated",
+            "value": "Cifrado"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Encryption"
+            "state": "translated",
+            "value": "暗号化"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Encryption"
+            "state": "translated",
+            "value": "암호화"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "加密"
           }
         }
@@ -6341,26 +6341,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "End-to-end encrypted"
+            "state": "translated",
+            "value": "Cifrado de extremo a extremo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "End-to-end encrypted"
+            "state": "translated",
+            "value": "エンドツーエンドで暗号化"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "End-to-end encrypted"
+            "state": "translated",
+            "value": "종단 간 암호화됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "端到端加密"
+            "state": "translated",
+            "value": "端對端加密"
           }
         }
       }
@@ -6382,25 +6382,25 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Setting up encryption…"
+            "state": "translated",
+            "value": "Configurando el cifrado…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Setting up encryption…"
+            "state": "translated",
+            "value": "暗号化を設定中…"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Setting up encryption…"
+            "state": "translated",
+            "value": "암호화 설정 중…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "正在建立加密…"
           }
         }
@@ -6423,25 +6423,25 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Encryption was re-established"
+            "state": "translated",
+            "value": "El cifrado se restableció"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Encryption was re-established"
+            "state": "translated",
+            "value": "暗号化が再確立されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Encryption was re-established"
+            "state": "translated",
+            "value": "암호화가 다시 설정됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "加密已重新建立"
           }
         }
@@ -6485,20 +6485,20 @@
             "plural": {
               "many": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld devices"
+                  "state": "translated",
+                  "value": "%lld dispositivos"
                 }
               },
               "one": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld device"
+                  "state": "translated",
+                  "value": "%lld dispositivo"
                 }
               },
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld devices"
+                  "state": "translated",
+                  "value": "%lld dispositivos"
                 }
               }
             }
@@ -6509,8 +6509,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld devices"
+                  "state": "translated",
+                  "value": "%lld 台のデバイス"
                 }
               }
             }
@@ -6521,8 +6521,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld devices"
+                  "state": "translated",
+                  "value": "기기 %lld대"
                 }
               }
             }
@@ -6533,8 +6533,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld 台设备"
+                  "state": "translated",
+                  "value": "%lld 台裝置"
                 }
               }
             }
@@ -6559,26 +6559,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Encryption was re-established. Some messages may not have arrived."
+            "state": "translated",
+            "value": "El cifrado se restableció. Es posible que algunos mensajes no hayan llegado."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Encryption was re-established. Some messages may not have arrived."
+            "state": "translated",
+            "value": "暗号化が再確立されました。一部のメッセージが届いていない可能性があります。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Encryption was re-established. Some messages may not have arrived."
+            "state": "translated",
+            "value": "암호화가 다시 설정되었습니다. 일부 메시지가 도착하지 않았을 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "加密已重新建立。部分消息可能未送达。"
+            "state": "translated",
+            "value": "加密已重新建立。部分訊息可能尚未送達。"
           }
         }
       }
@@ -6600,26 +6600,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Delete for everyone"
+            "state": "translated",
+            "value": "Eliminar para todos"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Delete for everyone"
+            "state": "translated",
+            "value": "全員から削除"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Delete for everyone"
+            "state": "translated",
+            "value": "모두에게서 삭제"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "为所有人删除"
+            "state": "translated",
+            "value": "為所有人刪除"
           }
         }
       }
@@ -6641,26 +6641,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Delete"
+            "state": "translated",
+            "value": "Eliminar"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Delete"
+            "state": "translated",
+            "value": "削除"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Delete"
+            "state": "translated",
+            "value": "삭제"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "删除"
+            "state": "translated",
+            "value": "刪除"
           }
         }
       }
@@ -6682,26 +6682,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Deleting…"
+            "state": "translated",
+            "value": "Eliminando…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Deleting…"
+            "state": "translated",
+            "value": "削除中…"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Deleting…"
+            "state": "translated",
+            "value": "삭제 중…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在删除…"
+            "state": "translated",
+            "value": "正在刪除…"
           }
         }
       }
@@ -6723,26 +6723,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Delete this message for everyone?"
+            "state": "translated",
+            "value": "¿Eliminar este mensaje para todos?"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Delete this message for everyone?"
+            "state": "translated",
+            "value": "このメッセージを全員から削除しますか？"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Delete this message for everyone?"
+            "state": "translated",
+            "value": "이 메시지를 모두에게서 삭제할까요?"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "要为所有人删除这条消息吗？"
+            "state": "translated",
+            "value": "要為所有人刪除這則訊息嗎？"
           }
         }
       }
@@ -6764,26 +6764,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Something went wrong. Try again."
+            "state": "translated",
+            "value": "Algo salió mal. Inténtalo de nuevo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Something went wrong. Try again."
+            "state": "translated",
+            "value": "問題が発生しました。もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Something went wrong. Try again."
+            "state": "translated",
+            "value": "문제가 발생했습니다. 다시 시도하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "出了点问题。请重试。"
+            "state": "translated",
+            "value": "發生問題。請再試一次。"
           }
         }
       }
@@ -6805,26 +6805,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group is full."
+            "state": "translated",
+            "value": "Este grupo está lleno."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group is full."
+            "state": "translated",
+            "value": "このグループは満員です。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group is full."
+            "state": "translated",
+            "value": "이 그룹이 가득 찼습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "此群组已满。"
+            "state": "translated",
+            "value": "此群組已滿。"
           }
         }
       }
@@ -6846,26 +6846,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Can't reach the group's node."
+            "state": "translated",
+            "value": "No se puede conectar con el nodo del grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Can't reach the group's node."
+            "state": "translated",
+            "value": "グループのノードに接続できません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Can't reach the group's node."
+            "state": "translated",
+            "value": "그룹 노드에 연결할 수 없습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "无法连接到群组节点。"
+            "state": "translated",
+            "value": "無法連線到群組節點。"
           }
         }
       }
@@ -6887,26 +6887,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This message no longer exists."
+            "state": "translated",
+            "value": "Este mensaje ya no existe."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This message no longer exists."
+            "state": "translated",
+            "value": "このメッセージはもう存在しません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This message no longer exists."
+            "state": "translated",
+            "value": "이 메시지는 더 이상 존재하지 않습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "此消息已不存在。"
+            "state": "translated",
+            "value": "此訊息已不存在。"
           }
         }
       }
@@ -6928,26 +6928,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Only admins can do this."
+            "state": "translated",
+            "value": "Solo los administradores pueden hacer esto."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Only admins can do this."
+            "state": "translated",
+            "value": "管理者のみがこの操作を行えます。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Only admins can do this."
+            "state": "translated",
+            "value": "관리자만 이 작업을 수행할 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "只有管理员可以执行此操作。"
+            "state": "translated",
+            "value": "只有管理員可以執行此操作。"
           }
         }
       }
@@ -6969,26 +6969,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You can only delete your own messages."
+            "state": "translated",
+            "value": "Solo puedes eliminar tus propios mensajes."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You can only delete your own messages."
+            "state": "translated",
+            "value": "削除できるのは自分のメッセージのみです。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You can only delete your own messages."
+            "state": "translated",
+            "value": "자신의 메시지만 삭제할 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "你只能删除自己的消息。"
+            "state": "translated",
+            "value": "你只能刪除自己的訊息。"
           }
         }
       }
@@ -7010,26 +7010,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You're not a member of this group."
+            "state": "translated",
+            "value": "No eres miembro de este grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You're not a member of this group."
+            "state": "translated",
+            "value": "あなたはこのグループのメンバーではありません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You're not a member of this group."
+            "state": "translated",
+            "value": "이 그룹의 구성원이 아닙니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "你不是此群组的成员。"
+            "state": "translated",
+            "value": "你不是此群組的成員。"
           }
         }
       }
@@ -7051,26 +7051,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This can't be done to the group owner."
+            "state": "translated",
+            "value": "No se puede hacer esto al propietario del grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This can't be done to the group owner."
+            "state": "translated",
+            "value": "グループオーナーに対してこの操作はできません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This can't be done to the group owner."
+            "state": "translated",
+            "value": "그룹 소유자에게는 이 작업을 수행할 수 없습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "无法对群主执行此操作。"
+            "state": "translated",
+            "value": "無法對群主執行此操作。"
           }
         }
       }
@@ -7092,26 +7092,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Please wait until %1$@ and try again."
+            "state": "translated",
+            "value": "Espera hasta las %1$@ e inténtalo de nuevo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Please wait until %1$@ and try again."
+            "state": "translated",
+            "value": "%1$@ まで待ってからもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Please wait until %1$@ and try again."
+            "state": "translated",
+            "value": "%1$@까지 기다린 후 다시 시도하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "请等到 %1$@ 后再试。"
+            "state": "translated",
+            "value": "請等到 %1$@ 後再試。"
           }
         }
       }
@@ -7133,26 +7133,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You've reached the limit. Try again later."
+            "state": "translated",
+            "value": "Has alcanzado el límite. Inténtalo más tarde."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You've reached the limit. Try again later."
+            "state": "translated",
+            "value": "上限に達しました。後でもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You've reached the limit. Try again later."
+            "state": "translated",
+            "value": "한도에 도달했습니다. 나중에 다시 시도하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "已达到上限。请稍后再试。"
+            "state": "translated",
+            "value": "已達到上限。請稍後再試。"
           }
         }
       }
@@ -7174,26 +7174,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device needs to rejoin the group."
+            "state": "translated",
+            "value": "Este dispositivo necesita volver a unirse al grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device needs to rejoin the group."
+            "state": "translated",
+            "value": "このデバイスはグループに再参加する必要があります。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device needs to rejoin the group."
+            "state": "translated",
+            "value": "이 기기는 그룹에 다시 참여해야 합니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "本设备需要重新加入群组。"
+            "state": "translated",
+            "value": "此裝置需要重新加入群組。"
           }
         }
       }
@@ -7215,26 +7215,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This request is no longer pending."
+            "state": "translated",
+            "value": "Esta solicitud ya no está pendiente."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This request is no longer pending."
+            "state": "translated",
+            "value": "このリクエストは保留中ではなくなりました。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This request is no longer pending."
+            "state": "translated",
+            "value": "이 요청은 더 이상 대기 중이 아닙니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "此申请已不在等待中。"
+            "state": "translated",
+            "value": "此申請已不在待處理狀態。"
           }
         }
       }
@@ -7256,26 +7256,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group size isn't available."
+            "state": "translated",
+            "value": "Este tamaño de grupo no está disponible."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group size isn't available."
+            "state": "translated",
+            "value": "このグループサイズは利用できません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group size isn't available."
+            "state": "translated",
+            "value": "이 그룹 규모는 사용할 수 없습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "此群组规模不可用。"
+            "state": "translated",
+            "value": "無法使用此群組規模。"
           }
         }
       }
@@ -7297,26 +7297,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This is too large. The limit is %1$@."
+            "state": "translated",
+            "value": "Es demasiado grande. El límite es %1$@."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This is too large. The limit is %1$@."
+            "state": "translated",
+            "value": "サイズが大きすぎます。上限は %1$@ です。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This is too large. The limit is %1$@."
+            "state": "translated",
+            "value": "크기가 너무 큽니다. 한도는 %1$@입니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "内容过大。上限为 %1$@。"
+            "state": "translated",
+            "value": "內容過大。上限為 %1$@。"
           }
         }
       }
@@ -7338,26 +7338,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Groups aren't available in this version yet."
+            "state": "translated",
+            "value": "Los grupos aún no están disponibles en esta versión."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Groups aren't available in this version yet."
+            "state": "translated",
+            "value": "このバージョンではグループ機能はまだ利用できません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Groups aren't available in this version yet."
+            "state": "translated",
+            "value": "이 버전에서는 그룹 기능을 아직 사용할 수 없습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "此版本暂不支持群组。"
+            "state": "translated",
+            "value": "此版本尚不支援群組。"
           }
         }
       }
@@ -7379,26 +7379,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This invite doesn't exist."
+            "state": "translated",
+            "value": "Esta invitación no existe."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This invite doesn't exist."
+            "state": "translated",
+            "value": "この招待は存在しません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This invite doesn't exist."
+            "state": "translated",
+            "value": "이 초대는 존재하지 않습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "此邀请不存在。"
+            "state": "translated",
+            "value": "此邀請不存在。"
           }
         }
       }
@@ -7420,26 +7420,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Only the latest change can be undone."
+            "state": "translated",
+            "value": "Solo se puede deshacer el último cambio."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Only the latest change can be undone."
+            "state": "translated",
+            "value": "取り消せるのは直前の変更のみです。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Only the latest change can be undone."
+            "state": "translated",
+            "value": "가장 최근 변경 사항만 실행 취소할 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "只能撤销最近一次更改。"
+            "state": "translated",
+            "value": "只能復原最近一次變更。"
           }
         }
       }
@@ -7461,26 +7461,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You left this group."
+            "state": "translated",
+            "value": "Saliste de este grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You left this group."
+            "state": "translated",
+            "value": "このグループから退出しました。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You left this group."
+            "state": "translated",
+            "value": "이 그룹에서 나갔습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "你已退出此群组。"
+            "state": "translated",
+            "value": "你已退出此群組。"
           }
         }
       }
@@ -7502,26 +7502,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Member"
+            "state": "translated",
+            "value": "Miembro"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Member"
+            "state": "translated",
+            "value": "メンバー"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Member"
+            "state": "translated",
+            "value": "구성원"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "成员"
+            "state": "translated",
+            "value": "成員"
           }
         }
       }
@@ -7543,25 +7543,25 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You"
+            "state": "translated",
+            "value": "Tú"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You"
+            "state": "translated",
+            "value": "あなた"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You"
+            "state": "translated",
+            "value": "나"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "你"
           }
         }
@@ -7584,25 +7584,25 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Mention"
+            "state": "translated",
+            "value": "Mencionar"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Mention"
+            "state": "translated",
+            "value": "メンション"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Mention"
+            "state": "translated",
+            "value": "멘션"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "提及"
           }
         }
@@ -7625,26 +7625,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Mention a member"
+            "state": "translated",
+            "value": "Mencionar a un miembro"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Mention a member"
+            "state": "translated",
+            "value": "メンバーをメンション"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Mention a member"
+            "state": "translated",
+            "value": "구성원 멘션"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "提及成员"
+            "state": "translated",
+            "value": "提及成員"
           }
         }
       }
@@ -7666,25 +7666,25 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attachment"
+            "state": "translated",
+            "value": "Archivo adjunto"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attachment"
+            "state": "translated",
+            "value": "添付ファイル"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attachment"
+            "state": "translated",
+            "value": "첨부 파일"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "附件"
           }
         }
@@ -7707,26 +7707,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Sends around %1$@ for privacy"
+            "state": "translated",
+            "value": "Se envía alrededor de %1$@ por privacidad"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Sends around %1$@ for privacy"
+            "state": "translated",
+            "value": "プライバシー保護のため %1$@ ごろに送信されます"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Sends around %1$@ for privacy"
+            "state": "translated",
+            "value": "개인정보 보호를 위해 %1$@경에 전송됩니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "为保护隐私，将在 %1$@ 左右发出"
+            "state": "translated",
+            "value": "為保護隱私，將於 %1$@ 左右傳送"
           }
         }
       }
@@ -7748,26 +7748,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Not sent"
+            "state": "translated",
+            "value": "No enviado"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Not sent"
+            "state": "translated",
+            "value": "未送信"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Not sent"
+            "state": "translated",
+            "value": "전송되지 않음"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "未发送"
+            "state": "translated",
+            "value": "未傳送"
           }
         }
       }
@@ -7789,26 +7789,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting until this device is up to date"
+            "state": "translated",
+            "value": "Esperando a que este dispositivo se ponga al día"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting until this device is up to date"
+            "state": "translated",
+            "value": "このデバイスの同期完了を待機中"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting until this device is up to date"
+            "state": "translated",
+            "value": "이 기기가 최신 상태가 될 때까지 기다리는 중"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在等待本设备同步完成"
+            "state": "translated",
+            "value": "正在等待此裝置同步完成"
           }
         }
       }
@@ -7830,26 +7830,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Preparing to send"
+            "state": "translated",
+            "value": "Preparando envío"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Preparing to send"
+            "state": "translated",
+            "value": "送信を準備中"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Preparing to send"
+            "state": "translated",
+            "value": "전송 준비 중"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在准备发送"
+            "state": "translated",
+            "value": "正在準備傳送"
           }
         }
       }
@@ -7871,26 +7871,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting to send"
+            "state": "translated",
+            "value": "Esperando para enviar"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting to send"
+            "state": "translated",
+            "value": "送信待機中"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting to send"
+            "state": "translated",
+            "value": "전송 대기 중"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "等待发送"
+            "state": "translated",
+            "value": "等待傳送"
           }
         }
       }
@@ -7912,26 +7912,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting for the group's node"
+            "state": "translated",
+            "value": "Esperando al nodo del grupo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting for the group's node"
+            "state": "translated",
+            "value": "グループのノードを待機中"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Waiting for the group's node"
+            "state": "translated",
+            "value": "그룹 노드를 기다리는 중"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在等待群组节点"
+            "state": "translated",
+            "value": "正在等待群組節點"
           }
         }
       }
@@ -7953,26 +7953,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Daily limit reached. You can send again at %1$@."
+            "state": "translated",
+            "value": "Límite diario alcanzado. Puedes volver a enviar a las %1$@."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Daily limit reached. You can send again at %1$@."
+            "state": "translated",
+            "value": "1 日の上限に達しました。%1$@ に再び送信できます。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Daily limit reached. You can send again at %1$@."
+            "state": "translated",
+            "value": "일일 한도에 도달했습니다. %1$@에 다시 보낼 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "已达到今日上限。你可以在 %1$@ 后再次发送。"
+            "state": "translated",
+            "value": "已達到今日上限。你可以在 %1$@ 後再次傳送。"
           }
         }
       }
@@ -8015,20 +8015,20 @@
             "plural": {
               "many": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "New members can send %lld messages on their first day."
+                  "state": "translated",
+                  "value": "Los nuevos miembros pueden enviar %lld mensajes en su primer día."
                 }
               },
               "one": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "New members can send %lld message on their first day."
+                  "state": "translated",
+                  "value": "Los nuevos miembros pueden enviar %lld mensaje en su primer día."
                 }
               },
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "New members can send %lld messages on their first day."
+                  "state": "translated",
+                  "value": "Los nuevos miembros pueden enviar %lld mensajes en su primer día."
                 }
               }
             }
@@ -8039,8 +8039,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "New members can send %lld messages on their first day."
+                  "state": "translated",
+                  "value": "新しいメンバーは初日に %lld 件までメッセージを送信できます。"
                 }
               }
             }
@@ -8051,8 +8051,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "New members can send %lld messages on their first day."
+                  "state": "translated",
+                  "value": "새 구성원은 첫날에 메시지를 %lld개까지 보낼 수 있습니다."
                 }
               }
             }
@@ -8063,8 +8063,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "新成员第一天最多可发送 %lld 条消息。"
+                  "state": "translated",
+                  "value": "新成員第一天最多可傳送 %lld 則訊息。"
                 }
               }
             }
@@ -8089,26 +8089,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Daily limit reached. Try again later."
+            "state": "translated",
+            "value": "Límite diario alcanzado. Inténtalo más tarde."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Daily limit reached. Try again later."
+            "state": "translated",
+            "value": "1 日の上限に達しました。後でもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Daily limit reached. Try again later."
+            "state": "translated",
+            "value": "일일 한도에 도달했습니다. 나중에 다시 시도하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "已达到今日上限。请稍后再试。"
+            "state": "translated",
+            "value": "已達到今日上限。請稍後再試。"
           }
         }
       }
@@ -8130,26 +8130,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Retry"
+            "state": "translated",
+            "value": "Reintentar"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Retry"
+            "state": "translated",
+            "value": "再試行"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Retry"
+            "state": "translated",
+            "value": "다시 시도"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "重试"
+            "state": "translated",
+            "value": "重試"
           }
         }
       }
@@ -8171,26 +8171,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Sending…"
+            "state": "translated",
+            "value": "Enviando…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Sending…"
+            "state": "translated",
+            "value": "送信中…"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Sending…"
+            "state": "translated",
+            "value": "전송 중…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在发送…"
+            "state": "translated",
+            "value": "正在傳送…"
           }
         }
       }
@@ -8212,26 +8212,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You were banned from this group."
+            "state": "translated",
+            "value": "Fuiste vetado de este grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You were banned from this group."
+            "state": "translated",
+            "value": "このグループから追放されました。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You were banned from this group."
+            "state": "translated",
+            "value": "이 그룹에서 차단되었습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "你已被此群组封禁。"
+            "state": "translated",
+            "value": "你已被此群組封鎖。"
           }
         }
       }
@@ -8253,26 +8253,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You were removed from this group."
+            "state": "translated",
+            "value": "Fuiste eliminado de este grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You were removed from this group."
+            "state": "translated",
+            "value": "このグループから削除されました。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You were removed from this group."
+            "state": "translated",
+            "value": "이 그룹에서 제외되었습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "你已被移出此群组。"
+            "state": "translated",
+            "value": "你已被移出此群組。"
           }
         }
       }
@@ -8294,26 +8294,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ turned off approval for new members"
+            "state": "translated",
+            "value": "%1$@ desactivó la aprobación para nuevos miembros"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ turned off approval for new members"
+            "state": "translated",
+            "value": "%1$@ さんが新規メンバーの承認制をオフにしました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ turned off approval for new members"
+            "state": "translated",
+            "value": "%1$@ 님이 새 구성원 승인을 껐습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 关闭了新成员审批"
+            "state": "translated",
+            "value": "%1$@ 關閉了新成員審核"
           }
         }
       }
@@ -8335,26 +8335,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ turned on approval for new members"
+            "state": "translated",
+            "value": "%1$@ activó la aprobación para nuevos miembros"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ turned on approval for new members"
+            "state": "translated",
+            "value": "%1$@ さんが新規メンバーの承認制をオンにしました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ turned on approval for new members"
+            "state": "translated",
+            "value": "%1$@ 님이 새 구성원 승인을 켰습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 开启了新成员审批"
+            "state": "translated",
+            "value": "%1$@ 開啟了新成員審核"
           }
         }
       }
@@ -8376,26 +8376,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ banned %2$@"
+            "state": "translated",
+            "value": "%1$@ vetó a %2$@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ banned %2$@"
+            "state": "translated",
+            "value": "%1$@ さんが %2$@ さんを追放しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ banned %2$@"
+            "state": "translated",
+            "value": "%1$@ 님이 %2$@ 님을 차단했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 封禁了 %2$@"
+            "state": "translated",
+            "value": "%1$@ 封鎖了 %2$@"
           }
         }
       }
@@ -8417,26 +8417,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ banned you"
+            "state": "translated",
+            "value": "%1$@ te vetó"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ banned you"
+            "state": "translated",
+            "value": "%1$@ さんがあなたを追放しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ banned you"
+            "state": "translated",
+            "value": "%1$@ 님이 나를 차단했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 封禁了你"
+            "state": "translated",
+            "value": "%1$@ 封鎖了你"
           }
         }
       }
@@ -8458,26 +8458,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ was banned"
+            "state": "translated",
+            "value": "%1$@ fue vetado"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ was banned"
+            "state": "translated",
+            "value": "%1$@ さんが追放されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ was banned"
+            "state": "translated",
+            "value": "%1$@ 님이 차단되었습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 被封禁"
+            "state": "translated",
+            "value": "%1$@ 已被封鎖"
           }
         }
       }
@@ -8499,26 +8499,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Message deleted"
+            "state": "translated",
+            "value": "Mensaje eliminado"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Message deleted"
+            "state": "translated",
+            "value": "メッセージが削除されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Message deleted"
+            "state": "translated",
+            "value": "메시지가 삭제됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "消息已删除"
+            "state": "translated",
+            "value": "訊息已刪除"
           }
         }
       }
@@ -8540,26 +8540,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Earlier messages are not available on this device"
+            "state": "translated",
+            "value": "Los mensajes anteriores no están disponibles en este dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Earlier messages are not available on this device"
+            "state": "translated",
+            "value": "これ以前のメッセージはこのデバイスでは利用できません"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Earlier messages are not available on this device"
+            "state": "translated",
+            "value": "이전 메시지는 이 기기에서 볼 수 없습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "更早的消息在本设备上不可用"
+            "state": "translated",
+            "value": "較早的訊息無法在此裝置上查看"
           }
         }
       }
@@ -8581,26 +8581,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ joined"
+            "state": "translated",
+            "value": "%1$@ se unió"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ joined"
+            "state": "translated",
+            "value": "%1$@ さんが参加しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ joined"
+            "state": "translated",
+            "value": "%1$@ 님이 참여했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 加入了群组"
+            "state": "translated",
+            "value": "%1$@ 加入了群組"
           }
         }
       }
@@ -8643,20 +8643,20 @@
             "plural": {
               "many": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld others joined"
+                  "state": "translated",
+                  "value": "%1$@ y %2$lld más se unieron"
                 }
               },
               "one": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld other joined"
+                  "state": "translated",
+                  "value": "%1$@ y %2$lld más se unieron"
                 }
               },
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld others joined"
+                  "state": "translated",
+                  "value": "%1$@ y %2$lld más se unieron"
                 }
               }
             }
@@ -8667,8 +8667,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld others joined"
+                  "state": "translated",
+                  "value": "%1$@ さんと他 %2$lld 人が参加しました"
                 }
               }
             }
@@ -8679,8 +8679,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld others joined"
+                  "state": "translated",
+                  "value": "%1$@ 님 외 %2$lld명이 참여했습니다"
                 }
               }
             }
@@ -8691,8 +8691,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ 和其他 %2$lld 人加入了群组"
+                  "state": "translated",
+                  "value": "%1$@ 和其他 %2$lld 人加入了群組"
                 }
               }
             }
@@ -8717,26 +8717,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ left"
+            "state": "translated",
+            "value": "%1$@ salió"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ left"
+            "state": "translated",
+            "value": "%1$@ さんが退出しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ left"
+            "state": "translated",
+            "value": "%1$@ 님이 나갔습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 退出了群组"
+            "state": "translated",
+            "value": "%1$@ 退出了群組"
           }
         }
       }
@@ -8779,20 +8779,20 @@
             "plural": {
               "many": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld others left"
+                  "state": "translated",
+                  "value": "%1$@ y %2$lld más salieron"
                 }
               },
               "one": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld other left"
+                  "state": "translated",
+                  "value": "%1$@ y %2$lld más salieron"
                 }
               },
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld others left"
+                  "state": "translated",
+                  "value": "%1$@ y %2$lld más salieron"
                 }
               }
             }
@@ -8803,8 +8803,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld others left"
+                  "state": "translated",
+                  "value": "%1$@ さんと他 %2$lld 人が退出しました"
                 }
               }
             }
@@ -8815,8 +8815,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ and %2$lld others left"
+                  "state": "translated",
+                  "value": "%1$@ 님 외 %2$lld명이 나갔습니다"
                 }
               }
             }
@@ -8827,8 +8827,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%1$@ 和其他 %2$lld 人退出了群组"
+                  "state": "translated",
+                  "value": "%1$@ 和其他 %2$lld 人退出了群組"
                 }
               }
             }
@@ -8853,26 +8853,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ changed the group name to %2$@"
+            "state": "translated",
+            "value": "%1$@ cambió el nombre del grupo a %2$@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ changed the group name to %2$@"
+            "state": "translated",
+            "value": "%1$@ さんがグループ名を「%2$@」に変更しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ changed the group name to %2$@"
+            "state": "translated",
+            "value": "%1$@ 님이 그룹 이름을 %2$@(으)로 변경했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 将群组名称改为 %2$@"
+            "state": "translated",
+            "value": "%1$@ 將群組名稱改為 %2$@"
           }
         }
       }
@@ -8894,26 +8894,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ removed %2$@"
+            "state": "translated",
+            "value": "%1$@ eliminó a %2$@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ removed %2$@"
+            "state": "translated",
+            "value": "%1$@ さんが %2$@ さんを削除しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ removed %2$@"
+            "state": "translated",
+            "value": "%1$@ 님이 %2$@ 님을 제외했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 将 %2$@ 移出了群组"
+            "state": "translated",
+            "value": "%1$@ 將 %2$@ 移出了群組"
           }
         }
       }
@@ -8935,25 +8935,25 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ removed you"
+            "state": "translated",
+            "value": "%1$@ te eliminó"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ removed you"
+            "state": "translated",
+            "value": "%1$@ さんがあなたを削除しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ removed you"
+            "state": "translated",
+            "value": "%1$@ 님이 나를 제외했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "%1$@ 移除了你"
           }
         }
@@ -8976,26 +8976,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ was removed"
+            "state": "translated",
+            "value": "%1$@ fue eliminado"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ was removed"
+            "state": "translated",
+            "value": "%1$@ さんが削除されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ was removed"
+            "state": "translated",
+            "value": "%1$@ 님이 제외되었습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 被移出了群组"
+            "state": "translated",
+            "value": "%1$@ 已被移出群組"
           }
         }
       }
@@ -9017,26 +9017,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made %2$@ an admin"
+            "state": "translated",
+            "value": "%1$@ hizo administrador a %2$@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made %2$@ an admin"
+            "state": "translated",
+            "value": "%1$@ さんが %2$@ さんを管理者に設定しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made %2$@ an admin"
+            "state": "translated",
+            "value": "%1$@ 님이 %2$@ 님을 관리자로 지정했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 将 %2$@ 设为管理员"
+            "state": "translated",
+            "value": "%1$@ 將 %2$@ 設為管理員"
           }
         }
       }
@@ -9058,26 +9058,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made you an admin"
+            "state": "translated",
+            "value": "%1$@ te hizo administrador"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made you an admin"
+            "state": "translated",
+            "value": "%1$@ さんがあなたを管理者に設定しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made you an admin"
+            "state": "translated",
+            "value": "%1$@ 님이 나를 관리자로 지정했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 将你设为管理员"
+            "state": "translated",
+            "value": "%1$@ 將你設為管理員"
           }
         }
       }
@@ -9099,26 +9099,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made %2$@ a member"
+            "state": "translated",
+            "value": "%1$@ hizo miembro a %2$@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made %2$@ a member"
+            "state": "translated",
+            "value": "%1$@ さんが %2$@ さんを一般メンバーに変更しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made %2$@ a member"
+            "state": "translated",
+            "value": "%1$@ 님이 %2$@ 님을 일반 구성원으로 변경했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 将 %2$@ 设为普通成员"
+            "state": "translated",
+            "value": "%1$@ 將 %2$@ 設為一般成員"
           }
         }
       }
@@ -9140,26 +9140,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made you a member"
+            "state": "translated",
+            "value": "%1$@ te hizo miembro"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made you a member"
+            "state": "translated",
+            "value": "%1$@ さんがあなたを一般メンバーに変更しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ made you a member"
+            "state": "translated",
+            "value": "%1$@ 님이 나를 일반 구성원으로 변경했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$@ 将你设为普通成员"
+            "state": "translated",
+            "value": "%1$@ 將你設為一般成員"
           }
         }
       }
@@ -9181,26 +9181,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group updated"
+            "state": "translated",
+            "value": "Grupo actualizado"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group updated"
+            "state": "translated",
+            "value": "グループが更新されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group updated"
+            "state": "translated",
+            "value": "그룹이 업데이트됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "群组已更新"
+            "state": "translated",
+            "value": "群組已更新"
           }
         }
       }
@@ -9222,26 +9222,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Change undone"
+            "state": "translated",
+            "value": "Cambio deshecho"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Change undone"
+            "state": "translated",
+            "value": "変更が取り消されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Change undone"
+            "state": "translated",
+            "value": "변경 사항이 실행 취소됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "更改已撤销"
+            "state": "translated",
+            "value": "變更已復原"
           }
         }
       }
@@ -9263,26 +9263,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Only the owner can do this."
+            "state": "translated",
+            "value": "Solo el propietario puede hacer esto."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Only the owner can do this."
+            "state": "translated",
+            "value": "オーナーのみがこの操作を行えます。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Only the owner can do this."
+            "state": "translated",
+            "value": "소유자만 이 작업을 수행할 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "只有群主可以执行此操作。"
+            "state": "translated",
+            "value": "只有群主可以執行此操作。"
           }
         }
       }
@@ -9304,26 +9304,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Catching up on messages… %1$lld of %2$lld"
+            "state": "translated",
+            "value": "Poniéndose al día con los mensajes… %1$lld de %2$lld"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Catching up on messages… %1$lld of %2$lld"
+            "state": "translated",
+            "value": "メッセージを同期中… %1$lld / %2$lld"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Catching up on messages… %1$lld of %2$lld"
+            "state": "translated",
+            "value": "메시지 동기화 중… %1$lld / %2$lld"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在同步消息… %1$lld / %2$lld"
+            "state": "translated",
+            "value": "正在同步訊息… %1$lld / %2$lld"
           }
         }
       }
@@ -9345,26 +9345,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Catching up on messages…"
+            "state": "translated",
+            "value": "Poniéndose al día con los mensajes…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Catching up on messages…"
+            "state": "translated",
+            "value": "メッセージを同期中…"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Catching up on messages…"
+            "state": "translated",
+            "value": "메시지 동기화 중…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在同步消息…"
+            "state": "translated",
+            "value": "正在同步訊息…"
           }
         }
       }
@@ -9386,26 +9386,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skip"
+            "state": "translated",
+            "value": "Omitir"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skip"
+            "state": "translated",
+            "value": "スキップ"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skip"
+            "state": "translated",
+            "value": "건너뛰기"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "跳过"
+            "state": "translated",
+            "value": "略過"
           }
         }
       }
@@ -9427,26 +9427,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Rejoining the group. A member's device or an agent needs to be online."
+            "state": "translated",
+            "value": "Volviendo a unirse al grupo. El dispositivo de un miembro o un agente debe estar en línea."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Rejoining the group. A member's device or an agent needs to be online."
+            "state": "translated",
+            "value": "グループに再参加しています。メンバーのデバイスまたはエージェントがオンラインである必要があります。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Rejoining the group. A member's device or an agent needs to be online."
+            "state": "translated",
+            "value": "그룹에 다시 참여하는 중입니다. 구성원의 기기나 에이전트가 온라인 상태여야 합니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在重新加入群组。需要某位成员的设备或智能体在线。"
+            "state": "translated",
+            "value": "正在重新加入群組。需要某位成員的裝置或智慧代理保持在線。"
           }
         }
       }
@@ -9468,26 +9468,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skip catching up?"
+            "state": "translated",
+            "value": "¿Omitir la sincronización?"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skip catching up?"
+            "state": "translated",
+            "value": "同期をスキップしますか？"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skip catching up?"
+            "state": "translated",
+            "value": "동기화를 건너뛸까요?"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "跳过同步？"
+            "state": "translated",
+            "value": "要略過同步嗎？"
           }
         }
       }
@@ -9509,26 +9509,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages in the skipped range can never be read on this device."
+            "state": "translated",
+            "value": "Los mensajes del intervalo omitido nunca podrán leerse en este dispositivo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages in the skipped range can never be read on this device."
+            "state": "translated",
+            "value": "スキップした範囲のメッセージは、このデバイスでは二度と読むことができません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages in the skipped range can never be read on this device."
+            "state": "translated",
+            "value": "건너뛴 구간의 메시지는 이 기기에서 영영 읽을 수 없습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "被跳过范围内的消息永远无法在本设备上阅读。"
+            "state": "translated",
+            "value": "被略過範圍內的訊息永遠無法在此裝置上閱讀。"
           }
         }
       }
@@ -9550,26 +9550,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages you already read stay. Your other devices keep what they have."
+            "state": "translated",
+            "value": "Los mensajes que ya leíste se conservan. Tus otros dispositivos mantienen lo que tienen."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages you already read stay. Your other devices keep what they have."
+            "state": "translated",
+            "value": "すでに読んだメッセージは残ります。他のデバイスにある内容はそのまま保持されます。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages you already read stay. Your other devices keep what they have."
+            "state": "translated",
+            "value": "이미 읽은 메시지는 유지됩니다. 다른 기기에 있는 내용도 그대로 남습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "你已读过的消息会保留。你的其他设备上的内容不受影响。"
+            "state": "translated",
+            "value": "你已閱讀過的訊息會保留，其他裝置上的內容也不會受影響。"
           }
         }
       }
@@ -9591,26 +9591,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skip"
+            "state": "translated",
+            "value": "Omitir"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skip"
+            "state": "translated",
+            "value": "スキップ"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skip"
+            "state": "translated",
+            "value": "건너뛰기"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "跳过"
+            "state": "translated",
+            "value": "略過"
           }
         }
       }
@@ -9632,26 +9632,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Keep catching up"
+            "state": "translated",
+            "value": "Seguir sincronizando"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Keep catching up"
+            "state": "translated",
+            "value": "同期を続ける"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Keep catching up"
+            "state": "translated",
+            "value": "동기화 계속"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "继续同步"
+            "state": "translated",
+            "value": "繼續同步"
           }
         }
       }
@@ -9673,26 +9673,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skipping…"
+            "state": "translated",
+            "value": "Omitiendo…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skipping…"
+            "state": "translated",
+            "value": "スキップ中…"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Skipping…"
+            "state": "translated",
+            "value": "건너뛰는 중…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在跳过…"
+            "state": "translated",
+            "value": "正在略過…"
           }
         }
       }
@@ -9714,26 +9714,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo this change"
+            "state": "translated",
+            "value": "Deshacer este cambio"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo this change"
+            "state": "translated",
+            "value": "この変更を取り消す"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo this change"
+            "state": "translated",
+            "value": "이 변경 실행 취소"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "撤销此更改"
+            "state": "translated",
+            "value": "復原此變更"
           }
         }
       }
@@ -9755,26 +9755,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo this change?"
+            "state": "translated",
+            "value": "¿Deshacer este cambio?"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo this change?"
+            "state": "translated",
+            "value": "この変更を取り消しますか？"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo this change?"
+            "state": "translated",
+            "value": "이 변경을 실행 취소할까요?"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "撤销此更改？"
+            "state": "translated",
+            "value": "要復原此變更嗎？"
           }
         }
       }
@@ -9796,26 +9796,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while."
+            "state": "translated",
+            "value": "El grupo vuelve a como estaba antes de este cambio. Los miembros cuyos dispositivos ya lo aplicaron deberán volver a unirse al grupo. Esto ocurre automáticamente, pero puede tardar un poco."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while."
+            "state": "translated",
+            "value": "グループはこの変更前の状態に戻ります。すでにこの変更を適用したメンバーのデバイスは、グループへの再参加が必要です。これは自動的に行われますが、少し時間がかかる場合があります。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while."
+            "state": "translated",
+            "value": "그룹이 이 변경 이전 상태로 돌아갑니다. 이미 이 변경을 적용한 구성원의 기기는 그룹에 다시 참여해야 합니다. 이 과정은 자동으로 진행되지만 시간이 다소 걸릴 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "群组将恢复到此更改之前的状态。已应用此更改的成员设备需要重新加入群组。这会自动进行，但可能需要一些时间。"
+            "state": "translated",
+            "value": "群組將恢復到此變更前的狀態。已套用此變更的成員裝置需要重新加入群組。這會自動進行，但可能需要一點時間。"
           }
         }
       }
@@ -9837,26 +9837,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo"
+            "state": "translated",
+            "value": "Deshacer"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo"
+            "state": "translated",
+            "value": "取り消す"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo"
+            "state": "translated",
+            "value": "실행 취소"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "撤销"
+            "state": "translated",
+            "value": "復原"
           }
         }
       }
@@ -9878,26 +9878,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undoing…"
+            "state": "translated",
+            "value": "Deshaciendo…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undoing…"
+            "state": "translated",
+            "value": "取り消し中…"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undoing…"
+            "state": "translated",
+            "value": "실행 취소 중…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "正在撤销…"
+            "state": "translated",
+            "value": "正在復原…"
           }
         }
       }
@@ -9919,26 +9919,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undone"
+            "state": "translated",
+            "value": "Deshecho"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undone"
+            "state": "translated",
+            "value": "取り消しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undone"
+            "state": "translated",
+            "value": "실행 취소됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "已撤销"
+            "state": "translated",
+            "value": "已復原"
           }
         }
       }
@@ -9960,26 +9960,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ undid a change"
+            "state": "translated",
+            "value": "%@ deshizo un cambio"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ undid a change"
+            "state": "translated",
+            "value": "%@ さんが変更を取り消しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ undid a change"
+            "state": "translated",
+            "value": "%@ 님이 변경 사항을 실행 취소했습니다"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ 撤销了一项更改"
+            "state": "translated",
+            "value": "%@ 復原了一項變更"
           }
         }
       }
@@ -10001,26 +10001,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group's history has split. Messages may not reach everyone. Tell an admin."
+            "state": "translated",
+            "value": "El historial de este grupo se dividió. Es posible que los mensajes no lleguen a todos. Avisa a un administrador."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group's history has split. Messages may not reach everyone. Tell an admin."
+            "state": "translated",
+            "value": "このグループの履歴が分岐しました。全員にメッセージが届かない可能性があります。管理者に伝えてください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group's history has split. Messages may not reach everyone. Tell an admin."
+            "state": "translated",
+            "value": "이 그룹의 기록이 분기되었습니다. 모든 사람에게 메시지가 전달되지 않을 수 있습니다. 관리자에게 알리세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "此群组的历史记录出现了分叉。消息可能无法送达所有人。请告知管理员。"
+            "state": "translated",
+            "value": "此群組的歷史記錄發生分歧。訊息可能無法送達所有人。請通知管理員。"
           }
         }
       }
@@ -10042,26 +10042,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device was away too long and is rejoining the group. Messages from that time can't be read here."
+            "state": "translated",
+            "value": "Este dispositivo estuvo desconectado demasiado tiempo y está volviendo a unirse al grupo. Los mensajes de ese periodo no pueden leerse aquí."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device was away too long and is rejoining the group. Messages from that time can't be read here."
+            "state": "translated",
+            "value": "このデバイスは長期間オフラインだったため、グループに再参加しています。その期間のメッセージはここでは読めません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device was away too long and is rejoining the group. Messages from that time can't be read here."
+            "state": "translated",
+            "value": "이 기기가 너무 오래 오프라인 상태여서 그룹에 다시 참여하고 있습니다. 그 기간의 메시지는 여기에서 읽을 수 없습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "本设备离开太久，正在重新加入群组。这段时间的消息无法在本设备上阅读。"
+            "state": "translated",
+            "value": "此裝置離線過久，正在重新加入群組。該段期間的訊息無法在此裝置上閱讀。"
           }
         }
       }
@@ -10083,26 +10083,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "A change from this device was refused. It is rejoining the group."
+            "state": "translated",
+            "value": "Se rechazó un cambio de este dispositivo. Está volviendo a unirse al grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "A change from this device was refused. It is rejoining the group."
+            "state": "translated",
+            "value": "このデバイスからの変更が拒否されました。グループに再参加しています。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "A change from this device was refused. It is rejoining the group."
+            "state": "translated",
+            "value": "이 기기에서 보낸 변경 사항이 거부되어 그룹에 다시 참여하고 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "本设备的一项更改被拒绝，正在重新加入群组。"
+            "state": "translated",
+            "value": "此裝置的一項變更遭到拒絕，正在重新加入群組。"
           }
         }
       }
@@ -10124,26 +10124,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device couldn't apply a group change. It is rejoining the group."
+            "state": "translated",
+            "value": "Este dispositivo no pudo aplicar un cambio del grupo. Está volviendo a unirse al grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device couldn't apply a group change. It is rejoining the group."
+            "state": "translated",
+            "value": "このデバイスでグループの変更を適用できませんでした。グループに再参加しています。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device couldn't apply a group change. It is rejoining the group."
+            "state": "translated",
+            "value": "이 기기에서 그룹 변경 사항을 적용하지 못해 그룹에 다시 참여하고 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "本设备无法应用一项群组更改，正在重新加入群组。"
+            "state": "translated",
+            "value": "此裝置無法套用群組變更，正在重新加入群組。"
           }
         }
       }
@@ -10165,26 +10165,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device's invitation to the group expired. It is rejoining the group."
+            "state": "translated",
+            "value": "La invitación de este dispositivo al grupo caducó. Está volviendo a unirse al grupo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device's invitation to the group expired. It is rejoining the group."
+            "state": "translated",
+            "value": "このデバイスのグループへの招待が期限切れになりました。グループに再参加しています。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device's invitation to the group expired. It is rejoining the group."
+            "state": "translated",
+            "value": "이 기기의 그룹 초대가 만료되어 그룹에 다시 참여하고 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "本设备的入群邀请已过期，正在重新加入群组。"
+            "state": "translated",
+            "value": "此裝置的入群邀請已過期，正在重新加入群組。"
           }
         }
       }
@@ -10206,26 +10206,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite."
+            "state": "translated",
+            "value": "Este dispositivo perdió sus claves para este grupo. Abre el grupo en tu otro dispositivo o pide a un miembro que envíe una nueva invitación."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite."
+            "state": "translated",
+            "value": "このデバイスはこのグループの鍵を失いました。別のデバイスでグループを開くか、メンバーに新しい招待を依頼してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite."
+            "state": "translated",
+            "value": "이 기기가 이 그룹의 키를 분실했습니다. 다른 기기에서 그룹을 열거나 구성원에게 새 초대를 요청하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "本设备丢失了此群组的密钥。请在你的另一台设备上打开此群组，或请群成员重新发送邀请。"
+            "state": "translated",
+            "value": "此裝置遺失了此群組的金鑰。請在你的另一台裝置上開啟此群組，或請群組成員重新傳送邀請。"
           }
         }
       }
@@ -10247,26 +10247,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device needs to rejoin the group to read new messages."
+            "state": "translated",
+            "value": "Este dispositivo necesita volver a unirse al grupo para leer mensajes nuevos."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device needs to rejoin the group to read new messages."
+            "state": "translated",
+            "value": "新しいメッセージを読むには、このデバイスをグループに再参加させる必要があります。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This device needs to rejoin the group to read new messages."
+            "state": "translated",
+            "value": "새 메시지를 읽으려면 이 기기가 그룹에 다시 참여해야 합니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "本设备需要重新加入群组才能阅读新消息。"
+            "state": "translated",
+            "value": "此裝置需要重新加入群組才能閱讀新訊息。"
           }
         }
       }
@@ -10309,20 +10309,20 @@
             "plural": {
               "many": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld messages can't be read on this device."
+                  "state": "translated",
+                  "value": "%lld mensajes no pueden leerse en este dispositivo."
                 }
               },
               "one": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld message can't be read on this device."
+                  "state": "translated",
+                  "value": "%lld mensaje no puede leerse en este dispositivo."
                 }
               },
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld messages can't be read on this device."
+                  "state": "translated",
+                  "value": "%lld mensajes no pueden leerse en este dispositivo."
                 }
               }
             }
@@ -10333,8 +10333,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld messages can't be read on this device."
+                  "state": "translated",
+                  "value": "%lld 件のメッセージはこのデバイスで読めません。"
                 }
               }
             }
@@ -10345,8 +10345,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld messages can't be read on this device."
+                  "state": "translated",
+                  "value": "이 기기에서 읽을 수 없는 메시지가 %lld개 있습니다."
                 }
               }
             }
@@ -10357,8 +10357,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld 条消息无法在本设备上阅读。"
+                  "state": "translated",
+                  "value": "%lld 則訊息無法在此裝置上閱讀。"
                 }
               }
             }
@@ -10383,26 +10383,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Show"
+            "state": "translated",
+            "value": "Mostrar"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Show"
+            "state": "translated",
+            "value": "表示"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Show"
+            "state": "translated",
+            "value": "보기"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "查看"
+            "state": "translated",
+            "value": "顯示"
           }
         }
       }
@@ -10445,20 +10445,20 @@
             "plural": {
               "many": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld messages can't be read on this device"
+                  "state": "translated",
+                  "value": "%lld mensajes no pueden leerse en este dispositivo"
                 }
               },
               "one": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld message can't be read on this device"
+                  "state": "translated",
+                  "value": "%lld mensaje no puede leerse en este dispositivo"
                 }
               },
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld messages can't be read on this device"
+                  "state": "translated",
+                  "value": "%lld mensajes no pueden leerse en este dispositivo"
                 }
               }
             }
@@ -10469,8 +10469,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld messages can't be read on this device"
+                  "state": "translated",
+                  "value": "%lld 件のメッセージはこのデバイスで読めません"
                 }
               }
             }
@@ -10481,8 +10481,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld messages can't be read on this device"
+                  "state": "translated",
+                  "value": "이 기기에서 읽을 수 없는 메시지 %lld개"
                 }
               }
             }
@@ -10493,8 +10493,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld 条消息无法在本设备上阅读"
+                  "state": "translated",
+                  "value": "%lld 則訊息無法在此裝置上閱讀"
                 }
               }
             }
@@ -10519,26 +10519,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "New members can join only while a member's device or an agent is online."
+            "state": "translated",
+            "value": "Los nuevos miembros solo pueden unirse mientras el dispositivo de un miembro o un agente esté en línea."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "New members can join only while a member's device or an agent is online."
+            "state": "translated",
+            "value": "新しいメンバーは、既存メンバーのデバイスまたはエージェントがオンラインのときにのみ参加できます。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "New members can join only while a member's device or an agent is online."
+            "state": "translated",
+            "value": "새 구성원은 기존 구성원의 기기나 에이전트가 온라인일 때만 참여할 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "只有在某位成员的设备或智能体在线时，新成员才能加入。"
+            "state": "translated",
+            "value": "只有在某位成員的裝置或智慧代理在線時，新成員才能加入。"
           }
         }
       }
@@ -10560,26 +10560,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The group's node is behaving unusually. Messages may be delayed."
+            "state": "translated",
+            "value": "El nodo del grupo se comporta de forma inusual. Los mensajes pueden retrasarse."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The group's node is behaving unusually. Messages may be delayed."
+            "state": "translated",
+            "value": "グループのノードの動作が不安定です。メッセージが遅れる場合があります。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The group's node is behaving unusually. Messages may be delayed."
+            "state": "translated",
+            "value": "그룹 노드의 동작이 비정상적입니다. 메시지가 지연될 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "群组节点行为异常。消息可能会延迟。"
+            "state": "translated",
+            "value": "群組節點運作異常，訊息可能會延遲。"
           }
         }
       }
@@ -10601,26 +10601,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Members' devices refused the latest group change. The group can't change again until it's undone."
+            "state": "translated",
+            "value": "Los dispositivos de los miembros rechazaron el último cambio del grupo. El grupo no puede volver a cambiar hasta deshacerlo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Members' devices refused the latest group change. The group can't change again until it's undone."
+            "state": "translated",
+            "value": "メンバーのデバイスが最新のグループ変更を拒否しました。取り消すまでグループを変更できません。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Members' devices refused the latest group change. The group can't change again until it's undone."
+            "state": "translated",
+            "value": "구성원들의 기기가 최근 그룹 변경을 거부했습니다. 실행 취소할 때까지 그룹을 다시 변경할 수 없습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "成员设备拒绝了最近一次群组更改。撤销之前，群组无法再进行更改。"
+            "state": "translated",
+            "value": "成員裝置拒絕了最近一次群組變更。在復原該變更前，群組無法再進行變更。"
           }
         }
       }
@@ -10642,26 +10642,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo the change"
+            "state": "translated",
+            "value": "Deshacer el cambio"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo the change"
+            "state": "translated",
+            "value": "変更を取り消す"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Undo the change"
+            "state": "translated",
+            "value": "변경 실행 취소"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "撤销该更改"
+            "state": "translated",
+            "value": "復原變更"
           }
         }
       }
@@ -10683,26 +10683,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group reported a problem."
+            "state": "translated",
+            "value": "Este grupo informó de un problema."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group reported a problem."
+            "state": "translated",
+            "value": "このグループで問題が報告されました。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This group reported a problem."
+            "state": "translated",
+            "value": "이 그룹에서 문제가 보고되었습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "此群组报告了一个问题。"
+            "state": "translated",
+            "value": "此群組回報了一個問題。"
           }
         }
       }
@@ -10724,26 +10724,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Hide"
+            "state": "translated",
+            "value": "Ocultar"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Hide"
+            "state": "translated",
+            "value": "非表示"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Hide"
+            "state": "translated",
+            "value": "숨기기"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "隐藏"
+            "state": "translated",
+            "value": "隱藏"
           }
         }
       }
@@ -10786,20 +10786,20 @@
             "plural": {
               "many": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld more alerts"
+                  "state": "translated",
+                  "value": "%lld alertas más"
                 }
               },
               "one": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld more alert"
+                  "state": "translated",
+                  "value": "%lld alerta más"
                 }
               },
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld more alerts"
+                  "state": "translated",
+                  "value": "%lld alertas más"
                 }
               }
             }
@@ -10810,8 +10810,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld more alerts"
+                  "state": "translated",
+                  "value": "他 %lld 件の警告"
                 }
               }
             }
@@ -10822,8 +10822,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "%lld more alerts"
+                  "state": "translated",
+                  "value": "알림 %lld개 더 보기"
                 }
               }
             }
@@ -10834,8 +10834,8 @@
             "plural": {
               "other": {
                 "stringUnit": {
-                  "state": "needs_review",
-                  "value": "另有 %lld 条提醒"
+                  "state": "translated",
+                  "value": "另有 %lld 則提醒"
                 }
               }
             }
@@ -10860,26 +10860,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You can add an agent from your desktop to keep the group open for joins."
+            "state": "translated",
+            "value": "Puedes añadir un agente desde tu escritorio para mantener el grupo abierto a nuevas uniones."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You can add an agent from your desktop to keep the group open for joins."
+            "state": "translated",
+            "value": "デスクトップからエージェントを追加すると、いつでもグループに参加できる状態を保てます。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "You can add an agent from your desktop to keep the group open for joins."
+            "state": "translated",
+            "value": "데스크톱에서 에이전트를 추가하면 그룹에 언제든 참여할 수 있도록 열어 둘 수 있습니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "你可以在桌面端添加智能体，让群组随时可以加入。"
+            "state": "translated",
+            "value": "你可以在電腦版新增智慧代理，讓群組隨時保持可加入狀態。"
           }
         }
       }
@@ -10901,26 +10901,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Get invite link"
+            "state": "translated",
+            "value": "Obtener enlace de invitación"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Get invite link"
+            "state": "translated",
+            "value": "招待リンクを取得"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Get invite link"
+            "state": "translated",
+            "value": "초대 링크 받기"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "获取邀请链接"
+            "state": "translated",
+            "value": "取得邀請連結"
           }
         }
       }
@@ -10942,26 +10942,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$lld of %2$lld messages left today"
+            "state": "translated",
+            "value": "Quedan %1$lld de %2$lld mensajes hoy"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$lld of %2$lld messages left today"
+            "state": "translated",
+            "value": "本日の残りメッセージ数: %1$lld / %2$lld 件"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$lld of %2$lld messages left today"
+            "state": "translated",
+            "value": "오늘 남은 메시지 %1$lld / %2$lld개"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "今天还可发送 %1$lld 条消息，共 %2$lld 条"
+            "state": "translated",
+            "value": "今日還可傳送 %1$lld 則訊息，共 %2$lld 則"
           }
         }
       }
@@ -10983,26 +10983,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "First day: %1$lld of %2$lld messages left"
+            "state": "translated",
+            "value": "Primer día: quedan %1$lld de %2$lld mensajes"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "First day: %1$lld of %2$lld messages left"
+            "state": "translated",
+            "value": "初日: 残り %1$lld / %2$lld 件"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "First day: %1$lld of %2$lld messages left"
+            "state": "translated",
+            "value": "첫날: %1$lld / %2$lld개 남음"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "第一天：还可发送 %1$lld 条消息，共 %2$lld 条"
+            "state": "translated",
+            "value": "第一天：還可傳送 %1$lld 則訊息，共 %2$lld 則"
           }
         }
       }
@@ -11024,26 +11024,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$lld of %2$lld group changes left today on this device"
+            "state": "translated",
+            "value": "Quedan %1$lld de %2$lld cambios del grupo hoy en este dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$lld of %2$lld group changes left today on this device"
+            "state": "translated",
+            "value": "このデバイスでの本日の残りグループ変更回数: %1$lld / %2$lld 回"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%1$lld of %2$lld group changes left today on this device"
+            "state": "translated",
+            "value": "오늘 이 기기에서 남은 그룹 변경 %1$lld / %2$lld회"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "本设备今天还可进行 %1$lld 次群组更改，共 %2$lld 次"
+            "state": "translated",
+            "value": "此裝置今日還可進行 %1$lld 次群組變更，共 %2$lld 次"
           }
         }
       }
@@ -11065,26 +11065,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets %@"
+            "state": "translated",
+            "value": "Se restablece %@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets %@"
+            "state": "translated",
+            "value": "%@ にリセット"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets %@"
+            "state": "translated",
+            "value": "%@에 초기화"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ 重置"
+            "state": "translated",
+            "value": "於 %@ 重設"
           }
         }
       }
@@ -11106,26 +11106,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages are sent with a short random delay for privacy."
+            "state": "translated",
+            "value": "Los mensajes se envían con un breve retraso aleatorio por privacidad."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages are sent with a short random delay for privacy."
+            "state": "translated",
+            "value": "プライバシー保護のため、メッセージは短いランダムな遅延の後に送信されます。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages are sent with a short random delay for privacy."
+            "state": "translated",
+            "value": "개인정보 보호를 위해 메시지는 짧은 무작위 지연 후 전송됩니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "为保护隐私，消息会随机延迟片刻后发出。"
+            "state": "translated",
+            "value": "為保護隱私，訊息會隨機延遲片刻後再傳送。"
           }
         }
       }
@@ -11147,26 +11147,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages you send now go out around %@."
+            "state": "translated",
+            "value": "Los mensajes que envíes ahora saldrán alrededor de %@."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages you send now go out around %@."
+            "state": "translated",
+            "value": "今送信したメッセージは %@ ごろに送信されます。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Messages you send now go out around %@."
+            "state": "translated",
+            "value": "지금 보내는 메시지는 %@경에 전송됩니다."
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "你现在发送的消息将在 %@ 左右发出。"
+            "state": "translated",
+            "value": "你現在傳送的訊息將於 %@ 左右發出。"
           }
         }
       }
@@ -11188,26 +11188,26 @@
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "群组已关闭"
+            "state": "translated",
+            "value": "群組已關閉"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group closed"
+            "state": "translated",
+            "value": "Grupo cerrado"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group closed"
+            "state": "translated",
+            "value": "グループは閉鎖されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group closed"
+            "state": "translated",
+            "value": "그룹이 종료됨"
           }
         }
       }
@@ -11229,26 +11229,26 @@
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "群组已被 %@ 关闭"
+            "state": "translated",
+            "value": "群組已由 %@ 關閉"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group closed by %@"
+            "state": "translated",
+            "value": "Grupo cerrado por %@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group closed by %@"
+            "state": "translated",
+            "value": "%@ さんがグループを閉鎖しました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group closed by %@"
+            "state": "translated",
+            "value": "%@ 님이 그룹을 종료했습니다"
           }
         }
       }
@@ -11270,26 +11270,26 @@
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "群组邀请"
+            "state": "translated",
+            "value": "群組邀請"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group invite"
+            "state": "translated",
+            "value": "Invitación al grupo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group invite"
+            "state": "translated",
+            "value": "グループ招待"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Group invite"
+            "state": "translated",
+            "value": "그룹 초대"
           }
         }
       }
@@ -11311,26 +11311,26 @@
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "点按使用邀请链接加入此群组。"
+            "state": "translated",
+            "value": "點按即可透過邀請連結加入此群組。"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Tap to join this group with the invite link."
+            "state": "translated",
+            "value": "Toca para unirte a este grupo con el enlace de invitación."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Tap to join this group with the invite link."
+            "state": "translated",
+            "value": "タップして招待リンクからこのグループに参加します。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Tap to join this group with the invite link."
+            "state": "translated",
+            "value": "탭하여 초대 링크로 이 그룹에 참여하세요."
           }
         }
       }
@@ -11352,26 +11352,26 @@
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "加入群组"
+            "state": "translated",
+            "value": "加入群組"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Join group"
+            "state": "translated",
+            "value": "Unirse al grupo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Join group"
+            "state": "translated",
+            "value": "グループに参加"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Join group"
+            "state": "translated",
+            "value": "그룹 참여"
           }
         }
       }

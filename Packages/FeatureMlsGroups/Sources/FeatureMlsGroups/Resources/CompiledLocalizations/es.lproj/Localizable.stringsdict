@@ -13,11 +13,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld agents</string>
+			<string>%lld agentes</string>
 			<key>one</key>
-			<string>%lld agent</string>
+			<string>%lld agente</string>
 			<key>other</key>
-			<string>%lld agents</string>
+			<string>%lld agentes</string>
 		</dict>
 	</dict>
 	<key>group.info.members</key>
@@ -31,11 +31,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld members</string>
+			<string>%lld miembros</string>
 			<key>one</key>
-			<string>%lld member</string>
+			<string>%lld miembro</string>
 			<key>other</key>
-			<string>%lld members</string>
+			<string>%lld miembros</string>
 		</dict>
 	</dict>
 	<key>group.invite.duration.day</key>
@@ -49,11 +49,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld days</string>
+			<string>%lld días</string>
 			<key>one</key>
-			<string>%lld day</string>
+			<string>%lld día</string>
 			<key>other</key>
-			<string>%lld days</string>
+			<string>%lld días</string>
 		</dict>
 	</dict>
 	<key>group.invite.maxUses</key>
@@ -67,11 +67,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>Up to %lld uses</string>
+			<string>Hasta %lld usos</string>
 			<key>one</key>
-			<string>Up to %lld use</string>
+			<string>Hasta %lld uso</string>
 			<key>other</key>
-			<string>Up to %lld uses</string>
+			<string>Hasta %lld usos</string>
 		</dict>
 	</dict>
 	<key>group.list.agents</key>
@@ -85,11 +85,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld agents</string>
+			<string>%lld agentes</string>
 			<key>one</key>
-			<string>%lld agent</string>
+			<string>%lld agente</string>
 			<key>other</key>
-			<string>%lld agents</string>
+			<string>%lld agentes</string>
 		</dict>
 	</dict>
 	<key>group.list.members</key>
@@ -103,11 +103,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld members</string>
+			<string>%lld miembros</string>
 			<key>one</key>
-			<string>%lld member</string>
+			<string>%lld miembro</string>
 			<key>other</key>
-			<string>%lld members</string>
+			<string>%lld miembros</string>
 		</dict>
 	</dict>
 	<key>group.list.unread</key>
@@ -121,11 +121,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld unread</string>
+			<string>%lld sin leer</string>
 			<key>one</key>
-			<string>%lld unread</string>
+			<string>%lld sin leer</string>
 			<key>other</key>
-			<string>%lld unread</string>
+			<string>%lld sin leer</string>
 		</dict>
 	</dict>
 	<key>group.members.devices</key>
@@ -139,11 +139,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld devices</string>
+			<string>%lld dispositivos</string>
 			<key>one</key>
-			<string>%lld device</string>
+			<string>%lld dispositivo</string>
 			<key>other</key>
-			<string>%lld devices</string>
+			<string>%lld dispositivos</string>
 		</dict>
 	</dict>
 	<key>group.requests.entry</key>
@@ -157,11 +157,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>many</key>
-			<string>%lld join requests</string>
+			<string>%lld solicitudes de unión</string>
 			<key>one</key>
-			<string>%lld join request</string>
+			<string>%lld solicitud de unión</string>
 			<key>other</key>
-			<string>%lld join requests</string>
+			<string>%lld solicitudes de unión</string>
 		</dict>
 	</dict>
 </dict>

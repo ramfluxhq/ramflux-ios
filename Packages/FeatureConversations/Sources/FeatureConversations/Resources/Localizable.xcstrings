@@ -947,26 +947,26 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity changed"
+            "state": "translated",
+            "value": "La identidad cambió"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity changed"
+            "state": "translated",
+            "value": "ID が変更されました"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Identity changed"
+            "state": "translated",
+            "value": "신원이 변경됨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "身份已更改"
+            "state": "translated",
+            "value": "身分已變更"
           }
         }
       }

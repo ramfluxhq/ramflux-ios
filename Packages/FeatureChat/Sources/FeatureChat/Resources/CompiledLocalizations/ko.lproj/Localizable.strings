@@ -13,7 +13,7 @@
 	<key>chat.attachment.typeSize</key>
 	<string>%1$@ · %2$@</string>
 	<key>chat.common.close</key>
-	<string>Close</string>
+	<string>닫기</string>
 	<key>chat.composer.cancel</key>
 	<string>취소</string>
 	<key>chat.composer.placeholder</key>
@@ -81,11 +81,11 @@
 	<key>chat.gallery.title</key>
 	<string>미디어 및 파일</string>
 	<key>chat.groupInvite.body</key>
-	<string>Tap to join this group with the invite link.</string>
+	<string>탭하여 초대 링크로 이 그룹에 참여하세요.</string>
 	<key>chat.groupInvite.join</key>
-	<string>Join group</string>
+	<string>그룹 참여</string>
 	<key>chat.groupInvite.title</key>
-	<string>Group invite</string>
+	<string>그룹 초대</string>
 	<key>chat.loading</key>
 	<string>메시지를 불러오는 중</string>
 	<key>chat.media.accessibility</key>
@@ -263,248 +263,248 @@
 	<key>common.action.reply</key>
 	<string>답장</string>
 	<key>group.catchup.rejoining</key>
-	<string>Rejoining the group. A member's device or an agent needs to be online.</string>
+	<string>그룹에 다시 참여하는 중입니다. 구성원의 기기나 에이전트가 온라인 상태여야 합니다.</string>
 	<key>group.catchup.running</key>
-	<string>Catching up on messages… %1$lld of %2$lld</string>
+	<string>메시지 동기화 중… %1$lld / %2$lld</string>
 	<key>group.catchup.runningIndeterminate</key>
-	<string>Catching up on messages…</string>
+	<string>메시지 동기화 중…</string>
 	<key>group.catchup.skip</key>
-	<string>Skip</string>
+	<string>건너뛰기</string>
 	<key>group.delete.action</key>
-	<string>Delete for everyone</string>
+	<string>모두에게서 삭제</string>
 	<key>group.delete.confirm</key>
-	<string>Delete</string>
+	<string>삭제</string>
 	<key>group.delete.deleting</key>
-	<string>Deleting…</string>
+	<string>삭제 중…</string>
 	<key>group.delete.title</key>
-	<string>Delete this message for everyone?</string>
+	<string>이 메시지를 모두에게서 삭제할까요?</string>
 	<key>group.error.generic</key>
-	<string>Something went wrong. Try again.</string>
+	<string>문제가 발생했습니다. 다시 시도하세요.</string>
 	<key>group.error.groupFull</key>
-	<string>This group is full.</string>
+	<string>이 그룹이 가득 찼습니다.</string>
 	<key>group.error.hostUnreachable</key>
-	<string>Can't reach the group's node.</string>
+	<string>그룹 노드에 연결할 수 없습니다.</string>
 	<key>group.error.messageNotFound</key>
-	<string>This message no longer exists.</string>
+	<string>이 메시지는 더 이상 존재하지 않습니다.</string>
 	<key>group.error.notAdmin</key>
-	<string>Only admins can do this.</string>
+	<string>관리자만 이 작업을 수행할 수 있습니다.</string>
 	<key>group.error.notAuthor</key>
-	<string>You can only delete your own messages.</string>
+	<string>자신의 메시지만 삭제할 수 있습니다.</string>
 	<key>group.error.notMember</key>
-	<string>You're not a member of this group.</string>
+	<string>이 그룹의 구성원이 아닙니다.</string>
 	<key>group.error.notOwner</key>
-	<string>Only the owner can do this.</string>
+	<string>소유자만 이 작업을 수행할 수 있습니다.</string>
 	<key>group.error.ownerProtected</key>
-	<string>This can't be done to the group owner.</string>
+	<string>그룹 소유자에게는 이 작업을 수행할 수 없습니다.</string>
 	<key>group.error.paced</key>
-	<string>Please wait until %1$@ and try again.</string>
+	<string>%1$@까지 기다린 후 다시 시도하세요.</string>
 	<key>group.error.rateLimited</key>
-	<string>You've reached the limit. Try again later.</string>
+	<string>한도에 도달했습니다. 나중에 다시 시도하세요.</string>
 	<key>group.error.rejoinNeeded</key>
-	<string>This device needs to rejoin the group.</string>
+	<string>이 기기는 그룹에 다시 참여해야 합니다.</string>
 	<key>group.error.requestNotFound</key>
-	<string>This request is no longer pending.</string>
+	<string>이 요청은 더 이상 대기 중이 아닙니다.</string>
 	<key>group.error.tierUnavailable</key>
-	<string>This group size isn't available.</string>
+	<string>이 그룹 규모는 사용할 수 없습니다.</string>
 	<key>group.error.tooLarge</key>
-	<string>This is too large. The limit is %1$@.</string>
+	<string>크기가 너무 큽니다. 한도는 %1$@입니다.</string>
 	<key>group.error.unavailable</key>
-	<string>Groups aren't available in this version yet.</string>
+	<string>이 버전에서는 그룹 기능을 아직 사용할 수 없습니다.</string>
 	<key>group.error.unknownInvite</key>
-	<string>This invite doesn't exist.</string>
+	<string>이 초대는 존재하지 않습니다.</string>
 	<key>group.error.voidNotHead</key>
-	<string>Only the latest change can be undone.</string>
+	<string>가장 최근 변경 사항만 실행 취소할 수 있습니다.</string>
 	<key>group.hint.agent.invite</key>
-	<string>Get invite link</string>
+	<string>초대 링크 받기</string>
 	<key>group.hint.agent.mobile</key>
-	<string>You can add an agent from your desktop to keep the group open for joins.</string>
+	<string>데스크톱에서 에이전트를 추가하면 그룹에 언제든 참여할 수 있도록 열어 둘 수 있습니다.</string>
 	<key>group.info.entry</key>
-	<string>Group info</string>
+	<string>그룹 정보</string>
 	<key>group.leave.done</key>
-	<string>You left this group.</string>
+	<string>이 그룹에서 나갔습니다.</string>
 	<key>group.member.unnamed</key>
-	<string>Member</string>
+	<string>구성원</string>
 	<key>group.members.you</key>
-	<string>You</string>
+	<string>나</string>
 	<key>group.mention.action</key>
-	<string>Mention</string>
+	<string>멘션</string>
 	<key>group.mention.title</key>
-	<string>Mention a member</string>
+	<string>구성원 멘션</string>
 	<key>group.message.attachment</key>
-	<string>Attachment</string>
+	<string>첨부 파일</string>
 	<key>group.privacyDelay.eta</key>
-	<string>Messages you send now go out around %@.</string>
+	<string>지금 보내는 메시지는 %@경에 전송됩니다.</string>
 	<key>group.privacyDelay.info</key>
-	<string>Messages are sent with a short random delay for privacy.</string>
+	<string>개인정보 보호를 위해 메시지는 짧은 무작위 지연 후 전송됩니다.</string>
 	<key>group.quota.commit</key>
-	<string>%1$lld of %2$lld group changes left today on this device</string>
+	<string>오늘 이 기기에서 남은 그룹 변경 %1$lld / %2$lld회</string>
 	<key>group.quota.post</key>
-	<string>%1$lld of %2$lld messages left today</string>
+	<string>오늘 남은 메시지 %1$lld / %2$lld개</string>
 	<key>group.quota.postFirstDay</key>
-	<string>First day: %1$lld of %2$lld messages left</string>
+	<string>첫날: %1$lld / %2$lld개 남음</string>
 	<key>group.quota.resets</key>
-	<string>Resets %@</string>
+	<string>%@에 초기화</string>
 	<key>group.send.delayed</key>
-	<string>Sends around %1$@ for privacy</string>
+	<string>개인정보 보호를 위해 %1$@경에 전송됩니다</string>
 	<key>group.send.failed</key>
-	<string>Not sent</string>
+	<string>전송되지 않음</string>
 	<key>group.send.queued.catchingUp</key>
-	<string>Waiting until this device is up to date</string>
+	<string>이 기기가 최신 상태가 될 때까지 기다리는 중</string>
 	<key>group.send.queued.fetchingTokens</key>
-	<string>Preparing to send</string>
+	<string>전송 준비 중</string>
 	<key>group.send.queued.generic</key>
-	<string>Waiting to send</string>
+	<string>전송 대기 중</string>
 	<key>group.send.queued.hostUnreachable</key>
-	<string>Waiting for the group's node</string>
+	<string>그룹 노드를 기다리는 중</string>
 	<key>group.send.rateLimited</key>
-	<string>Daily limit reached. You can send again at %1$@.</string>
+	<string>일일 한도에 도달했습니다. %1$@에 다시 보낼 수 있습니다.</string>
 	<key>group.send.rateLimited.noReset</key>
-	<string>Daily limit reached. Try again later.</string>
+	<string>일일 한도에 도달했습니다. 나중에 다시 시도하세요.</string>
 	<key>group.send.retry</key>
-	<string>Retry</string>
+	<string>다시 시도</string>
 	<key>group.send.sending</key>
-	<string>Sending…</string>
+	<string>전송 중…</string>
 	<key>group.skip.body</key>
-	<string>Messages in the skipped range can never be read on this device.</string>
+	<string>건너뛴 구간의 메시지는 이 기기에서 영영 읽을 수 없습니다.</string>
 	<key>group.skip.bodyMore</key>
-	<string>Messages you already read stay. Your other devices keep what they have.</string>
+	<string>이미 읽은 메시지는 유지됩니다. 다른 기기에 있는 내용도 그대로 남습니다.</string>
 	<key>group.skip.cancel</key>
-	<string>Keep catching up</string>
+	<string>동기화 계속</string>
 	<key>group.skip.confirm</key>
-	<string>Skip</string>
+	<string>건너뛰기</string>
 	<key>group.skip.skipping</key>
-	<string>Skipping…</string>
+	<string>건너뛰는 중…</string>
 	<key>group.skip.title</key>
-	<string>Skip catching up?</string>
+	<string>동기화를 건너뛸까요?</string>
 	<key>group.state.banned</key>
-	<string>You were banned from this group.</string>
+	<string>이 그룹에서 차단되었습니다.</string>
 	<key>group.state.dissolved</key>
-	<string>Group closed</string>
+	<string>그룹이 종료됨</string>
 	<key>group.state.dissolvedBy</key>
-	<string>Group closed by %@</string>
+	<string>%@ 님이 그룹을 종료했습니다</string>
 	<key>group.state.removed</key>
-	<string>You were removed from this group.</string>
+	<string>이 그룹에서 제외되었습니다.</string>
 	<key>group.timeline.approvalOff</key>
-	<string>%1$@ turned off approval for new members</string>
+	<string>%1$@ 님이 새 구성원 승인을 껐습니다</string>
 	<key>group.timeline.approvalOn</key>
-	<string>%1$@ turned on approval for new members</string>
+	<string>%1$@ 님이 새 구성원 승인을 켰습니다</string>
 	<key>group.timeline.banned</key>
-	<string>%1$@ banned %2$@</string>
+	<string>%1$@ 님이 %2$@ 님을 차단했습니다</string>
 	<key>group.timeline.bannedPassive</key>
-	<string>%1$@ was banned</string>
+	<string>%1$@ 님이 차단되었습니다</string>
 	<key>group.timeline.bannedYou</key>
-	<string>%1$@ banned you</string>
+	<string>%1$@ 님이 나를 차단했습니다</string>
 	<key>group.timeline.deleted</key>
-	<string>Message deleted</string>
+	<string>메시지가 삭제됨</string>
 	<key>group.timeline.floor</key>
-	<string>Earlier messages are not available on this device</string>
+	<string>이전 메시지는 이 기기에서 볼 수 없습니다</string>
 	<key>group.timeline.joined</key>
-	<string>%1$@ joined</string>
+	<string>%1$@ 님이 참여했습니다</string>
 	<key>group.timeline.left</key>
-	<string>%1$@ left</string>
+	<string>%1$@ 님이 나갔습니다</string>
 	<key>group.timeline.name</key>
-	<string>%1$@ changed the group name to %2$@</string>
+	<string>%1$@ 님이 그룹 이름을 %2$@(으)로 변경했습니다</string>
 	<key>group.timeline.removed</key>
-	<string>%1$@ removed %2$@</string>
+	<string>%1$@ 님이 %2$@ 님을 제외했습니다</string>
 	<key>group.timeline.removedPassive</key>
-	<string>%1$@ was removed</string>
+	<string>%1$@ 님이 제외되었습니다</string>
 	<key>group.timeline.removedYou</key>
-	<string>%1$@ removed you</string>
+	<string>%1$@ 님이 나를 제외했습니다</string>
 	<key>group.timeline.roleAdmin</key>
-	<string>%1$@ made %2$@ an admin</string>
+	<string>%1$@ 님이 %2$@ 님을 관리자로 지정했습니다</string>
 	<key>group.timeline.roleAdminYou</key>
-	<string>%1$@ made you an admin</string>
+	<string>%1$@ 님이 나를 관리자로 지정했습니다</string>
 	<key>group.timeline.roleMember</key>
-	<string>%1$@ made %2$@ a member</string>
+	<string>%1$@ 님이 %2$@ 님을 일반 구성원으로 변경했습니다</string>
 	<key>group.timeline.roleMemberYou</key>
-	<string>%1$@ made you a member</string>
+	<string>%1$@ 님이 나를 일반 구성원으로 변경했습니다</string>
 	<key>group.timeline.updated</key>
-	<string>Group updated</string>
+	<string>그룹이 업데이트됨</string>
 	<key>group.timeline.void</key>
-	<string>Change undone</string>
+	<string>변경 사항이 실행 취소됨</string>
 	<key>group.timeline.voidBy</key>
-	<string>%@ undid a change</string>
+	<string>%@ 님이 변경 사항을 실행 취소했습니다</string>
 	<key>group.void.action</key>
-	<string>Undo this change</string>
+	<string>이 변경 실행 취소</string>
 	<key>group.void.body</key>
-	<string>The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while.</string>
+	<string>그룹이 이 변경 이전 상태로 돌아갑니다. 이미 이 변경을 적용한 구성원의 기기는 그룹에 다시 참여해야 합니다. 이 과정은 자동으로 진행되지만 시간이 다소 걸릴 수 있습니다.</string>
 	<key>group.void.confirm</key>
-	<string>Undo</string>
+	<string>실행 취소</string>
 	<key>group.void.title</key>
-	<string>Undo this change?</string>
+	<string>이 변경을 실행 취소할까요?</string>
 	<key>group.void.undoing</key>
-	<string>Undoing…</string>
+	<string>실행 취소 중…</string>
 	<key>group.void.undone</key>
-	<string>Undone</string>
+	<string>실행 취소됨</string>
 	<key>group.warning.admissionNeedsOnline</key>
-	<string>New members can join only while a member's device or an agent is online.</string>
+	<string>새 구성원은 기존 구성원의 기기나 에이전트가 온라인일 때만 참여할 수 있습니다.</string>
 	<key>group.warning.forkAlarm</key>
-	<string>This group's history has split. Messages may not reach everyone. Tell an admin.</string>
+	<string>이 그룹의 기록이 분기되었습니다. 모든 사람에게 메시지가 전달되지 않을 수 있습니다. 관리자에게 알리세요.</string>
 	<key>group.warning.generic</key>
-	<string>This group reported a problem.</string>
+	<string>이 그룹에서 문제가 보고되었습니다.</string>
 	<key>group.warning.headCommitRejected</key>
-	<string>Members' devices refused the latest group change. The group can't change again until it's undone.</string>
+	<string>구성원들의 기기가 최근 그룹 변경을 거부했습니다. 실행 취소할 때까지 그룹을 다시 변경할 수 없습니다.</string>
 	<key>group.warning.headCommitRejected.action</key>
-	<string>Undo the change</string>
+	<string>변경 실행 취소</string>
 	<key>group.warning.hide</key>
-	<string>Hide</string>
+	<string>숨기기</string>
 	<key>group.warning.hostUnusual</key>
-	<string>The group's node is behaving unusually. Messages may be delayed.</string>
+	<string>그룹 노드의 동작이 비정상적입니다. 메시지가 지연될 수 있습니다.</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
-	<string>This device couldn't apply a group change. It is rejoining the group.</string>
+	<string>이 기기에서 그룹 변경 사항을 적용하지 못해 그룹에 다시 참여하고 있습니다.</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>
-	<string>A change from this device was refused. It is rejoining the group.</string>
+	<string>이 기기에서 보낸 변경 사항이 거부되어 그룹에 다시 참여하고 있습니다.</string>
 	<key>group.warning.rejoinNeeded.generic</key>
-	<string>This device needs to rejoin the group to read new messages.</string>
+	<string>새 메시지를 읽으려면 이 기기가 그룹에 다시 참여해야 합니다.</string>
 	<key>group.warning.rejoinNeeded.pruned</key>
-	<string>This device was away too long and is rejoining the group. Messages from that time can't be read here.</string>
+	<string>이 기기가 너무 오래 오프라인 상태여서 그룹에 다시 참여하고 있습니다. 그 기간의 메시지는 여기에서 읽을 수 없습니다.</string>
 	<key>group.warning.rejoinNeeded.stateLost</key>
-	<string>This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite.</string>
+	<string>이 기기가 이 그룹의 키를 분실했습니다. 다른 기기에서 그룹을 열거나 구성원에게 새 초대를 요청하세요.</string>
 	<key>group.warning.rejoinNeeded.welcomeExpired</key>
-	<string>This device's invitation to the group expired. It is rejoining the group.</string>
+	<string>이 기기의 그룹 초대가 만료되어 그룹에 다시 참여하고 있습니다.</string>
 	<key>group.warning.undecryptable.show</key>
-	<string>Show</string>
+	<string>보기</string>
 	<key>identity.accept.again</key>
-	<string>The identity changed again. Review it again.</string>
+	<string>신원이 다시 변경되었습니다. 다시 확인하세요.</string>
 	<key>identity.accept.already</key>
-	<string>This change was already handled.</string>
+	<string>이 변경 사항은 이미 처리되었습니다.</string>
 	<key>identity.accept.failed</key>
-	<string>Couldn't accept the new identity. Try again.</string>
+	<string>새 신원을 수락하지 못했습니다. 다시 시도하세요.</string>
 	<key>identity.changed.banner</key>
-	<string>%@'s identity changed. Review it before you continue.</string>
+	<string>%@ 님의 신원이 변경되었습니다. 계속하기 전에 확인하세요.</string>
 	<key>identity.changed.review</key>
-	<string>Review</string>
+	<string>확인</string>
 	<key>identity.send.blocked</key>
-	<string>Message not sent. %@'s identity changed. Review it before sending.</string>
+	<string>메시지가 전송되지 않았습니다. %@ 님의 신원이 변경되었습니다. 보내기 전에 확인하세요.</string>
 	<key>identity.sheet.accept</key>
-	<string>Accept new identity</string>
+	<string>새 신원 수락</string>
 	<key>identity.sheet.body</key>
-	<string>%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way.</string>
+	<string>%@ 님이 이제 새 신원을 사용합니다. 앱을 다시 설치하거나 복원하거나 새 기기로 옮길 때 발생하지만, 다른 사람이 계정을 탈취하려 할 때도 나타날 수 있습니다. 예상된 변경이거나 다른 방법으로 본인에게 확인한 경우에만 수락하세요.</string>
 	<key>identity.sheet.later</key>
-	<string>Not now</string>
+	<string>나중에</string>
 	<key>identity.sheet.title</key>
-	<string>New identity for %@</string>
+	<string>%@ 님의 새 신원</string>
 	<key>identity.sheet.waiting</key>
-	<string>Waiting for the new identity…</string>
+	<string>새 신원을 기다리는 중…</string>
 	<key>identity.state.changed</key>
-	<string>Identity changed</string>
+	<string>신원이 변경됨</string>
 	<key>identity.state.tofu</key>
-	<string>Identity seen first on this device</string>
+	<string>이 기기에서 처음 확인된 신원</string>
 	<key>identity.state.verified</key>
-	<string>Verified</string>
+	<string>확인됨</string>
 	<key>identity.timeline.accepted</key>
-	<string>You accepted %@'s new identity</string>
+	<string>%@ 님의 새 신원을 수락했습니다</string>
 	<key>identity.timeline.changed</key>
-	<string>%@'s identity changed</string>
+	<string>%@ 님의 신원이 변경되었습니다</string>
 	<key>security.section.title</key>
-	<string>Encryption</string>
+	<string>암호화</string>
 	<key>security.state.ok</key>
-	<string>End-to-end encrypted</string>
+	<string>종단 간 암호화됨</string>
 	<key>security.state.pending</key>
-	<string>Setting up encryption…</string>
+	<string>암호화 설정 중…</string>
 	<key>security.state.re_established</key>
-	<string>Encryption was re-established</string>
+	<string>암호화가 다시 설정됨</string>
 	<key>security.warning.fork_recovered</key>
-	<string>Encryption was re-established. Some messages may not have arrived.</string>
+	<string>암호화가 다시 설정되었습니다. 일부 메시지가 도착하지 않았을 수 있습니다.</string>
 </dict>
 </plist>

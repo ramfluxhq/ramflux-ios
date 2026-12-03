@@ -281,9 +281,9 @@
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>無法使用</string>
 	<key>refusal.identity_change_pending</key>
-	<string>消息未发送。请先查看新身份再发送。</string>
+	<string>訊息未傳送。請先檢視新身分再傳送。</string>
 	<key>refusal.identity_change_pending.title</key>
-	<string>身份已更改</string>
+	<string>身分已變更</string>
 	<key>refusal.internal</key>
 	<string>發生問題，請再試一次。</string>
 	<key>refusal.internal.title</key>
