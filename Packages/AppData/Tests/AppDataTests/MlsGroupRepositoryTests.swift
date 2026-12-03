@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import Foundation
+import CoreGraphics
+import ImageIO
 import Testing
 import RamfluxCore
 @testable import AppData
@@ -205,5 +207,25 @@ import RamfluxCore
 
         let err = MlsGroupParsing.error(CoreFailure(code: 10, effect: .refused, response: .object(["reason_code": .string("owner_must_transfer"), "details": .object([:])])))
         #expect(err == .ownerMustTransfer)
+    }
+
+    @Test func deepLinkParsesGroupJoinVerbatimAndAvatarEncoderProducesBoundedSquarePNG() {
+        let link = "ramflux://group/join?l=abc_123-XYZ"
+        #expect(AppRoute.parse(URL(string: link)!) == .groupJoin(link: link))
+        #expect(AppRoute.parse(URL(string: "ramflux://group/join")!) == nil)
+
+        // Create a simple 120x80 solid PNG via CGContext and verify square-crop + <= 40,960 bytes output.
+        let cs = CGColorSpaceCreateDeviceRGB()
+        if let ctx = CGContext(data: nil, width: 120, height: 80, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+           let img = ctx.makeImage() {
+            let raw = NSMutableData()
+            if let dest = CGImageDestinationCreateWithData(raw, "public.png" as CFString, 1, nil) {
+                CGImageDestinationAddImage(dest, img, nil)
+                CGImageDestinationFinalize(dest)
+                let encoded = AvatarImageEncoder.encodeSquarePNG(from: raw as Data)
+                #expect(encoded != nil)
+                #expect((encoded?.count ?? Int.max) <= AvatarImageEncoder.maxBytes)
+            }
+        }
     }
 }

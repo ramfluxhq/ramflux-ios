@@ -526,6 +526,33 @@ extension MlsGroupSession {
         }
         return result
     }
+    /// Encodes a static square PNG (`<= 40,960` bytes), uploads it via `attachment.prepare.*` (`kind: "group"`),
+    /// and commits it with `group.avatar.set` (admin/owner only).
+    public func uploadAvatar(_ group: String, imageData: Data) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
+        guard canAdmin(group) != nil else { return .failure(.notAdmin) }
+        guard let png = AvatarImageEncoder.encodeSquarePNG(from: imageData) else { return .failure(.avatarInvalidImage) }
+        let prepared = await repository.prepareGroupUpload(account: account, groupID: group, fileName: "avatar.png", mime: "image/png", data: png, operationID: nil)
+        switch prepared {
+        case .failure(let error): return .failure(error)
+        case .success(let prepareID): return await avatarSet(group, prepareID: prepareID)
+        }
+    }
+    /// Uploads a file via `attachment.prepare.*` (`kind: "group"`) and sends it with `group.send {prepares}`.
+    public func sendAttachment(_ group: String, fileName: String, mime: String, data: Data, caption: String? = nil) async -> Result<MlsSendReceipt, MlsGroupError> {
+        guard admitted, timelines[group]?.readOnly == nil else { return .failure(.unavailable) }
+        let opID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        let prepared = await repository.prepareGroupUpload(account: account, groupID: group, fileName: fileName, mime: mime, data: data, operationID: opID)
+        switch prepared {
+        case .failure(let error): return .failure(error)
+        case .success(let prepareID):
+            return await repository.send(account: account, groupID: group, text: caption, prepares: [prepareID], cardJSON: nil, replyTo: nil, mentions: [], operationID: opID)
+        }
+    }
+    /// Downloads a group attachment via `attachment.import.begin {group_id, post_id, index}`.
+    public func downloadAttachment(_ group: String, postID: String, index: Int) async -> Result<Data, MlsGroupError> {
+        guard admitted else { return .failure(.unavailable) }
+        return await repository.importGroupAttachment(account: account, groupID: group, postID: postID, index: index)
+    }
     /// Clears the group's avatar (`group.avatar.clear`, admin/owner only).
     public func avatarClear(_ group: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
         guard canAdmin(group) != nil else { return .failure(.notAdmin) }

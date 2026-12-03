@@ -57,7 +57,7 @@ public struct MlsGroupShellHost: View {
             }
         }
         .sheet(isPresented: $inviteOpen) {
-            MlsInvitePanel(model: coordinator.detail(groupID)) { inviteOpen = false }
+            MlsInvitePanel(model: coordinator.detail(groupID), coordinator: coordinator) { inviteOpen = false }
         }
     }
 }
@@ -90,7 +90,7 @@ public struct MlsGroupsHost: View {
             case .create: MlsCreateSheet(model: model)
             case .join: MlsJoinSheet(model: model)
             case .joinPrefilled(let link): MlsJoinSheet(model: model, initialLink: link)
-            case .invite(let group, let fromCreate): MlsInvitePanel(model: model.detail(group)) { model.inviteClosed(group: group, fromCreate: fromCreate) }
+            case .invite(let group, let fromCreate): MlsInvitePanel(model: model.detail(group), coordinator: model) { model.inviteClosed(group: group, fromCreate: fromCreate) }
             case .hostNotice(let host): HostNotice(host: host) { model.sheet = nil }
             }
         }

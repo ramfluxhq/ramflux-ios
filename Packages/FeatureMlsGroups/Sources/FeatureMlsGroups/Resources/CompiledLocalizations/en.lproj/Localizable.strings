@@ -10,6 +10,8 @@
 	<string>Reset chat</string>
 	<key>group.agent.reset.title</key>
 	<string>Reset agent chat?</string>
+	<key>group.avatar.change</key>
+	<string>Change photo</string>
 	<key>group.avatar.remove</key>
 	<string>Remove photo</string>
 	<key>group.bans.empty</key>
@@ -80,6 +82,14 @@
 	<string>Group info</string>
 	<key>group.info.warnings</key>
 	<string>Alerts</string>
+	<key>group.invite.contactsButton</key>
+	<string>Invite contacts</string>
+	<key>group.invite.contactsSend</key>
+	<string>Send invites</string>
+	<key>group.invite.contactsSent</key>
+	<string>Sent %d invites.</string>
+	<key>group.invite.contactsTitle</key>
+	<string>Invite contacts</string>
 	<key>group.invite.copied</key>
 	<string>Link copied</string>
 	<key>group.invite.copy</key>
@@ -320,6 +330,18 @@
 	<string>Try again</string>
 	<key>group.requests.title</key>
 	<string>Join requests</string>
+	<key>group.restore.connecting</key>
+	<string>Connecting…</string>
+	<key>group.restore.contentRestored</key>
+	<string>Content restored — authorize this device</string>
+	<key>group.restore.joined</key>
+	<string>Joined</string>
+	<key>group.restore.joining</key>
+	<string>Waiting for approval / Joining…</string>
+	<key>group.restore.needNewInvite</key>
+	<string>Account online — groups need a new invite</string>
+	<key>group.restore.ownerUnavailable</key>
+	<string>Owner authority unavailable — recreate the group</string>
 	<key>group.settings.approval</key>
 	<string>New members need approval</string>
 	<key>group.settings.approvalOffConfirm.body</key>

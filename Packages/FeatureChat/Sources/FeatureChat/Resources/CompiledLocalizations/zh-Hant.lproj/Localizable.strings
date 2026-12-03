@@ -80,6 +80,12 @@
 	<string>回到最新</string>
 	<key>chat.gallery.title</key>
 	<string>媒體和檔案</string>
+	<key>chat.groupInvite.body</key>
+	<string>点按使用邀请链接加入此群组。</string>
+	<key>chat.groupInvite.join</key>
+	<string>加入群组</string>
+	<key>chat.groupInvite.title</key>
+	<string>群组邀请</string>
 	<key>chat.loading</key>
 	<string>正在載入訊息</string>
 	<key>chat.media.accessibility</key>

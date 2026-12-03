@@ -37,13 +37,18 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
     public private(set) var createError: MlsGroupError?
     /// The group a joined outcome names, once `group.info` knows it.
     public private(set) var joinedName: String?
+    public private(set) var invitableContacts: [ContactRecord] = []
+    public private(set) var inviteSentCount: Int?
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let contacts: (any ContactsRepository)?
+    @ObservationIgnored private let chat: (any ChatRepository)?
+    @ObservationIgnored private let conversations: (any ConversationsRepository)?
     @ObservationIgnored private var observer: Task<Void, Never>?
     @ObservationIgnored private var chats: [String: MlsGroupChatModel] = [:]
     @ObservationIgnored private var details: [String: MlsGroupModel] = [:]
 
-    public init(session: MlsGroupSession, account: String, defaults: UserDefaults = .standard, initialList: MlsListSnapshot = MlsListSnapshot()) {
-        self.session = session; self.account = account; self.defaults = defaults; self.list = initialList
+    public init(session: MlsGroupSession, account: String, defaults: UserDefaults = .standard, initialList: MlsListSnapshot = MlsListSnapshot(), contacts: (any ContactsRepository)? = nil, chat: (any ChatRepository)? = nil, conversations: (any ConversationsRepository)? = nil) {
+        self.session = session; self.account = account; self.defaults = defaults; self.list = initialList; self.contacts = contacts; self.chat = chat; self.conversations = conversations
     }
 
     public func start() {
@@ -84,8 +89,43 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
         Task { _ = await session.cancelPendingJoin(requestID, operationID: opID) }
     }
 
-    // MARK: Create
-    public func create(name: String, approval: Bool) {
+    // MARK: Create & Invite Contacts via DM
+    public func loadInvitableContacts() {
+        guard let contacts else { return }
+        Task { [weak self, account] in
+            if case .success(let rows) = await contacts.contacts(account: account) {
+                self?.invitableContacts = rows.filter { !$0.blocked }
+            }
+        }
+    }
+    public func sendInviteLink(_ link: String, to selectedIDs: Set<String>) async -> Int {
+        guard let chat, !selectedIDs.isEmpty else { return 0 }
+        let deepLink: String
+        if link.hasPrefix("ramflux://group/join?l=") { deepLink = link }
+        else {
+            let encoded = link.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? link
+            deepLink = "ramflux://group/join?l=" + encoded
+        }
+        var dmByPeer: [String: String] = [:]
+        if let conversations, case .success(let page) = await conversations.page(account: account, cursor: nil, limit: 200) {
+            for row in page.rows where row.groupID == nil {
+                if let peer = row.peer { dmByPeer[peer] = row.id }
+            }
+        }
+        var sent = 0
+        for contact in invitableContacts where selectedIDs.contains(contact.id) {
+            let convID = dmByPeer[contact.id] ?? contact.rootCommitment.flatMap { dmByPeer[$0] } ?? contact.id
+            let opID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+            if case .success = await chat.send(account: account, conversation: convID, text: deepLink, operationID: opID) {
+                sent += 1
+            }
+        }
+        inviteSentCount = sent
+        return sent
+    }
+    public func clearInviteSentCount() { inviteSentCount = nil }
+
+    public func create(name: String, approval: Bool, inviteContactIDs: Set<String> = []) {
         guard !creating, case .ok(let clean) = MlsGroupsText.checkName(name) else { return }
         creating = true; createError = nil
         Task { [weak self] in
@@ -96,6 +136,9 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
             case .success(let created)?:
                 sheet = nil
                 open(created.groupID)
+                if !inviteContactIDs.isEmpty {
+                    _ = await sendInviteLink(created.invite.link, to: inviteContactIDs)
+                }
                 // The invite panel opens over the new group; the host notice follows once, when it closes.
                 try? await Task.sleep(for: .milliseconds(400))
                 sheet = .invite(group: created.groupID, fromCreate: true)

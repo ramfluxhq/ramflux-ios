@@ -12,6 +12,7 @@ public struct MlsCreateSheet: View {
     let model: MlsGroupsCoordinator
     @State private var name = ""
     @State private var approval = true
+    @State private var selectedContacts: Set<String> = []
     public init(model: MlsGroupsCoordinator) { self.model = model }
     private var check: MlsGroupsText.NameCheck { MlsGroupsText.checkName(name) }
     public var body: some View {
@@ -25,12 +26,29 @@ public struct MlsCreateSheet: View {
             }
             Text(MlsGroupsText.approvalHelp(approval, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
             Text(FeatureMlsGroupsStrings.text("group.create.size", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+            if !model.invitableContacts.isEmpty {
+                Text(FeatureMlsGroupsStrings.text("group.invite.contactsTitle", locale: locale)).rfFont(.body, weight: .semibold)
+                ForEach(model.invitableContacts) { contact in
+                    Button {
+                        if selectedContacts.contains(contact.id) { selectedContacts.remove(contact.id) }
+                        else { selectedContacts.insert(contact.id) }
+                    } label: {
+                        HStack(spacing: theme.gap) {
+                            Image(systemName: selectedContacts.contains(contact.id) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(selectedContacts.contains(contact.id) ? theme.accent : theme.secondary)
+                            Text(untrusted: contact.displayName.isEmpty ? contact.id : contact.displayName).rfFont(.body)
+                            Spacer(minLength: 0)
+                        }.contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityIdentifier("mls-create-contact-" + contact.id)
+                }
+            }
             if let error = model.createError {
                 Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-create-error")
             }
-            KitButton(FeatureMlsGroupsStrings.text(model.creating ? "group.create.creating" : "group.create.submit", locale: locale), action: { model.create(name: name, approval: approval) }, enabled: { if case .ok = check { !model.creating } else { false } }(), loading: model.creating, tag: "mls-create-submit")
+            KitButton(FeatureMlsGroupsStrings.text(model.creating ? "group.create.creating" : "group.create.submit", locale: locale), action: { model.create(name: name, approval: approval, inviteContactIDs: selectedContacts) }, enabled: { if case .ok = check { !model.creating } else { false } }(), loading: model.creating, tag: "mls-create-submit")
             KitButton(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), action: { model.sheet = nil }, kind: .secondary, enabled: !model.creating, tag: "mls-create-cancel")
         }.padding(theme.gap) } }
+        .task { model.loadInvitableContacts() }
         .interactiveDismissDisabled(model.creating)
     }
     private var nameError: String? {

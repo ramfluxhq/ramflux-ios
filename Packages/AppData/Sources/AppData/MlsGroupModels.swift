@@ -353,6 +353,19 @@ public enum MlsPostBody: Equatable, Sendable, CustomStringConvertible, CustomDeb
     public var debugDescription: String { description }
 }
 
+public struct MlsAttachment: Equatable, Sendable, Identifiable {
+    public var id: String { attachmentID }
+    public let attachmentID: String
+    public let index: Int
+    public let name: String
+    public let mime: String
+    public let size: Int64
+    public let expired: Bool
+    public init(attachmentID: String, index: Int, name: String, mime: String, size: Int64, expired: Bool = false) {
+        self.attachmentID = attachmentID; self.index = index; self.name = name; self.mime = mime; self.size = size; self.expired = expired
+    }
+}
+
 public struct MlsReaction: Equatable, Sendable, Identifiable {
     public var id: String { token }
     public let token: String
@@ -378,8 +391,9 @@ public struct MlsPost: Equatable, Sendable, Identifiable, CustomStringConvertibl
     public let revision: Int
     public let editedAt: Int64?
     public let reactions: [MlsReaction]
-    public init(logSeq: Int64?, postID: String, author: MlsAuthor?, appendedAt: Int64? = nil, kind: MlsPostKind = .text, body: MlsPostBody = .none, replyTo: String? = nil, mentions: [String] = [], state: MlsPostState = .sent, revision: Int = 1, editedAt: Int64? = nil, reactions: [MlsReaction] = []) {
-        self.logSeq = logSeq; self.postID = postID; self.author = author; self.appendedAt = appendedAt; self.kind = kind; self.body = body; self.replyTo = replyTo; self.mentions = mentions; self.state = state; self.revision = revision; self.editedAt = editedAt; self.reactions = reactions
+    public let attachments: [MlsAttachment]
+    public init(logSeq: Int64?, postID: String, author: MlsAuthor?, appendedAt: Int64? = nil, kind: MlsPostKind = .text, body: MlsPostBody = .none, replyTo: String? = nil, mentions: [String] = [], state: MlsPostState = .sent, revision: Int = 1, editedAt: Int64? = nil, reactions: [MlsReaction] = [], attachments: [MlsAttachment] = []) {
+        self.logSeq = logSeq; self.postID = postID; self.author = author; self.appendedAt = appendedAt; self.kind = kind; self.body = body; self.replyTo = replyTo; self.mentions = mentions; self.state = state; self.revision = revision; self.editedAt = editedAt; self.reactions = reactions; self.attachments = attachments
     }
     public var description: String { "MlsPost" }
     public var debugDescription: String { description }

@@ -221,6 +221,19 @@ public enum MlsGroupParsing {
         default: return .unknown(String((name ?? "").prefix(64)))
         }
     }
+    public static func attachments(_ value: JSONValue?) -> [MlsAttachment] {
+        array(value).prefix(16).enumerated().compactMap { index, row in
+            guard let id = text(row["attachment_id"], limit: 512) else { return nil }
+            return MlsAttachment(
+                attachmentID: id,
+                index: index,
+                name: clipped(row["name"], limit: 256) ?? "file",
+                mime: clipped(row["mime"], limit: 128) ?? "application/octet-stream",
+                size: max(0, int(row["size"]) ?? 0),
+                expired: row["state"]?.string == "expired"
+            )
+        }
+    }
     public static func reactions(_ value: JSONValue?) -> [MlsReaction] {
         array(value).prefix(64).compactMap { row in
             guard let token = text(row["token"], limit: 64) else { return nil }
@@ -266,7 +279,7 @@ public enum MlsGroupParsing {
         // Only service rows may lack an author (r4 item 11); a text, attachment or card row without one is malformed.
         guard author != nil || service || { if case .unknown = kind { true } else { false } }() else { return nil }
         let mentions = array(row["mentions"]).prefix(64).compactMap { text($0, limit: 2048) }
-        return MlsPost(logSeq: int(row["log_seq"]), postID: id, author: author, appendedAt: int(row["appended_at"]) ?? int(row["at"]), kind: kind, body: body(kind: kind, row: row), replyTo: text(row["reply_to"], limit: 512), mentions: mentions, state: postState(row["state"], params: row["params"], send: row["send"]), revision: max(1, Int(clamping: int(row["revision"]) ?? 1)), editedAt: int(row["edited_at"]), reactions: reactions(row["reactions"]))
+        return MlsPost(logSeq: int(row["log_seq"]), postID: id, author: author, appendedAt: int(row["appended_at"]) ?? int(row["at"]), kind: kind, body: body(kind: kind, row: row), replyTo: text(row["reply_to"], limit: 512), mentions: mentions, state: postState(row["state"], params: row["params"], send: row["send"]), revision: max(1, Int(clamping: int(row["revision"]) ?? 1)), editedAt: int(row["edited_at"]), reactions: reactions(row["reactions"]), attachments: attachments(row["attachments"]))
     }
     public static func history(_ body: JSONValue) -> MlsHistoryPage {
         MlsHistoryPage(posts: array(body["posts"]).compactMap { post($0) }, floorLogSeq: int(body["floor_log_seq"]) ?? 0, lastLogSeq: int(body["last_log_seq"]) ?? 0, more: body["more"] == .bool(true))

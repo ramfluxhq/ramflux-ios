@@ -65,8 +65,20 @@ public struct MessageBubble: View {
                                     onResync: { onAction(.cardResync(surfaceRef: card.surface.surfaceRef)) })
                 }
                 if showsTextBubble && media.card == nil {
-                    KitBubble(text, kind: own ? .own : .incoming, time: clock, edited: message.edited ? FeatureChatStrings.text("chat.edited", locale: locale) : nil, sender: isGroup && !own ? message.sender : nil,
-                              read: message.delivery == .read, sentOnly: own && (message.delivery ?? .sent) == .sent && message.kind != .deleted, deleted: message.kind == .deleted, tag: message.id)
+                    if let joinLink = groupJoinLink {
+                        VStack(alignment: .leading, spacing: theme.gap / 2) {
+                            Text(FeatureChatStrings.text("chat.groupInvite.title", locale: locale)).rfFont(.body, weight: .semibold)
+                            Text(FeatureChatStrings.text("chat.groupInvite.body", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                            KitButton(FeatureChatStrings.text("chat.groupInvite.join", locale: locale), action: { onAction(.openGroupJoinLink(joinLink)) }, kind: .secondary, size: .compact, tag: "dm-group-join-" + message.id)
+                        }
+                        .padding(theme.gap)
+                        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_md))
+                        .privacySensitive()
+                        .accessibilityIdentifier("dm-group-join-card")
+                    } else {
+                        KitBubble(text, kind: own ? .own : .incoming, time: clock, edited: message.edited ? FeatureChatStrings.text("chat.edited", locale: locale) : nil, sender: isGroup && !own ? message.sender : nil,
+                                  read: message.delivery == .read, sentOnly: own && (message.delivery ?? .sent) == .sent && message.kind != .deleted, deleted: message.kind == .deleted, tag: message.id)
+                    }
                 }
                 if message.kind != .deleted {
                     ForEach(message.attachments.filter { $0.kind == .file }) { attachment in
@@ -107,6 +119,13 @@ public struct MessageBubble: View {
         }
     }
     private var actionable: Bool { message.kind != .deleted && message.kind != .callHistory }
+    /// A DM text message carrying a `ramflux://group/join?l=...` link renders as a Join card without exposing the raw link.
+    private var groupJoinLink: String? {
+        guard !isGroup, message.kind != .deleted, case .text(let raw) = message.kind else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.hasPrefix("ramflux://group/join?l="), let url = URL(string: trimmed), case .groupJoin(let link)? = AppRoute.parse(url) else { return nil }
+        return link
+    }
     /// A message whose only content is attachments shows no empty text bubble.
     private var showsTextBubble: Bool {
         if case .text(let body) = message.kind, body.isEmpty, !message.attachments.isEmpty { return false }

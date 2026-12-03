@@ -4,6 +4,12 @@ import SwiftUI
 import AppData
 import FeatureChat
 import RFDesign
+#if canImport(PhotosUI)
+import PhotosUI
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Group info: name, counts, the `host_ip_visible` row, approval, the warning rows and the admission hint, the per-device push
 /// picker, the invites entry with the commit quota line, the requests and settings entries (owner and admins), the members
@@ -21,6 +27,9 @@ public struct MlsGroupInfoScreen: View {
     @State private var confirmLeave = false
     @State private var showOwnerLeave = false
     @State private var showDissolve = false
+    #if canImport(PhotosUI)
+    @State private var avatarPickerItem: PhotosPickerItem?
+    #endif
     public init(model: MlsGroupModel, onMembers: @escaping () -> Void, onInvites: @escaping () -> Void, onRequests: @escaping () -> Void = {}, onSettings: @escaping () -> Void = {}, onBans: @escaping () -> Void = {}, onTransferOwner: @escaping () -> Void = {}) {
         self.model = model; self.onMembers = onMembers; self.onInvites = onInvites; self.onRequests = onRequests; self.onSettings = onSettings; self.onBans = onBans; self.onTransferOwner = onTransferOwner
     }
@@ -29,12 +38,20 @@ public struct MlsGroupInfoScreen: View {
             KitPageHeader(FeatureMlsGroupsStrings.text("group.info.title", locale: locale), tag: "mls-info-header")
             if let info = model.info {
                 HStack(spacing: theme.gap) {
-                    KitAvatar(String(info.name.prefix(1)), size: 48, kind: .channel, tag: "mls-info-avatar")
-                    VStack(alignment: .leading, spacing: 2) {
+                    groupAvatarView(name: info.name)
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(untrusted: info.name).rfFont(.page).accessibilityIdentifier("mls-info-name")
-                        if model.avatarPath != nil, model.isAdmin, model.readOnly == nil {
-                            Button(FeatureMlsGroupsStrings.text("group.avatar.remove", locale: locale)) { model.clearAvatar() }
-                                .rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-avatar-clear")
+                        if model.isAdmin, model.readOnly == nil {
+                            HStack(spacing: theme.gap) {
+                                #if canImport(PhotosUI)
+                                PhotosPicker(FeatureMlsGroupsStrings.text("group.avatar.change", locale: locale), selection: $avatarPickerItem, matching: .images)
+                                    .rfFont(.caption).foregroundStyle(theme.accent).accessibilityIdentifier("mls-avatar-change")
+                                #endif
+                                if model.avatarPath != nil {
+                                    Button(FeatureMlsGroupsStrings.text("group.avatar.remove", locale: locale)) { model.clearAvatar() }
+                                        .rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-avatar-clear")
+                                }
+                            }
                         }
                     }
                 }
@@ -85,6 +102,18 @@ public struct MlsGroupInfoScreen: View {
         }.padding(theme.gap) } }
         .task { model.start(); model.loadAvatar() }
         .onDisappear { model.stop() }
+        .onChange(of: model.info?.avatar?.avatarID) { _, _ in model.loadAvatar() }
+        #if canImport(PhotosUI)
+        .onChange(of: avatarPickerItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    model.uploadAvatar(data)
+                }
+                avatarPickerItem = nil
+            }
+        }
+        #endif
         .onChange(of: model.leaveError) { _, error in if error == .ownerMustTransfer { showOwnerLeave = true } }
         .sheet(isPresented: $showOwnerLeave) {
             MlsOwnerLeaveSheet(
@@ -117,6 +146,17 @@ public struct MlsGroupInfoScreen: View {
                 Text(MlsChatText.hintMobile(locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-hint-mobile")
             }
         }
+    }
+    @ViewBuilder private func groupAvatarView(name: String) -> some View {
+        #if canImport(UIKit)
+        if let path = model.avatarPath, let image = UIImage(contentsOfFile: path) {
+            Image(uiImage: image).resizable().scaledToFill().frame(width: 48, height: 48).clipShape(Circle()).accessibilityIdentifier("mls-info-avatar")
+        } else {
+            KitAvatar(String(name.prefix(1)), size: 48, kind: .channel, tag: "mls-info-avatar")
+        }
+        #else
+        KitAvatar(String(name.prefix(1)), size: 48, kind: .channel, tag: "mls-info-avatar")
+        #endif
     }
     private func entry(_ key: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { HStack { Text(FeatureMlsGroupsStrings.text(key, locale: locale)).rfFont(.body); Spacer(); Image(systemName: "chevron.forward").foregroundStyle(theme.secondary) }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle()) }

@@ -53,6 +53,8 @@ public protocol MlsGroupRepository: Sendable {
     func avatarGet(account: String, groupID: String) async -> Result<MlsGroupAvatarResult, MlsGroupError>
     func avatarSet(account: String, groupID: String, prepareID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError>
     func avatarClear(account: String, groupID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError>
+    func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, operationID: String?) async -> Result<String, MlsGroupError>
+    func importGroupAttachment(account: String, groupID: String, postID: String, index: Int) async -> Result<Data, MlsGroupError>
     func agentGroupJoin(account: String, agentID: String, invite: String, operationID: String?) async -> Result<Void, MlsGroupError>
     func agentGroupLeave(account: String, agentID: String, groupID: String) async -> Result<Void, MlsGroupError>
     /// `group.event` frames of the account, parsed. The stream finishes with the hub.
@@ -103,6 +105,12 @@ public extension MlsGroupRepository {
         .failure(.unavailable)
     }
     func avatarClear(account: String, groupID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, operationID: String? = nil) async -> Result<String, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func importGroupAttachment(account: String, groupID: String, postID: String, index: Int) async -> Result<Data, MlsGroupError> {
         .failure(.unavailable)
     }
     func agentGroupJoin(account: String, agentID: String, invite: String, operationID: String? = nil) async -> Result<Void, MlsGroupError> {
@@ -382,6 +390,79 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
 
     public func avatarClear(account: String, groupID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
         await run(.groupAvatarClear, account: account, body: .object(["group_id": .string(groupID)])) { MlsGroupParsing.avatarMutation($0) }
+    }
+
+    public func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, operationID: String?) async -> Result<String, MlsGroupError> {
+        guard let gateway else { return .failure(.unavailable) }
+        let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        do {
+            let begun = try await gateway.call(.attachmentPrepareBegin, account: account, body: .object([
+                "operation_id": .string(op), "kind": .string("group"), "group_id": .string(groupID), "file_name": .string(fileName), "mime": .string(mime)
+            ]), operationID: op)
+            guard let prepareID = MlsGroupParsing.text(begun["prepare_id"], limit: 512),
+                  let generation = MessagePage.unsigned(begun["generation"]) else { return .failure(.generic("invalid_response")) }
+            if begun["state"] == .string("accepting") {
+                var digest = BLAKE3()
+                let chunkSize = 65_536
+                var offset = 0
+                while offset < data.count {
+                    let end = min(offset + chunkSize, data.count)
+                    let slice = data[offset..<end]
+                    digest.update(slice)
+                    let encoded = slice.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+                    _ = try await gateway.call(.attachmentPrepareChunk, account: account, body: .object([
+                        "prepare_id": .string(prepareID), "generation": .unsigned(generation), "offset": .unsigned(UInt64(offset)), "data_base64": .string(encoded)
+                    ]), operationID: op + ":c" + String(offset))
+                    offset = end
+                }
+                _ = try await gateway.call(.attachmentPrepareFinish, account: account, body: .object([
+                    "prepare_id": .string(prepareID), "generation": .unsigned(generation), "plaintext_length": .unsigned(UInt64(data.count)), "plaintext_digest": .string(digest.hex())
+                ]), operationID: op + ":f")
+            }
+            return .success(prepareID)
+        } catch {
+            return .failure(MlsGroupParsing.error(error))
+        }
+    }
+
+    public func importGroupAttachment(account: String, groupID: String, postID: String, index: Int) async -> Result<Data, MlsGroupError> {
+        guard let gateway else { return .failure(.unavailable) }
+        let op = "grp-import:" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        do {
+            let begun = try await gateway.call(.attachmentImportBegin, account: account, body: .object([
+                "group_id": .string(groupID), "post_id": .string(postID), "index": .number(Double(index)), "operation_id": .string(op)
+            ]), operationID: op)
+            guard let importID = MlsGroupParsing.text(begun["import_id"], limit: 512) else { return .failure(.generic("invalid_response")) }
+            var generation = MessagePage.unsigned(begun["generation"]) ?? 1
+            var total = MessagePage.unsigned(begun["plaintext_length"])
+            var ready = begun["state"] == .string("ready")
+            for _ in 0..<20 where !ready {
+                let status = try await gateway.call(.attachmentImportStatus, account: account, body: .object(["import_id": .string(importID)]))
+                generation = MessagePage.unsigned(status["generation"]) ?? generation
+                total = MessagePage.unsigned(status["plaintext_length"]) ?? total
+                if status["state"] == .string("ready") { ready = true; break }
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            guard ready else { return .failure(.hostUnreachable) }
+            var output = Data()
+            var offset: UInt64 = 0
+            while total.map({ offset < $0 }) ?? true {
+                let read = try await gateway.call(.attachmentImportRead, account: account, body: .object([
+                    "import_id": .string(importID), "generation": .unsigned(generation), "offset": .unsigned(offset), "max_bytes": .number(65_536)
+                ]))
+                guard let encoded = read["bytes"]?.string else { break }
+                var padded = encoded.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+                while padded.count % 4 != 0 { padded.append("=") }
+                guard let chunk = Data(base64Encoded: padded) else { return .failure(.generic("invalid_response")) }
+                output.append(chunk)
+                offset += UInt64(chunk.count)
+                if read["eof"] == .bool(true) || chunk.isEmpty { break }
+            }
+            _ = try? await gateway.call(.attachmentImportFinish, account: account, body: .object(["import_id": .string(importID), "generation": .unsigned(generation)]))
+            return .success(output)
+        } catch {
+            return .failure(MlsGroupParsing.error(error))
+        }
     }
 
     public func agentGroupJoin(account: String, agentID: String, invite: String, operationID: String?) async -> Result<Void, MlsGroupError> {

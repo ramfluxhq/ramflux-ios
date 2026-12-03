@@ -80,6 +80,12 @@
 	<string>Volver a lo más reciente</string>
 	<key>chat.gallery.title</key>
 	<string>Multimedia y archivos</string>
+	<key>chat.groupInvite.body</key>
+	<string>Tap to join this group with the invite link.</string>
+	<key>chat.groupInvite.join</key>
+	<string>Join group</string>
+	<key>chat.groupInvite.title</key>
+	<string>Group invite</string>
 	<key>chat.loading</key>
 	<string>Cargando mensajes</string>
 	<key>chat.media.accessibility</key>

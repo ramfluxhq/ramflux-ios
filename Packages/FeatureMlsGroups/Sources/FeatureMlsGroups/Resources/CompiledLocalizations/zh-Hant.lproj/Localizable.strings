@@ -10,6 +10,8 @@
 	<string>确认重置</string>
 	<key>group.agent.reset.title</key>
 	<string>重置智能体对话？</string>
+	<key>group.avatar.change</key>
+	<string>更换群头像</string>
 	<key>group.avatar.remove</key>
 	<string>移除群头像</string>
 	<key>group.bans.empty</key>
@@ -80,6 +82,14 @@
 	<string>群组信息</string>
 	<key>group.info.warnings</key>
 	<string>提醒</string>
+	<key>group.invite.contactsButton</key>
+	<string>邀请联系人</string>
+	<key>group.invite.contactsSend</key>
+	<string>发送邀请</string>
+	<key>group.invite.contactsSent</key>
+	<string>已发送 %d 条邀请。</string>
+	<key>group.invite.contactsTitle</key>
+	<string>邀请联系人</string>
 	<key>group.invite.copied</key>
 	<string>链接已复制</string>
 	<key>group.invite.copy</key>
@@ -320,6 +330,18 @@
 	<string>重试</string>
 	<key>group.requests.title</key>
 	<string>加入申请</string>
+	<key>group.restore.connecting</key>
+	<string>正在连接…</string>
+	<key>group.restore.contentRestored</key>
+	<string>内容已恢复 — 请授权此设备</string>
+	<key>group.restore.joined</key>
+	<string>已加入</string>
+	<key>group.restore.joining</key>
+	<string>等待批准 / 正在加入…</string>
+	<key>group.restore.needNewInvite</key>
+	<string>账户已上线 — 群组需要新的邀请链接</string>
+	<key>group.restore.ownerUnavailable</key>
+	<string>群主权限不可用 — 请重新创建群组</string>
 	<key>group.settings.approval</key>
 	<string>新成员需要审批</string>
 	<key>group.settings.approvalOffConfirm.body</key>

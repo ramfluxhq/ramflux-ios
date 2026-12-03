@@ -224,6 +224,10 @@ enum MlsChatMapping {
             default: kind = .unsupported(FeatureChatStrings.text("group.timeline.updated", locale: locale))
             }
         }
-        return MessageRecord(id: post.postID, sender: row.isMine ? "" : MlsChatText.displayName(post.author, locale: locale), kind: kind, isOwn: row.isMine, timestamp: post.appendedAt.map { $0 / 1000 }, delivery: row.isMine ? .sent : nil, replyTo: post.replyTo, replyPreview: post.replyTo.flatMap { previews[$0] }, authorAnchor: post.author?.anchor)
+        let mappedReactions = post.reactions.map { MessageReaction(token: $0.token, count: max(0, $0.count)) }
+        let mappedAttachments = post.attachments.map { att in
+            AttachmentRecord(id: att.attachmentID, name: att.name, mime: att.mime, messageID: post.postID, index: att.index, size: att.size, availableUntil: att.expired ? 0 : nil)
+        }
+        return MessageRecord(id: post.postID, sender: row.isMine ? "" : MlsChatText.displayName(post.author, locale: locale), kind: kind, isOwn: row.isMine, timestamp: post.appendedAt.map { $0 / 1000 }, delivery: row.isMine ? .sent : nil, attachments: mappedAttachments, edited: post.editedAt != nil, replyTo: post.replyTo, replyPreview: post.replyTo.flatMap { previews[$0] }, reactions: mappedReactions, authorAnchor: post.author?.anchor)
     }
 }

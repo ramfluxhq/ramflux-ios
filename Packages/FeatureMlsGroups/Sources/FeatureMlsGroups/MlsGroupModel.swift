@@ -150,6 +150,17 @@ extension MlsGroupModel {
             }
         }
     }
+    public func uploadAvatar(_ data: Data) {
+        guard isAdmin else { return }
+        governanceError = nil
+        Task { [weak self, session, groupID] in
+            let result = await session.uploadAvatar(groupID, imageData: data)
+            switch result {
+            case .success: self?.loadAvatar()
+            case .failure(let error): self?.governanceError = error
+            }
+        }
+    }
     public func transferOwner(to anchor: String) {
         guard isOwner, !governanceBusy else { return }
         if pendingTransferAnchor != anchor {

@@ -297,7 +297,7 @@ import Push
     /// The MLS groups module of an account.
     func mlsGroups(account: String) -> MlsGroupsCoordinator {
         if let existing = mlsModules[account] { return existing }
-        let module = MlsGroupsCoordinator(session: mlsSession(account: account), account: account)
+        let module = MlsGroupsCoordinator(session: mlsSession(account: account), account: account, contacts: repositories.contacts, chat: repositories.chat, conversations: repositories.conversations)
         mlsModules[account] = module; return module
     }
     private func clearMlsSession(_ account: String, forget: Bool) async {

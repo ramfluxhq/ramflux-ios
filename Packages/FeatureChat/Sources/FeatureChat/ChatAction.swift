@@ -44,5 +44,7 @@ public enum ChatAction: Equatable, Sendable, CustomStringConvertible {
     /// MLS group chat (M3): the catch-up skip dialog (open, keep catching up, skip), hide a banner by its code, show the
     /// undecryptable placeholder, undo a commit (request with its `log_seq`, cancel, confirm), open the invite panel.
     case mlsSkipCatchUp, mlsCancelSkip, mlsConfirmSkip, mlsHideBanner(String), mlsShowUndecryptable, mlsVoid(Int64), mlsCancelVoid, mlsConfirmVoid, mlsOpenInvite
+    /// Tap on a DM Join card (`ramflux://group/join?l=...`).
+    case openGroupJoinLink(String)
     public var description: String { "ChatAction" }
 }

@@ -80,6 +80,12 @@
 	<string>최신으로 돌아가기</string>
 	<key>chat.gallery.title</key>
 	<string>미디어 및 파일</string>
+	<key>chat.groupInvite.body</key>
+	<string>Tap to join this group with the invite link.</string>
+	<key>chat.groupInvite.join</key>
+	<string>Join group</string>
+	<key>chat.groupInvite.title</key>
+	<string>Group invite</string>
 	<key>chat.loading</key>
 	<string>메시지를 불러오는 중</string>
 	<key>chat.media.accessibility</key>

@@ -18,13 +18,17 @@ public struct MlsInvitePanel: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     let model: MlsGroupModel
+    let coordinator: MlsGroupsCoordinator?
     let onClose: () -> Void
     @State private var days = 7
     @State private var uses = 100
     @State private var copied: String?
     @State private var revokeTarget: String?
     @State private var qr: CGImage?
-    public init(model: MlsGroupModel, onClose: @escaping () -> Void) { self.model = model; self.onClose = onClose }
+    @State private var showingContactPicker = false
+    @State private var pickedContacts: Set<String> = []
+    @State private var sentToastCount: Int?
+    public init(model: MlsGroupModel, coordinator: MlsGroupsCoordinator? = nil, onClose: @escaping () -> Void) { self.model = model; self.coordinator = coordinator; self.onClose = onClose }
     private var live: MlsInvite? { model.invites.invites.first { !$0.revoked && !$0.isExpired(now: nowMillis) } }
     private var nowMillis: Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
     public var body: some View {
@@ -35,7 +39,15 @@ public struct MlsInvitePanel: View {
                 linkBlock(invite)
                 if let qr { KitQrCode(qr, label: FeatureMlsGroupsStrings.text("group.invite.qr", locale: locale), tag: "mls-invite-qr").privacySensitive().frame(maxWidth: .infinity) }
             }
-            if model.canInvite { presets }
+            if model.canInvite {
+                presets
+                if let coordinator, live != nil {
+                    KitButton(FeatureMlsGroupsStrings.text("group.invite.contactsButton", locale: locale), action: { coordinator.loadInvitableContacts(); showingContactPicker = true }, kind: .secondary, tag: "mls-invite-contacts")
+                }
+            }
+            if let sent = sentToastCount {
+                Text(FeatureMlsGroupsStrings.format("group.invite.contactsSent", sent, locale: locale)).rfFont(.caption).foregroundStyle(theme.accent).accessibilityIdentifier("mls-invite-sent-toast")
+            }
             if let error = model.invites.error { Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-invite-error") }
             Text(FeatureMlsGroupsStrings.text("group.invite.list", locale: locale)).rfFont(.body, weight: .semibold)
             if model.invites.loading { ProgressView() }
@@ -49,6 +61,37 @@ public struct MlsInvitePanel: View {
             Button(FeatureMlsGroupsStrings.text("group.invite.revoke", locale: locale), role: .destructive) { if let id = revokeTarget { model.revoke(id) }; revokeTarget = nil }
             Button(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), role: .cancel) { revokeTarget = nil }
         } message: { Text(FeatureMlsGroupsStrings.text("group.invite.revokeConfirm.body", locale: locale)) }
+        .sheet(isPresented: $showingContactPicker) {
+            if let coordinator, let invite = live {
+                RFPage {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: theme.gap) {
+                            Text(FeatureMlsGroupsStrings.text("group.invite.contactsTitle", locale: locale)).rfFont(.page)
+                            ForEach(coordinator.invitableContacts) { contact in
+                                Button {
+                                    if pickedContacts.contains(contact.id) { pickedContacts.remove(contact.id) }
+                                    else { pickedContacts.insert(contact.id) }
+                                } label: {
+                                    HStack(spacing: theme.gap) {
+                                        Image(systemName: pickedContacts.contains(contact.id) ? "checkmark.circle.fill" : "circle")
+                                            .foregroundStyle(pickedContacts.contains(contact.id) ? theme.accent : theme.secondary)
+                                        Text(untrusted: contact.displayName.isEmpty ? contact.id : contact.displayName).rfFont(.body)
+                                        Spacer(minLength: 0)
+                                    }.contentShape(Rectangle())
+                                }.buttonStyle(.plain)
+                            }
+                            KitButton(FeatureMlsGroupsStrings.text("group.invite.contactsSend", locale: locale), action: {
+                                let chosen = pickedContacts
+                                pickedContacts = []
+                                showingContactPicker = false
+                                Task { sentToastCount = await coordinator.sendInviteLink(invite.link, to: chosen) }
+                            }, enabled: !pickedContacts.isEmpty, tag: "mls-invite-contacts-send")
+                            KitButton(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), action: { showingContactPicker = false }, kind: .text, tag: "mls-invite-contacts-cancel")
+                        }.padding(theme.gap)
+                    }
+                }
+            }
+        }
     }
     @ViewBuilder private func linkBlock(_ invite: MlsInvite) -> some View {
         Text(verbatim: RFBidi.isolateLeftToRight(invite.link)).font(.system(.footnote, design: .monospaced)).lineLimit(1).truncationMode(.middle)
