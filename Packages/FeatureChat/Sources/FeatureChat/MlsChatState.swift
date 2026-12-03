@@ -199,8 +199,14 @@ public enum MlsChatText {
     public static func banner(_ reason: MlsReadOnly, locale: Locale) -> String {
         switch reason {
         case .left: FeatureChatStrings.text("group.leave.done", locale: locale)
-        case .removed, .dissolved: FeatureChatStrings.text("group.state.removed", locale: locale)
+        case .removed: FeatureChatStrings.text("group.state.removed", locale: locale)
         case .banned: FeatureChatStrings.text("group.state.banned", locale: locale)
+        case .dissolved(let by, let closerReason):
+            if let by, closerReason != "closer_unverified" {
+                FeatureChatStrings.format("group.state.dissolvedBy", name(MlsActorName(display: by.display, isMe: by.isMe, aiFlag: by.aiFlag), locale: locale), locale: locale)
+            } else {
+                FeatureChatStrings.text("group.state.dissolved", locale: locale)
+            }
         }
     }
 }

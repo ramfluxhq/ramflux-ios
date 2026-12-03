@@ -15,6 +15,15 @@ import AppData
     public private(set) var admin = MlsAdminSnapshot()
     public private(set) var leaving = false
     public private(set) var leaveError: MlsGroupError?
+    public private(set) var bans: [MlsBanRow] = []
+    public private(set) var bansLoading = false
+    public private(set) var bansError: MlsGroupError?
+    public private(set) var avatarPath: String?
+    public private(set) var governanceBusy = false
+    public private(set) var governanceError: MlsGroupError?
+    public private(set) var pendingTransferAnchor: String?
+    @ObservationIgnored private var pendingTransferOpID: String?
+    @ObservationIgnored private var pendingDissolveOpID: String?
     public var search = ""
     @ObservationIgnored private let session: MlsGroupSession
     @ObservationIgnored private var observer: Task<Void, Never>?
@@ -90,7 +99,9 @@ import AppData
 // MARK: M3 admin intents (every call is one tap through a confirmation, the name Save, the approval switch or the push picker)
 extension MlsGroupModel {
     public var myRole: MlsRole { info?.myRole ?? .member }
+    public var isOwner: Bool { myRole == .owner }
     public var isAdmin: Bool { myRole == .owner || myRole == .admin }
+    public var canInvite: Bool { myRole.canInvite && readOnly == nil }
     /// The requests entry exists for the owner and admins of an approval group that is not read-only.
     public var showsRequests: Bool { isAdmin && info?.approval == true && readOnly == nil }
     /// The entry is hidden once the first page has loaded with no request and no next page; while loading or after a failed read it stays, so Try again is reachable.
@@ -101,6 +112,90 @@ extension MlsGroupModel {
     public var showsSettings: Bool { isAdmin && readOnly == nil }
     /// Every commit entry is off while one is in flight or paced; the reason is shown, never retried.
     public func entriesBlocked(now: Date = Date()) -> Bool { admin.busy != nil || (admin.pacedUntil.map { $0 > Int64(now.timeIntervalSince1970 * 1000) } ?? false) }
+
+    public func loadBans() {
+        guard isAdmin, !bansLoading else { return }
+        bansLoading = true; bansError = nil
+        Task { [weak self, session, groupID] in
+            let result = await session.bansList(groupID)
+            self?.bansLoading = false
+            switch result {
+            case .success(let page): self?.bans = page.rows
+            case .failure(let error): self?.bansError = error
+            }
+        }
+    }
+    public func unban(_ anchor: String) {
+        bansError = nil
+        Task { [weak self, session, groupID] in
+            let result = await session.unbanMember(groupID, anchor: anchor)
+            switch result {
+            case .success: self?.bans.removeAll { $0.anchor == anchor }
+            case .failure(let error): self?.bansError = error
+            }
+        }
+    }
+    public func loadAvatar() {
+        Task { [weak self, session, groupID] in
+            if case .success(let result) = await session.avatarGet(groupID) {
+                self?.avatarPath = result.path
+            }
+        }
+    }
+    public func clearAvatar() {
+        guard isAdmin else { return }
+        Task { [weak self, session, groupID] in
+            if case .success = await session.avatarClear(groupID) {
+                self?.avatarPath = nil
+            }
+        }
+    }
+    public func transferOwner(to anchor: String) {
+        guard isOwner, !governanceBusy else { return }
+        if pendingTransferAnchor != anchor {
+            pendingTransferAnchor = anchor
+            pendingTransferOpID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        }
+        let opID = pendingTransferOpID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        pendingTransferOpID = opID
+        governanceBusy = true; governanceError = nil
+        Task { [weak self, session, groupID] in
+            let result = await session.transferOwner(groupID, toAnchor: anchor, operationID: opID)
+            self?.governanceBusy = false
+            switch result {
+            case .success:
+                self?.pendingTransferAnchor = nil; self?.pendingTransferOpID = nil
+            case .failure(let error):
+                self?.governanceError = error
+                if error != .ownerDeviceUnavailable && error != .operationPending {
+                    self?.pendingTransferOpID = nil
+                }
+            }
+        }
+    }
+    public func dissolve() {
+        guard isOwner, !governanceBusy else { return }
+        let opID = pendingDissolveOpID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        pendingDissolveOpID = opID
+        governanceBusy = true; governanceError = nil
+        Task { [weak self, session, groupID] in
+            let result = await session.dissolve(groupID, operationID: opID)
+            self?.governanceBusy = false
+            switch result {
+            case .success:
+                self?.pendingDissolveOpID = nil
+            case .failure(let error):
+                self?.governanceError = error
+                if error != .ownerDeviceUnavailable && error != .operationPending {
+                    self?.pendingDissolveOpID = nil
+                }
+            }
+        }
+    }
+    public func resetGroupAgent(_ anchor: String) {
+        guard isAdmin else { return }
+        Task { [session, groupID] in _ = await session.resetGroupAgent(groupID, agentAnchor: anchor) }
+    }
 
     public func openRequests() { Task { [session, groupID] in await session.openRequests(groupID) } }
     public func retryRequests() { Task { [session, groupID] in await session.retryRequests(groupID) } }

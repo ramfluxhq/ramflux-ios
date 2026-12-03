@@ -12,6 +12,7 @@ public struct MlsMembersScreen: View {
     @Environment(\.rfTheme) private var theme
     @Bindable var model: MlsGroupModel
     @State private var confirmation: MlsAdminConfirmation?
+    @State private var resetAgentTarget: MlsMemberRow?
     @ScaledMetric(relativeTo: .body) private var avatarSize: CGFloat = 36
     public init(model: MlsGroupModel) { self.model = model }
     public var body: some View {
@@ -47,6 +48,13 @@ public struct MlsMembersScreen: View {
         .onDisappear { model.stop() }
         .onChange(of: model.search) { _, _ in model.searchChanged() }
         .mlsAdminConfirm($confirmation) { model.perform($0) }
+        .sheet(item: $resetAgentTarget) { agent in
+            MlsAgentResetSheet(
+                agentName: agent.display ?? FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale),
+                onConfirm: { model.resetGroupAgent(agent.anchor); resetAgentTarget = nil },
+                onCancel: { resetAgentTarget = nil }
+            )
+        }
     }
     /// A refusal that names a member shows under that member's row; any other shows above the list.
     private func noticeIsAtRow(_ notice: MlsAdminNotice) -> Bool {
@@ -85,6 +93,10 @@ public struct MlsMembersScreen: View {
                 Text(FeatureMlsGroupsStrings.format("group.members.devices", member.devices, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
             }
             Spacer(minLength: 0)
+            if member.aiFlag, model.isAdmin, model.readOnly == nil {
+                Button(FeatureMlsGroupsStrings.text("group.agent.reset.button", locale: locale)) { resetAgentTarget = member }
+                    .rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-agent-reset-" + member.anchor)
+            }
             if let index = shownOrder.firstIndex(where: { $0.anchor == member.anchor }) { MlsMemberMenu(member: member, index: index, model: model) { confirmation = $0 } }
         }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .contain)
     }

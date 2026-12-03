@@ -11,6 +11,7 @@ public struct MlsGroupsScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     let model: MlsGroupsCoordinator
+    @State private var cancelRequestTarget: MlsPendingJoin?
     public init(model: MlsGroupsCoordinator) { self.model = model }
     public var body: some View {
         RFPage {
@@ -21,10 +22,15 @@ public struct MlsGroupsScreen: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: theme.gap) {
                         if !model.list.pendingJoins.isEmpty {
-                            HStack(spacing: theme.gap) {
-                                ProgressView().controlSize(.small)
-                                Text(FeatureMlsGroupsStrings.text("group.join.pending.row", locale: locale)).rfFont(.body)
-                            }.accessibilityIdentifier("mls-join-pending-row")
+                            ForEach(model.list.pendingJoins, id: \.requestID) { pending in
+                                HStack(spacing: theme.gap) {
+                                    ProgressView().controlSize(.small)
+                                    Text(FeatureMlsGroupsStrings.text("group.join.pending.row", locale: locale)).rfFont(.body)
+                                    Spacer(minLength: 0)
+                                    Button(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale)) { cancelRequestTarget = pending }
+                                        .rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-join-cancel-" + pending.requestID)
+                                }.accessibilityIdentifier("mls-join-pending-row")
+                            }
                             if model.list.pendingJoins.contains(where: { $0.reason == .awaitingMemberOnline }) {
                                 Text(FeatureMlsGroupsStrings.text("group.join.pending.onlineNote", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-join-pending-online-note")
                             }
@@ -38,6 +44,15 @@ public struct MlsGroupsScreen: View {
             }
         }
         .privacySensitive().rfHidesNavigationBar()
+        .confirmationDialog(FeatureMlsGroupsStrings.text("group.join.cancelConfirm.title", locale: locale), isPresented: Binding(get: { cancelRequestTarget != nil }, set: { if !$0 { cancelRequestTarget = nil } }), titleVisibility: .visible) {
+            Button(FeatureMlsGroupsStrings.text("group.join.cancelConfirm.action", locale: locale), role: .destructive) {
+                if let target = cancelRequestTarget { model.cancelPendingJoin(target.requestID) }
+                cancelRequestTarget = nil
+            }.accessibilityIdentifier("mls-join-cancel-confirm")
+            Button(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), role: .cancel) { cancelRequestTarget = nil }
+        } message: {
+            Text(FeatureMlsGroupsStrings.text("group.join.cancelConfirm.body", locale: locale))
+        }
     }
     @ViewBuilder private var content: some View {
         switch model.list.phase {

@@ -16,13 +16,28 @@ public struct MlsGroupInfoScreen: View {
     let onInvites: () -> Void
     let onRequests: () -> Void
     let onSettings: () -> Void
+    let onBans: () -> Void
+    let onTransferOwner: () -> Void
     @State private var confirmLeave = false
-    public init(model: MlsGroupModel, onMembers: @escaping () -> Void, onInvites: @escaping () -> Void, onRequests: @escaping () -> Void = {}, onSettings: @escaping () -> Void = {}) { self.model = model; self.onMembers = onMembers; self.onInvites = onInvites; self.onRequests = onRequests; self.onSettings = onSettings }
+    @State private var showOwnerLeave = false
+    @State private var showDissolve = false
+    public init(model: MlsGroupModel, onMembers: @escaping () -> Void, onInvites: @escaping () -> Void, onRequests: @escaping () -> Void = {}, onSettings: @escaping () -> Void = {}, onBans: @escaping () -> Void = {}, onTransferOwner: @escaping () -> Void = {}) {
+        self.model = model; self.onMembers = onMembers; self.onInvites = onInvites; self.onRequests = onRequests; self.onSettings = onSettings; self.onBans = onBans; self.onTransferOwner = onTransferOwner
+    }
     public var body: some View {
         RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             KitPageHeader(FeatureMlsGroupsStrings.text("group.info.title", locale: locale), tag: "mls-info-header")
             if let info = model.info {
-                Text(untrusted: info.name).rfFont(.page).accessibilityIdentifier("mls-info-name")
+                HStack(spacing: theme.gap) {
+                    KitAvatar(String(info.name.prefix(1)), size: 48, kind: .channel, tag: "mls-info-avatar")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(untrusted: info.name).rfFont(.page).accessibilityIdentifier("mls-info-name")
+                        if model.avatarPath != nil, model.isAdmin, model.readOnly == nil {
+                            Button(FeatureMlsGroupsStrings.text("group.avatar.remove", locale: locale)) { model.clearAvatar() }
+                                .rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-avatar-clear")
+                        }
+                    }
+                }
                 Text(FeatureMlsGroupsStrings.format("group.info.members", info.members, locale: locale)).rfFont(.body)
                 if info.agents > 0 {
                     HStack(spacing: theme.gap / 2) { KitAIMarker(tag: "mls-info-ai"); Text(FeatureMlsGroupsStrings.format("group.info.agents", info.agents, locale: locale)).rfFont(.body) }
@@ -40,24 +55,47 @@ public struct MlsGroupInfoScreen: View {
                 }
                 if model.readOnly == nil {
                     MlsPushPicker(current: info.push, saving: model.admin.pushSaving, failed: model.admin.pushFailed, onChoose: { model.choosePush($0) })
-                    entry("group.invite.title", id: "mls-info-invites", action: onInvites)
-                    if let quota = info.commitQuota, MlsQuotaRule.shows(quota) {
-                        Text(MlsChatText.commitQuota(quota, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-info-quota-commit")
+                    if model.canInvite {
+                        entry("group.invite.title", id: "mls-info-invites", action: onInvites)
+                        if let quota = info.commitQuota, MlsQuotaRule.shows(quota) {
+                            Text(MlsChatText.commitQuota(quota, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-info-quota-commit")
+                        }
                     }
                 }
                 if model.showsRequestsEntry { requestsEntry }
+                if model.isAdmin && model.readOnly == nil { entry("group.bans.title", id: "mls-bans-entry", action: onBans) }
                 if model.showsSettings { entry("group.info.settingsEntry", id: "mls-settings-entry", action: onSettings) }
+                if model.isOwner && model.readOnly == nil {
+                    entry("group.transfer.title", id: "mls-transfer-entry", action: onTransferOwner)
+                    Button(action: { showDissolve = true }) { HStack { Text(FeatureMlsGroupsStrings.text("group.dissolve.title", locale: locale)).rfFont(.body).foregroundStyle(theme.danger); Spacer() }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle()) }
+                        .buttonStyle(.plain).accessibilityIdentifier("mls-dissolve-entry")
+                }
                 entry("group.info.membersEntry", id: "mls-info-members", action: onMembers)
             } else { ProgressView() }
             KitButton(FeatureMlsGroupsStrings.text("group.info.refresh", locale: locale), action: { model.refresh() }, kind: .secondary, tag: "mls-info-refresh")
             if let error = model.leaveError {
-                Text(error == .ownerProtected ? FeatureMlsGroupsStrings.text("group.leave.owner", locale: locale) : MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-leave-error")
+                Text(error == .ownerProtected || error == .ownerMustTransfer ? FeatureMlsGroupsStrings.text("group.leave.owner", locale: locale) : MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-leave-error")
             }
             if let reason = model.readOnly { Text(MlsChatText.banner(reason, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-left") }
-            else { KitButton(FeatureMlsGroupsStrings.text("group.info.leave", locale: locale), action: { confirmLeave = true }, kind: .destructive, enabled: !model.leaving, loading: model.leaving, tag: "mls-info-leave") }
+            else {
+                KitButton(FeatureMlsGroupsStrings.text("group.info.leave", locale: locale), action: {
+                    if model.isOwner { showOwnerLeave = true } else { confirmLeave = true }
+                }, kind: .destructive, enabled: !model.leaving, loading: model.leaving, tag: "mls-info-leave")
+            }
         }.padding(theme.gap) } }
-        .task { model.start() }
+        .task { model.start(); model.loadAvatar() }
         .onDisappear { model.stop() }
+        .onChange(of: model.leaveError) { _, error in if error == .ownerMustTransfer { showOwnerLeave = true } }
+        .sheet(isPresented: $showOwnerLeave) {
+            MlsOwnerLeaveSheet(
+                onTransfer: { showOwnerLeave = false; onTransferOwner() },
+                onDissolve: { showOwnerLeave = false; showDissolve = true },
+                onCancel: { showOwnerLeave = false }
+            )
+        }
+        .sheet(isPresented: $showDissolve) {
+            MlsDissolveSheet(model: model, onClose: { showDissolve = false })
+        }
         .confirmationDialog(FeatureMlsGroupsStrings.text("group.leave.title", locale: locale), isPresented: $confirmLeave, titleVisibility: .visible) {
             Button(FeatureMlsGroupsStrings.text("group.leave.confirm", locale: locale), role: .destructive) { model.leave() }.accessibilityIdentifier("mls-leave-confirm")
             Button(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), role: .cancel) {}

@@ -86,6 +86,7 @@ public actor MlsGroupSession {
     private var listLoading = false
     private var listLoadingMore = false
     private var pendingJoins: [String: MlsPendingJoin] = [:]
+    func dropPendingJoin(_ requestID: String) { pendingJoins[requestID] = nil }
     private var openGroup: String?
     // Join owner
     private var joinAttempt = 0

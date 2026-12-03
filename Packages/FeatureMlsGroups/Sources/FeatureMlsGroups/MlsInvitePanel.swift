@@ -35,7 +35,7 @@ public struct MlsInvitePanel: View {
                 linkBlock(invite)
                 if let qr { KitQrCode(qr, label: FeatureMlsGroupsStrings.text("group.invite.qr", locale: locale), tag: "mls-invite-qr").privacySensitive().frame(maxWidth: .infinity) }
             }
-            presets
+            if model.canInvite { presets }
             if let error = model.invites.error { Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-invite-error") }
             Text(FeatureMlsGroupsStrings.text("group.invite.list", locale: locale)).rfFont(.body, weight: .semibold)
             if model.invites.loading { ProgressView() }

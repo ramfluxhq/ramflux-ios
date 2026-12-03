@@ -40,6 +40,17 @@ import FeatureChat
         case .draftChanged(let text): if text.utf8.count <= 65_536 { state.draft = text }
         case .send: submit()
         case .beginReply(let id): state.actionTarget = nil; beginReply(id)
+        case .beginEdit(let id): state.actionTarget = nil; beginEdit(id)
+        case .beginReact(let id): state.actionTarget = nil; if state.mls?.readOnly == nil { state.reactionTarget = id }
+        case .chooseReaction(let token):
+            guard let id = state.reactionTarget else { return }
+            state.reactionTarget = nil
+            Task { [session, groupID] in _ = await session.reactPost(groupID, postID: id, token: token, remove: false) }
+        case .removeReaction(let token):
+            guard let id = state.reactionTarget else { return }
+            state.reactionTarget = nil
+            Task { [session, groupID] in _ = await session.reactPost(groupID, postID: id, token: token, remove: true) }
+        case .cancelReaction: state.reactionTarget = nil
         case .cancelComposer: state.composer = nil; replyTo = nil
         case .openActions(let id): if state.messages.contains(where: { $0.id == id }) { state.actionTarget = id }
         case .closeActions: state.actionTarget = nil
@@ -133,6 +144,12 @@ import FeatureChat
         if case .text(let text) = record.kind { preview = String(text.prefix(120)) }
         state.composer = .reply(messageID: id, preview: preview)
     }
+    private func beginEdit(_ id: String) {
+        guard state.mls?.readOnly == nil, let record = state.messages.first(where: { $0.id == id }), record.isOwn == true, case .text(let current) = record.kind else { return }
+        replyTo = nil
+        state.composer = .edit(messageID: id, previousDraft: state.draft)
+        state.draft = current
+    }
     private func mention(_ anchor: String) {
         state.mls?.mentionPicker = false
         guard let member = state.mls?.mentionCandidates.first(where: { $0.anchor == anchor }) else { return }
@@ -147,6 +164,11 @@ import FeatureChat
         guard state.mls?.readOnly == nil, (state.mls?.composerOffUntil ?? 0) <= nowMillis else { return }
         let text = state.draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+        if case .edit(let editID, _)? = state.composer {
+            state.draft = ""; state.composer = nil
+            Task { [session, groupID] in _ = await session.editPost(groupID, postID: editID, text: text) }
+            return
+        }
         // Only the mentions whose token is still in the text are sent (anchors of the loaded members).
         let anchors = mentions.filter { text.contains($0.value) }.map(\.key).sorted()
         let reply = replyTo

@@ -372,6 +372,10 @@
 	<string>Skip catching up?</string>
 	<key>group.state.banned</key>
 	<string>You were banned from this group.</string>
+	<key>group.state.dissolved</key>
+	<string>Group closed</string>
+	<key>group.state.dissolvedBy</key>
+	<string>Group closed by %@</string>
 	<key>group.state.removed</key>
 	<string>You were removed from this group.</string>
 	<key>group.timeline.approvalOff</key>

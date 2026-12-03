@@ -197,13 +197,15 @@ enum MlsTimelineProjection {
     struct Context {
         let isMe: (MlsAuthor) -> Bool
         let isAI: (MlsAuthor) -> Bool
+        /// True when the viewer is an admin or owner (may delete others' posts).
+        var isAdmin: Bool
         /// The commit row the viewer may undo (common 2.6), or nil.
         var voidable: Int64?
         /// The commit whose void is running or waiting.
         var undoing: Int64?
         /// The `undecryptable` warning: one placeholder before the first row at or after `from`.
         var undecryptable: (count: Int, from: Int64?)?
-        init(isMe: @escaping (MlsAuthor) -> Bool, isAI: @escaping (MlsAuthor) -> Bool, voidable: Int64? = nil, undoing: Int64? = nil, undecryptable: (count: Int, from: Int64?)? = nil) { self.isMe = isMe; self.isAI = isAI; self.voidable = voidable; self.undoing = undoing; self.undecryptable = undecryptable }
+        init(isMe: @escaping (MlsAuthor) -> Bool, isAI: @escaping (MlsAuthor) -> Bool, isAdmin: Bool = false, voidable: Int64? = nil, undoing: Int64? = nil, undecryptable: (count: Int, from: Int64?)? = nil) { self.isMe = isMe; self.isAI = isAI; self.isAdmin = isAdmin; self.voidable = voidable; self.undoing = undoing; self.undecryptable = undecryptable }
     }
 
     static func name(_ author: MlsAuthor, _ context: Context) -> MlsActorName {
@@ -229,7 +231,7 @@ enum MlsTimelineProjection {
             case .text, .attachment, .card:
                 let deleted = post.state == .deleted || store.tombstoned.contains(post.postID)
                 let own = mine(post)
-                out.append(.post(MlsPostRow(post: post, isMine: own, isDeleted: deleted, canDelete: own && !deleted && post.logSeq != nil, deleting: store.deleting.contains(post.postID) && !deleted, authorIsAgent: post.author.map(context.isAI) ?? false)))
+                out.append(.post(MlsPostRow(post: post, isMine: own, isDeleted: deleted, canDelete: (own || context.isAdmin) && !deleted && post.logSeq != nil, deleting: store.deleting.contains(post.postID) && !deleted, authorIsAgent: post.author.map(context.isAI) ?? false)))
             case .membership:
                 guard case .membership(let changes, let by) = post.body else { continue }
                 for line in membershipLines(changes, by: by, id: seq, context: context) { append(mark(line, seq), to: &out, keepApart: seq == context.voidable || voided.contains(seq)) }

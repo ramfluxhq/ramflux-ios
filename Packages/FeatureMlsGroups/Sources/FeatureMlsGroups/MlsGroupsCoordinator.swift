@@ -7,7 +7,7 @@ import FeatureChat
 
 /// What the groups module presents over its list.
 public enum MlsSheet: Identifiable, Equatable, Sendable {
-    case create, join
+    case create, join, joinPrefilled(String)
     /// `fromCreate`: the panel opened right after a create; closing it shows the one-time host notice.
     case invite(group: String, fromCreate: Bool)
     case hostNotice(host: String)
@@ -15,12 +15,13 @@ public enum MlsSheet: Identifiable, Equatable, Sendable {
         switch self {
         case .create: "create"
         case .join: "join"
+        case .joinPrefilled: "join-prefilled"
         case .invite(let group, _): "invite:" + group
         case .hostNotice: "notice"
         }
     }
 }
-public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), members(String), requests(String), settings(String) }
+public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), members(String), requests(String), settings(String), bans(String), transferOwner(String) }
 
 /// The MLS groups module for one account: the list, the join sheet and the navigation. All state of a call lives in the
 /// `MlsGroupSession`; this reads its snapshots and sends intents (S4).
@@ -77,6 +78,11 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
     public func closeJoin() { Task { await session.dismissJoin() }; sheet = nil }
     public func openJoined(_ group: String) { closeJoin(); open(group) }
     public func openJoinSheet() { sheet = .join }
+    public func openJoinSheet(link: String) { sheet = .joinPrefilled(link) }
+    public func cancelPendingJoin(_ requestID: String) {
+        let opID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        Task { _ = await session.cancelPendingJoin(requestID, operationID: opID) }
+    }
 
     // MARK: Create
     public func create(name: String, approval: Bool) {

@@ -178,7 +178,8 @@ extension MlsGroupSession {
         if case .undecryptable(let count, let from)? = admin.warnings[group]?.codes["undecryptable"] { undecryptable = (count, from) }
         var undoing: Int64?
         if let slot = admin.slots[group], slot.kind == .void, case .logSeq(let seq) = slot.target { undoing = seq }
-        return MlsTimelineProjection.Context(isMe: isMe, isAI: isAI, voidable: headCommit(group), undoing: undoing, undecryptable: undecryptable)
+        let role = groups[group]?.myRole ?? .member
+        return MlsTimelineProjection.Context(isMe: isMe, isAI: isAI, isAdmin: role == .owner || role == .admin, voidable: headCommit(group), undoing: undoing, undecryptable: undecryptable)
     }
 
     public func adminSnapshot(_ group: String) -> MlsAdminSnapshot {
@@ -450,6 +451,103 @@ extension MlsGroupSession {
     @discardableResult public func banMember(_ group: String, anchor: String) async -> Bool {
         guard canActOnMember(group, anchor: anchor) else { return false }
         return await runCommit(group, kind: .ban, target: .member(anchor)) { [repository, account] in await repository.banMember(account: account, groupID: group, anchor: anchor) }
+    }
+    /// Lists banned members (`group.bans.list`, admin/owner only).
+    public func bansList(_ group: String, cursor: String? = nil, limit: Int = 100) async -> Result<MlsBansPage, MlsGroupError> {
+        guard canAdmin(group) != nil else { return .failure(.notAdmin) }
+        return await repository.bansList(account: account, groupID: group, cursor: cursor, limit: limit)
+    }
+    /// Unbans a member (`group.member.unban`, admin/owner only).
+    public func unbanMember(_ group: String, anchor: String) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        guard canAdmin(group) != nil else { return .failure(.notAdmin) }
+        let result = await repository.unbanMember(account: account, groupID: group, anchor: anchor)
+        if case .success = result { scheduleInfo(group); changed() }
+        return result
+    }
+    /// Transfers ownership to an active member (`group.owner.transfer`, owner only, persisted op ID for retries).
+    public func transferOwner(_ group: String, toAnchor: String, operationID: String) async -> Result<MlsOwnerTransferOutcome, MlsGroupError> {
+        guard canAdmin(group, ownerOnly: true) != nil else { return .failure(.notOwner) }
+        let token = epoch
+        let result = await repository.transferOwner(account: account, groupID: group, toAnchor: toAnchor, operationID: operationID)
+        guard live(token) else { return .failure(.unavailable) }
+        if case .success(let outcome) = result, outcome.changed, let info = groups[group] {
+            groups[group] = info.with(myRole: .admin)
+            scheduleInfo(group)
+            changed()
+        }
+        return result
+    }
+    /// Dissolves the group (`group.dissolve`, owner only, persisted op ID for retries).
+    public func dissolve(_ group: String, operationID: String) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        guard canAdmin(group, ownerOnly: true) != nil else { return .failure(.notOwner) }
+        let token = epoch
+        let result = await repository.dissolve(account: account, groupID: group, operationID: operationID)
+        guard live(token) else { return .failure(.unavailable) }
+        if case .success = result {
+            let owner = groups[group]?.owner
+            if timelines[group] == nil { var store = MlsTimelineStore(); store.groupID = group; timelines[group] = store }
+            timelines[group]?.readOnly = .dissolved(by: owner, closerReason: nil)
+            if let info = groups[group] { groups[group] = info.with(state: .dissolved) }
+            adminDropGroup(group)
+            scheduleInfo(group)
+            changed()
+        }
+        return result
+    }
+    /// Cancels a pending outgoing join request (`group.join.cancel`, persisted op ID for retries).
+    public func cancelPendingJoin(_ requestID: String, operationID: String) async -> Result<MlsJoinCancelResult, MlsGroupError> {
+        guard admitted else { return .failure(.unavailable) }
+        let token = epoch
+        let result = await repository.joinCancel(account: account, requestID: requestID, operationID: operationID)
+        guard live(token) else { return .failure(.unavailable) }
+        if case .success(let outcome) = result {
+            switch outcome {
+            case .cancelled, .joined, .refused:
+                dropPendingJoin(requestID)
+            case .pending: break
+            }
+            if case .joined = outcome { await loadList() }
+            changed()
+        }
+        return result
+    }
+    /// Reads the group's sanitized local PNG avatar path (`group.avatar.get`).
+    public func avatarGet(_ group: String) async -> Result<MlsGroupAvatarResult, MlsGroupError> {
+        guard admitted else { return .failure(.unavailable) }
+        return await repository.avatarGet(account: account, groupID: group)
+    }
+    /// Sets the group's avatar (`group.avatar.set`, admin/owner only).
+    public func avatarSet(_ group: String, prepareID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
+        guard canAdmin(group) != nil else { return .failure(.notAdmin) }
+        let result = await repository.avatarSet(account: account, groupID: group, prepareID: prepareID)
+        if case .success(let outcome) = result, let info = groups[group] {
+            groups[group] = info.with(avatar: outcome.avatar)
+            changed()
+        }
+        return result
+    }
+    /// Clears the group's avatar (`group.avatar.clear`, admin/owner only).
+    public func avatarClear(_ group: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
+        guard canAdmin(group) != nil else { return .failure(.notAdmin) }
+        let result = await repository.avatarClear(account: account, groupID: group)
+        if case .success = result, let info = groups[group] {
+            groups[group] = info.with(avatar: nil)
+            changed()
+        }
+        return result
+    }
+    /// Resets a hosted agent's shared group history (`PRX-58` `/new` contract, admin/owner/agent-owner only).
+    @discardableResult public func resetGroupAgent(_ group: String, agentAnchor: String) async -> String? {
+        await send(group, text: "/new", replyTo: nil, mentions: [agentAnchor])
+    }
+    /// Joins or removes a hosted agent from a group (custodian owner-only).
+    public func agentGroupJoin(agentID: String, invite: String, operationID: String) async -> Result<Void, MlsGroupError> {
+        guard admitted else { return .failure(.unavailable) }
+        return await repository.agentGroupJoin(account: account, agentID: agentID, invite: invite, operationID: operationID)
+    }
+    public func agentGroupLeave(agentID: String, groupID: String) async -> Result<Void, MlsGroupError> {
+        guard admitted else { return .failure(.unavailable) }
+        return await repository.agentGroupLeave(account: account, agentID: agentID, groupID: groupID)
     }
 
     // MARK: Settings and push (common 3.4)

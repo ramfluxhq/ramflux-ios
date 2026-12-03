@@ -40,13 +40,17 @@ public struct MlsGroupShellHost: View {
                     onMembers: { infoPath.append(.members(groupID)) },
                     onInvites: { infoOpen = false; inviteOpen = true },
                     onRequests: { infoPath.append(.requests(groupID)) },
-                    onSettings: { infoPath.append(.settings(groupID)) }
+                    onSettings: { infoPath.append(.settings(groupID)) },
+                    onBans: { infoPath.append(.bans(groupID)) },
+                    onTransferOwner: { infoPath.append(.transferOwner(groupID)) }
                 )
                 .navigationDestination(for: MlsRoute.self) { route in
                     switch route {
                     case .members(let group): MlsMembersScreen(model: coordinator.detail(group))
                     case .requests(let group): MlsRequestsScreen(model: coordinator.detail(group))
                     case .settings(let group): MlsSettingsScreen(model: coordinator.detail(group))
+                    case .bans(let group): MlsBansScreen(model: coordinator.detail(group))
+                    case .transferOwner(let group): MlsOwnerTransferScreen(model: coordinator.detail(group))
                     default: EmptyView()
                     }
                 }
@@ -71,10 +75,12 @@ public struct MlsGroupsHost: View {
                 .navigationDestination(for: MlsRoute.self) { route in
                     switch route {
                     case .chat(let group): MlsGroupChatHost(model: model.chat(group))
-                    case .info(let group): MlsGroupInfoScreen(model: model.detail(group), onMembers: { model.path.append(.members(group)) }, onInvites: { model.sheet = .invite(group: group, fromCreate: false) }, onRequests: { model.path.append(.requests(group)) }, onSettings: { model.path.append(.settings(group)) })
+                    case .info(let group): MlsGroupInfoScreen(model: model.detail(group), onMembers: { model.path.append(.members(group)) }, onInvites: { model.sheet = .invite(group: group, fromCreate: false) }, onRequests: { model.path.append(.requests(group)) }, onSettings: { model.path.append(.settings(group)) }, onBans: { model.path.append(.bans(group)) }, onTransferOwner: { model.path.append(.transferOwner(group)) })
                     case .members(let group): MlsMembersScreen(model: model.detail(group))
                     case .requests(let group): MlsRequestsScreen(model: model.detail(group))
                     case .settings(let group): MlsSettingsScreen(model: model.detail(group))
+                    case .bans(let group): MlsBansScreen(model: model.detail(group))
+                    case .transferOwner(let group): MlsOwnerTransferScreen(model: model.detail(group))
                     }
                 }
         }
@@ -83,6 +89,7 @@ public struct MlsGroupsHost: View {
             switch sheet {
             case .create: MlsCreateSheet(model: model)
             case .join: MlsJoinSheet(model: model)
+            case .joinPrefilled(let link): MlsJoinSheet(model: model, initialLink: link)
             case .invite(let group, let fromCreate): MlsInvitePanel(model: model.detail(group)) { model.inviteClosed(group: group, fromCreate: fromCreate) }
             case .hostNotice(let host): HostNotice(host: host) { model.sheet = nil }
             }

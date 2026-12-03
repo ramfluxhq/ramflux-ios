@@ -372,6 +372,10 @@
 	<string>跳过同步？</string>
 	<key>group.state.banned</key>
 	<string>你已被此群组封禁。</string>
+	<key>group.state.dissolved</key>
+	<string>群组已关闭</string>
+	<key>group.state.dissolvedBy</key>
+	<string>群组已被 %@ 关闭</string>
 	<key>group.state.removed</key>
 	<string>你已被移出此群组。</string>
 	<key>group.timeline.approvalOff</key>

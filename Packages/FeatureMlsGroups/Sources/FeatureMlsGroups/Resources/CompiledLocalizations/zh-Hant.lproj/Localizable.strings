@@ -2,6 +2,26 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>group.agent.reset.body</key>
+	<string>%@ 在此群组中的共享对话历史将为所有成员清空。</string>
+	<key>group.agent.reset.button</key>
+	<string>重置对话</string>
+	<key>group.agent.reset.confirm</key>
+	<string>确认重置</string>
+	<key>group.agent.reset.title</key>
+	<string>重置智能体对话？</string>
+	<key>group.avatar.remove</key>
+	<string>移除群头像</string>
+	<key>group.bans.empty</key>
+	<string>没有已封禁成员。</string>
+	<key>group.bans.title</key>
+	<string>已封禁成员</string>
+	<key>group.bans.unban</key>
+	<string>解除封禁</string>
+	<key>group.bans.unbanConfirm.body</key>
+	<string>对方将可以重新申请加入；不会自动重新加入群组。</string>
+	<key>group.bans.unbanConfirm.title</key>
+	<string>解除封禁？</string>
 	<key>group.common.cancel</key>
 	<string>取消</string>
 	<key>group.common.close</key>
@@ -26,6 +46,16 @@
 	<string>创建</string>
 	<key>group.create.title</key>
 	<string>新建群组</string>
+	<key>group.dissolve.body</key>
+	<string>群组将对所有人关闭。历史记录仍可查看，任何人都无法再发送消息。</string>
+	<key>group.dissolve.confirm</key>
+	<string>确认解散</string>
+	<key>group.dissolve.placeholder</key>
+	<string>群组名称</string>
+	<key>group.dissolve.title</key>
+	<string>解散群组</string>
+	<key>group.dissolve.typePrompt</key>
+	<string>输入 %@ 以确认。</string>
 	<key>group.info.admission</key>
 	<string>入群</string>
 	<key>group.info.approvalOff</key>
@@ -86,6 +116,12 @@
 	<string>使用次数</string>
 	<key>group.invite.usesLeft</key>
 	<string>剩余 %1$lld 次，共 %2$lld 次</string>
+	<key>group.join.cancelConfirm.action</key>
+	<string>取消申请</string>
+	<key>group.join.cancelConfirm.body</key>
+	<string>你加入该群组的待处理申请将被取消。</string>
+	<key>group.join.cancelConfirm.title</key>
+	<string>取消加入申请？</string>
 	<key>group.join.field</key>
 	<string>邀请链接</string>
 	<key>group.join.joined</key>
@@ -138,8 +174,12 @@
 	<string>你已退出此群组。</string>
 	<key>group.leave.owner</key>
 	<string>群主不能退出群组。</string>
+	<key>group.leave.ownerTitle</key>
+	<string>转让或解散群组</string>
 	<key>group.leave.title</key>
 	<string>退出此群组？</string>
+	<key>group.leave.transferFirst</key>
+	<string>先转让群主</string>
 	<key>group.list.create</key>
 	<string>新建群组</string>
 	<key>group.list.empty</key>
@@ -296,6 +336,20 @@
 	<string>正在保存…</string>
 	<key>group.settings.title</key>
 	<string>群组设置</string>
+	<key>group.transfer.confirm.action</key>
+	<string>转让群主</string>
+	<key>group.transfer.confirm.body</key>
+	<string>你将变为管理员。%@ 将成为群主并可以解散该群组。</string>
+	<key>group.transfer.confirm.title</key>
+	<string>确认转让群主？</string>
+	<key>group.transfer.empty</key>
+	<string>没有可转让群主的成员。</string>
+	<key>group.transfer.retry</key>
+	<string>仍在处理中 — 点按重试</string>
+	<key>group.transfer.subtitle</key>
+	<string>选择一位活跃成员成为新群主。</string>
+	<key>group.transfer.title</key>
+	<string>转让群主</string>
 	<key>group.warning.hostIpVisible</key>
 	<string>群组节点（%1$@）可以看到你的网络地址。</string>
 </dict>

@@ -2,6 +2,26 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>group.agent.reset.body</key>
+	<string>The shared group history for %@ will be cleared for all members.</string>
+	<key>group.agent.reset.button</key>
+	<string>Reset chat</string>
+	<key>group.agent.reset.confirm</key>
+	<string>Reset chat</string>
+	<key>group.agent.reset.title</key>
+	<string>Reset agent chat?</string>
+	<key>group.avatar.remove</key>
+	<string>Remove photo</string>
+	<key>group.bans.empty</key>
+	<string>No banned members.</string>
+	<key>group.bans.title</key>
+	<string>Banned members</string>
+	<key>group.bans.unban</key>
+	<string>Unban</string>
+	<key>group.bans.unbanConfirm.body</key>
+	<string>They will be able to request to join again; they are not added back.</string>
+	<key>group.bans.unbanConfirm.title</key>
+	<string>Unban member?</string>
 	<key>group.common.cancel</key>
 	<string>Cancel</string>
 	<key>group.common.close</key>
@@ -26,6 +46,16 @@
 	<string>Create</string>
 	<key>group.create.title</key>
 	<string>New group</string>
+	<key>group.dissolve.body</key>
+	<string>The group will be closed for everyone. History stays readable; nobody can send.</string>
+	<key>group.dissolve.confirm</key>
+	<string>Dissolve group</string>
+	<key>group.dissolve.placeholder</key>
+	<string>Group name</string>
+	<key>group.dissolve.title</key>
+	<string>Dissolve group</string>
+	<key>group.dissolve.typePrompt</key>
+	<string>Type %@ to confirm.</string>
 	<key>group.info.admission</key>
 	<string>Admission</string>
 	<key>group.info.approvalOff</key>
@@ -86,6 +116,12 @@
 	<string>Uses</string>
 	<key>group.invite.usesLeft</key>
 	<string>%1$lld of %2$lld uses left</string>
+	<key>group.join.cancelConfirm.action</key>
+	<string>Cancel request</string>
+	<key>group.join.cancelConfirm.body</key>
+	<string>Your pending request to join this group will be cancelled.</string>
+	<key>group.join.cancelConfirm.title</key>
+	<string>Cancel join request?</string>
 	<key>group.join.field</key>
 	<string>Invite link</string>
 	<key>group.join.joined</key>
@@ -138,8 +174,12 @@
 	<string>You left this group.</string>
 	<key>group.leave.owner</key>
 	<string>The owner can't leave the group.</string>
+	<key>group.leave.ownerTitle</key>
+	<string>Transfer or dissolve</string>
 	<key>group.leave.title</key>
 	<string>Leave this group?</string>
+	<key>group.leave.transferFirst</key>
+	<string>Transfer ownership first</string>
 	<key>group.list.create</key>
 	<string>New group</string>
 	<key>group.list.empty</key>
@@ -296,6 +336,20 @@
 	<string>Saving…</string>
 	<key>group.settings.title</key>
 	<string>Group settings</string>
+	<key>group.transfer.confirm.action</key>
+	<string>Transfer ownership</string>
+	<key>group.transfer.confirm.body</key>
+	<string>You will become an admin. %@ will be the owner and can dissolve the group.</string>
+	<key>group.transfer.confirm.title</key>
+	<string>Transfer ownership?</string>
+	<key>group.transfer.empty</key>
+	<string>No eligible members to transfer ownership to.</string>
+	<key>group.transfer.retry</key>
+	<string>Still working — tap to retry</string>
+	<key>group.transfer.subtitle</key>
+	<string>Choose an active member to become the new group owner.</string>
+	<key>group.transfer.title</key>
+	<string>Transfer ownership</string>
 	<key>group.warning.hostIpVisible</key>
 	<string>The group's node (%1$@) can see your network address.</string>
 </dict>

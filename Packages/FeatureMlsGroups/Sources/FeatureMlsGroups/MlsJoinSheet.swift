@@ -14,8 +14,8 @@ public struct MlsJoinSheet: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     let model: MlsGroupsCoordinator
-    @State private var link = ""
-    public init(model: MlsGroupsCoordinator) { self.model = model }
+    @State private var link: String
+    public init(model: MlsGroupsCoordinator, initialLink: String = "") { self.model = model; _link = State(initialValue: initialLink) }
     public var body: some View {
         RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             Text(FeatureMlsGroupsStrings.text("group.join.title", locale: locale)).rfFont(.page)
