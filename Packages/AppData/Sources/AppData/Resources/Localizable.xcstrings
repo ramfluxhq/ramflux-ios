@@ -9158,6 +9158,88 @@
           }
         }
       }
+    },
+    "refusal.home_unpinned.title": {
+      "comment": "Title shown when an attachment cannot be sent because the contact has no pinned home node.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact node not pinned"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未固定联系人节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未固定聯絡人節點"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先のノードが未固定です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 노드가 고정되지 않았습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodo de contacto sin fijar"
+          }
+        }
+      }
+    },
+    "refusal.home_unpinned": {
+      "comment": "Message shown when an attachment cannot be sent because the contact has no pinned home node.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This contact has no pinned home node yet. Add their contact card first, then try sending again."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此联系人尚未固定主节点。请先添加对方的名片，然后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此聯絡人尚未固定主節點。請先加入對方的名片，然後再試。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この連絡先のホームノードがまだ固定されていません。先に相手の連絡先カードを追加してから、もう一度送信してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처의 홈 노드가 아직 고정되지 않았습니다. 먼저 상대방의 연락처 카드를 추가한 뒤 다시 보내 보세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este contacto aún no tiene un nodo principal fijado. Añade primero su tarjeta de contacto e inténtalo de nuevo."
+          }
+        }
+      }
     }
   }
 }

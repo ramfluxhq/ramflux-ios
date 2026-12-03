@@ -21,6 +21,8 @@ public enum PairingPhase: String, CaseIterable, Sendable {
     public var isTerminal: Bool { [.completed, .cancelled, .expired, .rejected].contains(self) }
     /// The other device has not reached the ceremony yet: the invitation is still the thing to show.
     public var awaitsJoiner: Bool { self == .invited || self == .commitments }
+    /// The ceremony is past approval and installing keys; cancellation is no longer offered.
+    public var isInstalling: Bool { [.prepared, .submitted, .acknowledged, .locallyInstalled].contains(self) }
 }
 
 /// The inviting device's view of a ceremony (`device.pair.status`, `confirm`, `approve`, `cancel`).
@@ -51,6 +53,8 @@ public struct PairingProgress: Equatable, Sendable {
     public var canCompare: Bool { phase == .sasPending && emoji?.count == 7 && transcriptHash != nil }
     /// The joining device's enrolment proposal is ready for this device's decision.
     public var canApprove: Bool { phase == .proposalPending && proposalHash != nil && transcriptHash != nil && peerDeviceID != nil }
+    /// The ceremony is finalizing or awaiting publication; cancel is hidden.
+    public var isFinalizing: Bool { phase.isInstalling || result == PairingIssue.publicationPending.rawValue }
 }
 
 /// Why a pairing step could not go ahead: the SDK's pairing error codes (`channel::error_code`) plus local checks.

@@ -41,7 +41,19 @@ public struct ChatScreen: View {
                         .rfFont(.caption).padding(theme.gap).background(theme.surface, in: Capsule()).padding(theme.gap)
                 }
             }
-            if state.peerTyping { Text(FeatureChatStrings.text("chat.typing", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, KitMetrics.gutter) }
+            if state.peerTyping || state.activeAgentTurn != nil {
+                HStack(spacing: theme.gap) {
+                    Text(FeatureChatStrings.text("chat.typing", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                    Spacer(minLength: 0)
+                    if state.activeAgentTurn != nil {
+                        Button(FeatureChatStrings.text("chat.agent.stop", locale: locale)) { onAction(.stopAgentTurn) }
+                            .rfFont(.caption, weight: .semibold)
+                            .disabled(state.stoppingAgentTurn)
+                            .accessibilityIdentifier("chat-agent-stop")
+                    }
+                }
+                .padding(.horizontal, KitMetrics.gutter)
+            }
             if state.staging { ProgressView(FeatureChatStrings.text("chat.media.preparing", locale: locale)).rfFont(.caption).padding(.horizontal, KitMetrics.gutter) }
             if state.held != nil && !state.sending { Button(FeatureChatStrings.text("chat.send.retry", locale: locale)) { onAction(.retrySameSend) } }
             if state.showsSendBlockPrompt {

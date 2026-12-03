@@ -15,8 +15,16 @@ public protocol AgentsRepository: Sendable {
     /// The direct conversation with an agent: the SDK's DM scope of this account's root
     /// (`account.status` `principal_commitment`) and the agent anchor, not the anchor itself.
     func chatConversation(account: String, agent: String) async -> RepositoryResult<String>
+    /// Asks the agent host to stop one running turn in `conversation` (`agent.turn.stop`).
+    /// Returns `true` when the stop request was accepted, `false` when no turn was running.
+    func stopTurn(account: String, agentAccountID: String, conversation: String, turnID: String?) async -> RepositoryResult<Bool>
     func observe(account: String) async -> RepositoryObservation
     func unavailable(_ capability: AgentUnavailable) -> AppFailure
+}
+public extension AgentsRepository {
+    func stopTurn(account: String, agentAccountID: String, conversation: String, turnID: String?) async -> RepositoryResult<Bool> {
+        .failure(.unsupported)
+    }
 }
 public struct NativeAgentsRepository: AgentsRepository {
     private let gateway: ProxyGateway
@@ -72,6 +80,21 @@ public struct NativeAgentsRepository: AgentsRepository {
             return .success(id)
         } catch { return .failure(AppFailure.map(error)) }
     }
+    public func stopTurn(account: String, agentAccountID: String, conversation: String, turnID: String?) async -> RepositoryResult<Bool> {
+        let trimmedAgent = agentAccountID.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedConversation = conversation.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedAgent.isEmpty, !trimmedConversation.isEmpty else { return .failure(.invalidInput) }
+        var fields: [String: JSONValue] = [
+            "agent_account_id": .string(trimmedAgent),
+            "conversation_id": .string(trimmedConversation),
+        ]
+        if let turnID, !turnID.isEmpty { fields["turn_id"] = .string(turnID) }
+        let body = JSONValue.object(fields)
+        return await read {
+            let reply = try await gateway.call(.agentTurnStop, account: account, body: body)
+            return reply["stopped"]?.bool ?? true
+        }
+    }
     public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
     public func unavailable(_ capability: AgentUnavailable) -> AppFailure { .unavailableResource("agents.unavailable." + capability.rawValue) }
     private func read<Value: Sendable>(_ body: @Sendable () async throws -> Value) async -> RepositoryResult<Value> {
@@ -98,6 +121,7 @@ public struct NativeAgentsRepository: AgentsRepository {
 public struct UnavailableAgentsRepository: AgentsRepository {
     public init() {}
     public func chatConversation(account: String, agent: String) async -> RepositoryResult<String> { .failure(.sdkUnavailable) }
+    public func stopTurn(account: String, agentAccountID: String, conversation: String, turnID: String?) async -> RepositoryResult<Bool> { .failure(.sdkUnavailable) }
     public func page(account: String, cursor: String?, limit: Int) async -> RepositoryResult<AgentPage> { .failure(.sdkUnavailable) }
     public func record(account: String, agent: String) async -> RepositoryResult<AgentRecord> { .failure(.sdkUnavailable) }
     public func changes(account: String, since journalCursor: String) async -> RepositoryResult<AgentPage> { .failure(.sdkUnavailable) }

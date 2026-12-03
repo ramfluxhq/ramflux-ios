@@ -20,7 +20,26 @@ extension ChatViewModel {
 
     func stopTyping() {
         typingTask?.cancel(); typingTask = nil; typingExpiry?.cancel(); typingExpiry = nil
-        typingPeers = [:]; state.peerTyping = false
+        typingPeers = [:]; state.peerTyping = false; state.activeAgentTurn = nil; state.stoppingAgentTurn = false
+    }
+
+    func stopActiveAgentTurn() {
+        guard let agentID = state.activeAgentTurn, !state.stoppingAgentTurn else { return }
+        state.stoppingAgentTurn = true
+        let current = epoch
+        let task = Task { [weak self, agents, account, conversation] in
+            let result = await agents.stopTurn(account: account, agentAccountID: agentID, conversation: conversation, turnID: nil)
+            guard let self, self.epoch == current, !Task.isCancelled else { return }
+            self.state.stoppingAgentTurn = false
+            switch result {
+            case .success:
+                self.typingPeers[agentID] = nil
+                self.refreshTyping()
+            case .failure(let failure):
+                self.state.failure = failure
+            }
+        }
+        sideTasks.append(task)
     }
 
     private func apply(_ event: TypingEvent) {
@@ -36,6 +55,14 @@ extension ChatViewModel {
         let nowSeconds = Int64(now().timeIntervalSince1970)
         typingPeers = typingPeers.filter { $0.value > nowSeconds }
         state.peerTyping = !typingPeers.isEmpty
+        if let typingAgent = typingPeers.keys.sorted().first(where: { state.agentAuthors.contains($0) }) {
+            state.activeAgentTurn = typingAgent
+        } else if state.peerIsAgent && !typingPeers.isEmpty {
+            state.activeAgentTurn = typingPeers.keys.sorted().first ?? peerContact
+        } else {
+            state.activeAgentTurn = nil
+            state.stoppingAgentTurn = false
+        }
         typingExpiry?.cancel(); typingExpiry = nil
         guard let next = typingPeers.values.min() else { return }
         let current = epoch

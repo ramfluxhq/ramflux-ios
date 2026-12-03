@@ -292,6 +292,10 @@
 	<string>此處無法使用自動銷毀訊息。</string>
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>無法使用</string>
+	<key>refusal.home_unpinned</key>
+	<string>此聯絡人尚未固定主節點。請先加入對方的名片，然後再試。</string>
+	<key>refusal.home_unpinned.title</key>
+	<string>未固定聯絡人節點</string>
 	<key>refusal.identity_change_pending</key>
 	<string>訊息未傳送。請先檢視新身分再傳送。</string>
 	<key>refusal.identity_change_pending.title</key>

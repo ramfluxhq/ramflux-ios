@@ -32,6 +32,7 @@ import RamfluxCore
         guard case .success(let invitation) = await repository.begin(account: "a", deviceName: "  Office Mac ", operationID: "op-1") else { Issue.record("begin failed"); return }
         let body = try #require(transport.calls.withLock { $0.last?.body })
         #expect(body["display_name"] == .string("Office Mac"))
+        #expect(body["device_label"] == .string("iPhone") && body["platform"] == .string("ios"))
         #expect(body["capabilities"] == .array([.string("call"), .string("group"), .string("message"), .string("register"), .string("sync")]))
         #expect(body["lease_not_before"] == .unsigned(1_900_000_000) && body["lease_expires_at"] == .unsigned(1_902_592_000))
         #expect(invitation.operation == PairingOperation(id: Self.operation, generation: 3))
@@ -80,7 +81,12 @@ import RamfluxCore
         #expect(confirm?.method == "device.pair.confirm" && confirm?.body["match"] == .bool(false) && confirm?.body["transcript_hash"] == .string("TH"))
     }
     @Test func approvalCarriesTheReviewedHashesOnly() async throws {
-        let transport = ProxyTransport { _ in Self.update("prepared", extra: Self.peer.merging(["proposal_hash": .string("PH")]) { $1 }) }
+        let transport = ProxyTransport { request in
+            if request.method == "device.pair.status" {
+                return Self.update("proposal_pending", extra: Self.peer.merging(["proposal_hash": .string("PH")]) { $1 })
+            }
+            return Self.update("prepared", extra: Self.peer.merging(["proposal_hash": .string("PH")]) { $1 })
+        }
         let repository = NativePairingRepository(client: RamfluxClient(transport: transport))
         let unready = PairingProgress(operation: PairingOperation(id: Self.operation, generation: 1), phase: .mutuallyConfirmed, expiresAt: .distantFuture, transcriptHash: "TH")
         guard case .failure(.invalidInput) = await repository.approve(account: "a", reviewed: unready, approved: true, operationID: "x") else { Issue.record("approved without a proposal"); return }
@@ -89,6 +95,12 @@ import RamfluxCore
         #expect(after.phase == .prepared)
         let request = try #require(transport.calls.withLock { $0.last })
         #expect(request.method == "device.pair.approve" && request.body["proposal_hash"] == .string("PH") && request.body["approved"] == .bool(true) && request.operationID?.rawValue == "ap")
+
+        let changed = ProxyTransport { _ in Self.update("proposal_pending", extra: Self.peer.merging(["proposal_hash": .string("OTHER")]) { $1 }) }
+        guard case .failure(.pairing(.comparisonChanged)) = await NativePairingRepository(client: RamfluxClient(transport: changed)).approve(account: "a", reviewed: reviewed, approved: true, operationID: "ap2") else {
+            Issue.record("changed proposal hash approved"); return
+        }
+        #expect(!changed.calls.withLock { $0.contains { $0.method == "device.pair.approve" } })
     }
     @Test func terminalResultsAndCancel() async {
         let transport = ProxyTransport { _ in Self.update("expired", extra: ["result": .string("Expired")]) }

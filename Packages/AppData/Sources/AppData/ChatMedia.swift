@@ -134,7 +134,7 @@ enum MediaRefusal {
     static let known: Set<String> = ["path_refused", "file_too_large", "manifest_too_large", "stream_closed", "stream_offset", "digest_mismatch", "quota_exceeded", "disk_full",
                                      "peer_upgrade_required", "recipient_limit", "authority_unavailable", "recipient_empty", "not_grantee", "layout_invalid", "seal_failed",
                                      "upload_rejected", "expired", "stale_generation", "not_owner", "not_ready", "cancelled", "duplicate_operation", "attachment_deleted",
-                                     "retirement_pending", "large_attachments", "integrity_failed"]
+                                     "retirement_pending", "large_attachments", "integrity_failed", "home_unpinned"]
     /// Download side. `expired` reaches here only once the attachment's own window has passed
     /// (the lease rule runs first); `large_attachments` only after the one re-enable.
     static func state(_ code: String?, failure: AppFailure) -> MediaTransferState {
@@ -153,7 +153,7 @@ enum MediaRefusal {
     /// `stale_generation` is retried quietly on the next flush.
     static func sendFailure(_ code: String?, failure: AppFailure) -> AppFailure {
         switch code {
-        case "peer_upgrade_required"?, "recipient_limit"?, "file_too_large"?, "manifest_too_large"?, "disk_full"?, "quota_exceeded"?, "expired"?, "large_attachments"?, "upload_rejected"?: .typedRefusal(code ?? "")
+        case "peer_upgrade_required"?, "recipient_limit"?, "file_too_large"?, "manifest_too_large"?, "disk_full"?, "quota_exceeded"?, "expired"?, "large_attachments"?, "upload_rejected"?, "home_unpinned"?: .typedRefusal(code ?? "")
         case "authority_unavailable"?, "stream_closed"?, "not_ready"?: .offline
         case "cancelled"?: .typedRefusal(OutboxEntry.userCancelled)
         case "stale_generation"?: .outcomeUnknown

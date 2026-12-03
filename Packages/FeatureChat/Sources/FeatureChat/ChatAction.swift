@@ -46,5 +46,7 @@ public enum ChatAction: Equatable, Sendable, CustomStringConvertible {
     case mlsSkipCatchUp, mlsCancelSkip, mlsConfirmSkip, mlsHideBanner(String), mlsShowUndecryptable, mlsVoid(Int64), mlsCancelVoid, mlsConfirmVoid, mlsOpenInvite
     /// Tap on a DM Join card (`ramflux://group/join?l=...`).
     case openGroupJoinLink(String)
+    /// Ask the agent host to stop the active reply turn in this conversation (`agent.turn.stop`).
+    case stopAgentTurn
     public var description: String { "ChatAction" }
 }

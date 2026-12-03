@@ -14,6 +14,7 @@ import RFDesign
     public private(set) var state: PairingState
     private let repository: any PairingRepository
     private let pollInterval: Duration
+    private let busyRetryDelay: Duration
     private let now: @Sendable () -> Date
     private let render: @Sendable (UnsafeRawBufferPointer) -> CGImage?
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -21,9 +22,9 @@ import RFDesign
     @ObservationIgnored private var epoch: UInt64 = 0
     /// The transcript this device already confirmed; the SDK stays in `sas_pending` until the other side confirms.
     @ObservationIgnored private var confirmedTranscript: String?
-    public init(repository: any PairingRepository, account: String?, pollInterval: Duration = .seconds(2), now: @escaping @Sendable () -> Date = Date.init,
-                render: @escaping @Sendable (UnsafeRawBufferPointer) -> CGImage? = KitQrCode.render) {
-        self.repository = repository; self.pollInterval = pollInterval; self.now = now; self.render = render; state = PairingState(account: account)
+    public init(repository: any PairingRepository, account: String?, pollInterval: Duration = .seconds(2), busyRetryDelay: Duration = .milliseconds(500),
+                now: @escaping @Sendable () -> Date = Date.init, render: @escaping @Sendable (UnsafeRawBufferPointer) -> CGImage? = KitQrCode.render) {
+        self.repository = repository; self.pollInterval = pollInterval; self.busyRetryDelay = busyRetryDelay; self.now = now; self.render = render; state = PairingState(account: account)
     }
     public func send(_ action: PairingAction) {
         switch action {
@@ -45,7 +46,10 @@ import RFDesign
             state.confirmingApproval = false
             mutate { [repository] in await repository.approve(account: account, reviewed: reviewed, approved: approved, operationID: UUID().uuidString) }
         case .cancel:
-            guard let account = state.account, let operation = state.operation, !state.busy else { if state.operation == nil { reset() }; return }
+            if case .waiting(let progress) = state.step, progress.isFinalizing { return }
+            guard let account = state.account, let operation = state.operation else { reset(); return }
+            guard !state.busy else { return }
+            stopPolling()
             if case .invitation = state.step { state.step = .waiting(PairingProgress(operation: operation, phase: .invited, expiresAt: now())) }
             mutate { [repository] in await repository.cancel(account: account, operation: operation, operationID: UUID().uuidString) }
         case .restart, .done: if state.operation == nil, !state.busy { reset() }
@@ -54,9 +58,15 @@ import RFDesign
 
     private func begin() {
         guard case .name = state.step, let account = state.account, !state.busy else { return }
-        state.busy = true; state.failure = nil; let name = state.deviceName, current = epoch
+        state.busy = true; state.failure = nil; let name = state.deviceName, current = epoch, delay = busyRetryDelay
         work = Task { [weak self, repository, render] in
-            let result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString)
+            var result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString)
+            if case .failure(.pairing(.busy)) = result, !Task.isCancelled {
+                try? await Task.sleep(for: delay)
+                if !Task.isCancelled {
+                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString)
+                }
+            }
             guard case .success(let invitation) = result else {
                 guard let self, self.epoch == current, case .failure(let failure) = result else { return }
                 self.state.busy = false; self.state.failure = failure; return
@@ -77,9 +87,13 @@ import RFDesign
         }
     }
     private func mutate(_ operation: @escaping @Sendable () async -> RepositoryResult<PairingProgress>, success: @escaping @MainActor () -> Void = {}) {
-        state.busy = true; state.failure = nil; let current = epoch
+        state.busy = true; state.failure = nil; let current = epoch, delay = busyRetryDelay
         work = Task { [weak self] in
-            let result = await operation()
+            var result = await operation()
+            if case .failure(.pairing(.busy)) = result, !Task.isCancelled {
+                try? await Task.sleep(for: delay)
+                if !Task.isCancelled { result = await operation() }
+            }
             guard let self, self.epoch == current, !Task.isCancelled else { return }
             self.state.busy = false
             switch result {
@@ -136,8 +150,10 @@ import RFDesign
         state = PairingState(account: account); state.covered = covered
     }
     /// Leaving the screen ends a ceremony that is still running: the invitation can no longer be shown.
+    /// Finalizing ceremonies (`prepared`…`locally_installed` / `PublicationPending`) are left to finish.
     private func abandon() {
-        if let account = state.account, let operation = state.operation {
+        let finalizing: Bool = if case .waiting(let progress) = state.step { progress.isFinalizing } else { false }
+        if !finalizing, let account = state.account, let operation = state.operation {
             Task { [repository] in _ = await repository.cancel(account: account, operation: operation, operationID: UUID().uuidString) }
         }
         reset()

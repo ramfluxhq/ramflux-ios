@@ -74,6 +74,8 @@ extension WorkerHoldingSuites {
             case "attachment.prepare.begin": return .object(["prepare_id": .string("p"), "generation": .number(1), "state": .string("staged")])
             case "conversation.send": return .object(["message_id": .string("m-" + (request.operationID?.rawValue ?? "")), "conversation_id": request.body["conversation_id"] ?? .null, "delivery_state": .string("submitted")])
             case "attachment.transfer.list": return .object(["transfers": .array([])])
+            case "conversation.send.pending": return .object(["sends": .array([]), "next_cursor": .null])
+            case "conversation.send.status": return .object(["phase": .string("uncommitted"), "delivered": .null])
             default: Issue.record("Unexpected \(request.method)"); return .null
             }
         }
@@ -126,6 +128,8 @@ extension WorkerHoldingSuites {
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin": return .object(["prepare_id": .string("p-" + (request.operationID?.rawValue ?? "")), "generation": .number(1), "state": .string("staged")])
+            case "conversation.send.pending": return .object(["sends": .array([]), "next_cursor": .null])
+            case "conversation.send.status": return .object(["phase": .string("uncommitted"), "delivered": .null])
             case "attachment.transfer.list":
                 return .object(["transfers": .array([.object(["prepare_id": .string("p-op:0"), "paused": .bool(false), "total_bytes": .number(2_000), "unique_bytes": .number(500)])])])
             case "conversation.send":
@@ -359,6 +363,8 @@ extension WorkerHoldingSuites {
         let revokes = Mutex(0)
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             guard request.method == "attachment.revoke" else { Issue.record("Unexpected \(request.method)"); return .null }
             revokes.withLock { $0 += 1 }
             guard online.withLock({ $0 }) else { throw CoreFailure(code: 9, effect: .none, typedName: "authority_unavailable") }
@@ -393,6 +399,8 @@ extension WorkerHoldingSuites {
                 return .object([:])
             case "attachment.prepare.finish": #expect(request.body["plaintext_digest"] == .string(expected)); return .object([:])
             case "attachment.transfer.list": return .object(["transfers": .array([])])
+            case "conversation.send.pending": return .object(["sends": .array([]), "next_cursor": .null])
+            case "conversation.send.status": return .object(["phase": .string("uncommitted"), "delivered": .null])
             case "conversation.send": return .object(["message_id": .string("m"), "conversation_id": .string("c"), "delivery_state": .string("submitted")])
             default: Issue.record("Unexpected \(request.method)"); return .null
             }
@@ -419,6 +427,8 @@ extension WorkerHoldingSuites {
                 #expect(request.body["text"] == .string("see this")); #expect(request.body["conversation_id"] == .string("other"))
                 return .object(["message_id": .string("fwd"), "conversation_id": .string("other"), "delivery_state": .string("submitted")])
             case "attachment.transfer.list": return .object(["transfers": .array([])])
+            case "conversation.send.pending": return .object(["sends": .array([]), "next_cursor": .null])
+            case "conversation.send.status": return .object(["phase": .string("uncommitted"), "delivered": .null])
             default: Issue.record("Unexpected \(request.method)"); return .null
             }
         }

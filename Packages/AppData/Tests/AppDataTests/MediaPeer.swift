@@ -187,6 +187,10 @@ final class MediaPeer: Sendable {
             let paused = transferPaused.withLock { $0 }
             let live = rows.withLock { $0 }.filter { $0.value.account == account && !["cleaning", "fenced", "admitted"].contains($0.value.state) }.keys.sorted()
             return .object(["transfers": .array(live.map { .object(["prepare_id": .string($0), "paused": .bool(flag ?? paused.contains($0)), "total_bytes": .number(2_032), "unique_bytes": .number(500)]) })])
+        case "conversation.send.pending":
+            return .object(["sends": .array([]), "next_cursor": .null])
+        case "conversation.send.status":
+            throw Self.refusal("not_found")
         case "conversation.delete":
             if let failure = deleteFailures.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { throw failure }
             let message = request.body["message_id"]?.string ?? ""

@@ -40,6 +40,8 @@
 	<string>正在載入智慧代理</string>
 	<key>agents.loadingMore</key>
 	<string>正在載入更多智慧代理</string>
+	<key>agents.message</key>
+	<string>傳訊息</string>
 	<key>agents.multi</key>
 	<string>發起多智慧代理聊天</string>
 	<key>agents.name</key>

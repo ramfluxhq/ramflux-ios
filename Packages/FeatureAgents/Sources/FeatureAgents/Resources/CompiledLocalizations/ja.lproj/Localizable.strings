@@ -40,6 +40,8 @@
 	<string>エージェントを読み込み中</string>
 	<key>agents.loadingMore</key>
 	<string>さらにエージェントを読み込み中</string>
+	<key>agents.message</key>
+	<string>メッセージ</string>
 	<key>agents.multi</key>
 	<string>複数エージェントのチャットを開始</string>
 	<key>agents.name</key>

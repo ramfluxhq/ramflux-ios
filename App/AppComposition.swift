@@ -241,7 +241,7 @@ import Push
         // A direct conversation takes the name its directory row resolved (contact name or short identifier).
         let row = inbox.flatMap { $0.0 == account ? $0.2.viewModel.state.rows.first { $0.id == conversation } : nil }
         let resolved = title ?? row?.title
-        let coordinator = ChatCoordinator(repository: repositories.chat, cards: repositories.cards, identity: repositories.identity, avatars: repositories.avatars, peerContact: group == nil ? row?.peer : nil, account: account, conversation: conversation, isGroup: group != nil, groupID: group, title: resolved,
+        let coordinator = ChatCoordinator(repository: repositories.chat, cards: repositories.cards, identity: repositories.identity, avatars: repositories.avatars, agents: repositories.agents, peerContact: group == nil ? row?.peer : nil, account: account, conversation: conversation, isGroup: group != nil, groupID: group, title: resolved,
                                           peerIsAgent: group == nil && row?.classification.isAIAgent == true) { [weak self] event in
             self?.chatEvent(event, account: account, conversation: conversation)
         }

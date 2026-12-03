@@ -22,6 +22,8 @@ extension WorkerHoldingSuites {
         let polls = Mutex(0)
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             switch request.method {
             case "attachment.enable": #expect(request.body == .object(["from_node": .bool(true)])); return .object(["source": .string("node")])
             case "attachment.import.begin":
@@ -63,6 +65,8 @@ extension WorkerHoldingSuites {
         for (code, item, expected) in cases {
             let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
                 if request.method == "attachment.enable" { return .object([:]) }
                 throw CoreFailure(code: 9, effect: .none, typedName: code)
             }
@@ -82,6 +86,8 @@ extension WorkerHoldingSuites {
         let enables = Mutex(0)
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             switch request.method {
             case "attachment.enable": enables.withLock { $0 += 1 }; return .object([:])
             // The attachment is still within its window (availableUntil in the future), so `expired` is the 1-hour handle lease.
@@ -98,6 +104,8 @@ extension WorkerHoldingSuites {
         // `large_attachments` enables once more and tries again before it is shown.
         let gated = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             if request.method == "attachment.enable" { return .object([:]) }
             throw CoreFailure(code: 9, effect: .none, typedName: "large_attachments")
         }
@@ -111,6 +119,8 @@ extension WorkerHoldingSuites {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             if request.method == "attachment.enable" { throw CoreFailure(code: 9, effect: .none, typedName: "duplicate_operation") }
             throw CoreFailure(code: 9, effect: .none, typedName: "not_grantee")
         }
@@ -127,6 +137,8 @@ extension WorkerHoldingSuites {
         let received = Mutex(Data())
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin":
@@ -170,6 +182,8 @@ extension WorkerHoldingSuites {
         let release = DispatchSemaphore(value: 0)
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin": return .object(["prepare_id": .string("p" + String(request.body["operation_id"]?.string?.last ?? "?")), "generation": .number(1), "state": .string("staged")])
@@ -228,6 +242,8 @@ extension WorkerHoldingSuites {
         let sent = Mutex<[String]>([])
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin": return .object(["prepare_id": .string("p0"), "generation": .number(1), "state": .string("staged")])
@@ -272,6 +288,8 @@ extension WorkerHoldingSuites {
         let release = DispatchSemaphore(value: 0)
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin": return .object(["prepare_id": .string("p-" + (request.body["operation_id"]?.string ?? "")), "generation": .number(1), "state": .string("staged")])
@@ -333,6 +351,8 @@ extension WorkerHoldingSuites {
         let finishes = Mutex<[JSONValue]>([])
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.import.begin": return .object(["import_id": .string(request.body["index"] == .number(0) ? "imp-0" : "imp-n"), "generation": .number(1), "state": .string("ready"),
@@ -373,6 +393,8 @@ extension WorkerHoldingSuites {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             if request.method == "attachment.enable" { return .object([:]) }
             throw CoreFailure(code: 9, effect: .none, typedName: "recipient_limit")
         }
@@ -392,6 +414,8 @@ extension WorkerHoldingSuites {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             if request.method == "attachment.enable" { return .object([:]) }
             throw CoreFailure(code: 9, effect: .none, typedName: request.body["file_name"] == .string("late.bin") ? "expired" : "large_attachments")
         }
@@ -414,6 +438,8 @@ extension WorkerHoldingSuites {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             switch request.method {
             case "attachment.revoke": #expect(request.body == .object(["message_id": .string("msg")])); return .object(["state": .string("relay_erased")])
             case "account.status": return .object(["device_id": .string("device-me")])
@@ -450,6 +476,8 @@ extension WorkerHoldingSuites {
         let root = temporaryRoot(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ProxyTransport { request in
             if request.method == "attachment.transfer.list" { return .object(["transfers": .array([])]) }
+            if request.method == "conversation.send.pending" { return .object(["sends": .array([]), "next_cursor": .null]) }
+            if request.method == "conversation.send.status" { return .object(["phase": .string("uncommitted"), "delivered": .null]) }
             switch request.method {
             case "attachment.enable": return .object([:])
             case "attachment.prepare.begin":

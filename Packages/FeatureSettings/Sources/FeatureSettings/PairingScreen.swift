@@ -56,7 +56,7 @@ public struct PairingScreen: View {
         case .compare(let progress):
             Text(copy("pairing.compare.title")).rfFont(.body, weight: .semibold)
             Text(copy("pairing.compare.body")).foregroundStyle(theme.secondary)
-            KitPairingCode(Self.symbols(progress.emoji ?? []), tag: "pairing-symbols")
+            sasSymbolsGrid(progress.emoji ?? [])
             facts(progress)
         case .waiting(let progress):
             KitTipBar(copy(Self.waitingKey(progress.phase)), icon: "loader-circle", loading: true, tag: "pairing-waiting")
@@ -79,9 +79,18 @@ public struct PairingScreen: View {
     @ViewBuilder private var actions: some View {
         switch state.step {
         case .name:
-            KitButton(copy("pairing.name.create"), action: { onAction(.begin) }, enabled: !state.busy && !state.deviceName.trimmingCharacters(in: .whitespaces).isEmpty, loading: state.busy, tag: "pairing-create")
-        case .invitation, .waiting:
+            VStack(spacing: theme.gap / 2) {
+                KitButton(copy("pairing.name.create"), action: { onAction(.begin) }, enabled: !state.busy && !state.deviceName.trimmingCharacters(in: .whitespaces).isEmpty, loading: state.busy, tag: "pairing-create")
+                if state.busy {
+                    KitButton(copy("pairing.cancel"), action: { onAction(.cancel) }, kind: .secondary, tag: "pairing-cancel")
+                }
+            }
+        case .invitation:
             KitButton(copy("pairing.cancel"), action: { onAction(.cancel) }, kind: .secondary, enabled: !state.busy, tag: "pairing-cancel")
+        case .waiting(let progress):
+            if !progress.isFinalizing {
+                KitButton(copy("pairing.cancel"), action: { onAction(.cancel) }, kind: .secondary, enabled: !state.busy, tag: "pairing-cancel")
+            }
         case .compare:
             VStack(spacing: theme.gap / 2) {
                 KitButton(copy("pairing.compare.match"), action: { onAction(.symbolsMatch(true)) }, enabled: !state.busy, loading: state.busy, tag: "pairing-match")
@@ -118,6 +127,25 @@ public struct PairingScreen: View {
         }
         .padding(theme.gap).frame(maxWidth: .infinity, alignment: .leading)
         .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
+    }
+    private func sasSymbolsGrid(_ indices: [Int]) -> some View {
+        let entries = indices.compactMap { PairingSymbols.entry($0) }
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 8)], spacing: 10) {
+            ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
+                VStack(spacing: 4) {
+                    Text(verbatim: entry.glyph).font(.title2)
+                    Text(verbatim: entry.numberText).rfFont(.caption).monospacedDigit().foregroundStyle(theme.secondary)
+                }
+                .frame(minWidth: 44, minHeight: 52)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: entry.accessibilityLabel))
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .padding(theme.gap)
+        .frame(maxWidth: .infinity)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_md))
+        .accessibilityIdentifier("pairing-symbols")
     }
     private var cover: some View {
         VStack(spacing: theme.gap) {

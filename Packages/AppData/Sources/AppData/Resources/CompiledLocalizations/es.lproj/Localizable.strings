@@ -292,6 +292,10 @@
 	<string>Los mensajes temporales no están disponibles aquí.</string>
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>No disponible</string>
+	<key>refusal.home_unpinned</key>
+	<string>Este contacto aún no tiene un nodo principal fijado. Añade primero su tarjeta de contacto e inténtalo de nuevo.</string>
+	<key>refusal.home_unpinned.title</key>
+	<string>Nodo de contacto sin fijar</string>
 	<key>refusal.identity_change_pending</key>
 	<string>Mensaje no enviado. Revisa la nueva identidad antes de enviar.</string>
 	<key>refusal.identity_change_pending.title</key>

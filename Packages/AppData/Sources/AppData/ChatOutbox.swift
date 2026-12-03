@@ -374,6 +374,23 @@ actor ChatOutbox {
 
     func allEntries(_ account: String) async -> [OutboxEntry] { await self.account(account)?.queues.values.flatMap { $0 } ?? [] }
 
+    func allEntriesByConversation(_ account: String) async -> [(conversation: String, entry: OutboxEntry)] {
+        guard let queues = await self.account(account)?.queues else { return [] }
+        return queues.keys.sorted().flatMap { conversation in
+            (queues[conversation] ?? []).map { (conversation: conversation, entry: $0) }
+        }
+    }
+
+    /// Reconciles an outbox entry that `conversation.send.status` confirmed was already delivered:
+    /// removes it from the queue, remembers its message id, and returns it so staged files can be erased.
+    func reconcileAdmitted(_ account: String, _ conversation: String, operationID: String, messageID: String) async -> OutboxEntry? {
+        guard let entry = await self.account(account)?.queues[conversation]?.first(where: { $0.operationID == operationID }),
+              !entry.deleting else { return nil }
+        do { try await persist(account) { $0.queues[conversation]?.removeAll { $0.operationID == operationID } } } catch { return nil }
+        rememberAdmitted(account, operationID: operationID, message: messageID)
+        return entry
+    }
+
     /// One entry, or nil (none, or the account is sealed).
     func entry(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
         await self.account(account)?.queues[conversation]?.first { $0.operationID == operationID }

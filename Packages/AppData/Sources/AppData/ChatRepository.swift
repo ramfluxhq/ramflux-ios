@@ -520,8 +520,23 @@ public struct NativeChatRepository: ChatRepository {
         await media.applyDeferredHides(account, epoch: epoch)
         await retryRevokes(account, epoch: epoch)
         await media.refreshListed(account, epoch: epoch)
-        let automatic = await queue.allEntries(account).filter { !$0.media.isEmpty && !$0.paused && !$0.deleting }.flatMap(\.prepareIDs)
-        await media.resumeListedPauses(account, prepares: automatic, epoch: epoch) { [queue] prepare in
+        let pendingSends = await media.pendingSends(account, epoch: epoch)
+        let livePendingOps = Set(pendingSends.filter(\.live).map(\.operationID))
+        let pausedPendingPrepares = Set(pendingSends.filter(\.drainPaused).flatMap(\.prepareIDs))
+        let allEntries = await queue.allEntriesByConversation(account)
+        for (conversation, entry) in allEntries where !entry.deleting && entry.mayHaveBeenIssued && !livePendingOps.contains(entry.operationID) {
+            guard await media.isOpen(account, epoch) else { return admitted }
+            if case .delivered(let messageID) = await media.sendStatus(account: account, operationID: entry.operationID, epoch: epoch),
+               let removed = await queue.reconcileAdmitted(account, conversation, operationID: entry.operationID, messageID: messageID) {
+                for item in removed.media { try? FileManager.default.removeItem(at: item.file) }
+                let outcome = SendOutcome(messageID: messageID, state: .submitted)
+                admitted.append(outcome)
+                await media.publishEnd(account, conversation, entry.operationID, admitted: outcome)
+            }
+        }
+        let automaticSet = Set(await queue.allEntries(account).filter { !$0.media.isEmpty && !$0.paused && !$0.deleting }.flatMap(\.prepareIDs))
+            .union(pausedPendingPrepares)
+        await media.resumeListedPauses(account, prepares: Array(automaticSet), epoch: epoch) { [queue] prepare in
             await queue.allEntries(account).contains { $0.paused && $0.prepareIDs.contains(prepare) }
         }
         for conversation in await queue.deletionConversations(account) where await media.isOpen(account, epoch) { await finishDeletes(account: account, conversation: conversation) }

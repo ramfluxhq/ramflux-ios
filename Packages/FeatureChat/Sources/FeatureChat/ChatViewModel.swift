@@ -14,6 +14,7 @@ import FeatureCards
     let cards: any CardsRepository
     let identityRepository: any ContactIdentityRepository
     let avatars: any AvatarRepository
+    let agents: any AgentsRepository
     let emit: (ChatEvent) -> Void
     let now: @Sendable () -> Date
     /// Media steps: per-attachment imports, the trust lookup and the send pipeline.
@@ -23,7 +24,7 @@ import FeatureCards
     @ObservationIgnored let network: @Sendable () -> MediaPolicy.Network
     @ObservationIgnored private var window: TimelineWindow
     /// The direct peer's contact key and its identity review; nil in a group or while the peer is unknown.
-    @ObservationIgnored private var peerContact: String?
+    @ObservationIgnored var peerContact: String?
     @ObservationIgnored private var review: IdentityReview?
     @ObservationIgnored private var load: Task<Void, Never>?
     @ObservationIgnored private var older: Task<Void, Never>?
@@ -58,11 +59,11 @@ import FeatureCards
     @ObservationIgnored private var lastMarked: MessageOrder?
     @ObservationIgnored private var marking = false
     @ObservationIgnored private var typingSentAt: Date?
-    public init(repository: any ChatRepository, cards: any CardsRepository = UnavailableCardsRepository(), identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), peerContact: String? = nil, account: String, conversation: String, isGroup: Bool = false, groupID: String? = nil, title: String? = nil, peerIsAgent: Bool = false, state: ChatState = ChatState(), windowCapacity: Int = 600, now: @escaping @Sendable () -> Date = Date.init, network: (@Sendable () -> MediaPolicy.Network)? = nil, emit: @escaping (ChatEvent) -> Void) {
+    public init(repository: any ChatRepository, cards: any CardsRepository = UnavailableCardsRepository(), identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), agents: any AgentsRepository = UnavailableAgentsRepository(), peerContact: String? = nil, account: String, conversation: String, isGroup: Bool = false, groupID: String? = nil, title: String? = nil, peerIsAgent: Bool = false, state: ChatState = ChatState(), windowCapacity: Int = 600, now: @escaping @Sendable () -> Date = Date.init, network: (@Sendable () -> MediaPolicy.Network)? = nil, emit: @escaping (ChatEvent) -> Void) {
         // A group's conversation id and group_id are equal only for groups this app created; the
         // host passes the real group_id, and the conversation id stands in only when it has none.
         self.groupID = isGroup ? (groupID ?? conversation) : nil
-        self.repository = repository; self.cards = cards; self.identityRepository = identity; self.avatars = avatars; self.peerContact = isGroup ? nil : peerContact; self.account = account; self.conversation = conversation; self.now = now; self.network = network ?? { ChatNetwork.shared.current }
+        self.repository = repository; self.cards = cards; self.identityRepository = identity; self.avatars = avatars; self.agents = agents; self.peerContact = isGroup ? nil : peerContact; self.account = account; self.conversation = conversation; self.now = now; self.network = network ?? { ChatNetwork.shared.current }
         var initial = state; initial.conversationID = conversation; initial.isGroup = isGroup; initial.displayTitle = title ?? conversation; initial.peerIsAgent = peerIsAgent
         self.state = initial; self.emit = emit; window = TimelineWindow(capacity: windowCapacity)
     }
@@ -70,6 +71,7 @@ import FeatureCards
         switch action {
         case .mlsRetry, .mlsDiscard, .mlsRequestDelete, .mlsConfirmDelete, .mlsCancelDelete, .mlsMentionPicker, .mlsMention, .mlsDismissError, .mlsSkipCatchUp, .mlsCancelSkip, .mlsConfirmSkip, .mlsHideBanner, .mlsShowUndecryptable, .mlsVoid, .mlsCancelVoid, .mlsConfirmVoid, .mlsOpenInvite: break   // handled by MlsGroupChatModel
         case .openGroupJoinLink(let link): emit(.navigate(.groupJoin(link: link)))
+        case .stopAgentTurn: stopActiveAgentTurn()
         case .callRequested: if state.isGroup { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }
         case .appeared: restoreDraft(); reload(); observe(); followTyping(); followHistoryErase(); followSendProgress(); loadCards(); loadAgentAuthors(); startIdentity(); loadPeerAvatar()
         case .refresh: reload(); observe(); loadPeerAvatar()

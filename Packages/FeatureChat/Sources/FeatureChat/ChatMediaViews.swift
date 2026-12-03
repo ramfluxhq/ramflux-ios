@@ -523,6 +523,7 @@ enum ChatMediaText {
         case .typedRefusal("disk_full"): FeatureChatStrings.text("chat.media.deviceFull", locale: locale)
         case .typedRefusal("expired"): FeatureChatStrings.text("chat.media.expired", locale: locale)
         case .typedRefusal("large_attachments"): FeatureChatStrings.text("chat.media.notEnabled", locale: locale)
+        case .typedRefusal("home_unpinned"): failure.message(locale: locale)
         case .typedRefusal(OutboxEntry.deleteFailed): FeatureChatStrings.text("chat.media.deleteNotDone", locale: locale)
         case .typedRefusal(OutboxEntry.sendStopped): FeatureChatStrings.text("chat.media.sendStopped", locale: locale)
         case .offline: FeatureChatStrings.text("chat.offline.banner", locale: locale)

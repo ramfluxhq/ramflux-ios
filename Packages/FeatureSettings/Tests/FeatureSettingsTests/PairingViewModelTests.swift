@@ -17,15 +17,19 @@ private func progress(_ phase: PairingPhase, transcript: String? = nil, emoji: [
 
 private actor PairingFake: PairingRepository {
     var statuses: [RepositoryResult<PairingProgress>]
-    var beginResult: RepositoryResult<PairingInvitation>?
+    var beginResults: [RepositoryResult<PairingInvitation>]
     private(set) var invitation: PairingInvitation?
     private(set) var log: [String] = []
-    init(statuses: [RepositoryResult<PairingProgress>], expiresAt: Date = .distantFuture) {
+    init(statuses: [RepositoryResult<PairingProgress>], expiresAt: Date = .distantFuture, beginResults: [RepositoryResult<PairingInvitation>]? = nil) {
         self.statuses = statuses
         let invitation = PairingInvitation(operation: operation, expiresAt: expiresAt, token: Array("TOKEN".utf8))
-        self.invitation = invitation; beginResult = .success(invitation)
+        self.invitation = invitation; self.beginResults = beginResults ?? [.success(invitation)]
     }
-    func begin(account: String, deviceName: String, operationID: String) -> RepositoryResult<PairingInvitation> { log.append("begin:" + deviceName); return beginResult ?? .failure(.failed) }
+    func begin(account: String, deviceName: String, operationID: String) -> RepositoryResult<PairingInvitation> {
+        log.append("begin:" + deviceName)
+        if beginResults.count > 1 { return beginResults.removeFirst() }
+        return beginResults.first ?? .failure(.failed)
+    }
     func status(account: String, operation: PairingOperation) -> RepositoryResult<PairingProgress> {
         log.append("status")
         if statuses.count > 1 { return statuses.removeFirst() }
@@ -149,5 +153,30 @@ private let image: CGImage = {
         model.send(.setName("Mac")); model.send(.begin)
         await until { false }
         #expect(await fake.log.isEmpty)
+    }
+    @Test func busyRetriesOnceSilentlyThenSucceeds() async {
+        let invitation = PairingInvitation(operation: operation, expiresAt: .distantFuture, token: Array("TOKEN".utf8))
+        let fake = PairingFake(statuses: [.success(progress(.invited))], beginResults: [.failure(.pairing(.busy)), .success(invitation)])
+        let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(5), busyRetryDelay: .milliseconds(1), render: { _ in image })
+        model.send(.setName("Mac")); model.send(.begin)
+        await until { if case .invitation = model.state.step { true } else { false } }
+        #expect(model.state.failure == nil)
+        #expect(await fake.log.filter { $0 == "begin:Mac" }.count == 2)
+    }
+    @Test func finalizingStepIgnoresCancelAndDoesNotCancelOnDisappear() async {
+        let fake = PairingFake(statuses: [.success(progress(.prepared, transcript: "TH"))])
+        let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image })
+        model.send(.setName("Mac")); model.send(.begin)
+        await until { if case .waiting(let p) = model.state.step { p.isFinalizing } else { false } }
+        model.send(.cancel)
+        model.send(.disappeared)
+        await until { false }
+        #expect(!(await fake.log.contains("cancel")))
+    }
+    @Test func symbolsTableHasSixtyFourNamedEntries() {
+        #expect(PairingSymbols.table.count == 64)
+        #expect(PairingSymbols.entry(0) == PairingSymbols.Entry(index: 0, glyph: "🐶", name: "Dog"))
+        #expect(PairingSymbols.entry(63) == PairingSymbols.Entry(index: 63, glyph: "📌", name: "Pin"))
+        #expect(PairingSymbols.entry(64) == nil)
     }
 }

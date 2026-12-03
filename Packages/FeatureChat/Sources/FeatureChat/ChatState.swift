@@ -84,6 +84,10 @@ public struct ChatState: Equatable, Sendable {
     public var draft = ""
     /// A peer is typing (from `message.transient`).
     public var peerTyping = false
+    /// The agent anchor currently replying in this conversation (from `message.transient` when the typing peer is a verified agent).
+    public var activeAgentTurn: String?
+    /// True while `agent.turn.stop` is in flight for `activeAgentTurn`.
+    public var stoppingAgentTurn = false
     /// The PRX agent history erase after a delete for everyone: running, done, or stopped for good (with Retry).
     public var historyErase: HistoryEraseStatus?
     public var loading = false

@@ -281,7 +281,7 @@ public enum AppFailure: Error, Sendable, Equatable {
     }
     private static func knownRefusal(_ name: String) -> AppFailure? {
         switch name {
-        case "invalid_argument", "invalid_json", "peer_upgrade_required", "storage_capacity", "schema_reset_required", "resync_required", "edit_conflict", "not_authorized", "target_not_found", "target_deleted", "payload_too_large", "rate_limited", "ephemeral_unavailable", "crypto_failure", "not_connected", "internal":
+        case "invalid_argument", "invalid_json", "peer_upgrade_required", "storage_capacity", "schema_reset_required", "resync_required", "edit_conflict", "not_authorized", "target_not_found", "target_deleted", "payload_too_large", "rate_limited", "ephemeral_unavailable", "crypto_failure", "not_connected", "internal", "home_unpinned":
             return .typedRefusal(name)
         default: return nil
         }
@@ -306,6 +306,7 @@ public enum AppFailure: Error, Sendable, Equatable {
         case "internal": "refusal.internal.title"
         case "already_contact": "refusal.already_contact.title"
         case "card_limit_exceeded": "refusal.card_limit_exceeded.title"
+        case "home_unpinned": "refusal.home_unpinned.title"
         default: "request.refusal.title"
         }
     }
@@ -334,6 +335,7 @@ public enum AppFailure: Error, Sendable, Equatable {
         case "prx_field_invalid_avatar": "refusal.prx_field_invalid_avatar"
         case "prx_field_invalid_system_prompt": "refusal.prx_field_invalid_system_prompt"
         case "prx_field_invalid": "refusal.prx_field_invalid"
+        case "home_unpinned": "refusal.home_unpinned"
         default: "request.localFailure"
         }
     }

@@ -215,7 +215,7 @@ extension WorkerHoldingSuites {
         let restarted = repository(second, keys: keys)
         _ = await restarted.resumeAfterUnlock(account: "a")
         #expect(await restarted.outbox(account: "a", conversation: "c").isEmpty)
-        #expect(second.calls.withLock { $0 }.allSatisfy { $0.method == "attachment.transfer.list" })
+        #expect(second.calls.withLock { $0 }.allSatisfy { $0.method == "attachment.transfer.list" || $0.method == "conversation.send.pending" })
         held.gate.signal(); _ = await send.value
         // This process never sends it; "Send again" does nothing; Delete stores the removal.
         _ = await repo.retryOutbox(account: "a", conversation: "c", operationID: "op")

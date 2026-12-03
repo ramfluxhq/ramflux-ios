@@ -2,14 +2,39 @@
 // Copyright (c) 2026 Span Brain
 
 /// The 64 short-authentication symbols of the SDK (`ramflux_crypto::custody::pairing::SAS_EMOJI`), in index
-/// order. Both devices draw the same glyphs for the seven indices of `device.pair.status`; they are compared
-/// symbols, not copy, so they are not localised (VoiceOver reads each glyph's system name).
+/// order. Both devices draw the same glyphs and 1–64 numbers for the seven indices of `device.pair.status`;
+/// they are compared symbols, not copy, so they are not localised.
 enum PairingSymbols {
-    static let glyphs: [String] = [
-        "🐶", "🐱", "🦁", "🐴", "🦄", "🐷", "🐘", "🐰", "🐼", "🐓", "🐧", "🐢", "🐟", "🐙", "🦋", "🌷",
-        "🌳", "🌵", "🍄", "🌏", "🌙", "☁️", "🔥", "🍌", "🍎", "🍓", "🌽", "🍕", "🎂", "❤️", "😀", "🤖",
-        "🎩", "👓", "🔧", "🎅", "👍", "☂️", "⌛", "⏰", "🎁", "💡", "📕", "✏️", "📎", "✂️", "🔒", "🔑",
-        "🔨", "☎️", "🏁", "🚂", "🚲", "✈️", "🚀", "🏆", "⚽", "🎸", "🎺", "🔔", "⚓", "🎧", "📁", "📌",
+    struct Entry: Equatable, Sendable {
+        let index: Int
+        let glyph: String
+        let name: String
+        var number: Int { index + 1 }
+        var numberText: String { String(number) }
+        var accessibilityLabel: String { "\(name), \(number)" }
+    }
+    static let table: [(glyph: String, name: String)] = [
+        ("🐶", "Dog"), ("🐱", "Cat"), ("🦁", "Lion"), ("🐴", "Horse"),
+        ("🦄", "Unicorn"), ("🐷", "Pig"), ("🐘", "Elephant"), ("🐰", "Rabbit"),
+        ("🐼", "Panda"), ("🐓", "Rooster"), ("🐧", "Penguin"), ("🐢", "Turtle"),
+        ("🐟", "Fish"), ("🐙", "Octopus"), ("🦋", "Butterfly"), ("🌷", "Flower"),
+        ("🌳", "Tree"), ("🌵", "Cactus"), ("🍄", "Mushroom"), ("🌏", "Globe"),
+        ("🌙", "Moon"), ("☁️", "Cloud"), ("🔥", "Fire"), ("🍌", "Banana"),
+        ("🍎", "Apple"), ("🍓", "Strawberry"), ("🌽", "Corn"), ("🍕", "Pizza"),
+        ("🎂", "Cake"), ("❤️", "Heart"), ("😀", "Smiley"), ("🤖", "Robot"),
+        ("🎩", "Hat"), ("👓", "Glasses"), ("🔧", "Spanner"), ("🎅", "Santa"),
+        ("👍", "Thumbs Up"), ("☂️", "Umbrella"), ("⌛", "Hourglass"), ("⏰", "Clock"),
+        ("🎁", "Gift"), ("💡", "Light Bulb"), ("📕", "Book"), ("✏️", "Pencil"),
+        ("📎", "Paperclip"), ("✂️", "Scissors"), ("🔒", "Lock"), ("🔑", "Key"),
+        ("🔨", "Hammer"), ("☎️", "Telephone"), ("🏁", "Flag"), ("🚂", "Train"),
+        ("🚲", "Bicycle"), ("✈️", "Aeroplane"), ("🚀", "Rocket"), ("🏆", "Trophy"),
+        ("⚽", "Ball"), ("🎸", "Guitar"), ("🎺", "Trumpet"), ("🔔", "Bell"),
+        ("⚓", "Anchor"), ("🎧", "Headphones"), ("📁", "Folder"), ("📌", "Pin"),
     ]
-    static func glyph(_ index: Int) -> String? { glyphs.indices.contains(index) ? glyphs[index] : nil }
+    static var glyphs: [String] { table.map(\.glyph) }
+    static func glyph(_ index: Int) -> String? { table.indices.contains(index) ? table[index].glyph : nil }
+    static func entry(_ index: Int) -> Entry? {
+        guard table.indices.contains(index) else { return nil }
+        return Entry(index: index, glyph: table[index].glyph, name: table[index].name)
+    }
 }

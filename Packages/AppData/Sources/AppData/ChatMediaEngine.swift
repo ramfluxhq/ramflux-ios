@@ -804,7 +804,7 @@ actor ChatMediaEngine {
     /// make the row "Not sent" (or keep it waiting for the connection). Anything else may come after
     /// some devices received the message, so the send keeps waiting and is replayed with its key.
     static let refusedBeforeDelivery: Set<String> = ["peer_upgrade_required", "recipient_limit", "file_too_large", "manifest_too_large", "quota_exceeded", "disk_full", "expired",
-                                                     "upload_rejected", "large_attachments", "layout_invalid", "stream_closed", "authority_unavailable", "cancelled"]
+                                                     "upload_rejected", "large_attachments", "layout_invalid", "stream_closed", "authority_unavailable", "cancelled", "home_unpinned"]
     /// The failure an issued media send shows: a refusal from before delivery as before, every other
     /// failure as an unknown outcome (the entry waits and is replayed with its key).
     static func issuedSendFailure(_ error: any Error) -> AppFailure {
@@ -940,9 +940,71 @@ actor ChatMediaEngine {
         /// The message is known, the delete did not go through.
         case notDone(String)
     }
-    /// The status call of a later SDK (`conversation.send.status`); unavailable until it exists.
-    enum SendStatus: Sendable { case unavailable }
-    private func sendStatus(_ request: DeleteRequest, epoch: UInt64) async -> SendStatus { .unavailable }
+    /// Unfinished prepare send reported by `conversation.send.pending`.
+    struct PendingSend: Equatable, Sendable {
+        let operationID: String
+        let conversationID: String
+        let prepareIDs: [String]
+        let drainPaused: Bool
+        let live: Bool
+    }
+    /// Read-only status of one `conversation.send` operation (`conversation.send.status`).
+    enum SendStatus: Equatable, Sendable {
+        case delivered(String)
+        case neverDelivered
+        case pending(phase: String)
+        case unavailable
+    }
+    /// Lists unfinished prepare sends from the SDK (`conversation.send.pending`).
+    func pendingSends(_ account: String, epoch: UInt64) async -> [PendingSend] {
+        var result: [PendingSend] = []
+        var cursor: String?
+        for _ in 0..<4 {
+            guard isOpen(account, epoch) else { break }
+            var body: [String: JSONValue] = ["limit": .number(64)]
+            if let cursor { body["cursor"] = .string(cursor) }
+            let reply: JSONValue
+            do { reply = try await call(.conversationSendPending, account, epoch, body: .object(body)) }
+            catch { break }
+            guard case .array(let rows) = reply["sends"] else { break }
+            for row in rows {
+                guard let opID = row["operation_id"]?.string, !opID.isEmpty,
+                      let intent = row["intent"],
+                      let convID = intent["conversation_id"]?.string, !convID.isEmpty else { continue }
+                let prepares: [String] = if case .array(let list) = intent["prepares"] {
+                    list.compactMap { $0["prepare_id"]?.string }
+                } else { [] }
+                result.append(PendingSend(
+                    operationID: opID,
+                    conversationID: convID,
+                    prepareIDs: prepares,
+                    drainPaused: row["drain_paused"]?.bool ?? false,
+                    live: row["live"]?.bool ?? false
+                ))
+            }
+            guard let next = reply["next_cursor"]?.string, !next.isEmpty else { break }
+            cursor = next
+        }
+        return result
+    }
+    /// Queries `conversation.send.status` for one operation id (read-only; never replays).
+    func sendStatus(account: String, operationID: String, epoch: UInt64) async -> SendStatus {
+        guard isOpen(account, epoch), !operationID.isEmpty, operationID.utf8.count <= 256 else { return .unavailable }
+        do {
+            let reply = try await call(.conversationSendStatus, account, epoch, body: .object(["operation_id": .string(operationID)]))
+            let phase = reply["phase"]?.string ?? ""
+            let delivered = reply["delivered"]?.bool
+            if delivered == true, let messageID = reply["message_id"]?.string, !messageID.isEmpty, messageID.utf8.count <= 256 {
+                return .delivered(messageID)
+            }
+            if delivered == false && phase == "failed" {
+                return .neverDelivered
+            }
+            return phase.isEmpty ? .unavailable : .pending(phase: phase)
+        } catch {
+            return .unavailable
+        }
+    }
 
     /// The delete for everyone of a send that may still be unfinished. Decided only from what core
     /// says after this client's own cancel:
@@ -975,15 +1037,17 @@ actor ChatMediaEngine {
                 if after.contains(.notOwner) { return .undecided }
                 if after.contains(.state("fenced")) { return .neverDelivered }
                 guard after.allSatisfy({ $0 == .state("cleaning") }) else { return .undecided }
-                // Without the exact request object nothing is sent again: undecided, never "never sent".
-                guard request.body != nil else { return .undecided }
-                switch await sendStatus(request, epoch: epoch) {
-                case .unavailable: break
-                }
-                switch await storedResult(request, epoch: epoch) {
-                case .message(let stored): message = stored
-                case .waiting: guard let known = learned[key] else { return .waiting }; message = known
-                case .undecided: guard let known = learned[key] else { return .undecided }; message = known
+                switch await sendStatus(account: request.account, operationID: request.operationID, epoch: epoch) {
+                case .delivered(let stored): message = stored
+                case .neverDelivered: return .neverDelivered
+                case .pending, .unavailable:
+                    // Without the exact request object nothing is sent again: undecided, never "never sent".
+                    guard request.body != nil else { return .undecided }
+                    switch await storedResult(request, epoch: epoch) {
+                    case .message(let stored): message = stored
+                    case .waiting: guard let known = learned[key] else { return .waiting }; message = known
+                    case .undecided: guard let known = learned[key] else { return .undecided }; message = known
+                    }
                 }
             }
         }

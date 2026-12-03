@@ -40,6 +40,8 @@
 	<string>에이전트를 불러오는 중</string>
 	<key>agents.loadingMore</key>
 	<string>에이전트를 더 불러오는 중</string>
+	<key>agents.message</key>
+	<string>메시지</string>
 	<key>agents.multi</key>
 	<string>여러 에이전트와 채팅 시작</string>
 	<key>agents.name</key>

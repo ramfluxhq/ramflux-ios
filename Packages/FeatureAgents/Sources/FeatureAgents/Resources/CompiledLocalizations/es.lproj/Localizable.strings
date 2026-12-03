@@ -40,6 +40,8 @@
 	<string>Cargando agentes</string>
 	<key>agents.loadingMore</key>
 	<string>Cargando más agentes</string>
+	<key>agents.message</key>
+	<string>Mensaje</string>
 	<key>agents.multi</key>
 	<string>Iniciar un chat con varios agentes</string>
 	<key>agents.name</key>

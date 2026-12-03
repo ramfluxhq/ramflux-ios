@@ -2,6 +2,9 @@
 // Copyright (c) 2026 Span Brain
 import Foundation
 import RamfluxCore
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// This phone as the account's primary device inviting and approving another device
 /// (`device.pair.begin`, `status`, `confirm`, `approve`, `cancel`; reference caller `apps/rf/src/handlers/pairing.rs`).
@@ -26,13 +29,25 @@ public struct NativePairingRepository: PairingRepository {
     /// The device lease: the SDK's maximum branch lease (`MAX_BRANCH_LEASE_SECONDS`, 30 days).
     static let leaseSeconds: UInt64 = 2_592_000
     private let now: @Sendable () -> Date
-    public init(client: RamfluxClient, now: @escaping @Sendable () -> Date = Date.init) { gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.now = now }
+    private let deviceLabel: @Sendable () -> String
+    public init(client: RamfluxClient, now: @escaping @Sendable () -> Date = Date.init, deviceLabel: @escaping @Sendable () -> String = Self.defaultDeviceLabel) {
+        gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.now = now; self.deviceLabel = deviceLabel
+    }
+    public static func defaultDeviceLabel() -> String {
+        #if canImport(UIKit)
+        return "iPhone"
+        #else
+        return "iPhone"
+        #endif
+    }
 
     public func begin(account: String, deviceName: String, operationID: String) async -> RepositoryResult<PairingInvitation> {
         guard let name = Self.validName(deviceName) else { return .failure(.pairing(.deviceName)) }
         let start = UInt64(max(0, now().timeIntervalSince1970))
+        let label = Self.validName(deviceLabel()) ?? "iPhone"
         let body: JSONValue = .object([
             "schema": .string("ramflux.pairing.Begin.v2"), "version": .number(2), "display_name": .string(name),
+            "device_label": .string(label), "platform": .string("ios"),
             "capabilities": .array(Self.capabilities.sorted().map(JSONValue.string)),
             "lease_not_before": .unsigned(start), "lease_expires_at": .unsigned(start + Self.leaseSeconds),
         ])
@@ -60,6 +75,13 @@ public struct NativePairingRepository: PairingRepository {
     }
     public func approve(account: String, reviewed: PairingProgress, approved: Bool, operationID: String) async -> RepositoryResult<PairingProgress> {
         guard reviewed.canApprove, let transcript = reviewed.transcriptHash, let proposal = reviewed.proposalHash else { return .failure(.invalidInput) }
+        if approved {
+            switch await status(account: account, operation: reviewed.operation) {
+            case .failure(let failure): return .failure(failure)
+            case .success(let current):
+                guard current.canApprove, current.transcriptHash == transcript, current.proposalHash == proposal else { return .failure(.pairing(.comparisonChanged)) }
+            }
+        }
         var body = Self.base("Approve", reviewed.operation)
         body["transcript_hash"] = .string(transcript); body["proposal_hash"] = .string(proposal); body["approved"] = .bool(approved)
         return await run(.devicePairApprove, account: account, operationID: operationID, body: body)
