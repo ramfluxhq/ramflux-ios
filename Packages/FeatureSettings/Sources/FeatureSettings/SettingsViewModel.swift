@@ -353,7 +353,15 @@ import RamfluxCore
             let observation = await repository.observe(account: account)
             for await event in observation.stream {
                 guard !Task.isCancelled, let self else { break }
-                switch event { case .invalidated: self.state.attended = true; if self.state.loading { self.pendingRefresh = true } else { self.refresh() }; case .failed(let failure): self.state.attended = false; self.state.failure = failure }
+                switch event {
+                case .invalidated:
+                    self.state.attended = true
+                    if self.state.loading { self.pendingRefresh = true } else { self.refresh() }
+                    if (self.state.route == .account || self.state.route == .settings) && !self.state.avatarBusy {
+                        self.readOwnAvatar()
+                    }
+                case .failed(let failure): self.state.attended = false; self.state.failure = failure
+                }
             }
             await observation.stop(); if let self, self.watchID == current { self.observer = nil; self.state.attended = false }
         }

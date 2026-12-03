@@ -252,6 +252,14 @@ actor AvatarStoreCache {
         }
     }
 
+    func evictSubjectAllAccounts(_ subject: String) {
+        let accounts = Set(memory.keys.filter { $0.subject == subject }.map(\.account))
+            .union(latestRevision.keys.filter { $0.subject == subject }.map(\.account))
+        for account in accounts {
+            evict(account: account, subject: subject)
+        }
+    }
+
     func purgeAccount(_ account: String) {
         dropMemory(account: account)
         latestRevision = latestRevision.filter { $0.key.account != account }
@@ -324,6 +332,7 @@ public final class NativeAvatarRepository: AvatarRepository {
     private let gateway: ProxyGateway
     private let updates: NativeUpdateSource
     private let cache: AvatarStoreCache
+    private let avatarEventTask: Task<Void, Never>
 
     public init(
         client: RamfluxClient,
@@ -335,6 +344,17 @@ public final class NativeAvatarRepository: AvatarRepository {
         self.updates = updates
         let cache = AvatarStoreCache(diskRoot: cacheRoot)
         self.cache = cache
+        avatarEventTask = Task {
+            let stream = await updates.avatarEvents()
+            for await body in stream {
+                if Task.isCancelled { break }
+                if let account = body["account_id"]?.string, !account.isEmpty {
+                    await cache.evict(account: account, subject: Self.ownSubject)
+                } else {
+                    await cache.evictSubjectAllAccounts(Self.ownSubject)
+                }
+            }
+        }
         lifecycle?.register { event in
             switch event {
             case .willLock(let account):
@@ -345,6 +365,10 @@ public final class NativeAvatarRepository: AvatarRepository {
                 await cache.purgeAccount(account)
             }
         }
+    }
+
+    deinit {
+        avatarEventTask.cancel()
     }
 
     public func ownAvatar(account: String, includeBytes: Bool) async -> RepositoryResult<OwnAvatarRecord> {

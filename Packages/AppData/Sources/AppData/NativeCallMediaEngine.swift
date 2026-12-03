@@ -67,14 +67,26 @@ public protocol CallAudioDriver: Sendable {
 }
 
 #if os(iOS)
+/// ARC-managed pre-allocated PCM staging buffer so audio callbacks never risk UAF after `stop()`.
+private final class PCMStagingBuffer: @unchecked Sendable {
+    let pointer: UnsafeMutablePointer<Int16>
+
+    init(capacity: Int) {
+        pointer = UnsafeMutablePointer<Int16>.allocate(capacity: capacity)
+        pointer.initialize(repeating: 0, count: capacity)
+    }
+
+    deinit {
+        pointer.deallocate()
+    }
+}
+
 /// Real-time `AVAudioEngine` driver with VoiceProcessingIO (hardware AEC) and pre-allocated
 /// 960-sample (48 kHz mono Int16) capture/render staging buffers.
 public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
     private let lock = NSLock()
     private var engine: AVAudioEngine?
     private var voiceProcessingEnabled = false
-    private var renderBuffer: UnsafeMutablePointer<Int16>?
-    private var captureBuffer: UnsafeMutablePointer<Int16>?
 
     public init() {}
 
@@ -104,10 +116,8 @@ public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
         }
 
         let frameSamples = MediaPCMHandle.frameSamples
-        let renderStaging = UnsafeMutablePointer<Int16>.allocate(capacity: frameSamples)
-        renderStaging.initialize(repeating: 0, count: frameSamples)
-        let captureStaging = UnsafeMutablePointer<Int16>.allocate(capacity: frameSamples)
-        captureStaging.initialize(repeating: 0, count: frameSamples)
+        let renderStaging = PCMStagingBuffer(capacity: frameSamples)
+        let captureStaging = PCMStagingBuffer(capacity: frameSamples)
 
         // Render SPSC state: owned exclusively by the AVAudioSourceNode render callback thread.
         var renderOffset = frameSamples
@@ -128,11 +138,11 @@ public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
             }
             for i in 0..<count {
                 if renderOffset >= renderAvailable {
-                    _ = pcm.render(mediaToken: state.mediaToken, ioGeneration: state.ioGeneration, pcm: renderStaging, samples: frameSamples)
+                    _ = pcm.render(mediaToken: state.mediaToken, ioGeneration: state.ioGeneration, pcm: renderStaging.pointer, samples: frameSamples)
                     renderOffset = 0
                     renderAvailable = frameSamples
                 }
-                outPtr[i] = Float(renderStaging[renderOffset]) / 32_768.0
+                outPtr[i] = Float(renderStaging.pointer[renderOffset]) / 32_768.0
                 renderOffset += 1
             }
             return noErr
@@ -185,12 +195,12 @@ public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
                 for i in 0..<count {
                     let clamped = max(-1.0, min(1.0, channel[i]))
                     let scaled = clamped >= 1.0 ? Float(Int16.max) : clamped * 32_768.0
-                    captureStaging[captureFilled] = Int16(scaled)
+                    captureStaging.pointer[captureFilled] = Int16(scaled)
                     captureFilled += 1
                     if captureFilled == frameSamples {
                         let current = fence.snapshot
                         if current.active && current.mediaToken != 0 {
-                            _ = pcm.capture(mediaToken: current.mediaToken, ioGeneration: current.ioGeneration, pcm: captureStaging, samples: frameSamples)
+                            _ = pcm.capture(mediaToken: current.mediaToken, ioGeneration: current.ioGeneration, pcm: captureStaging.pointer, samples: frameSamples)
                         }
                         captureFilled = 0
                     }
@@ -203,14 +213,10 @@ public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
             try audioEngine.start()
             engine = audioEngine
             voiceProcessingEnabled = vpEnabled
-            renderBuffer = renderStaging
-            captureBuffer = captureStaging
             return CallAudioDriverStatus(running: true, voiceProcessingEnabled: vpEnabled)
         } catch {
             audioEngine.inputNode.removeTap(onBus: 0)
             audioEngine.stop()
-            renderStaging.deallocate()
-            captureStaging.deallocate()
             return CallAudioDriverStatus(running: false, voiceProcessingEnabled: false)
         }
     }
@@ -218,20 +224,14 @@ public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
     public func stop() {
         lock.lock()
         let activeEngine = engine
-        let renderPtr = renderBuffer
-        let capturePtr = captureBuffer
         engine = nil
         voiceProcessingEnabled = false
-        renderBuffer = nil
-        captureBuffer = nil
         lock.unlock()
 
         if let activeEngine {
             activeEngine.inputNode.removeTap(onBus: 0)
             activeEngine.stop()
         }
-        renderPtr?.deallocate()
-        capturePtr?.deallocate()
     }
 
     public func currentRoute() -> CallAudioRoute {
