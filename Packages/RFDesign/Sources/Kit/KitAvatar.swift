@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 public enum KitAvatarKind { case person, agent, channel }
 
@@ -10,15 +15,17 @@ public struct KitAvatar: View {
     var kind: KitAvatarKind
     var icon: String
     var ring: Bool
+    var imageData: Data?
     var tag: String?
     @Environment(\.rfTheme) private var theme
 
-    public init(_ label: String, size: CGFloat, kind: KitAvatarKind, icon: String = "orbit", ring: Bool = false, tag: String? = nil) {
+    public init(_ label: String, size: CGFloat, kind: KitAvatarKind, icon: String = "orbit", ring: Bool = false, imageData: Data? = nil, tag: String? = nil) {
         self.label = label
         self.size = size
         self.kind = kind
         self.icon = icon
         self.ring = ring
+        self.imageData = imageData
         self.tag = tag
     }
 
@@ -31,17 +38,24 @@ public struct KitAvatar: View {
         }
         let shape = RoundedRectangle(cornerRadius: radius)
         ZStack {
-            switch kind {
-            case .person:
-                if label.isEmpty {
-                    KitIcon(name: icon, size: kitAgentGlyph(size), tint: theme.secondary)
-                } else {
-                    KitLabel(label, size: kitPersonInitial(size), weight: .semibold, color: theme.text, line: KitMetrics.lineTitle, scales: false)
+            if let image = decodedImage {
+                image
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size, height: size)
+            } else {
+                switch kind {
+                case .person:
+                    if label.isEmpty {
+                        KitIcon(name: icon, size: kitAgentGlyph(size), tint: theme.secondary)
+                    } else {
+                        KitLabel(label, size: kitPersonInitial(size), weight: .semibold, color: theme.text, line: KitMetrics.lineTitle, scales: false)
+                    }
+                case .agent:
+                    KitIcon(name: icon, size: kitAgentGlyph(size), tint: theme.on_agent_av)
+                case .channel:
+                    KitIcon(name: "hash", size: kitAgentGlyph(size), tint: theme.secondary)
                 }
-            case .agent:
-                KitIcon(name: icon, size: kitAgentGlyph(size), tint: theme.on_agent_av)
-            case .channel:
-                KitIcon(name: "hash", size: kitAgentGlyph(size), tint: theme.secondary)
             }
         }
         .frame(width: size, height: size)
@@ -49,5 +63,18 @@ public struct KitAvatar: View {
         .overlay { if ring { shape.strokeBorder(theme.text, lineWidth: KitMetrics.emphasis) } }
         .clipShape(shape)
         .kitTag(tag)
+    }
+
+    private var decodedImage: Image? {
+        guard let imageData, !imageData.isEmpty else { return nil }
+        #if canImport(UIKit)
+        guard let uiImage = UIImage(data: imageData) else { return nil }
+        return Image(uiImage: uiImage)
+        #elseif canImport(AppKit)
+        guard let nsImage = NSImage(data: imageData) else { return nil }
+        return Image(nsImage: nsImage)
+        #else
+        return nil
+        #endif
     }
 }

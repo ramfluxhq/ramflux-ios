@@ -28,6 +28,8 @@ public protocol CallsRepository: Sendable {
     func stopMedia(callID: String) async
     /// The system activated or deactivated the call audio session.
     func audioSession(active: Bool) async
+    /// The OS reported a route change (for example, headphones connected or disconnected).
+    func audioRouteChanged(_ route: CallAudioRoute) async
     func mediaEvents() -> AsyncStream<CallMediaEvent>
     @MainActor func attachVideo(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String)
     func observe(account: String) async -> RepositoryObservation
@@ -40,6 +42,7 @@ public extension CallsRepository {
     func control(_ control: CallMediaControl, callID: String) async -> RepositoryResult<Void> { .failure(audioUnavailable()) }
     func stopMedia(callID: String) async {}
     func audioSession(active: Bool) async {}
+    func audioRouteChanged(_ route: CallAudioRoute) async {}
     func mediaEvents() -> AsyncStream<CallMediaEvent> { AsyncStream { $0.finish() } }
     @MainActor func attachVideo(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) {}
     func mediaAvailability() -> CallMediaAvailability { RefusingCallMediaEngine().availability() }

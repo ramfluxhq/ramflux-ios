@@ -61,7 +61,11 @@ public actor NativeUpdateSource {
     /// `message.received` is what the SDK journal emits for an inbound row (`bus/journal/project.rs`); without it a new
     /// message reached an open chat only through `conversation.changed`. Every MLS group change is one `group.event`
     /// (posts, post states, membership, settings, read marks); the SDK delivers it on the account journal even unasked.
-    static let topics = ["conversation.changed", "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", "account.state", transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic, welcomeStateTopic]
+    static let topics = ["conversation.changed", "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", callMediaChangedTopic, "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", profileAvatarChangedTopic, "account.state", transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic, welcomeStateTopic]
+    /// Whole `M` row updates for an in-process voice call (`call.media.changed`). Routed to the media engine only; never logged.
+    static let callMediaChangedTopic = "call.media.changed"
+    /// Own profile avatar updates (`profile.avatar.changed`). Routed to avatar cache invalidators and invalidates read models.
+    static let profileAvatarChangedTopic = "profile.avatar.changed"
     /// Live-only frames (typing indicators). They never invalidate read models.
     static let transientTopic = "message.transient"
     /// Upload and download progress snapshots (up to four a second per transfer). They go to the
@@ -99,6 +103,10 @@ public actor NativeUpdateSource {
     private var transfers: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
     /// Readers of history erase progress. Like transfer readers they do not keep the subscription open.
     private var erasures: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
+    /// Readers of `call.media.changed` `M` rows. Never logged; do not keep the subscription open.
+    private var callMediaReaders: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
+    /// Readers of `profile.avatar.changed` events. Never logged; do not keep the subscription open.
+    private var avatarReaders: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
     private var subscription: EventSubscription?
     private var pump: Task<Void, Never>?
     private var epoch: UInt64 = 0
@@ -184,6 +192,24 @@ public actor NativeUpdateSource {
         return pair.stream
     }
     private func dropErasure(_ id: UUID) { erasures[id] = nil }
+    /// The bodies of `call.media.changed` events while the stream is read. Never logged.
+    public func callMediaEvents() -> AsyncStream<JSONValue> {
+        let id = UUID()
+        let pair = AsyncStream<JSONValue>.makeStream(bufferingPolicy: .bufferingNewest(32))
+        pair.continuation.onTermination = { [weak self] _ in Task { await self?.dropCallMediaReader(id) } }
+        callMediaReaders[id] = pair.continuation
+        return pair.stream
+    }
+    private func dropCallMediaReader(_ id: UUID) { callMediaReaders[id] = nil }
+    /// The bodies of `profile.avatar.changed` events while the stream is read. Never logged.
+    public func avatarEvents() -> AsyncStream<JSONValue> {
+        let id = UUID()
+        let pair = AsyncStream<JSONValue>.makeStream(bufferingPolicy: .bufferingNewest(16))
+        pair.continuation.onTermination = { [weak self] _ in Task { await self?.dropAvatarReader(id) } }
+        avatarReaders[id] = pair.continuation
+        return pair.stream
+    }
+    private func dropAvatarReader(_ id: UUID) { avatarReaders[id] = nil }
     /// Number of live observers; for tests and diagnostics.
     public var observerCount: Int { observers.count }
     /// Whether the core closed the current or last scope's subscription for good; for tests and diagnostics.
@@ -283,6 +309,14 @@ public actor NativeUpdateSource {
         if topic == Self.historyEraseTopic {
             if let body = frame["body"], case .object = body { for continuation in erasures.values { continuation.yield(body) } }
             return
+        }
+        if topic == Self.callMediaChangedTopic {
+            if let body = frame["body"], case .object = body { for continuation in callMediaReaders.values { continuation.yield(body) } }
+            return
+        }
+        if topic == Self.profileAvatarChangedTopic {
+            if let body = frame["body"], case .object = body { for continuation in avatarReaders.values { continuation.yield(body) } }
+            broadcast(.invalidated); return
         }
         if let topic, Self.payloadTopics.contains(topic) {
             // The payload goes only to observers that asked; every observer still reloads like for any other topic.

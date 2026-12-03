@@ -6,19 +6,15 @@ import Testing
 import RamfluxCore
 @testable import AppData
 
-/// Records what the repository hands to the engine; reads the material once like a real engine.
+/// Records what the repository hands to the engine.
 final class FakeCallMediaEngine: CallMediaEngine {
     let available: Bool
     let started = Mutex<[String]>([])
-    let materials = Mutex<[Data]>([])
     let controls = Mutex<[CallMediaControl]>([])
     init(available: Bool = true) { self.available = available }
-    func availability() -> CallMediaAvailability { available ? .available(CallMediaCapabilities(audio: true, video: true, cameraSwitch: true, speakerRoute: true)) : .unavailable(.unsupported) }
-    func start(_ session: CallMediaSession) async -> RepositoryResult<Void> {
-        do {
-            let bytes = try session.consume { Data($0) }
-            materials.withLock { $0.append(bytes) }; started.withLock { $0.append(session.callID) }; return .success(())
-        } catch { return .failure(.invalidData) }
+    func availability() -> CallMediaAvailability { available ? .available(CallMediaCapabilities(audio: true, video: false, cameraSwitch: false, speakerRoute: true)) : .unavailable(.unsupported) }
+    func open(account: String, call: CallRecord) async -> RepositoryResult<Void> {
+        started.withLock { $0.append(call.id) }; return .success(())
     }
     func stop(callID: String) async {}
     func control(_ control: CallMediaControl, callID: String) async -> RepositoryResult<Void> { controls.withLock { $0.append(control) }; return .success(()) }
@@ -27,12 +23,53 @@ final class FakeCallMediaEngine: CallMediaEngine {
     @MainActor func attach(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) {}
 }
 
+final class FakeCallAudioDriver: CallAudioDriver {
+    let startedCount = Mutex(0)
+    let stoppedCount = Mutex(0)
+    let appliedRoutes = Mutex<[CallAudioRoute]>([])
+    let route = Mutex<CallAudioRoute>(.receiver)
+    let vpEnabled: Bool
+    init(vpEnabled: Bool = true) { self.vpEnabled = vpEnabled }
+    func start(pcm: MediaPCMHandle, fence: CallMediaAtomicFence) -> CallAudioDriverStatus {
+        startedCount.withLock { $0 += 1 }
+        return CallAudioDriverStatus(running: true, voiceProcessingEnabled: vpEnabled)
+    }
+    func stop() { stoppedCount.withLock { $0 += 1 } }
+    func currentRoute() -> CallAudioRoute { route.withLock { $0 } }
+    func applyRoute(_ newRoute: CallAudioRoute) -> Bool {
+        route.withLock { $0 = newRoute }
+        appliedRoutes.withLock { $0.append(newRoute) }
+        return true
+    }
+}
+
+struct FakeMicrophoneRepository: MicrophoneRepository {
+    let current: MicrophoneStatus
+    func status() async -> MicrophoneStatus { current }
+}
+
 @Suite(.timeLimit(.minutes(1))) struct CallsRepositoryTests {
     private func row(phase: String = "incoming_ringing", seq: UInt64 = UInt64.max, peer: String = "peer", direction: String = "incoming") -> JSONValue {
         .object(["call_id": .string("c"), "conversation_id": .string("thread"), "peer_id": .string(peer), "direction": .string(direction), "state": .string(phase), "seq": .unsigned(seq), "media_generation": .unsigned(UInt64.max), "created_at": .number(1_800_000_000), "answered_at": .null, "ended_at": phase == "ended" ? .number(1_800_000_010) : .null, "end_reason": phase == "ended" ? .string("declined") : .null, "failure_reason": .string("daemon_restarted"), "peer_reason": .string("relay_unavailable")])
     }
-    private static let session: JSONValue = .object(["relay": .object(["endpoint": .string("relay.example:4000"), "token": .string("t"), "lease_id": .string("l"), "side": .number(1), "rebind_key": .string("r")]),
-        "sframe": .object(["cipher_suite": .number(5), "send": .object(["kid": .number(1), "base_key": .string("s")]), "receive": .object(["kid": .number(0), "base_key": .string("k")])])])
+    private func mediaViewJSON(callID: String = "c", seq: UInt64 = 5, token: UInt64 = 777, ioGen: UInt64 = 1, routeGen: UInt64 = 0, phase: String = "ready", authorized: Bool = true, gateReason: String? = nil, audioActive: Bool = false, muted: Bool = false, route: String = "receiver", aec: String = "enabled", permission: String = "granted") -> JSONValue {
+        .object([
+            "call_id": .string(callID),
+            "call_seq": .string(String(seq)),
+            "media_token": .string(String(token)),
+            "io_generation": .string(String(ioGen)),
+            "status_revision": .string("1"),
+            "phase": .string(phase),
+            "authorized": .bool(authorized),
+            "gate_reason": gateReason.map(JSONValue.string) ?? .null,
+            "audio_active": .bool(audioActive),
+            "muted": .bool(muted),
+            "route_generation": .string(String(routeGen)),
+            "route": .string(route),
+            "aec": .string(aec),
+            "microphone_permission": .string(permission),
+        ])
+    }
     private func repository(_ fixture: ProxyTransport, engine: any CallMediaEngine = RefusingCallMediaEngine()) -> NativeCallsRepository {
         let client = RamfluxClient(transport: fixture); return NativeCallsRepository(client: client, updates: NativeUpdateSource(client: client), engine: engine)
     }
@@ -133,5 +170,144 @@ final class FakeCallMediaEngine: CallMediaEngine {
         let terminal = repository(terminalFixture)
         guard case .success(let ended) = await terminal.signal(account: "a", attempt: attempt) else { Issue.record("Terminal state not reconciled"); return }
         #expect(ended.phase == .ended); #expect(terminalFixture.calls.withLock { $0.count == 1 && $0.first?.method == "call.list" })
+    }
+    @Test func callMediaContractEncodesAllU64FieldsAsDecimalStrings() {
+        let open = CallMediaContract.openBody(callID: "call-1", expectedSeq: 42)
+        #expect(open["call_id"] == .string("call-1"))
+        #expect(open["expected_seq"] == .string("42"))
+
+        let route = CallMediaContract.audioRouteBody(
+            mediaToken: 9_007_199_254_740_993,
+            ioGeneration: 7,
+            routeGeneration: 3,
+            route: .speaker,
+            aec: .enabled,
+            microphonePermission: .granted
+        )
+        #expect(route["media_token"] == .string("9007199254740993"))
+        #expect(route["io_generation"] == .string("7"))
+        #expect(route["route_generation"] == .string("3"))
+        #expect(route["route"] == .string("speaker"))
+        #expect(route["aec"] == .string("enabled"))
+        #expect(route["microphone_permission"] == .string("granted"))
+
+        let active = CallMediaContract.audioActiveBody(mediaToken: 11, ioGeneration: 8, active: true)
+        #expect(active["media_token"] == .string("11"))
+        #expect(active["io_generation"] == .string("8"))
+        #expect(active["active"] == .bool(true))
+
+        let muted = CallMediaContract.mutedBody(mediaToken: 11, ioGeneration: 8, muted: true)
+        #expect(muted["media_token"] == .string("11"))
+        #expect(muted["io_generation"] == .string("8"))
+        #expect(muted["muted"] == .bool(true))
+
+        let close = CallMediaContract.tokenBody(mediaToken: 11)
+        #expect(close["media_token"] == .string("11"))
+    }
+    @Test func callMediaViewParsesMRowAndRedactsMediaToken() throws {
+        let view = try CallMediaView.parse(mediaViewJSON(token: 987654321, ioGen: 4, routeGen: 2, phase: "ready", authorized: true, audioActive: true, muted: true, route: "wired", aec: "bypassed", permission: "granted"))
+        #expect(view.callID == "c")
+        #expect(view.mediaToken == 987654321)
+        #expect(view.ioGeneration == 4)
+        #expect(view.routeGeneration == 2)
+        #expect(view.mediaState == .connected)
+        #expect(!view.description.contains("987654321"))
+        #expect(!view.debugDescription.contains("987654321"))
+
+        let reconnecting = try CallMediaView.parse(mediaViewJSON(phase: "ready", authorized: false, gateReason: "lease_unavailable"))
+        #expect(reconnecting.mediaState == .reconnecting)
+
+        let closed = try CallMediaView.parse(mediaViewJSON(phase: "closed"))
+        #expect(closed.mediaState == .stopped)
+    }
+    @Test func nativeCallMediaEngineDrivesStrictLifecycleAndTracksIOGeneration() async {
+        let ioGen = Mutex<UInt64>(1)
+        let routeGen = Mutex<UInt64>(0)
+        let fixture = ProxyTransport { request in
+            switch request.method {
+            case "call.media.open":
+                #expect(request.body["call_id"] == .string("c"))
+                #expect(request.body["expected_seq"] == .string("5"))
+                return mediaViewJSON(seq: 5, token: 55, ioGen: 1, routeGen: 0)
+            case "call.media.audio_route":
+                #expect(request.body["media_token"] == .string("55"))
+                let nextIo = ioGen.withLock { $0 += 1; return $0 }
+                let nextRoute = routeGen.withLock { $0 += 1; return $0 }
+                #expect(request.body["route_generation"] == .string(String(nextRoute)))
+                return mediaViewJSON(seq: 5, token: 55, ioGen: nextIo, routeGen: nextRoute, route: request.body["route"]?.string ?? "receiver", aec: request.body["aec"]?.string ?? "enabled", permission: "granted")
+            case "call.media.audio_active":
+                let currentIo = ioGen.withLock { $0 }
+                #expect(request.body["media_token"] == .string("55"))
+                #expect(request.body["io_generation"] == .string(String(currentIo)))
+                return mediaViewJSON(seq: 5, token: 55, ioGen: currentIo, routeGen: routeGen.withLock { $0 }, audioActive: request.body["active"]?.bool == true)
+            case "call.media.set_muted":
+                let currentIo = ioGen.withLock { $0 }
+                #expect(request.body["media_token"] == .string("55"))
+                #expect(request.body["io_generation"] == .string(String(currentIo)))
+                return mediaViewJSON(seq: 5, token: 55, ioGen: currentIo, routeGen: routeGen.withLock { $0 }, audioActive: true, muted: request.body["muted"]?.bool == true)
+            case "call.media.close":
+                #expect(request.body["media_token"] == .string("55"))
+                return .object(["media_token": .string("55"), "phase": .string("closed"), "drained": .bool(true)])
+            default:
+                Issue.record("Unexpected media method \(request.method)")
+                return .null
+            }
+        }
+        let client = RamfluxClient(transport: fixture)
+        let updates = NativeUpdateSource(client: client)
+        let driver = FakeCallAudioDriver(vpEnabled: true)
+        let engine = NativeCallMediaEngine(client: client, updates: updates, microphone: FakeMicrophoneRepository(current: .granted), driver: driver)
+        let repo = NativeCallsRepository(client: client, updates: updates, engine: engine)
+
+        #expect(engine.availability() == .available(CallMediaCapabilities(audio: true, video: false, cameraSwitch: false, speakerRoute: true)))
+
+        let connecting = CallRecord(id: "c", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .connecting, sequence: 5, createdAt: 1_800_000_000)
+        #expect(failure(await repo.connectMedia(account: "a", call: connecting)) == nil)
+        #expect(engine.atomicFence.snapshot.mediaToken == 55)
+        #expect(engine.atomicFence.snapshot.ioGeneration == 2)
+
+        await repo.audioSession(active: true)
+        #expect(engine.atomicFence.snapshot.active == true)
+
+        #expect(failure(await repo.control(.mute(true), callID: "c")) == nil)
+        #expect(failure(await repo.control(.route(.speaker), callID: "c")) == nil)
+        #expect(engine.atomicFence.snapshot.ioGeneration == 3)
+        #expect(driver.appliedRoutes.withLock { $0 } == [.speaker])
+
+        await repo.stopMedia(callID: "c")
+        #expect(engine.atomicFence.snapshot.active == false)
+        #expect(engine.atomicFence.snapshot.mediaToken == 0)
+        #expect(driver.stoppedCount.withLock { $0 } >= 1)
+    }
+    @Test func mediaPCMHandleRoutesCaptureAndRenderFrames() {
+        let captured = Mutex<[Int16]>([])
+        let handle = MediaPCMHandle(
+            capture: { token, gen, ptr, count in
+                #expect(token == 99)
+                #expect(gen == 3)
+                #expect(count == MediaPCMHandle.frameSamples)
+                captured.withLock { $0 = Array(UnsafeBufferPointer(start: ptr, count: count)) }
+                return 0
+            },
+            render: { token, gen, ptr, count in
+                #expect(token == 99)
+                #expect(gen == 3)
+                for i in 0..<count { ptr[i] = Int16(i % 100) }
+                return 0
+            }
+        )
+        let input = [Int16](repeating: 1234, count: MediaPCMHandle.frameSamples)
+        let captureCode = input.withUnsafeBufferPointer { buf in
+            handle.capture(mediaToken: 99, ioGeneration: 3, pcm: buf.baseAddress!, samples: buf.count)
+        }
+        #expect(captureCode == 0)
+        #expect(captured.withLock { $0.first == 1234 && $0.count == 960 })
+
+        var output = [Int16](repeating: 0, count: MediaPCMHandle.frameSamples)
+        let renderCode = output.withUnsafeMutableBufferPointer { buf in
+            handle.render(mediaToken: 99, ioGeneration: 3, pcm: buf.baseAddress!, samples: buf.count)
+        }
+        #expect(renderCode == 0)
+        #expect(output[0] == 0 && output[42] == 42)
     }
 }

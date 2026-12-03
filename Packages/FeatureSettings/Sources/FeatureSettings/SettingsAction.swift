@@ -21,5 +21,7 @@ public enum SettingsAction: Equatable, Sendable, CustomStringConvertible {
     /// The recovery ceremony that reconnects this restored, networking-pending account to its node: `recoverNetworking` opens
     /// the confirmation that it may sign out the account's other devices, `confirmRecoverNetworking` starts it.
     case recoverNetworking, confirmRecoverNetworking
+    /// Own profile avatar: upload new image bytes, open/confirm/cancel removal, or retry after revision conflict.
+    case setAvatar(Data), requestRemoveAvatar, confirmRemoveAvatar, cancelRemoveAvatar, retryAvatarConflict
     public var description: String { "SettingsAction" }
 }

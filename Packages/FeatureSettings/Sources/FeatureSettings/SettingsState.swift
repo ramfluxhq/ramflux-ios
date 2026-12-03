@@ -43,5 +43,15 @@ public struct SettingsState: Equatable, Sendable {
     public var accountOpen = false
     /// The open account as `account.list` names it: its display name and short id appear on the removal confirmation.
     public var account: AccountRecord?
+    /// Own profile avatar loaded from `profile.avatar.get`; nil until loaded.
+    public var ownAvatar: OwnAvatarRecord?
+    /// An avatar upload or removal is currently in flight.
+    public var avatarBusy = false
+    /// Inline failure for an avatar mutation (never replaces the whole settings page).
+    public var avatarFailure: AppFailure?
+    /// True when the last avatar mutation hit `avatar_conflict` and reloaded the current revision for retry.
+    public var avatarConflict = false
+    /// True while the confirmation dialog for removing the own avatar is open.
+    public var confirmingRemoveAvatar = false
     public init(route: AppRoute = .settings) { self.route = route }
 }

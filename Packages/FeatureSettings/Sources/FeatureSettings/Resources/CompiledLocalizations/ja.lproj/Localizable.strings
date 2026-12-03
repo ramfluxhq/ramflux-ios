@@ -238,6 +238,20 @@
 	<string>外観</string>
 	<key>settings.appearance.title</key>
 	<string>外観と言語</string>
+	<key>settings.avatar.change</key>
+	<string>写真を変更</string>
+	<key>settings.avatar.remove</key>
+	<string>写真を削除</string>
+	<key>settings.avatar.remove.confirm.action</key>
+	<string>削除</string>
+	<key>settings.avatar.remove.confirm.cancel</key>
+	<string>キャンセル</string>
+	<key>settings.avatar.remove.confirm.message</key>
+	<string>写真の代わりにイニシャルが連絡先に表示されます。</string>
+	<key>settings.avatar.remove.confirm.title</key>
+	<string>プロフィール写真を削除しますか？</string>
+	<key>settings.avatar.retry</key>
+	<string>もう一度試す</string>
 	<key>settings.backup.action.allowMissing</key>
 	<string>不足している添付ファイルを除いてバックアップ</string>
 	<key>settings.backup.action.cancel</key>

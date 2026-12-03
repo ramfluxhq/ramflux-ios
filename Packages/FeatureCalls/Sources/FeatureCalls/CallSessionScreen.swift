@@ -39,7 +39,7 @@ struct CallSessionScreen<Facts: View>: View {
     }
     private var identity: some View {
         VStack(spacing: theme.gap) {
-            KitAvatar(String((state.names[row.peerID] ?? row.peerID).prefix(1)), size: KitMetrics.conversation + theme.gap * 2, kind: .person).accessibilityHidden(true)
+            KitAvatar(String((state.names[row.peerID] ?? row.peerID).prefix(1)), size: KitMetrics.conversation + theme.gap * 2, kind: .person, imageData: state.avatars[row.peerID]).accessibilityHidden(true)
             if let name = state.names[row.peerID] { Text(untrusted: name).rfFont(.size(theme.size_page), weight: .semibold).multilineTextAlignment(.center) }
             KitIdentifierText(row.peerID, tag: "call-session-peer")
             stageLine
@@ -57,13 +57,17 @@ struct CallSessionScreen<Facts: View>: View {
     }
     private var stageKey: String {
         switch stage {
-        case .outgoing: "stage.outgoing"
-        case .incoming: "stage.incoming"
-        case .connecting: "stage.connecting"
-        case .inCall: "stage.inCall"
-        case .connectionLost: "stage.connectionLost"
-        case .ended: "stage.ended"
-        case .failed: "stage.failed"
+        case .outgoing: return "stage.outgoing"
+        case .incoming: return "stage.incoming"
+        case .connecting: return "stage.connecting"
+        case .inCall: return "stage.inCall"
+        case .connectionLost: return "stage.connectionLost"
+        case .ended:
+            if let reason = row.endReason {
+                return CallHistoryRow.knownReasons.contains(reason) ? reason : "reasonUnknown"
+            }
+            return "stage.ended"
+        case .failed: return "stage.failed"
         }
     }
     @ViewBuilder private var notices: some View {

@@ -38,6 +38,18 @@
 	<string>暂不支持隐藏智能体。</string>
 	<key>agents.unavailable.pause</key>
 	<string>暂不支持暂停智能体。</string>
+	<key>avatar.error.conflict</key>
+	<string>你的头像已在其他设备更新。已加载最新版本，请重试。</string>
+	<key>avatar.error.invalidImage</key>
+	<string>无法将此图片用作头像。</string>
+	<key>avatar.error.notVisible</key>
+	<string>无法查看此联系人的头像。</string>
+	<key>avatar.error.rateLimited</key>
+	<string>头像更改过于频繁，请稍候一分钟后再试。</string>
+	<key>avatar.error.tooLarge</key>
+	<string>此图片压缩后仍超过 40 KB 头像限制，请选择其他图片。</string>
+	<key>avatar.error.writerUnavailable</key>
+	<string>当前无法在此设备上更改头像。</string>
 	<key>backup.failure.accountLocked</key>
 	<string>请先解锁账户。</string>
 	<key>backup.failure.attachmentsUnavailable</key>

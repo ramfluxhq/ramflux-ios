@@ -8,10 +8,12 @@ import FeatureChat
     public private(set) var state: ContactsState
     private let repository: any ContactsRepository
     private let identityRepository: any ContactIdentityRepository
+    private let avatars: any AvatarRepository
     private let entryMode: ContactsMode
     private let account: String
     private let emit: (ContactsEvent) -> Void
     @ObservationIgnored private var read: Task<Void, Never>?
+    @ObservationIgnored private var avatarRead: Task<Void, Never>?
     @ObservationIgnored private var mutation: Task<Void, Never>?
     @ObservationIgnored private var observer: Task<Void, Never>?
     @ObservationIgnored private var epoch: UInt64 = 0
@@ -27,7 +29,7 @@ import FeatureChat
     @ObservationIgnored private var requestWindow = RowWindow<ContactRequestRecord>()
     /// The identity review of the profile contact (the one place a changed identity is accepted from this screen).
     @ObservationIgnored private var review: (contact: String, review: IdentityReview)?
-    public init(repository: any ContactsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), account: String, state: ContactsState = ContactsState(), emit: @escaping (ContactsEvent) -> Void) { self.repository = repository; self.identityRepository = identity; self.entryMode = state.mode; self.account = account; self.state = state; self.emit = emit }
+    public init(repository: any ContactsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, state: ContactsState = ContactsState(), emit: @escaping (ContactsEvent) -> Void) { self.repository = repository; self.identityRepository = identity; self.avatars = avatars; self.entryMode = state.mode; self.account = account; self.state = state; self.emit = emit }
     public func send(_ action: ContactsAction) {
         switch action {
         case .appeared: state.mode = entryMode; refresh(); observe()
@@ -142,11 +144,15 @@ import FeatureChat
             self.state.busy = false; self.state.pendingMutation = pending
             switch result {
             case .success:
-                let removed = self.state.pendingChange?.change == .remove
+                let removedID = self.state.pendingChange?.change == .remove ? self.state.pendingChange?.contact.id : nil
                 self.state.unknownMutation = false; self.state.pendingMutation = nil; self.state.pending = nil; self.state.pendingChange = nil; self.state.principal = ""
                 self.state.usernameLookup = nil
                 if self.state.mode == .add { self.state.mode = .contacts }
-                if removed { self.emit(.navigate(.contacts)) }
+                if let removedID {
+                    self.state.avatars[removedID] = nil
+                    Task { [avatars = self.avatars, account = self.account] in await avatars.evict(account: account, contact: removedID) }
+                    self.emit(.navigate(.contacts))
+                }
                 self.refresh()
             case .failure(let failure): self.state.failure = failure; self.state.unknownMutation = failure == .outcomeUnknown
             }
@@ -191,7 +197,7 @@ import FeatureChat
             case .request: if failure == nil { self.state.selectedRequest = request }
             case .profile:
                 if failure == nil { self.state.selected = selected }
-                if failure == nil, let selected { self.startIdentity(for: selected) } else { self.stopIdentity() }
+                if failure == nil, let selected { self.startIdentity(for: selected); self.loadAvatars(for: [selected.id]) } else { self.stopIdentity() }
             case .add: break
             case .myCard: self.state.ownCard = card
             }
@@ -229,8 +235,26 @@ import FeatureChat
     private func applyWindow() {
         if state.mode == .contacts {
             state.contacts = contactWindow.rows; state.canLoadMore = contactWindow.canLoadAfter; state.canLoadBefore = contactWindow.canLoadBefore
+            loadAvatars(for: contactWindow.rows.map(\.id))
         } else {
             state.requests = requestWindow.rows; state.canLoadMore = requestWindow.canLoadAfter; state.canLoadBefore = requestWindow.canLoadBefore
+        }
+    }
+    private func loadAvatars(for contactIDs: [String]) {
+        guard !contactIDs.isEmpty else { return }
+        let current = epoch
+        avatarRead?.cancel()
+        avatarRead = Task { [weak self, avatars, account] in
+            var loaded: [String: Data] = [:]
+            for id in contactIDs {
+                guard !Task.isCancelled else { return }
+                if case .success(let record) = await avatars.contactAvatar(account: account, contact: id, includeBytes: true),
+                   record.hasAvatar, record.availability == .ready, let data = record.pngData {
+                    loaded[id] = data
+                }
+            }
+            guard !Task.isCancelled, let self, self.epoch == current else { return }
+            for (id, data) in loaded { self.state.avatars[id] = data }
         }
     }
     /// Follows the profile contact's identity; one review per contact while the profile is shown.
@@ -263,5 +287,5 @@ import FeatureChat
         await review?.review.settle()
         if observer != nil && !live { await withCheckedContinuation { liveWaiters.append($0) } }
         await mutation?.value; while true { let current = readID; await read?.value; if current == readID { return } } }
-    deinit { read?.cancel(); mutation?.cancel(); observer?.cancel() }
+    deinit { read?.cancel(); avatarRead?.cancel(); mutation?.cancel(); observer?.cancel() }
 }

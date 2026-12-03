@@ -38,6 +38,18 @@
 	<string>エージェントの非表示はまだ利用できません。</string>
 	<key>agents.unavailable.pause</key>
 	<string>エージェントの一時停止はまだ利用できません。</string>
+	<key>avatar.error.conflict</key>
+	<string>プロフィール写真は別のデバイスで更新されました。最新を読み込みました。もう一度お試しください。</string>
+	<key>avatar.error.invalidImage</key>
+	<string>この画像はプロフィール写真として使用できません。</string>
+	<key>avatar.error.notVisible</key>
+	<string>この連絡先の写真は表示できません。</string>
+	<key>avatar.error.rateLimited</key>
+	<string>プロフィール写真の変更が多すぎます。1分ほど待ってからもう一度お試しください。</string>
+	<key>avatar.error.tooLarge</key>
+	<string>この写真は 40 KB のアバター上限内に収まりません。別の画像を選択してください。</string>
+	<key>avatar.error.writerUnavailable</key>
+	<string>現在このデバイスではプロフィール写真を変更できません。</string>
 	<key>backup.failure.accountLocked</key>
 	<string>先にアカウントのロックを解除してください。</string>
 	<key>backup.failure.attachmentsUnavailable</key>

@@ -84,7 +84,7 @@ public struct ContactsScreen: View {
             if rows.isEmpty && !state.loading { RFUnavailableView(title: FeatureContactsStrings.text("contacts.empty.title", locale: locale), message: FeatureContactsStrings.text("contacts.empty.message", locale: locale)) }
             ForEach(rows) { contact in
                 KitConversationRow(contact.displayName, preview: Self.listSubtitle(contact), time: "", aiMarker: contact.classification.isAIAgent, tag: contact.id, action: { onAction(.mode(.profile(contact.id))) }) {
-                    KitAvatar(String(contact.displayName.prefix(1)), size: 44, kind: .person, tag: contact.id + "-avatar")
+                    KitAvatar(String(contact.displayName.prefix(1)), size: 44, kind: .person, imageData: state.avatars[contact.id], tag: contact.id + "-avatar")
                 }
                 .background { pageTriggers(id: contact.id, first: rows.first?.id, last: rows.last?.id) }
             }
@@ -118,7 +118,11 @@ public struct ContactsScreen: View {
             else { Text(FeatureContactsStrings.text("contacts.request.missing", locale: locale)) }
         case .profile(let id):
             if let contact = state.selected, contact.id == id {
-                HStack(spacing: theme.gap) { Text(untrusted: contact.displayName).rfFont(.page); if contact.classification.isAIAgent { KitAIMarker(tag: "contact-ai") } }
+                HStack(spacing: theme.gap) {
+                    KitAvatar(String(contact.displayName.prefix(1)), size: KitMetrics.avatar52, kind: .person, imageData: state.avatars[contact.id], tag: "contact-profile-avatar")
+                    Text(untrusted: contact.displayName).rfFont(.page)
+                    if contact.classification.isAIAgent { KitAIMarker(tag: "contact-ai") }
+                }
                 KitIdentifierText(contact.id).textSelection(.enabled)
                 if contact.blocked { Label(FeatureContactsStrings.text("contacts.profile.blocked", locale: locale), systemImage: "hand.raised") }
                 IdentityEncryptionSection(panel: state.identity, showsSecurity: false, onReview: { onAction(.identityReview) })

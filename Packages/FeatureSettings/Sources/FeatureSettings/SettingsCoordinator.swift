@@ -5,9 +5,9 @@ import AppData
     public let viewModel: SettingsViewModel
     public let backup: BackupViewModel
     public let pairing: PairingViewModel
-    public init(repository: any SettingsRepository, backup: any BackupRepository, pairing: any PairingRepository = UnavailablePairingRepository(), nodes: any NodeRepository, preferences: any PreferencesRepository, account: String?, accountRecord: AccountRecord? = nil, route: AppRoute = .settings, onEvent: @escaping (SettingsEvent) -> Void) {
+    public init(repository: any SettingsRepository, backup: any BackupRepository, pairing: any PairingRepository = UnavailablePairingRepository(), nodes: any NodeRepository, preferences: any PreferencesRepository, avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String?, accountRecord: AccountRecord? = nil, route: AppRoute = .settings, onEvent: @escaping (SettingsEvent) -> Void) {
         var initial = SettingsState(route: route); initial.account = accountRecord
-        viewModel = SettingsViewModel(repository: repository, nodes: nodes, preferences: preferences, account: account, state: initial, emit: onEvent)
+        viewModel = SettingsViewModel(repository: repository, nodes: nodes, preferences: preferences, avatars: avatars, account: account, state: initial, emit: onEvent)
         self.backup = BackupViewModel(repository: backup, account: account, emit: onEvent)
         self.pairing = PairingViewModel(repository: pairing, account: account)
     }

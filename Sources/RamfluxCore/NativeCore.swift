@@ -85,6 +85,10 @@ public final class NativeCore: CoreTransport {
             return $0.handle
         }
     }
+    public func mediaPCMHandle() -> MediaPCMHandle? {
+        guard let handle = try? currentHandle() else { return nil }
+        return MediaPCMHandle(nativeClient: handle)
+    }
     public func newCancellation() throws -> any CancellationHandle { NativeCancellation() }
     public func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue {
         guard let policy = SDKOperation(rawValue: request.method), !policy.requiresSecureInput, !policy.requiresSecureOutput else { throw BridgeError.invalidInput }

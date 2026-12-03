@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
+import Foundation
 import AppData
 
 /// What the call screen shows for the selected call (boards MOB-K01–K05, K08, K09).
@@ -17,6 +18,7 @@ public struct CallsState: Equatable, Sendable {
     public var nextCursor: String?
     public var selected: CallRecord?
     public var names: [String: String] = [:]
+    public var avatars: [String: Data] = [:]
     public var microphone: MicrophoneStatus = .unavailable
     public var query = ""
     public var loading = false

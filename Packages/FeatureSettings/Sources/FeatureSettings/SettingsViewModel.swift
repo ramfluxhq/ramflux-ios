@@ -10,8 +10,12 @@ import RamfluxCore
     private let repository: any SettingsRepository
     private let nodes: any NodeRepository
     private let preferences: any PreferencesRepository
+    private let avatars: any AvatarRepository
     private let emit: (SettingsEvent) -> Void
     @ObservationIgnored private var read: Task<Void, Never>?
+    @ObservationIgnored private var avatarTask: Task<Void, Never>?
+    @ObservationIgnored private var pendingAvatarImage: Data?
+    @ObservationIgnored private var pendingAvatarRemove = false
     @ObservationIgnored private var sideTask: Task<Void, Never>?
     @ObservationIgnored private var mutation: Task<Void, Never>?
     @ObservationIgnored private var observer: Task<Void, Never>?
@@ -33,8 +37,9 @@ import RamfluxCore
     /// The user closed the code sheet (or the screen left): a refusal that follows is not shown as an error.
     @ObservationIgnored private var userDismissedCode = false
     public init(repository: any SettingsRepository, nodes: any NodeRepository, preferences: any PreferencesRepository,
+                avatars: any AvatarRepository = UnavailableAvatarRepository(),
                 account: String?, state: SettingsState = SettingsState(), emit: @escaping (SettingsEvent) -> Void) {
-        self.repository = repository; self.nodes = nodes; self.preferences = preferences; self.account = account; self.state = state; self.emit = emit
+        self.repository = repository; self.nodes = nodes; self.preferences = preferences; self.avatars = avatars; self.account = account; self.state = state; self.emit = emit
         self.state.accountOpen = account != nil
     }
     public func send(_ action: SettingsAction) {
@@ -44,6 +49,7 @@ import RamfluxCore
             // A configure in flight answers with its own record; a read started now could land after it with the old one.
             if state.route == .appLock, !state.busy { readAppLock() }
             if state.route == .username { readUsername() }
+            if state.route == .account || state.route == .settings { readOwnAvatar() }
         case .configureAppLock(let enabled, let timeout):
             guard let account, !state.busy, state.appLock?.state != .unavailable else { return }
             // While the code is throttled or used up, a weakening change cannot succeed: nothing is sent.
@@ -177,7 +183,28 @@ import RamfluxCore
             readUsername(operationID: state.username?.state == .pending ? state.username?.operationID : nil)
         case .reconcileOriginal(let id):
             if let pending = state.pendingMutation, pending.operationID == id, !state.busy { dispatch(pending, reconciling: true) }
+        case .setAvatar(let data):
+            guard account != nil, !state.avatarBusy else { return }
+            uploadAvatar(data)
+        case .requestRemoveAvatar:
+            guard account != nil, !state.avatarBusy, state.ownAvatar?.hasAvatar == true else { return }
+            state.avatarFailure = nil; state.avatarConflict = false; state.confirmingRemoveAvatar = true
+        case .cancelRemoveAvatar:
+            state.confirmingRemoveAvatar = false
+        case .confirmRemoveAvatar:
+            guard account != nil, !state.avatarBusy, state.confirmingRemoveAvatar else { return }
+            state.confirmingRemoveAvatar = false
+            removeAvatar()
+        case .retryAvatarConflict:
+            guard account != nil, !state.avatarBusy, state.avatarConflict else { return }
+            state.avatarConflict = false; state.avatarFailure = nil
+            if let image = pendingAvatarImage {
+                uploadAvatar(image)
+            } else if pendingAvatarRemove {
+                removeAvatar()
+            }
         case .disappeared:
+            avatarTask?.cancel(); avatarTask = nil; pendingAvatarImage = nil; pendingAvatarRemove = false
             sideTask?.cancel()
             userDismissedCode = true; finishAccountCode(nil)
             epoch &+= 1; readID &+= 1; watchID &+= 1; read?.cancel(); mutation?.cancel(); observer?.cancel(); observer = nil; pendingRefresh = false
@@ -331,6 +358,82 @@ import RamfluxCore
             await observation.stop(); if let self, self.watchID == current { self.observer = nil; self.state.attended = false }
         }
     }
-    public func settle() async { await mutation?.value; await read?.value }
-    deinit { read?.cancel(); mutation?.cancel(); observer?.cancel() }
+    public func settle() async { await mutation?.value; await read?.value; await avatarTask?.value }
+    deinit { read?.cancel(); mutation?.cancel(); observer?.cancel(); avatarTask?.cancel() }
+
+    private func readOwnAvatar() {
+        guard let account else { return }
+        let current = epoch
+        avatarTask?.cancel()
+        avatarTask = Task { [weak self, avatars] in
+            let result = await avatars.ownAvatar(account: account, includeBytes: true)
+            guard !Task.isCancelled, let self, self.epoch == current else { return }
+            if case .success(let record) = result {
+                self.state.ownAvatar = record
+            }
+        }
+    }
+
+    private func uploadAvatar(_ data: Data) {
+        guard let account else { return }
+        let expected = state.ownAvatar?.revision
+        pendingAvatarImage = data; pendingAvatarRemove = false
+        state.avatarBusy = true; state.avatarFailure = nil; state.avatarConflict = false
+        let current = epoch
+        avatarTask?.cancel()
+        avatarTask = Task { [weak self, avatars] in
+            let result = await avatars.setOwnAvatar(account: account, imageData: data, expectedRevision: expected, operationID: UUID().uuidString)
+            guard !Task.isCancelled, let self, self.epoch == current else { return }
+            self.state.avatarBusy = false
+            switch result {
+            case .success(let record):
+                self.pendingAvatarImage = nil
+                self.state.ownAvatar = record
+                self.state.avatarFailure = nil
+                self.state.avatarConflict = false
+            case .failure(let failure):
+                self.state.avatarFailure = failure
+                if case .unavailableResource(let key) = failure, key == "avatar.error.conflict" {
+                    self.state.avatarConflict = true
+                    if case .success(let fresh) = await avatars.ownAvatar(account: account, includeBytes: true),
+                       !Task.isCancelled, self.epoch == current {
+                        self.state.ownAvatar = fresh
+                    }
+                } else {
+                    self.pendingAvatarImage = nil
+                }
+            }
+        }
+    }
+
+    private func removeAvatar() {
+        guard let account, let expected = state.ownAvatar?.revision else { return }
+        pendingAvatarImage = nil; pendingAvatarRemove = true
+        state.avatarBusy = true; state.avatarFailure = nil; state.avatarConflict = false
+        let current = epoch
+        avatarTask?.cancel()
+        avatarTask = Task { [weak self, avatars] in
+            let result = await avatars.removeOwnAvatar(account: account, expectedRevision: expected, operationID: UUID().uuidString)
+            guard !Task.isCancelled, let self, self.epoch == current else { return }
+            self.state.avatarBusy = false
+            switch result {
+            case .success(let record):
+                self.pendingAvatarRemove = false
+                self.state.ownAvatar = record
+                self.state.avatarFailure = nil
+                self.state.avatarConflict = false
+            case .failure(let failure):
+                self.state.avatarFailure = failure
+                if case .unavailableResource(let key) = failure, key == "avatar.error.conflict" {
+                    self.state.avatarConflict = true
+                    if case .success(let fresh) = await avatars.ownAvatar(account: account, includeBytes: true),
+                       !Task.isCancelled, self.epoch == current {
+                        self.state.ownAvatar = fresh
+                    }
+                } else {
+                    self.pendingAvatarRemove = false
+                }
+            }
+        }
+    }
 }

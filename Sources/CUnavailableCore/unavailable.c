@@ -38,6 +38,14 @@ RF_UNAVAILABLE int32_t ramflux_v2_operation_cancel(uint64_t h, uint64_t op) { (v
 RF_UNAVAILABLE int32_t ramflux_v2_operation_release(uint64_t h, uint64_t op) { (void)h; (void)op; return 3; }
 RF_UNAVAILABLE int32_t ramflux_v2_event_poll(uint64_t h, struct RamfluxBuffer **out) { (void)h; if(out)*out=NULL; return 3; }
 RF_UNAVAILABLE int32_t ramflux_v2_event_reset(uint64_t h, uint64_t generation) { (void)h; (void)generation; return 3; }
+RF_UNAVAILABLE int32_t ramflux_v2_media_capture(uint64_t client, uint64_t media_token, uint64_t io_generation, const int16_t *pcm, size_t samples) {
+    (void)client; (void)media_token; (void)io_generation; (void)pcm; (void)samples; return 3;
+}
+RF_UNAVAILABLE int32_t ramflux_v2_media_render(uint64_t client, uint64_t media_token, uint64_t io_generation, int16_t *pcm, size_t samples) {
+    (void)client; (void)media_token; (void)io_generation;
+    if (pcm && samples > 0) { for (size_t i = 0; i < samples; i++) pcm[i] = 0; }
+    return 3;
+}
 RF_UNAVAILABLE void ramflux_v2_buffer_free(struct RamfluxBuffer *buffer) {
     if(!buffer)return;
     volatile uint8_t *bytes=buffer->ptr;

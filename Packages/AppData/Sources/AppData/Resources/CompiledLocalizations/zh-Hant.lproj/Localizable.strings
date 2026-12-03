@@ -38,6 +38,18 @@
 	<string>目前尚不支援隱藏智慧代理。</string>
 	<key>agents.unavailable.pause</key>
 	<string>目前尚不支援暫停智慧代理。</string>
+	<key>avatar.error.conflict</key>
+	<string>你的頭像已在其他裝置更新。已載入最新版本，請重試。</string>
+	<key>avatar.error.invalidImage</key>
+	<string>無法將此圖片用作頭像。</string>
+	<key>avatar.error.notVisible</key>
+	<string>無法查看此聯絡人的頭像。</string>
+	<key>avatar.error.rateLimited</key>
+	<string>頭像變更過於頻繁，請稍候一分鐘後再試。</string>
+	<key>avatar.error.tooLarge</key>
+	<string>此圖片壓縮後仍超過 40 KB 頭像限制，請選擇其他圖片。</string>
+	<key>avatar.error.writerUnavailable</key>
+	<string>目前無法在此裝置上變更頭像。</string>
 	<key>backup.failure.accountLocked</key>
 	<string>請先解鎖帳號。</string>
 	<key>backup.failure.attachmentsUnavailable</key>

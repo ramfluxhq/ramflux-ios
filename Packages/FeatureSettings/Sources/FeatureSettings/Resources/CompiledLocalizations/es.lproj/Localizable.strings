@@ -238,6 +238,20 @@
 	<string>Apariencia</string>
 	<key>settings.appearance.title</key>
 	<string>Apariencia e idioma</string>
+	<key>settings.avatar.change</key>
+	<string>Cambiar foto</string>
+	<key>settings.avatar.remove</key>
+	<string>Eliminar foto</string>
+	<key>settings.avatar.remove.confirm.action</key>
+	<string>Eliminar</string>
+	<key>settings.avatar.remove.confirm.cancel</key>
+	<string>Cancelar</string>
+	<key>settings.avatar.remove.confirm.message</key>
+	<string>Tus contactos verán tus iniciales en lugar de una foto.</string>
+	<key>settings.avatar.remove.confirm.title</key>
+	<string>¿Eliminar la foto de perfil?</string>
+	<key>settings.avatar.retry</key>
+	<string>Intentar de nuevo</string>
 	<key>settings.backup.action.allowMissing</key>
 	<string>Hacer copia sin los archivos adjuntos que faltan</string>
 	<key>settings.backup.action.cancel</key>

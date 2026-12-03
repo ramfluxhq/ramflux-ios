@@ -134,7 +134,8 @@ public struct ConversationsScreen: View {
         default: .person
         }
         let label = kind == .person ? String(row.title.prefix(1)) : ""
-        let avatar = KitAvatar(label, size: 44, kind: kind, icon: row.avatarIcon.isEmpty ? "orbit" : row.avatarIcon, tag: row.id + "-avatar")
+        let avatarData = kind == .person ? row.peer.flatMap { state.avatars[$0] } : nil
+        let avatar = KitAvatar(label, size: 44, kind: kind, icon: row.avatarIcon.isEmpty ? "orbit" : row.avatarIcon, imageData: avatarData, tag: row.id + "-avatar")
         return avatar.overlay(alignment: .bottomTrailing) {
             // The peer's identity changed and is not accepted yet.
             if let peer = row.peer, state.changedPeers.contains(peer) {

@@ -145,6 +145,19 @@ public enum AppFailure: Error, Sendable, Equatable {
         default: return map(error)
         }
     }
+    /// An avatar operation (`profile.avatar.*` or `contact.avatar.get`): maps typed SDK avatar refusals.
+    public static func mapAvatar(_ error: any Error) -> Self {
+        guard let failure = error as? CoreFailure else { return map(error) }
+        switch failure.reasonCode ?? failure.reason ?? failure.response?["error"]?["reason_code"]?.string ?? failure.response?["error"]?["code"]?.string {
+        case "avatar_invalid_image": return .unavailableResource("avatar.error.invalidImage")
+        case "avatar_too_large": return .unavailableResource("avatar.error.tooLarge")
+        case "avatar_conflict": return .unavailableResource("avatar.error.conflict")
+        case "avatar_writer_unavailable", "avatar_stale_authority": return .unavailableResource("avatar.error.writerUnavailable")
+        case "avatar_not_visible": return .unavailableResource("avatar.error.notVisible")
+        case "rate_limited", "avatar_rate_limited": return .unavailableResource("avatar.error.rateLimited")
+        default: return map(error)
+        }
+    }
     private static func milliseconds(_ value: JSONValue?) -> Double? {
         switch value {
         case .number(let number)?: number >= 0 ? number : nil

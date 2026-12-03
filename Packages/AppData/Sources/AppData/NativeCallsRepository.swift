@@ -73,14 +73,13 @@ public struct NativeCallsRepository: CallsRepository {
     }
     public func connectMedia(account: String, call: CallRecord) async -> RepositoryResult<Void> {
         if case .unavailable(let failure) = engine.availability() { return .failure(failure) }
-        guard call.phase == .active else { return .failure(.invalidInput) }
-        // Core keeps call media keys inside the SDK engine over the C ABI.
-        // A host engine is not wired to the SDK's in-process media control yet, so media is not available.
-        return .failure(audioUnavailable())
+        guard call.phase == .connecting || call.phase == .active else { return .failure(.invalidInput) }
+        return await engine.open(account: account, call: call)
     }
     public func control(_ control: CallMediaControl, callID: String) async -> RepositoryResult<Void> { await engine.control(control, callID: callID) }
     public func stopMedia(callID: String) async { await engine.stop(callID: callID) }
     public func audioSession(active: Bool) async { await engine.audioSession(active: active) }
+    public func audioRouteChanged(_ route: CallAudioRoute) async { await engine.audioRouteChanged(route) }
     public func mediaEvents() -> AsyncStream<CallMediaEvent> { engine.events() }
     @MainActor public func attachVideo(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) { engine.attach(surface, slot: slot, callID: callID) }
     /// The shared fan-out: its filter names `call.changed` explicitly (never `*`).

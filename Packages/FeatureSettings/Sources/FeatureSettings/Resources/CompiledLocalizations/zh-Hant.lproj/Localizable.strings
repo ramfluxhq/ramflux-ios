@@ -238,6 +238,20 @@
 	<string>外觀</string>
 	<key>settings.appearance.title</key>
 	<string>外觀與語言</string>
+	<key>settings.avatar.change</key>
+	<string>更換頭像</string>
+	<key>settings.avatar.remove</key>
+	<string>移除頭像</string>
+	<key>settings.avatar.remove.confirm.action</key>
+	<string>移除</string>
+	<key>settings.avatar.remove.confirm.cancel</key>
+	<string>取消</string>
+	<key>settings.avatar.remove.confirm.message</key>
+	<string>移除後，你的聯絡人將看到你的預設首字母頭像。</string>
+	<key>settings.avatar.remove.confirm.title</key>
+	<string>移除頭像？</string>
+	<key>settings.avatar.retry</key>
+	<string>重試</string>
 	<key>settings.backup.action.allowMissing</key>
 	<string>略過缺少的附件進行備份</string>
 	<key>settings.backup.action.cancel</key>

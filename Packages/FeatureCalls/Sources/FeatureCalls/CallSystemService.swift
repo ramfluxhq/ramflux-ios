@@ -24,7 +24,9 @@ import RFLocalization
             switch event {
             case .interrupted: self?.perform(.audio(active: false))
             case .interruptionEnded(let resume): if resume { self?.perform(.audio(active: true)) }
-            case .routeChanged: break
+            case .routeChanged(let route):
+                guard let self else { return }
+                Task { [repository = self.repository] in await repository.audioRouteChanged(route) }
             }
         }
     }
@@ -54,7 +56,7 @@ import RFLocalization
         for row in page.rows { rows[row.id] = row }
         if page.rows.contains(where: { $0.phase == .incomingRinging }) { configureAudio() }
         await bridge.update(page.rows)
-        for row in page.rows where row.phase == .active { _ = await repository.connectMedia(account: account, call: row) }
+        for row in page.rows where row.phase == .connecting || row.phase == .active { _ = await repository.connectMedia(account: account, call: row) }
         for row in page.rows where row.phase == .ended { await repository.stopMedia(callID: row.id); rows[row.id] = nil }
     }
     private func perform(_ intent: CallSystemIntent) {

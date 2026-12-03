@@ -11,16 +11,17 @@ public struct KitAccountRow: View {
     let status: String?
     let shortID: String?
     var large: Bool
+    var avatarData: Data?
     var tag: String?
     @Environment(\.rfTheme) private var theme
 
-    public init(name: String, initial: String, status: String? = nil, shortID: String? = nil, large: Bool = false, tag: String? = nil) {
-        self.name = name; self.initial = initial; self.status = status; self.shortID = shortID; self.large = large; self.tag = tag
+    public init(name: String, initial: String, status: String? = nil, shortID: String? = nil, large: Bool = false, avatarData: Data? = nil, tag: String? = nil) {
+        self.name = name; self.initial = initial; self.status = status; self.shortID = shortID; self.large = large; self.avatarData = avatarData; self.tag = tag
     }
 
     public var body: some View {
         HStack(spacing: KitMetrics.rowGap) {
-            KitAvatar(initial, size: large ? KitMetrics.avatar52 : KitMetrics.avatar44, kind: .person, icon: "user-round", tag: tag.map { $0 + "-avatar" })
+            KitAvatar(initial, size: large ? KitMetrics.avatar52 : KitMetrics.avatar44, kind: .person, icon: "user-round", imageData: avatarData, tag: tag.map { $0 + "-avatar" })
             VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
                 Text(untrusted: name).rfFont(large ? .page : .body, weight: .semibold).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier((tag ?? "account-row") + "-name")

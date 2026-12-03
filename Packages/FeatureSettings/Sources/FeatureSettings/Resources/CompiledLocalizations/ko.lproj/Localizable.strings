@@ -238,6 +238,20 @@
 	<string>모양</string>
 	<key>settings.appearance.title</key>
 	<string>모양 및 언어</string>
+	<key>settings.avatar.change</key>
+	<string>사진 변경</string>
+	<key>settings.avatar.remove</key>
+	<string>사진 삭제</string>
+	<key>settings.avatar.remove.confirm.action</key>
+	<string>삭제</string>
+	<key>settings.avatar.remove.confirm.cancel</key>
+	<string>취소</string>
+	<key>settings.avatar.remove.confirm.message</key>
+	<string>연락처에 사진 대신 이니셜이 표시됩니다.</string>
+	<key>settings.avatar.remove.confirm.title</key>
+	<string>프로필 사진을 삭제할까요?</string>
+	<key>settings.avatar.retry</key>
+	<string>다시 시도</string>
 	<key>settings.backup.action.allowMissing</key>
 	<string>누락된 첨부 파일 없이 백업</string>
 	<key>settings.backup.action.cancel</key>

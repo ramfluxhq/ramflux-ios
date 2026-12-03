@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
+import Foundation
 import AppData
 import FeatureChat
 public struct ContactsState: Equatable, Sendable {
@@ -7,6 +8,8 @@ public struct ContactsState: Equatable, Sendable {
     public var pendingMutation: PendingContactMutation?
     /// The held window of accepted contacts matching `query` (contacts mode).
     public var contacts: [ContactRecord] = []
+    /// Cached contact avatar PNG bytes keyed by contact anchor.
+    public var avatars: [String: Data] = [:]
     /// The held window of requests in the direction of the mode (strangers: inbound, sent: outbound).
     public var requests: [ContactRequestRecord] = []
     public var canLoadMore = false

@@ -230,7 +230,7 @@ import Push
         // inbox is built again once the real name is back after the unlock.
         if let inbox, inbox.0 == account, inbox.1 == title { return inbox.2 }
         inbox?.2.send(.disappeared)
-        let coordinator = ConversationsCoordinator(repository: repositories.conversations, identity: repositories.identity, account: account, accountTitle: title) { [weak self] route in self?.shell.send(.open(route)) }
+        let coordinator = ConversationsCoordinator(repository: repositories.conversations, identity: repositories.identity, avatars: repositories.avatars, account: account, accountTitle: title) { [weak self] route in self?.shell.send(.open(route)) }
         inbox = (account, title, coordinator); return coordinator
     }
     @ObservationIgnored private var currentChat: (String, String, String?, ChatCoordinator)?
@@ -241,7 +241,7 @@ import Push
         // A direct conversation takes the name its directory row resolved (contact name or short identifier).
         let row = inbox.flatMap { $0.0 == account ? $0.2.viewModel.state.rows.first { $0.id == conversation } : nil }
         let resolved = title ?? row?.title
-        let coordinator = ChatCoordinator(repository: repositories.chat, cards: repositories.cards, identity: repositories.identity, peerContact: group == nil ? row?.peer : nil, account: account, conversation: conversation, isGroup: group != nil, groupID: group, title: resolved,
+        let coordinator = ChatCoordinator(repository: repositories.chat, cards: repositories.cards, identity: repositories.identity, avatars: repositories.avatars, peerContact: group == nil ? row?.peer : nil, account: account, conversation: conversation, isGroup: group != nil, groupID: group, title: resolved,
                                           peerIsAgent: group == nil && row?.classification.isAIAgent == true) { [weak self] event in
             self?.chatEvent(event, account: account, conversation: conversation)
         }
@@ -282,7 +282,7 @@ import Push
     func contacts(account: String, mode: ContactsMode) -> ContactsCoordinator {
         if let currentContacts, currentContacts.0 == account, currentContacts.1 == mode { return currentContacts.2 }
         currentContacts?.2.send(.disappeared)
-        let coordinator = ContactsCoordinator(repository: repositories.contacts, identity: repositories.identity, account: account, mode: mode) { [weak self] route in self?.shell.send(.open(route)) }
+        let coordinator = ContactsCoordinator(repository: repositories.contacts, identity: repositories.identity, avatars: repositories.avatars, account: account, mode: mode) { [weak self] route in self?.shell.send(.open(route)) }
         currentContacts = (account, mode, coordinator); return coordinator
     }
     /// One MLS group session per account: it owns the join, send and timeline records, so they outlive every view. Lock
@@ -311,7 +311,7 @@ import Push
         let mode: CallsMode = conversation.map { .dial($0) } ?? .history
         if let currentCalls, currentCalls.0 == account, currentCalls.1 == mode { return currentCalls.2 }
         currentCalls?.2.send(.disappeared)
-        let coordinator = CallsCoordinator(repository: repositories.calls, microphone: repositories.microphone, account: account, mode: mode, permissions: self,
+        let coordinator = CallsCoordinator(repository: repositories.calls, microphone: repositories.microphone, avatars: repositories.avatars, account: account, mode: mode, permissions: self,
                                            peerNames: ContactCallPeerNames(contacts: repositories.contacts)) { [weak self] row in
             guard let service = self?.callService else { return }
             Task { await service.outgoingStarted(row) }
@@ -350,7 +350,7 @@ import Push
         if let page = settingsPages[route] { return page }
         let owner = account ?? settingsAccount
         let coordinator = SettingsCoordinator(repository: repositories.settings, backup: repositories.backup, pairing: repositories.pairing, nodes: repositories.nodes,
-            preferences: repositories.preferences, account: owner, accountRecord: shell.viewModel.state.session.accounts.first { $0.id == owner }, route: route) { [weak self] event in
+            preferences: repositories.preferences, avatars: repositories.avatars, account: owner, accountRecord: shell.viewModel.state.session.accounts.first { $0.id == owner }, route: route) { [weak self] event in
             switch event {
             case .navigate(let route): self?.shell.send(.open(route))
             case .locked: self?.accountLocked(); self?.shell.path = []; self?.shell.send(.retry)

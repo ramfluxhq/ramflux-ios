@@ -8912,6 +8912,252 @@
           }
         }
       }
+    },
+    "avatar.error.invalidImage": {
+      "comment": "Own avatar upload failed because the selected image is invalid.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This image could not be used as a profile photo."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法将此图片用作头像。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法將此圖片用作頭像。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この画像はプロフィール写真として使用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 이미지는 프로필 사진으로 사용할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta imagen no se puede usar como foto de perfil."
+          }
+        }
+      }
+    },
+    "avatar.error.tooLarge": {
+      "comment": "Own avatar upload failed because the PNG still exceeds the 40 KiB limit.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo is too complex to fit within the 40 KB avatar limit. Choose another image."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此图片压缩后仍超过 40 KB 头像限制，请选择其他图片。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此圖片壓縮後仍超過 40 KB 頭像限制，請選擇其他圖片。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この写真は 40 KB のアバター上限内に収まりません。別の画像を選択してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사진은 40 KB 아바타 용량 제한을 초과합니다. 다른 이미지를 선택해 주세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto supera el límite de 40 KB para el avatar. Elige otra imagen."
+          }
+        }
+      }
+    },
+    "avatar.error.conflict": {
+      "comment": "Own avatar update conflicted with a newer revision from another device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your profile photo was updated elsewhere. The latest version has been loaded; try again."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的头像已在其他设备更新。已加载最新版本，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的頭像已在其他裝置更新。已載入最新版本，請重試。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロフィール写真は別のデバイスで更新されました。最新を読み込みました。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로필 사진이 다른 기기에서 업데이트되었습니다. 최신 버전을 불러왔으니 다시 시도해 주세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto de perfil se actualizó en otro dispositivo. Se cargó la versión más reciente; inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "avatar.error.writerUnavailable": {
+      "comment": "Own avatar change refused because this device is not the primary writer.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile photo changes are not available on this device right now."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前无法在此设备上更改头像。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前無法在此裝置上變更頭像。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在このデバイスではプロフィール写真を変更できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 이 기기에서 프로필 사진을 변경할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es posible cambiar la foto de perfil en este dispositivo en este momento."
+          }
+        }
+      }
+    },
+    "avatar.error.notVisible": {
+      "comment": "Contact avatar is not visible for a non-accepted contact.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This contact's photo is not available."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法查看此联系人的头像。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法查看此聯絡人的頭像。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この連絡先の写真は表示できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연락처의 사진을 볼 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La foto de este contacto no está disponible."
+          }
+        }
+      }
+    },
+    "avatar.error.rateLimited": {
+      "comment": "Own avatar updates hit the SDK rate limit.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You changed your profile photo too recently. Wait a minute and try again."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "头像更改过于频繁，请稍候一分钟后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頭像變更過於頻繁，請稍候一分鐘後再試。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロフィール写真の変更が多すぎます。1分ほど待ってからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로필 사진을 너무 자주 변경했습니다. 1분 후 다시 시도해 주세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiaste tu foto de perfil hace muy poco. Espera un minuto e inténtalo de nuevo."
+          }
+        }
+      }
     }
   }
 }

@@ -38,6 +38,18 @@
 	<string>에이전트 숨기기는 아직 사용할 수 없습니다.</string>
 	<key>agents.unavailable.pause</key>
 	<string>에이전트 일시 정지는 아직 사용할 수 없습니다.</string>
+	<key>avatar.error.conflict</key>
+	<string>프로필 사진이 다른 기기에서 업데이트되었습니다. 최신 버전을 불러왔으니 다시 시도해 주세요.</string>
+	<key>avatar.error.invalidImage</key>
+	<string>이 이미지는 프로필 사진으로 사용할 수 없습니다.</string>
+	<key>avatar.error.notVisible</key>
+	<string>이 연락처의 사진을 볼 수 없습니다.</string>
+	<key>avatar.error.rateLimited</key>
+	<string>프로필 사진을 너무 자주 변경했습니다. 1분 후 다시 시도해 주세요.</string>
+	<key>avatar.error.tooLarge</key>
+	<string>이 사진은 40 KB 아바타 용량 제한을 초과합니다. 다른 이미지를 선택해 주세요.</string>
+	<key>avatar.error.writerUnavailable</key>
+	<string>지금은 이 기기에서 프로필 사진을 변경할 수 없습니다.</string>
 	<key>backup.failure.accountLocked</key>
 	<string>먼저 계정의 잠금을 해제하세요.</string>
 	<key>backup.failure.attachmentsUnavailable</key>

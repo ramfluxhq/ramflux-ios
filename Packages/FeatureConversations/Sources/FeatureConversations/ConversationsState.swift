@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
+import Foundation
 import AppData
 public struct ConversationsState: Equatable, Sendable {
     public var accountID: String?
@@ -17,5 +18,7 @@ public struct ConversationsState: Equatable, Sendable {
     public var query = ""
     /// Peers whose changed identity is not accepted yet; their rows show a warning glyph.
     public var changedPeers: Set<String> = []
+    /// Cached contact avatar PNG bytes keyed by peer anchor.
+    public var avatars: [String: Data] = [:]
     public init(rows: [ConversationRecord] = [], loading: Bool = false, failure: AppFailure? = nil) { self.rows = rows; self.loading = loading; self.failure = failure }
 }

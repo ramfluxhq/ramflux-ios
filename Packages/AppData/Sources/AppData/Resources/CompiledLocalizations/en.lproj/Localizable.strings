@@ -38,6 +38,18 @@
 	<string>Hiding an agent is not available yet.</string>
 	<key>agents.unavailable.pause</key>
 	<string>Pausing an agent is not available yet.</string>
+	<key>avatar.error.conflict</key>
+	<string>Your profile photo was updated elsewhere. The latest version has been loaded; try again.</string>
+	<key>avatar.error.invalidImage</key>
+	<string>This image could not be used as a profile photo.</string>
+	<key>avatar.error.notVisible</key>
+	<string>This contact's photo is not available.</string>
+	<key>avatar.error.rateLimited</key>
+	<string>You changed your profile photo too recently. Wait a minute and try again.</string>
+	<key>avatar.error.tooLarge</key>
+	<string>This photo is too complex to fit within the 40 KB avatar limit. Choose another image.</string>
+	<key>avatar.error.writerUnavailable</key>
+	<string>Profile photo changes are not available on this device right now.</string>
 	<key>backup.failure.accountLocked</key>
 	<string>Unlock the account first.</string>
 	<key>backup.failure.attachmentsUnavailable</key>

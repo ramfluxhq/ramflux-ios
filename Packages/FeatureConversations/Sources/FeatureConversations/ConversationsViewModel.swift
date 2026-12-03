@@ -7,10 +7,12 @@ import AppData
     public private(set) var state: ConversationsState
     private let repository: any ConversationsRepository
     private let identity: any ContactIdentityRepository
+    private let avatars: any AvatarRepository
     private let account: String
     private let accountTitle: String
     private let emit: (ConversationsEvent) -> Void
     @ObservationIgnored private var work: Task<Void, Never>?
+    @ObservationIgnored private var avatarWork: Task<Void, Never>?
     @ObservationIgnored private var observer: Task<Void, Never>?
     @ObservationIgnored private var observationID: UInt64 = 0
     @ObservationIgnored private var pendingRefresh = false
@@ -21,9 +23,10 @@ import AppData
     @ObservationIgnored private var generation: UInt64 = 0
     @ObservationIgnored private var window = ConversationsWindow()
     @ObservationIgnored private var locale = Locale.current
-    public init(repository: any ConversationsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), account: String, accountTitle: String = "", state: ConversationsState = ConversationsState(), emit: @escaping (ConversationsEvent) -> Void) {
+    public init(repository: any ConversationsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, accountTitle: String = "", state: ConversationsState = ConversationsState(), emit: @escaping (ConversationsEvent) -> Void) {
         self.repository = repository
         self.identity = identity
+        self.avatars = avatars
         self.account = account
         self.accountTitle = accountTitle
         var initial = state
@@ -55,7 +58,7 @@ import AppData
             EventDiagnostics.note("inbox disappeared presenters=\(presenters)")
             guard presenters == 0 else { return }
             observationID &+= 1; pendingRefresh = false
-            generation &+= 1; work?.cancel(); observer?.cancel(); observer = nil
+            generation &+= 1; work?.cancel(); avatarWork?.cancel(); observer?.cancel(); observer = nil
             window = ConversationsWindow()
             state = ConversationsState()
             state.accountID = account
@@ -119,8 +122,27 @@ import AppData
     }
     private func apply(_ next: ConversationsWindow) {
         window = next; state.rows = next.rows; state.canLoadMore = next.canLoadMore; state.canLoadBefore = next.evictedAbove
+        loadPeerAvatars(for: next.rows)
+    }
+    private func loadPeerAvatars(for rows: [ConversationRecord]) {
+        let peers = Array(Set(rows.compactMap { $0.kind == "channel" ? nil : $0.peer }))
+        guard !peers.isEmpty else { return }
+        let epoch = generation
+        avatarWork?.cancel()
+        avatarWork = Task { [weak self, avatars, account] in
+            var loaded: [String: Data] = [:]
+            for peer in peers {
+                guard !Task.isCancelled else { return }
+                if case .success(let record) = await avatars.contactAvatar(account: account, contact: peer, includeBytes: true),
+                   record.hasAvatar, record.availability == .ready, let data = record.pngData {
+                    loaded[peer] = data
+                }
+            }
+            guard !Task.isCancelled, let self, self.generation == epoch else { return }
+            self.state.avatars = loaded
+        }
     }
     public func joinObservation() async { await observer?.value }
     public func settle() async { while true { let current = generation; await work?.value; if current == generation { return } } }
-    deinit { work?.cancel(); observer?.cancel() }
+    deinit { work?.cancel(); avatarWork?.cancel(); observer?.cancel() }
 }

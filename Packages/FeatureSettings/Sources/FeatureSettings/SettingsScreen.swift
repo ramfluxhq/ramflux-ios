@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import SwiftUI
+#if canImport(PhotosUI)
+import PhotosUI
+#endif
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -20,6 +23,9 @@ public struct SettingsScreen: View {
     #endif
     public let state: SettingsState
     public let onAction: (SettingsAction) -> Void
+    #if canImport(PhotosUI)
+    @State private var avatarPickerItem: PhotosPickerItem?
+    #endif
     /// Review captures only: draw the open confirmation or form itself instead of the page under its sheet (a host snapshot
     /// does not render presented sheets).
     private let modalOnly: Bool
@@ -164,7 +170,53 @@ public struct SettingsScreen: View {
         case .account:
             if let account = state.snapshot.accountID {
                 let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
-                KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), large: true, tag: "settings-account-row")
+                KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), large: true, avatarData: state.ownAvatar?.pngData, tag: "settings-account-row")
+                HStack(spacing: theme.gap) {
+                    #if canImport(PhotosUI)
+                    PhotosPicker(copy("settings.avatar.change"), selection: $avatarPickerItem, matching: .images)
+                        .rfFont(.body)
+                        .foregroundStyle(theme.accent)
+                        .disabled(state.avatarBusy)
+                        .accessibilityIdentifier("settings-avatar-change")
+                        .onChange(of: avatarPickerItem) { _, item in
+                            guard let item else { return }
+                            Task {
+                                if let data = try? await item.loadTransferable(type: Data.self) {
+                                    onAction(.setAvatar(data))
+                                }
+                                avatarPickerItem = nil
+                            }
+                        }
+                    #endif
+                    if state.ownAvatar?.hasAvatar == true {
+                        Button(copy("settings.avatar.remove")) { onAction(.requestRemoveAvatar) }
+                            .rfFont(.body)
+                            .foregroundStyle(theme.danger)
+                            .disabled(state.avatarBusy)
+                            .accessibilityIdentifier("settings-avatar-remove")
+                    }
+                    if state.avatarBusy {
+                        ProgressView().accessibilityIdentifier("settings-avatar-progress")
+                    }
+                }
+                .confirmationDialog(
+                    copy("settings.avatar.remove.confirm.title"),
+                    isPresented: Binding(get: { state.confirmingRemoveAvatar }, set: { if !$0 { onAction(.cancelRemoveAvatar) } }),
+                    titleVisibility: .visible
+                ) {
+                    Button(copy("settings.avatar.remove.confirm.action"), role: .destructive) { onAction(.confirmRemoveAvatar) }
+                    Button(copy("settings.avatar.remove.confirm.cancel"), role: .cancel) { onAction(.cancelRemoveAvatar) }
+                } message: {
+                    Text(copy("settings.avatar.remove.confirm.message"))
+                }
+                if let failure = state.avatarFailure {
+                    VStack(alignment: .leading, spacing: theme.gap / 2) {
+                        RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale))
+                        if state.avatarConflict {
+                            KitButton(copy("settings.avatar.retry"), action: { onAction(.retryAvatarConflict) }, kind: .secondary, size: .compact, enabled: !state.avatarBusy, tag: "settings-avatar-retry")
+                        }
+                    }
+                }
                 Text(state.snapshot.networking == .live ? copy("settings.account.networkLive") : copy("settings.account.networkUnconfirmed")).foregroundStyle(theme.secondary)
                 if state.snapshot.needsNetworkingRecovery {
                     // A restored account: its content is here and it waits for its node. The recovery ceremony reconnects it.

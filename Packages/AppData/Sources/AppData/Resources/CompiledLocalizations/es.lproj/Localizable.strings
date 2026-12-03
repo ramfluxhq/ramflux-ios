@@ -38,6 +38,18 @@
 	<string>Ocultar un agente todavía no está disponible.</string>
 	<key>agents.unavailable.pause</key>
 	<string>Pausar un agente todavía no está disponible.</string>
+	<key>avatar.error.conflict</key>
+	<string>Tu foto de perfil se actualizó en otro dispositivo. Se cargó la versión más reciente; inténtalo de nuevo.</string>
+	<key>avatar.error.invalidImage</key>
+	<string>Esta imagen no se puede usar como foto de perfil.</string>
+	<key>avatar.error.notVisible</key>
+	<string>La foto de este contacto no está disponible.</string>
+	<key>avatar.error.rateLimited</key>
+	<string>Cambiaste tu foto de perfil hace muy poco. Espera un minuto e inténtalo de nuevo.</string>
+	<key>avatar.error.tooLarge</key>
+	<string>Esta foto supera el límite de 40 KB para el avatar. Elige otra imagen.</string>
+	<key>avatar.error.writerUnavailable</key>
+	<string>No es posible cambiar la foto de perfil en este dispositivo en este momento.</string>
 	<key>backup.failure.accountLocked</key>
 	<string>Desbloquea primero la cuenta.</string>
 	<key>backup.failure.attachmentsUnavailable</key>

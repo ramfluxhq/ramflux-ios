@@ -7,6 +7,7 @@ import AppData
     public private(set) var state: CallsState
     private let repository: any CallsRepository
     private let microphone: any MicrophoneRepository
+    private let avatars: any AvatarRepository
     private let account: String
     private let permissions: (any CallPermissionRequesting)?
     private let peerNames: (any CallPeerNames)?
@@ -22,9 +23,9 @@ import AppData
     @ObservationIgnored private var watchID: UInt64 = 0
     @ObservationIgnored private var pendingRefresh = false
     @ObservationIgnored private var connectedCalls: Set<String> = []
-    public init(repository: any CallsRepository, microphone: any MicrophoneRepository, account: String, state: CallsState = CallsState(),
+    public init(repository: any CallsRepository, microphone: any MicrophoneRepository, avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, state: CallsState = CallsState(),
                 permissions: (any CallPermissionRequesting)? = nil, peerNames: (any CallPeerNames)? = nil, emit: @escaping (CallsEvent) -> Void) {
-        self.repository = repository; self.microphone = microphone; self.account = account; self.permissions = permissions; self.peerNames = peerNames
+        self.repository = repository; self.microphone = microphone; self.avatars = avatars; self.account = account; self.permissions = permissions; self.peerNames = peerNames
         var initial = state; initial.accountID = account; initial.media = repository.mediaAvailability(); self.state = initial; self.emit = emit
     }
     public func send(_ action: CallsAction) {
@@ -131,14 +132,24 @@ import AppData
     private func refresh() {
         guard !state.busy else { pendingRefresh = true; return }
         readID &+= 1; let id = readID; read?.cancel(); more?.cancel(); state.loading = true; state.fresh = false; state.accountID = account; state.media = repository.mediaAvailability()
-        read = Task { [weak self, repository, microphone, account, peerNames] in
+        read = Task { [weak self, repository, microphone, avatars, account, peerNames] in
             let pending = await repository.pending(account: account)
             let result = await repository.history(account: account, cursor: nil), permission = await microphone.status()
             var names: [String: String] = [:]
-            if case .success(let page) = result, let peerNames { names = await peerNames.names(account: account, peers: Array(Set(page.rows.map(\.peerID)))) }
+            var loadedAvatars: [String: Data] = [:]
+            if case .success(let page) = result {
+                let peers = Array(Set(page.rows.map(\.peerID)))
+                if let peerNames { names = await peerNames.names(account: account, peers: peers) }
+                for peer in peers {
+                    if case .success(let avatar) = await avatars.contactAvatar(account: account, contact: peer, includeBytes: true),
+                       avatar.hasAvatar, avatar.availability == .ready, let data = avatar.pngData {
+                        loadedAvatars[peer] = data
+                    }
+                }
+            }
             guard !Task.isCancelled, let self, self.readID == id else { return }
             self.state.pending = pending; self.state.microphone = permission; self.state.loading = false
-            switch result { case .success(let page): self.state.calls = Array(page.rows.prefix(CallsState.window)); self.state.nextCursor = page.nextCursor; self.state.names = names; self.state.fresh = true; self.state.failure = nil
+            switch result { case .success(let page): self.state.calls = Array(page.rows.prefix(CallsState.window)); self.state.nextCursor = page.nextCursor; self.state.names = names; self.state.avatars = loadedAvatars; self.state.fresh = true; self.state.failure = nil
             case .failure(let failure): self.state.failure = failure; if failure == .locked { self.state.calls = [] } }
             self.project(); self.followMedia()
             if self.pendingRefresh { self.pendingRefresh = false; self.refresh() }
@@ -175,7 +186,7 @@ import AppData
         if row.phase == .ended, connectedCalls.remove(row.id) != nil {
             let id = row.id; Task { [repository] in await repository.stopMedia(callID: id) }; state.mediaState = .stopped; return
         }
-        guard row.phase == .active, !connectedCalls.contains(row.id) else { return }
+        guard (row.phase == .connecting || row.phase == .active), !connectedCalls.contains(row.id) else { return }
         connectedCalls.insert(row.id); watchMedia(); let current = epoch
         connecting = Task { [weak self, repository, account] in
             let result = await repository.connectMedia(account: account, call: row)

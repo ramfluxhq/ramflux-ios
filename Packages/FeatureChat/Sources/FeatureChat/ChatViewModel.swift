@@ -13,6 +13,7 @@ import FeatureCards
     let repository: any ChatRepository
     let cards: any CardsRepository
     let identityRepository: any ContactIdentityRepository
+    let avatars: any AvatarRepository
     let emit: (ChatEvent) -> Void
     let now: @Sendable () -> Date
     /// Media steps: per-attachment imports, the trust lookup and the send pipeline.
@@ -57,11 +58,11 @@ import FeatureCards
     @ObservationIgnored private var lastMarked: MessageOrder?
     @ObservationIgnored private var marking = false
     @ObservationIgnored private var typingSentAt: Date?
-    public init(repository: any ChatRepository, cards: any CardsRepository = UnavailableCardsRepository(), identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), peerContact: String? = nil, account: String, conversation: String, isGroup: Bool = false, groupID: String? = nil, title: String? = nil, peerIsAgent: Bool = false, state: ChatState = ChatState(), windowCapacity: Int = 600, now: @escaping @Sendable () -> Date = Date.init, network: (@Sendable () -> MediaPolicy.Network)? = nil, emit: @escaping (ChatEvent) -> Void) {
+    public init(repository: any ChatRepository, cards: any CardsRepository = UnavailableCardsRepository(), identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), peerContact: String? = nil, account: String, conversation: String, isGroup: Bool = false, groupID: String? = nil, title: String? = nil, peerIsAgent: Bool = false, state: ChatState = ChatState(), windowCapacity: Int = 600, now: @escaping @Sendable () -> Date = Date.init, network: (@Sendable () -> MediaPolicy.Network)? = nil, emit: @escaping (ChatEvent) -> Void) {
         // A group's conversation id and group_id are equal only for groups this app created; the
         // host passes the real group_id, and the conversation id stands in only when it has none.
         self.groupID = isGroup ? (groupID ?? conversation) : nil
-        self.repository = repository; self.cards = cards; self.identityRepository = identity; self.peerContact = isGroup ? nil : peerContact; self.account = account; self.conversation = conversation; self.now = now; self.network = network ?? { ChatNetwork.shared.current }
+        self.repository = repository; self.cards = cards; self.identityRepository = identity; self.avatars = avatars; self.peerContact = isGroup ? nil : peerContact; self.account = account; self.conversation = conversation; self.now = now; self.network = network ?? { ChatNetwork.shared.current }
         var initial = state; initial.conversationID = conversation; initial.isGroup = isGroup; initial.displayTitle = title ?? conversation; initial.peerIsAgent = peerIsAgent
         self.state = initial; self.emit = emit; window = TimelineWindow(capacity: windowCapacity)
     }
@@ -70,8 +71,8 @@ import FeatureCards
         case .mlsRetry, .mlsDiscard, .mlsRequestDelete, .mlsConfirmDelete, .mlsCancelDelete, .mlsMentionPicker, .mlsMention, .mlsDismissError, .mlsSkipCatchUp, .mlsCancelSkip, .mlsConfirmSkip, .mlsHideBanner, .mlsShowUndecryptable, .mlsVoid, .mlsCancelVoid, .mlsConfirmVoid, .mlsOpenInvite: break   // handled by MlsGroupChatModel
         case .openGroupJoinLink(let link): emit(.navigate(.groupJoin(link: link)))
         case .callRequested: if state.isGroup { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }
-        case .appeared: restoreDraft(); reload(); observe(); followTyping(); followHistoryErase(); followSendProgress(); loadCards(); loadAgentAuthors(); startIdentity()
-        case .refresh: reload(); observe()
+        case .appeared: restoreDraft(); reload(); observe(); followTyping(); followHistoryErase(); followSendProgress(); loadCards(); loadAgentAuthors(); startIdentity(); loadPeerAvatar()
+        case .refresh: reload(); observe(); loadPeerAvatar()
         case .appLocked:
             outboxTask?.cancel(); outboxTask = nil
             state.outbox = []; state.pendingOutboxDelete = nil; state.pendingOutboxRemove = nil
@@ -608,6 +609,17 @@ import FeatureCards
             guard let scope = MessageDeleteScope(rawValue: pending.key.scope) else { return nil }
             return .deletion(operationID: pending.operationID, messageID: pending.key.message, scope: scope)
         }
+    }
+    private func loadPeerAvatar() {
+        guard !state.isGroup, let peer = peerContact else { return }
+        let current = epoch
+        let task = Task { [weak self, avatars, account] in
+            if case .success(let record) = await avatars.contactAvatar(account: account, contact: peer, includeBytes: true),
+               !Task.isCancelled, let self, self.epoch == current {
+                self.state.peerAvatar = (record.hasAvatar && record.availability == .ready) ? record.pngData : nil
+            }
+        }
+        sideTasks.append(task)
     }
     deinit { load?.cancel(); older?.cancel(); mutation?.cancel(); observer?.cancel(); outboxTask?.cancel(); detailsTask?.cancel() }
 }
