@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- CI: raise `compile-and-test` job timeout from 45 to 75 minutes in `.github/workflows/ios.yml` so the full 18-package headless test run and iOS Simulator screen-snapshot suite finish without hitting the runner time ceiling.
 - Tests & CI: start `MlsGroupSession`'s event consumer (`await session.start()`) in `MlsChatModelAdminTests` so `groupInfoListsTheActiveWarningsWhileTheChatIsAway` receives `F3-8` warning events deterministically (~2.2 s instead of timing out under CI load), and update `shell-previews/expected-deviations.json` for the six boards changed by MLS groups (`MOB-C01`, `MOB-C15` zh/en) and the DM header video call action (`MOB-B02` light/dark, `MOB-B02E`).
 - Fix: use CoreMedia's `kCMBlockBufferBadPointerParameterErr` (instead of nonexistent `kCMBlockBufferParamErr`) in `IOSCallVideoDriver` (`CallVideoEngine.swift`), fixing iOS Simulator compilation failures in `compile-and-test` and `kit-evidence`.
 - 1:1 Video Calls over C ABI v2 (`ramflux_v2_video_submit/take/status`), `AVCaptureSession`, and `VideoToolbox` H.264 AVCC (iOS):
