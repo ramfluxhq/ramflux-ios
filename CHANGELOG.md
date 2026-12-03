@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Tests & CI: start `MlsGroupSession`'s event consumer (`await session.start()`) in `MlsChatModelAdminTests` so `groupInfoListsTheActiveWarningsWhileTheChatIsAway` receives `F3-8` warning events deterministically (~2.2 s instead of timing out under CI load), and update `shell-previews/expected-deviations.json` for the six boards changed by MLS groups (`MOB-C01`, `MOB-C15` zh/en) and the DM header video call action (`MOB-B02` light/dark, `MOB-B02E`).
 - Fix: use CoreMedia's `kCMBlockBufferBadPointerParameterErr` (instead of nonexistent `kCMBlockBufferParamErr`) in `IOSCallVideoDriver` (`CallVideoEngine.swift`), fixing iOS Simulator compilation failures in `compile-and-test` and `kit-evidence`.
 - 1:1 Video Calls over C ABI v2 (`ramflux_v2_video_submit/take/status`), `AVCaptureSession`, and `VideoToolbox` H.264 AVCC (iOS):
   - Added bounds-checked C ABI v2 video bridge `VideoBridgeHandle`, `VideoFrameMetadata`, `VideoFrameFlags`, and `VideoStreamStatus` in `RamfluxCore` (enforcing `struct_size`, `version == 1`, `reserved == 0`, `rotation 0..3`, `flags` `IDR = 1` / `CONFIG = 2`, and `<= 48,000` B AVCC access unit ceiling) with weak source-only stubs in `CUnavailableCore`.

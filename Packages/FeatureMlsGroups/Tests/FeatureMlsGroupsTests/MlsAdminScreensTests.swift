@@ -100,9 +100,11 @@ struct MlsChatModelAdminTests {
         let fixture = try #require(MlsGroupFixtures.admin.first { $0.id == "F3-8" })
         let repository = FixtureMlsGroupRepository(fixture)
         let session = MlsGroupSession(account: "gallery", repository: repository)
+        await session.start()
         let chat = MlsGroupChatModel(session: session, groupID: "g-design", title: "Design", openInfo: {})
         chat.send(.appeared)
         await wait { !(chat.state.mls?.banners.isEmpty ?? true) }
+        #expect(!(chat.state.mls?.banners.isEmpty ?? true))
         chat.send(.disappeared)
         let info = MlsGroupModel(session: session, groupID: "g-design")
         info.start()
@@ -114,14 +116,14 @@ struct MlsChatModelAdminTests {
         let fixture = try #require(MlsGroupFixtures.admin.first { $0.id == "F3-1" })
         let repository = FixtureMlsGroupRepository(fixture)
         let session = MlsGroupSession(account: "gallery", repository: repository)
-        await session.admit()
+        await session.start()
         await session.loadList()
         let model = MlsGroupModel(session: session, groupID: "g-design")
         model.start()                 // group info
         model.start()                 // the requests screen pushed on top of it
         model.stop()                  // group info disappears after the push
         await wait { model.info != nil }
-        await model.openRequests()
+        model.openRequests()
         await wait { !model.admin.requests.rows.isEmpty }
         let first = try #require(model.admin.requests.rows.first)
         await session.approve("g-design", requestID: first.id)

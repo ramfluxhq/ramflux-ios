@@ -1387,7 +1387,7 @@
     },
     "MOB-B02-zh-CN-dark": {
       "status": "deviates",
-      "reason": "Dark proof MOB-DK01. Same deviations as MOB-B02 light; the own bubble is near-black in the app and dark grey (#3A3A38-like) in the design. Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; re-reviewed 2026-12-01 for the media UI fixes: every message row has a 4 pt gap above and below (10 pt between bubbles, as in the design), and the fixture's file is not yet downloaded, so the card shows the download glyph, the state in the meta line and a Download action and is 31 pt taller; with the bottom-anchored timeline the date chip and the rows above the file sit about 50 pt higher than the design; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar.",
+      "reason": "Dark proof MOB-DK01. Same deviations as MOB-B02 light; the own bubble is near-black in the app and dark grey (#3A3A38-like) in the design. Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; re-reviewed 2026-12-01 for the media UI fixes: every message row has a 4 pt gap above and below (10 pt between bubbles, as in the design), and the fixture's file is not yet downloaded, so the card shows the download glyph, the state in the meta line and a Download action and is 31 pt taller; with the bottom-anchored timeline the date chip and the rows above the file sit about 50 pt higher than the design; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar. Wave 5 (1:1 video calls): DM header adds the Video call button beside the Voice call button.",
       "regions": [
         {
           "rect": [
@@ -1415,10 +1415,18 @@
         },
         {
           "rect": [
+            239,
+            77,
+            24,
+            25
+          ]
+        },
+        {
+          "rect": [
             290,
             77,
             25,
-            25
+            24
           ]
         },
         {
@@ -1455,6 +1463,22 @@
         },
         {
           "rect": [
+            183,
+            420,
+            27,
+            15
+          ]
+        },
+        {
+          "rect": [
+            26,
+            462,
+            353,
+            282
+          ]
+        },
+        {
+          "rect": [
             20,
             778,
             20,
@@ -1484,28 +1508,12 @@
             125,
             9
           ]
-        },
-        {
-          "rect": [
-            183,
-            420,
-            27,
-            15
-          ]
-        },
-        {
-          "rect": [
-            26,
-            462,
-            353,
-            282
-          ]
         }
       ]
     },
     "MOB-B02-zh-CN-light": {
       "status": "deviates",
-      "reason": "Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; re-reviewed 2026-12-01 for the media UI fixes: every message row has a 4 pt gap above and below (10 pt between bubbles, as in the design), and the fixture's file is not yet downloaded, so the card shows the download glyph, the state in the meta line and a Download action and is 31 pt taller; with the bottom-anchored timeline the date chip and the rows above the file sit about 50 pt higher than the design; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar.",
+      "reason": "Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; re-reviewed 2026-12-01 for the media UI fixes: every message row has a 4 pt gap above and below (10 pt between bubbles, as in the design), and the fixture's file is not yet downloaded, so the card shows the download glyph, the state in the meta line and a Download action and is 31 pt taller; with the bottom-anchored timeline the date chip and the rows above the file sit about 50 pt higher than the design; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar. Wave 5 (1:1 video calls): DM header adds the Video call button beside the Voice call button.",
       "regions": [
         {
           "rect": [
@@ -1533,10 +1541,18 @@
         },
         {
           "rect": [
+            239,
+            77,
+            24,
+            25
+          ]
+        },
+        {
+          "rect": [
             290,
             77,
             25,
-            25
+            24
           ]
         },
         {
@@ -1573,6 +1589,22 @@
         },
         {
           "rect": [
+            183,
+            420,
+            27,
+            15
+          ]
+        },
+        {
+          "rect": [
+            26,
+            462,
+            353,
+            282
+          ]
+        },
+        {
+          "rect": [
             20,
             777,
             21,
@@ -1602,28 +1634,12 @@
             125,
             9
           ]
-        },
-        {
-          "rect": [
-            183,
-            420,
-            27,
-            15
-          ]
-        },
-        {
-          "rect": [
-            26,
-            462,
-            353,
-            282
-          ]
         }
       ]
     },
     "MOB-B02E-zh-CN-light": {
       "status": "deviates",
-      "reason": "The design shows a centred small message-circle icon, title '会话还没有消息' and '发送第一条消息开始交流。'. The app shows a left-aligned unavailable view with a large icon tile ('暂无消息'). Composer placeholder as MOB-B02. Status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator differ from the design status bar.",
+      "reason": "The design shows a centred small message-circle icon, title '会话还没有消息' and '发送第一条消息开始交流。'. The app shows a left-aligned unavailable view with a large icon tile ('暂无消息'). Composer placeholder as MOB-B02. Status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator differ from the design status bar. Wave 5 (1:1 video calls): DM header adds the Video call button beside the Voice call button.",
       "regions": [
         {
           "rect": [
@@ -1631,6 +1647,14 @@
             20,
             26,
             19
+          ]
+        },
+        {
+          "rect": [
+            23,
+            21,
+            33,
+            17
           ]
         },
         {
@@ -1643,10 +1667,10 @@
         },
         {
           "rect": [
-            23,
-            22,
-            33,
-            16
+            239,
+            77,
+            24,
+            25
           ]
         },
         {
@@ -1654,7 +1678,15 @@
             290,
             77,
             25,
-            25
+            24
+          ]
+        },
+        {
+          "rect": [
+            77,
+            79,
+            18,
+            19
           ]
         },
         {
@@ -1671,14 +1703,6 @@
             80,
             12,
             18
-          ]
-        },
-        {
-          "rect": [
-            77,
-            80,
-            19,
-            19
           ]
         },
         {
@@ -2065,7 +2089,7 @@
     },
     "MOB-C01-zh-CN-light": {
       "status": "deviates",
-      "reason": "Rows: the design has plain title and subtitle rows ('3 位成员 · #general', '频道与帖子') without the leading icon tile; the app shows the group id as subtitle (GroupRecord carries no member count or channel summary that the row shows). Header: the app shows refresh, the design has no action. Search placeholder '筛选群组' vs '搜索名称或频道…'. The design adds the 'permissions follow the current group' info row and an outline button; the app shows a footnote. The design's messages-tab badge '1' has no shell state field. Status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator differ from the design status bar. Re-reviewed after stacking the chat foundations (2026-11-23): the Agents tab label is drawn in the UI face (Noto Sans SC) instead of the design's Hanken Grotesk, because feature screens no longer force the Latin face on translatable text (audit 7.4 rule 8); the label is wider. Keeping a Latin face for this word needs a design or owner decision. The zh '更多' tab label sits about 1 pt higher than the design after the scalable Kit tab-label metrics; the shift is the same with or without the Latin face (checked with a capture that restored it). Reviewed 2026-11-23 (real run 2): the Groups header carries a plus icon action for Create group at [301, 80, 19, 19], because the large header draws no text action and the empty-state button is hidden whenever a read fails, which left group creation unreachable on a real node.",
+      "reason": "MLS groups tab (FeatureMlsGroups): replaces legacy channel-based group list with MLS group rows (# avatar, group name, member count) and header Create (+) / Join-by-link actions; no search bar or legacy channel permissions button.",
       "regions": [
         {
           "rect": [
@@ -2093,50 +2117,58 @@
         },
         {
           "rect": [
-            351,
-            78,
-            23,
-            23
+            350,
+            77,
+            25,
+            25
           ]
         },
         {
           "rect": [
-            49,
-            148,
-            136,
-            20
-          ]
-        },
-        {
-          "rect": [
-            14,
-            200,
-            172,
-            52
-          ]
-        },
-        {
-          "rect": [
-            349,
-            214,
-            23,
+            301,
+            80,
+            19,
             19
           ]
         },
         {
           "rect": [
-            14,
-            273,
-            294,
-            82
+            23,
+            138,
+            162,
+            40
           ]
         },
         {
           "rect": [
-            349,
-            288,
-            23,
-            33
+            14,
+            198,
+            142,
+            54
+          ]
+        },
+        {
+          "rect": [
+            362,
+            217,
+            10,
+            16
+          ]
+        },
+        {
+          "rect": [
+            14,
+            291,
+            78,
+            46
+          ]
+        },
+        {
+          "rect": [
+            362,
+            305,
+            10,
+            16
           ]
         },
         {
@@ -2183,8 +2215,8 @@
           "rect": [
             227,
             779,
-            31,
-            40
+            37,
+            42
           ]
         },
         {
@@ -2210,20 +2242,12 @@
             125,
             9
           ]
-        },
-        {
-          "rect": [
-            301,
-            80,
-            19,
-            19
-          ]
         }
       ]
     },
     "MOB-C15-en-light": {
       "status": "deviates",
-      "reason": "Same as the zh board: centred empty state without search field and refresh in the design; message copy differs ('wait for someone to invite you' vs 'wait for an invitation to join one'). Status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator differ from the design status bar. Re-reviewed after stacking the chat foundations (2026-11-23): the Agents tab label is drawn in the UI face (Noto Sans SC) instead of the design's Hanken Grotesk, because feature screens no longer force the Latin face on translatable text (audit 7.4 rule 8); the label is wider. Keeping a Latin face for this word needs a design or owner decision. Reviewed 2026-11-23 (real run 2): the Groups header carries a plus icon action for Create group at [301, 80, 19, 19], because the large header draws no text action and the empty-state button is hidden whenever a read fails, which left group creation unreachable on a real node.",
+      "reason": "MLS groups empty state (FeatureMlsGroups, en): same as MOB-C15-zh-CN-light with Create group and Join by link actions instead of the legacy centred single-button empty state.",
       "regions": [
         {
           "rect": [
@@ -2259,58 +2283,74 @@
         },
         {
           "rect": [
-            351,
-            78,
-            23,
-            23
+            350,
+            77,
+            25,
+            25
           ]
         },
         {
           "rect": [
-            23,
-            148,
-            127,
-            23
+            301,
+            80,
+            19,
+            19
           ]
         },
         {
           "rect": [
-            32,
-            208,
-            41,
-            38
-          ]
-        },
-        {
-          "rect": [
-            176,
-            264,
-            41,
-            38
-          ]
-        },
-        {
-          "rect": [
-            15,
-            284,
-            117,
-            21
+            141,
+            140,
+            112,
+            22
           ]
         },
         {
           "rect": [
             14,
-            321,
+            173,
             365,
-            137
+            57
           ]
         },
         {
           "rect": [
-            29,
+            14,
+            241,
+            365,
+            61
+          ]
+        },
+        {
+          "rect": [
+            133,
+            335,
+            128,
+            23
+          ]
+        },
+        {
+          "rect": [
+            25,
+            373,
+            343,
+            18
+          ]
+        },
+        {
+          "rect": [
+            94,
+            402,
+            205,
+            56
+          ]
+        },
+        {
+          "rect": [
+            23,
             777,
-            47,
-            41
+            52,
+            44
           ]
         },
         {
@@ -2352,20 +2392,12 @@
             125,
             9
           ]
-        },
-        {
-          "rect": [
-            301,
-            80,
-            19,
-            19
-          ]
         }
       ]
     },
     "MOB-C15-zh-CN-light": {
       "status": "deviates",
-      "reason": "The design shows a centred empty state (icon tile, title, one-line message, compact 'create group' button) and no search field or header action. The app shows refresh, the search field, a left-aligned empty state with a full-width button and a permissions footnote. The design's messages-tab badge '1' has no shell state field. Status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator differ from the design status bar. Re-reviewed after stacking the chat foundations (2026-11-23): the Agents tab label is drawn in the UI face (Noto Sans SC) instead of the design's Hanken Grotesk, because feature screens no longer force the Latin face on translatable text (audit 7.4 rule 8); the label is wider. Keeping a Latin face for this word needs a design or owner decision. The zh '更多' tab label sits about 1 pt higher than the design after the scalable Kit tab-label metrics; the shift is the same with or without the Latin face (checked with a capture that restored it). Reviewed 2026-11-23 (real run 2): the Groups header carries a plus icon action for Create group at [301, 80, 19, 19], because the large header draws no text action and the empty-state button is hidden whenever a read fails, which left group creation unreachable on a real node.",
+      "reason": "MLS groups empty state (FeatureMlsGroups): shows header Create (+) / Join-by-link actions, empty heading, and full-width Create group / Join by link buttons instead of the legacy centred single-button empty state.",
       "regions": [
         {
           "rect": [
@@ -2401,40 +2433,24 @@
         },
         {
           "rect": [
-            351,
-            78,
-            23,
-            23
+            350,
+            77,
+            25,
+            25
           ]
         },
         {
           "rect": [
-            23,
-            148,
-            96,
-            20
+            301,
+            80,
+            19,
+            19
           ]
         },
         {
           "rect": [
-            32,
-            208,
-            41,
-            38
-          ]
-        },
-        {
-          "rect": [
-            176,
-            264,
-            41,
-            38
-          ]
-        },
-        {
-          "rect": [
-            14,
-            282,
+            152,
+            138,
             89,
             21
           ]
@@ -2442,9 +2458,41 @@
         {
           "rect": [
             14,
-            321,
+            173,
             365,
-            137
+            57
+          ]
+        },
+        {
+          "rect": [
+            14,
+            241,
+            365,
+            61
+          ]
+        },
+        {
+          "rect": [
+            145,
+            334,
+            103,
+            23
+          ]
+        },
+        {
+          "rect": [
+            67,
+            373,
+            249,
+            19
+          ]
+        },
+        {
+          "rect": [
+            94,
+            402,
+            205,
+            56
           ]
         },
         {
@@ -2467,8 +2515,8 @@
           "rect": [
             227,
             779,
-            31,
-            40
+            37,
+            42
           ]
         },
         {
@@ -2493,14 +2541,6 @@
             833,
             125,
             9
-          ]
-        },
-        {
-          "rect": [
-            301,
-            80,
-            19,
-            19
           ]
         }
       ]
