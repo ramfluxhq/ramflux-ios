@@ -68,7 +68,7 @@ public enum CallVideoSlot: Equatable, Sendable { case local, remote }
 /// `attach(nil, ...)` or `stop(callID:)`.
 @MainActor public protocol CallVideoSurface: AnyObject {}
 
-/// The one-shot media material of one call: the sealed `call.media.session` completion frame.
+/// The one-shot media material of one call: the sealed call media completion frame.
 ///
 /// The bytes are the UTF-8 JSON frame `{"code":0,"response":{"ok":true,"body":{...}}}`, where
 /// `body` is exactly the SDK's private handoff (see `docs/app-shell.md`, "Call media engine
@@ -91,7 +91,7 @@ public final class CallMediaSession: Sendable, CustomStringConvertible, CustomDe
     /// Erases unread material (an engine that refuses the session calls this).
     public func erase() { frame.erase() }
 
-    /// Checks a sealed `call.media.session` reply without decoding its secret fields and moves
+    /// Checks a sealed call media reply without decoding its secret fields and moves
     /// it into a session. The source frame is erased either way.
     static func sealed(_ reply: SecretBytes, call: CallRecord) throws -> CallMediaSession {
         let copy = try reply.consume { bytes -> SecretBytes in

@@ -41,8 +41,8 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
     @ObservationIgnored private var chats: [String: MlsGroupChatModel] = [:]
     @ObservationIgnored private var details: [String: MlsGroupModel] = [:]
 
-    public init(session: MlsGroupSession, account: String, defaults: UserDefaults = .standard) {
-        self.session = session; self.account = account; self.defaults = defaults
+    public init(session: MlsGroupSession, account: String, defaults: UserDefaults = .standard, initialList: MlsListSnapshot = MlsListSnapshot()) {
+        self.session = session; self.account = account; self.defaults = defaults; self.list = initialList
     }
 
     public func start() {

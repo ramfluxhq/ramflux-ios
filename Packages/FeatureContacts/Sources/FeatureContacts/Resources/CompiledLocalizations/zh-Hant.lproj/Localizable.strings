@@ -10,8 +10,6 @@
 	<string>新增</string>
 	<key>contacts.add.address</key>
 	<string>帳號位址、@使用者名稱或聯絡人名片</string>
-	<key>contacts.add.notVerifiedNote</key>
-	<string>傳送請求並不表示對方帳號已通過驗證。</string>
 	<key>contacts.add.send</key>
 	<string>傳送聯絡人請求</string>
 	<key>contacts.add.title</key>
@@ -24,8 +22,6 @@
 	<string>要刪除此聯絡人嗎？之後可以重新傳送請求再次新增。</string>
 	<key>contacts.change.confirm.unblock</key>
 	<string>要解除封鎖此聯絡人嗎？對方將可以再次聯絡你。</string>
-	<key>contacts.change.confirm.verify</key>
-	<string>要將此安全碼標記為已驗證嗎？只有在透過可信任的管道逐位核對一致後才確認。</string>
 	<key>contacts.decision.applying</key>
 	<string>正在執行操作</string>
 	<key>contacts.decision.confirmAccept</key>
@@ -60,18 +56,12 @@
 	<string>已封鎖</string>
 	<key>contacts.profile.missing</key>
 	<string>此聯絡人無法使用。請重新整理聯絡人列表。</string>
-	<key>contacts.profile.notVerified</key>
-	<string>身分未驗證</string>
 	<key>contacts.profile.remove</key>
 	<string>刪除聯絡人</string>
 	<key>contacts.profile.title</key>
 	<string>聯絡人</string>
 	<key>contacts.profile.unblock</key>
 	<string>解除封鎖聯絡人</string>
-	<key>contacts.profile.verified</key>
-	<string>身分已驗證</string>
-	<key>contacts.profile.viewSafety</key>
-	<string>查看安全碼</string>
 	<key>contacts.reconcile</key>
 	<string>核對原始聯絡人操作</string>
 	<key>contacts.request.accept</key>
@@ -92,22 +82,6 @@
 	<string>此帳號收到的請求會顯示在這裡。</string>
 	<key>contacts.requests.empty.title</key>
 	<string>沒有請求</string>
-	<key>contacts.safety.compareInstructions</key>
-	<string>請透過其他可信任的管道核對此安全碼。</string>
-	<key>contacts.safety.identityChanged</key>
-	<string>身分已變更。請重新核對完整的安全碼。</string>
-	<key>contacts.safety.markCompared</key>
-	<string>我已核對此安全碼</string>
-	<key>contacts.safety.notVerified</key>
-	<string>未驗證</string>
-	<key>contacts.safety.title</key>
-	<string>安全碼</string>
-	<key>contacts.safety.unavailable</key>
-	<string>無法取得此聯絡人的安全資訊。</string>
-	<key>contacts.safety.verified</key>
-	<string>已驗證</string>
-	<key>contacts.safety.verifiedNote</key>
-	<string>你已將此安全碼標記為已驗證。如果對方身分有變更，系統會請你重新核對。</string>
 	<key>contacts.sent.title</key>
 	<string>已傳送的請求</string>
 	<key>contacts.strangers.batch</key>

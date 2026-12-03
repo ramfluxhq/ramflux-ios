@@ -74,7 +74,7 @@ public struct NativeCallsRepository: CallsRepository {
     public func connectMedia(account: String, call: CallRecord) async -> RepositoryResult<Void> {
         if case .unavailable(let failure) = engine.availability() { return .failure(failure) }
         guard call.phase == .active else { return .failure(.invalidInput) }
-        // Core 0.2.8 denies `call.media.session` over the C ABI: media keys stay inside the SDK engine.
+        // Core keeps call media keys inside the SDK engine over the C ABI.
         // A host engine is not wired to the SDK's in-process media control yet, so media is not available.
         return .failure(audioUnavailable())
     }

@@ -238,8 +238,6 @@
 	<string>Saving…</string>
 	<key>group.push.title</key>
 	<string>Notifications on this device</string>
-	<key>group.read</key>
-	<string>`{group_id?}` → `{}` (assumed, Q17)</string>
 	<key>group.requests.adding</key>
 	<string>Adding to the group…</string>
 	<key>group.requests.approvalOff</key>

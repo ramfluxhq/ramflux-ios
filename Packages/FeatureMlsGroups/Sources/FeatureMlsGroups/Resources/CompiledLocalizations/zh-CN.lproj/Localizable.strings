@@ -238,8 +238,6 @@
 	<string>正在保存…</string>
 	<key>group.push.title</key>
 	<string>本设备上的通知</string>
-	<key>group.read</key>
-	<string>Pulls from the host now. Called when a group opens, when the app returns to the foreground with a group open, on pull to refresh (phones) and on "Refresh" (desktop). At most once every 5 s per group; extra calls inside that window are dropped. The results arrive as events.</string>
 	<key>group.requests.adding</key>
 	<string>正在加入群组…</string>
 	<key>group.requests.approvalOff</key>

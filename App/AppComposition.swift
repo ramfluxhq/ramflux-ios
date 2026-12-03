@@ -16,7 +16,6 @@ import FeatureDelivery
 import FeatureTasks
 import FeatureAgents
 import FeatureCalls
-import FeatureGroups
 import FeatureMlsGroups
 import RFMedia
 import Observation
@@ -103,7 +102,7 @@ import Push
         inbox?.2.send(.disappeared); inbox = nil
         currentChat?.3.send(.disappeared); currentChat = nil
         currentContacts?.2.send(.disappeared); currentContacts = nil
-        currentGroups?.1.send(.disappeared); currentGroups = nil
+        for module in mlsModules.values { module.stop(); module.reset() }; mlsModules = [:]
         currentCalls?.2.send(.disappeared); currentCalls = nil
         currentAgents?.1.send(.disappeared); currentAgents = nil
         currentTasks?.2.send(.disappeared); currentTasks = nil
@@ -204,7 +203,7 @@ import Push
     /// The Messages, Groups and Agents tabs build and keep that account's coordinator; More needs no account.
     func tabContent(_ tab: AppTab, account: String?) -> AnyView? {
         if tab == .messages, let account { return AnyView(VStack(spacing: 0) { NotificationPermissionBanner(state: permissions.viewModel.state, onAction: permissions.send); ConversationsHost(coordinator: conversations(account: account)) }) }
-        if tab == .groups, let account { return AnyView(GroupsHost(coordinator: groups(account: account))) }
+        if tab == .groups, let account { return AnyView(MlsGroupsHost(model: mlsGroups(account: account))) }
         if tab == .agents, let account { return AnyView(AgentsHost(coordinator: agents(account: account))) }
         if tab == .more {
             let shell = shell
@@ -219,7 +218,8 @@ import Push
     /// The accounts whose feature coordinators are kept in memory (inbox, chat, contacts, groups, calls, agents, tasks and
     /// settings pages).
     var accountsWithScreens: Set<String> {
-        var accounts = Set([inbox?.0, currentChat?.0, currentContacts?.0, currentGroups?.0, currentCalls?.0, currentAgents?.0, currentTasks?.0].compactMap { $0 })
+        var accounts = Set([inbox?.0, currentChat?.0, currentContacts?.0, currentCalls?.0, currentAgents?.0, currentTasks?.0].compactMap { $0 })
+        accounts.formUnion(mlsModules.keys)
         if !settingsPages.isEmpty, let settingsAccount { accounts.insert(settingsAccount) }
         return accounts
     }
@@ -285,14 +285,7 @@ import Push
         let coordinator = ContactsCoordinator(repository: repositories.contacts, identity: repositories.identity, account: account, mode: mode) { [weak self] route in self?.shell.send(.open(route)) }
         currentContacts = (account, mode, coordinator); return coordinator
     }
-    @ObservationIgnored private var currentGroups: (String, GroupsCoordinator)?
-    func groups(account: String) -> GroupsCoordinator {
-        if let currentGroups, currentGroups.0 == account { return currentGroups.1 }
-        currentGroups?.1.send(.disappeared)
-        let coordinator = GroupsCoordinator(repository: repositories.groups, contacts: repositories.contacts, account: account) { [weak self] event in if case .navigate(let route) = event { self?.shell.send(.open(route)) } }
-        currentGroups = (account, coordinator); return coordinator
-    }
-    /// One MLS group session per account (M2): it owns the join, send and timeline records, so they outlive every view. Lock
+    /// One MLS group session per account: it owns the join, send and timeline records, so they outlive every view. Lock
     /// and removal clear it; it refuses writes until the account is admitted again after the unlock.
     @ObservationIgnored private var mlsSessions: [String: MlsGroupSession] = [:]
     @ObservationIgnored private var mlsModules: [String: MlsGroupsCoordinator] = [:]
@@ -301,7 +294,7 @@ import Push
         let session = MlsGroupSession(account: account, repository: repositories.mlsGroups)
         mlsSessions[account] = session; return session
     }
-    /// The MLS groups module of an account. W (the pin batch) puts it in the shell; until then only the Debug gallery shows it.
+    /// The MLS groups module of an account.
     func mlsGroups(account: String) -> MlsGroupsCoordinator {
         if let existing = mlsModules[account] { return existing }
         let module = MlsGroupsCoordinator(session: mlsSession(account: account), account: account)
@@ -460,7 +453,7 @@ import Push
         inbox?.2.send(.refresh)
         currentChat?.3.send(.refresh)
         currentContacts?.2.send(.refresh)
-        currentGroups?.1.send(.refresh)
+        for module in mlsModules.values { module.refresh() }
         currentCalls?.2.send(.refresh)
         currentAgents?.1.send(.retry)
         currentTasks?.2.send(.refresh)

@@ -10,8 +10,6 @@
 	<string>追加</string>
 	<key>contacts.add.address</key>
 	<string>アカウントアドレス、@ユーザー名、または連絡先カード</string>
-	<key>contacts.add.notVerifiedNote</key>
-	<string>リクエストがあっても、相手のアカウントが確認済みになるわけではありません。</string>
 	<key>contacts.add.send</key>
 	<string>連絡先リクエストを送信</string>
 	<key>contacts.add.title</key>
@@ -24,8 +22,6 @@
 	<string>この連絡先を削除しますか？後から新しいリクエストで再度追加できます。</string>
 	<key>contacts.change.confirm.unblock</key>
 	<string>この連絡先のブロックを解除しますか？相手は再びあなたに連絡できるようになります。</string>
-	<key>contacts.change.confirm.verify</key>
-	<string>この安全番号を確認済みにしますか？信頼できる手段で、すべての桁が一致した場合のみ確定してください。</string>
 	<key>contacts.decision.applying</key>
 	<string>判断を適用中</string>
 	<key>contacts.decision.confirmAccept</key>
@@ -60,18 +56,12 @@
 	<string>ブロック済み</string>
 	<key>contacts.profile.missing</key>
 	<string>この連絡先を利用できません。連絡先を更新してください。</string>
-	<key>contacts.profile.notVerified</key>
-	<string>本人確認未完了</string>
 	<key>contacts.profile.remove</key>
 	<string>連絡先を削除</string>
 	<key>contacts.profile.title</key>
 	<string>連絡先</string>
 	<key>contacts.profile.unblock</key>
 	<string>連絡先のブロックを解除</string>
-	<key>contacts.profile.verified</key>
-	<string>本人確認済み</string>
-	<key>contacts.profile.viewSafety</key>
-	<string>安全番号を表示</string>
 	<key>contacts.reconcile</key>
 	<string>元の連絡先操作を照合</string>
 	<key>contacts.request.accept</key>
@@ -92,22 +82,6 @@
 	<string>このアカウント宛てのリクエストがここに表示されます。</string>
 	<key>contacts.requests.empty.title</key>
 	<string>リクエストはありません</string>
-	<key>contacts.safety.compareInstructions</key>
-	<string>別の信頼できる手段でこの番号を照合してください。</string>
-	<key>contacts.safety.identityChanged</key>
-	<string>本人情報が変更されました。番号全体をもう一度照合してください。</string>
-	<key>contacts.safety.markCompared</key>
-	<string>この番号を照合しました</string>
-	<key>contacts.safety.notVerified</key>
-	<string>未確認</string>
-	<key>contacts.safety.title</key>
-	<string>安全番号</string>
-	<key>contacts.safety.unavailable</key>
-	<string>この連絡先の安全情報を取得できません。</string>
-	<key>contacts.safety.verified</key>
-	<string>確認済み</string>
-	<key>contacts.safety.verifiedNote</key>
-	<string>この番号を確認済みにしました。本人情報が変更された場合は、もう一度照合するよう求められます。</string>
 	<key>contacts.sent.title</key>
 	<string>送信したリクエスト</string>
 	<key>contacts.strangers.batch</key>

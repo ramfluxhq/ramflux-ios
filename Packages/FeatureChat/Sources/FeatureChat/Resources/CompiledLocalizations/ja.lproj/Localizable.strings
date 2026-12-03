@@ -12,6 +12,8 @@
 	<string>添付</string>
 	<key>chat.attachment.typeSize</key>
 	<string>%1$@・%2$@</string>
+	<key>chat.common.close</key>
+	<string>Close</string>
 	<key>chat.composer.cancel</key>
 	<string>キャンセル</string>
 	<key>chat.composer.placeholder</key>
@@ -40,10 +42,6 @@
 	<string>通知をミュート</string>
 	<key>chat.details.muteUnknown</key>
 	<string>このチャットのミュート状態はまだ利用できません。</string>
-	<key>chat.details.safety</key>
-	<string>安全番号</string>
-	<key>chat.details.safetyUnavailable</key>
-	<string>安全番号は、この相手が連絡先になり、あなたにメッセージを送ると利用できます。</string>
 	<key>chat.details.title</key>
 	<string>チャットの詳細</string>
 	<key>chat.details.you</key>
@@ -258,5 +256,245 @@
 	<string>入力中…</string>
 	<key>common.action.reply</key>
 	<string>返信</string>
+	<key>group.catchup.rejoining</key>
+	<string>Rejoining the group. A member's device or an agent needs to be online.</string>
+	<key>group.catchup.running</key>
+	<string>Catching up on messages… %1$lld of %2$lld</string>
+	<key>group.catchup.runningIndeterminate</key>
+	<string>Catching up on messages…</string>
+	<key>group.catchup.skip</key>
+	<string>Skip</string>
+	<key>group.delete.action</key>
+	<string>Delete for everyone</string>
+	<key>group.delete.confirm</key>
+	<string>Delete</string>
+	<key>group.delete.deleting</key>
+	<string>Deleting…</string>
+	<key>group.delete.title</key>
+	<string>Delete this message for everyone?</string>
+	<key>group.error.generic</key>
+	<string>Something went wrong. Try again.</string>
+	<key>group.error.groupFull</key>
+	<string>This group is full.</string>
+	<key>group.error.hostUnreachable</key>
+	<string>Can't reach the group's node.</string>
+	<key>group.error.messageNotFound</key>
+	<string>This message no longer exists.</string>
+	<key>group.error.notAdmin</key>
+	<string>Only admins can do this.</string>
+	<key>group.error.notAuthor</key>
+	<string>You can only delete your own messages.</string>
+	<key>group.error.notMember</key>
+	<string>You're not a member of this group.</string>
+	<key>group.error.notOwner</key>
+	<string>Only the owner can do this.</string>
+	<key>group.error.ownerProtected</key>
+	<string>This can't be done to the group owner.</string>
+	<key>group.error.paced</key>
+	<string>Please wait until %1$@ and try again.</string>
+	<key>group.error.rateLimited</key>
+	<string>You've reached the limit. Try again later.</string>
+	<key>group.error.rejoinNeeded</key>
+	<string>This device needs to rejoin the group.</string>
+	<key>group.error.requestNotFound</key>
+	<string>This request is no longer pending.</string>
+	<key>group.error.tierUnavailable</key>
+	<string>This group size isn't available.</string>
+	<key>group.error.tooLarge</key>
+	<string>This is too large. The limit is %1$@.</string>
+	<key>group.error.unavailable</key>
+	<string>Groups aren't available in this version yet.</string>
+	<key>group.error.unknownInvite</key>
+	<string>This invite doesn't exist.</string>
+	<key>group.error.voidNotHead</key>
+	<string>Only the latest change can be undone.</string>
+	<key>group.hint.agent.invite</key>
+	<string>Get invite link</string>
+	<key>group.hint.agent.mobile</key>
+	<string>You can add an agent from your desktop to keep the group open for joins.</string>
+	<key>group.info.entry</key>
+	<string>Group info</string>
+	<key>group.leave.done</key>
+	<string>You left this group.</string>
+	<key>group.member.unnamed</key>
+	<string>Member</string>
+	<key>group.members.you</key>
+	<string>You</string>
+	<key>group.mention.action</key>
+	<string>Mention</string>
+	<key>group.mention.title</key>
+	<string>Mention a member</string>
+	<key>group.message.attachment</key>
+	<string>Attachment</string>
+	<key>group.privacyDelay.eta</key>
+	<string>Messages you send now go out around %@.</string>
+	<key>group.privacyDelay.info</key>
+	<string>Messages are sent with a short random delay for privacy.</string>
+	<key>group.quota.commit</key>
+	<string>%1$lld of %2$lld group changes left today on this device</string>
+	<key>group.quota.post</key>
+	<string>%1$lld of %2$lld messages left today</string>
+	<key>group.quota.postFirstDay</key>
+	<string>First day: %1$lld of %2$lld messages left</string>
+	<key>group.quota.resets</key>
+	<string>Resets %@</string>
+	<key>group.send.delayed</key>
+	<string>Sends around %1$@ for privacy</string>
+	<key>group.send.failed</key>
+	<string>Not sent</string>
+	<key>group.send.queued.catchingUp</key>
+	<string>Waiting until this device is up to date</string>
+	<key>group.send.queued.fetchingTokens</key>
+	<string>Preparing to send</string>
+	<key>group.send.queued.generic</key>
+	<string>Waiting to send</string>
+	<key>group.send.queued.hostUnreachable</key>
+	<string>Waiting for the group's node</string>
+	<key>group.send.rateLimited</key>
+	<string>Daily limit reached. You can send again at %1$@.</string>
+	<key>group.send.rateLimited.noReset</key>
+	<string>Daily limit reached. Try again later.</string>
+	<key>group.send.retry</key>
+	<string>Retry</string>
+	<key>group.send.sending</key>
+	<string>Sending…</string>
+	<key>group.skip.body</key>
+	<string>Messages in the skipped range can never be read on this device.</string>
+	<key>group.skip.bodyMore</key>
+	<string>Messages you already read stay. Your other devices keep what they have.</string>
+	<key>group.skip.cancel</key>
+	<string>Keep catching up</string>
+	<key>group.skip.confirm</key>
+	<string>Skip</string>
+	<key>group.skip.skipping</key>
+	<string>Skipping…</string>
+	<key>group.skip.title</key>
+	<string>Skip catching up?</string>
+	<key>group.state.banned</key>
+	<string>You were banned from this group.</string>
+	<key>group.state.removed</key>
+	<string>You were removed from this group.</string>
+	<key>group.timeline.approvalOff</key>
+	<string>%1$@ turned off approval for new members</string>
+	<key>group.timeline.approvalOn</key>
+	<string>%1$@ turned on approval for new members</string>
+	<key>group.timeline.banned</key>
+	<string>%1$@ banned %2$@</string>
+	<key>group.timeline.bannedPassive</key>
+	<string>%1$@ was banned</string>
+	<key>group.timeline.bannedYou</key>
+	<string>%1$@ banned you</string>
+	<key>group.timeline.deleted</key>
+	<string>Message deleted</string>
+	<key>group.timeline.floor</key>
+	<string>Earlier messages are not available on this device</string>
+	<key>group.timeline.joined</key>
+	<string>%1$@ joined</string>
+	<key>group.timeline.left</key>
+	<string>%1$@ left</string>
+	<key>group.timeline.name</key>
+	<string>%1$@ changed the group name to %2$@</string>
+	<key>group.timeline.removed</key>
+	<string>%1$@ removed %2$@</string>
+	<key>group.timeline.removedPassive</key>
+	<string>%1$@ was removed</string>
+	<key>group.timeline.removedYou</key>
+	<string>%1$@ removed you</string>
+	<key>group.timeline.roleAdmin</key>
+	<string>%1$@ made %2$@ an admin</string>
+	<key>group.timeline.roleAdminYou</key>
+	<string>%1$@ made you an admin</string>
+	<key>group.timeline.roleMember</key>
+	<string>%1$@ made %2$@ a member</string>
+	<key>group.timeline.roleMemberYou</key>
+	<string>%1$@ made you a member</string>
+	<key>group.timeline.updated</key>
+	<string>Group updated</string>
+	<key>group.timeline.void</key>
+	<string>Change undone</string>
+	<key>group.timeline.voidBy</key>
+	<string>%@ undid a change</string>
+	<key>group.void.action</key>
+	<string>Undo this change</string>
+	<key>group.void.body</key>
+	<string>The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while.</string>
+	<key>group.void.confirm</key>
+	<string>Undo</string>
+	<key>group.void.title</key>
+	<string>Undo this change?</string>
+	<key>group.void.undoing</key>
+	<string>Undoing…</string>
+	<key>group.void.undone</key>
+	<string>Undone</string>
+	<key>group.warning.admissionNeedsOnline</key>
+	<string>New members can join only while a member's device or an agent is online.</string>
+	<key>group.warning.forkAlarm</key>
+	<string>This group's history has split. Messages may not reach everyone. Tell an admin.</string>
+	<key>group.warning.generic</key>
+	<string>This group reported a problem.</string>
+	<key>group.warning.headCommitRejected</key>
+	<string>Members' devices refused the latest group change. The group can't change again until it's undone.</string>
+	<key>group.warning.headCommitRejected.action</key>
+	<string>Undo the change</string>
+	<key>group.warning.hide</key>
+	<string>Hide</string>
+	<key>group.warning.hostUnusual</key>
+	<string>The group's node is behaving unusually. Messages may be delayed.</string>
+	<key>group.warning.rejoinNeeded.applyFailed</key>
+	<string>This device couldn't apply a group change. It is rejoining the group.</string>
+	<key>group.warning.rejoinNeeded.gateRejected</key>
+	<string>A change from this device was refused. It is rejoining the group.</string>
+	<key>group.warning.rejoinNeeded.generic</key>
+	<string>This device needs to rejoin the group to read new messages.</string>
+	<key>group.warning.rejoinNeeded.pruned</key>
+	<string>This device was away too long and is rejoining the group. Messages from that time can't be read here.</string>
+	<key>group.warning.rejoinNeeded.stateLost</key>
+	<string>This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite.</string>
+	<key>group.warning.rejoinNeeded.welcomeExpired</key>
+	<string>This device's invitation to the group expired. It is rejoining the group.</string>
+	<key>group.warning.undecryptable.show</key>
+	<string>Show</string>
+	<key>identity.accept.again</key>
+	<string>The identity changed again. Review it again.</string>
+	<key>identity.accept.already</key>
+	<string>This change was already handled.</string>
+	<key>identity.accept.failed</key>
+	<string>Couldn't accept the new identity. Try again.</string>
+	<key>identity.changed.banner</key>
+	<string>%@'s identity changed. Review it before you continue.</string>
+	<key>identity.changed.review</key>
+	<string>Review</string>
+	<key>identity.send.blocked</key>
+	<string>Message not sent. %@'s identity changed. Review it before sending.</string>
+	<key>identity.sheet.accept</key>
+	<string>Accept new identity</string>
+	<key>identity.sheet.body</key>
+	<string>%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way.</string>
+	<key>identity.sheet.later</key>
+	<string>Not now</string>
+	<key>identity.sheet.title</key>
+	<string>New identity for %@</string>
+	<key>identity.sheet.waiting</key>
+	<string>Waiting for the new identity…</string>
+	<key>identity.state.changed</key>
+	<string>Identity changed</string>
+	<key>identity.state.tofu</key>
+	<string>Identity seen first on this device</string>
+	<key>identity.state.verified</key>
+	<string>Verified</string>
+	<key>identity.timeline.accepted</key>
+	<string>You accepted %@'s new identity</string>
+	<key>identity.timeline.changed</key>
+	<string>%@'s identity changed</string>
+	<key>security.section.title</key>
+	<string>Encryption</string>
+	<key>security.state.ok</key>
+	<string>End-to-end encrypted</string>
+	<key>security.state.pending</key>
+	<string>Setting up encryption…</string>
+	<key>security.state.re_established</key>
+	<string>Encryption was re-established</string>
+	<key>security.warning.fork_recovered</key>
+	<string>Encryption was re-established. Some messages may not have arrived.</string>
 </dict>
 </plist>

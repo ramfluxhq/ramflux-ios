@@ -33,8 +33,6 @@ packages:
     path: Packages/FeatureAgents
   FeatureCalls:
     path: Packages/FeatureCalls
-  FeatureGroups:
-    path: Packages/FeatureGroups
   FeatureMlsGroups:
     path: Packages/FeatureMlsGroups
   FeatureAppShell:
@@ -99,7 +97,6 @@ targets:
       - package: FeatureTasks
       - package: FeatureAgents
       - package: FeatureCalls
-      - package: FeatureGroups
       - package: FeatureMlsGroups
       - package: FeatureSettings
       - package: FeatureContacts
@@ -223,7 +220,6 @@ targets:
       - package: FeatureTasks
       - package: FeatureAgents
       - package: FeatureCalls
-      - package: FeatureGroups
       - package: FeatureMlsGroups
       - target: Ramflux
       - package: RamfluxCore

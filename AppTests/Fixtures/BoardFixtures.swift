@@ -5,7 +5,7 @@ import AppData
 import FeatureAgents
 import FeatureChat
 import FeatureConversations
-import FeatureGroups
+import FeatureMlsGroups
 
 /// Data fixtures for design boards. Names, previews, counts and times are peer
 /// or SDK data, never catalog copy, so each fixture language carries its own
@@ -103,27 +103,26 @@ enum BoardFixtures {
         return state
     }
 
-    static func groups(_ language: FixtureLanguage) -> GroupsState {
+    @MainActor static func groups(_ language: FixtureLanguage) -> MlsGroupsCoordinator {
         let names: [String]
         switch language {
         case .zh: names = ["产品探索", "设计协作"]
         case .en: names = ["Product discovery", "Design collaboration"]
         case .ar: names = ["استكشاف المنتج", "التعاون في التصميم"]
         }
-        let product = GroupRecord(id: "product-discovery", name: names[0], epoch: 3, members: ["phone", "peer-one", "peer-two"])
-        let design = GroupRecord(id: "design-collaboration", name: names[1], epoch: 5, members: ["phone", "peer-one"])
-        var state = GroupsState()
-        state.accountID = "preview-account"
-        state.groups = [product, design]
-        state.visibleGroups = state.groups
-        return state
+        let product = MlsGroupInfo(groupID: "product-discovery", name: names[0], members: 3)
+        let design = MlsGroupInfo(groupID: "design-collaboration", name: names[1], members: 2)
+        var snapshot = MlsListSnapshot()
+        snapshot.phase = .loaded
+        snapshot.rows = [product, design]
+        return MlsGroupsCoordinator(session: MlsGroupSession(account: "preview-account", repository: UnavailableMlsGroupRepository()), account: "preview-account", initialList: snapshot)
     }
 
     /// MOB-C15: a signed-in account with no groups.
-    static func groupsNoneYet() -> GroupsState {
-        var state = GroupsState()
-        state.accountID = "preview-account"
-        return state
+    @MainActor static func groupsNoneYet() -> MlsGroupsCoordinator {
+        var snapshot = MlsListSnapshot()
+        snapshot.phase = .loaded
+        return MlsGroupsCoordinator(session: MlsGroupSession(account: "preview-account", repository: UnavailableMlsGroupRepository()), account: "preview-account", initialList: snapshot)
     }
 
     static func agents(_ language: FixtureLanguage) -> AgentsState {

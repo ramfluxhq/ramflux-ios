@@ -38,5 +38,7 @@
 	<string>채팅 검색</string>
 	<key>conversations.time.yesterday</key>
 	<string>어제</string>
+	<key>identity.state.changed</key>
+	<string>Identity changed</string>
 </dict>
 </plist>

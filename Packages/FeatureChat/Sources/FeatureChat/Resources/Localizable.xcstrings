@@ -835,6 +835,30 @@
             "state": "translated",
             "value": "关闭"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Close"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Close"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Close"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "关闭"
+          }
         }
       }
     },
@@ -3690,6 +3714,30 @@
             "state": "translated",
             "value": "群组信息"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Group info"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Group info"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Group info"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "群组信息"
+          }
         }
       }
     },
@@ -5593,6 +5641,30 @@
             "state": "translated",
             "value": "%@ 的身份已更改。请先查看再继续。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@'s identity changed. Review it before you continue."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@'s identity changed. Review it before you continue."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@'s identity changed. Review it before you continue."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 的身份已更改。请先查看再继续。"
+          }
         }
       }
     },
@@ -5608,6 +5680,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "查看"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Review"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Review"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Review"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "查看"
           }
         }
@@ -5627,6 +5723,30 @@
             "state": "translated",
             "value": "%@ 的新身份"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "New identity for %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "New identity for %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "New identity for %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 的新身份"
+          }
         }
       }
     },
@@ -5642,6 +5762,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "%@ 现在使用新的身份。重装、恢复或换用新设备时会出现这种情况，但也可能是有人试图接管该账户。只有在你预料到这一变化，或已通过其他方式与对方确认后才接受。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ now uses a new identity. This happens when they reinstall, restore or move to a new device, but it can also mean someone else is trying to take over the account. Accept it only if you expected this or have confirmed it with them another way."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "%@ 现在使用新的身份。重装、恢复或换用新设备时会出现这种情况，但也可能是有人试图接管该账户。只有在你预料到这一变化，或已通过其他方式与对方确认后才接受。"
           }
         }
@@ -5661,6 +5805,30 @@
             "state": "translated",
             "value": "接受新身份"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Accept new identity"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Accept new identity"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Accept new identity"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "接受新身份"
+          }
         }
       }
     },
@@ -5676,6 +5844,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "暂不"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Not now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Not now"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Not now"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "暂不"
           }
         }
@@ -5695,6 +5887,30 @@
             "state": "translated",
             "value": "正在等待新身份…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting for the new identity…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting for the new identity…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting for the new identity…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在等待新身份…"
+          }
         }
       }
     },
@@ -5710,6 +5926,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "此更改已处理。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This change was already handled."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This change was already handled."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This change was already handled."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "此更改已处理。"
           }
         }
@@ -5729,6 +5969,30 @@
             "state": "translated",
             "value": "身份再次更改。请重新查看。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The identity changed again. Review it again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The identity changed again. Review it again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The identity changed again. Review it again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "身份再次更改。请重新查看。"
+          }
         }
       }
     },
@@ -5744,6 +6008,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "无法接受新身份。请重试。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't accept the new identity. Try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't accept the new identity. Try again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Couldn't accept the new identity. Try again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "无法接受新身份。请重试。"
           }
         }
@@ -5763,6 +6051,30 @@
             "state": "translated",
             "value": "消息未发送。%@ 的身份已更改，请先查看再发送。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Message not sent. %@'s identity changed. Review it before sending."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Message not sent. %@'s identity changed. Review it before sending."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Message not sent. %@'s identity changed. Review it before sending."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "消息未发送。%@ 的身份已更改，请先查看再发送。"
+          }
         }
       }
     },
@@ -5778,6 +6090,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "已验证"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verified"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verified"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verified"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "已验证"
           }
         }
@@ -5797,6 +6133,30 @@
             "state": "translated",
             "value": "首次在此设备上见到此身份"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Identity seen first on this device"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Identity seen first on this device"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Identity seen first on this device"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "首次在此设备上见到此身份"
+          }
         }
       }
     },
@@ -5812,6 +6172,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "身份已更改"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Identity changed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Identity changed"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Identity changed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "身份已更改"
           }
         }
@@ -5831,6 +6215,30 @@
             "state": "translated",
             "value": "%@ 的身份已更改"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@'s identity changed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@'s identity changed"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@'s identity changed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 的身份已更改"
+          }
         }
       }
     },
@@ -5846,6 +6254,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "你已接受 %@ 的新身份"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You accepted %@'s new identity"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You accepted %@'s new identity"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You accepted %@'s new identity"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "你已接受 %@ 的新身份"
           }
         }
@@ -5865,6 +6297,30 @@
             "state": "translated",
             "value": "加密"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encryption"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encryption"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encryption"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "加密"
+          }
         }
       }
     },
@@ -5880,6 +6336,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "端到端加密"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "End-to-end encrypted"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "End-to-end encrypted"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "End-to-end encrypted"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "端到端加密"
           }
         }
@@ -5899,6 +6379,30 @@
             "state": "translated",
             "value": "正在建立加密…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Setting up encryption…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Setting up encryption…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Setting up encryption…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在建立加密…"
+          }
         }
       }
     },
@@ -5914,6 +6418,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "加密已重新建立"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encryption was re-established"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encryption was re-established"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encryption was re-established"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "加密已重新建立"
           }
         }
@@ -5951,6 +6479,66 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld devices"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld device"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld devices"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld devices"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld devices"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld 台设备"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -5966,6 +6554,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "加密已重新建立。部分消息可能未送达。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encryption was re-established. Some messages may not have arrived."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encryption was re-established. Some messages may not have arrived."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encryption was re-established. Some messages may not have arrived."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "加密已重新建立。部分消息可能未送达。"
           }
         }
@@ -5985,6 +6597,30 @@
             "state": "translated",
             "value": "为所有人删除"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delete for everyone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delete for everyone"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delete for everyone"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "为所有人删除"
+          }
         }
       }
     },
@@ -6000,6 +6636,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "删除"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delete"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delete"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delete"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "删除"
           }
         }
@@ -6019,6 +6679,30 @@
             "state": "translated",
             "value": "正在删除…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deleting…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deleting…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deleting…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在删除…"
+          }
         }
       }
     },
@@ -6034,6 +6718,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "要为所有人删除这条消息吗？"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delete this message for everyone?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delete this message for everyone?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Delete this message for everyone?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "要为所有人删除这条消息吗？"
           }
         }
@@ -6053,6 +6761,30 @@
             "state": "translated",
             "value": "出了点问题。请重试。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "出了点问题。请重试。"
+          }
         }
       }
     },
@@ -6068,6 +6800,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "此群组已满。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group is full."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group is full."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group is full."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "此群组已满。"
           }
         }
@@ -6087,6 +6843,30 @@
             "state": "translated",
             "value": "无法连接到群组节点。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Can't reach the group's node."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Can't reach the group's node."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Can't reach the group's node."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法连接到群组节点。"
+          }
         }
       }
     },
@@ -6102,6 +6882,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "此消息已不存在。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This message no longer exists."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This message no longer exists."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This message no longer exists."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "此消息已不存在。"
           }
         }
@@ -6121,6 +6925,30 @@
             "state": "translated",
             "value": "只有管理员可以执行此操作。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Only admins can do this."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Only admins can do this."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Only admins can do this."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "只有管理员可以执行此操作。"
+          }
         }
       }
     },
@@ -6136,6 +6964,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "你只能删除自己的消息。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You can only delete your own messages."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You can only delete your own messages."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You can only delete your own messages."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "你只能删除自己的消息。"
           }
         }
@@ -6155,6 +7007,30 @@
             "state": "translated",
             "value": "你不是此群组的成员。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You're not a member of this group."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You're not a member of this group."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You're not a member of this group."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "你不是此群组的成员。"
+          }
         }
       }
     },
@@ -6170,6 +7046,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "无法对群主执行此操作。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This can't be done to the group owner."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This can't be done to the group owner."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This can't be done to the group owner."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "无法对群主执行此操作。"
           }
         }
@@ -6189,6 +7089,30 @@
             "state": "translated",
             "value": "请等到 %1$@ 后再试。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Please wait until %1$@ and try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Please wait until %1$@ and try again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Please wait until %1$@ and try again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请等到 %1$@ 后再试。"
+          }
         }
       }
     },
@@ -6204,6 +7128,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "已达到上限。请稍后再试。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You've reached the limit. Try again later."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You've reached the limit. Try again later."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You've reached the limit. Try again later."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "已达到上限。请稍后再试。"
           }
         }
@@ -6223,6 +7171,30 @@
             "state": "translated",
             "value": "本设备需要重新加入群组。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device needs to rejoin the group."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device needs to rejoin the group."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device needs to rejoin the group."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "本设备需要重新加入群组。"
+          }
         }
       }
     },
@@ -6238,6 +7210,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "此申请已不在等待中。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This request is no longer pending."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This request is no longer pending."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This request is no longer pending."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "此申请已不在等待中。"
           }
         }
@@ -6257,6 +7253,30 @@
             "state": "translated",
             "value": "此群组规模不可用。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group size isn't available."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group size isn't available."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group size isn't available."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此群组规模不可用。"
+          }
         }
       }
     },
@@ -6272,6 +7292,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "内容过大。上限为 %1$@。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This is too large. The limit is %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This is too large. The limit is %1$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This is too large. The limit is %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "内容过大。上限为 %1$@。"
           }
         }
@@ -6291,6 +7335,30 @@
             "state": "translated",
             "value": "此版本暂不支持群组。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Groups aren't available in this version yet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Groups aren't available in this version yet."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Groups aren't available in this version yet."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此版本暂不支持群组。"
+          }
         }
       }
     },
@@ -6306,6 +7374,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "此邀请不存在。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This invite doesn't exist."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This invite doesn't exist."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This invite doesn't exist."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "此邀请不存在。"
           }
         }
@@ -6325,6 +7417,30 @@
             "state": "translated",
             "value": "只能撤销最近一次更改。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Only the latest change can be undone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Only the latest change can be undone."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Only the latest change can be undone."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "只能撤销最近一次更改。"
+          }
         }
       }
     },
@@ -6340,6 +7456,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "你已退出此群组。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You left this group."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You left this group."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You left this group."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "你已退出此群组。"
           }
         }
@@ -6359,6 +7499,30 @@
             "state": "translated",
             "value": "成员"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Member"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Member"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Member"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "成员"
+          }
         }
       }
     },
@@ -6374,6 +7538,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "你"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "你"
           }
         }
@@ -6393,6 +7581,30 @@
             "state": "translated",
             "value": "提及"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mention"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mention"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mention"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "提及"
+          }
         }
       }
     },
@@ -6408,6 +7620,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "提及成员"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mention a member"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mention a member"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mention a member"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "提及成员"
           }
         }
@@ -6427,6 +7663,30 @@
             "state": "translated",
             "value": "附件"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Attachment"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Attachment"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Attachment"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "附件"
+          }
         }
       }
     },
@@ -6442,6 +7702,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "为保护隐私，将在 %1$@ 左右发出"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sends around %1$@ for privacy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sends around %1$@ for privacy"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sends around %1$@ for privacy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "为保护隐私，将在 %1$@ 左右发出"
           }
         }
@@ -6461,6 +7745,30 @@
             "state": "translated",
             "value": "未发送"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Not sent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Not sent"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Not sent"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "未发送"
+          }
         }
       }
     },
@@ -6476,6 +7784,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "正在等待本设备同步完成"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting until this device is up to date"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting until this device is up to date"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting until this device is up to date"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "正在等待本设备同步完成"
           }
         }
@@ -6495,6 +7827,30 @@
             "state": "translated",
             "value": "正在准备发送"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Preparing to send"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Preparing to send"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Preparing to send"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在准备发送"
+          }
         }
       }
     },
@@ -6510,6 +7866,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "等待发送"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting to send"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting to send"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting to send"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "等待发送"
           }
         }
@@ -6529,6 +7909,30 @@
             "state": "translated",
             "value": "正在等待群组节点"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting for the group's node"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting for the group's node"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Waiting for the group's node"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在等待群组节点"
+          }
         }
       }
     },
@@ -6544,6 +7948,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "已达到今日上限。你可以在 %1$@ 后再次发送。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Daily limit reached. You can send again at %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Daily limit reached. You can send again at %1$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Daily limit reached. You can send again at %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "已达到今日上限。你可以在 %1$@ 后再次发送。"
           }
         }
@@ -6581,6 +8009,66 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "New members can send %lld messages on their first day."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "New members can send %lld message on their first day."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "New members can send %lld messages on their first day."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "New members can send %lld messages on their first day."
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "New members can send %lld messages on their first day."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "新成员第一天最多可发送 %lld 条消息。"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -6596,6 +8084,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "已达到今日上限。请稍后再试。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Daily limit reached. Try again later."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Daily limit reached. Try again later."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Daily limit reached. Try again later."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "已达到今日上限。请稍后再试。"
           }
         }
@@ -6615,6 +8127,30 @@
             "state": "translated",
             "value": "重试"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Retry"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Retry"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Retry"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "重试"
+          }
         }
       }
     },
@@ -6630,6 +8166,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "正在发送…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sending…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sending…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sending…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "正在发送…"
           }
         }
@@ -6649,6 +8209,30 @@
             "state": "translated",
             "value": "你已被此群组封禁。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You were banned from this group."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You were banned from this group."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You were banned from this group."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "你已被此群组封禁。"
+          }
         }
       }
     },
@@ -6664,6 +8248,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "你已被移出此群组。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You were removed from this group."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You were removed from this group."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You were removed from this group."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "你已被移出此群组。"
           }
         }
@@ -6683,6 +8291,30 @@
             "state": "translated",
             "value": "%1$@ 关闭了新成员审批"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ turned off approval for new members"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ turned off approval for new members"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ turned off approval for new members"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ 关闭了新成员审批"
+          }
         }
       }
     },
@@ -6698,6 +8330,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "%1$@ 开启了新成员审批"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ turned on approval for new members"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ turned on approval for new members"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ turned on approval for new members"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "%1$@ 开启了新成员审批"
           }
         }
@@ -6717,6 +8373,30 @@
             "state": "translated",
             "value": "%1$@ 封禁了 %2$@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ banned %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ banned %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ banned %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ 封禁了 %2$@"
+          }
         }
       }
     },
@@ -6732,6 +8412,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "%1$@ 封禁了你"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ banned you"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ banned you"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ banned you"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "%1$@ 封禁了你"
           }
         }
@@ -6751,6 +8455,30 @@
             "state": "translated",
             "value": "%1$@ 被封禁"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ was banned"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ was banned"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ was banned"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ 被封禁"
+          }
         }
       }
     },
@@ -6766,6 +8494,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "消息已删除"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Message deleted"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Message deleted"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Message deleted"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "消息已删除"
           }
         }
@@ -6785,6 +8537,30 @@
             "state": "translated",
             "value": "更早的消息在本设备上不可用"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Earlier messages are not available on this device"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Earlier messages are not available on this device"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Earlier messages are not available on this device"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "更早的消息在本设备上不可用"
+          }
         }
       }
     },
@@ -6800,6 +8576,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "%1$@ 加入了群组"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ joined"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ joined"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ joined"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "%1$@ 加入了群组"
           }
         }
@@ -6837,6 +8637,66 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld others joined"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld other joined"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld others joined"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld others joined"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld others joined"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ 和其他 %2$lld 人加入了群组"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -6852,6 +8712,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "%1$@ 退出了群组"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ left"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ left"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ left"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "%1$@ 退出了群组"
           }
         }
@@ -6889,6 +8773,66 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld others left"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld other left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld others left"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld others left"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ and %2$lld others left"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%1$@ 和其他 %2$lld 人退出了群组"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -6904,6 +8848,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "%1$@ 将群组名称改为 %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ changed the group name to %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ changed the group name to %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ changed the group name to %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "%1$@ 将群组名称改为 %2$@"
           }
         }
@@ -6923,6 +8891,30 @@
             "state": "translated",
             "value": "%1$@ 将 %2$@ 移出了群组"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ removed %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ removed %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ removed %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ 将 %2$@ 移出了群组"
+          }
         }
       }
     },
@@ -6938,6 +8930,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "%1$@ 移除了你"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ removed you"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ removed you"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ removed you"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "%1$@ 移除了你"
           }
         }
@@ -6957,6 +8973,30 @@
             "state": "translated",
             "value": "%1$@ 被移出了群组"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ was removed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ was removed"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ was removed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ 被移出了群组"
+          }
         }
       }
     },
@@ -6972,6 +9012,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "%1$@ 将 %2$@ 设为管理员"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made %2$@ an admin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made %2$@ an admin"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made %2$@ an admin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "%1$@ 将 %2$@ 设为管理员"
           }
         }
@@ -6991,6 +9055,30 @@
             "state": "translated",
             "value": "%1$@ 将你设为管理员"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made you an admin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made you an admin"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made you an admin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ 将你设为管理员"
+          }
         }
       }
     },
@@ -7006,6 +9094,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "%1$@ 将 %2$@ 设为普通成员"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made %2$@ a member"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made %2$@ a member"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made %2$@ a member"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "%1$@ 将 %2$@ 设为普通成员"
           }
         }
@@ -7025,6 +9137,30 @@
             "state": "translated",
             "value": "%1$@ 将你设为普通成员"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made you a member"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made you a member"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ made you a member"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ 将你设为普通成员"
+          }
         }
       }
     },
@@ -7040,6 +9176,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "群组已更新"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Group updated"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Group updated"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Group updated"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "群组已更新"
           }
         }
@@ -7059,6 +9219,30 @@
             "state": "translated",
             "value": "更改已撤销"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Change undone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Change undone"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Change undone"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "更改已撤销"
+          }
         }
       }
     },
@@ -7074,6 +9258,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "只有群主可以执行此操作。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Only the owner can do this."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Only the owner can do this."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Only the owner can do this."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "只有群主可以执行此操作。"
           }
         }
@@ -7093,6 +9301,30 @@
             "state": "translated",
             "value": "正在同步消息… %1$lld / %2$lld"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Catching up on messages… %1$lld of %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Catching up on messages… %1$lld of %2$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Catching up on messages… %1$lld of %2$lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在同步消息… %1$lld / %2$lld"
+          }
         }
       }
     },
@@ -7108,6 +9340,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "正在同步消息…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Catching up on messages…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Catching up on messages…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Catching up on messages…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "正在同步消息…"
           }
         }
@@ -7127,6 +9383,30 @@
             "state": "translated",
             "value": "跳过"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "跳过"
+          }
         }
       }
     },
@@ -7142,6 +9422,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "正在重新加入群组。需要某位成员的设备或智能体在线。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rejoining the group. A member's device or an agent needs to be online."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rejoining the group. A member's device or an agent needs to be online."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rejoining the group. A member's device or an agent needs to be online."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "正在重新加入群组。需要某位成员的设备或智能体在线。"
           }
         }
@@ -7161,6 +9465,30 @@
             "state": "translated",
             "value": "跳过同步？"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip catching up?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip catching up?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip catching up?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "跳过同步？"
+          }
         }
       }
     },
@@ -7176,6 +9504,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "被跳过范围内的消息永远无法在本设备上阅读。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages in the skipped range can never be read on this device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages in the skipped range can never be read on this device."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages in the skipped range can never be read on this device."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "被跳过范围内的消息永远无法在本设备上阅读。"
           }
         }
@@ -7195,6 +9547,30 @@
             "state": "translated",
             "value": "你已读过的消息会保留。你的其他设备上的内容不受影响。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages you already read stay. Your other devices keep what they have."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages you already read stay. Your other devices keep what they have."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages you already read stay. Your other devices keep what they have."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "你已读过的消息会保留。你的其他设备上的内容不受影响。"
+          }
         }
       }
     },
@@ -7210,6 +9586,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "跳过"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "跳过"
           }
         }
@@ -7229,6 +9629,30 @@
             "state": "translated",
             "value": "继续同步"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep catching up"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep catching up"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keep catching up"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "继续同步"
+          }
         }
       }
     },
@@ -7244,6 +9668,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "正在跳过…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skipping…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skipping…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skipping…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "正在跳过…"
           }
         }
@@ -7263,6 +9711,30 @@
             "state": "translated",
             "value": "撤销此更改"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo this change"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo this change"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo this change"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "撤销此更改"
+          }
         }
       }
     },
@@ -7278,6 +9750,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "撤销此更改？"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo this change?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo this change?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo this change?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "撤销此更改？"
           }
         }
@@ -7297,6 +9793,30 @@
             "state": "translated",
             "value": "群组将恢复到此更改之前的状态。已应用此更改的成员设备需要重新加入群组。这会自动进行，但可能需要一些时间。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The group goes back to how it was before this change. Members whose devices already applied it must rejoin the group. This happens by itself but can take a while."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "群组将恢复到此更改之前的状态。已应用此更改的成员设备需要重新加入群组。这会自动进行，但可能需要一些时间。"
+          }
         }
       }
     },
@@ -7312,6 +9832,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "撤销"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "撤销"
           }
         }
@@ -7331,6 +9875,30 @@
             "state": "translated",
             "value": "正在撤销…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undoing…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undoing…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undoing…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在撤销…"
+          }
         }
       }
     },
@@ -7346,6 +9914,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "已撤销"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undone"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "已撤销"
           }
         }
@@ -7365,6 +9957,30 @@
             "state": "translated",
             "value": "%@ 撤销了一项更改"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ undid a change"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ undid a change"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ undid a change"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 撤销了一项更改"
+          }
         }
       }
     },
@@ -7380,6 +9996,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "此群组的历史记录出现了分叉。消息可能无法送达所有人。请告知管理员。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group's history has split. Messages may not reach everyone. Tell an admin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group's history has split. Messages may not reach everyone. Tell an admin."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group's history has split. Messages may not reach everyone. Tell an admin."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "此群组的历史记录出现了分叉。消息可能无法送达所有人。请告知管理员。"
           }
         }
@@ -7399,6 +10039,30 @@
             "state": "translated",
             "value": "本设备离开太久，正在重新加入群组。这段时间的消息无法在本设备上阅读。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device was away too long and is rejoining the group. Messages from that time can't be read here."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device was away too long and is rejoining the group. Messages from that time can't be read here."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device was away too long and is rejoining the group. Messages from that time can't be read here."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "本设备离开太久，正在重新加入群组。这段时间的消息无法在本设备上阅读。"
+          }
         }
       }
     },
@@ -7414,6 +10078,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "本设备的一项更改被拒绝，正在重新加入群组。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A change from this device was refused. It is rejoining the group."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A change from this device was refused. It is rejoining the group."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A change from this device was refused. It is rejoining the group."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "本设备的一项更改被拒绝，正在重新加入群组。"
           }
         }
@@ -7433,6 +10121,30 @@
             "state": "translated",
             "value": "本设备无法应用一项群组更改，正在重新加入群组。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device couldn't apply a group change. It is rejoining the group."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device couldn't apply a group change. It is rejoining the group."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device couldn't apply a group change. It is rejoining the group."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "本设备无法应用一项群组更改，正在重新加入群组。"
+          }
         }
       }
     },
@@ -7448,6 +10160,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "本设备的入群邀请已过期，正在重新加入群组。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device's invitation to the group expired. It is rejoining the group."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device's invitation to the group expired. It is rejoining the group."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device's invitation to the group expired. It is rejoining the group."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "本设备的入群邀请已过期，正在重新加入群组。"
           }
         }
@@ -7467,6 +10203,30 @@
             "state": "translated",
             "value": "本设备丢失了此群组的密钥。请在你的另一台设备上打开此群组，或请群成员重新发送邀请。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device lost its keys for this group. Open the group on your other device, or ask a member to send a new invite."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "本设备丢失了此群组的密钥。请在你的另一台设备上打开此群组，或请群成员重新发送邀请。"
+          }
         }
       }
     },
@@ -7482,6 +10242,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "本设备需要重新加入群组才能阅读新消息。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device needs to rejoin the group to read new messages."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device needs to rejoin the group to read new messages."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This device needs to rejoin the group to read new messages."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "本设备需要重新加入群组才能阅读新消息。"
           }
         }
@@ -7519,6 +10303,66 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld messages can't be read on this device."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld message can't be read on this device."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld messages can't be read on this device."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld messages can't be read on this device."
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld messages can't be read on this device."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld 条消息无法在本设备上阅读。"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -7534,6 +10378,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "查看"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Show"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Show"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Show"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "查看"
           }
         }
@@ -7571,6 +10439,66 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld messages can't be read on this device"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld message can't be read on this device"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld messages can't be read on this device"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld messages can't be read on this device"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld messages can't be read on this device"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld 条消息无法在本设备上阅读"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -7586,6 +10514,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "只有在某位成员的设备或智能体在线时，新成员才能加入。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "New members can join only while a member's device or an agent is online."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "New members can join only while a member's device or an agent is online."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "New members can join only while a member's device or an agent is online."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "只有在某位成员的设备或智能体在线时，新成员才能加入。"
           }
         }
@@ -7605,6 +10557,30 @@
             "state": "translated",
             "value": "群组节点行为异常。消息可能会延迟。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The group's node is behaving unusually. Messages may be delayed."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The group's node is behaving unusually. Messages may be delayed."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "The group's node is behaving unusually. Messages may be delayed."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "群组节点行为异常。消息可能会延迟。"
+          }
         }
       }
     },
@@ -7620,6 +10596,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "成员设备拒绝了最近一次群组更改。撤销之前，群组无法再进行更改。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Members' devices refused the latest group change. The group can't change again until it's undone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Members' devices refused the latest group change. The group can't change again until it's undone."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Members' devices refused the latest group change. The group can't change again until it's undone."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "成员设备拒绝了最近一次群组更改。撤销之前，群组无法再进行更改。"
           }
         }
@@ -7639,6 +10639,30 @@
             "state": "translated",
             "value": "撤销该更改"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo the change"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo the change"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Undo the change"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "撤销该更改"
+          }
         }
       }
     },
@@ -7656,6 +10680,30 @@
             "state": "translated",
             "value": "此群组报告了一个问题。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group reported a problem."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group reported a problem."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "This group reported a problem."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此群组报告了一个问题。"
+          }
         }
       }
     },
@@ -7671,6 +10719,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "隐藏"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hide"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hide"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hide"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "隐藏"
           }
         }
@@ -7708,6 +10780,66 @@
               }
             }
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "many": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld more alerts"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld more alert"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld more alerts"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld more alerts"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld more alerts"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "另有 %lld 条提醒"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -7723,6 +10855,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "你可以在桌面端添加智能体，让群组随时可以加入。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You can add an agent from your desktop to keep the group open for joins."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You can add an agent from your desktop to keep the group open for joins."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "You can add an agent from your desktop to keep the group open for joins."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "你可以在桌面端添加智能体，让群组随时可以加入。"
           }
         }
@@ -7742,6 +10898,30 @@
             "state": "translated",
             "value": "获取邀请链接"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get invite link"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get invite link"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Get invite link"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "获取邀请链接"
+          }
         }
       }
     },
@@ -7757,6 +10937,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "今天还可发送 %1$lld 条消息，共 %2$lld 条"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$lld of %2$lld messages left today"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$lld of %2$lld messages left today"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$lld of %2$lld messages left today"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "今天还可发送 %1$lld 条消息，共 %2$lld 条"
           }
         }
@@ -7776,6 +10980,30 @@
             "state": "translated",
             "value": "第一天：还可发送 %1$lld 条消息，共 %2$lld 条"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "First day: %1$lld of %2$lld messages left"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "First day: %1$lld of %2$lld messages left"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "First day: %1$lld of %2$lld messages left"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "第一天：还可发送 %1$lld 条消息，共 %2$lld 条"
+          }
         }
       }
     },
@@ -7791,6 +11019,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "本设备今天还可进行 %1$lld 次群组更改，共 %2$lld 次"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$lld of %2$lld group changes left today on this device"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$lld of %2$lld group changes left today on this device"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$lld of %2$lld group changes left today on this device"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "本设备今天还可进行 %1$lld 次群组更改，共 %2$lld 次"
           }
         }
@@ -7810,6 +11062,30 @@
             "state": "translated",
             "value": "%@ 重置"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Resets %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Resets %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Resets %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 重置"
+          }
         }
       }
     },
@@ -7827,6 +11103,30 @@
             "state": "translated",
             "value": "为保护隐私，消息会随机延迟片刻后发出。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages are sent with a short random delay for privacy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages are sent with a short random delay for privacy."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages are sent with a short random delay for privacy."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "为保护隐私，消息会随机延迟片刻后发出。"
+          }
         }
       }
     },
@@ -7842,6 +11142,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "你现在发送的消息将在 %@ 左右发出。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages you send now go out around %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages you send now go out around %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Messages you send now go out around %@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "你现在发送的消息将在 %@ 左右发出。"
           }
         }

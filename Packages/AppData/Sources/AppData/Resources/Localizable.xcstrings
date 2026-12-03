@@ -8845,6 +8845,30 @@
             "state": "translated",
             "value": "身份已更改"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Identity changed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Identity changed"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Identity changed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "身份已更改"
+          }
         }
       }
     },
@@ -8860,6 +8884,30 @@
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
+            "value": "消息未发送。请先查看新身份再发送。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Message not sent. Review the new identity before sending."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Message not sent. Review the new identity before sending."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Message not sent. Review the new identity before sending."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "消息未发送。请先查看新身份再发送。"
           }
         }

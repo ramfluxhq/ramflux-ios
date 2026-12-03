@@ -38,5 +38,7 @@
 	<string>Buscar chats</string>
 	<key>conversations.time.yesterday</key>
 	<string>Ayer</string>
+	<key>identity.state.changed</key>
+	<string>Identity changed</string>
 </dict>
 </plist>

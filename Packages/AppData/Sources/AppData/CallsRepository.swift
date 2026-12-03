@@ -21,7 +21,7 @@ public protocol CallsRepository: Sendable {
     func signal(account: String, attempt: CallSignalAttempt) async -> RepositoryResult<CallRecord>
     /// `call.invite` for a direct conversation (voice only in the SDK today).
     func start(account: String, conversation: String) async -> RepositoryResult<CallRecord>
-    /// Media for an active call. The core denies `call.media.session` export over the C ABI, so
+    /// Media for an active call. The core keeps media keys inside the SDK engine over the C ABI, so
     /// this reports media as unavailable until a host engine is wired to the SDK's media control.
     func connectMedia(account: String, call: CallRecord) async -> RepositoryResult<Void>
     func control(_ control: CallMediaControl, callID: String) async -> RepositoryResult<Void>

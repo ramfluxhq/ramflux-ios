@@ -126,7 +126,7 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
         .failure(.unavailable)
     }
     public func refresh(account: String, groupID: String?) async -> Result<[MlsRefreshRow], MlsGroupError> {
-        // W: SDKOperation.groupRefresh after the pin (renamed from group.read), body {group_id?}; parse with MlsGroupParsing.refresh.
+        // W: SDKOperation.groupRefresh after the pin, body {group_id?}; parse with MlsGroupParsing.refresh.
         .failure(.unavailable)
     }
     public func markRead(account: String, groupID: String, logSeq: Int64) async -> Result<MlsReadState, MlsGroupError> {

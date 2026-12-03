@@ -280,6 +280,10 @@
 	<string>이곳에서는 자동 삭제 메시지를 사용할 수 없습니다.</string>
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>사용할 수 없음</string>
+	<key>refusal.identity_change_pending</key>
+	<string>Message not sent. Review the new identity before sending.</string>
+	<key>refusal.identity_change_pending.title</key>
+	<string>Identity changed</string>
 	<key>refusal.internal</key>
 	<string>문제가 발생했습니다. 다시 시도하세요.</string>
 	<key>refusal.internal.title</key>

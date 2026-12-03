@@ -74,5 +74,131 @@
 			<string>Mensaje no enviado con %lld archivos adjuntos</string>
 		</dict>
 	</dict>
+	<key>group.send.rateLimited.firstDay</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>New members can send %lld messages on their first day.</string>
+			<key>one</key>
+			<string>New members can send %lld message on their first day.</string>
+			<key>other</key>
+			<string>New members can send %lld messages on their first day.</string>
+		</dict>
+	</dict>
+	<key>group.timeline.joinedMany</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%1$@ and %2$lld others joined</string>
+			<key>one</key>
+			<string>%1$@ and %2$lld other joined</string>
+			<key>other</key>
+			<string>%1$@ and %2$lld others joined</string>
+		</dict>
+	</dict>
+	<key>group.timeline.leftMany</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%1$@ and %2$lld others left</string>
+			<key>one</key>
+			<string>%1$@ and %2$lld other left</string>
+			<key>other</key>
+			<string>%1$@ and %2$lld others left</string>
+		</dict>
+	</dict>
+	<key>group.timeline.undecryptable</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld messages can't be read on this device</string>
+			<key>one</key>
+			<string>%lld message can't be read on this device</string>
+			<key>other</key>
+			<string>%lld messages can't be read on this device</string>
+		</dict>
+	</dict>
+	<key>group.warning.more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld more alerts</string>
+			<key>one</key>
+			<string>%lld more alert</string>
+			<key>other</key>
+			<string>%lld more alerts</string>
+		</dict>
+	</dict>
+	<key>group.warning.undecryptable</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld messages can't be read on this device.</string>
+			<key>one</key>
+			<string>%lld message can't be read on this device.</string>
+			<key>other</key>
+			<string>%lld messages can't be read on this device.</string>
+		</dict>
+	</dict>
+	<key>security.devices</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld devices</string>
+			<key>one</key>
+			<string>%lld device</string>
+			<key>other</key>
+			<string>%lld devices</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -8,7 +8,7 @@ import RFDesign
 import FeatureAppShell
 import FeatureChat
 import FeatureConversations
-import FeatureGroups
+import FeatureMlsGroups
 import FeatureAgents
 import FeatureOnboarding
 import FeatureSettings
@@ -95,11 +95,11 @@ final class ShellBoardCaptureTests: XCTestCase {
             case "MOB-B02", "MOB-B02E":
                 ChatScreen(state: BoardFixtures.chat(board, language), onAction: { _ in })
             case "MOB-C01":
-                phone(.groups, GroupsScreen(state: BoardFixtures.groups(language), onAction: { _ in }))
+                phone(.groups, MlsGroupsScreen(model: BoardFixtures.groups(language)))
             case "MOB-D01":
                 phone(.agents, AgentsScreen(state: BoardFixtures.agents(language), onAction: { _ in }))
             case "MOB-C15":
-                phone(.groups, GroupsScreen(state: BoardFixtures.groupsNoneYet(), onAction: { _ in }))
+                phone(.groups, MlsGroupsScreen(model: BoardFixtures.groupsNoneYet()))
             case "MOB-D20":
                 phone(.agents, AgentsScreen(state: AgentsState(), onAction: { _ in }))
             case "MOB-G01":

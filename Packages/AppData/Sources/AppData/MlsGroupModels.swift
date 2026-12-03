@@ -412,7 +412,7 @@ public enum MlsGroupEvent: Equatable, Sendable {
     case ignored
 }
 
-/// Why a group is read-only (S13): the composer is removed and neither `group.send` nor `group.read` is called.
+/// Why a group is read-only (S13): the composer is removed and neither `group.send` nor `group.mark_read` is called.
 /// `group.refresh` rows.
 public struct MlsRefreshRow: Equatable, Sendable { public let groupID: String; public let lastLogSeq: Int64; public let newPosts: Int; public init(groupID: String, lastLogSeq: Int64, newPosts: Int) { self.groupID = groupID; self.lastLogSeq = lastLogSeq; self.newPosts = newPosts } }
 

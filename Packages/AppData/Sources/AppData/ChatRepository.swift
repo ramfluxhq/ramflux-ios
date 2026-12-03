@@ -171,7 +171,6 @@ public struct NativeChatRepository: ChatRepository {
     private let background: any MediaBackgroundAssertion
     private let transients: (any ChatTransientSource)?
     private let devices = OwnDeviceCache()
-    private let groupPositions = GroupReadPositions()
     private let everyoneDeletes = EveryoneDeleteMemory()
     /// Internal so tests can drive the lock gate of the engine directly.
     let media: ChatMediaEngine
@@ -201,10 +200,6 @@ public struct NativeChatRepository: ChatRepository {
     public func unavailable(_ capability: ChatCapability) -> AppFailure { ChatUnavailable.failure(capability) }
     public func messages(account: String, conversation: String, before: MessageCursor?) async -> RepositoryResult<MessageWindowPage> {
         guard Self.identity(conversation) else { return .failure(.invalidInput) }
-        if let group = GroupConversationID.group(of: conversation) {
-            do { return .success(try await GroupTimeline.page(try await gateway.call(.groupHistory, account: account, body: GroupTimeline.request(group: group, before: before)), readPositions: groupPositions, group: group)) }
-            catch { return .failure(AppFailure.map(error)) }
-        }
         do {
             var body: [String: JSONValue] = ["conversation_id": .string(conversation), "read_model": .bool(true), "limit": .number(Double(Self.pageSize))]
             if let before { body["before_order_key"] = before.value }
@@ -215,8 +210,6 @@ public struct NativeChatRepository: ChatRepository {
     }
     public func changes(account: String, conversation: String, after: UInt64) async -> RepositoryResult<MessageChangeBatch> {
         guard Self.identity(conversation) else { return .failure(.invalidInput) }
-        // A group timeline has no change journal: the chat reads its newest page again.
-        if GroupConversationID.group(of: conversation) != nil { return .failure(.resyncRequired) }
         do {
             let body: JSONValue = .object(["conversation_id": .string(conversation), "after_sequence": .unsigned(after), "limit": .number(Double(Self.pageSize))])
             let batch = try MessagePage.changes(body: try await gateway.call(.messageRead, account: account, body: body), conversation: conversation)
@@ -228,9 +221,6 @@ public struct NativeChatRepository: ChatRepository {
         guard Self.usableText(text), Self.identity(conversation), Self.identity(operationID) else { return .failure(.invalidInput) }
         return await sends.run(scope: Self.scope(account, conversation), arguments: text, operationID: operationID) { [gateway] in
         do {
-            if let group = GroupConversationID.group(of: conversation) {
-                return .success(try GroupTimeline.outcome(try await gateway.call(.groupSend, account: account, body: .object(["group_id": .string(group), "text": .string(text)]), operationID: operationID)))
-            }
             let body = try await gateway.call(.conversationSend, account: account, body: .object(["conversation_id": .string(conversation), "text": .string(text)]), operationID: operationID)
             return .success(try Self.outcome(body, conversation: conversation))
         } catch { return .failure(AppFailure.map(error)) }
@@ -250,8 +240,6 @@ public struct NativeChatRepository: ChatRepository {
         return .success(await flushOutbox(account: account, conversation: conversation))
     }
     public func enqueueMedia(account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String) async -> RepositoryResult<[SendOutcome]> {
-        // Group files go through `group.send` with group prepares, which batch GROUP-MLS-UI brings.
-        if GroupConversationID.group(of: conversation) != nil { return .failure(Self.groupUnavailable) }
         guard Self.identity(conversation), Self.identity(operationID), caption.utf8.count <= 65_536, groupID.map(Self.identity) ?? true,
               (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
         let outbox = media.store.outbox(account).standardizedFileURL.path
@@ -640,11 +628,6 @@ public struct NativeChatRepository: ChatRepository {
     }
     public func markRead(account: String, conversation: String, message: String) async -> RepositoryResult<Void> {
         guard Self.identity(conversation), Self.identity(message) else { return .failure(.invalidInput) }
-        if let group = GroupConversationID.group(of: conversation) {
-            guard let sequence = await groupPositions.position(group: group, post: message) else { return .success(()) }
-            do { _ = try await gateway.call(.groupMarkRead, account: account, body: .object(["group_id": .string(group), "log_seq": .unsigned(sequence)])); return .success(()) }
-            catch { return .failure(AppFailure.map(error)) }
-        }
         do {
             let reader = try await devices.device(account: account) { [gateway] in try ProxyGateway.text(try await gateway.call(.accountStatus, account: account), "device_id") }
             let body = try await gateway.call(.messageReceiptRead, account: account, body: .object(["conversation_id": .string(conversation), "message_id": .string(message), "reader_id": .string(reader)]))
@@ -654,8 +637,6 @@ public struct NativeChatRepository: ChatRepository {
     }
     public func setTyping(account: String, conversation: String, isGroup: Bool, active: Bool) async -> RepositoryResult<Void> {
         guard Self.identity(conversation) else { return .failure(.invalidInput) }
-        // MLS groups carry no typing indicator; it is best effort, so nothing is sent.
-        if GroupConversationID.group(of: conversation) != nil { return .success(()) }
         let operation = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
         do {
             if active, !isGroup { try await focus(account: account, conversation: .string(conversation)) }
@@ -696,8 +677,6 @@ public struct NativeChatRepository: ChatRepository {
     }
     public func setMuted(account: String, conversation: String, muted: Bool, operationID: String) async -> RepositoryResult<Bool> {
         guard Self.identity(conversation), Self.identity(operationID) else { return .failure(.invalidInput) }
-        // A group's push preference is `group.settings.set`, which batch GROUP-MLS-UI brings.
-        if GroupConversationID.group(of: conversation) != nil { return .failure(Self.groupUnavailable) }
         do {
             let body: JSONValue = muted ? .object(["conversation_id": .string(conversation)]) : .object(["conversation_id": .string(conversation), "unmute": .bool(true)])
             let result = try await gateway.call(.conversationMute, account: account, body: body, operationID: operationID)
@@ -798,8 +777,6 @@ public struct NativeChatRepository: ChatRepository {
     private func mutate(_ operation: SDKOperation, account: String, conversation: String, message: String, operationID: String, text: String?, extra: [String: JSONValue], states: Set<String>) async -> RepositoryResult<Void> {
         guard Self.identity(conversation), Self.identity(message), Self.identity(operationID) else { return .failure(.invalidInput) }
         if let text, !Self.usableText(text) { return .failure(.invalidInput) }
-        // Edits, replies, reactions and deletes of group posts are MLS calls of batch GROUP-MLS-UI.
-        if GroupConversationID.group(of: conversation) != nil { return .failure(Self.groupUnavailable) }
         var body: [String: JSONValue] = ["conversation_id": .string(conversation), "message_id": .string(message)]
         if let text { body["text"] = .string(text) }
         for (key, value) in extra { body[key] = value }
@@ -818,8 +795,6 @@ public struct NativeChatRepository: ChatRepository {
         }
     }
     static let pageSize = 50
-    /// The refusal of a group chat action whose MLS call this build does not make yet.
-    static let groupUnavailable = AppFailure.unavailableResource("groups.unavailable.build")
     static let directoryPages = 100
     private static func scope(_ account: String, _ conversation: String) -> String { account + "\u{0}" + conversation }
     static func outcome(_ body: JSONValue, conversation: String) throws -> SendOutcome {

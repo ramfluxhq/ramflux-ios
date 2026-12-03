@@ -14,7 +14,7 @@ import FeatureDelivery
 import FeatureTasks
 import FeatureAgents
 import FeatureCalls
-import FeatureGroups
+import FeatureMlsGroups
 import RFDesign
 
 @main struct RamfluxApp: App {
@@ -47,8 +47,8 @@ import RFDesign
                 case .calls(let conversation):
                     if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(CallsHost(coordinator: composition.calls(account: account, conversation: conversation))) }
                     else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
-                case .groupConversation(let id, let group, let title):
-                    if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(ChatHost(coordinator: composition.chat(account: account, conversation: id, group: group, title: title))) }
+                case .groupConversation(_, let group, _):
+                    if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MlsGroupChatHost(model: composition.mlsGroups(account: account).chat(group))) }
                     else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
                 case .conversation(let id):
                     if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(ChatHost(coordinator: composition.chat(account: account, conversation: id))) }

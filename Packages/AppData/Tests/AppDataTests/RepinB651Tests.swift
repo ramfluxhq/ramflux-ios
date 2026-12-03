@@ -5,53 +5,13 @@ import Testing
 import RamfluxCore
 @testable import AppData
 
-/// Behaviour that changed with the MLS core: group chats on `group.*`, PRX history erase, typed refusals, built-in nodes.
+/// Behaviour that landed with the b651 core pin: PRX history erase, typed refusals, built-in nodes.
 @Suite(.timeLimit(.minutes(1))) struct RepinB651Tests {
     /// `RepositoryResult<Void>` is not Equatable: its failure, or nil for a success.
     private func failure(_ result: RepositoryResult<Void>) -> AppFailure? { if case .failure(let failure) = result { failure } else { nil } }
     private func chat(_ handler: @escaping @Sendable (CoreRequest) throws -> JSONValue) -> (NativeChatRepository, ProxyTransport) {
         let transport = ProxyTransport(handler), client = RamfluxClient(transport: transport)
         return (NativeChatRepository(client: client, updates: NativeUpdateSource(client: client), mediaRoot: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), pause: { _ in }), transport)
-    }
-    private static func post(_ sequence: UInt64?, _ id: String, text: String, own: Bool = false, state: String = "visible") -> JSONValue {
-        .object(["log_seq": sequence.map(JSONValue.unsigned) ?? .null, "appended_at": sequence.map { .unsigned(1_700_000_000_000 + $0) } ?? .null, "kind": .string("text"), "post_id": .string(id),
-                 "author": .object(["anchor": .string(own ? "me" : "peer"), "display": own ? .null : .string("Peer"), "is_me": .bool(own)]), "body": .string(text), "mentions": .array([]), "state": .string(state)])
-    }
-    @Test func groupChatReadsHistoryNewestFirstAndPagesByLogPosition() async throws {
-        let (repository, transport) = chat { request in
-            #expect(request.method == "group.history"); #expect(request.body["group_id"] == .string("g"))
-            if request.body["before_log_seq"] == .unsigned(5) { return .object(["posts": .array([Self.post(4, "p4", text: "older")]), "more": .bool(false)]) }
-            return .object(["posts": .array([Self.post(5, "p5", text: "first"),
-                                             .object(["log_seq": .unsigned(6), "kind": .string("membership"), "changes": .array([])]),
-                                             Self.post(7, "p7", text: "gone", state: "deleted"), Self.post(nil, "p8", text: "unsent", own: true, state: "pending")]),
-                            "floor_log_seq": .unsigned(1), "last_log_seq": .unsigned(7), "more": .bool(true)])
-        }
-        guard case .success(let page) = await repository.messages(account: "a", conversation: "mls-group:g", before: nil) else { Issue.record("page failed"); return }
-        #expect(page.records.map(\.id) == ["p8", "p7", "p5"]); #expect(page.snapshotSequence == nil)
-        #expect(page.records[0].isOwn == true); #expect(page.records[1].kind == .deleted); #expect(page.records[2].kind == .text("first")); #expect(page.records[2].sender == "Peer")
-        guard case .success(let older) = await repository.messages(account: "a", conversation: "mls-group:g", before: page.nextBefore) else { Issue.record("older failed"); return }
-        #expect(older.records.map(\.id) == ["p4"]); #expect(older.nextBefore == nil)
-        #expect(await repository.changes(account: "a", conversation: "mls-group:g", after: 0) == .failure(.resyncRequired))
-        #expect(transport.calls.withLock { $0.allSatisfy { $0.method == "group.history" } })
-    }
-    @Test func groupChatSendsWithGroupSendAndMarksReadByLogPosition() async {
-        let (repository, transport) = chat { request in
-            switch request.method {
-            case "group.send":
-                #expect(request.body["group_id"] == .string("g")); #expect(request.body["text"] == .string("hello")); #expect(request.operationID?.rawValue == "op")
-                return .object(["post_id": .string("p9"), "state": .string("queued"), "params": .object(["reason": .string("catching_up")])])
-            case "group.history": return .object(["posts": .array([Self.post(5, "p5", text: "hi")]), "more": .bool(false)])
-            case "group.mark_read":
-                #expect(request.body["log_seq"] == .unsigned(5))
-                return .object(["read_log_seq": .unsigned(5), "unread": .number(0), "unread_mentions": .number(0)])
-            default: Issue.record("unexpected \(request.method)"); return .object([:])
-            }
-        }
-        #expect(await repository.send(account: "a", conversation: "mls-group:g", text: "hello", operationID: "op") == .success(SendOutcome(messageID: "p9", state: .submitted)))
-        _ = await repository.messages(account: "a", conversation: "mls-group:g", before: nil)
-        #expect(failure(await repository.markRead(account: "a", conversation: "mls-group:g", message: "p5")) == nil)
-        #expect(failure(await repository.edit(account: "a", conversation: "mls-group:g", message: "p5", text: "x", expectedRevision: 0, operationID: "edit")) == .unavailableResource("groups.unavailable.build"))
-        #expect(!transport.calls.withLock { $0.contains { $0.method.hasPrefix("conversation.") || $0.method.hasPrefix("message.") } })
     }
     @Test func historyEraseEventsParseAndAggregate() {
         let body: JSONValue = .object(["conversation_id": .string("c"), "agent_id": .null, "attempt": .number(2), "state": .string("in_progress")])

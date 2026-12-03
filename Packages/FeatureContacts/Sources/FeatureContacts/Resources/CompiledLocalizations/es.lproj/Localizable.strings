@@ -10,8 +10,6 @@
 	<string>Añadir</string>
 	<key>contacts.add.address</key>
 	<string>Dirección de cuenta, @usuario o tarjeta de contacto</string>
-	<key>contacts.add.notVerifiedNote</key>
-	<string>Una solicitud no verifica la otra cuenta.</string>
 	<key>contacts.add.send</key>
 	<string>Enviar solicitud de contacto</string>
 	<key>contacts.add.title</key>
@@ -24,8 +22,6 @@
 	<string>¿Eliminar este contacto? Podrás volver a añadirlo más tarde con una nueva solicitud.</string>
 	<key>contacts.change.confirm.unblock</key>
 	<string>¿Desbloquear este contacto? Podrá volver a contactar contigo.</string>
-	<key>contacts.change.confirm.verify</key>
-	<string>¿Marcar este número de seguridad como verificado? Confírmalo solo si todas las cifras coincidieron por un canal de confianza.</string>
 	<key>contacts.decision.applying</key>
 	<string>Aplicando decisión</string>
 	<key>contacts.decision.confirmAccept</key>
@@ -60,18 +56,12 @@
 	<string>Bloqueado</string>
 	<key>contacts.profile.missing</key>
 	<string>Este contacto no está disponible. Actualiza tus contactos.</string>
-	<key>contacts.profile.notVerified</key>
-	<string>Identidad no verificada</string>
 	<key>contacts.profile.remove</key>
 	<string>Eliminar contacto</string>
 	<key>contacts.profile.title</key>
 	<string>Contacto</string>
 	<key>contacts.profile.unblock</key>
 	<string>Desbloquear contacto</string>
-	<key>contacts.profile.verified</key>
-	<string>Identidad verificada</string>
-	<key>contacts.profile.viewSafety</key>
-	<string>Ver número de seguridad</string>
 	<key>contacts.reconcile</key>
 	<string>Comprobar la acción de contacto original</string>
 	<key>contacts.request.accept</key>
@@ -92,22 +82,6 @@
 	<string>Aquí aparecerán las solicitudes para esta cuenta.</string>
 	<key>contacts.requests.empty.title</key>
 	<string>No hay solicitudes</string>
-	<key>contacts.safety.compareInstructions</key>
-	<string>Compara este número por otro canal de confianza.</string>
-	<key>contacts.safety.identityChanged</key>
-	<string>La identidad ha cambiado. Compara de nuevo el número completo.</string>
-	<key>contacts.safety.markCompared</key>
-	<string>He comparado este número</string>
-	<key>contacts.safety.notVerified</key>
-	<string>No verificado</string>
-	<key>contacts.safety.title</key>
-	<string>Número de seguridad</string>
-	<key>contacts.safety.unavailable</key>
-	<string>Los detalles de seguridad no están disponibles para este contacto.</string>
-	<key>contacts.safety.verified</key>
-	<string>Verificado</string>
-	<key>contacts.safety.verifiedNote</key>
-	<string>Has marcado este número como verificado. Si la identidad cambia, se te pedirá que vuelvas a comparar.</string>
 	<key>contacts.sent.title</key>
 	<string>Solicitudes enviadas</string>
 	<key>contacts.strangers.batch</key>
