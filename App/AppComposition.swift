@@ -474,7 +474,7 @@ import Push
         if let mode = DebugWakeInjector.mode(userInfo: userInfo) { await runDebugWake(mode, payload: WakePayload(userInfo: userInfo)); return .newData }
         #endif
         let output = await WakeHost.processor().process(payload: WakePayload(userInfo: userInfo), original: nil, source: .remoteNotification)
-        if let account = unlockedAccount, case .message = output.result {
+        if let account = unlockedAccount, case .showGeneric(.message) = output.result {
             Task { [mls = mlsSession(account: account)] in await mls.refreshAll() }
         }
         // Only a clear acts here (it removes the generic notification); there is nothing to fetch for a background push.
@@ -518,9 +518,8 @@ import Push
             case .willAppLock:
                 // "Lock now" engages the app lock: every account open in the chat is sealed.
                 await MainActor.run { self?.accountLocked() }
-                if let accounts = await MainActor.run(body: { self.map { Array($0.mlsSessions.keys) } ?? [] }) {
-                    for account in accounts { await self?.clearMlsSession(account, forget: false) }
-                }
+                let accounts = await MainActor.run(body: { self.map { Array($0.mlsSessions.keys) } ?? [] })
+                for account in accounts { await self?.clearMlsSession(account, forget: false) }
                 await chatLifecycle.seal(chat: chat).value
                 ImagePipeline.shared.purge()
             case .willLeave(let account):
