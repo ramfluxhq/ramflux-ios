@@ -50,7 +50,7 @@ public struct NativeAgentsRepository: AgentsRepository {
         let response = failure.response?["error"]
         let code = failure.reasonCode ?? failure.typedName ?? failure.reason ?? response?["code"]?.string
         guard code == "field_invalid" else { return AppFailure.map(error) }
-        let text = [response?["message"]?.string, response?["details"]?["field"]?.string, response?["details"]?["detail"]?.string].compactMap { $0 }.joined(separator: " ")
+        let text = [response?["message"]?.string, response?["details"]?["field"]?.string, response?["details"]?["message"]?.string, response?["details"]?["detail"]?.string].compactMap { $0 }.joined(separator: " ")
         // Longest keys first, so `profile.display_name` is not read as another key it contains.
         let fields: [(key: String, refusal: String)] = [("profile.display_name", "prx_field_invalid_name"), ("profile.description", "prx_field_invalid_description"),
                                                         ("profile.avatar", "prx_field_invalid_avatar"), ("system_prompt", "prx_field_invalid_system_prompt")]

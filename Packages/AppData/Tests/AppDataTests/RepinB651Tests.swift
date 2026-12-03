@@ -83,7 +83,7 @@ import RamfluxCore
         #expect(AppFailure.pairing(.credentialInputRefused).message(locale: Locale(identifier: "en")) == "Input was cancelled or refused; try again.")
     }
     @Test func personaFieldInvalidNamesOnlyKnownFields() {
-        func refusal(_ message: String) -> AppFailure { NativeAgentsRepository.personaFailure(CoreFailure(code: 9, effect: .refused, reasonCode: "field_invalid", response: .object(["error": .object(["code": .string("field_invalid"), "message": .string(message)])]))) }
+        func refusal(_ message: String) -> AppFailure { NativeAgentsRepository.personaFailure(CoreFailure(code: 9, effect: .refused, reasonCode: "field_invalid", response: .object(["error": .object(["code": .string("field_invalid"), "message": .string("field_invalid"), "details": .object(["cause": .string("field_invalid"), "message": .string(message)])])]))) }
         #expect(refusal("profile.display_name must not look like a key") == .typedRefusal("prx_field_invalid_name"))
         #expect(refusal("system_prompt rejected") == .typedRefusal("prx_field_invalid_system_prompt"))
         #expect(refusal("profile.description") == .typedRefusal("prx_field_invalid_description"))
