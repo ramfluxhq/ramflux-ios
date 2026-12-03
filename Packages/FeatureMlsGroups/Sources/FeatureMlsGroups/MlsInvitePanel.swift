@@ -123,7 +123,7 @@ public struct MlsInvitePanel: View {
             if invite.revoked { badge("group.invite.revoked", "mls-invite-badge-revoked-" + invite.inviteID) }
             else if expired { badge("group.invite.expired", "mls-invite-badge-expired-" + invite.inviteID) }
             else if model.invites.revoking.contains(invite.inviteID) { ProgressView().controlSize(.small) }
-            else { Button(FeatureMlsGroupsStrings.text("group.invite.revoke", locale: locale)) { revokeTarget = invite.inviteID }.rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-invite-revoke-" + invite.inviteID) }
+            else if model.canInvite { Button(FeatureMlsGroupsStrings.text("group.invite.revoke", locale: locale)) { revokeTarget = invite.inviteID }.rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-invite-revoke-" + invite.inviteID) }
         }
     }
     private func badge(_ key: String, _ id: String) -> some View {

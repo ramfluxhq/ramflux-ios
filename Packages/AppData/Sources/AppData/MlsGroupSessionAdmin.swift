@@ -563,7 +563,7 @@ extension MlsGroupSession {
         }
         return result
     }
-    /// Resets a hosted agent's shared group history (`PRX-58` `/new` contract, admin/owner/agent-owner only).
+    /// Resets a hosted agent's shared group history (`/new` contract, admin/owner/agent-owner only).
     @discardableResult public func resetGroupAgent(_ group: String, agentAnchor: String) async -> String? {
         await send(group, text: "/new", replyTo: nil, mentions: [agentAnchor])
     }

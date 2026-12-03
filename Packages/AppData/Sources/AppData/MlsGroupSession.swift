@@ -299,7 +299,12 @@ public actor MlsGroupSession {
             // A name or switch an event confirmed after this read was issued is newer than the read: keep the event's value.
             let kept = mark.settingsEvents != (admin.settingsEvents[group] ?? 0) ? groups[group] : nil
             groups[group] = info.with(lastActivityAt: max(info.lastActivityAt, groups[group]?.lastActivityAt ?? 0), name: kept?.name, approval: kept?.approval)
-            adminApplyInfo(info, group: group, mark: mark)
+            if info.state == .dissolved {
+                timelines[group]?.readOnly = .dissolved(by: info.owner, closerReason: info.closerReason)
+                adminDropGroup(group)
+            } else {
+                adminApplyInfo(info, group: group, mark: mark)
+            }
             changed(); return nil
         case .failure(let error):
             if error == .notMember, timelines[group] != nil, timelines[group]?.readOnly == nil { timelines[group]?.readOnly = .left; adminDropGroup(group); changed() }
@@ -419,6 +424,9 @@ public actor MlsGroupSession {
     }
     public func createInvite(_ group: String, maxUses: Int, ttlSeconds: Int) async {
         guard admitted, invites[group]?.creating != true else { return }
+        guard canAdmin(group) != nil else {
+            var next = invites[group] ?? MlsInviteSnapshot(); next.error = .notAdmin; invites[group] = next; changed(); return
+        }
         let token = epoch
         var snapshot = invites[group] ?? MlsInviteSnapshot()
         snapshot.creating = true; snapshot.error = nil; invites[group] = snapshot; changed()
@@ -435,6 +443,9 @@ public actor MlsGroupSession {
     /// "Revoked" shows only after the reply (S6).
     public func revokeInvite(_ group: String, inviteID: String) async {
         guard admitted, invites[group]?.revoking.contains(inviteID) != true else { return }
+        guard canAdmin(group) != nil else {
+            var next = invites[group] ?? MlsInviteSnapshot(); next.error = .notAdmin; invites[group] = next; changed(); return
+        }
         let token = epoch
         var snapshot = invites[group] ?? MlsInviteSnapshot()
         snapshot.revoking.insert(inviteID); snapshot.error = nil; invites[group] = snapshot; changed()
@@ -514,7 +525,13 @@ public actor MlsGroupSession {
             if let kept = evictedSend.removeValue(forKey: group) { store.pending = kept.pending; store.composerOffUntil = kept.composerOffUntil }
             timelines[group] = store
         }
-        if let info = groups[group], info.unread > 0 { groups[group] = info.with(unread: 0, unreadMentions: 0) }
+        if let info = groups[group] {
+            if info.unread > 0 { groups[group] = info.with(unread: 0, unreadMentions: 0) }
+            if info.state == .dissolved {
+                timelines[group]?.readOnly = .dissolved(by: info.owner, closerReason: info.closerReason)
+                adminDropGroup(group)
+            }
+        }
         changed()
         guard timelines[group]?.loaded != true else { return }
         await loadNewest(group)

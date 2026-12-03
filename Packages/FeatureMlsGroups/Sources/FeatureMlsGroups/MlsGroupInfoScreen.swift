@@ -140,7 +140,7 @@ public struct MlsGroupInfoScreen: View {
     /// A warning row repeats the banner text. The admission row also carries the hint for members of a group that is not read-only.
     @ViewBuilder private func warningRow(_ code: MlsWarningCode) -> some View {
         MlsBannerCard(severity: MlsBanner(kind: .warning(code)).severity, icon: MlsBanner(kind: .warning(code)).iconName, text: MlsChatText.warning(code, locale: locale), tag: "mls-warning-" + code.name) { EmptyView() }
-        if case .admissionNeedsOnline = code, model.readOnly == nil {
+        if case .admissionNeedsOnline = code, model.readOnly == nil, model.canInvite {
             VStack(alignment: .leading, spacing: 4) {
                 Button(MlsChatText.hintInvite(locale: locale), action: onInvites).buttonStyle(MlsButtonStyle(.banner)).accessibilityIdentifier("mls-hint-invite")
                 Text(MlsChatText.hintMobile(locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-hint-mobile")

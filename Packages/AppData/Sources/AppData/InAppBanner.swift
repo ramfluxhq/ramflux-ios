@@ -128,6 +128,7 @@ public struct InAppBanner: Identifiable, Sendable, Equatable, CustomStringConver
         switch record.kind {
         case .text(let text):
             guard record.attachments.isEmpty, let line = Self.line(text) else { return .other }
+            if let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)), case .groupJoin = AppRoute.parse(url) { return .other }
             return .text(preview: line)
         case .callHistory: return .call
         case .unsupported: return .other

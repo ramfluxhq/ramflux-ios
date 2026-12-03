@@ -114,7 +114,10 @@ public struct NativeConversationsRepository: ConversationsRepository {
     static func previewText(_ value: JSONValue?) -> String {
         guard let value, value != .null else { return "" }
         switch value["kind"]?.string {
-        case "text": return value["text"]?.string.map { $0.split(whereSeparator: \.isNewline).first.map(String.init) ?? "" } ?? ""
+        case "text":
+            let line = value["text"]?.string.map { $0.split(whereSeparator: \.isNewline).first.map(String.init) ?? "" } ?? ""
+            if let url = URL(string: line.trimmingCharacters(in: .whitespacesAndNewlines)), case .groupJoin = AppRoute.parse(url) { return "" }
+            return line
         case "attachment": return AppDataStrings.text("conversations.preview.attachment")
         case "unsupported": return AppDataStrings.text("chat.message.unsupported")
         default: return ""

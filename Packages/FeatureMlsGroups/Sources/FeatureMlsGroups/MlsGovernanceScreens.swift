@@ -123,7 +123,7 @@ public struct MlsOwnerLeaveSheet: View {
     }
 }
 
-/// Confirmation dialog for resetting a hosted agent's shared group history (`PRX-58` `/new` contract).
+/// Confirmation dialog for resetting a hosted agent's shared group history (`/new` contract).
 /// Visible ONLY to group owner, group admin, or the hosted agent's custodian.
 public struct MlsAgentResetSheet: View {
     @Environment(\.locale) private var locale
