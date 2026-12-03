@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Fix: use CoreMedia's `kCMBlockBufferBadPointerParameterErr` (instead of nonexistent `kCMBlockBufferParamErr`) in `IOSCallVideoDriver` (`CallVideoEngine.swift`), fixing iOS Simulator compilation failures in `compile-and-test` and `kit-evidence`.
 - 1:1 Video Calls over C ABI v2 (`ramflux_v2_video_submit/take/status`), `AVCaptureSession`, and `VideoToolbox` H.264 AVCC (iOS):
   - Added bounds-checked C ABI v2 video bridge `VideoBridgeHandle`, `VideoFrameMetadata`, `VideoFrameFlags`, and `VideoStreamStatus` in `RamfluxCore` (enforcing `struct_size`, `version == 1`, `reserved == 0`, `rotation 0..3`, `flags` `IDR = 1` / `CONFIG = 2`, and `<= 48,000` B AVCC access unit ceiling) with weak source-only stubs in `CUnavailableCore`.
   - Wired `video: Bool` on `call.invite` and `call.answer`, parsed optional `video_negotiated`, `local_video_enabled`, and `peer_video_enabled` fields on `CallRecord`, and added forward-compatible `call.media.set_video` signaling in `NativeCallsRepository`.

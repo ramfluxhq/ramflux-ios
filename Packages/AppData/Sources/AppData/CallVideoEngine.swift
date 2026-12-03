@@ -432,7 +432,7 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
         }
         var avccPayload = Data(count: totalLength)
         let copyStatus = avccPayload.withUnsafeMutableBytes { raw -> OSStatus in
-            guard let dest = raw.baseAddress else { return kCMBlockBufferParamErr }
+            guard let dest = raw.baseAddress else { return kCMBlockBufferBadPointerParameterErr }
             return CMBlockBufferCopyDataBytes(dataBuffer, atOffset: 0, dataLength: totalLength, destination: dest)
         }
         guard copyStatus == kCMBlockBufferNoErr else { return }
@@ -585,7 +585,7 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
             return nil
         }
         let copyStatus = avccSlices.withUnsafeBytes { raw in
-            guard let base = raw.baseAddress else { return kCMBlockBufferParamErr }
+            guard let base = raw.baseAddress else { return kCMBlockBufferBadPointerParameterErr }
             return CMBlockBufferReplaceDataBytes(with: base, blockBuffer: blockBuffer, offsetIntoDestination: 0, dataLength: length)
         }
         guard copyStatus == kCMBlockBufferNoErr else { return nil }
