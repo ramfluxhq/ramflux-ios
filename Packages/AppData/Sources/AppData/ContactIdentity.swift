@@ -122,9 +122,10 @@ public enum ContactIdentityParsing {
         guard state == .changed, let anchor = text(body["pending_anchor"]) ?? text(body["new_anchor"]) else { return IdentityRead(state: state) }
         return IdentityRead(state: state, change: IdentityChange(contact: contact, username: text(body["username"], limit: 256), previousAnchor: text(body["previous_anchor"]), newAnchor: anchor, aiFlag: body["ai_flag"] == .bool(true), seenAt: now))
     }
-    /// The body of `contact.identity_changed`; nil when it lacks the contact or the new anchor.
+    /// The body of `contact.identity_changed`; nil when it lacks the contact/username or the pending/new anchor.
     public static func change(_ body: JSONValue, now: Int64) -> IdentityChange? {
-        guard let contact = text(body["contact"], limit: 2048), let anchor = text(body["new_anchor"]) else { return nil }
+        guard let contact = text(body["contact"], limit: 2048) ?? text(body["username"], limit: 2048),
+              let anchor = text(body["pending_anchor"]) ?? text(body["new_anchor"]) else { return nil }
         return IdentityChange(contact: contact, username: text(body["username"], limit: 256), previousAnchor: text(body["previous_anchor"]), newAnchor: anchor, aiFlag: body["ai_flag"] == .bool(true), seenAt: now)
     }
     /// `conversation.security`.
@@ -134,6 +135,7 @@ public enum ContactIdentityParsing {
         case "ok": .ok
         case "pending": .pending
         case "re_established": .reEstablished
+        case "awaiting_primary_consent": .unknown("awaiting_primary_consent")
         default: .unknown(String(raw.prefix(64)))
         }
         var devices = 0, anyAI = false
@@ -145,9 +147,9 @@ public enum ContactIdentityParsing {
         if let code = body["warning"]?["code"]?.string { warning = code == "fork_recovered" ? .forkRecovered : .unknown(String(code.prefix(64))) }
         return ConversationSecurity(state: state, epoch: unsigned(body["epoch"]) ?? 0, peerDevices: devices, anyAI: anyAI, warning: warning)
     }
-    /// The reply of `contact.trust.accept_change`.
+    /// The reply of `contact.trust.accept_change` (`{accepted: true, contact}` or legacy `{state: "accepted"}`).
     public static func accepted(_ body: JSONValue) -> AcceptOutcome {
-        body["state"] == .string("accepted") ? .accepted : .failed(.invalidData)
+        (body["accepted"] == .bool(true) || body["state"] == .string("accepted")) ? .accepted : .failed(.invalidData)
     }
     /// A refusal of `contact.trust.accept_change`: the two typed codes, anything else a plain failure.
     public static func acceptRefusal(_ error: any Error) -> AcceptOutcome {
@@ -205,13 +207,24 @@ public struct NativeContactIdentityRepository: ContactIdentityRepository {
         } catch { EventDiagnostics.failed("contact.verification.status", error); return .failure(AppFailure.map(error)) }
     }
     public func security(account: String, conversation: String) async -> RepositoryResult<ConversationSecurity> {
-        // W: SDKOperation.conversationSecurity after the pin; parse the reply with ContactIdentityParsing.security.
-        .failure(.unsupported)
+        guard !conversation.isEmpty, conversation.utf8.count <= 2048 else { return .failure(.invalidInput) }
+        do {
+            let body = try await gateway.call(.conversationSecurity, account: account, body: .object(["conversation_id": .string(conversation)]))
+            return .success(try ContactIdentityParsing.security(body))
+        } catch { EventDiagnostics.failed("conversation.security", error); return .failure(AppFailure.map(error)) }
     }
     public func accept(account: String, contact: String, newAnchor: String) async -> AcceptOutcome {
-        // W: SDKOperation.contactTrustAcceptChange after the pin, body {contact, new_anchor}; parse with
-        // ContactIdentityParsing.accepted and ContactIdentityParsing.acceptRefusal.
-        .failed(.unsupported)
+        guard !contact.isEmpty, contact.utf8.count <= 2048, !newAnchor.isEmpty, newAnchor.utf8.count <= 4096 else { return .failed(.invalidInput) }
+        do {
+            let body = try await gateway.call(.contactTrustAcceptChange, account: account, body: .object(["contact": .string(contact), "pending_anchor": .string(newAnchor)]))
+            let outcome = ContactIdentityParsing.accepted(body)
+            if outcome == .accepted { await memory.clear(account: account, keys: [contact]) }
+            return outcome
+        } catch {
+            let outcome = ContactIdentityParsing.acceptRefusal(error)
+            if outcome == .alreadyHandled { await memory.clear(account: account, keys: [contact]) }
+            return outcome
+        }
     }
     public func pendingChanges(account: String) async -> [IdentityChange] { await memory.all(account: account) }
     public func changes(account: String) -> AsyncStream<IdentityChange> {

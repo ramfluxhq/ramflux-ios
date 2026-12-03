@@ -20,12 +20,13 @@ public struct NativeConversationsRepository: ConversationsRepository {
     private let gateway: ProxyGateway
     private let updates: NativeUpdateSource
     private let peers: PeerClassifications?
-    public init(client: RamfluxClient, updates: NativeUpdateSource, contacts: (any ContactsRepository)? = nil) {
-        self.init(client: client, updates: updates, contacts: contacts, now: { Date() })
+    private let mlsGroups: (any MlsGroupRepository)?
+    public init(client: RamfluxClient, updates: NativeUpdateSource, contacts: (any ContactsRepository)? = nil, mlsGroups: (any MlsGroupRepository)? = nil) {
+        self.init(client: client, updates: updates, contacts: contacts, mlsGroups: mlsGroups, now: { Date() })
     }
     /// `now` is the clock of the contacts reuse window (tests pin it).
-    init(client: RamfluxClient, updates: NativeUpdateSource, contacts: (any ContactsRepository)?, now: @escaping @Sendable () -> Date) {
-        gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.updates = updates; peers = contacts.map { PeerClassifications($0, now: now) }
+    init(client: RamfluxClient, updates: NativeUpdateSource, contacts: (any ContactsRepository)?, mlsGroups: (any MlsGroupRepository)? = nil, now: @escaping @Sendable () -> Date) {
+        gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.updates = updates; peers = contacts.map { PeerClassifications($0, now: now) }; self.mlsGroups = mlsGroups
     }
     public static let pageLimit = 50
     public func page(account: String, cursor: String?, limit: Int) async -> RepositoryResult<ConversationPage> {
@@ -63,8 +64,34 @@ public struct NativeConversationsRepository: ConversationsRepository {
             case .null, nil: next = nil
             default: EventDiagnostics.note("conversation.directory next_cursor is not a string"); throw AppFailure.invalidData
             }
-            return .success(ConversationPage(rows: records, nextCursor: next))
+            var merged = records
+            if cursor == nil, let mlsGroups, case .success(let groupPage) = await mlsGroups.list(account: account, cursor: nil, limit: 200) {
+                let existingGroupIDs = Set(merged.compactMap(\.groupID))
+                for group in groupPage.groups where group.state != .left && group.state != .removed && !existingGroupIDs.contains(group.groupID) {
+                    merged.append(Self.groupRecord(group))
+                }
+                merged.sort { ($0.lastActivity ?? 0) > ($1.lastActivity ?? 0) }
+            }
+            return .success(ConversationPage(rows: merged, nextCursor: next))
         } catch { EventDiagnostics.failed("conversation.directory", error); return .failure(AppFailure.map(error)) }
+    }
+    /// Projects an MLS `group.list` row into the merged conversation directory (A4 / L2).
+    static func groupRecord(_ group: MlsGroupInfo) -> ConversationRecord {
+        let preview = group.lastPost?.snippet ?? ""
+        let sender = group.lastPost?.author?.display ?? ""
+        return ConversationRecord(
+            id: "mls-group:" + group.groupID,
+            title: group.name.isEmpty ? group.groupID : group.name,
+            preview: preview,
+            lastActivity: group.lastActivityAt > 0 ? group.lastActivityAt : nil,
+            unreadCount: group.unread > 0 ? UInt(group.unread) : nil,
+            kind: "group",
+            muted: group.push == .none,
+            sender: sender,
+            groupID: group.groupID,
+            unreadMentions: UInt(max(0, group.unreadMentions)),
+            isDissolved: group.state == .dissolved
+        )
     }
     public func pendingRequests(account: String) async -> RepositoryResult<UInt> {
         do {

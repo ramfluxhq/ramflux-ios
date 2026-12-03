@@ -605,6 +605,21 @@ public actor MlsGroupSession {
         timelines[group]?.filling = false; changed()
     }
 
+    /// `group.refresh {}` on foreground or group wake (throttled to 5 s).
+    public func refreshAll() async {
+        guard admitted else { return }
+        if let last = lastRefresh[""], now().timeIntervalSince(last) < Self.refreshWindow { return }
+        lastRefresh[""] = now()
+        let token = epoch
+        let result = await repository.refresh(account: account, groupID: nil)
+        guard live(token) else { return }
+        if case .success(let rows) = result {
+            for row in rows where row.newPosts > 0 {
+                if let last = timelines[row.groupID]?.last, row.lastLogSeq > last { await fillGap(row.groupID) }
+            }
+            if !rows.isEmpty { await loadList() }
+        }
+    }
     /// `group.refresh`, at most once every 5 s per group (extra calls inside the window are dropped). Not called in a read-only group.
     public func refresh(_ group: String) async {
         guard admitted, timelines[group]?.readOnly == nil else { return }
@@ -674,6 +689,7 @@ public actor MlsGroupSession {
             guard seq > 0, store.posts[seq] == nil, let id = pending.postID else { return }
             let me = MlsAuthor(anchor: myAnchor ?? "", display: nil, aiFlag: false, isMe: true)
             store.insert(MlsPost(logSeq: seq, postID: id, author: me, appendedAt: nowMillis, kind: .text, body: .text(pending.text), replyTo: pending.replyTo, mentions: pending.mentions, state: .sent))
+        case .uploading: store.pending[index].state = .submitting
         case .queued(let reason): store.pending[index].state = .queued(reason)
         case .delayed(let after, _): store.pending[index].state = .delayed(sendAfter: after)
         case .rateLimited(let quota):
@@ -707,6 +723,36 @@ public actor MlsGroupSession {
         }
         timelines[group] = next; changed()
     }
+    /// Edits an own sent text post (`group.message.edit`).
+    @discardableResult public func editPost(_ group: String, postID: String, text: String) async -> Result<MlsEditOutcome, MlsGroupError> {
+        guard admitted, let store = timelines[group], store.readOnly == nil, let seq = store.byPostID[postID], let post = store.posts[seq] else { return .failure(.unavailable) }
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, clean.utf8.count <= 65_491 else { return .failure(.tooLarge(maxBytes: 65_491)) }
+        let token = epoch
+        let result = await repository.editMessage(account: account, groupID: group, postID: postID, text: clean, expectedRevision: post.revision)
+        guard live(token) else { return .failure(.unavailable) }
+        if case .success(let outcome) = result, var next = timelines[group], let current = next.posts[seq] {
+            next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(clean), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: outcome.revision, editedAt: outcome.editedAt, reactions: current.reactions)
+            timelines[group] = next; changed()
+        } else if case .failure(let error) = result {
+            timelines[group]?.actionError = error; changed()
+        }
+        return result
+    }
+    /// Adds or removes a reaction on a group post (`group.message.react`).
+    @discardableResult public func reactPost(_ group: String, postID: String, token reactionToken: String, remove: Bool = false) async -> Result<MlsReactOutcome, MlsGroupError> {
+        guard admitted, let store = timelines[group], store.readOnly == nil, let seq = store.byPostID[postID] else { return .failure(.unavailable) }
+        let epochToken = epoch
+        let result = await repository.reactMessage(account: account, groupID: group, postID: postID, token: reactionToken, remove: remove)
+        guard live(epochToken) else { return .failure(.unavailable) }
+        if case .success(let outcome) = result, var next = timelines[group], let current = next.posts[seq] {
+            next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: current.body, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: current.revision, editedAt: current.editedAt, reactions: outcome.reactions)
+            timelines[group] = next; changed()
+        } else if case .failure(let error) = result {
+            timelines[group]?.actionError = error; changed()
+        }
+        return result
+    }
     /// "You left" only on `committed` (S6). The group then drops off the list on the membership event or the next refresh.
     public func leave(_ group: String) async -> Result<MlsCommit, MlsGroupError> {
         guard admitted else { return .failure(.unavailable) }
@@ -735,13 +781,26 @@ public actor MlsGroupSession {
             adminMembershipApplied(post, group: group)
             applyOwnMembership(post, group: group)
             scheduleInfo(group)
-        case .settings(let group, let seq, let at, let post): applyPost(post, group: group, seq: seq, at: at); adminSettingsApplied(post, group: group); scheduleInfo(group)
+        case .settings(let group, let seq, let at, let post, _): applyPost(post, group: group, seq: seq, at: at); adminSettingsApplied(post, group: group); scheduleInfo(group)
+        case .dissolved(let group, _, _, let by, let closerReason):
+            if timelines[group] == nil { var store = MlsTimelineStore(); store.groupID = group; timelines[group] = store }
+            timelines[group]?.readOnly = .dissolved(by: by, closerReason: closerReason)
+            if let info = groups[group] { groups[group] = info.with(state: .dissolved, owner: by, closerReason: closerReason) }
+            adminDropGroup(group); scheduleInfo(group)
         case .postState(let group, let postID, let state, let logSeq): applyPostState(group: group, postID: postID, state: state, logSeq: logSeq)
         case .postDeleted(let group, let postID, let postLogSeq, _):
             guard var store = timelines[group] else { break }
             var id = postID
             if store.byPostID[id] == nil, let seq = postLogSeq, let post = store.posts[seq] { id = post.postID }
             store.deleting.remove(id); store.tombstoned.insert(id)
+            timelines[group] = store
+        case .postEdited(let group, _, let postID, let text, let revision, let editedAt, _):
+            guard var store = timelines[group], let seq = store.byPostID[postID], let current = store.posts[seq] else { break }
+            store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(text), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: revision, editedAt: editedAt, reactions: current.reactions)
+            timelines[group] = store
+        case .reaction(let group, _, let postID, _, _, _, _, let reactions):
+            guard var store = timelines[group], let seq = store.byPostID[postID], let current = store.posts[seq] else { break }
+            store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: current.body, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: current.revision, editedAt: current.editedAt, reactions: reactions)
             timelines[group] = store
         case .joinResult(let join): applyJoinEvent(join)
         case .read(let group, let readSeq, let unread, let mentions):

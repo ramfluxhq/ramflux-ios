@@ -61,7 +61,7 @@ public actor NativeUpdateSource {
     /// `message.received` is what the SDK journal emits for an inbound row (`bus/journal/project.rs`); without it a new
     /// message reached an open chat only through `conversation.changed`. Every MLS group change is one `group.event`
     /// (posts, post states, membership, settings, read marks); the SDK delivers it on the account journal even unasked.
-    static let topics = ["conversation.changed", "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", "account.state", transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic]
+    static let topics = ["conversation.changed", "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", "account.state", transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic, welcomeStateTopic]
     /// Live-only frames (typing indicators). They never invalidate read models.
     static let transientTopic = "message.transient"
     /// Upload and download progress snapshots (up to four a second per transfer). They go to the
@@ -74,9 +74,10 @@ public actor NativeUpdateSource {
     /// Direct-chat identity events whose payload the identity repository parses (see `EventFrame`).
     static let identityChangedTopic = "contact.identity_changed"
     static let devicesChangedTopic = "conversation.devices_changed"
+    static let welcomeStateTopic = "conversation.welcome_state"
     /// MLS group events (M2); the payload goes to `NativeMlsGroupRepository.events` and is never logged.
     static let groupEventTopic = "group.event"
-    static let payloadTopics: Set<String> = [identityChangedTopic, devicesChangedTopic, groupEventTopic]
+    static let payloadTopics: Set<String> = [identityChangedTopic, devicesChangedTopic, welcomeStateTopic, groupEventTopic]
     /// The only topic the SDK accepts on a subscription without an account.
     static let backupJobTopic = "account.backup.job.changed"
     /// Consecutive resubscriptions without a delivered event before the hub reports a failure.

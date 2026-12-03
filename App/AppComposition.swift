@@ -474,6 +474,9 @@ import Push
         if let mode = DebugWakeInjector.mode(userInfo: userInfo) { await runDebugWake(mode, payload: WakePayload(userInfo: userInfo)); return .newData }
         #endif
         let output = await WakeHost.processor().process(payload: WakePayload(userInfo: userInfo), original: nil, source: .remoteNotification)
+        if let account = unlockedAccount, case .message = output.result {
+            Task { [mls = mlsSession(account: account)] in await mls.refreshAll() }
+        }
         // Only a clear acts here (it removes the generic notification); there is nothing to fetch for a background push.
         return output.result == .clearMessages ? .newData : .noData
     }
@@ -500,6 +503,7 @@ import Push
             await self?.shell.viewModel.settle()
             guard let self, let account = self.unlockedAccount else { return }
             self.chatLifecycle.unlock(account: account, chat: chat)
+            await self.mlsSession(account: account).refreshAll()
         }
     }
     /// Account-scoped stores react before the SDK locks or removes the account.

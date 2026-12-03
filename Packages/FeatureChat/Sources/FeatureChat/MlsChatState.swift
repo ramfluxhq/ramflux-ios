@@ -74,22 +74,23 @@ public enum MlsChatText {
         switch error {
         case .notMember: FeatureChatStrings.text("group.error.notMember", locale: locale)
         case .notAdmin: FeatureChatStrings.text("group.error.notAdmin", locale: locale)
-        case .notOwner: FeatureChatStrings.text("group.error.notOwner", locale: locale)
-        case .ownerProtected: FeatureChatStrings.text("group.error.ownerProtected", locale: locale)
+        case .notOwner, .ownerRequired: FeatureChatStrings.text("group.error.notOwner", locale: locale)
+        case .ownerProtected, .ownerMustTransfer: FeatureChatStrings.text("group.error.ownerProtected", locale: locale)
         case .tierUnavailable: FeatureChatStrings.text("group.error.tierUnavailable", locale: locale)
         case .groupFull: FeatureChatStrings.text("group.error.groupFull", locale: locale)
         case .paced(let retryAt): retryAt.map { FeatureChatStrings.format("group.error.paced", time($0, locale: locale), locale: locale) } ?? FeatureChatStrings.text("group.error.rateLimited", locale: locale)
         case .rateLimited: FeatureChatStrings.text("group.error.rateLimited", locale: locale)
         case .rejoinNeeded: FeatureChatStrings.text("group.error.rejoinNeeded", locale: locale)
-        case .tooLarge(let bytes): FeatureChatStrings.format("group.error.tooLarge", (bytes.map { Int64($0) } ?? 0).formatted(.byteCount(style: .file).locale(locale)), locale: locale)
-        case .hostUnreachable, .offline: FeatureChatStrings.text("group.error.hostUnreachable", locale: locale)
+        case .tooLarge(let bytes), .attachmentTooLarge(let bytes): FeatureChatStrings.format("group.error.tooLarge", (bytes.map { Int64($0) } ?? 0).formatted(.byteCount(style: .file).locale(locale)), locale: locale)
+        case .hostUnreachable, .offline, .ownerDeviceUnavailable: FeatureChatStrings.text("group.error.hostUnreachable", locale: locale)
         case .unknownInvite: FeatureChatStrings.text("group.error.unknownInvite", locale: locale)
-        case .requestNotFound: FeatureChatStrings.text("group.error.requestNotFound", locale: locale)
+        case .requestNotFound, .requestDecided: FeatureChatStrings.text("group.error.requestNotFound", locale: locale)
         case .messageNotFound: FeatureChatStrings.text("group.error.messageNotFound", locale: locale)
         case .notAuthor: FeatureChatStrings.text("group.error.notAuthor", locale: locale)
         case .voidNotHead: FeatureChatStrings.text("group.error.voidNotHead", locale: locale)
         case .unavailable: FeatureChatStrings.text("group.error.unavailable", locale: locale)
-        case .generic: FeatureChatStrings.text("group.error.generic", locale: locale)
+        case .memberNotFound, .memberLeaving, .tooManyDevices, .banCapacity, .policyNotReady, .groupDissolved, .authorityConflict, .authorityLimit, .operationPending, .operationConflict, .banned, .tooManyAttachments, .avatarTooLarge, .avatarInvalidImage, .settingsConflict, .editConflict, .reactionCapacity, .mutationRefused, .delayedPrivacy, .queued, .groupInviteForbidden, .generic:
+            FeatureChatStrings.text("group.error.generic", locale: locale)
         }
     }
 
@@ -198,7 +199,7 @@ public enum MlsChatText {
     public static func banner(_ reason: MlsReadOnly, locale: Locale) -> String {
         switch reason {
         case .left: FeatureChatStrings.text("group.leave.done", locale: locale)
-        case .removed: FeatureChatStrings.text("group.state.removed", locale: locale)
+        case .removed, .dissolved: FeatureChatStrings.text("group.state.removed", locale: locale)
         case .banned: FeatureChatStrings.text("group.state.banned", locale: locale)
         }
     }

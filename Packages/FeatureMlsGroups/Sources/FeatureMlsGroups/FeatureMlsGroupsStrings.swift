@@ -38,7 +38,7 @@ public enum MlsGroupsText {
         case .requestExpired: FeatureMlsGroupsStrings.text("group.join.refused.requestExpired", locale: locale)
         case .alreadyMember: FeatureMlsGroupsStrings.text("group.join.refused.alreadyMember", locale: locale)
         case .rateLimited(let seconds): FeatureMlsGroupsStrings.format("group.join.refused.rateLimited", duration(seconds ?? 10, locale: locale), locale: locale)
-        case .unknown: FeatureMlsGroupsStrings.text("group.join.refused.generic", locale: locale)
+        case .declined, .banned, .unknown: FeatureMlsGroupsStrings.text("group.join.refused.generic", locale: locale)
         }
     }
     /// The line of a join outcome; `groupName` is the name from `group.info` once known.

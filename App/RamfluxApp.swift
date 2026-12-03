@@ -48,7 +48,7 @@ import RFDesign
                     if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(CallsHost(coordinator: composition.calls(account: account, conversation: conversation))) }
                     else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
                 case .groupConversation(_, let group, _):
-                    if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MlsGroupChatHost(model: composition.mlsGroups(account: account).chat(group))) }
+                    if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MlsGroupShellHost(coordinator: composition.mlsGroups(account: account), groupID: group)) }
                     else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
                 case .conversation(let id):
                     if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(ChatHost(coordinator: composition.chat(account: account, conversation: id))) }

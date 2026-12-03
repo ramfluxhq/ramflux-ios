@@ -85,7 +85,7 @@ struct MlsGroupParsingTests {
         #expect(MlsGroupParsing.send(json(#"{"post_id":"p","state":"queued","params":{"reason":"host_unreachable"}}"#))?.state == .queued(.hostUnreachable))
         #expect(MlsGroupParsing.send(json(#"{"post_id":"p","state":"queued","params":{"reason":"fetching_tokens"}}"#))?.state == .queued(.fetchingTokens))
         #expect(MlsGroupParsing.send(json(#"{"post_id":"p","state":"delayed_privacy","params":{"send_after":5000,"delay_s":90}}"#))?.state == .delayed(sendAfter: 5000, delaySeconds: 90))
-        #expect(MlsGroupParsing.send(json(#"{"post_id":"p","state":"rate_limited","params":{"bucket":"post","limit":20,"remaining":0,"first_day":true,"resets_at":8}}"#))?.state == .rateLimited(MlsQuota(limit: 20, remaining: 0, firstDay: true, resetsAt: 8)))
+        #expect(MlsGroupParsing.send(json(#"{"post_id":"p","state":"rate_limited","params":{"bucket":"post","limit":20,"remaining":0,"first_day":true,"resets_at":8}}"#))?.state == .rateLimited(MlsQuota(bucket: "post", limit: 20, remaining: 0, firstDay: true, resetsAt: 8)))
         #expect(MlsGroupParsing.send(json(#"{"post_id":"p","state":"parked"}"#))?.state == .unknown("parked"))
         #expect(MlsGroupParsing.send(json(#"{"state":"sent"}"#)) == nil)
     }

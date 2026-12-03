@@ -3,8 +3,9 @@
 import Foundation
 import RamfluxCore
 
-/// The M2 group calls (method table r4). One async method per call with a typed result. Nothing here retries, and
-/// nothing logs a link, a name or a body. Only `MlsGroupSession` calls these, so an outcome never depends on a view.
+/// The MLS group calls (Core `bd16a383d`, 34 group methods + 2 hosted-agent-group methods).
+/// One async method per call with a typed result. Nothing here retries, and nothing logs a link,
+/// a name or a body. Only `MlsGroupSession` calls these, so an outcome never depends on a view.
 public protocol MlsGroupRepository: Sendable {
     func list(account: String, cursor: String?, limit: Int) async -> Result<MlsGroupPage, MlsGroupError>
     func info(account: String, groupID: String) async -> Result<MlsGroupInfo, MlsGroupError>
@@ -13,33 +14,103 @@ public protocol MlsGroupRepository: Sendable {
     func inviteList(account: String, groupID: String) async -> Result<[MlsInvite], MlsGroupError>
     func inviteRevoke(account: String, groupID: String, inviteID: String) async -> Result<Void, MlsGroupError>
     func join(account: String, link: String) async -> Result<MlsJoinResult, MlsGroupError>
+    func join(account: String, link: String, operationID: String?) async -> Result<MlsJoinResult, MlsGroupError>
     /// `group.join.pending{}`: the requests still waiting, read from the local account database.
     func joinPending(account: String) async -> Result<[MlsPendingJoin], MlsGroupError>
+    func joinCancel(account: String, requestID: String, operationID: String?) async -> Result<MlsJoinCancelResult, MlsGroupError>
     func members(account: String, groupID: String, cursor: String?, limit: Int) async -> Result<MlsMemberPage, MlsGroupError>
     func send(account: String, groupID: String, text: String, replyTo: String?, mentions: [String]) async -> Result<MlsSendReceipt, MlsGroupError>
+    func send(account: String, groupID: String, text: String?, prepares: [String], cardJSON: String?, replyTo: String?, mentions: [String], operationID: String?) async -> Result<MlsSendReceipt, MlsGroupError>
     func history(account: String, groupID: String, afterLogSeq: Int64?, beforeLogSeq: Int64?, limit: Int) async -> Result<MlsHistoryPage, MlsGroupError>
     /// `group.refresh`: fetch from the host now. Results arrive as events; it marks nothing read.
     func refresh(account: String, groupID: String?) async -> Result<[MlsRefreshRow], MlsGroupError>
     func markRead(account: String, groupID: String, logSeq: Int64) async -> Result<MlsReadState, MlsGroupError>
     func deleteMessage(account: String, groupID: String, postID: String) async -> Result<MlsDeleteOutcome, MlsGroupError>
+    func editMessage(account: String, groupID: String, postID: String, text: String, expectedRevision: Int) async -> Result<MlsEditOutcome, MlsGroupError>
+    func reactMessage(account: String, groupID: String, postID: String, token: String, remove: Bool) async -> Result<MlsReactOutcome, MlsGroupError>
     func leave(account: String, groupID: String) async -> Result<MlsCommit, MlsGroupError>
-    /// M3 (admin and edge states). Each call is one explicit, confirmed tap of the session; the session never retries one.
-    /// `group.requests.list{group_id, cursor?, limit}`.
+    /// Admin and governance methods. Each call is one explicit, confirmed tap of the session; the session never retries one automatically.
     func requests(account: String, groupID: String, cursor: String?, limit: Int) async -> Result<MlsRequestsPage, MlsGroupError>
     func approve(account: String, groupID: String, requestID: String) async -> Result<MlsAdminOutcome, MlsGroupError>
     func decline(account: String, groupID: String, requestID: String) async -> Result<MlsAdminOutcome, MlsGroupError>
+    func decline(account: String, groupID: String, requestID: String, operationID: String?) async -> Result<MlsAdminOutcome, MlsGroupError>
     func setRole(account: String, groupID: String, anchor: String, role: MlsRole) async -> Result<MlsAdminOutcome, MlsGroupError>
+    func setRole(account: String, groupID: String, anchor: String, role: MlsRole, operationID: String?) async -> Result<MlsAdminOutcome, MlsGroupError>
     func removeMember(account: String, groupID: String, anchor: String) async -> Result<MlsAdminOutcome, MlsGroupError>
     func banMember(account: String, groupID: String, anchor: String) async -> Result<MlsAdminOutcome, MlsGroupError>
-    /// Exactly one of `name` and `approval` is non-nil (common 2.4); push is never part of it.
+    func unbanMember(account: String, groupID: String, anchor: String) async -> Result<MlsAdminOutcome, MlsGroupError>
+    func bansList(account: String, groupID: String, cursor: String?, limit: Int) async -> Result<MlsBansPage, MlsGroupError>
+    func transferOwner(account: String, groupID: String, toAnchor: String, operationID: String?) async -> Result<MlsOwnerTransferOutcome, MlsGroupError>
+    func dissolve(account: String, groupID: String, operationID: String?) async -> Result<MlsAdminOutcome, MlsGroupError>
+    /// Exactly one of `name` and `approval` is non-nil; push is never part of it.
     func setSettings(account: String, groupID: String, name: String?, approval: Bool?) async -> Result<MlsAdminOutcome, MlsGroupError>
-    /// The per-device push mode (Q1): local to this device, no commit, no event.
+    /// The per-device push mode: local to this device, no commit, no event.
     func setPush(account: String, groupID: String, push: MlsPush) async -> Result<MlsPush, MlsGroupError>
     /// `group.catch_up{skip: true}`: the only way a skip is ever sent.
     func skipCatchUp(account: String, groupID: String) async -> Result<MlsCatchUpResult, MlsGroupError>
+    func catchUp(account: String, groupID: String, skip: Bool) async -> Result<MlsCatchUpResult, MlsGroupError>
     func void(account: String, groupID: String, logSeq: Int64) async -> Result<MlsAdminOutcome, MlsGroupError>
+    func avatarGet(account: String, groupID: String) async -> Result<MlsGroupAvatarResult, MlsGroupError>
+    func avatarSet(account: String, groupID: String, prepareID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError>
+    func avatarClear(account: String, groupID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError>
+    func agentGroupJoin(account: String, agentID: String, invite: String, operationID: String?) async -> Result<Void, MlsGroupError>
+    func agentGroupLeave(account: String, agentID: String, groupID: String) async -> Result<Void, MlsGroupError>
     /// `group.event` frames of the account, parsed. The stream finishes with the hub.
     func events(account: String) -> AsyncStream<MlsGroupEvent>
+}
+
+public extension MlsGroupRepository {
+    func join(account: String, link: String, operationID: String?) async -> Result<MlsJoinResult, MlsGroupError> {
+        await join(account: account, link: link)
+    }
+    func joinCancel(account: String, requestID: String, operationID: String? = nil) async -> Result<MlsJoinCancelResult, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func send(account: String, groupID: String, text: String?, prepares: [String] = [], cardJSON: String? = nil, replyTo: String? = nil, mentions: [String] = [], operationID: String? = nil) async -> Result<MlsSendReceipt, MlsGroupError> {
+        await send(account: account, groupID: groupID, text: text ?? "", replyTo: replyTo, mentions: mentions)
+    }
+    func editMessage(account: String, groupID: String, postID: String, text: String, expectedRevision: Int) async -> Result<MlsEditOutcome, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func reactMessage(account: String, groupID: String, postID: String, token: String, remove: Bool = false) async -> Result<MlsReactOutcome, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func decline(account: String, groupID: String, requestID: String, operationID: String?) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        await decline(account: account, groupID: groupID, requestID: requestID)
+    }
+    func setRole(account: String, groupID: String, anchor: String, role: MlsRole, operationID: String?) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        await setRole(account: account, groupID: groupID, anchor: anchor, role: role)
+    }
+    func unbanMember(account: String, groupID: String, anchor: String) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func bansList(account: String, groupID: String, cursor: String?, limit: Int) async -> Result<MlsBansPage, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func transferOwner(account: String, groupID: String, toAnchor: String, operationID: String? = nil) async -> Result<MlsOwnerTransferOutcome, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func dissolve(account: String, groupID: String, operationID: String? = nil) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func catchUp(account: String, groupID: String, skip: Bool) async -> Result<MlsCatchUpResult, MlsGroupError> {
+        skip ? await skipCatchUp(account: account, groupID: groupID) : .failure(.unavailable)
+    }
+    func avatarGet(account: String, groupID: String) async -> Result<MlsGroupAvatarResult, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func avatarSet(account: String, groupID: String, prepareID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func avatarClear(account: String, groupID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func agentGroupJoin(account: String, agentID: String, invite: String, operationID: String? = nil) async -> Result<Void, MlsGroupError> {
+        .failure(.unavailable)
+    }
+    func agentGroupLeave(account: String, agentID: String, groupID: String) async -> Result<Void, MlsGroupError> {
+        .failure(.unavailable)
+    }
 }
 
 /// The repository of a build that has no group SDK: every call is the typed unavailable outcome.
@@ -73,114 +144,255 @@ public struct UnavailableMlsGroupRepository: MlsGroupRepository {
     public func events(account: String) -> AsyncStream<MlsGroupEvent> { AsyncStream { $0.finish() } }
 }
 
-/// The native repository. Five method names (`group.history`, `.leave`, `.members`, `.read`, `.send`) exist at the
-/// current pin with the old sender-key shapes and the rest do not exist, so until the pin batch (W) every call is the
-/// typed unavailable outcome and nothing is sent to the SDK. Only `events` is live: it filters the hub's `group.event`
-/// frames.
+/// The native MLS group repository backed by `SDKProxy` and `NativeUpdateSource`.
+/// When initialized without a client (gallery unavailable fixture), every call returns `.failure(.unavailable)`.
 public struct NativeMlsGroupRepository: MlsGroupRepository {
+    private let gateway: ProxyGateway?
     private let updates: NativeUpdateSource?
-    /// `updates` is nil in the gallery's unavailable fixture (F2-11): there is no hub, so `events` ends at once.
-    public init(updates: NativeUpdateSource? = nil) { self.updates = updates }
+    /// `client` and `updates` are nil in the gallery's unavailable fixture (F2-11).
+    public init(updates: NativeUpdateSource? = nil) {
+        self.gateway = nil
+        self.updates = updates
+    }
+    public init(client: RamfluxClient, updates: NativeUpdateSource) {
+        self.gateway = ProxyGateway(proxy: SDKProxy(client: client))
+        self.updates = updates
+    }
+
+    private func run<T>(_ operation: SDKOperation, account: String, body: JSONValue = .object([:]), operationID: String? = nil, deadline: UInt64 = ProxyGateway.defaultDeadlineMilliseconds, parse: (JSONValue) -> T?) async -> Result<T, MlsGroupError> {
+        guard let gateway else { return .failure(.unavailable) }
+        do {
+            let reply = try await gateway.call(operation, account: account, body: body, operationID: operationID, deadline: deadline)
+            guard let parsed = parse(reply) else { return .failure(.generic("invalid_response")) }
+            return .success(parsed)
+        } catch {
+            return .failure(MlsGroupParsing.error(error))
+        }
+    }
+
     public func list(account: String, cursor: String?, limit: Int) async -> Result<MlsGroupPage, MlsGroupError> {
-        // W: SDKOperation.groupList after the pin, body {cursor?, limit}; parse with MlsGroupParsing.list.
-        .failure(.unavailable)
+        var body: [String: JSONValue] = ["limit": .number(Double(min(max(limit, 1), 200)))]
+        if let cursor, !cursor.isEmpty { body["cursor"] = .string(cursor) }
+        return await run(.groupList, account: account, body: .object(body)) { MlsGroupParsing.list($0) }
     }
+
     public func info(account: String, groupID: String) async -> Result<MlsGroupInfo, MlsGroupError> {
-        // W: SDKOperation.groupInfo after the pin, body {group_id}; parse with MlsGroupParsing.info.
-        .failure(.unavailable)
+        await run(.groupInfo, account: account, body: .object(["group_id": .string(groupID)])) { MlsGroupParsing.info($0) }
     }
+
     public func create(account: String, name: String, approval: Bool) async -> Result<MlsCreated, MlsGroupError> {
-        // W: SDKOperation.groupCreate after the pin, body {name, tier: 1000, approval}; parse with MlsGroupParsing.created.
-        .failure(.unavailable)
+        await run(.groupCreate, account: account, body: .object(["name": .string(name), "tier": .number(1000), "approval": .bool(approval)])) { MlsGroupParsing.created($0) }
     }
+
     public func inviteCreate(account: String, groupID: String, maxUses: Int, ttlSeconds: Int) async -> Result<MlsInvite, MlsGroupError> {
-        // W: SDKOperation.groupInviteCreate after the pin, body {group_id, max_uses, ttl_s}; parse with MlsGroupParsing.invite.
-        .failure(.unavailable)
+        await run(.groupInviteCreate, account: account, body: .object(["group_id": .string(groupID), "max_uses": .number(Double(maxUses)), "ttl_s": .number(Double(ttlSeconds))])) { MlsGroupParsing.invite($0) }
     }
+
     public func inviteList(account: String, groupID: String) async -> Result<[MlsInvite], MlsGroupError> {
-        // W: SDKOperation.groupInviteList after the pin, body {group_id}; parse with MlsGroupParsing.invites.
-        .failure(.unavailable)
+        await run(.groupInviteList, account: account, body: .object(["group_id": .string(groupID)])) { MlsGroupParsing.invites($0) }
     }
+
     public func inviteRevoke(account: String, groupID: String, inviteID: String) async -> Result<Void, MlsGroupError> {
-        // W: SDKOperation.groupInviteRevoke after the pin, body {group_id, invite_id}; refusals through MlsGroupParsing.error.
-        .failure(.unavailable)
+        await run(.groupInviteRevoke, account: account, body: .object(["group_id": .string(groupID), "invite_id": .string(inviteID)])) {
+            $0["state"]?.string == "revoked" ? () : nil
+        }
     }
+
     public func join(account: String, link: String) async -> Result<MlsJoinResult, MlsGroupError> {
-        // W: SDKOperation.groupJoin after the pin, body {link} passed verbatim; parse with MlsGroupParsing.join.
-        .failure(.unavailable)
+        await join(account: account, link: link, operationID: nil)
     }
+
+    /// Strict body: only `{link}` + frame `operation_id` and `deadline_ms <= now + 30s`.
+    public func join(account: String, link: String, operationID: String?) async -> Result<MlsJoinResult, MlsGroupError> {
+        let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        return await run(.groupJoin, account: account, body: .object(["link": .string(link)]), operationID: op, deadline: ProxyGateway.mlsOperationDeadlineMilliseconds) { MlsGroupParsing.join($0) }
+    }
+
     public func joinPending(account: String) async -> Result<[MlsPendingJoin], MlsGroupError> {
-        // W: SDKOperation.groupJoinPending after the pin, body {}; parse with MlsGroupParsing.pendingJoins.
-        .failure(.unavailable)
+        await run(.groupJoinPending, account: account, body: .object([:])) { MlsGroupParsing.pendingJoins($0) }
     }
+
+    /// Strict body: only `{request_id}` + frame `operation_id` and `deadline_ms <= now + 30s`.
+    public func joinCancel(account: String, requestID: String, operationID: String?) async -> Result<MlsJoinCancelResult, MlsGroupError> {
+        let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        return await run(.groupJoinCancel, account: account, body: .object(["request_id": .string(requestID)]), operationID: op, deadline: ProxyGateway.mlsOperationDeadlineMilliseconds) { MlsGroupParsing.joinCancel($0) }
+    }
+
     public func members(account: String, groupID: String, cursor: String?, limit: Int) async -> Result<MlsMemberPage, MlsGroupError> {
-        // W: SDKOperation.groupMembers is the old shape at the pin; use the new one after it, body {group_id, cursor?, limit}; parse with MlsGroupParsing.members.
-        .failure(.unavailable)
+        var body: [String: JSONValue] = ["group_id": .string(groupID), "limit": .number(Double(min(max(limit, 1), 200)))]
+        if let cursor, !cursor.isEmpty { body["cursor"] = .string(cursor) }
+        return await run(.groupMembers, account: account, body: .object(body)) { MlsGroupParsing.members($0) }
     }
+
     public func send(account: String, groupID: String, text: String, replyTo: String?, mentions: [String]) async -> Result<MlsSendReceipt, MlsGroupError> {
-        // W: SDKOperation.groupSend is the old shape at the pin; use the new one after it, body {group_id, text, reply_to?, mentions}; parse with MlsGroupParsing.send.
-        .failure(.unavailable)
+        await send(account: account, groupID: groupID, text: text, prepares: [], cardJSON: nil, replyTo: replyTo, mentions: mentions, operationID: nil)
     }
+
+    public func send(account: String, groupID: String, text: String?, prepares: [String], cardJSON: String?, replyTo: String?, mentions: [String], operationID: String?) async -> Result<MlsSendReceipt, MlsGroupError> {
+        var body: [String: JSONValue] = ["group_id": .string(groupID)]
+        if let text, !text.isEmpty { body["text"] = .string(text) }
+        if !prepares.isEmpty { body["prepares"] = .array(prepares.prefix(16).map { .object(["prepare_id": .string($0)]) }) }
+        if let cardJSON, !cardJSON.isEmpty { body["card_json"] = .string(cardJSON) }
+        if let replyTo, !replyTo.isEmpty { body["reply_to"] = .string(replyTo) }
+        if !mentions.isEmpty { body["mentions"] = .array(mentions.prefix(50).map(JSONValue.string)) }
+        let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        return await run(.groupSend, account: account, body: .object(body), operationID: op) { MlsGroupParsing.send($0) }
+    }
+
     public func history(account: String, groupID: String, afterLogSeq: Int64?, beforeLogSeq: Int64?, limit: Int) async -> Result<MlsHistoryPage, MlsGroupError> {
-        // W: SDKOperation.groupHistory is the old shape at the pin; use the new one after it, body {group_id, after_log_seq? | before_log_seq?, limit}; parse with MlsGroupParsing.history.
-        .failure(.unavailable)
+        var body: [String: JSONValue] = ["group_id": .string(groupID), "limit": .number(Double(min(max(limit, 1), 200)))]
+        if let afterLogSeq { body["after_log_seq"] = .number(Double(afterLogSeq)) }
+        else if let beforeLogSeq { body["before_log_seq"] = .number(Double(beforeLogSeq)) }
+        return await run(.groupHistory, account: account, body: .object(body)) { MlsGroupParsing.history($0) }
     }
+
     public func refresh(account: String, groupID: String?) async -> Result<[MlsRefreshRow], MlsGroupError> {
-        // W: SDKOperation.groupRefresh after the pin, body {group_id?}; parse with MlsGroupParsing.refresh.
-        .failure(.unavailable)
+        var body: [String: JSONValue] = [:]
+        if let groupID, !groupID.isEmpty { body["group_id"] = .string(groupID) }
+        return await run(.groupRefresh, account: account, body: .object(body)) { MlsGroupParsing.refresh($0) }
     }
+
     public func markRead(account: String, groupID: String, logSeq: Int64) async -> Result<MlsReadState, MlsGroupError> {
-        // W: SDKOperation.groupMarkRead after the pin, body {group_id, log_seq}; parse with MlsGroupParsing.readState.
-        .failure(.unavailable)
+        await run(.groupMarkRead, account: account, body: .object(["group_id": .string(groupID), "log_seq": .number(Double(logSeq))])) { MlsGroupParsing.readState($0) }
     }
+
     public func deleteMessage(account: String, groupID: String, postID: String) async -> Result<MlsDeleteOutcome, MlsGroupError> {
-        // W: SDKOperation.groupMessageDelete after the pin, body {group_id, post_id}; parse with MlsGroupParsing.deleteOutcome.
-        .failure(.unavailable)
+        await run(.groupMessageDelete, account: account, body: .object(["group_id": .string(groupID), "post_id": .string(postID)])) { MlsGroupParsing.deleteOutcome($0) }
     }
+
+    public func editMessage(account: String, groupID: String, postID: String, text: String, expectedRevision: Int) async -> Result<MlsEditOutcome, MlsGroupError> {
+        await run(.groupMessageEdit, account: account, body: .object(["group_id": .string(groupID), "post_id": .string(postID), "text": .string(text), "expected_revision": .number(Double(expectedRevision))])) { MlsGroupParsing.editOutcome($0) }
+    }
+
+    public func reactMessage(account: String, groupID: String, postID: String, token: String, remove: Bool) async -> Result<MlsReactOutcome, MlsGroupError> {
+        var body: [String: JSONValue] = ["group_id": .string(groupID), "post_id": .string(postID), "token": .string(token)]
+        if remove { body["remove"] = .bool(true) }
+        return await run(.groupMessageReact, account: account, body: .object(body)) { MlsGroupParsing.reactOutcome($0) }
+    }
+
     public func leave(account: String, groupID: String) async -> Result<MlsCommit, MlsGroupError> {
-        // W: SDKOperation.groupLeave is the old shape at the pin; use the new one after it, body {group_id}; parse with MlsGroupParsing.commit.
-        .failure(.unavailable)
+        await run(.groupLeave, account: account, body: .object(["group_id": .string(groupID)])) { MlsGroupParsing.commit($0) }
     }
+
     public func requests(account: String, groupID: String, cursor: String?, limit: Int) async -> Result<MlsRequestsPage, MlsGroupError> {
-        // W: SDKOperation.groupRequestsList after the pin, body {group_id, cursor?, limit}; parse with MlsGroupParsing.requests.
-        .failure(.unavailable)
+        var body: [String: JSONValue] = ["group_id": .string(groupID), "limit": .number(Double(min(max(limit, 1), 200)))]
+        if let cursor, !cursor.isEmpty { body["cursor"] = .string(cursor) }
+        return await run(.groupRequestsList, account: account, body: .object(body)) { MlsGroupParsing.requests($0) }
     }
+
     public func approve(account: String, groupID: String, requestID: String) async -> Result<MlsAdminOutcome, MlsGroupError> {
-        // W: SDKOperation.groupRequestsApprove after the pin, body {group_id, request_id}; parse with MlsGroupParsing.adminOutcome.
-        .failure(.unavailable)
+        await run(.groupRequestsApprove, account: account, body: .object(["group_id": .string(groupID), "request_id": .string(requestID)])) { MlsGroupParsing.adminOutcome($0) }
     }
+
     public func decline(account: String, groupID: String, requestID: String) async -> Result<MlsAdminOutcome, MlsGroupError> {
-        // W: SDKOperation.groupRequestsDecline after the pin, body {group_id, request_id}; parse with MlsGroupParsing.adminOutcome.
-        .failure(.unavailable)
+        await decline(account: account, groupID: groupID, requestID: requestID, operationID: nil)
     }
+
+    /// Strict body: only `{group_id, request_id}` + frame `operation_id` and `deadline_ms <= now + 30s`.
+    public func decline(account: String, groupID: String, requestID: String, operationID: String?) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        return await run(.groupRequestsDecline, account: account, body: .object(["group_id": .string(groupID), "request_id": .string(requestID)]), operationID: op, deadline: ProxyGateway.mlsOperationDeadlineMilliseconds) { MlsGroupParsing.adminOutcome($0) }
+    }
+
     public func setRole(account: String, groupID: String, anchor: String, role: MlsRole) async -> Result<MlsAdminOutcome, MlsGroupError> {
-        // W: SDKOperation.groupRoleSet after the pin, body {group_id, anchor, role: admin | member}; parse with MlsGroupParsing.adminOutcome.
-        .failure(.unavailable)
+        await setRole(account: account, groupID: groupID, anchor: anchor, role: role, operationID: nil)
     }
+
+    public func setRole(account: String, groupID: String, anchor: String, role: MlsRole, operationID: String?) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        let roleString: String
+        switch role {
+        case .admin: roleString = "admin"
+        case .member: roleString = "member"
+        default: return .failure(.generic("invalid_role"))
+        }
+        let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        return await run(.groupRoleSet, account: account, body: .object(["group_id": .string(groupID), "anchor": .string(anchor), "role": .string(roleString)]), operationID: op, deadline: ProxyGateway.mlsOperationDeadlineMilliseconds) { MlsGroupParsing.adminOutcome($0) }
+    }
+
     public func removeMember(account: String, groupID: String, anchor: String) async -> Result<MlsAdminOutcome, MlsGroupError> {
-        // W: SDKOperation.groupMemberRemove after the pin, body {group_id, anchor}; parse with MlsGroupParsing.adminOutcome.
-        .failure(.unavailable)
+        await run(.groupMemberRemove, account: account, body: .object(["group_id": .string(groupID), "anchor": .string(anchor)])) { MlsGroupParsing.adminOutcome($0) }
     }
+
     public func banMember(account: String, groupID: String, anchor: String) async -> Result<MlsAdminOutcome, MlsGroupError> {
-        // W: SDKOperation.groupMemberBan after the pin, body {group_id, anchor}; parse with MlsGroupParsing.adminOutcome.
-        .failure(.unavailable)
+        await run(.groupMemberBan, account: account, body: .object(["group_id": .string(groupID), "anchor": .string(anchor)])) { MlsGroupParsing.adminOutcome($0) }
     }
+
+    public func unbanMember(account: String, groupID: String, anchor: String) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        await run(.groupMemberUnban, account: account, body: .object(["group_id": .string(groupID), "anchor": .string(anchor)])) { MlsGroupParsing.adminOutcome($0) }
+    }
+
+    public func bansList(account: String, groupID: String, cursor: String?, limit: Int) async -> Result<MlsBansPage, MlsGroupError> {
+        var body: [String: JSONValue] = ["group_id": .string(groupID), "limit": .number(Double(min(max(limit, 1), 200)))]
+        if let cursor, !cursor.isEmpty { body["cursor"] = .string(cursor) }
+        return await run(.groupBansList, account: account, body: .object(body)) { MlsGroupParsing.bans($0) }
+    }
+
+    public func transferOwner(account: String, groupID: String, toAnchor: String, operationID: String?) async -> Result<MlsOwnerTransferOutcome, MlsGroupError> {
+        let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        return await run(.groupOwnerTransfer, account: account, body: .object(["group_id": .string(groupID), "to": .string(toAnchor)]), operationID: op, deadline: ProxyGateway.mlsOperationDeadlineMilliseconds) { MlsGroupParsing.ownerTransfer($0) }
+    }
+
+    public func dissolve(account: String, groupID: String, operationID: String?) async -> Result<MlsAdminOutcome, MlsGroupError> {
+        let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        return await run(.groupDissolve, account: account, body: .object(["group_id": .string(groupID)]), operationID: op, deadline: ProxyGateway.mlsOperationDeadlineMilliseconds) { MlsGroupParsing.adminOutcome($0) }
+    }
+
     public func setSettings(account: String, groupID: String, name: String?, approval: Bool?) async -> Result<MlsAdminOutcome, MlsGroupError> {
-        // W: SDKOperation.groupSettingsSet after the pin, body {group_id, name? | approval?} (one field, never push); parse with MlsGroupParsing.adminOutcome.
-        .failure(.unavailable)
+        var body: [String: JSONValue] = ["group_id": .string(groupID)]
+        if let name { body["name"] = .string(name) }
+        if let approval { body["approval"] = .bool(approval) }
+        return await run(.groupSettingsSet, account: account, body: .object(body)) { MlsGroupParsing.adminOutcome($0) }
     }
+
     public func setPush(account: String, groupID: String, push: MlsPush) async -> Result<MlsPush, MlsGroupError> {
-        // W: SDKOperation.groupPushSet after the pin (method name is Q1), body {group_id, push}; parse with MlsGroupParsing.pushResult.
-        .failure(.unavailable)
+        let raw: String
+        switch push {
+        case .mentionsReplies: raw = "mentions_replies"
+        case .all: raw = "all"
+        case .none: raw = "none"
+        case .unknown(let value): raw = value
+        }
+        return await run(.groupSettingsSet, account: account, body: .object(["group_id": .string(groupID), "push": .string(raw)])) { reply in
+            if let parsed = MlsGroupParsing.pushResult(reply) { return parsed }
+            return reply["state"]?.string == "applied" ? push : nil
+        }
     }
+
     public func skipCatchUp(account: String, groupID: String) async -> Result<MlsCatchUpResult, MlsGroupError> {
-        // W: SDKOperation.groupCatchUp after the pin, body {group_id, skip: true}; parse with MlsGroupParsing.catchUpResult.
-        .failure(.unavailable)
+        await catchUp(account: account, groupID: groupID, skip: true)
     }
+
+    public func catchUp(account: String, groupID: String, skip: Bool) async -> Result<MlsCatchUpResult, MlsGroupError> {
+        var body: [String: JSONValue] = ["group_id": .string(groupID)]
+        if skip { body["skip"] = .bool(true) }
+        return await run(.groupCatchUp, account: account, body: .object(body)) { MlsGroupParsing.catchUpResult($0) }
+    }
+
     public func void(account: String, groupID: String, logSeq: Int64) async -> Result<MlsAdminOutcome, MlsGroupError> {
-        // W: SDKOperation.groupVoid after the pin, body {group_id, log_seq}; parse with MlsGroupParsing.adminOutcome.
-        .failure(.unavailable)
+        await run(.groupVoid, account: account, body: .object(["group_id": .string(groupID), "log_seq": .number(Double(logSeq))])) { MlsGroupParsing.adminOutcome($0) }
     }
+
+    public func avatarGet(account: String, groupID: String) async -> Result<MlsGroupAvatarResult, MlsGroupError> {
+        await run(.groupAvatarGet, account: account, body: .object(["group_id": .string(groupID)])) { MlsGroupParsing.avatarResult($0) }
+    }
+
+    public func avatarSet(account: String, groupID: String, prepareID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
+        await run(.groupAvatarSet, account: account, body: .object(["group_id": .string(groupID), "image": .string(prepareID)])) { MlsGroupParsing.avatarMutation($0) }
+    }
+
+    public func avatarClear(account: String, groupID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> {
+        await run(.groupAvatarClear, account: account, body: .object(["group_id": .string(groupID)])) { MlsGroupParsing.avatarMutation($0) }
+    }
+
+    public func agentGroupJoin(account: String, agentID: String, invite: String, operationID: String?) async -> Result<Void, MlsGroupError> {
+        let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        return await run(.agentGroupJoin, account: account, body: .object(["agent_id": .string(agentID), "invite": .string(invite)]), operationID: op, deadline: ProxyGateway.mlsOperationDeadlineMilliseconds) { _ in () }
+    }
+
+    public func agentGroupLeave(account: String, agentID: String, groupID: String) async -> Result<Void, MlsGroupError> {
+        await run(.agentGroupLeave, account: account, body: .object(["agent_id": .string(agentID), "group_id": .string(groupID)])) { _ in () }
+    }
+
     public func events(account: String) -> AsyncStream<MlsGroupEvent> {
         let (stream, continuation) = AsyncStream<MlsGroupEvent>.makeStream(bufferingPolicy: .bufferingNewest(64))
         guard let updates else { continuation.finish(); return stream }

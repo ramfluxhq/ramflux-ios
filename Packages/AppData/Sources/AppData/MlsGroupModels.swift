@@ -23,8 +23,33 @@ public enum MlsRole: Equatable, Sendable {
     public init(raw: String?) {
         switch raw { case "owner": self = .owner; case "admin": self = .admin; case "member": self = .member; default: self = .unknown(String((raw ?? "").prefix(64))) }
     }
-    /// r4 item 9: every member may create invites; admins and the owner spend no commit token.
-    public var canInvite: Bool { true }
+    /// Admin/owner only (`group.invite.create` returns `not_admin` for ordinary members).
+    public var canInvite: Bool { self == .owner || self == .admin }
+}
+
+public struct MlsGroupAvatar: Equatable, Sendable {
+    public let avatarID: String
+    public let updatedAt: Int64
+    public init(avatarID: String, updatedAt: Int64) { self.avatarID = avatarID; self.updatedAt = updatedAt }
+}
+
+public struct MlsGroupAvatarResult: Equatable, Sendable {
+    public let avatar: MlsGroupAvatar?
+    public let path: String?
+    public init(avatar: MlsGroupAvatar?, path: String?) { self.avatar = avatar; self.path = path }
+}
+
+public enum MlsGroupState: Equatable, Sendable {
+    case active, dissolved, left, removed, unknown(String)
+    public init(raw: String?) {
+        switch raw {
+        case nil, "active": self = .active
+        case "dissolved": self = .dissolved
+        case "left": self = .left
+        case "removed": self = .removed
+        case let other?: self = .unknown(String(other.prefix(64)))
+        }
+    }
 }
 
 public enum MlsPush: Equatable, Sendable {
@@ -35,11 +60,12 @@ public enum MlsPush: Equatable, Sendable {
 }
 
 public struct MlsQuota: Equatable, Sendable {
+    public let bucket: String?
     public let limit: Int
     public let remaining: Int
     public let firstDay: Bool
     public let resetsAt: Int64?
-    public init(limit: Int, remaining: Int, firstDay: Bool, resetsAt: Int64? = nil) { self.limit = limit; self.remaining = remaining; self.firstDay = firstDay; self.resetsAt = resetsAt }
+    public init(bucket: String? = nil, limit: Int, remaining: Int, firstDay: Bool, resetsAt: Int64? = nil) { self.bucket = bucket; self.limit = limit; self.remaining = remaining; self.firstDay = firstDay; self.resetsAt = resetsAt }
 }
 
 /// `privacy_delay` (r3 item 5): parsed in M2, shown in M3.
@@ -144,9 +170,17 @@ public struct MlsGroupInfo: Equatable, Sendable, Identifiable {
     public let unreadMentions: Int
     public let readLogSeq: Int64
     public let lastPost: MlsLastPost?
-    public init(groupID: String, name: String, tier: Int = 1000, members: Int = 0, leaves: Int = 0, agents: Int = 0, approval: Bool = true, myRole: MlsRole = .member, hostNode: String? = nil, push: MlsPush = .mentionsReplies, catchUp: MlsCatchUp = MlsCatchUp(), privacyDelay: MlsPrivacyDelay = .none, postQuota: MlsQuota? = nil, commitQuota: MlsQuota? = nil, lastLogSeq: Int64 = 0, warnings: [MlsWarning] = [], lastActivityAt: Int64 = 0, unread: Int = 0, unreadMentions: Int = 0, readLogSeq: Int64 = 0, lastPost: MlsLastPost? = nil) {
+    public let state: MlsGroupState
+    public let dissolvedAtLogSeq: Int64?
+    public let owner: MlsAuthor?
+    public let closerReason: String?
+    public let pendingRequests: Int?
+    public let headCommitLogSeq: Int64?
+    public let avatar: MlsGroupAvatar?
+    public init(groupID: String, name: String, tier: Int = 1000, members: Int = 0, leaves: Int = 0, agents: Int = 0, approval: Bool = true, myRole: MlsRole = .member, hostNode: String? = nil, push: MlsPush = .mentionsReplies, catchUp: MlsCatchUp = MlsCatchUp(), privacyDelay: MlsPrivacyDelay = .none, postQuota: MlsQuota? = nil, commitQuota: MlsQuota? = nil, lastLogSeq: Int64 = 0, warnings: [MlsWarning] = [], lastActivityAt: Int64 = 0, unread: Int = 0, unreadMentions: Int = 0, readLogSeq: Int64 = 0, lastPost: MlsLastPost? = nil, state: MlsGroupState = .active, dissolvedAtLogSeq: Int64? = nil, owner: MlsAuthor? = nil, closerReason: String? = nil, pendingRequests: Int? = nil, headCommitLogSeq: Int64? = nil, avatar: MlsGroupAvatar? = nil) {
         self.unread = unread; self.unreadMentions = unreadMentions; self.readLogSeq = readLogSeq; self.lastPost = lastPost
         self.groupID = groupID; self.name = name; self.tier = tier; self.members = members; self.leaves = leaves; self.agents = agents; self.approval = approval; self.myRole = myRole; self.hostNode = hostNode; self.push = push; self.catchUp = catchUp; self.privacyDelay = privacyDelay; self.postQuota = postQuota; self.commitQuota = commitQuota; self.lastLogSeq = lastLogSeq; self.warnings = warnings; self.lastActivityAt = lastActivityAt
+        self.state = state; self.dissolvedAtLogSeq = dissolvedAtLogSeq; self.owner = owner; self.closerReason = closerReason; self.pendingRequests = pendingRequests; self.headCommitLogSeq = headCommitLogSeq; self.avatar = avatar
     }
     /// The `host_ip_visible` host: the warning's `host_node`, else `host_node` of the info.
     public var visibleHost: String? { warnings.first { if case .hostIpVisible = $0.code { true } else { false } }?.hostNode ?? hostNode }
@@ -230,8 +264,18 @@ public enum MlsJoinRefusal: Equatable, Sendable {
     case requestExpired(expiredAt: Int64?)
     case alreadyMember(groupID: String?)
     case rateLimited(retryAfterSeconds: Int?)
+    case declined
+    case banned
     /// A reason this client does not know; shows the generic refusal text.
     case unknown(String)
+}
+
+/// The outcomes of `group.join.cancel`.
+public enum MlsJoinCancelResult: Equatable, Sendable {
+    case pending(requestID: String)
+    case cancelled(requestID: String)
+    case joined(groupID: String)
+    case refused(groupID: String?, MlsJoinRefusal)
 }
 
 /// The three outcomes of `group.join`.
@@ -259,11 +303,11 @@ public struct MlsMemberPage: Equatable, Sendable {
 }
 
 public enum MlsPostKind: Equatable, Sendable {
-    case text, attachment, card, membership, settings, void, unknown(String)
+    case text, attachment, card, membership, settings, void, dissolved, unknown(String)
     public init(raw: String?) {
         switch raw {
         case "text": self = .text; case "attachment": self = .attachment; case "card": self = .card
-        case "membership": self = .membership; case "settings": self = .settings; case "void": self = .void
+        case "membership": self = .membership; case "settings": self = .settings; case "void": self = .void; case "dissolved": self = .dissolved
         default: self = .unknown(String((raw ?? "").prefix(64)))
         }
     }
@@ -279,12 +323,13 @@ public enum MlsPostState: Equatable, Sendable {
     case rateLimited(MlsQuota?)
     case failed(String)
     case deleted
+    case undecryptable
     /// r4 item 8: an own unsent post (`state: pending`) with the send state of the SDK outbox.
     case pending(MlsSendState?)
     case unknown(String)
 }
 
-public enum MlsChangeKind: Equatable, Sendable { case joined, left, removed, banned, roleChanged, deviceAdded, deviceRemoved, unknown(String) }
+public enum MlsChangeKind: Equatable, Sendable { case joined, left, removed, banned, unbanned, roleChanged, deviceAdded, deviceRemoved, unknown(String) }
 
 public struct MlsMembershipChange: Equatable, Sendable {
     public let change: MlsChangeKind
@@ -302,12 +347,22 @@ public enum MlsPostBody: Equatable, Sendable, CustomStringConvertible, CustomDeb
     case membership(changes: [MlsMembershipChange], by: MlsAuthor?)
     case settings(name: String?, approval: Bool?, by: MlsAuthor?)
     case void(voidedLogSeq: Int64?, by: MlsAuthor?)
+    case dissolved(by: MlsAuthor?, closerReason: String?)
     case none
     public var description: String { "MlsPostBody" }
     public var debugDescription: String { description }
 }
 
-/// One history row, or the row of a `post`, `membership` or `settings` event.
+public struct MlsReaction: Equatable, Sendable, Identifiable {
+    public var id: String { token }
+    public let token: String
+    public let count: Int
+    public let mine: Bool
+    public let by: [String]
+    public init(token: String, count: Int, mine: Bool, by: [String] = []) { self.token = token; self.count = count; self.mine = mine; self.by = by }
+}
+
+/// One history row, or the row of a `post`, `membership`, `settings` or `dissolved` event.
 public struct MlsPost: Equatable, Sendable, Identifiable, CustomStringConvertible, CustomDebugStringConvertible {
     public var id: String { postID }
     public let logSeq: Int64?
@@ -320,8 +375,11 @@ public struct MlsPost: Equatable, Sendable, Identifiable, CustomStringConvertibl
     public let replyTo: String?
     public let mentions: [String]
     public let state: MlsPostState
-    public init(logSeq: Int64?, postID: String, author: MlsAuthor?, appendedAt: Int64? = nil, kind: MlsPostKind = .text, body: MlsPostBody = .none, replyTo: String? = nil, mentions: [String] = [], state: MlsPostState = .sent) {
-        self.logSeq = logSeq; self.postID = postID; self.author = author; self.appendedAt = appendedAt; self.kind = kind; self.body = body; self.replyTo = replyTo; self.mentions = mentions; self.state = state
+    public let revision: Int
+    public let editedAt: Int64?
+    public let reactions: [MlsReaction]
+    public init(logSeq: Int64?, postID: String, author: MlsAuthor?, appendedAt: Int64? = nil, kind: MlsPostKind = .text, body: MlsPostBody = .none, replyTo: String? = nil, mentions: [String] = [], state: MlsPostState = .sent, revision: Int = 1, editedAt: Int64? = nil, reactions: [MlsReaction] = []) {
+        self.logSeq = logSeq; self.postID = postID; self.author = author; self.appendedAt = appendedAt; self.kind = kind; self.body = body; self.replyTo = replyTo; self.mentions = mentions; self.state = state; self.revision = revision; self.editedAt = editedAt; self.reactions = reactions
     }
     public var description: String { "MlsPost" }
     public var debugDescription: String { description }
@@ -338,6 +396,7 @@ public struct MlsHistoryPage: Equatable, Sendable {
 /// The state a `group.send` reply (or a `post_state` event) reports.
 public enum MlsSendState: Equatable, Sendable {
     case sent(logSeq: Int64)
+    case uploading
     case queued(MlsQueueReason)
     case delayed(sendAfter: Int64, delaySeconds: Int)
     case rateLimited(MlsQuota)
@@ -369,12 +428,27 @@ public enum MlsDeleteOutcome: Equatable, Sendable {
 /// repository before the pin; it is never retried.
 public enum MlsGroupError: Error, Equatable, Sendable {
     case notMember, notAdmin, ownerProtected, tierUnavailable, groupFull
-    /// `not_admin{required: owner}` (M3): the action is the owner's.
+    /// `not_admin{required: owner}` or `not_owner`: the action is the owner's.
     case notOwner
+    case ownerMustTransfer
+    case ownerDeviceUnavailable
+    case memberNotFound, memberLeaving, tooManyDevices, banCapacity, policyNotReady
+    case groupDissolved
+    case authorityConflict, authorityLimit
+    case operationPending, operationConflict
+    case requestDecided(state: String?)
+    case banned
     case paced(retryAt: Int64?)
     case rateLimited
     case rejoinNeeded
     case tooLarge(maxBytes: Int?)
+    case attachmentTooLarge(maxBytes: Int?)
+    case tooManyAttachments(max: Int?)
+    case avatarTooLarge, avatarInvalidImage, settingsConflict
+    case editConflict, reactionCapacity, mutationRefused
+    case delayedPrivacy(sendAfter: Int64?)
+    case queued(detail: String?)
+    case ownerRequired, groupInviteForbidden
     case hostUnreachable
     case unknownInvite, requestNotFound, messageNotFound, notAuthor
     /// `void_not_head{head_log_seq}` (M3).
@@ -402,8 +476,11 @@ public enum MlsGroupEvent: Equatable, Sendable {
     case post(groupID: String, seq: Int64?, at: Int64?, post: MlsPost)
     case postState(groupID: String, postID: String, state: MlsPostState, logSeq: Int64?)
     case postDeleted(groupID: String, postID: String, postLogSeq: Int64?, logSeq: Int64?)
+    case postEdited(groupID: String, seq: Int64?, postID: String, text: String, revision: Int, editedAt: Int64?, logSeq: Int64?)
+    case reaction(groupID: String, seq: Int64?, postID: String, token: String, remove: Bool, actor: MlsAuthor?, logSeq: Int64?, reactions: [MlsReaction])
     case membership(groupID: String, seq: Int64?, at: Int64?, post: MlsPost)
-    case settings(groupID: String, seq: Int64?, at: Int64?, post: MlsPost)
+    case settings(groupID: String, seq: Int64?, at: Int64?, post: MlsPost, avatarChanged: Bool = false)
+    case dissolved(groupID: String, seq: Int64?, at: Int64?, by: MlsAuthor?, closerReason: String?)
     case joinResult(MlsJoinEvent)
     /// M3: a request arrived for an approval group (admins only act on it).
     case pendingJoin(groupID: String, seq: Int64?, request: MlsJoinRequest)
@@ -416,12 +493,62 @@ public enum MlsGroupEvent: Equatable, Sendable {
 /// `group.refresh` rows.
 public struct MlsRefreshRow: Equatable, Sendable { public let groupID: String; public let lastLogSeq: Int64; public let newPosts: Int; public init(groupID: String, lastLogSeq: Int64, newPosts: Int) { self.groupID = groupID; self.lastLogSeq = lastLogSeq; self.newPosts = newPosts } }
 
-public enum MlsReadOnly: Equatable, Sendable { case left, removed, banned }
+public enum MlsReadOnly: Equatable, Sendable { case left, removed, banned, dissolved(by: MlsAuthor?, closerReason: String?) }
+
+public struct MlsEditOutcome: Equatable, Sendable {
+    public let postID: String
+    public let revision: Int
+    public let editedAt: Int64?
+    public let logSeq: Int64?
+    public init(postID: String, revision: Int, editedAt: Int64?, logSeq: Int64?) { self.postID = postID; self.revision = revision; self.editedAt = editedAt; self.logSeq = logSeq }
+}
+
+public struct MlsReactOutcome: Equatable, Sendable {
+    public let postID: String
+    public let token: String
+    public let remove: Bool
+    public let changed: Bool
+    public let reactions: [MlsReaction]
+    public let logSeq: Int64?
+    public init(postID: String, token: String, remove: Bool, changed: Bool = true, reactions: [MlsReaction], logSeq: Int64?) { self.postID = postID; self.token = token; self.remove = remove; self.changed = changed; self.reactions = reactions; self.logSeq = logSeq }
+}
+
+public struct MlsBanRow: Equatable, Sendable, Identifiable, CustomStringConvertible, CustomDebugStringConvertible {
+    public var id: String { anchor }
+    public let anchor: String
+    public let display: String?
+    public let aiFlag: Bool
+    public let bannedAt: Int64
+    public let by: MlsAuthor?
+    public init(anchor: String, display: String? = nil, aiFlag: Bool = false, bannedAt: Int64 = 0, by: MlsAuthor? = nil) { self.anchor = anchor; self.display = display; self.aiFlag = aiFlag; self.bannedAt = bannedAt; self.by = by }
+    public var description: String { "MlsBanRow" }
+    public var debugDescription: String { description }
+}
+
+public struct MlsBansPage: Equatable, Sendable {
+    public let rows: [MlsBanRow]
+    public let cursor: String?
+    public init(rows: [MlsBanRow], cursor: String?) { self.rows = rows; self.cursor = cursor }
+}
+
+public struct MlsOwnerTransferOutcome: Equatable, Sendable {
+    public let changed: Bool
+    public let logSeq: Int64?
+    public let epoch: Int64?
+    public let ownerAnchor: String?
+    public init(changed: Bool, logSeq: Int64? = nil, epoch: Int64? = nil, ownerAnchor: String? = nil) { self.changed = changed; self.logSeq = logSeq; self.epoch = epoch; self.ownerAnchor = ownerAnchor }
+}
+
+public struct MlsAvatarMutationOutcome: Equatable, Sendable {
+    public let logSeq: Int64?
+    public let avatar: MlsGroupAvatar?
+    public init(logSeq: Int64?, avatar: MlsGroupAvatar?) { self.logSeq = logSeq; self.avatar = avatar }
+}
 
 extension MlsGroupInfo {
     /// A copy with the fields a local event or an own action moves.
-    func with(lastLogSeq: Int64? = nil, lastActivityAt: Int64? = nil, unread: Int? = nil, unreadMentions: Int? = nil, readLogSeq: Int64? = nil, name: String? = nil, approval: Bool? = nil, push: MlsPush? = nil, myRole: MlsRole? = nil, catchUp: MlsCatchUp? = nil, warnings: [MlsWarning]? = nil, postQuota: MlsQuota? = nil, commitQuota: MlsQuota? = nil, members: Int? = nil) -> MlsGroupInfo {
-        MlsGroupInfo(groupID: groupID, name: name ?? self.name, tier: tier, members: members ?? self.members, leaves: leaves, agents: agents, approval: approval ?? self.approval, myRole: myRole ?? self.myRole, hostNode: hostNode, push: push ?? self.push, catchUp: catchUp ?? self.catchUp, privacyDelay: privacyDelay, postQuota: postQuota ?? self.postQuota, commitQuota: commitQuota ?? self.commitQuota, lastLogSeq: lastLogSeq ?? self.lastLogSeq, warnings: warnings ?? self.warnings, lastActivityAt: lastActivityAt ?? self.lastActivityAt, unread: unread ?? self.unread, unreadMentions: unreadMentions ?? self.unreadMentions, readLogSeq: readLogSeq ?? self.readLogSeq, lastPost: lastPost)
+    func with(lastLogSeq: Int64? = nil, lastActivityAt: Int64? = nil, unread: Int? = nil, unreadMentions: Int? = nil, readLogSeq: Int64? = nil, name: String? = nil, approval: Bool? = nil, push: MlsPush? = nil, myRole: MlsRole? = nil, catchUp: MlsCatchUp? = nil, warnings: [MlsWarning]? = nil, postQuota: MlsQuota? = nil, commitQuota: MlsQuota? = nil, members: Int? = nil, state: MlsGroupState? = nil, dissolvedAtLogSeq: Int64? = nil, owner: MlsAuthor? = nil, closerReason: String? = nil, pendingRequests: Int? = nil, headCommitLogSeq: Int64? = nil, avatar: MlsGroupAvatar? = nil) -> MlsGroupInfo {
+        MlsGroupInfo(groupID: groupID, name: name ?? self.name, tier: tier, members: members ?? self.members, leaves: leaves, agents: agents, approval: approval ?? self.approval, myRole: myRole ?? self.myRole, hostNode: hostNode, push: push ?? self.push, catchUp: catchUp ?? self.catchUp, privacyDelay: privacyDelay, postQuota: postQuota ?? self.postQuota, commitQuota: commitQuota ?? self.commitQuota, lastLogSeq: lastLogSeq ?? self.lastLogSeq, warnings: warnings ?? self.warnings, lastActivityAt: lastActivityAt ?? self.lastActivityAt, unread: unread ?? self.unread, unreadMentions: unreadMentions ?? self.unreadMentions, readLogSeq: readLogSeq ?? self.readLogSeq, lastPost: lastPost, state: state ?? self.state, dissolvedAtLogSeq: dissolvedAtLogSeq ?? self.dissolvedAtLogSeq, owner: owner ?? self.owner, closerReason: closerReason ?? self.closerReason, pendingRequests: pendingRequests ?? self.pendingRequests, headCommitLogSeq: headCommitLogSeq ?? self.headCommitLogSeq, avatar: avatar ?? self.avatar)
     }
 }
 
@@ -463,9 +590,15 @@ public enum MlsAdminTarget: Equatable, Sendable, CustomStringConvertible, Custom
     public var customMirror: Mirror { Mirror(self, children: [], displayStyle: .enum) }
 }
 
-/// The reply of an admin write: `{state: committed, log_seq}` or, for a decline, `{state: declined}`.
+/// The reply of an admin write: `{state: committed, log_seq}`, `{state: pending}` (queued approval),
+/// `{state: applied, log_seq?}`, `{state: unchanged}`, `{state: voided, epoch}`, `{state: dissolved, log_seq}`, or `{state: declined}`.
 public enum MlsAdminOutcome: Equatable, Sendable {
     case committed(logSeq: Int64?)
+    case pending
+    case applied(logSeq: Int64?)
+    case unchanged
+    case voided(epoch: Int64?)
+    case dissolved(logSeq: Int64?)
     case declined
 }
 

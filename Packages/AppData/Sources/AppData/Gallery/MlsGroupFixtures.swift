@@ -646,7 +646,7 @@ extension FixtureMlsGroupRepository {
                     }
                 }
             }
-        case .settings(let group, _, _, let post):
+        case .settings(let group, _, _, let post, _):
             record(group, post)
             if case .settings(let name, let approval, _) = post.body { mutate(group) { $0.with(name: name, approval: approval) } }
         case .post(let group, _, _, let post) where post.kind == .void: record(group, post)

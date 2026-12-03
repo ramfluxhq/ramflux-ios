@@ -245,6 +245,8 @@ enum MlsTimelineProjection {
                 var by: MlsActorName?
                 if case .void(_, let author) = post.body { by = author.map { self.name($0, context) } }
                 out.append(.service(MlsServiceLine(id: String(seq), kind: .void(by: by), logSeq: seq)))
+            case .dissolved:
+                out.append(.service(MlsServiceLine(id: String(seq), kind: .updated, logSeq: seq)))
             case .unknown: out.append(.service(MlsServiceLine(id: String(seq), kind: .updated)))
             }
         }
@@ -264,6 +266,7 @@ enum MlsTimelineProjection {
             case .left: if left.count < maxCollapsed { left.append(target) }
             case .removed: lines.append(MlsServiceLine(id: "\(id).r\(index)", kind: .removed(by: actor, target: target)))
             case .banned: lines.append(MlsServiceLine(id: "\(id).b\(index)", kind: .banned(by: actor, target: target)))
+            case .unbanned: lines.append(MlsServiceLine(id: "\(id).ub\(index)", kind: .updated))
             case .roleChanged:
                 switch change.role {
                 case .some(.admin): lines.append(MlsServiceLine(id: "\(id).a\(index)", kind: .roleAdmin(by: actor, target: target)))

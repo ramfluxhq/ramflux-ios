@@ -413,7 +413,8 @@ extension MlsGroupSession {
         admin.declining[group]?[requestID] = nil
         guard groups[group] != nil, timelines[group]?.readOnly == nil else { changed(); return }
         switch result {
-        case .success(.declined), .success(.committed): admin.requests[group]?.rows.removeAll { $0.requestID == requestID }
+        case .success(.declined), .success(.committed), .success(.applied), .success(.unchanged), .success(.pending), .success(.voided), .success(.dissolved):
+            admin.requests[group]?.rows.removeAll { $0.requestID == requestID }
         case .failure(.requestNotFound):
             admin.requests[group]?.rows.removeAll { $0.requestID == requestID }
             admin.notices[group] = MlsAdminNotice(error: .requestNotFound, isToast: true, target: .request(requestID))
@@ -542,10 +543,18 @@ extension MlsGroupSession {
         guard live(token), admin.slots[group]?.actionID == id else { return false }
         guard groups[group] != nil, timelines[group]?.readOnly == nil else { admin.slots[group] = nil; changed(); return false }
         switch result {
-        case .success(.committed(let seq)):
+        case .success(.committed(let seq)), .success(.applied(let seq)), .success(.dissolved(let seq)):
             if let seq, admin.isApplied(seq, group: group) { resolveSlot(group, byEvent: true) }
             else { admin.slots[group]?.phase = .pending(seq) }
             scheduleInfo(group)
+        case .success(.pending):
+            admin.slots[group]?.phase = .pending(nil)
+            scheduleInfo(group)
+        case .success(.voided):
+            resolveSlot(group, byEvent: true)
+            scheduleInfo(group)
+        case .success(.unchanged):
+            admin.slots[group] = nil
         case .success(.declined):
             admin.slots[group] = nil
             admin.notices[group] = MlsAdminNotice(error: .generic(nil), kind: kind, target: target)

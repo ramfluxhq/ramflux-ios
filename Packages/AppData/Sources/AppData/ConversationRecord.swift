@@ -21,6 +21,10 @@ public struct ConversationRecord: Identifiable, Sendable, Equatable {
     public let classification: PrincipalClassification
     /// The principal id of a direct conversation's peer, when the directory names one; the key of its identity state.
     public let peer: String?
+    /// Number of unread `@` mentions in a group conversation.
+    public let unreadMentions: UInt
+    /// True when an MLS group has been dissolved (read-only).
+    public let isDissolved: Bool
     public init(
         id: String,
         title: String,
@@ -37,9 +41,13 @@ public struct ConversationRecord: Identifiable, Sendable, Equatable {
         groupID: String? = nil,
         titleIsIdentifier: Bool = false,
         classification: PrincipalClassification = .unknown,
-        peer: String? = nil
+        peer: String? = nil,
+        unreadMentions: UInt = 0,
+        isDissolved: Bool = false
     ) {
         self.peer = peer
+        self.unreadMentions = unreadMentions
+        self.isDissolved = isDissolved
         self.classification = classification
         self.titleIsIdentifier = titleIsIdentifier
         self.id = id

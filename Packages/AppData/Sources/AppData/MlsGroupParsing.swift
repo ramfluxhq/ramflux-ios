@@ -33,15 +33,31 @@ public enum MlsGroupParsing {
     private static func object(_ value: JSONValue?) -> JSONValue? { if case .object? = value { value } else { nil } }
 
     // MARK: Shared objects
-    /// `author{anchor, display, ai_flag, is_me}`; a bare anchor string is accepted as a non-contact (Q2).
+    /// `author{anchor, display, ai_flag, is_me}`, bare anchor string, or `{pseudonym}` fallback in `settings` events.
     public static func author(_ value: JSONValue?) -> MlsAuthor? {
         if let bare = text(value, limit: 2048) { return MlsAuthor(anchor: bare) }
-        guard let anchor = text(value?["anchor"], limit: 2048) else { return nil }
-        return MlsAuthor(anchor: anchor, display: clipped(value?["display"], limit: maxDisplay), aiFlag: value?["ai_flag"] == .bool(true), isMe: value?["is_me"] == .bool(true))
+        if let anchor = text(value?["anchor"], limit: 2048) {
+            return MlsAuthor(anchor: anchor, display: clipped(value?["display"], limit: maxDisplay), aiFlag: value?["ai_flag"] == .bool(true), isMe: value?["is_me"] == .bool(true))
+        }
+        if let pseudonym = clipped(value?["pseudonym"], limit: maxDisplay) {
+            return MlsAuthor(anchor: "", display: pseudonym)
+        }
+        return nil
+    }
+    public static func avatar(_ value: JSONValue?) -> MlsGroupAvatar? {
+        guard let value, object(value) != nil, let id = text(value["avatar_id"], limit: 512) else { return nil }
+        return MlsGroupAvatar(avatarID: id, updatedAt: int(value["updated_at"]) ?? 0)
+    }
+    public static func avatarResult(_ body: JSONValue) -> MlsGroupAvatarResult {
+        MlsGroupAvatarResult(avatar: avatar(body["avatar"]), path: text(body["path"], limit: 4096))
+    }
+    public static func avatarMutation(_ body: JSONValue) -> MlsAvatarMutationOutcome? {
+        guard body["state"]?.string == "applied" else { return nil }
+        return MlsAvatarMutationOutcome(logSeq: int(body["log_seq"]), avatar: avatar(body["avatar"]))
     }
     public static func quota(_ value: JSONValue?) -> MlsQuota? {
         guard let value, object(value) != nil, let limit = int(value["limit"]) else { return nil }
-        return MlsQuota(limit: Int(clamping: limit), remaining: count(value["remaining"]), firstDay: value["first_day"] == .bool(true), resetsAt: int(value["resets_at"]))
+        return MlsQuota(bucket: clipped(value["bucket"], limit: 64), limit: Int(clamping: limit), remaining: count(value["remaining"]), firstDay: value["first_day"] == .bool(true), resetsAt: int(value["resets_at"]))
     }
     static func privacyDelay(_ value: JSONValue?) -> MlsPrivacyDelay {
         guard let value, object(value) != nil else { return .none }
@@ -68,7 +84,9 @@ public enum MlsGroupParsing {
                             approval: body["approval"] != .bool(false), myRole: MlsRole(raw: body["my_role"]?.string), hostNode: clipped(body["host_node"], limit: 256), push: MlsPush(raw: body["push"]?.string),
                             catchUp: MlsCatchUp(state: catchState, done: count(body["catch_up"]?["done"]), total: count(body["catch_up"]?["total"])), privacyDelay: privacyDelay(body["privacy_delay"]),
                             postQuota: quota(body["quota"]?["post"]), commitQuota: quota(body["quota"]?["commit"]), lastLogSeq: int(body["last_log_seq"]) ?? 0, warnings: warnings, lastActivityAt: int(body["last_activity_at"]) ?? 0,
-                            unread: count(body["unread"]), unreadMentions: count(body["unread_mentions"]), readLogSeq: int(body["read_log_seq"]) ?? 0, lastPost: lastPost(body["last_post"]))
+                            unread: count(body["unread"]), unreadMentions: count(body["unread_mentions"]), readLogSeq: int(body["read_log_seq"]) ?? 0, lastPost: lastPost(body["last_post"]),
+                            state: MlsGroupState(raw: body["state"]?.string), dissolvedAtLogSeq: int(body["dissolved_at_log_seq"]), owner: author(body["owner"]), closerReason: clipped(body["closer_reason"], limit: 64),
+                            pendingRequests: int(body["pending_requests"]).map { Int(clamping: max(0, $0)) }, headCommitLogSeq: int(body["head_commit_log_seq"]), avatar: avatar(body["avatar"]))
     }
     /// One `{code, params, cleared?}` of `group.info.warnings` or the body of a `warning` event (common 2.7).
     public static func warning(_ row: JSONValue?) -> MlsWarning? {
@@ -117,7 +135,26 @@ public enum MlsGroupParsing {
         case "request_expired": .requestExpired(expiredAt: int(params?["expired_at"]))
         case "already_member": .alreadyMember(groupID: text(params?["group_id"], limit: 512))
         case "rate_limited": .rateLimited(retryAfterSeconds: int(params?["retry_after_s"]).map { Int(clamping: $0) })
+        case "declined": .declined
+        case "banned": .banned
         default: .unknown(String((reason ?? "").prefix(64)))
+        }
+    }
+    /// `group.join.cancel`: `pending|cancelled`, `joined`, or `refused`.
+    public static func joinCancel(_ body: JSONValue) -> MlsJoinCancelResult? {
+        switch body["state"]?.string {
+        case "pending":
+            guard let id = text(body["request_id"], limit: 512) else { return nil }
+            return .pending(requestID: id)
+        case "cancelled":
+            guard let id = text(body["request_id"], limit: 512) else { return nil }
+            return .cancelled(requestID: id)
+        case "joined":
+            guard let id = text(body["group_id"], limit: 512) else { return nil }
+            return .joined(groupID: id)
+        case "refused":
+            return .refused(groupID: text(body["group_id"], limit: 512), refusal(reason: body["reason"]?.string, params: body["params"]))
+        default: return nil
         }
     }
     /// `joined{group_id}`, `pending{request_id, reason, expires_at}` or `refused{reason, params}`; nil for a malformed reply.
@@ -157,7 +194,8 @@ public enum MlsGroupParsing {
     // MARK: group.members
     public static func member(_ row: JSONValue) -> MlsMemberRow? {
         guard let anchor = text(row["anchor"], limit: 2048) else { return nil }
-        return MlsMemberRow(anchor: anchor, display: clipped(row["display"], limit: maxDisplay), role: MlsRole(raw: row["role"]?.string), aiFlag: row["ai_flag"] == .bool(true), devices: max(1, count(row["devices"])), isMe: row["is_me"] == .bool(true))
+        let deviceCount: Int = if case .array(let devices)? = row["devices"] { max(1, devices.count) } else { max(1, count(row["devices"])) }
+        return MlsMemberRow(anchor: anchor, display: clipped(row["display"], limit: maxDisplay), role: MlsRole(raw: row["role"]?.string), aiFlag: row["ai_flag"] == .bool(true), devices: deviceCount, isMe: row["is_me"] == .bool(true))
     }
     public static func members(_ body: JSONValue) -> MlsMemberPage { MlsMemberPage(rows: array(body["rows"]).compactMap(member), cursor: text(body["cursor"], limit: 512)) }
 
@@ -173,19 +211,27 @@ public enum MlsGroupParsing {
         let params = params ?? inline
         switch name {
         case "pending": return .pending(send.map { sendState($0["state"], params: $0["params"]) })
-        case "sent": return .sent
+        case "sent", "visible": return .sent
         case "queued": return .queued(queueReason(params?["reason"]?.string))
         case "delayed_privacy": return .delayed(sendAfter: int(params?["send_after"]) ?? 0)
         case "rate_limited": return .rateLimited(quota(params))
         case "failed": return .failed(String((params?["reason"]?.string ?? "").prefix(64)))
         case "deleted": return .deleted
+        case "undecryptable": return .undecryptable
         default: return .unknown(String((name ?? "").prefix(64)))
+        }
+    }
+    public static func reactions(_ value: JSONValue?) -> [MlsReaction] {
+        array(value).prefix(64).compactMap { row in
+            guard let token = text(row["token"], limit: 64) else { return nil }
+            let by = array(row["by"]).prefix(128).compactMap { text($0, limit: 2048) }
+            return MlsReaction(token: token, count: max(count(row["count"]), by.count), mine: row["mine"] == .bool(true), by: by)
         }
     }
     static func change(_ row: JSONValue) -> MlsMembershipChange? {
         guard let author = author(row) else { return nil }
         let kind: MlsChangeKind = switch row["change"]?.string {
-        case "joined": .joined; case "left": .left; case "removed": .removed; case "banned": .banned; case "role_changed": .roleChanged
+        case "joined": .joined; case "left": .left; case "removed": .removed; case "banned": .banned; case "unbanned": .unbanned; case "role_changed": .roleChanged
         case "device_added": .deviceAdded; case "device_removed": .deviceRemoved
         default: .unknown(String((row["change"]?.string ?? "").prefix(64)))
         }
@@ -205,19 +251,22 @@ public enum MlsGroupParsing {
         case .void:
             let source = body ?? row
             return .void(voidedLogSeq: int(source["voided_log_seq"]), by: author(source["by"]))
+        case .dissolved:
+            let source = body ?? row
+            return .dissolved(by: author(source["by"]), closerReason: clipped(source["closer_reason"], limit: 64))
         case .unknown: return .none
         }
     }
     /// One `group.history` row, or the row of a `post` event.
     public static func post(_ row: JSONValue, kind forced: MlsPostKind? = nil) -> MlsPost? {
         let kind = forced ?? MlsPostKind(raw: row["kind"]?.string)
-        let service = kind == .membership || kind == .settings || kind == .void
+        let service = kind == .membership || kind == .settings || kind == .void || kind == .dissolved
         guard let id = text(row["post_id"], limit: 512) ?? (service ? "log:" + String(int(row["log_seq"]) ?? 0) : nil) else { return nil }
         let author = author(row["author"])
         // Only service rows may lack an author (r4 item 11); a text, attachment or card row without one is malformed.
         guard author != nil || service || { if case .unknown = kind { true } else { false } }() else { return nil }
         let mentions = array(row["mentions"]).prefix(64).compactMap { text($0, limit: 2048) }
-        return MlsPost(logSeq: int(row["log_seq"]), postID: id, author: author, appendedAt: int(row["appended_at"]) ?? int(row["at"]), kind: kind, body: body(kind: kind, row: row), replyTo: text(row["reply_to"], limit: 512), mentions: mentions, state: postState(row["state"], params: row["params"], send: row["send"]))
+        return MlsPost(logSeq: int(row["log_seq"]), postID: id, author: author, appendedAt: int(row["appended_at"]) ?? int(row["at"]), kind: kind, body: body(kind: kind, row: row), replyTo: text(row["reply_to"], limit: 512), mentions: mentions, state: postState(row["state"], params: row["params"], send: row["send"]), revision: max(1, Int(clamping: int(row["revision"]) ?? 1)), editedAt: int(row["edited_at"]), reactions: reactions(row["reactions"]))
     }
     public static func history(_ body: JSONValue) -> MlsHistoryPage {
         MlsHistoryPage(posts: array(body["posts"]).compactMap { post($0) }, floorLogSeq: int(body["floor_log_seq"]) ?? 0, lastLogSeq: int(body["last_log_seq"]) ?? 0, more: body["more"] == .bool(true))
@@ -232,6 +281,7 @@ public enum MlsGroupParsing {
         let params = params ?? inline
         switch name {
         case "sent": return .sent(logSeq: int(params?["log_seq"]) ?? 0)
+        case "uploading": return .uploading
         case "queued": return .queued(queueReason(params?["reason"]?.string))
         case "delayed_privacy": return .delayed(sendAfter: int(params?["send_after"]) ?? 0, delaySeconds: Int(clamping: int(params?["delay_s"]) ?? 0))
         case "rate_limited": return .rateLimited(quota(params) ?? MlsQuota(limit: 0, remaining: 0, firstDay: false))
@@ -239,10 +289,38 @@ public enum MlsGroupParsing {
         default: return .unknown(String((name ?? "").prefix(64)))
         }
     }
-    /// `{state: committed, log_seq}` of `group.leave` and `group.message.delete`; nil when the state is not `committed`.
+    /// `{state: left}` (Core `bd16a383d`) or `{state: committed, log_seq}` of `group.leave`.
     public static func commit(_ body: JSONValue) -> MlsCommit? {
-        guard body["state"]?.string == "committed" else { return nil }
+        guard body["state"]?.string == "left" || body["state"]?.string == "committed" else { return nil }
         return MlsCommit(logSeq: int(body["log_seq"]))
+    }
+    /// `group.message.edit`: `{post_id, state: "edited", revision, edited_at, log_seq}`.
+    public static func editOutcome(_ body: JSONValue) -> MlsEditOutcome? {
+        guard body["state"]?.string == "edited", let id = text(body["post_id"], limit: 512) else { return nil }
+        return MlsEditOutcome(postID: id, revision: max(1, Int(clamping: int(body["revision"]) ?? 1)), editedAt: int(body["edited_at"]), logSeq: int(body["log_seq"]))
+    }
+    /// `group.message.react`: `{post_id, state: "reacted", token, remove, reactions, log_seq}` or `changed: false`.
+    public static func reactOutcome(_ body: JSONValue) -> MlsReactOutcome? {
+        guard let id = text(body["post_id"], limit: 512), let token = text(body["token"], limit: 64) else { return nil }
+        let changed = body["changed"] != .bool(false)
+        guard body["state"]?.string == "reacted" || !changed else { return nil }
+        return MlsReactOutcome(postID: id, token: token, remove: body["remove"] == .bool(true), changed: changed, reactions: reactions(body["reactions"]), logSeq: int(body["log_seq"]))
+    }
+    /// `group.bans.list`: `{rows: [{anchor, display, ai_flag, banned_at, by}], cursor?}`.
+    public static func bans(_ body: JSONValue) -> MlsBansPage {
+        let rows: [MlsBanRow] = array(body["rows"]).compactMap { row in
+            guard let anchor = text(row["anchor"], limit: 2048) else { return nil }
+            return MlsBanRow(anchor: anchor, display: clipped(row["display"], limit: maxDisplay), aiFlag: row["ai_flag"] == .bool(true), bannedAt: int(row["banned_at"]) ?? 0, by: author(row["by"]))
+        }
+        return MlsBansPage(rows: rows, cursor: text(body["cursor"], limit: 512))
+    }
+    /// `group.owner.transfer`: `{state: committed|unchanged, log_seq?, epoch?, owner{anchor}}`.
+    public static func ownerTransfer(_ body: JSONValue) -> MlsOwnerTransferOutcome? {
+        switch body["state"]?.string {
+        case "committed": MlsOwnerTransferOutcome(changed: true, logSeq: int(body["log_seq"]), epoch: int(body["epoch"]), ownerAnchor: text(body["owner"]?["anchor"], limit: 2048))
+        case "unchanged": MlsOwnerTransferOutcome(changed: false, ownerAnchor: text(body["owner"]?["anchor"], limit: 2048))
+        default: nil
+        }
     }
 
     /// `group.message.delete` (r4 item 10): `{post_id, state: deleted, log_seq}` or `{post_id, state: queued|delayed_privacy, params}`.
@@ -266,10 +344,15 @@ public enum MlsGroupParsing {
     public static func requests(_ body: JSONValue) -> MlsRequestsPage {
         MlsRequestsPage(rows: array(body["requests"]).compactMap(joinRequest), cursor: text(body["cursor"], limit: 512))
     }
-    /// `{state: committed, log_seq}` or `{state: declined}` (Q3); nil for any other reply.
+    /// `{state: committed|pending|applied|unchanged|voided|dissolved|declined}`; nil for any other reply.
     public static func adminOutcome(_ body: JSONValue) -> MlsAdminOutcome? {
         switch body["state"]?.string {
         case "committed": .committed(logSeq: int(body["log_seq"]))
+        case "pending": .pending
+        case "applied": .applied(logSeq: int(body["log_seq"]))
+        case "unchanged": .unchanged
+        case "voided": .voided(epoch: int(body["epoch"]))
+        case "dissolved": .dissolved(logSeq: int(body["log_seq"]))
         case "declined": .declined
         default: nil
         }
@@ -313,19 +396,36 @@ public enum MlsGroupParsing {
             return .membership(groupID: group, seq: seq, at: at, post: post)
         case "settings":
             guard let post = post(row, kind: .settings) else { return .ignored }
-            return .settings(groupID: group, seq: seq, at: at, post: post)
+            let inner = object(body["body"]) ?? row
+            let avatarChanged: Bool = if case .object(let map) = inner { map.keys.contains("avatar") } else { false }
+            return .settings(groupID: group, seq: seq, at: at, post: post, avatarChanged: avatarChanged)
+        case "dissolved":
+            let inner = object(body["body"]) ?? body
+            return .dissolved(groupID: group, seq: seq, at: at, by: author(inner["by"]), closerReason: clipped(inner["closer_reason"], limit: 64))
         case "post_state":
-            guard let id = text(body["post_id"], limit: 512) else { return .ignored }
-            return .postState(groupID: group, postID: id, state: postState(body["state"], params: body["params"]), logSeq: int(body["log_seq"]))
+            let inner = object(body["body"]) ?? body
+            guard let id = text(inner["post_id"], limit: 512) else { return .ignored }
+            return .postState(groupID: group, postID: id, state: postState(inner["state"], params: inner["params"]), logSeq: int(inner["log_seq"]))
         case "post_deleted":
-            guard let id = text(body["post_id"], limit: 512) else { return .ignored }
-            return .postDeleted(groupID: group, postID: id, postLogSeq: int(body["post_log_seq"]), logSeq: int(body["log_seq"]))
+            let inner = object(body["body"]) ?? body
+            guard let id = text(inner["post_id"], limit: 512) else { return .ignored }
+            return .postDeleted(groupID: group, postID: id, postLogSeq: int(inner["post_log_seq"]), logSeq: int(inner["log_seq"]))
+        case "post_edited":
+            let inner = object(body["body"]) ?? body
+            guard let id = text(inner["post_id"], limit: 512), let text = inner["text"]?.string else { return .ignored }
+            return .postEdited(groupID: group, seq: seq, postID: id, text: String(text.prefix(maxText)), revision: max(1, Int(clamping: int(inner["revision"]) ?? 1)), editedAt: int(inner["edited_at"]), logSeq: int(inner["log_seq"]))
+        case "reaction":
+            let inner = object(body["body"]) ?? body
+            guard let id = text(inner["post_id"], limit: 512), let token = text(inner["token"], limit: 64) else { return .ignored }
+            return .reaction(groupID: group, seq: seq, postID: id, token: token, remove: inner["remove"] == .bool(true), actor: author(inner["actor"]), logSeq: int(inner["log_seq"]), reactions: reactions(inner["reactions"]))
         case "read":
-            return .read(groupID: group, readLogSeq: int(body["read_log_seq"]) ?? 0, unread: count(body["unread"]), unreadMentions: count(body["unread_mentions"]))
+            let inner = object(body["body"]) ?? body
+            return .read(groupID: group, readLogSeq: int(inner["read_log_seq"]) ?? 0, unread: count(inner["unread"]), unreadMentions: count(inner["unread_mentions"]))
         case "join_result":
-            guard let request = text(body["request_id"], limit: 512) else { return .ignored }
-            let outcome: MlsJoinEvent.Outcome = body["state"]?.string == "joined" ? .joined : .refused(refusal(reason: body["reason"]?.string, params: body["params"]))
-            return .joinResult(MlsJoinEvent(requestID: request, groupID: text(body["group_id"], limit: 512), outcome: outcome))
+            let inner = object(body["body"]) ?? body
+            guard let request = text(inner["request_id"], limit: 512) else { return .ignored }
+            let outcome: MlsJoinEvent.Outcome = inner["state"]?.string == "joined" ? .joined : .refused(refusal(reason: inner["reason"]?.string, params: inner["params"]))
+            return .joinResult(MlsJoinEvent(requestID: request, groupID: text(inner["group_id"], limit: 512) ?? group, outcome: outcome))
         case "void":
             // The same row as a `post{kind: void}`: the log row is keyed by `log_seq`, so the two deliveries deduplicate.
             guard int(row["log_seq"]) != nil, let post = post(row, kind: .void) else { return .ignored }
@@ -343,10 +443,10 @@ public enum MlsGroupParsing {
         }
     }
     // MARK: Errors
-    /// The error frame of a refused call: `error.code` (or the typed name) and `error.details`.
+    /// The error frame of a refused call: `{reason_code, details}` or `error.{code, reason_code, details}`.
     public static func error(_ failure: CoreFailure) -> MlsGroupError {
-        let details = failure.response?["error"]?["details"] ?? failure.response?["details"]
-        let names = [failure.typedName, failure.reasonCode, failure.response?["error"]?["code"]?.string, failure.reason].compactMap { $0 }
+        let details = failure.response?["details"] ?? failure.response?["error"]?["details"]
+        let names = [failure.response?["reason_code"]?.string, failure.response?["error"]?["reason_code"]?.string, failure.typedName, failure.reasonCode, failure.response?["error"]?["code"]?.string, failure.reason].compactMap { $0 }
         for name in names { if let mapped = error(code: name, details: details) { return mapped } }
         return .generic(names.first.map { String($0.prefix(64)) })
     }
@@ -354,13 +454,40 @@ public enum MlsGroupParsing {
         switch code {
         case "not_member": .notMember
         case "not_admin": details?["required"]?.string == "owner" ? .notOwner : .notAdmin
+        case "not_owner": .notOwner
         case "owner_protected": .ownerProtected
+        case "owner_must_transfer": .ownerMustTransfer
+        case "owner_device_unavailable": .ownerDeviceUnavailable
+        case "member_not_found": .memberNotFound
+        case "member_leaving": .memberLeaving
+        case "too_many_devices": .tooManyDevices
+        case "ban_capacity": .banCapacity
+        case "policy_not_ready": .policyNotReady
+        case "group_dissolved": .groupDissolved
+        case "authority_conflict": .authorityConflict
+        case "authority_limit": .authorityLimit
+        case "operation_pending": .operationPending
+        case "operation_conflict": .operationConflict
+        case "request_decided": .requestDecided(state: clipped(details?["state"], limit: 64))
+        case "banned": .banned
         case "tier_unavailable": .tierUnavailable
         case "group_full": .groupFull
         case "paced": .paced(retryAt: int(details?["retry_at"]))
         case "rate_limited": .rateLimited
         case "rejoin_needed": .rejoinNeeded
         case "too_large": .tooLarge(maxBytes: int(details?["max_bytes"]).map { Int(clamping: $0) })
+        case "attachment_too_large": .attachmentTooLarge(maxBytes: int(details?["max_bytes"]).map { Int(clamping: $0) })
+        case "too_many_attachments": .tooManyAttachments(max: int(details?["max"]).map { Int(clamping: $0) })
+        case "avatar_too_large": .avatarTooLarge
+        case "avatar_invalid_image": .avatarInvalidImage
+        case "settings_conflict": .settingsConflict
+        case "edit_conflict": .editConflict
+        case "reaction_capacity": .reactionCapacity
+        case "mutation_refused": .mutationRefused
+        case "delayed_privacy": .delayedPrivacy(sendAfter: int(details?["send_after"]))
+        case "queued": .queued(detail: clipped(details?["detail"], limit: 64))
+        case "owner_required": .ownerRequired
+        case "group_invite_forbidden": .groupInviteForbidden
         case "host_unreachable": .hostUnreachable
         case "unknown_invite": .unknownInvite
         case "request_not_found": .requestNotFound
