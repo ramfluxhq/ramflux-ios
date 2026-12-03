@@ -251,9 +251,7 @@ import AppData
             }
             return
         }
-        if row.peerVideoEnabled {
-            state.remoteVideo = true
-        }
+        state.remoteVideo = row.peerVideoEnabled
         guard row.phase == .connecting || row.phase == .active else { return }
         if !connectedCalls.contains(row.id) {
             connectedCalls.insert(row.id); watchMedia(); let current = epoch

@@ -56,17 +56,18 @@ public enum AVCCFormatter {
         var slices = Data()
         slices.reserveCapacity(accessUnit.count)
 
+        let bytes = Array(accessUnit)
         var offset = 0
-        let count = accessUnit.count
+        let count = bytes.count
         while offset < count {
             guard count - offset >= 4 else { return nil }
-            let length = (Int(accessUnit[offset]) << 24)
-                | (Int(accessUnit[offset + 1]) << 16)
-                | (Int(accessUnit[offset + 2]) << 8)
-                | Int(accessUnit[offset + 3])
+            let length = (Int(bytes[offset]) << 24)
+                | (Int(bytes[offset + 1]) << 16)
+                | (Int(bytes[offset + 2]) << 8)
+                | Int(bytes[offset + 3])
             offset += 4
             guard length > 0, count - offset >= length else { return nil }
-            let nalu = accessUnit.subdata(in: offset..<(offset + length))
+            let nalu = Data(bytes[offset..<(offset + length)])
             let nalType = nalu[0] & 0x1F
             switch nalType {
             case 7:
@@ -425,13 +426,16 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
 
     private func handleEncodedSample(_ sampleBuffer: CMSampleBuffer) {
         guard let dataBuffer = CMSampleBufferGetDataBuffer(sampleBuffer) else { return }
-        var totalLength = 0
-        var dataPointer: UnsafeMutablePointer<Int8>?
-        guard CMBlockBufferGetDataPointer(dataBuffer, atOffset: 0, lengthAtOffsetOut: nil, totalLengthOut: &totalLength, dataPointerOut: &dataPointer) == kCMBlockBufferNoErr,
-              let dataPointer, totalLength > 0 else {
+        let totalLength = CMBlockBufferGetDataLength(dataBuffer)
+        guard totalLength > 0, totalLength <= AVCCFormatter.maxAccessUnitBytes else {
             return
         }
-        let avccPayload = Data(bytes: dataPointer, count: totalLength)
+        var avccPayload = Data(count: totalLength)
+        let copyStatus = avccPayload.withUnsafeMutableBytes { raw -> OSStatus in
+            guard let dest = raw.baseAddress else { return kCMBlockBufferParamErr }
+            return CMBlockBufferCopyDataBytes(dataBuffer, atOffset: 0, dataLength: totalLength, destination: dest)
+        }
+        guard copyStatus == kCMBlockBufferNoErr else { return }
 
         let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false) as? [[CFString: Any]]
         let notSync = (attachments?.first?[kCMSampleAttachmentKey_NotSync] as? Bool) ?? false
@@ -588,7 +592,7 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
 
         var timing = CMSampleTimingInfo(
             duration: .invalid,
-            presentationTimeStamp: CMTime(value: CMTimeValue(ptsUs), timescale: 1_000_000),
+            presentationTimeStamp: CMTime(value: CMTimeValue(clamping: ptsUs), timescale: 1_000_000),
             decodeTimeStamp: .invalid
         )
         var sampleSize = length
