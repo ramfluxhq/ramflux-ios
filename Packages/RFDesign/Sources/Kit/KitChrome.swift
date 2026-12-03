@@ -151,6 +151,7 @@ public struct KitChatHeader<Avatar: View>: View {
     var subtitle: String?
     var onBack: () -> Void
     var onCall: (() -> Void)?
+    var onVideoCall: (() -> Void)?
     var onMore: (() -> Void)?
     var moreLabel: String?
     var moreTag: String?
@@ -164,6 +165,7 @@ public struct KitChatHeader<Avatar: View>: View {
         subtitle: String?,
         onBack: @escaping () -> Void,
         onCall: (() -> Void)? = nil,
+        onVideoCall: (() -> Void)? = nil,
         onMore: (() -> Void)? = nil,
         moreLabel: String? = nil,
         moreTag: String? = nil,
@@ -176,6 +178,7 @@ public struct KitChatHeader<Avatar: View>: View {
         self.subtitle = subtitle
         self.onBack = onBack
         self.onCall = onCall
+        self.onVideoCall = onVideoCall
         self.onMore = onMore
         self.moreLabel = moreLabel
         self.moreTag = moreTag
@@ -202,6 +205,7 @@ public struct KitChatHeader<Avatar: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let onCall { KitIconHit(icon: "phone", size: KitMetrics.iconBack, tint: theme.text, label: RFDesignStrings.text("kit.call"), action: onCall) }
+            if let onVideoCall { KitIconHit(icon: "video", size: KitMetrics.iconBack, tint: theme.text, label: RFDesignStrings.text("kit.videoCall"), tag: tag.map { $0 + "-video-call" }, action: onVideoCall) }
             if let onMore { KitIconHit(icon: "ellipsis", size: KitMetrics.iconBack, tint: theme.text, label: moreLabel ?? RFDesignStrings.text("kit.more"), tag: moreTag, action: onMore) }
         }
         .padding(.horizontal, KitMetrics.gutter)

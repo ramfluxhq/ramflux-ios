@@ -50,6 +50,8 @@
 	<string>Show</string>
 	<key>kit.send</key>
 	<string>Send</string>
+	<key>kit.videoCall</key>
+	<string>Video call</string>
 	<key>theme.dark</key>
 	<string>Dark</string>
 	<key>theme.light</key>

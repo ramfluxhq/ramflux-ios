@@ -18,6 +18,7 @@ public enum AppRoute: Hashable, Sendable {
     /// The Settings page that shows how messages reach this phone.
     case delivery
     case calls(String?)
+    case videoCall(String)
     /// Media storage of the active account on this device.
     case mediaStorage
     case permissions, tasks, linkDevice, pairDevice, recoverAccount, onboarding, notices, shellNavigation

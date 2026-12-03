@@ -23,6 +23,10 @@ import AppData
     @ObservationIgnored private var watchID: UInt64 = 0
     @ObservationIgnored private var pendingRefresh = false
     @ObservationIgnored private var connectedCalls: Set<String> = []
+    /// Call IDs for which the local user explicitly opted into video (`startVideo` / `answerVideo`).
+    /// Peer signaling (`peerVideoEnabled`) NEVER inserts into this set.
+    @ObservationIgnored private var localVideoOptInCalls: Set<String> = []
+    @ObservationIgnored private var pendingOutgoingVideoOptIn = false
     public init(repository: any CallsRepository, microphone: any MicrophoneRepository, avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, state: CallsState = CallsState(),
                 permissions: (any CallPermissionRequesting)? = nil, peerNames: (any CallPeerNames)? = nil, emit: @escaping (CallsEvent) -> Void) {
         self.repository = repository; self.microphone = microphone; self.avatars = avatars; self.account = account; self.permissions = permissions; self.peerNames = peerNames
@@ -41,20 +45,60 @@ import AppData
             guard !state.busy, state.pending == nil, case .dial(let conversation) = state.mode else { return }
             // While the engine refuses, a real invite would ring a peer this phone cannot hear.
             guard state.canCall else { state.failure = repository.audioUnavailable(); return }
-            withMicrophone { [weak self, repository, account] in self?.perform { await repository.start(account: account, conversation: conversation) } }
+            pendingOutgoingVideoOptIn = false
+            withMicrophone { [weak self, repository, account] in self?.perform { await repository.start(account: account, conversation: conversation, video: false) } }
+        case .startVideo:
+            guard !state.busy, state.pending == nil, case .dial(let conversation) = state.mode else { return }
+            guard state.canCall else { state.failure = repository.audioUnavailable(); return }
+            guard state.canVideoCall else { state.failure = .unsupported; return }
+            withMicrophone { [weak self, repository, account] in
+                guard let self else { return }
+                self.withCameraForVideo { granted in
+                    if granted {
+                        self.pendingOutgoingVideoOptIn = true
+                        self.perform { await repository.start(account: account, conversation: conversation, video: true) }
+                    } else {
+                        self.state.permissionNeeded = .camera
+                        self.pendingOutgoingVideoOptIn = false
+                        self.perform { await repository.start(account: account, conversation: conversation, video: false) }
+                    }
+                }
+            }
         case .answer:
             guard state.canAnswer, let selected = state.selected else {
                 if !state.canCall { state.failure = repository.audioUnavailable() }; return
             }
-            let attempt = CallSignalAttempt(expected: selected, signal: .answer, operationID: UUID().uuidString)
+            let attempt = CallSignalAttempt(expected: selected, signal: .answer, operationID: UUID().uuidString, video: false)
             withMicrophone { [weak self, repository, account] in self?.perform { await repository.signal(account: account, attempt: attempt) } }
+        case .answerVideo:
+            guard state.canAnswer, let selected = state.selected else {
+                if !state.canCall { state.failure = repository.audioUnavailable() }; return
+            }
+            guard state.canVideoCall else { state.failure = .unsupported; return }
+            withMicrophone { [weak self, repository, account] in
+                guard let self else { return }
+                self.withCameraForVideo { granted in
+                    if granted {
+                        self.localVideoOptInCalls.insert(selected.id)
+                        let attempt = CallSignalAttempt(expected: selected, signal: .answer, operationID: UUID().uuidString, video: true)
+                        self.perform { await repository.signal(account: account, attempt: attempt) }
+                    } else {
+                        self.state.permissionNeeded = .camera
+                        let attempt = CallSignalAttempt(expected: selected, signal: .answer, operationID: UUID().uuidString, video: false)
+                        self.perform { await repository.signal(account: account, attempt: attempt) }
+                    }
+                }
+            }
         case .control(let control):
             guard let capabilities = state.media.capabilities, let selected = state.selected, selected.phase == .active, Self.allowed(control, capabilities) else { return }
             if case .camera(true) = control, permissions != nil {
                 permissions?.requestPermission(.camera) { [weak self] granted in
                     if granted { self?.apply(control, callID: selected.id) } else { self?.state.permissionNeeded = .camera }
                 }
-            } else { apply(control, callID: selected.id) }
+            } else {
+                if case .camera(false) = control { localVideoOptInCalls.remove(selected.id) }
+                apply(control, callID: selected.id)
+            }
         case .signal(let signal, let callID, let sequence):
             guard signal != .answer, state.pending == nil, !state.busy, let selected = state.selected, state.fresh, selected.id == callID, selected.sequence == sequence,
                   (signal == .decline ? selected.canDecline : selected.canHangup) else { return }
@@ -70,7 +114,9 @@ import AppData
         case .disappeared:
             epoch &+= 1; readID &+= 1; watchID &+= 1
             [read, more, mutation, observer, mediaWatch, connecting].forEach { $0?.cancel() }; observer = nil; mediaWatch = nil; pendingRefresh = false
-            let mode = state.mode; state = CallsState(mode: mode); state.accountID = account; state.media = repository.mediaAvailability()
+            localVideoOptInCalls.removeAll(); pendingOutgoingVideoOptIn = false
+            let mode = state.mode; let preferVideo = state.preferVideo
+            state = CallsState(mode: mode, preferVideo: preferVideo); state.accountID = account; state.media = repository.mediaAvailability()
         }
     }
     static func allowed(_ control: CallMediaControl, _ capabilities: CallMediaCapabilities) -> Bool {
@@ -99,9 +145,17 @@ import AppData
             if status == .granted { next() } else { self.state.permissionNeeded = .microphone }
         }
     }
+    /// Requests camera permission only on explicit user video action.
+    private func withCameraForVideo(_ next: @escaping @MainActor (Bool) -> Void) {
+        guard let permissions else { next(true); return }
+        permissions.requestPermission(.camera, resolved: next)
+    }
     private func apply(_ control: CallMediaControl, callID: String) {
-        Task { [weak self, repository] in
+        Task { [weak self, repository, account] in
             let result = await repository.control(control, callID: callID)
+            if case .camera(let enabled) = control, case .success = result {
+                _ = await repository.setVideo(account: account, callID: callID, enabled: enabled)
+            }
             guard let self, self.state.selected?.id == callID else { return }
             switch result {
             case .success:
@@ -124,9 +178,13 @@ import AppData
             self.state.busy = false; self.state.pending = pending
             switch result { case .success(let row):
                 self.state.failure = nil; self.state.mode = .detail(row.id)
+                if self.pendingOutgoingVideoOptIn {
+                    self.pendingOutgoingVideoOptIn = false
+                    if row.direction == .outgoing { self.localVideoOptInCalls.insert(row.id) }
+                }
                 if row.direction == .outgoing, row.phase == .outgoingRinging { self.emit(.outgoingStarted(row)) }
                 self.refresh()
-            case .failure(let failure): self.state.failure = failure; self.state.fresh = false; if failure == .locked { self.state.calls = []; self.state.selected = nil }; if self.pendingRefresh { self.pendingRefresh = false; self.refresh() } }
+            case .failure(let failure): self.pendingOutgoingVideoOptIn = false; self.state.failure = failure; self.state.fresh = false; if failure == .locked { self.state.calls = []; self.state.selected = nil }; if self.pendingRefresh { self.pendingRefresh = false; self.refresh() } }
         }
     }
     private func refresh() {
@@ -181,18 +239,42 @@ import AppData
         if case .detail(let id) = state.mode { state.selected = state.calls.first { $0.id == id } } else { state.selected = nil }
     }
     /// Hands an active call's media to the engine once, and stops it when the call ends.
+    /// Iron security rule: `peerVideoEnabled` updates remote video display only and NEVER enables local camera.
     private func followMedia() {
         guard let row = state.selected, state.canCall else { return }
-        if row.phase == .ended, connectedCalls.remove(row.id) != nil {
-            let id = row.id; Task { [repository] in await repository.stopMedia(callID: id) }; state.mediaState = .stopped; return
+        if row.phase == .ended {
+            localVideoOptInCalls.remove(row.id)
+            state.camera = false
+            state.remoteVideo = false
+            if connectedCalls.remove(row.id) != nil {
+                let id = row.id; Task { [repository] in await repository.stopMedia(callID: id) }; state.mediaState = .stopped
+            }
+            return
         }
-        guard (row.phase == .connecting || row.phase == .active), !connectedCalls.contains(row.id) else { return }
-        connectedCalls.insert(row.id); watchMedia(); let current = epoch
-        connecting = Task { [weak self, repository, account] in
-            let result = await repository.connectMedia(account: account, call: row)
-            guard !Task.isCancelled, let self, self.epoch == current, case .failure(let failure) = result else { return }
-            self.state.mediaState = .failed(.invalidMaterial); self.state.failure = failure
+        if row.peerVideoEnabled {
+            state.remoteVideo = true
         }
+        guard row.phase == .connecting || row.phase == .active else { return }
+        if !connectedCalls.contains(row.id) {
+            connectedCalls.insert(row.id); watchMedia(); let current = epoch
+            connecting = Task { [weak self, repository, account] in
+                let result = await repository.connectMedia(account: account, call: row)
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                if case .failure(let failure) = result {
+                    self.state.mediaState = .failed(.invalidMaterial); self.state.failure = failure
+                    return
+                }
+                self.activateOptInLocalVideoIfReady(row)
+            }
+        } else {
+            activateOptInLocalVideoIfReady(row)
+        }
+    }
+    /// Opens local camera ONLY when the call is active, video is negotiated, and the local user explicitly opted in.
+    private func activateOptInLocalVideoIfReady(_ row: CallRecord) {
+        guard row.phase == .active, row.videoNegotiated, state.canVideoCall, !state.camera,
+              localVideoOptInCalls.remove(row.id) != nil else { return }
+        apply(.camera(true), callID: row.id)
     }
     private func watchMedia() {
         guard mediaWatch == nil else { return }

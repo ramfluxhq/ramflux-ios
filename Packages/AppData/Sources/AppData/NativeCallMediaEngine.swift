@@ -274,23 +274,40 @@ public struct UnavailableCallAudioDriver: CallAudioDriver {
 /// and call `MediaPCMHandle` directly (zero locks, zero heap allocations, zero logging).
 public final class NativeCallMediaEngine: CallMediaEngine {
     private let controller: Controller
+    private let videoEngine: CallVideoEngine
 
     public init(
         client: RamfluxClient,
         updates: NativeUpdateSource,
         microphone: any MicrophoneRepository = NativeMicrophoneRepository(),
-        driver: (any CallAudioDriver)? = nil
+        driver: (any CallAudioDriver)? = nil,
+        videoDriver: (any CallVideoDriver)? = nil
     ) {
         #if os(iOS)
         let resolvedDriver: any CallAudioDriver = driver ?? IOSCallAudioDriver()
         #else
         let resolvedDriver: any CallAudioDriver = driver ?? UnavailableCallAudioDriver()
         #endif
-        controller = Controller(client: client, updates: updates, microphone: microphone, driver: resolvedDriver)
+        let remoteCallback = Mutex<(@Sendable (String, Bool) -> Void)?>(nil)
+        let video = CallVideoEngine(
+            driver: videoDriver,
+            bridgeProvider: { [client] in client.videoBridgeHandle() },
+            onRemoteVideoChange: { callID, active in
+                remoteCallback.withLock { $0 }?(callID, active)
+            }
+        )
+        let ctrl = Controller(client: client, updates: updates, microphone: microphone, driver: resolvedDriver, videoEngine: video)
+        remoteCallback.withLock {
+            $0 = { callID, active in
+                Task { await ctrl.emitRemoteVideo(callID: callID, active: active) }
+            }
+        }
+        self.videoEngine = video
+        self.controller = ctrl
     }
 
     public func availability() -> CallMediaAvailability {
-        .available(CallMediaCapabilities(audio: true, video: false, cameraSwitch: false, speakerRoute: true))
+        .available(CallMediaCapabilities(audio: true, video: true, cameraSwitch: true, speakerRoute: true))
     }
 
     public func open(account: String, call: CallRecord) async -> RepositoryResult<Void> {
@@ -323,10 +340,14 @@ public final class NativeCallMediaEngine: CallMediaEngine {
         return pair.stream
     }
 
-    @MainActor public func attach(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) {}
+    @MainActor public func attach(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) {
+        videoEngine.attach(surface, slot: slot)
+    }
 
     /// Exposed for unit testing atomic fence updates without touching hardware.
     var atomicFence: CallMediaAtomicFence { controller.fence }
+    /// Exposed for unit testing video engine state without touching hardware.
+    var video: CallVideoEngine { videoEngine }
 
     private actor Controller {
         private struct ActiveSession {
@@ -342,6 +363,7 @@ public final class NativeCallMediaEngine: CallMediaEngine {
         private let updates: NativeUpdateSource
         private let microphone: any MicrophoneRepository
         private let driver: any CallAudioDriver
+        private let videoEngine: CallVideoEngine
         nonisolated let fence = CallMediaAtomicFence()
 
         private var active: ActiveSession?
@@ -349,12 +371,18 @@ public final class NativeCallMediaEngine: CallMediaEngine {
         private var listeners: [UUID: AsyncStream<CallMediaEvent>.Continuation] = [:]
         private var mediaWatch: Task<Void, Never>?
 
-        init(client: RamfluxClient, updates: NativeUpdateSource, microphone: any MicrophoneRepository, driver: any CallAudioDriver) {
+        init(client: RamfluxClient, updates: NativeUpdateSource, microphone: any MicrophoneRepository, driver: any CallAudioDriver, videoEngine: CallVideoEngine) {
             self.client = client
             self.gateway = ProxyGateway(proxy: SDKProxy(client: client))
             self.updates = updates
             self.microphone = microphone
             self.driver = driver
+            self.videoEngine = videoEngine
+        }
+
+        func emitRemoteVideo(callID: String, active isActive: Bool) {
+            guard active?.callID == callID else { return }
+            emit(.remoteVideo(callID: callID, active: isActive))
         }
 
         func addListener(_ id: UUID, continuation: AsyncStream<CallMediaEvent>.Continuation) {
@@ -399,6 +427,7 @@ public final class NativeCallMediaEngine: CallMediaEngine {
 
             fence.update(mediaToken: view.mediaToken, ioGeneration: view.ioGeneration)
             active = ActiveSession(account: account, callID: call.id, view: view, voiceProcessingEnabled: true, routeReported: false)
+            await videoEngine.bind(account: account, callID: call.id)
             startWatchingMediaEvents()
             emit(.state(callID: call.id, view.mediaState))
 
@@ -415,6 +444,7 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             guard let session = active, session.callID == callID else { return }
             fence.reset()
             driver.stop()
+            await videoEngine.stop()
             mediaWatch?.cancel()
             mediaWatch = nil
             active = nil
@@ -454,8 +484,12 @@ public final class NativeCallMediaEngine: CallMediaEngine {
                     await activateAudioIO()
                 }
                 return .success(())
-            case .camera, .switchCamera:
-                return .failure(.unsupported)
+            case .camera(let enabled):
+                let ok = await videoEngine.setLocalCamera(enabled: enabled)
+                return ok ? .success(()) : .failure(.localFailure)
+            case .switchCamera:
+                let ok = await videoEngine.switchCamera()
+                return ok ? .success(()) : .failure(.localFailure)
             }
         }
 
@@ -556,6 +590,7 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             if updated.phase == "closed" || updated.phase == "failed" {
                 fence.setActive(false)
                 driver.stop()
+                Task { [videoEngine] in await videoEngine.stop() }
             }
             emit(.state(callID: updated.callID, updated.mediaState))
         }

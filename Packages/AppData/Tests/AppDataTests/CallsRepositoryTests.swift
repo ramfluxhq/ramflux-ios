@@ -259,7 +259,7 @@ struct FakeMicrophoneRepository: MicrophoneRepository {
         let engine = NativeCallMediaEngine(client: client, updates: updates, microphone: FakeMicrophoneRepository(current: .granted), driver: driver)
         let repo = NativeCallsRepository(client: client, updates: updates, engine: engine)
 
-        #expect(engine.availability() == .available(CallMediaCapabilities(audio: true, video: false, cameraSwitch: false, speakerRoute: true)))
+        #expect(engine.availability() == .available(CallMediaCapabilities(audio: true, video: true, cameraSwitch: true, speakerRoute: true)))
 
         let connecting = CallRecord(id: "c", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .connecting, sequence: 5, createdAt: 1_800_000_000)
         #expect(failure(await repo.connectMedia(account: "a", call: connecting)) == nil)

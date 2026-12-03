@@ -103,7 +103,7 @@ import Push
         currentChat?.3.send(.disappeared); currentChat = nil
         currentContacts?.2.send(.disappeared); currentContacts = nil
         for module in mlsModules.values { module.stop(); module.reset() }; mlsModules = [:]
-        currentCalls?.2.send(.disappeared); currentCalls = nil
+        currentCalls?.3.send(.disappeared); currentCalls = nil
         currentAgents?.1.send(.disappeared); currentAgents = nil
         currentTasks?.2.send(.disappeared); currentTasks = nil
         settingsPages.values.forEach(retireSettings); settingsPages = [:]; settingsAccount = nil
@@ -306,17 +306,17 @@ import Push
         if forget { mlsSessions[account] = nil; MlsGroupsCoordinator.purgeNoticeFlags(account: account) }
         await session?.clear()
     }
-    @ObservationIgnored private var currentCalls: (String, CallsMode, CallsCoordinator)?
-    func calls(account: String, conversation: String?) -> CallsCoordinator {
+    @ObservationIgnored private var currentCalls: (String, CallsMode, Bool, CallsCoordinator)?
+    func calls(account: String, conversation: String?, video: Bool = false) -> CallsCoordinator {
         let mode: CallsMode = conversation.map { .dial($0) } ?? .history
-        if let currentCalls, currentCalls.0 == account, currentCalls.1 == mode { return currentCalls.2 }
-        currentCalls?.2.send(.disappeared)
-        let coordinator = CallsCoordinator(repository: repositories.calls, microphone: repositories.microphone, avatars: repositories.avatars, account: account, mode: mode, permissions: self,
+        if let currentCalls, currentCalls.0 == account, currentCalls.1 == mode, currentCalls.2 == video { return currentCalls.3 }
+        currentCalls?.3.send(.disappeared)
+        let coordinator = CallsCoordinator(repository: repositories.calls, microphone: repositories.microphone, avatars: repositories.avatars, account: account, mode: mode, preferVideo: video, permissions: self,
                                            peerNames: ContactCallPeerNames(contacts: repositories.contacts)) { [weak self] row in
             guard let service = self?.callService else { return }
             Task { await service.outgoingStarted(row) }
         }
-        currentCalls = (account, mode, coordinator); return coordinator
+        currentCalls = (account, mode, video, coordinator); return coordinator
     }
     @ObservationIgnored private var currentAgents: (String, AgentsCoordinator)?
     func agents(account: String) -> AgentsCoordinator {
@@ -454,7 +454,7 @@ import Push
         currentChat?.3.send(.refresh)
         currentContacts?.2.send(.refresh)
         for module in mlsModules.values { module.refresh() }
-        currentCalls?.2.send(.refresh)
+        currentCalls?.3.send(.refresh)
         currentAgents?.1.send(.retry)
         currentTasks?.2.send(.refresh)
         for (route, page) in settingsPages where shell.path.contains(route) { page.send(SettingsAction.refresh) }
@@ -465,7 +465,7 @@ import Push
     @ObservationIgnored private let chatLifecycle = ChatLifecycleQueue()
     /// One system call integration per process (one CallKit provider). It reports nothing while the
     /// media engine refuses (see docs/app-shell.md, "Calls and the media engine boundary").
-    @ObservationIgnored private(set) lazy var callService = CallSystemService(repository: repositories.calls, provider: CallKitProvider(supportsVideo: false), audio: CallAudioSession())
+    @ObservationIgnored private(set) lazy var callService = CallSystemService(repository: repositories.calls, provider: CallKitProvider(supportsVideo: true), audio: CallAudioSession())
     /// Call wakes that must ring (PushKit later, the debug injector now) report a placeholder to the system call UI.
     @ObservationIgnored private(set) lazy var callWakeHandler = CallWakeHandler(bridge: callService.bridge)
     /// A remote notification delivered to the app process (clears, debug wakes). Returns what the system is told.

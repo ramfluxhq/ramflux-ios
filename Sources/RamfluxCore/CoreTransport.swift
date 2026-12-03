@@ -38,6 +38,7 @@ public protocol CoreTransport: Sendable {
     func resetEvents() throws
     func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue
     func mediaPCMHandle() -> MediaPCMHandle?
+    func videoBridgeHandle() -> VideoBridgeHandle?
     func start() throws
     func suspend() throws -> JSONValue
     func resume() throws
@@ -60,6 +61,7 @@ public extension CoreTransport {
     func prepareUsername(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> (response: JSONValue, operation: UsernameDraftOperation) { throw BridgeError.invalidInput }
     func authorizeUsername(_ draft: UsernameDraftOperation, publicRequest: JSONValue, phrase: SecretBytes) throws -> JSONValue { throw BridgeError.invalidInput }
     func mediaPCMHandle() -> MediaPCMHandle? { nil }
+    func videoBridgeHandle() -> VideoBridgeHandle? { nil }
 }
 
 /// Blocking C calls run on bounded worker queues, never the main actor or Swift executor.
@@ -193,6 +195,8 @@ public final class RamfluxClient: Sendable {
     }
     /// Real-time SPSC PCM bridge handle for the currently open native client, or nil if unavailable/closed.
     public func mediaPCMHandle() -> MediaPCMHandle? { transport.mediaPCMHandle() }
+    /// H.264 AVCC video frame bridge handle for the currently open native client, or nil if unavailable/closed.
+    public func videoBridgeHandle() -> VideoBridgeHandle? { transport.videoBridgeHandle() }
     public func start() async throws {
         try await lifecycle { [transport] in try transport.start() }
         await eventRegistry.activate()

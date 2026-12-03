@@ -4,5 +4,8 @@ public struct CallSignalAttempt: Equatable, Sendable {
     public let expected: CallRecord
     public let signal: CallSignal
     public let operationID: String
-    public init(expected: CallRecord, signal: CallSignal, operationID: String) { self.expected = expected; self.signal = signal; self.operationID = operationID }
+    public let video: Bool
+    public init(expected: CallRecord, signal: CallSignal, operationID: String, video: Bool = false) {
+        self.expected = expected; self.signal = signal; self.operationID = operationID; self.video = video
+    }
 }

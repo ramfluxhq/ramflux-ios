@@ -8,6 +8,10 @@
 	<string>信令连接已建立</string>
 	<key>calls.answer</key>
 	<string>接听</string>
+	<key>calls.answer.audioOnly</key>
+	<string>仅语音接听</string>
+	<key>calls.answer.video</key>
+	<string>视频接听</string>
 	<key>calls.answered</key>
 	<string>接听时间</string>
 	<key>calls.answered_elsewhere</key>

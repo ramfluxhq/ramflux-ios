@@ -19,8 +19,11 @@ public protocol CallsRepository: Sendable {
     /// Decline, hang up or answer the exact call version the user saw. An uncertain attempt
     /// stays pending and may only be retried with its original operation id.
     func signal(account: String, attempt: CallSignalAttempt) async -> RepositoryResult<CallRecord>
-    /// `call.invite` for a direct conversation (voice only in the SDK today).
+    /// `call.invite` for a direct conversation (voice or 1:1 video).
     func start(account: String, conversation: String) async -> RepositoryResult<CallRecord>
+    func start(account: String, conversation: String, video: Bool) async -> RepositoryResult<CallRecord>
+    /// Forward-compatible `call.media.set_video` signaling for local camera toggle.
+    func setVideo(account: String, callID: String, enabled: Bool) async -> RepositoryResult<Void>
     /// Media for an active call. The core keeps media keys inside the SDK engine over the C ABI, so
     /// this reports media as unavailable until a host engine is wired to the SDK's media control.
     func connectMedia(account: String, call: CallRecord) async -> RepositoryResult<Void>
@@ -38,6 +41,10 @@ public protocol CallsRepository: Sendable {
 
 public extension CallsRepository {
     func audioUnavailable() -> AppFailure { mediaAvailability().failure ?? .unavailableResource("calls.audioUnavailable") }
+    func start(account: String, conversation: String, video: Bool) async -> RepositoryResult<CallRecord> {
+        await start(account: account, conversation: conversation)
+    }
+    func setVideo(account: String, callID: String, enabled: Bool) async -> RepositoryResult<Void> { .success(()) }
     func connectMedia(account: String, call: CallRecord) async -> RepositoryResult<Void> { .failure(audioUnavailable()) }
     func control(_ control: CallMediaControl, callID: String) async -> RepositoryResult<Void> { .failure(audioUnavailable()) }
     func stopMedia(callID: String) async {}

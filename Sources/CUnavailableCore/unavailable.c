@@ -46,6 +46,19 @@ RF_UNAVAILABLE int32_t ramflux_v2_media_render(uint64_t client, uint64_t media_t
     if (pcm && samples > 0) { for (size_t i = 0; i < samples; i++) pcm[i] = 0; }
     return 3;
 }
+RF_UNAVAILABLE int32_t ramflux_v2_video_submit(uint64_t client, const uint8_t *account, size_t account_len, const uint8_t *call_id, size_t call_len, const struct RamfluxV2VideoFrame *frame, const uint8_t *au, size_t au_len) {
+    (void)client; (void)account; (void)account_len; (void)call_id; (void)call_len; (void)frame; (void)au; (void)au_len;
+    return 3;
+}
+RF_UNAVAILABLE int32_t ramflux_v2_video_take(uint64_t client, const uint8_t *account, size_t account_len, const uint8_t *call_id, size_t call_len, struct RamfluxV2VideoFrame *frame, uint8_t *au, size_t capacity, size_t *written) {
+    (void)client; (void)account; (void)account_len; (void)call_id; (void)call_len; (void)frame; (void)au; (void)capacity;
+    if (written) *written = 0;
+    return 3;
+}
+RF_UNAVAILABLE int32_t ramflux_v2_video_status(uint64_t client, const uint8_t *account, size_t account_len, const uint8_t *call_id, size_t call_len, struct RamfluxV2VideoStatus *out) {
+    (void)client; (void)account; (void)account_len; (void)call_id; (void)call_len; (void)out;
+    return 3;
+}
 RF_UNAVAILABLE void ramflux_v2_buffer_free(struct RamfluxBuffer *buffer) {
     if(!buffer)return;
     volatile uint8_t *bytes=buffer->ptr;

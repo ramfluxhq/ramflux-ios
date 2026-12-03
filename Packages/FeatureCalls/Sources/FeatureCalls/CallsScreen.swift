@@ -71,10 +71,16 @@ public struct CallsScreen: View {
                 CallNotice(icon: "phone-off", title: copy("unavailable.title"), message: copy("unavailable.message"), tone: .warning, tag: "calls-unavailable")
             }
             if let permission = state.permissionNeeded { CallPermissionNotice(permission: permission, onAction: onAction) }
-            KitButton(copy("start.voice"), action: { onAction(.start) }, kind: .primary, enabled: state.canCall && !state.busy && state.pending == nil, loading: state.busy, tag: "calls-start-voice")
-            // `call.invite` is voice-only in the SDK, so a video call cannot be started yet.
-            KitButton(copy("start.video"), action: {}, kind: .secondary, enabled: false, tag: "calls-start-video")
-            Text(copy("video.unavailable")).rfFont(.caption).foregroundStyle(theme.secondary)
+            if state.preferVideo {
+                KitButton(copy("start.video"), action: { onAction(.startVideo) }, kind: .primary, enabled: state.canVideoCall && !state.busy && state.pending == nil, loading: state.busy, tag: "calls-start-video")
+                KitButton(copy("start.voice"), action: { onAction(.start) }, kind: .secondary, enabled: state.canCall && !state.busy && state.pending == nil, loading: state.busy, tag: "calls-start-voice")
+            } else {
+                KitButton(copy("start.voice"), action: { onAction(.start) }, kind: .primary, enabled: state.canCall && !state.busy && state.pending == nil, loading: state.busy, tag: "calls-start-voice")
+                KitButton(copy("start.video"), action: { onAction(.startVideo) }, kind: .secondary, enabled: state.canVideoCall && !state.busy && state.pending == nil, loading: state.busy, tag: "calls-start-video")
+            }
+            if !state.canVideoCall {
+                Text(copy("video.unavailable")).rfFont(.caption).foregroundStyle(theme.secondary)
+            }
         }
     }
     private func detail(_ row: CallRecord) -> some View {

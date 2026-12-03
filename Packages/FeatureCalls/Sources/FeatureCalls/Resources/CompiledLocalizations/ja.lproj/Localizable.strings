@@ -8,6 +8,10 @@
 	<string>シグナリングは有効です</string>
 	<key>calls.answer</key>
 	<string>応答</string>
+	<key>calls.answer.audioOnly</key>
+	<string>音声のみで応答</string>
+	<key>calls.answer.video</key>
+	<string>ビデオで応答</string>
 	<key>calls.answered</key>
 	<string>応答済み</string>
 	<key>calls.answered_elsewhere</key>

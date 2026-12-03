@@ -8,6 +8,10 @@
 	<string>Signaling is active</string>
 	<key>calls.answer</key>
 	<string>Answer</string>
+	<key>calls.answer.audioOnly</key>
+	<string>Accept audio only</string>
+	<key>calls.answer.video</key>
+	<string>Accept with video</string>
 	<key>calls.answered</key>
 	<string>Answered</string>
 	<key>calls.answered_elsewhere</key>

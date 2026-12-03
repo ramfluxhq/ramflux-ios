@@ -50,6 +50,8 @@
 	<string>Mostrar</string>
 	<key>kit.send</key>
 	<string>Enviar</string>
+	<key>kit.videoCall</key>
+	<string>Videollamada</string>
 	<key>theme.dark</key>
 	<string>Oscuro</string>
 	<key>theme.light</key>

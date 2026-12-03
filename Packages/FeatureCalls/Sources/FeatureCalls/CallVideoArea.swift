@@ -11,20 +11,36 @@ struct CallVideoAttacher: Sendable {
 }
 extension EnvironmentValues { @Entry var callVideoAttacher = CallVideoAttacher.none }
 
-/// The remote video with the local preview in the trailing corner. Shown only while the engine
-/// reports video capability and a stream is on.
+/// The remote video with the local preview in the trailing corner. When peer video is off,
+/// displays the peer avatar and voice state seamlessly while audio continues uninterrupted.
 struct CallVideoArea: View {
     @Environment(\.rfTheme) private var theme
     let callID: String
     let local: Bool
     let remote: Bool
+    let peerLabel: String
+    let peerAvatar: Data?
+    let stageText: String
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            if remote { CallVideoView(slot: .remote, callID: callID) } else { theme.surface }
+            if remote {
+                CallVideoView(slot: .remote, callID: callID)
+            } else {
+                ZStack {
+                    theme.surface
+                    VStack(spacing: theme.gap) {
+                        KitAvatar(String(peerLabel.prefix(1)), size: KitMetrics.conversation + theme.gap * 2, kind: .person, imageData: peerAvatar)
+                        Text(stageText).rfFont(.caption).foregroundStyle(theme.secondary)
+                    }
+                    .padding(theme.gap)
+                }
+            }
             if local {
                 CallVideoView(slot: .local, callID: callID)
                     .frame(width: KitMetrics.conversation * 1.4, height: KitMetrics.conversation * 2)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.radius_card)).padding(theme.gap)
+                    .clipShape(RoundedRectangle(cornerRadius: theme.radius_card))
+                    .overlay(RoundedRectangle(cornerRadius: theme.radius_card).strokeBorder(theme.line, lineWidth: 1))
+                    .padding(theme.gap)
             }
         }
         .aspectRatio(3 / 4, contentMode: .fit)

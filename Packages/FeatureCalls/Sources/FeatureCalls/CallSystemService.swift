@@ -43,18 +43,25 @@ import RFLocalization
             await observation.stop()
         }
     }
-    public func stop() { observer?.cancel(); observer = nil; account = nil; rows = [:]; audio?.stopObserving() }
+    public func stop() {
+        observer?.cancel(); observer = nil; account = nil
+        let activeIDs = Array(rows.keys)
+        rows = [:]; audio?.stopObserving()
+        for id in activeIDs {
+            Task { [repository] in await repository.stopMedia(callID: id) }
+        }
+    }
     /// The app invited a call: show it in the system UI.
-    public func outgoingStarted(_ row: CallRecord) async { configureAudio(); rows[row.id] = row; await bridge.outgoingStarted(row) }
-    private func configureAudio() {
+    public func outgoingStarted(_ row: CallRecord) async { configureAudio(video: row.videoNegotiated); rows[row.id] = row; await bridge.outgoingStarted(row) }
+    private func configureAudio(video: Bool) {
         #if os(iOS)
-        try? audio?.configure(video: false)
+        try? audio?.configure(video: video)
         #endif
     }
     private func refresh(account: String) async {
         guard bridge.enabled, case .success(let page) = await repository.history(account: account, cursor: nil), self.account == account else { return }
         for row in page.rows { rows[row.id] = row }
-        if page.rows.contains(where: { $0.phase == .incomingRinging }) { configureAudio() }
+        if let incoming = page.rows.first(where: { $0.phase == .incomingRinging }) { configureAudio(video: incoming.videoNegotiated) }
         await bridge.update(page.rows)
         for row in page.rows where row.phase == .connecting || row.phase == .active { _ = await repository.connectMedia(account: account, call: row) }
         for row in page.rows where row.phase == .ended { await repository.stopMedia(callID: row.id); rows[row.id] = nil }

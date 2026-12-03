@@ -50,6 +50,8 @@
 	<string>顯示</string>
 	<key>kit.send</key>
 	<string>傳送</string>
+	<key>kit.videoCall</key>
+	<string>視訊通話</string>
 	<key>theme.dark</key>
 	<string>深色</string>
 	<key>theme.light</key>

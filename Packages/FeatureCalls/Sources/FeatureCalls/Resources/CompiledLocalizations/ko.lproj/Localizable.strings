@@ -8,6 +8,10 @@
 	<string>신호 활성</string>
 	<key>calls.answer</key>
 	<string>응답</string>
+	<key>calls.answer.audioOnly</key>
+	<string>음성으로만 응답</string>
+	<key>calls.answer.video</key>
+	<string>영상으로 응답</string>
 	<key>calls.answered</key>
 	<string>응답함</string>
 	<key>calls.answered_elsewhere</key>

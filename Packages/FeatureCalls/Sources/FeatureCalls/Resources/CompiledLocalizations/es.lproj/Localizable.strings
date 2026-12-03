@@ -8,6 +8,10 @@
 	<string>Señalización activa</string>
 	<key>calls.answer</key>
 	<string>Responder</string>
+	<key>calls.answer.audioOnly</key>
+	<string>Aceptar solo audio</string>
+	<key>calls.answer.video</key>
+	<string>Aceptar con video</string>
 	<key>calls.answered</key>
 	<string>Respondida</string>
 	<key>calls.answered_elsewhere</key>

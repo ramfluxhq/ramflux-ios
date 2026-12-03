@@ -106,7 +106,7 @@ public enum CallSystemIntent: Equatable, Sendable {
             for effect in effects {
                 switch effect {
                 case .reportIncoming:
-                    if !(await provider.reportIncoming(CallSystemCall(uuid: uuid, callID: row.id, handle: display(row), video: false))) { onIntent?(.end(callID: row.id)) }
+                    if !(await provider.reportIncoming(CallSystemCall(uuid: uuid, callID: row.id, handle: display(row), video: row.videoNegotiated))) { onIntent?(.end(callID: row.id)) }
                 case .reportConnecting: provider.reportConnecting(uuid)
                 case .reportConnected: provider.reportConnected(uuid)
                 case .reportEnded(let reason): provider.reportEnded(uuid, reason: reason)
@@ -121,7 +121,7 @@ public enum CallSystemIntent: Equatable, Sendable {
     public func outgoingStarted(_ row: CallRecord) async {
         guard enabled, uuids[row.id] == nil else { return }
         let uuid = UUID(); uuids[row.id] = uuid; phases[row.id] = row.phase
-        _ = await provider.startOutgoing(CallSystemCall(uuid: uuid, callID: row.id, handle: display(row), video: false))
+        _ = await provider.startOutgoing(CallSystemCall(uuid: uuid, callID: row.id, handle: display(row), video: row.videoNegotiated))
     }
     /// Reports the placeholder of a call wake to the system UI (it must happen before any I/O).
     public func reportWake(_ call: CallSystemCall) async -> Bool {

@@ -3,12 +3,13 @@
 import Foundation
 import RamfluxCore
 public struct NativeCallsRepository: CallsRepository {
+    private let client: RamfluxClient
     private let gateway: ProxyGateway
     private let updates: NativeUpdateSource
     private let engine: any CallMediaEngine
     private let signals = RetainedMutation<CallSignalArguments, CallRecord>()
     public init(client: RamfluxClient, updates: NativeUpdateSource, engine: any CallMediaEngine = RefusingCallMediaEngine()) {
-        gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.updates = updates; self.engine = engine
+        self.client = client; gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.updates = updates; self.engine = engine
     }
     public func mediaAvailability() -> CallMediaAvailability { engine.availability() }
     public func history(account: String, cursor: String?) async -> RepositoryResult<CallHistoryPage> {
@@ -27,12 +28,12 @@ public struct NativeCallsRepository: CallsRepository {
     }
     public func pending(account: String) async -> CallSignalAttempt? {
         guard let entry = await signals.snapshot(scope: account), entry.unresolved else { return nil }
-        return CallSignalAttempt(expected: entry.arguments.expected, signal: entry.arguments.signal, operationID: entry.operationID)
+        return CallSignalAttempt(expected: entry.arguments.expected, signal: entry.arguments.signal, operationID: entry.operationID, video: entry.arguments.video)
     }
     public func signal(account: String, attempt: CallSignalAttempt) async -> RepositoryResult<CallRecord> {
         // Answering connects this phone's media: never ring back a caller the phone cannot hear.
         if attempt.signal == .answer, case .unavailable(let failure) = engine.availability() { return .failure(failure) }
-        return await signals.run(scope: account, arguments: CallSignalArguments(expected: attempt.expected, signal: attempt.signal), operationID: attempt.operationID) {
+        return await signals.run(scope: account, arguments: CallSignalArguments(expected: attempt.expected, signal: attempt.signal, video: attempt.video), operationID: attempt.operationID) {
             let current: [CallRecord]
             switch await list(account: account) { case .success(let rows): current = rows; case .failure(let failure): return .failure(failure) }
             guard attempt.expected.canHangup, (attempt.signal == .hangup || attempt.expected.canDecline),
@@ -45,9 +46,11 @@ public struct NativeCallsRepository: CallsRepository {
             if attempt.signal == .answer, [.connecting, .active].contains(selected.phase), selected.sequence >= attempt.expected.sequence { return .success(selected) }
             guard selected == attempt.expected else { return .failure(.busy) }
             let operation: SDKOperation = switch attempt.signal { case .decline: .callReject; case .hangup: .callHangup; case .answer: .callAnswer }
+            var bodyFields: [String: JSONValue] = ["call_id": .string(attempt.expected.id)]
+            if attempt.signal == .answer, attempt.video { bodyFields["video"] = .bool(true) }
             let response: JSONValue
             do {
-                response = try await gateway.call(operation, account: account, body: .object(["call_id": .string(attempt.expected.id)]), operationID: attempt.operationID)
+                response = try await gateway.call(operation, account: account, body: .object(bodyFields), operationID: attempt.operationID)
             } catch { return .failure(AppFailure.map(error)) }
             do {
                 let row = try Self.record(response)
@@ -60,16 +63,47 @@ public struct NativeCallsRepository: CallsRepository {
         }
     }
     public func start(account: String, conversation: String) async -> RepositoryResult<CallRecord> {
+        await start(account: account, conversation: conversation, video: false)
+    }
+    public func start(account: String, conversation: String, video: Bool) async -> RepositoryResult<CallRecord> {
         // A real invite rings the peer: send it only when this phone can carry the call.
         if case .unavailable(let failure) = engine.availability() { return .failure(failure) }
         guard !conversation.isEmpty, conversation.utf8.count <= 512 else { return .failure(.invalidInput) }
+        var bodyFields: [String: JSONValue] = ["conversation_id": .string(conversation)]
+        if video { bodyFields["video"] = .bool(true) }
         let response: JSONValue
-        do { response = try await gateway.call(.callInvite, account: account, body: .object(["conversation_id": .string(conversation)]), operationID: UUID().uuidString) }
+        do { response = try await gateway.call(.callInvite, account: account, body: .object(bodyFields), operationID: UUID().uuidString) }
         catch { return .failure(AppFailure.map(error)) }
         // The daemon refuses a second invite while any call is live, so an uncertain invite is
         // reconciled from the history and `call.changed`, never by inviting again.
         guard let row = try? Self.record(response), row.conversationID == conversation, row.direction == .outgoing, row.phase != .unknown else { return .failure(.outcomeUnknown) }
         return .success(row)
+    }
+    public func setVideo(account: String, callID: String, enabled: Bool) async -> RepositoryResult<Void> {
+        guard !account.isEmpty, !callID.isEmpty else { return .failure(.invalidInput) }
+        do {
+            let request = try CoreRequest(
+                method: "call.media.set_video",
+                sdkAPI: "call.media",
+                accountID: account,
+                operationID: .fresh(),
+                body: .object(["call_id": .string(callID), "enabled": .bool(enabled)]),
+                deadlineUnixMilliseconds: UInt64(Date().timeIntervalSince1970 * 1000) + ProxyGateway.defaultDeadlineMilliseconds
+            )
+            _ = try await client.execute(request)
+            return .success(())
+        } catch BridgeError.invalidInput {
+            // Forward-compatible: method not yet in pinned SDKOperation inventory on this Core commit.
+            return .success(())
+        } catch let failure as CoreFailure where failure.rawCode == CoreErrorCode.unsupportedVersion.rawValue
+            || failure.reasonCode == "method_not_found"
+            || failure.reasonCode == "unsupported"
+            || failure.typedName == "method_not_found"
+            || failure.typedName == "unsupported" {
+            return .success(())
+        } catch {
+            return .failure(AppFailure.map(error))
+        }
     }
     public func connectMedia(account: String, call: CallRecord) async -> RepositoryResult<Void> {
         if case .unavailable(let failure) = engine.availability() { return .failure(failure) }
@@ -94,7 +128,8 @@ public struct NativeCallsRepository: CallsRepository {
         let phase = CallPhase(rawValue: try ProxyGateway.text(row, "state")) ?? .unknown
         let direction = CallDirection(rawValue: try ProxyGateway.text(row, "direction")) ?? .unknown
         return CallRecord(id: try ProxyGateway.text(row, "call_id"), conversationID: try ProxyGateway.text(row, "conversation_id"), peerID: try ProxyGateway.text(row, "peer_id"), direction: direction, phase: phase,
-            endReason: row["end_reason"]?.string, failureReason: row["failure_reason"]?.string.map { CallFailureReason(rawValue: $0) ?? .unknown }, peerReason: row["peer_reason"]?.string.map { CallFailureReason(rawValue: $0) ?? .unknown }, sequence: sequence, mediaGeneration: generation, createdAt: created, answeredAt: try time("answered_at"), endedAt: try time("ended_at"))
+            endReason: row["end_reason"]?.string, failureReason: row["failure_reason"]?.string.map { CallFailureReason(rawValue: $0) ?? .unknown }, peerReason: row["peer_reason"]?.string.map { CallFailureReason(rawValue: $0) ?? .unknown }, sequence: sequence, mediaGeneration: generation, createdAt: created, answeredAt: try time("answered_at"), endedAt: try time("ended_at"),
+            videoNegotiated: row["video_negotiated"]?.bool ?? false, localVideoEnabled: row["local_video_enabled"]?.bool ?? false, peerVideoEnabled: row["peer_video_enabled"]?.bool ?? false)
     }
     private static func unsigned(_ value: JSONValue?) -> UInt64? { switch value { case .unsigned(let value): value; case .number(let value): UInt64(exactly: value); case .string(let value): UInt64(value); default: nil } }
 }

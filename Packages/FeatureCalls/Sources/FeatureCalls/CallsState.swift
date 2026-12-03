@@ -33,10 +33,12 @@ public struct CallsState: Equatable, Sendable {
     public var route: CallAudioRoute = .receiver
     public var camera = false
     public var remoteVideo = false
+    public var preferVideo = false
     /// A device permission the user declined for the action they asked for (MOB-K04).
     public var permissionNeeded: DevicePermission?
     public var audioFailure: AppFailure? { media.failure }
     public var canCall: Bool { media.capabilities?.audio == true }
+    public var canVideoCall: Bool { media.capabilities?.audio == true && media.capabilities?.video == true }
     public var canDecline: Bool { fresh && selected?.canDecline == true && !busy && pending == nil }
     public var canHangup: Bool { fresh && selected?.canHangup == true && !busy && pending == nil }
     public var canAnswer: Bool { canDecline && canCall }
@@ -53,5 +55,5 @@ public struct CallsState: Equatable, Sendable {
         case .unknown: return nil
         }
     }
-    public init(mode: CallsMode = .history) { self.mode = mode }
+    public init(mode: CallsMode = .history, preferVideo: Bool = false) { self.mode = mode; self.preferVideo = preferVideo }
 }

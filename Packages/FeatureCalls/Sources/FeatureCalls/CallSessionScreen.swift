@@ -21,7 +21,18 @@ struct CallSessionScreen<Facts: View>: View {
         RFPage { ScrollView { VStack(spacing: theme.gap) {
             KitPageHeader(copy(stage == .incoming ? "stage.incoming" : "dial"), onBack: { onAction(.mode(.history)) }, actionLabel: copy("history"), onAction: { onAction(.mode(.history)) }, tag: "call-session-header")
             identity
-            if state.media.capabilities?.video == true, state.remoteVideo || state.camera { CallVideoArea(callID: row.id, local: state.camera, remote: state.remoteVideo) }
+            if state.media.capabilities?.video == true,
+               [.connecting, .inCall, .connectionLost].contains(stage),
+               state.remoteVideo || state.camera || row.videoNegotiated {
+                CallVideoArea(
+                    callID: row.id,
+                    local: state.camera,
+                    remote: state.remoteVideo,
+                    peerLabel: state.names[row.peerID] ?? row.peerID,
+                    peerAvatar: state.avatars[row.peerID],
+                    stageText: copy(stageKey)
+                )
+            }
             notices
             if [.connecting, .inCall, .connectionLost].contains(stage) { controls }
             if state.busy { ProgressView(copy("applying")) }
@@ -91,7 +102,9 @@ struct CallSessionScreen<Facts: View>: View {
             control(state.muted ? "control.unmute" : "control.mute", icon: state.muted ? "mic-off" : "mic", on: state.muted, enabled: live && capabilities?.audio == true) { onAction(.control(.mute(!state.muted))) }
             control("control.speaker", icon: "volume-2", on: state.route == .speaker, enabled: live && capabilities?.speakerRoute == true) { onAction(.control(.route(state.route == .speaker ? .receiver : .speaker))) }
             control(state.camera ? "control.cameraOff" : "control.camera", icon: state.camera ? "video" : "camera-off", on: state.camera, enabled: live && capabilities?.video == true) { onAction(.control(.camera(!state.camera))) }
-            control("control.switchCamera", icon: "refresh-cw", on: false, enabled: live && state.camera && capabilities?.cameraSwitch == true) { onAction(.control(.switchCamera)) }
+            if state.camera {
+                control("control.switchCamera", icon: "refresh-cw", on: false, enabled: live && capabilities?.cameraSwitch == true) { onAction(.control(.switchCamera)) }
+            }
         }.padding(.vertical, theme.gap)
     }
     private func control(_ key: String, icon: String, on: Bool, enabled: Bool, perform: @escaping () -> Void) -> some View {
@@ -110,8 +123,13 @@ struct CallSessionScreen<Facts: View>: View {
     @ViewBuilder private var primaryActions: some View {
         if row.canDecline {
             action("decline", icon: "phone-off", destructive: true, enabled: state.canDecline) { onAction(.signal(.decline, callID: row.id, sequence: row.sequence)) }
-            // Answer stays visible on MOB-K02 but is enabled only when this phone can carry audio.
-            action("answer", icon: "phone", destructive: false, enabled: state.canAnswer) { onAction(.answer) }
+            if row.videoNegotiated {
+                action("answer.audioOnly", icon: "phone", destructive: false, enabled: state.canAnswer) { onAction(.answer) }
+                action("answer.video", icon: "video", destructive: false, enabled: state.canAnswer && state.canVideoCall) { onAction(.answerVideo) }
+            } else {
+                // Answer stays visible on MOB-K02 but is enabled only when this phone can carry audio.
+                action("answer", icon: "phone", destructive: false, enabled: state.canAnswer) { onAction(.answer) }
+            }
         } else if row.canHangup {
             action("hangup", icon: "phone-off", destructive: true, enabled: state.canHangup) { onAction(.signal(.hangup, callID: row.id, sequence: row.sequence)) }
         }
