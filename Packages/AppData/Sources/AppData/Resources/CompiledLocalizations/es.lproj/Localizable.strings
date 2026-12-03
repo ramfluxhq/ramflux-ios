@@ -170,6 +170,8 @@
 	<string>Se requiere una actualización</string>
 	<key>groups.unavailable.archive</key>
 	<string>El archivo de grupos no está disponible en el SDK actual.</string>
+	<key>groups.unavailable.build</key>
+	<string>No disponible en esta versión.</string>
 	<key>groups.unavailable.history</key>
 	<string>El SDK actual no permite cambiar la política de historial para nuevos miembros.</string>
 	<key>groups.unavailable.permission</key>
@@ -178,6 +180,8 @@
 	<string>Los hilos de grupo y las publicaciones del foro no están disponibles en esta versión del teléfono.</string>
 	<key>groups.unavailable.transfer</key>
 	<string>La transferencia de propiedad requiere la aceptación autenticada del nuevo propietario y su certificado. Esta integración del teléfono aún no ofrece ese proceso.</string>
+	<key>notification.historyErased.title</key>
+	<string>Historial del agente borrado</string>
 	<key>notification.message.title</key>
 	<string>Mensaje nuevo</string>
 	<key>onboarding.failure.pairingUnavailable</key>
@@ -240,6 +244,8 @@
 	<string>Este dispositivo no puede hacer este paso de la vinculación.</string>
 	<key>pairing.failure.comparisonChanged</key>
 	<string>Los símbolos han cambiado. Compáralos de nuevo antes de confirmar.</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>La entrada se canceló o se rechazó; inténtalo de nuevo.</string>
 	<key>pairing.failure.deviceName</key>
 	<string>Introduce un nombre de dispositivo de hasta 128 bytes sin caracteres de control.</string>
 	<key>pairing.failure.invitationTooLarge</key>
@@ -302,6 +308,16 @@
 	<string>La otra parte necesita una app más reciente para continuar.</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>Se requiere actualización</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX rechazó uno de los valores.</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>No se aceptó el avatar.</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>No se aceptó la responsabilidad.</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>No se aceptó el nombre.</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>No se aceptaron las instrucciones.</string>
 	<key>refusal.rate_limited</key>
 	<string>Demasiados intentos. Espera y vuelve a intentarlo.</string>
 	<key>refusal.rate_limited.title</key>

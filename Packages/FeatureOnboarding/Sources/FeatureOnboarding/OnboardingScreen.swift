@@ -422,6 +422,7 @@ public struct OnboardingScreen: View {
         case .welcome, .launch, .start, .connection, .create:
             EmptyView()
         case .address, .defaultNode:
+            builtinChoices
             Text(copy("onboarding.address.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
             KitTextField(value: Binding(get: { state.address }, set: { onAction(.addressChanged($0)) }), label: copy("onboarding.address.field"), note: copy("onboarding.address.example"), enabled: !state.busy, tag: "onboarding-address")
                 .rfAddressInput()
@@ -655,6 +656,16 @@ public struct OnboardingScreen: View {
             }
         }
     }
+    /// The build's built-in nodes not yet on the device; choosing one checks its identity against the listed operator key.
+    @ViewBuilder private var builtinChoices: some View {
+        if !state.offeredBuiltinNodes.isEmpty {
+            card {
+                ForEach(state.offeredBuiltinNodes) { node in
+                    KitRow(RFUntrustedText.clean(node.label), action: { onAction(.builtinNode(node.address)) }, icon: "server", value: node.address, enabled: !state.busy, tag: "onboarding-builtin-node")
+                }
+            }
+        }
+    }
     @ViewBuilder private var nodeChoices: some View {
         if state.nodes.isEmpty { noNodeLine }
         // A listed node whose key changed is never offered for a new account: its row is disabled and says "Key changed". The
@@ -665,6 +676,9 @@ public struct OnboardingScreen: View {
                 KitRow(RFUntrustedText.clean(node.origin), action: { onAction(.nodeSelected(node.id)) }, icon: node.keyChanged ? "shield-alert" : "server",
                        value: node.keyChanged ? copy("node.keyChanged.row") : nil, trailing: state.selectedNodeID == node.id ? .check : .none,
                        enabled: node.canCreateAccount && !state.busy, tag: "onboarding-node-" + node.id)
+            }
+            ForEach(state.offeredBuiltinNodes) { node in
+                KitRow(RFUntrustedText.clean(node.label), action: { onAction(.builtinNode(node.address)) }, icon: "server", value: node.address, enabled: !state.busy, tag: "onboarding-builtin-node")
             }
             KitRow(copy("onboarding.node.other"), action: { onAction(.customNode) }, icon: "network", enabled: !state.busy, tag: "onboarding-node-other")
         }

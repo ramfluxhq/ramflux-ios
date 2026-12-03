@@ -170,6 +170,8 @@
 	<string>需要更新</string>
 	<key>groups.unavailable.archive</key>
 	<string>目前的 SDK 尚不支援封存群組。</string>
+	<key>groups.unavailable.build</key>
+	<string>此版本暫不提供。</string>
 	<key>groups.unavailable.history</key>
 	<string>目前的 SDK 尚不支援變更新成員的歷史記錄政策。</string>
 	<key>groups.unavailable.permission</key>
@@ -178,6 +180,8 @@
 	<string>此手機版本尚不支援群組討論串和論壇貼文。</string>
 	<key>groups.unavailable.transfer</key>
 	<string>轉讓擁有者身分需要新擁有者經過驗證的接受操作與憑證。此手機整合功能目前尚不支援該流程。</string>
+	<key>notification.historyErased.title</key>
+	<string>智慧代理歷史已清除</string>
 	<key>notification.message.title</key>
 	<string>新訊息</string>
 	<key>onboarding.failure.pairingUnavailable</key>
@@ -240,6 +244,8 @@
 	<string>此裝置無法執行連結的這個步驟。</string>
 	<key>pairing.failure.comparisonChanged</key>
 	<string>符號已變更。請重新比對後再確認。</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>輸入已取消或遭拒絕，請再試一次。</string>
 	<key>pairing.failure.deviceName</key>
 	<string>請輸入不超過 128 位元組、且不含控制字元的裝置名稱。</string>
 	<key>pairing.failure.invitationTooLarge</key>
@@ -302,6 +308,16 @@
 	<string>對方需要更新 App 後才能繼續。</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>需要更新</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX 拒絕了其中一個值。</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>頭像未被接受。</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>職責未被接受。</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>名稱未被接受。</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>指令未被接受。</string>
 	<key>refusal.rate_limited</key>
 	<string>嘗試次數過多。請稍後再試。</string>
 	<key>refusal.rate_limited.title</key>

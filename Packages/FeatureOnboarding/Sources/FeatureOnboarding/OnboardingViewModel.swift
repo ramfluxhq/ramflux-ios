@@ -36,7 +36,7 @@ import AppData
             run { [nodes] in .nodes(await nodes.list()) }
         case .nameChanged(let value): state.name = String(value.prefix(256))
         case .expectedNodeKeyChanged(let value): state.expectedNodeKey = value.trimmingCharacters(in: .whitespacesAndNewlines); state.reviewedNode = nil
-        case .addressChanged(let value): state.address = String(value.prefix(2048)); state.candidate = nil; state.reviewedNode = nil; state.expectedNodeKey = ""
+        case .addressChanged(let value): state.address = String(value.prefix(2048)); state.candidate = nil; state.reviewedNode = nil; state.expectedNodeKey = ""; state.builtinPin = nil
         case .recoveryAccountChanged(let value): if state.knownAccountName == nil, !state.recoveryAccountFixed { state.recoveryAccount = String(value.prefix(256)) }
         case .forgetKnownAccount: if state.knownAccountName != nil, !state.recoveryAccount.isEmpty { state.confirmingForget = true }
         case .confirmForget(let confirmed):
@@ -53,7 +53,12 @@ import AppData
         case .link:
             state.stage = .link
             state.failure = .unavailableResource("onboarding.failure.pairingUnavailable")
-        case .customNode: state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.stage = .address
+        case .customNode: state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.builtinPin = nil; state.stage = .address
+        case .builtinNode(let address):
+            guard let node = state.builtinNodes.first(where: { $0.address == address }), let normalized = try? NodeAddress(node.address) else { return }
+            state.reviewedNode = nil; state.candidate = nil; state.address = node.address; state.normalized = normalized; state.builtinPin = node.operatorPin
+            state.stage = .verifying
+            run { [nodes] in .node(await nodes.inspect(normalized.origin)) }
         case .enterOperatorKey(let id):
             guard let node = state.nodes.first(where: { $0.id == id && $0.keyChanged }) else { return }
             state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.normalized = nil
@@ -163,7 +168,9 @@ import AppData
             state.selectedNodeID = (nodes.first(where: { $0.isDefault && $0.canCreateAccount }) ?? nodes.first(where: \.canCreateAccount))?.id
             // No node at all (a first run, or a removal that took the last one): the welcome asks for the node address, not an error card.
             if nodes.isEmpty, state.stage == .connection { state.stage = .address }
-        case .node(.success(let node)): state.reviewedNode = nil; state.expectedNodeKey = ""; state.candidate = node; state.stage = .identity
+        // A built-in node arrives with the operator key from the build's list, so trusting it pins `operator`; a key that
+        // differs is refused by the same check as a typed operator key.
+        case .node(.success(let node)): state.reviewedNode = nil; state.expectedNodeKey = state.builtinPin ?? ""; state.builtinPin = nil; state.candidate = node; state.stage = .identity
         case .saved(.success, let pinSource):
             if let candidate = state.candidate {
                 let confirmed = NodeRecord(id: candidate.id, origin: candidate.origin, fingerprint: candidate.fingerprint,

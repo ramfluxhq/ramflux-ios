@@ -62,6 +62,14 @@
 	<string>Aquí aparecerán los mensajes de este chat.</string>
 	<key>chat.empty.title</key>
 	<string>Aún no hay mensajes</string>
+	<key>chat.erase.completed</key>
+	<string>Borrado.</string>
+	<key>chat.erase.failed</key>
+	<string>No se pudo borrar el historial del agente.</string>
+	<key>chat.erase.inProgress</key>
+	<string>Borrando… te avisaremos.</string>
+	<key>chat.erase.retry</key>
+	<string>Reintentar</string>
 	<key>chat.gallery.empty</key>
 	<string>Todavía no hay nada aquí</string>
 	<key>chat.gallery.files</key>

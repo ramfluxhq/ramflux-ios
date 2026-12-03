@@ -84,6 +84,8 @@
 	<string>Salir del grupo</string>
 	<key>groups.leave.action</key>
 	<string>Sales de este grupo. Dejarás de recibir sus mensajes y se avisará a los demás miembros.</string>
+	<key>groups.leaving</key>
+	<string>Saliendo…</string>
 	<key>groups.loading</key>
 	<string>Cargando grupos</string>
 	<key>groups.manageUnavailable</key>
@@ -146,6 +148,8 @@
 	<string>Grupos</string>
 	<key>groups.transfer</key>
 	<string>Transferir propiedad</string>
+	<key>groups.unavailable.build</key>
+	<string>No disponible en esta versión.</string>
 	<key>groups.unknownRole</key>
 	<string>Rol no disponible</string>
 	<key>groups.waitingOwner</key>

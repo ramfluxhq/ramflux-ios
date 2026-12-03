@@ -170,6 +170,8 @@
 	<string>アップデートが必要です</string>
 	<key>groups.unavailable.archive</key>
 	<string>グループのアーカイブは、現在の SDK では利用できません。</string>
+	<key>groups.unavailable.build</key>
+	<string>このビルドでは利用できません。</string>
 	<key>groups.unavailable.history</key>
 	<string>新規メンバーの履歴ポリシーの変更は、現在の SDK では利用できません。</string>
 	<key>groups.unavailable.permission</key>
@@ -178,6 +180,8 @@
 	<string>このスマートフォン版では、グループスレッドとフォーラム投稿は利用できません。</string>
 	<key>groups.unavailable.transfer</key>
 	<string>オーナー権限の譲渡には、新しいオーナーの認証済みの承諾と証明書が必要です。このスマートフォン版では、まだこの手順に対応していません。</string>
+	<key>notification.historyErased.title</key>
+	<string>エージェントの履歴を消去しました</string>
 	<key>notification.message.title</key>
 	<string>新着メッセージ</string>
 	<key>onboarding.failure.pairingUnavailable</key>
@@ -240,6 +244,8 @@
 	<string>このデバイスでは、リンクのこの手順を実行できません。</string>
 	<key>pairing.failure.comparisonChanged</key>
 	<string>記号が変わりました。確定する前に、もう一度照合してください。</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>入力がキャンセルまたは拒否されました。もう一度お試しください。</string>
 	<key>pairing.failure.deviceName</key>
 	<string>制御文字を含まない、128バイト以内のデバイス名を入力してください。</string>
 	<key>pairing.failure.invitationTooLarge</key>
@@ -302,6 +308,16 @@
 	<string>続行するには、相手側のアプリを新しいバージョンにする必要があります。</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>アップデートが必要です</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX が値の 1 つを拒否しました。</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>アバターは受け付けられませんでした。</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>役割は受け付けられませんでした。</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>名前は受け付けられませんでした。</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>指示は受け付けられませんでした。</string>
 	<key>refusal.rate_limited</key>
 	<string>試行回数が多すぎます。しばらく待ってからもう一度お試しください。</string>
 	<key>refusal.rate_limited.title</key>

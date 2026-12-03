@@ -170,6 +170,8 @@
 	<string>需要更新</string>
 	<key>groups.unavailable.archive</key>
 	<string>当前 SDK 暂不支持归档群组。</string>
+	<key>groups.unavailable.build</key>
+	<string>此版本暂不可用。</string>
 	<key>groups.unavailable.history</key>
 	<string>当前 SDK 暂不支持更改新成员的历史记录策略。</string>
 	<key>groups.unavailable.permission</key>
@@ -178,6 +180,8 @@
 	<string>此手机版本暂不支持群组线程和论坛帖子。</string>
 	<key>groups.unavailable.transfer</key>
 	<string>转让群主身份需要新群主的已认证接受操作和证书。此手机集成暂不支持该流程。</string>
+	<key>notification.historyErased.title</key>
+	<string>智能体历史已清除</string>
 	<key>notification.message.title</key>
 	<string>新消息</string>
 	<key>onboarding.failure.pairingUnavailable</key>
@@ -240,6 +244,8 @@
 	<string>此设备无法执行这一步关联。</string>
 	<key>pairing.failure.comparisonChanged</key>
 	<string>符号已变化。请重新比对后再确认。</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>输入已取消或被拒绝，请重试。</string>
 	<key>pairing.failure.deviceName</key>
 	<string>请输入不超过 128 字节、不含控制字符的设备名称。</string>
 	<key>pairing.failure.invitationTooLarge</key>
@@ -302,6 +308,16 @@
 	<string>对方需要更新应用后才能继续。</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>需要更新</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX 拒绝了其中一个值。</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>头像未被接受。</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>职责未被接受。</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>名称未被接受。</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>指令未被接受。</string>
 	<key>refusal.rate_limited</key>
 	<string>尝试次数过多，请稍后再试。</string>
 	<key>refusal.rate_limited.title</key>

@@ -382,11 +382,18 @@ import Push
     /// The scene is about to become inactive: no banner may be on screen for the snapshot.
     private func sceneResigning() { banner = nil; bannerFeed.setForeground(false) }
     /// Follows the active unlocked account; a locked session stops notifications, a concealed one keeps them.
+    /// Whether this launch already looked at its first ready session (KI-23).
+    @ObservationIgnored private var firstLaunchChecked = false
     func sessionChanged(_ session: SessionSnapshot) {
         // The lock-recovery state is keyed by the locked account: a change of account drops it (G05f audit F4).
         if let lockRecovery, lockRecovery.account != session.activeAccountID { clearLockRecovery() }
         // Not ready (opening, failed, stopped): nothing of the account is followed for banners or notifications.
         guard session.phase == .ready else { notifier.follow(account: nil); bannerFeed.follow(account: nil); banner = nil; return }
+        // KI-23: the first ready session of a launch with no account on the device opens onboarding, as on Android.
+        if !firstLaunchChecked {
+            firstLaunchChecked = true
+            if session.accounts.isEmpty, session.activeAccountID == nil, shell.path.isEmpty { shell.send(.open(.onboarding)) }
+        }
         // An engaged app lock: nothing of the account runs (notifications, banners, calls, sends) until the code is entered.
         // The delivered notifications go with the lock; while it is on, posts carry only the generic "New message".
         guard !session.appLocked else {

@@ -324,6 +324,21 @@ public extension CallProxy {
     func callReject(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.callReject, context: context, body: body, secrets: secrets)
     }
+    func callTransportClose(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> JSONValue {
+        try await performSecret(.callTransportClose, context: context, body: body, secrets: secrets)
+    }
+    func callTransportPushFrame(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callTransportPushFrame, context: context, body: body, secrets: secrets)
+    }
+    func callTransportPushPcm(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callTransportPushPcm, context: context, body: body, secrets: secrets)
+    }
+    func callTransportStatus(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.callTransportStatus, context: context, body: body)
+    }
+    func callTransportTakePcm(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.callTransportTakePcm, context: context, body: body)
+    }
 }
 public protocol CardProxy: SDKProxyProtocol {}
 public extension CardProxy {
@@ -411,6 +426,9 @@ public extension ContactProxy {
     func contactSafetyNumber(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.contactSafetyNumber, context: context, body: body, secrets: secrets)
     }
+    func contactTrustAcceptChange(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.contactTrustAcceptChange, context: context, body: body, secrets: secrets)
+    }
     func contactUnblock(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.contactUnblock, context: context, body: body, secrets: secrets)
     }
@@ -452,6 +470,9 @@ public extension ConversationProxy {
     }
     func conversationReply(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.conversationReply, context: context, body: body, secrets: secrets)
+    }
+    func conversationSecurity(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.conversationSecurity, context: context, body: body)
     }
     func conversationSend(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.conversationSend, context: context, body: body, secrets: secrets)
@@ -591,20 +612,38 @@ public extension GrantProxy {
 }
 public protocol GroupProxy: SDKProxyProtocol {}
 public extension GroupProxy {
+    func groupCatchUp(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupCatchUp, context: context, body: body, secrets: secrets)
+    }
     func groupCreate(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.groupCreate, context: context, body: body, secrets: secrets)
+    }
+    func groupDissolve(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupDissolve, context: context, body: body, secrets: secrets)
     }
     func groupHistory(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.groupHistory, context: context, body: body)
     }
-    func groupInvitationAccept(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
-        try await performSecretRequestResponse(.groupInvitationAccept, context: context, body: body, secrets: secrets)
+    func groupInfo(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.groupInfo, context: context, body: body)
     }
-    func groupInvitationDecline(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
-        try await performSecretRequestResponse(.groupInvitationDecline, context: context, body: body, secrets: secrets)
+    func groupInviteCreate(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupInviteCreate, context: context, body: body, secrets: secrets)
     }
-    func groupInvitationsList(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
-        try await performSecretResponse(.groupInvitationsList, context: context, body: body)
+    func groupInviteList(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.groupInviteList, context: context, body: body)
+    }
+    func groupInviteRevoke(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupInviteRevoke, context: context, body: body, secrets: secrets)
+    }
+    func groupJoin(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupJoin, context: context, body: body, secrets: secrets)
+    }
+    func groupJoinCancel(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupJoinCancel, context: context, body: body, secrets: secrets)
+    }
+    func groupJoinPending(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.groupJoinPending, context: context, body: body)
     }
     func groupLeave(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.groupLeave, context: context, body: body, secrets: secrets)
@@ -612,26 +651,35 @@ public extension GroupProxy {
     func groupList(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.groupList, context: context, body: body)
     }
-    func groupMemberAdd(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
-        try await performSecretRequestResponse(.groupMemberAdd, context: context, body: body, secrets: secrets)
+    func groupMarkRead(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupMarkRead, context: context, body: body, secrets: secrets)
     }
-    func groupMemberKick(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
-        try await performSecretRequestResponse(.groupMemberKick, context: context, body: body, secrets: secrets)
+    func groupMemberBan(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupMemberBan, context: context, body: body, secrets: secrets)
     }
     func groupMemberRemove(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.groupMemberRemove, context: context, body: body, secrets: secrets)
     }
+    func groupMemberUnban(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupMemberUnban, context: context, body: body, secrets: secrets)
+    }
     func groupMembers(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.groupMembers, context: context, body: body)
     }
-    func groupNameSet(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
-        try await performSecretRequestResponse(.groupNameSet, context: context, body: body, secrets: secrets)
+    func groupMessageDelete(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupMessageDelete, context: context, body: body, secrets: secrets)
     }
     func groupOwnerTransfer(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.groupOwnerTransfer, context: context, body: body, secrets: secrets)
     }
-    func groupRead(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
-        try await performSecretRequestResponse(.groupRead, context: context, body: body, secrets: secrets)
+    func groupRefresh(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.groupRefresh, context: context, body: body)
+    }
+    func groupRequestsApprove(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupRequestsApprove, context: context, body: body, secrets: secrets)
+    }
+    func groupRequestsDecline(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupRequestsDecline, context: context, body: body, secrets: secrets)
     }
     func groupRequestsList(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.groupRequestsList, context: context, body: body)
@@ -642,11 +690,11 @@ public extension GroupProxy {
     func groupSend(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.groupSend, context: context, body: body, secrets: secrets)
     }
-    func groupSenderKeyExport(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
-        try await performSecretRequestResponse(.groupSenderKeyExport, context: context, body: body, secrets: secrets)
+    func groupSettingsSet(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupSettingsSet, context: context, body: body, secrets: secrets)
     }
-    func groupSenderKeyImport(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
-        try await performSecretRequestResponse(.groupSenderKeyImport, context: context, body: body, secrets: secrets)
+    func groupVoid(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.groupVoid, context: context, body: body, secrets: secrets)
     }
 }
 public protocol IdentityProxy: SDKProxyProtocol {}

@@ -39,7 +39,22 @@ public struct NativeAgentsRepository: AgentsRepository {
         guard !name.isEmpty, name.utf8.count <= 256, persona.responsibility.utf8.count <= 4096, persona.avatar.utf8.count <= 2048 else { return .failure(.invalidInput) }
         let body: JSONValue = .object(["agent_anchor": .string(agent), "confirmed": .bool(true),
             "persona": .object(["name": .string(name), "avatar": .string(persona.avatar), "responsibility": .string(persona.responsibility)])])
-        return await read { try Self.record(await gateway.call(.agentPersonaEdit, account: account, body: body)["record"]) }
+        do { return .success(try Self.record(await gateway.call(.agentPersonaEdit, account: account, body: body)["record"])) }
+        catch { return .failure(Self.personaFailure(error)) }
+    }
+    /// PRX refuses a profile value with `field_invalid` and an English message naming only the config key. A known key
+    /// becomes that field's localized "was not accepted"; anything else the generic sentence. The raw message or key is
+    /// never shown.
+    static func personaFailure(_ error: any Error) -> AppFailure {
+        guard let failure = error as? CoreFailure else { return AppFailure.map(error) }
+        let response = failure.response?["error"]
+        let code = failure.reasonCode ?? failure.typedName ?? failure.reason ?? response?["code"]?.string
+        guard code == "field_invalid" else { return AppFailure.map(error) }
+        let text = [response?["message"]?.string, response?["details"]?["field"]?.string, response?["details"]?["detail"]?.string].compactMap { $0 }.joined(separator: " ")
+        // Longest keys first, so `profile.display_name` is not read as another key it contains.
+        let fields: [(key: String, refusal: String)] = [("profile.display_name", "prx_field_invalid_name"), ("profile.description", "prx_field_invalid_description"),
+                                                        ("profile.avatar", "prx_field_invalid_avatar"), ("system_prompt", "prx_field_invalid_system_prompt")]
+        return .typedRefusal(fields.first { text.contains($0.key) }?.refusal ?? "prx_field_invalid")
     }
     public func delete(account: String, agent: String) async -> RepositoryResult<AgentRecord> {
         await read { try Self.record(await gateway.call(.agentDelete, account: account, body: .object(["agent_anchor": .string(agent), "confirmed": .bool(true)]))["record"]) }

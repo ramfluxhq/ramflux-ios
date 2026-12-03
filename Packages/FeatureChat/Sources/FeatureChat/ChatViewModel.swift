@@ -28,6 +28,9 @@ import FeatureCards
     @ObservationIgnored private var detailsTask: Task<Void, Never>?
     @ObservationIgnored var galleryTask: Task<Void, Never>?
     @ObservationIgnored var typingTask: Task<Void, Never>?
+    @ObservationIgnored var eraseTask: Task<Void, Never>?
+    /// The latest erase state of each PRX target of this conversation (nil key: a target PRX could not name).
+    @ObservationIgnored var eraseTargets: [String: HistoryEraseUpdate.State] = [:]
     @ObservationIgnored var cardsTask: Task<Void, Never>?
     @ObservationIgnored var cardsPending = false
     /// The host's colour scheme and locale that the cards are drawn in.
@@ -40,7 +43,7 @@ import FeatureCards
     @ObservationIgnored var typingExpiry: Task<Void, Never>?
     @ObservationIgnored var typingPeers: [String: Int64] = [:]
     @ObservationIgnored var galleryCursor: MessageCursor?
-    @ObservationIgnored private var sideTasks: [Task<Void, Never>] = []
+    @ObservationIgnored var sideTasks: [Task<Void, Never>] = []
     @ObservationIgnored var epoch: UInt64 = 0
     @ObservationIgnored private var readID: UInt64 = 0
     @ObservationIgnored private var watchID: UInt64 = 0
@@ -61,11 +64,12 @@ import FeatureCards
     public func send(_ action: ChatAction) {
         switch action {
         case .callRequested: if state.isGroup { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }
-        case .appeared: restoreDraft(); reload(); observe(); followTyping(); followSendProgress(); loadCards(); loadAgentAuthors()
+        case .appeared: restoreDraft(); reload(); observe(); followTyping(); followHistoryErase(); followSendProgress(); loadCards(); loadAgentAuthors()
         case .refresh: reload(); observe()
         case .appLocked:
             outboxTask?.cancel(); outboxTask = nil
             state.outbox = []; state.pendingOutboxDelete = nil; state.pendingOutboxRemove = nil
+        case .retryHistoryErase: retryHistoryErase()
         case .loadOlder: loadOlder()
         case .jumpToLatest: reload()
         case .displayed(let id): markRead(id)
@@ -178,7 +182,7 @@ import FeatureCards
             state.composer = nil; state.reactionTarget = nil; state.reactionRemove = false; state.held = nil; state.actionTarget = nil; state.details = nil
             state.olderAvailable = false; state.detached = false
             // Concealed UI keeps no message text; the draft stays in the repository's memory store.
-            stopMedia(conceal: action == .conceal); stopTyping(); stopCards()
+            stopMedia(conceal: action == .conceal); stopTyping(); stopHistoryErase(); stopCards()
             if action == .conceal { state.draft = "" }
         }
     }

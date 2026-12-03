@@ -62,6 +62,14 @@
 	<string>此聊天的消息将在这里显示。</string>
 	<key>chat.empty.title</key>
 	<string>暂无消息</string>
+	<key>chat.erase.completed</key>
+	<string>已清除。</string>
+	<key>chat.erase.failed</key>
+	<string>无法清除智能体的历史。</string>
+	<key>chat.erase.inProgress</key>
+	<string>正在清除…完成后会通知你。</string>
+	<key>chat.erase.retry</key>
+	<string>重试</string>
 	<key>chat.gallery.empty</key>
 	<string>暂无内容</string>
 	<key>chat.gallery.files</key>

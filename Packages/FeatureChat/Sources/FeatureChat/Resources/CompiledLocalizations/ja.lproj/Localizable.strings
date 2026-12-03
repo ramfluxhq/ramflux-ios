@@ -62,6 +62,14 @@
 	<string>このチャットのメッセージがここに表示されます。</string>
 	<key>chat.empty.title</key>
 	<string>メッセージはまだありません</string>
+	<key>chat.erase.completed</key>
+	<string>消去しました。</string>
+	<key>chat.erase.failed</key>
+	<string>エージェントの履歴を消去できませんでした。</string>
+	<key>chat.erase.inProgress</key>
+	<string>消去しています… 完了したらお知らせします。</string>
+	<key>chat.erase.retry</key>
+	<string>再試行</string>
 	<key>chat.gallery.empty</key>
 	<string>まだ何もありません</string>
 	<key>chat.gallery.files</key>

@@ -72,6 +72,22 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
     func append(_ event: OnboardingEvent) { items.append(event) }
 }
 @Suite(.timeLimit(.minutes(1))) @MainActor struct OnboardingViewModelTests {
+    /// A built-in node is checked like a typed address, with the operator key from the build's list: a matching key pins
+    /// it as `operator`, a different key is refused as a key mismatch and nothing is saved.
+    @Test func builtinNodeUsesTheListedOperatorKey() async {
+        for (pin, saves) in [("observed-key", 1), ("other-key", 0)] {
+            let fake = FlowFake()
+            var initial = OnboardingState(stage: .address)
+            initial.builtinNodes = [BuiltinNode(address: "https://node.example:8443", operatorPin: pin, label: "Test node")]
+            let model = OnboardingViewModel(repository: fake, nodes: fake, state: initial, emit: { _ in })
+            #expect(model.state.offeredBuiltinNodes.count == 1)
+            model.send(.builtinNode("https://node.example:8443")); await model.settle()
+            #expect(await fake.origins == ["https://node.example:8443"]); #expect(model.state.stage == .identity); #expect(model.state.expectedNodeKey == pin)
+            model.send(.trustNode); await model.settle()
+            #expect(await fake.saved.count == saves); #expect(await fake.trusts == 0)
+            #expect(model.state.failure == (saves == 0 ? .nodeKeyMismatch : nil))
+        }
+    }
     /// The recovery inside the lock cover opens on a neutral step 1: it never asks for the device-wide node list, whose
     /// app-lock refusal would otherwise show as a failure there. A wrong phrase keeps the form on screen with its reason
     /// under it, on a new ceremony; when that new ceremony cannot start, step 1 shows why.

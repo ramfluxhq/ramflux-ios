@@ -170,6 +170,8 @@
 	<string>업데이트가 필요합니다</string>
 	<key>groups.unavailable.archive</key>
 	<string>현재 SDK에서는 그룹 보관을 사용할 수 없습니다.</string>
+	<key>groups.unavailable.build</key>
+	<string>이 빌드에서는 사용할 수 없습니다.</string>
 	<key>groups.unavailable.history</key>
 	<string>현재 SDK에서는 새 구성원의 이전 기록 정책을 변경할 수 없습니다.</string>
 	<key>groups.unavailable.permission</key>
@@ -178,6 +180,8 @@
 	<string>이 휴대폰 빌드에서는 그룹 스레드와 포럼 게시물을 사용할 수 없습니다.</string>
 	<key>groups.unavailable.transfer</key>
 	<string>소유권 이전에는 새 소유자의 인증된 수락과 인증서가 필요합니다. 이 휴대폰 연동은 아직 이 절차를 제공하지 않습니다.</string>
+	<key>notification.historyErased.title</key>
+	<string>에이전트 기록이 삭제되었습니다</string>
 	<key>notification.message.title</key>
 	<string>새 메시지</string>
 	<key>onboarding.failure.pairingUnavailable</key>
@@ -240,6 +244,8 @@
 	<string>이 기기는 연결의 이 단계를 수행할 수 없습니다.</string>
 	<key>pairing.failure.comparisonChanged</key>
 	<string>기호가 바뀌었습니다. 확인하기 전에 다시 비교하세요.</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>입력이 취소되었거나 거부되었습니다. 다시 시도하세요.</string>
 	<key>pairing.failure.deviceName</key>
 	<string>128바이트 이하이고 제어 문자가 없는 기기 이름을 입력하세요.</string>
 	<key>pairing.failure.invitationTooLarge</key>
@@ -302,6 +308,16 @@
 	<string>상대방은 계속하려면 더 새로운 앱이 필요합니다.</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>업데이트 필요</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX가 값 중 하나를 거부했습니다.</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>아바타가 받아들여지지 않았습니다.</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>역할이 받아들여지지 않았습니다.</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>이름이 받아들여지지 않았습니다.</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>지침이 받아들여지지 않았습니다.</string>
 	<key>refusal.rate_limited</key>
 	<string>시도 횟수가 너무 많습니다. 기다렸다가 다시 시도하세요.</string>
 	<key>refusal.rate_limited.title</key>

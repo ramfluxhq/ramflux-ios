@@ -60,6 +60,8 @@ public enum PairingIssue: String, CaseIterable, Equatable, Sendable {
     case sasMismatch = "SasMismatch", publicationPending = "PublicationPending", updateRequired = "UpdateRequired"
     case vaultUnavailable = "VaultUnavailable", notFound = "NotFound"
     case transferCapacity = "TransferCapacity", transferFloorsTooLarge = "TransferFloorsTooLarge"
+    /// The provider cancelled or refused the pairing or local credential input (`credential_input_refused`).
+    case credentialInputRefused = "credential_input_refused"
     /// The device name is empty, longer than 128 bytes or contains control characters (local).
     case deviceName = "local.deviceName"
     /// The invitation does not fit in one QR code (local; the SDK has no shorter form).

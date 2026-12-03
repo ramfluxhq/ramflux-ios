@@ -13,6 +13,11 @@ public struct OnboardingState: Equatable, Sendable {
     public var nodesLoaded = false
     public var selectedNodeID: String?
     public var expectedNodeKey = ""
+    /// The nodes this build offers (`builtin-nodes.json`) that are not on the device yet.
+    public var builtinNodes: [BuiltinNode] = BuiltinNodes.bundled
+    /// The operator key of the built-in node being checked; it becomes the expected key when its identity arrives.
+    public var builtinPin: String?
+    public var offeredBuiltinNodes: [BuiltinNode] { builtinNodes.filter { node in !nodes.contains { $0.origin == node.address } } }
     public var candidate: NodeRecord?
     public var visibleNodeFingerprint: String? { reviewedNode == candidate && canReviewFingerprint ? candidate?.fingerprint : nil }
     public var reviewedNode: NodeRecord?

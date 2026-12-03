@@ -84,6 +84,8 @@
 	<string>退出群組</string>
 	<key>groups.leave.action</key>
 	<string>退出此群組。你將不再收到群組訊息，其他成員會收到通知。</string>
+	<key>groups.leaving</key>
+	<string>正在退出…</string>
 	<key>groups.loading</key>
 	<string>正在載入群組</string>
 	<key>groups.manageUnavailable</key>
@@ -146,6 +148,8 @@
 	<string>群組</string>
 	<key>groups.transfer</key>
 	<string>轉讓擁有者身分</string>
+	<key>groups.unavailable.build</key>
+	<string>此版本暫不提供。</string>
 	<key>groups.unknownRole</key>
 	<string>無法取得角色</string>
 	<key>groups.waitingOwner</key>

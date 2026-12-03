@@ -48,16 +48,19 @@ public actor NativeUpdateSource {
         var accountID: String? { if case .account(let id) = self { id } else { nil } }
         var topics: [String] { self == .backupJobs ? [NativeUpdateSource.backupJobTopic] : NativeUpdateSource.topics }
     }
-    /// `message.received` and `group.message.received` are what the SDK journal emits for an inbound row
-    /// (`bus/journal/project.rs`); without them a new message reached an open chat only through
-    /// `conversation.changed`.
-    static let topics = ["conversation.changed", "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "group.message.received", "message.changed", "message.updated", "group.changed", "group.invitation", "group.state.conflict", "group.state.delivery_failed", "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", "account.state", transientTopic, transferTopic]
+    /// `message.received` is what the SDK journal emits for an inbound row (`bus/journal/project.rs`); without it a new
+    /// message reached an open chat only through `conversation.changed`. Every MLS group change is one `group.event`
+    /// (posts, post states, membership, settings, read marks); the SDK delivers it on the account journal even unasked.
+    static let topics = ["conversation.changed", "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", "group.event", "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", "account.state", transientTopic, transferTopic, historyEraseTopic]
     /// Live-only frames (typing indicators). They never invalidate read models.
     static let transientTopic = "message.transient"
     /// Upload and download progress snapshots (up to four a second per transfer). They go to the
     /// media engine only and never invalidate read models; their bodies carry message ids and are
     /// never logged.
     static let transferTopic = "attachment.transfer.changed"
+    /// Progress of a PRX agent history erase (`{conversation_id, agent_id, attempt, state}`). It goes to the erase readers
+    /// only; it changes no read model.
+    static let historyEraseTopic = "prx.history.erase.changed"
     /// The only topic the SDK accepts on a subscription without an account.
     static let backupJobTopic = "account.backup.job.changed"
     /// Consecutive resubscriptions without a delivered event before the hub reports a failure.
@@ -76,6 +79,8 @@ public actor NativeUpdateSource {
     private var transients: [UUID: AsyncStream<TransientFrame>.Continuation] = [:]
     /// Readers of transfer snapshots. They do not keep the subscription open and outlive scope changes.
     private var transfers: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
+    /// Readers of history erase progress. Like transfer readers they do not keep the subscription open.
+    private var erasures: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
     private var subscription: EventSubscription?
     private var pump: Task<Void, Never>?
     private var epoch: UInt64 = 0
@@ -152,6 +157,15 @@ public actor NativeUpdateSource {
         return pair.stream
     }
     private func dropTransfer(_ id: UUID) { transfers[id] = nil }
+    /// The bodies of `prx.history.erase.changed` events of the subscribed account while the stream is read.
+    public func historyEraseEvents() -> AsyncStream<JSONValue> {
+        let id = UUID()
+        let pair = AsyncStream<JSONValue>.makeStream(bufferingPolicy: .bufferingNewest(32))
+        pair.continuation.onTermination = { [weak self] _ in Task { await self?.dropErasure(id) } }
+        erasures[id] = pair.continuation
+        return pair.stream
+    }
+    private func dropErasure(_ id: UUID) { erasures[id] = nil }
     /// Number of live observers; for tests and diagnostics.
     public var observerCount: Int { observers.count }
     /// Whether the core closed the current or last scope's subscription for good; for tests and diagnostics.
@@ -245,6 +259,10 @@ public actor NativeUpdateSource {
         EventDiagnostics.note("frame topic=\(topic ?? "?") epoch=\(current) observers=\(observers.count)")
         if topic == Self.transferTopic {
             if let body = frame["body"], case .object = body { for continuation in transfers.values { continuation.yield(body) } }
+            return
+        }
+        if topic == Self.historyEraseTopic {
+            if let body = frame["body"], case .object = body { for continuation in erasures.values { continuation.yield(body) } }
             return
         }
         guard topic == Self.transientTopic else { broadcast(.invalidated); return }

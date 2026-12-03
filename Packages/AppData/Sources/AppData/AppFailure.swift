@@ -179,6 +179,8 @@ public enum AppFailure: Error, Sendable, Equatable {
             }
             // A definite refusal named by its reason, whatever effect the bridge reports.
             if let reason = failure.reasonCode, reason == "already_contact" { return .typedRefusal(reason) }
+            // The credential provider cancelled or refused the input: the user can simply try again.
+            if credentialInputRefused(failure) { return .pairing(.credentialInputRefused) }
             // Codes 1, 16 and 25 now carry the SDK's typed reason. A named reason is a definite refusal, whatever
             // effect the bridge reports; without one the code keeps its usual mapping below.
             if let reason = failure.specificReason, !reason.hasPrefix("vault_"), [.invalidArgument, .internalFailure, .cancelled].contains(failure.code) { EventDiagnostics.note("refusal reason \(reason)"); return .sdkReason(reason) }
@@ -226,6 +228,13 @@ public enum AppFailure: Error, Sendable, Equatable {
         if native.domain == NSCocoaErrorDomain { return .localStorage }
         if error is BridgeError { return .invalidData }
         return .localFailure
+    }
+    /// `credential_input_refused` as the SDK reports it: the reason, the `pairing` detail token, or "pairing <code>".
+    static func credentialInputRefused(_ failure: CoreFailure) -> Bool {
+        let token = PairingIssue.credentialInputRefused.rawValue
+        let error = failure.response?["error"]
+        return failure.reasonCode == token || failure.reason == token || error?["code"]?.string == token
+            || error?["details"]?["pairing"]?.string == token || error?["message"]?.string == "pairing " + token
     }
     /// The SDK's wait before the next attempt, from the public error frame or the sealed error completion.
     private static func retryAfterMilliseconds(_ failure: CoreFailure) -> UInt64? {
@@ -300,6 +309,11 @@ public enum AppFailure: Error, Sendable, Equatable {
         case "internal": "refusal.internal"
         case "already_contact": "refusal.already_contact"
         case "card_limit_exceeded": "refusal.card_limit_exceeded"
+        case "prx_field_invalid_name": "refusal.prx_field_invalid_name"
+        case "prx_field_invalid_description": "refusal.prx_field_invalid_description"
+        case "prx_field_invalid_avatar": "refusal.prx_field_invalid_avatar"
+        case "prx_field_invalid_system_prompt": "refusal.prx_field_invalid_system_prompt"
+        case "prx_field_invalid": "refusal.prx_field_invalid"
         default: "request.localFailure"
         }
     }

@@ -173,6 +173,16 @@ actor ChatFake: ChatRepository {
         let pair = AsyncStream<TypingEvent>.makeStream(); typingFeeds.append(pair.continuation); return pair.stream
     }
     func emitTyping(_ event: TypingEvent) { for feed in typingFeeds { feed.yield(event) } }
+    private var eraseFeeds: [AsyncStream<HistoryEraseUpdate>.Continuation] = []
+    private(set) var eraseRetries = 0
+    private(set) var erasedNotices = 0
+    func historyErasures(account: String, conversation: String) -> AsyncStream<HistoryEraseUpdate> {
+        let pair = AsyncStream<HistoryEraseUpdate>.makeStream(); eraseFeeds.append(pair.continuation); return pair.stream
+    }
+    func emitErase(_ update: HistoryEraseUpdate) { for feed in eraseFeeds { feed.yield(update) } }
+    var eraseSubscribers: Int { eraseFeeds.count }
+    func retryHistoryErase(account: String, conversation: String) -> RepositoryResult<Void> { eraseRetries += 1; return .success(()) }
+    func notifyHistoryErased() { erasedNotices += 1 }
     var typingSubscribers: Int { typingFeeds.count }
     private var listeners: [AsyncStream<RepositoryUpdate>.Continuation] = []
     func observe(account: String) -> RepositoryObservation {
@@ -214,6 +224,32 @@ extension MessageWindowPage {
         #expect(attempts.map(\.1).last == "second")
         #expect(Set(attempts.filter { $0.1 == "second" }.map(\.0)).count == 1)
         returned.send(.conceal)
+    }
+    /// The agent history erase: "Erasing…" while a target runs, "Erased" plus one notification when all completed, and a
+    /// final failure offers Retry, which asks the repository to erase again.
+    @Test func historyEraseShowsProgressCompletionAndRetry() async {
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        var waited = 0
+        while await fake.eraseSubscribers < 1 && waited < 200 { try? await Task.sleep(for: .milliseconds(5)); waited += 1 }
+        func wait(for status: HistoryEraseStatus?) async {
+            var waited = 0
+            while model.state.historyErase != status && waited < 200 { try? await Task.sleep(for: .milliseconds(5)); waited += 1 }
+        }
+        await fake.emitErase(HistoryEraseUpdate(conversationID: "c", agentID: "main", attempt: 1, state: .inProgress))
+        await fake.emitErase(HistoryEraseUpdate(conversationID: "c", agentID: "helper", attempt: 1, state: .completed))
+        await wait(for: .erasing); #expect(model.state.historyErase == .erasing)
+        await fake.emitErase(HistoryEraseUpdate(conversationID: "c", agentID: "main", attempt: 2, state: .failedFinal))
+        await wait(for: .failed); #expect(model.state.historyErase == .failed)
+        model.send(.retryHistoryErase); await model.settle()
+        #expect(await fake.eraseRetries == 1); #expect(model.state.historyErase == .erasing)
+        await fake.emitErase(HistoryEraseUpdate(conversationID: "c", agentID: "main", attempt: 1, state: .completed))
+        await wait(for: .erased); #expect(model.state.historyErase == .erased)
+        waited = 0
+        while await fake.erasedNotices < 1 && waited < 200 { try? await Task.sleep(for: .milliseconds(5)); waited += 1 }
+        #expect(await fake.erasedNotices == 1)
+        model.send(.disappeared); #expect(model.state.historyErase == nil)
     }
     @Test func aSendThatCannotBeQueuedReturnsItsTextToTheComposer() async {
         let model = ChatViewModel(repository: UnavailableChatRepository(), account: "a", conversation: "c", emit: { _ in })

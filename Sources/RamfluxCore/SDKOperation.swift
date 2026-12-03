@@ -103,6 +103,11 @@ public enum SDKOperation: String, CaseIterable, Sendable {
     case callMediaSetMuted = "call.media.set_muted"
     case callMediaStatus = "call.media.status"
     case callReject = "call.reject"
+    case callTransportClose = "call.transport.close"
+    case callTransportPushFrame = "call.transport.push_frame"
+    case callTransportPushPcm = "call.transport.push_pcm"
+    case callTransportStatus = "call.transport.status"
+    case callTransportTakePcm = "call.transport.take_pcm"
     case cardSessionDispose = "card.session.dispose"
     case cardSessionEvent = "card.session.event"
     case cardSessionOpen = "card.session.open"
@@ -130,6 +135,7 @@ public enum SDKOperation: String, CaseIterable, Sendable {
     case contactRequestsPolicySet = "contact.requests.policy.set"
     case contactRequestsReply = "contact.requests.reply"
     case contactSafetyNumber = "contact.safety_number"
+    case contactTrustAcceptChange = "contact.trust.accept_change"
     case contactUnblock = "contact.unblock"
     case contactVerificationStatus = "contact.verification.status"
     case contactVerify = "contact.verify"
@@ -143,6 +149,7 @@ public enum SDKOperation: String, CaseIterable, Sendable {
     case conversationMute = "conversation.mute"
     case conversationReact = "conversation.react"
     case conversationReply = "conversation.reply"
+    case conversationSecurity = "conversation.security"
     case conversationSend = "conversation.send"
     case conversationSendPending = "conversation.send.pending"
     case conversationSendStatus = "conversation.send.status"
@@ -184,25 +191,34 @@ public enum SDKOperation: String, CaseIterable, Sendable {
     case grantRequest = "grant.request"
     case grantRevoke = "grant.revoke"
     case grantRevokeStandingApproval = "grant.revoke_standing_approval"
+    case groupCatchUp = "group.catch_up"
     case groupCreate = "group.create"
+    case groupDissolve = "group.dissolve"
     case groupHistory = "group.history"
-    case groupInvitationAccept = "group.invitation.accept"
-    case groupInvitationDecline = "group.invitation.decline"
-    case groupInvitationsList = "group.invitations.list"
+    case groupInfo = "group.info"
+    case groupInviteCreate = "group.invite.create"
+    case groupInviteList = "group.invite.list"
+    case groupInviteRevoke = "group.invite.revoke"
+    case groupJoin = "group.join"
+    case groupJoinCancel = "group.join.cancel"
+    case groupJoinPending = "group.join.pending"
     case groupLeave = "group.leave"
     case groupList = "group.list"
-    case groupMemberAdd = "group.member.add"
-    case groupMemberKick = "group.member.kick"
+    case groupMarkRead = "group.mark_read"
+    case groupMemberBan = "group.member.ban"
     case groupMemberRemove = "group.member.remove"
+    case groupMemberUnban = "group.member.unban"
     case groupMembers = "group.members"
-    case groupNameSet = "group.name.set"
+    case groupMessageDelete = "group.message.delete"
     case groupOwnerTransfer = "group.owner.transfer"
-    case groupRead = "group.read"
+    case groupRefresh = "group.refresh"
+    case groupRequestsApprove = "group.requests.approve"
+    case groupRequestsDecline = "group.requests.decline"
     case groupRequestsList = "group.requests.list"
     case groupRoleSet = "group.role.set"
     case groupSend = "group.send"
-    case groupSenderKeyExport = "group.sender_key.export"
-    case groupSenderKeyImport = "group.sender_key.import"
+    case groupSettingsSet = "group.settings.set"
+    case groupVoid = "group.void"
     case identityDirectory = "identity.directory"
     case mcpApprovalDenied = "mcp.approval.denied"
     case mcpApprovalGranted = "mcp.approval.granted"
@@ -280,13 +296,13 @@ public enum SDKOperation: String, CaseIterable, Sendable {
     case usernameStatus = "username.status"
     public var requiresSecureInput: Bool {
         switch self {
-        case .a2iAcknowledge, .a2iAppend, .accountBackupCancel, .accountBackupCreate, .accountBackupJobs, .accountConfigSet, .accountCreate, .accountCreateBegin, .accountCreateConfirm, .accountCustodyBegin, .accountCustodyConfirm, .accountExportAgentCredentials, .accountLock, .accountPassphraseRotate, .accountReachSet, .accountRecoverBegin, .accountRecoverConfirm, .accountRemoveLocal, .accountRestoreInstall, .accountRestoreVerify, .accountSignOut, .accountSwitch, .accountUnlock, .attachmentEnable, .attachmentImportBegin, .attachmentImportCancel, .attachmentImportExport, .attachmentImportFinish, .attachmentImportRead, .attachmentPrepareBegin, .attachmentPrepareCancel, .attachmentPrepareChunk, .attachmentPrepareFinish, .attachmentPrepareRenew, .attachmentRevoke, .botInstall, .botRevoke, .botTrustAdd, .callAnswer, .callHangup, .callInvite, .callMediaAudioActive, .callMediaAudioRoute, .callMediaClose, .callMediaOpen, .callMediaSetMuted, .callMediaStatus, .callReject, .cardSessionEvent, .cardSessionSlot, .cardSessionSubmit, .contactAccept, .contactAdd, .contactBlock, .contactCardExport, .contactCardImport, .contactDecline, .contactReject, .contactRemove, .contactRequest, .contactRequestsDecline, .contactRequestsPolicySet, .contactRequestsReply, .contactSafetyNumber, .contactUnblock, .contactVerify, .conversationDelete, .conversationDisappearingExpire, .conversationDisappearingSet, .conversationEdit, .conversationMute, .conversationReact, .conversationReply, .conversationSend, .conversationStart, .deviceActivityReport, .deviceNotificationsCleared, .devicePairApprove, .devicePairBegin, .devicePairCancel, .devicePairConfirm, .devicePairJoin, .devicePushPolicySet, .devicePushRouteSet, .devicePushRouteTest, .deviceRefresh, .deviceRename, .deviceRevoke, .deviceSyncExport, .deviceTransferAffirm, .deviceTransferBegin, .deviceTransferCancel, .deviceTransferConfirm, .deviceTransferJoin, .deviceTransferPrepare, .deviceTransferTailAbandon, .diagExport, .diagResidue, .diagSnapshot, .grantApprove, .grantCreateStandingApproval, .grantDeny, .grantRequest, .grantRevoke, .grantRevokeStandingApproval, .groupCreate, .groupInvitationAccept, .groupInvitationDecline, .groupLeave, .groupMemberAdd, .groupMemberKick, .groupMemberRemove, .groupNameSet, .groupOwnerTransfer, .groupRead, .groupRoleSet, .groupSend, .groupSenderKeyExport, .groupSenderKeyImport, .mcpApprovalDenied, .mcpApprovalGranted, .mcpServerAdd, .mcpToolStarted, .messageAck, .messageDelete, .messageFocus, .messageReceiptDelivered, .messageReceiptRead, .messageReceive, .messageSubmit, .objectDelete, .objectFetch, .objectGet, .objectGetBegin, .objectGetFinish, .objectGetRead, .objectImport, .objectPut, .objectPutBegin, .objectPutChunk, .objectPutFinish, .objectRevoke, .objectShare, .objectTransferResume, .profileAvatarSet, .profileUpdate, .surfaceAction, .surfaceRequestResync, .surfaceResync, .surfaceSend, .taskAccept, .taskCancel, .taskDecisionProve, .taskDecline, .taskPropose, .taskResolve, .taskStart, .taskUpdate, .usernameContactAdd, .usernameMutate: true
+        case .a2iAcknowledge, .a2iAppend, .accountBackupCancel, .accountBackupCreate, .accountBackupJobs, .accountConfigSet, .accountCreate, .accountCreateBegin, .accountCreateConfirm, .accountCustodyBegin, .accountCustodyConfirm, .accountExportAgentCredentials, .accountLock, .accountPassphraseRotate, .accountReachSet, .accountRecoverBegin, .accountRecoverConfirm, .accountRemoveLocal, .accountRestoreInstall, .accountRestoreVerify, .accountSignOut, .accountSwitch, .accountUnlock, .attachmentEnable, .attachmentImportBegin, .attachmentImportCancel, .attachmentImportExport, .attachmentImportFinish, .attachmentImportRead, .attachmentPrepareBegin, .attachmentPrepareCancel, .attachmentPrepareChunk, .attachmentPrepareFinish, .attachmentPrepareRenew, .attachmentRevoke, .botInstall, .botRevoke, .botTrustAdd, .callAnswer, .callHangup, .callInvite, .callMediaAudioActive, .callMediaAudioRoute, .callMediaClose, .callMediaOpen, .callMediaSetMuted, .callMediaStatus, .callReject, .callTransportClose, .callTransportPushFrame, .callTransportPushPcm, .cardSessionEvent, .cardSessionSlot, .cardSessionSubmit, .contactAccept, .contactAdd, .contactBlock, .contactCardExport, .contactCardImport, .contactDecline, .contactReject, .contactRemove, .contactRequest, .contactRequestsDecline, .contactRequestsPolicySet, .contactRequestsReply, .contactSafetyNumber, .contactTrustAcceptChange, .contactUnblock, .contactVerify, .conversationDelete, .conversationDisappearingExpire, .conversationDisappearingSet, .conversationEdit, .conversationMute, .conversationReact, .conversationReply, .conversationSend, .conversationStart, .deviceActivityReport, .deviceNotificationsCleared, .devicePairApprove, .devicePairBegin, .devicePairCancel, .devicePairConfirm, .devicePairJoin, .devicePushPolicySet, .devicePushRouteSet, .devicePushRouteTest, .deviceRefresh, .deviceRename, .deviceRevoke, .deviceSyncExport, .deviceTransferAffirm, .deviceTransferBegin, .deviceTransferCancel, .deviceTransferConfirm, .deviceTransferJoin, .deviceTransferPrepare, .deviceTransferTailAbandon, .diagExport, .diagResidue, .diagSnapshot, .grantApprove, .grantCreateStandingApproval, .grantDeny, .grantRequest, .grantRevoke, .grantRevokeStandingApproval, .groupCatchUp, .groupCreate, .groupDissolve, .groupInviteCreate, .groupInviteRevoke, .groupJoin, .groupJoinCancel, .groupLeave, .groupMarkRead, .groupMemberBan, .groupMemberRemove, .groupMemberUnban, .groupMessageDelete, .groupOwnerTransfer, .groupRequestsApprove, .groupRequestsDecline, .groupRoleSet, .groupSend, .groupSettingsSet, .groupVoid, .mcpApprovalDenied, .mcpApprovalGranted, .mcpServerAdd, .mcpToolStarted, .messageAck, .messageDelete, .messageFocus, .messageReceiptDelivered, .messageReceiptRead, .messageReceive, .messageSubmit, .objectDelete, .objectFetch, .objectGet, .objectGetBegin, .objectGetFinish, .objectGetRead, .objectImport, .objectPut, .objectPutBegin, .objectPutChunk, .objectPutFinish, .objectRevoke, .objectShare, .objectTransferResume, .profileAvatarSet, .profileUpdate, .surfaceAction, .surfaceRequestResync, .surfaceResync, .surfaceSend, .taskAccept, .taskCancel, .taskDecisionProve, .taskDecline, .taskPropose, .taskResolve, .taskStart, .taskUpdate, .usernameContactAdd, .usernameMutate: true
         default: false
         }
     }
     public var requiresSecureOutput: Bool {
         switch self {
-        case .a2iAcknowledge, .a2iAppend, .a2iList, .a2iListPending, .accountConfigGet, .accountConfigSet, .accountCreate, .accountCreateBegin, .accountCreateConfirm, .accountCreateHiddenChallenge, .accountCreateShowOnce, .accountCustodyBegin, .accountCustodyConfirm, .accountCustodyHiddenChallenge, .accountCustodyShowOnce, .accountExportAgentCredentials, .accountList, .accountLock, .accountPassphraseRotate, .accountReachGet, .accountReachSet, .accountRecoverBegin, .accountRecoverConfirm, .accountSignOut, .accountStatus, .accountSwitch, .accountUnlock, .attachmentEnable, .attachmentImportBegin, .attachmentImportCancel, .attachmentImportExport, .attachmentImportFinish, .attachmentImportRead, .attachmentImportStatus, .attachmentPrepareBegin, .attachmentPrepareCancel, .attachmentPrepareChunk, .attachmentPrepareFinish, .attachmentPrepareRenew, .attachmentPrepareStatus, .attachmentRevoke, .botInstall, .botList, .botRevoke, .botTrustAdd, .callAnswer, .callHangup, .callInvite, .callList, .callMediaAudioActive, .callMediaAudioRoute, .callMediaClose, .callMediaOpen, .callMediaSetMuted, .callMediaStatus, .callReject, .cardSessionDispose, .cardSessionEvent, .cardSessionOpen, .cardSessionPresent, .cardSessionResume, .cardSessionSlot, .cardSessionSubmit, .cardSessionSuspend, .cardSessionUpdate, .contactAccept, .contactAdd, .contactAvatarGet, .contactBlock, .contactCardExport, .contactCardImport, .contactDecline, .contactList, .contactReject, .contactRejected, .contactRemove, .contactRequest, .contactRequestsDecline, .contactRequestsList, .contactRequestsPolicyGet, .contactRequestsPolicySet, .contactRequestsReply, .contactSafetyNumber, .contactUnblock, .contactVerificationStatus, .contactVerify, .conversationDelete, .conversationDirectory, .conversationDisappearingExpire, .conversationDisappearingSet, .conversationDmId, .conversationEdit, .conversationList, .conversationMute, .conversationReact, .conversationReply, .conversationSend, .conversationSendPending, .conversationSendStatus, .conversationStart, .deviceActivityReport, .deviceList, .deviceNotificationsCleared, .devicePairApprove, .devicePairBegin, .devicePairCancel, .devicePairCompare, .devicePairConfirm, .devicePairJoin, .devicePairStatus, .devicePushPolicySet, .devicePushRouteSet, .devicePushRouteTest, .deviceRefresh, .deviceRename, .deviceRevoke, .deviceSyncExport, .deviceTransferAffirm, .deviceTransferBegin, .deviceTransferCancel, .deviceTransferConfirm, .deviceTransferJoin, .deviceTransferPrepare, .deviceTransferStatus, .deviceTransferTailAbandon, .grantApprove, .grantCreateStandingApproval, .grantDeny, .grantList, .grantListStandingApprovals, .grantRequest, .grantRevoke, .grantRevokeStandingApproval, .groupCreate, .groupHistory, .groupInvitationAccept, .groupInvitationDecline, .groupInvitationsList, .groupLeave, .groupList, .groupMemberAdd, .groupMemberKick, .groupMemberRemove, .groupMembers, .groupNameSet, .groupOwnerTransfer, .groupRead, .groupRequestsList, .groupRoleSet, .groupSend, .groupSenderKeyExport, .groupSenderKeyImport, .identityDirectory, .mcpApprovalDenied, .mcpApprovalGranted, .mcpApprovalList, .mcpAuditList, .mcpServerAdd, .mcpServerList, .mcpServerRefresh, .mcpToolList, .mcpToolStarted, .messageAck, .messageDelete, .messageFocus, .messageFrankingEvidence, .messageRead, .messageReceiptDelivered, .messageReceiptRead, .messageReceive, .messageSubmit, .objectDelete, .objectDirectory, .objectFetch, .objectGet, .objectGetBegin, .objectGetFinish, .objectGetRead, .objectGetStatus, .objectImport, .objectList, .objectPut, .objectPutBegin, .objectPutChunk, .objectPutFinish, .objectPutStatus, .objectRevoke, .objectShare, .objectTransferResume, .objectTransferStatus, .profileAvatarGet, .profileUpdate, .pushKeysetGet, .streamRead, .surfaceAction, .surfaceGet, .surfaceList, .surfaceRequestResync, .surfaceResync, .surfaceSend, .syncStatusGet, .taskAccept, .taskCancel, .taskDecisionProve, .taskDecline, .taskGet, .taskList, .taskPropose, .taskResolve, .taskStart, .taskUpdate, .usernameContactAdd, .usernameMutate, .usernameResolve, .usernameStatus: true
+        case .a2iAcknowledge, .a2iAppend, .a2iList, .a2iListPending, .accountConfigGet, .accountConfigSet, .accountCreate, .accountCreateBegin, .accountCreateConfirm, .accountCreateHiddenChallenge, .accountCreateShowOnce, .accountCustodyBegin, .accountCustodyConfirm, .accountCustodyHiddenChallenge, .accountCustodyShowOnce, .accountExportAgentCredentials, .accountList, .accountLock, .accountPassphraseRotate, .accountReachGet, .accountReachSet, .accountRecoverBegin, .accountRecoverConfirm, .accountSignOut, .accountStatus, .accountSwitch, .accountUnlock, .attachmentEnable, .attachmentImportBegin, .attachmentImportCancel, .attachmentImportExport, .attachmentImportFinish, .attachmentImportRead, .attachmentImportStatus, .attachmentPrepareBegin, .attachmentPrepareCancel, .attachmentPrepareChunk, .attachmentPrepareFinish, .attachmentPrepareRenew, .attachmentPrepareStatus, .attachmentRevoke, .botInstall, .botList, .botRevoke, .botTrustAdd, .callAnswer, .callHangup, .callInvite, .callList, .callMediaAudioActive, .callMediaAudioRoute, .callMediaClose, .callMediaOpen, .callMediaSetMuted, .callMediaStatus, .callReject, .callTransportPushFrame, .callTransportPushPcm, .callTransportStatus, .callTransportTakePcm, .cardSessionDispose, .cardSessionEvent, .cardSessionOpen, .cardSessionPresent, .cardSessionResume, .cardSessionSlot, .cardSessionSubmit, .cardSessionSuspend, .cardSessionUpdate, .contactAccept, .contactAdd, .contactAvatarGet, .contactBlock, .contactCardExport, .contactCardImport, .contactDecline, .contactList, .contactReject, .contactRejected, .contactRemove, .contactRequest, .contactRequestsDecline, .contactRequestsList, .contactRequestsPolicyGet, .contactRequestsPolicySet, .contactRequestsReply, .contactSafetyNumber, .contactTrustAcceptChange, .contactUnblock, .contactVerificationStatus, .contactVerify, .conversationDelete, .conversationDirectory, .conversationDisappearingExpire, .conversationDisappearingSet, .conversationDmId, .conversationEdit, .conversationList, .conversationMute, .conversationReact, .conversationReply, .conversationSecurity, .conversationSend, .conversationSendPending, .conversationSendStatus, .conversationStart, .deviceActivityReport, .deviceList, .deviceNotificationsCleared, .devicePairApprove, .devicePairBegin, .devicePairCancel, .devicePairCompare, .devicePairConfirm, .devicePairJoin, .devicePairStatus, .devicePushPolicySet, .devicePushRouteSet, .devicePushRouteTest, .deviceRefresh, .deviceRename, .deviceRevoke, .deviceSyncExport, .deviceTransferAffirm, .deviceTransferBegin, .deviceTransferCancel, .deviceTransferConfirm, .deviceTransferJoin, .deviceTransferPrepare, .deviceTransferStatus, .deviceTransferTailAbandon, .grantApprove, .grantCreateStandingApproval, .grantDeny, .grantList, .grantListStandingApprovals, .grantRequest, .grantRevoke, .grantRevokeStandingApproval, .groupCatchUp, .groupCreate, .groupDissolve, .groupHistory, .groupInfo, .groupInviteCreate, .groupInviteList, .groupInviteRevoke, .groupJoin, .groupJoinCancel, .groupJoinPending, .groupLeave, .groupList, .groupMarkRead, .groupMemberBan, .groupMemberRemove, .groupMemberUnban, .groupMembers, .groupMessageDelete, .groupOwnerTransfer, .groupRefresh, .groupRequestsApprove, .groupRequestsDecline, .groupRequestsList, .groupRoleSet, .groupSend, .groupSettingsSet, .groupVoid, .identityDirectory, .mcpApprovalDenied, .mcpApprovalGranted, .mcpApprovalList, .mcpAuditList, .mcpServerAdd, .mcpServerList, .mcpServerRefresh, .mcpToolList, .mcpToolStarted, .messageAck, .messageDelete, .messageFocus, .messageFrankingEvidence, .messageRead, .messageReceiptDelivered, .messageReceiptRead, .messageReceive, .messageSubmit, .objectDelete, .objectDirectory, .objectFetch, .objectGet, .objectGetBegin, .objectGetFinish, .objectGetRead, .objectGetStatus, .objectImport, .objectList, .objectPut, .objectPutBegin, .objectPutChunk, .objectPutFinish, .objectPutStatus, .objectRevoke, .objectShare, .objectTransferResume, .objectTransferStatus, .profileAvatarGet, .profileUpdate, .pushKeysetGet, .streamRead, .surfaceAction, .surfaceGet, .surfaceList, .surfaceRequestResync, .surfaceResync, .surfaceSend, .syncStatusGet, .taskAccept, .taskCancel, .taskDecisionProve, .taskDecline, .taskGet, .taskList, .taskPropose, .taskResolve, .taskStart, .taskUpdate, .usernameContactAdd, .usernameMutate, .usernameResolve, .usernameStatus: true
         default: false
         }
     }
@@ -298,13 +314,13 @@ public enum SDKOperation: String, CaseIterable, Sendable {
     }
     public var requiresKeyExport: Bool {
         switch self {
-        case .accountCreateShowOnce, .accountCustodyShowOnce, .accountExportAgentCredentials, .agentCreate, .agentCreationDecide, .deviceSyncExport, .groupSenderKeyExport: true
+        case .accountCreateShowOnce, .accountCustodyShowOnce, .accountExportAgentCredentials, .agentCreate, .agentCreationDecide, .deviceSyncExport: true
         default: false
         }
     }
     public var requiresOperationID: Bool {
         switch self {
-        case .a2iList, .a2iListPending, .accountAppLockState, .accountConfigGet, .accountCreateBegin, .accountCreateCancel, .accountCreateConfirm, .accountCreateHiddenChallenge, .accountCreateShowOnce, .accountCustodyBegin, .accountCustodyCancel, .accountCustodyConfirm, .accountCustodyHiddenChallenge, .accountCustodyShowOnce, .accountList, .accountRecoverBegin, .accountRecoverCancel, .accountRecoverConfirm, .accountStatus, .agentAccessSet, .agentApprovalDecide, .agentApprovalList, .agentApprovalPublish, .agentCatalog, .agentCreate, .agentCreationDecide, .agentDelete, .agentGet, .agentHostManage, .agentJobList, .agentJobPause, .agentJobRemove, .agentJobResume, .agentJobSession, .agentJobSessions, .agentList, .agentOperationGet, .agentPause, .agentPersonaEdit, .agentProgress, .agentResume, .agentRetire, .agentTurnStop, .agentUpdate, .agentWatch, .attachmentImportExport, .attachmentImportRead, .attachmentImportStatus, .attachmentLimits, .attachmentTransferList, .botList, .busSubscribe, .callList, .callMediaStatus, .contactAvatarGet, .contactList, .contactRejected, .contactRequestsList, .contactRequestsPolicyGet, .contactVerificationStatus, .conversationDirectory, .conversationDmId, .conversationList, .conversationSendPending, .conversationSendStatus, .daemonStatus, .deviceList, .devicePairCompare, .devicePairStatus, .deviceTransferStatus, .diagExport, .diagResidue, .diagSnapshot, .grantList, .grantListStandingApprovals, .groupHistory, .groupInvitationsList, .groupList, .groupMembers, .groupRequestsList, .identityDirectory, .mcpApprovalList, .mcpAuditList, .mcpServerList, .mcpServerRefresh, .mcpToolList, .messageFrankingEvidence, .messageRead, .nodeList, .notificationItems, .objectDirectory, .objectGetStatus, .objectList, .objectPutStatus, .objectTransferStatus, .profileAvatarGet, .pushKeysetGet, .streamRead, .surfaceGet, .surfaceList, .syncStatusGet, .taskGet, .taskList: false
+        case .a2iList, .a2iListPending, .accountAppLockState, .accountConfigGet, .accountCreateBegin, .accountCreateCancel, .accountCreateConfirm, .accountCreateHiddenChallenge, .accountCreateShowOnce, .accountCustodyBegin, .accountCustodyCancel, .accountCustodyConfirm, .accountCustodyHiddenChallenge, .accountCustodyShowOnce, .accountList, .accountRecoverBegin, .accountRecoverCancel, .accountRecoverConfirm, .accountStatus, .agentAccessSet, .agentApprovalDecide, .agentApprovalList, .agentApprovalPublish, .agentCatalog, .agentCreate, .agentCreationDecide, .agentDelete, .agentGet, .agentHostManage, .agentJobList, .agentJobPause, .agentJobRemove, .agentJobResume, .agentJobSession, .agentJobSessions, .agentList, .agentOperationGet, .agentPause, .agentPersonaEdit, .agentProgress, .agentResume, .agentRetire, .agentTurnStop, .agentUpdate, .agentWatch, .attachmentImportExport, .attachmentImportRead, .attachmentImportStatus, .attachmentLimits, .attachmentTransferList, .botList, .busSubscribe, .callList, .callMediaStatus, .callTransportStatus, .contactAvatarGet, .contactList, .contactRejected, .contactRequestsList, .contactRequestsPolicyGet, .contactVerificationStatus, .conversationDirectory, .conversationDmId, .conversationList, .conversationSecurity, .conversationSendPending, .conversationSendStatus, .daemonStatus, .deviceList, .devicePairCompare, .devicePairStatus, .deviceTransferStatus, .diagExport, .diagResidue, .diagSnapshot, .grantList, .grantListStandingApprovals, .groupHistory, .groupInfo, .groupInviteList, .groupJoinPending, .groupList, .groupMembers, .identityDirectory, .mcpApprovalList, .mcpAuditList, .mcpServerList, .mcpServerRefresh, .mcpToolList, .messageFrankingEvidence, .messageRead, .nodeList, .notificationItems, .objectDirectory, .objectGetStatus, .objectList, .objectPutStatus, .objectTransferStatus, .profileAvatarGet, .pushKeysetGet, .streamRead, .surfaceGet, .surfaceList, .syncStatusGet, .taskGet, .taskList: false
         default: true
         }
     }
@@ -411,6 +427,11 @@ public enum SDKOperation: String, CaseIterable, Sendable {
         case .callMediaSetMuted: "call"
         case .callMediaStatus: "call"
         case .callReject: "call"
+        case .callTransportClose: "call"
+        case .callTransportPushFrame: "call"
+        case .callTransportPushPcm: "call"
+        case .callTransportStatus: "call"
+        case .callTransportTakePcm: "call"
         case .cardSessionDispose: "card"
         case .cardSessionEvent: "card"
         case .cardSessionOpen: "card"
@@ -438,6 +459,7 @@ public enum SDKOperation: String, CaseIterable, Sendable {
         case .contactRequestsPolicySet: "contact"
         case .contactRequestsReply: "contact"
         case .contactSafetyNumber: "contact"
+        case .contactTrustAcceptChange: "contact"
         case .contactUnblock: "contact"
         case .contactVerificationStatus: "contact"
         case .contactVerify: "contact.verify.cas"
@@ -451,6 +473,7 @@ public enum SDKOperation: String, CaseIterable, Sendable {
         case .conversationMute: "conversation"
         case .conversationReact: "conversation"
         case .conversationReply: "conversation"
+        case .conversationSecurity: "conversation"
         case .conversationSend: "conversation"
         case .conversationSendPending: "conversation"
         case .conversationSendStatus: "conversation"
@@ -492,25 +515,34 @@ public enum SDKOperation: String, CaseIterable, Sendable {
         case .grantRequest: "grant"
         case .grantRevoke: "grant"
         case .grantRevokeStandingApproval: "grant"
+        case .groupCatchUp: "group"
         case .groupCreate: "group"
+        case .groupDissolve: "group"
         case .groupHistory: "group"
-        case .groupInvitationAccept: "group"
-        case .groupInvitationDecline: "group"
-        case .groupInvitationsList: "group"
+        case .groupInfo: "group"
+        case .groupInviteCreate: "group"
+        case .groupInviteList: "group"
+        case .groupInviteRevoke: "group"
+        case .groupJoin: "group"
+        case .groupJoinCancel: "group"
+        case .groupJoinPending: "group"
         case .groupLeave: "group"
         case .groupList: "group"
-        case .groupMemberAdd: "group"
-        case .groupMemberKick: "group"
+        case .groupMarkRead: "group"
+        case .groupMemberBan: "group"
         case .groupMemberRemove: "group"
+        case .groupMemberUnban: "group"
         case .groupMembers: "group"
-        case .groupNameSet: "group"
+        case .groupMessageDelete: "group"
         case .groupOwnerTransfer: "group"
-        case .groupRead: "group"
+        case .groupRefresh: "group"
+        case .groupRequestsApprove: "group"
+        case .groupRequestsDecline: "group"
         case .groupRequestsList: "group"
         case .groupRoleSet: "group"
         case .groupSend: "group"
-        case .groupSenderKeyExport: "group"
-        case .groupSenderKeyImport: "group"
+        case .groupSettingsSet: "group"
+        case .groupVoid: "group"
         case .identityDirectory: "identity"
         case .mcpApprovalDenied: "mcp"
         case .mcpApprovalGranted: "mcp"

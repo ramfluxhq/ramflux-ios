@@ -62,6 +62,14 @@
 	<string>Messages in this chat will appear here.</string>
 	<key>chat.empty.title</key>
 	<string>No messages yet</string>
+	<key>chat.erase.completed</key>
+	<string>Erased.</string>
+	<key>chat.erase.failed</key>
+	<string>The agent's history could not be erased.</string>
+	<key>chat.erase.inProgress</key>
+	<string>Erasing… you will be notified.</string>
+	<key>chat.erase.retry</key>
+	<string>Retry</string>
 	<key>chat.gallery.empty</key>
 	<string>Nothing here yet</string>
 	<key>chat.gallery.files</key>

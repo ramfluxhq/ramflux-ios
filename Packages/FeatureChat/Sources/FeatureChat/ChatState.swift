@@ -84,6 +84,8 @@ public struct ChatState: Equatable, Sendable {
     public var draft = ""
     /// A peer is typing (from `message.transient`).
     public var peerTyping = false
+    /// The PRX agent history erase after a delete for everyone: running, done, or stopped for good (with Retry).
+    public var historyErase: HistoryEraseStatus?
     public var loading = false
     public var sending = false
     /// The last flush could not reach the account service; queued sends wait for it.

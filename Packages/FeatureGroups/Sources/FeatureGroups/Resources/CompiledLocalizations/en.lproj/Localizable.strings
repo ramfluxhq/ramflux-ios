@@ -84,6 +84,8 @@
 	<string>Leave group</string>
 	<key>groups.leave.action</key>
 	<string>Leave this group. You stop receiving its messages; the other members are told.</string>
+	<key>groups.leaving</key>
+	<string>Leaving…</string>
 	<key>groups.loading</key>
 	<string>Loading groups</string>
 	<key>groups.manageUnavailable</key>
@@ -146,6 +148,8 @@
 	<string>Groups</string>
 	<key>groups.transfer</key>
 	<string>Transfer ownership</string>
+	<key>groups.unavailable.build</key>
+	<string>Not available in this build.</string>
 	<key>groups.unknownRole</key>
 	<string>Role unavailable</string>
 	<key>groups.waitingOwner</key>

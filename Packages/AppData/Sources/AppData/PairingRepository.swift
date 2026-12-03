@@ -112,6 +112,7 @@ public struct NativePairingRepository: PairingRepository {
         if let failure = error as? CoreFailure {
             let error = failure.response?["error"]
             if let issue = PairingIssue.sdk(failure.reasonCode) ?? PairingIssue.sdk(error?["code"]?.string) { return .pairing(issue) }
+            if AppFailure.credentialInputRefused(failure) { return .pairing(.credentialInputRefused) }
             // The bus reports `SdkError::PairingCode` as "pairing <Code>".
             if let message = error?["message"]?.string, message.hasPrefix("pairing "), let issue = PairingIssue.sdk(String(message.dropFirst(8))) { return .pairing(issue) }
         }

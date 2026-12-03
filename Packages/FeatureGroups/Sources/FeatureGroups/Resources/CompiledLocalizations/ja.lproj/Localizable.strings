@@ -84,6 +84,8 @@
 	<string>グループを退出</string>
 	<key>groups.leave.action</key>
 	<string>このグループを退出します。グループのメッセージは届かなくなり、他のメンバーに通知されます。</string>
+	<key>groups.leaving</key>
+	<string>退出しています…</string>
 	<key>groups.loading</key>
 	<string>グループを読み込み中</string>
 	<key>groups.manageUnavailable</key>
@@ -146,6 +148,8 @@
 	<string>グループ</string>
 	<key>groups.transfer</key>
 	<string>オーナー権限を譲渡</string>
+	<key>groups.unavailable.build</key>
+	<string>このビルドでは利用できません。</string>
 	<key>groups.unknownRole</key>
 	<string>役割を取得できません</string>
 	<key>groups.waitingOwner</key>

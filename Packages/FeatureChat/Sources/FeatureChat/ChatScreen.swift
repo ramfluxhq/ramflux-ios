@@ -22,6 +22,7 @@ public struct ChatScreen: View {
             if state.offline {
                 KitTipBar(FeatureChatStrings.text("chat.offline.banner", locale: locale), icon: "wifi-off").padding(.horizontal, KitMetrics.gutter).padding(.top, theme.gap)
             }
+            if let erase = state.historyErase { historyErase(erase).padding(.horizontal, KitMetrics.gutter).padding(.top, theme.gap) }
             if state.loading && state.messages.isEmpty { ProgressView(FeatureChatStrings.text("chat.loading", locale: locale)) }
             if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)).padding(.horizontal, KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading) }
             if state.messages.isEmpty && state.outbox.isEmpty && !state.loading { RFUnavailableView(title: FeatureChatStrings.text("chat.empty.title", locale: locale), message: FeatureChatStrings.text("chat.empty.message", locale: locale)) }
@@ -92,6 +93,13 @@ public struct ChatScreen: View {
             .sheet(isPresented: Binding(get: { state.details != nil }, set: { if !$0 { onAction(.closeDetails) } })) {
                 if let details = state.details { ChatDetailsSheet(state: details, title: state.displayTitle, conversationID: state.conversationID, isGroup: state.isGroup, onAction: onAction) }
             }
+    }
+    @ViewBuilder private func historyErase(_ status: HistoryEraseStatus) -> some View {
+        switch status {
+        case .erasing: KitTipBar(FeatureChatStrings.text("chat.erase.inProgress", locale: locale), icon: "trash-2", loading: true, tag: "chat-erase-progress")
+        case .erased: KitTipBar(FeatureChatStrings.text("chat.erase.completed", locale: locale), icon: "circle-check", tag: "chat-erase-completed")
+        case .failed: KitTipBar(FeatureChatStrings.text("chat.erase.failed", locale: locale), icon: "circle-alert", action: FeatureChatStrings.text("chat.erase.retry", locale: locale), onAction: { onAction(.retryHistoryErase) }, tag: "chat-erase-failed")
+        }
     }
     private var actionMessage: MessageRecord? { state.actionTarget.flatMap { id in state.messages.first { $0.id == id } } }
     private var composerEnabled: Bool { !state.sending && state.held == nil }

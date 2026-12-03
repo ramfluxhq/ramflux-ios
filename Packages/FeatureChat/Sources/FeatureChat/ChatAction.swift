@@ -6,6 +6,8 @@ public enum ChatAction: Equatable, Sendable, CustomStringConvertible {
     case callRequested, appeared, disappeared, conceal, refresh
     /// The app lock engaged: the unsent rows (decoded from the sealed outbox) leave memory until `refresh` after the unlock.
     case appLocked
+    /// Starts the agent history erase again after it stopped for good.
+    case retryHistoryErase
     case loadOlder, jumpToLatest, displayed(String)
     case draftChanged(String), send, retrySameSend, cancelComposer
     case retryOutbox(String), discardOutbox(String)
