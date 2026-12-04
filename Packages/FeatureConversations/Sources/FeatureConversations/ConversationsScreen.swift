@@ -87,7 +87,7 @@ public struct ConversationsScreen: View {
             ForEach(shownRows) { row in
                 KitConversationRow(
                     row.title,
-                    preview: row.preview,
+                    preview: row.isSyncing && row.preview.isEmpty ? FeatureConversationsStrings.text("conversations.group.syncing", locale: locale) : row.preview,
                     time: row.timeLabel,
                     sender: row.sender.isEmpty ? nil : row.sender,
                     muted: row.muted,

@@ -334,6 +334,12 @@
 	<string>구성원 멘션</string>
 	<key>group.message.attachment</key>
 	<string>첨부 파일</string>
+	<key>group.notice.mutationRefused</key>
+	<string>변경 사항을 적용할 수 없습니다.</string>
+	<key>group.notice.mutationRefused.editConflict</key>
+	<string>편집이 적용되기 전에 메시지가 변경되었습니다.</string>
+	<key>group.notice.mutationRefused.reactionCapacity</key>
+	<string>이 메시지의 반응 한도에 도달했습니다.</string>
 	<key>group.privacyDelay.eta</key>
 	<string>지금 보내는 메시지는 %@경에 전송됩니다.</string>
 	<key>group.privacyDelay.info</key>
@@ -346,6 +352,8 @@
 	<string>첫날: %1$lld / %2$lld개 남음</string>
 	<key>group.quota.resets</key>
 	<string>%@에 초기화</string>
+	<key>group.readiness.syncing</key>
+	<string>참여 / 동기화 중…</string>
 	<key>group.send.delayed</key>
 	<string>개인정보 보호를 위해 %1$@경에 전송됩니다</string>
 	<key>group.send.failed</key>

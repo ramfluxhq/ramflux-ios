@@ -26,6 +26,8 @@
 	<string>No other chats yet</string>
 	<key>conversations.forward.title</key>
 	<string>Forward to</string>
+	<key>conversations.group.syncing</key>
+	<string>Joining / Syncing…</string>
 	<key>conversations.loading</key>
 	<string>Loading chats</string>
 	<key>conversations.loadingMore</key>

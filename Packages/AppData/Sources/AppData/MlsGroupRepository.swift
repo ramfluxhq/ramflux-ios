@@ -275,7 +275,7 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
     public func reactMessage(account: String, groupID: String, postID: String, token: String, remove: Bool) async -> Result<MlsReactOutcome, MlsGroupError> {
         var body: [String: JSONValue] = ["group_id": .string(groupID), "post_id": .string(postID), "token": .string(token)]
         if remove { body["remove"] = .bool(true) }
-        return await run(.groupMessageReact, account: account, body: .object(body)) { MlsGroupParsing.reactOutcome($0) }
+        return await run(.groupMessageReact, account: account, body: .object(body)) { MlsGroupParsing.reactOutcome($0, fallbackToken: token, fallbackRemove: remove) }
     }
 
     public func leave(account: String, groupID: String) async -> Result<MlsCommit, MlsGroupError> {

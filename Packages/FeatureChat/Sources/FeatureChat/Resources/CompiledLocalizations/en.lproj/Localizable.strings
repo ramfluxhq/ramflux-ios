@@ -334,6 +334,12 @@
 	<string>Mention a member</string>
 	<key>group.message.attachment</key>
 	<string>Attachment</string>
+	<key>group.notice.mutationRefused</key>
+	<string>Couldn’t apply that change.</string>
+	<key>group.notice.mutationRefused.editConflict</key>
+	<string>That message changed before your edit could apply.</string>
+	<key>group.notice.mutationRefused.reactionCapacity</key>
+	<string>Reaction limit reached for this message.</string>
 	<key>group.privacyDelay.eta</key>
 	<string>Messages you send now go out around %@.</string>
 	<key>group.privacyDelay.info</key>
@@ -346,6 +352,8 @@
 	<string>First day: %1$lld of %2$lld messages left</string>
 	<key>group.quota.resets</key>
 	<string>Resets %@</string>
+	<key>group.readiness.syncing</key>
+	<string>Joining / Syncing…</string>
 	<key>group.send.delayed</key>
 	<string>Sends around %1$@ for privacy</string>
 	<key>group.send.failed</key>

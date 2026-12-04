@@ -288,6 +288,8 @@
 	<string>正在保存…</string>
 	<key>group.push.title</key>
 	<string>本设备上的通知</string>
+	<key>group.readiness.syncing</key>
+	<string>正在加入 / 同步…</string>
 	<key>group.requests.adding</key>
 	<string>正在加入群组…</string>
 	<key>group.requests.approvalOff</key>

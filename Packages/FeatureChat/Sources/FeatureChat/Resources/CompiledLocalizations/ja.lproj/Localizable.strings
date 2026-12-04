@@ -334,6 +334,12 @@
 	<string>メンバーをメンション</string>
 	<key>group.message.attachment</key>
 	<string>添付ファイル</string>
+	<key>group.notice.mutationRefused</key>
+	<string>変更を適用できませんでした。</string>
+	<key>group.notice.mutationRefused.editConflict</key>
+	<string>編集が適用される前にメッセージが変更されました。</string>
+	<key>group.notice.mutationRefused.reactionCapacity</key>
+	<string>このメッセージのリアクション上限に達しました。</string>
 	<key>group.privacyDelay.eta</key>
 	<string>今送信したメッセージは %@ ごろに送信されます。</string>
 	<key>group.privacyDelay.info</key>
@@ -346,6 +352,8 @@
 	<string>初日: 残り %1$lld / %2$lld 件</string>
 	<key>group.quota.resets</key>
 	<string>%@ にリセット</string>
+	<key>group.readiness.syncing</key>
+	<string>参加・同期中…</string>
 	<key>group.send.delayed</key>
 	<string>プライバシー保護のため %1$@ ごろに送信されます</string>
 	<key>group.send.failed</key>

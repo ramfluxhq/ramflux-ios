@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Core pin bump to `a690777a4` (`docs/sdk-contract.json`), MLS group readiness, retryable readiness refusals, and `mutation_refused` / queued mutation handling (iOS):
+  - Pinned Core to `a690777a446dd4c83f568985d62608e5af3e17bc` and rebuilt `RamfluxSDKBinary.xcframework`.
+  - Parsed optional `readiness: { ready, reasons }` (`snapshot_pending`, `catching_up`, `rejoin_pending`, `outbox_pending`, `owner_unknown`) and `roster_ready` (preserving nullable `owner`) on `group.info` and `group.list`; surfaced a calm "Joining / Syncing…" status in the group list, merged conversations list, group chat, and group info whenever `readiness.ready == false`, `roster_ready == false`, or an early readiness refusal occurs.
+  - Parsed `details.retryable` and `details.retry_after_s` on `not_ready`, `policy_not_ready`, and `catch_up_running` refusals without relying on `retry_after_ms`.
+  - Accepted `state == "queued"` from `group.message.edit` and `group.message.react` without throwing, tracked pending mutations, and handled `group.event` `kind == "mutation_refused"` (`{ post_id, operation_id, reason }`) by clearing pending mutation state and displaying a subtle non-fatal notice; kept `group.owner.transfer` strictly owner-device-initiated.
+  - Localized all new strings across `en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, and `es` with zero `needs_review` entries and regenerated compiled localization exports.
 - CI: raise `compile-and-test` job timeout from 45 to 75 minutes in `.github/workflows/ios.yml` so the full 18-package headless test run and iOS Simulator screen-snapshot suite finish without hitting the runner time ceiling.
 - Tests & CI: start `MlsGroupSession`'s event consumer (`await session.start()`) in `MlsChatModelAdminTests` so `groupInfoListsTheActiveWarningsWhileTheChatIsAway` receives `F3-8` warning events deterministically (~2.2 s instead of timing out under CI load), and update `shell-previews/expected-deviations.json` for the six boards changed by MLS groups (`MOB-C01`, `MOB-C15` zh/en) and the DM header video call action (`MOB-B02` light/dark, `MOB-B02E`).
 - Fix: use CoreMedia's `kCMBlockBufferBadPointerParameterErr` (instead of nonexistent `kCMBlockBufferParamErr`) in `IOSCallVideoDriver` (`CallVideoEngine.swift`), fixing iOS Simulator compilation failures in `compile-and-test` and `kit-evidence`.

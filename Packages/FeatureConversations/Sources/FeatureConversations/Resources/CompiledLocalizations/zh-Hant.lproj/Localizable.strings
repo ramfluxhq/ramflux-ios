@@ -26,6 +26,8 @@
 	<string>尚無其他聊天</string>
 	<key>conversations.forward.title</key>
 	<string>轉傳給</string>
+	<key>conversations.group.syncing</key>
+	<string>正在加入 / 同步…</string>
 	<key>conversations.loading</key>
 	<string>正在載入聊天</string>
 	<key>conversations.loadingMore</key>

@@ -55,6 +55,9 @@ public struct MlsGroupInfoScreen: View {
                         }
                     }
                 }
+                if info.isSyncing {
+                    KitTipBar(FeatureMlsGroupsStrings.text("group.readiness.syncing", locale: locale), icon: "info", tag: "mls-info-syncing")
+                }
                 Text(FeatureMlsGroupsStrings.format("group.info.members", info.members, locale: locale)).rfFont(.body)
                 if info.agents > 0 {
                     HStack(spacing: theme.gap / 2) { KitAIMarker(tag: "mls-info-ai"); Text(FeatureMlsGroupsStrings.format("group.info.agents", info.agents, locale: locale)).rfFont(.body) }
@@ -91,7 +94,7 @@ public struct MlsGroupInfoScreen: View {
             } else { ProgressView() }
             KitButton(FeatureMlsGroupsStrings.text("group.info.refresh", locale: locale), action: { model.refresh() }, kind: .secondary, tag: "mls-info-refresh")
             if let error = model.leaveError {
-                Text(error == .ownerProtected || error == .ownerMustTransfer ? FeatureMlsGroupsStrings.text("group.leave.owner", locale: locale) : MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-leave-error")
+                Text(error == .ownerProtected || error == .ownerMustTransfer ? FeatureMlsGroupsStrings.text("group.leave.owner", locale: locale) : MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(error.isReadinessRefusal ? theme.secondary : theme.danger).accessibilityIdentifier("mls-leave-error")
             }
             if let reason = model.readOnly { Text(MlsChatText.banner(reason, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-left") }
             else {

@@ -90,7 +90,8 @@ public struct NativeConversationsRepository: ConversationsRepository {
             sender: sender,
             groupID: group.groupID,
             unreadMentions: UInt(max(0, group.unreadMentions)),
-            isDissolved: group.state == .dissolved
+            isDissolved: group.state == .dissolved,
+            isSyncing: group.isSyncing
         )
     }
     public func pendingRequests(account: String) async -> RepositoryResult<UInt> {

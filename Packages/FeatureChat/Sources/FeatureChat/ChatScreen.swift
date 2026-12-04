@@ -290,9 +290,20 @@ struct MlsComposerArea<Composer: View>: View {
     }
     var body: some View {
         VStack(spacing: 0) {
+            if mls.syncing && mls.readOnly == nil {
+                KitTipBar(FeatureChatStrings.text("group.readiness.syncing", locale: locale), icon: "info", tag: "mls-syncing")
+                    .padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap / 2)
+            }
+            if let notice = mls.mutationNotice {
+                HStack(alignment: .center, spacing: theme.gap) {
+                    Text(MlsChatText.mutationRefused(notice, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("mls-mutation-notice")
+                    Button(FeatureChatStrings.text("chat.common.close", locale: locale)) { onAction(.mlsDismissError) }.rfFont(.caption)
+                }.padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap)
+            }
             if let error = mls.actionError {
                 HStack(alignment: .center, spacing: theme.gap) {
-                    Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(error.isReadinessRefusal ? theme.secondary : theme.danger).frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("mls-action-error")
                     Button(FeatureChatStrings.text("chat.common.close", locale: locale)) { onAction(.mlsDismissError) }.rfFont(.caption)
                 }.padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap)

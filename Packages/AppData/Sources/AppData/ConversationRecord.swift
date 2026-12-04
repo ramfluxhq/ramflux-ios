@@ -25,6 +25,8 @@ public struct ConversationRecord: Identifiable, Sendable, Equatable {
     public let unreadMentions: UInt
     /// True when an MLS group has been dissolved (read-only).
     public let isDissolved: Bool
+    /// True when an MLS group is still joining or syncing (`readiness?.ready == false` or `rosterReady == false`).
+    public let isSyncing: Bool
     public init(
         id: String,
         title: String,
@@ -43,11 +45,13 @@ public struct ConversationRecord: Identifiable, Sendable, Equatable {
         classification: PrincipalClassification = .unknown,
         peer: String? = nil,
         unreadMentions: UInt = 0,
-        isDissolved: Bool = false
+        isDissolved: Bool = false,
+        isSyncing: Bool = false
     ) {
         self.peer = peer
         self.unreadMentions = unreadMentions
         self.isDissolved = isDissolved
+        self.isSyncing = isSyncing
         self.classification = classification
         self.titleIsIdentifier = titleIsIdentifier
         self.id = id

@@ -334,6 +334,12 @@
 	<string>提及成員</string>
 	<key>group.message.attachment</key>
 	<string>附件</string>
+	<key>group.notice.mutationRefused</key>
+	<string>無法套用該變更。</string>
+	<key>group.notice.mutationRefused.editConflict</key>
+	<string>該訊息在您的編輯生效前已變更。</string>
+	<key>group.notice.mutationRefused.reactionCapacity</key>
+	<string>該訊息的回應數量已達上限。</string>
 	<key>group.privacyDelay.eta</key>
 	<string>你現在傳送的訊息將於 %@ 左右發出。</string>
 	<key>group.privacyDelay.info</key>
@@ -346,6 +352,8 @@
 	<string>第一天：還可傳送 %1$lld 則訊息，共 %2$lld 則</string>
 	<key>group.quota.resets</key>
 	<string>於 %@ 重設</string>
+	<key>group.readiness.syncing</key>
+	<string>正在加入 / 同步…</string>
 	<key>group.send.delayed</key>
 	<string>為保護隱私，將於 %1$@ 左右傳送</string>
 	<key>group.send.failed</key>

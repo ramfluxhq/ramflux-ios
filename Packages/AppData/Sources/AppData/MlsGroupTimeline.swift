@@ -112,6 +112,10 @@ public struct MlsTimelineSnapshot: Equatable, Sendable {
     public var composerOffUntil: Int64?
     /// The error of the last explicit action on the group (delete), until the view clears it.
     public var actionError: MlsGroupError?
+    /// Subtle non-fatal notice when a queued edit or reaction is refused (`mutation_refused`).
+    public var mutationNotice: MlsMutationRefusedNotice?
+    /// Posts with an edit or reaction currently queued for ordered replay.
+    public var pendingMutations: Set<String> = []
     public var newestLogSeq: Int64 = 0
     public init(groupID: String) { self.groupID = groupID }
 }
@@ -137,6 +141,8 @@ struct MlsTimelineStore {
     var readOnly: MlsReadOnly?
     var composerOffUntil: Int64?
     var actionError: MlsGroupError?
+    var mutationNotice: MlsMutationRefusedNotice?
+    var pendingMutations: Set<String> = []
     var seenSeq: [Int64] = []
 
     var oldest: Int64? { posts.keys.min() }

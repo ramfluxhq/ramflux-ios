@@ -288,6 +288,8 @@
 	<string>保存中…</string>
 	<key>group.push.title</key>
 	<string>このデバイスでの通知</string>
+	<key>group.readiness.syncing</key>
+	<string>参加・同期中…</string>
 	<key>group.requests.adding</key>
 	<string>グループに追加中…</string>
 	<key>group.requests.approvalOff</key>

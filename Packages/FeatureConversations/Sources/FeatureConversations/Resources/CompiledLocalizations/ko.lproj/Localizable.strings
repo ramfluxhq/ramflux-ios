@@ -26,6 +26,8 @@
 	<string>전달할 다른 채팅이 아직 없습니다</string>
 	<key>conversations.forward.title</key>
 	<string>다음으로 전달</string>
+	<key>conversations.group.syncing</key>
+	<string>참여 / 동기화 중…</string>
 	<key>conversations.loading</key>
 	<string>채팅을 불러오는 중</string>
 	<key>conversations.loadingMore</key>

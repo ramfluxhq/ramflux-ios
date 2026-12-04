@@ -18,6 +18,10 @@ public struct MlsChatState: Equatable, Sendable {
     public var mentionCandidates: [MlsMemberRow] = []
     /// The error of the last explicit action (delete), shown once.
     public var actionError: MlsGroupError?
+    /// Subtle non-fatal notice when a queued edit or reaction is refused (`mutation_refused`).
+    public var mutationNotice: MlsMutationRefusedNotice?
+    /// True while the group is still joining or syncing (`readiness?.ready == false`, `rosterReady == false`, or an early readiness refusal).
+    public var syncing = false
     /// M3: the catch-up state (running or rejoining with the reason), the banners in order (at most two show, then "+N"),
     /// the post quota line and the privacy-delay ETA, and the state of the skip and void dialogs.
     public var catchUp: MlsCatchUpView?
@@ -89,8 +93,18 @@ public enum MlsChatText {
         case .notAuthor: FeatureChatStrings.text("group.error.notAuthor", locale: locale)
         case .voidNotHead: FeatureChatStrings.text("group.error.voidNotHead", locale: locale)
         case .unavailable: FeatureChatStrings.text("group.error.unavailable", locale: locale)
-        case .memberNotFound, .memberLeaving, .tooManyDevices, .banCapacity, .policyNotReady, .groupDissolved, .authorityConflict, .authorityLimit, .operationPending, .operationConflict, .banned, .tooManyAttachments, .avatarTooLarge, .avatarInvalidImage, .settingsConflict, .editConflict, .reactionCapacity, .mutationRefused, .delayedPrivacy, .queued, .groupInviteForbidden, .generic:
+        case .notReady, .policyNotReady, .catchUpRunning: FeatureChatStrings.text("group.readiness.syncing", locale: locale)
+        case .memberNotFound, .memberLeaving, .tooManyDevices, .banCapacity, .groupDissolved, .authorityConflict, .authorityLimit, .operationPending, .operationConflict, .banned, .tooManyAttachments, .avatarTooLarge, .avatarInvalidImage, .settingsConflict, .editConflict, .reactionCapacity, .mutationRefused, .delayedPrivacy, .queued, .groupInviteForbidden, .generic:
             FeatureChatStrings.text("group.error.generic", locale: locale)
+        }
+    }
+
+    /// Subtle non-fatal notice for a `mutation_refused` event.
+    public static func mutationRefused(_ notice: MlsMutationRefusedNotice, locale: Locale) -> String {
+        switch notice.reason {
+        case "edit_conflict": FeatureChatStrings.text("group.notice.mutationRefused.editConflict", locale: locale)
+        case "reaction_capacity": FeatureChatStrings.text("group.notice.mutationRefused.reactionCapacity", locale: locale)
+        default: FeatureChatStrings.text("group.notice.mutationRefused", locale: locale)
         }
     }
 

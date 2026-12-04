@@ -26,6 +26,8 @@
 	<string>他のチャットはまだありません</string>
 	<key>conversations.forward.title</key>
 	<string>転送先</string>
+	<key>conversations.group.syncing</key>
+	<string>参加・同期中…</string>
 	<key>conversations.loading</key>
 	<string>チャットを読み込み中</string>
 	<key>conversations.loadingMore</key>

@@ -217,12 +217,12 @@ public actor MlsGroupSession {
         snapshot.entries = MlsTimelineProjection.entries(store, mine: { post in post.author.map { $0.isMe || (me != nil && $0.anchor == me) } ?? false }, context: context)
         snapshot.phase = store.phase; snapshot.olderAvailable = store.olderMore; snapshot.loadingOlder = store.loadingOlder; snapshot.detached = store.detached
         snapshot.readOnly = store.readOnly; snapshot.composerOffUntil = store.composerOffUntil.flatMap { $0 > nowMillis ? $0 : nil }
-        snapshot.actionError = store.actionError; snapshot.newestLogSeq = store.last
+        snapshot.actionError = store.actionError; snapshot.mutationNotice = store.mutationNotice; snapshot.pendingMutations = store.pendingMutations; snapshot.newestLogSeq = store.last
         return snapshot
     }
     /// Members already loaded for the mention picker (the own account is left out).
     public func mentionCandidates(_ group: String) -> [MlsMemberRow] { membersSnapshot(group).rows.filter { !$0.isMe } }
-    public func clearActionError(_ group: String) { timelines[group]?.actionError = nil; changed() }
+    public func clearActionError(_ group: String) { timelines[group]?.actionError = nil; timelines[group]?.mutationNotice = nil; changed() }
 
     // MARK: Absorbing SDK rows (S8)
     func absorb(_ author: MlsAuthor?, group: String) {
@@ -569,6 +569,7 @@ public actor MlsGroupSession {
         case .success(let page):
             var fresh = MlsTimelineStore(); fresh.groupID = group
             fresh.readOnly = store.readOnly; fresh.composerOffUntil = store.composerOffUntil; fresh.deleting = store.deleting; fresh.tombstoned = store.tombstoned
+            fresh.mutationNotice = store.mutationNotice; fresh.pendingMutations = store.pendingMutations
             fresh.pending = store.pending.filter { !$0.localID.hasPrefix("post:") }
             for post in page.posts { absorb(post, group: group); fresh.insert(post) }
             fresh.floor = page.floorLogSeq; fresh.last = max(fresh.last, page.lastLogSeq); fresh.olderMore = page.more
@@ -747,12 +748,21 @@ public actor MlsGroupSession {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, clean.utf8.count <= 65_491 else { return .failure(.tooLarge(maxBytes: 65_491)) }
         let token = epoch
+        timelines[group]?.pendingMutations.insert(postID)
+        timelines[group]?.mutationNotice = nil
+        changed()
         let result = await repository.editMessage(account: account, groupID: group, postID: postID, text: clean, expectedRevision: post.revision)
         guard live(token) else { return .failure(.unavailable) }
         if case .success(let outcome) = result, var next = timelines[group], let current = next.posts[seq] {
-            next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(clean), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: outcome.revision, editedAt: outcome.editedAt, reactions: current.reactions)
+            if outcome.queued {
+                next.pendingMutations.insert(postID)
+            } else {
+                next.pendingMutations.remove(postID)
+                next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(clean), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: outcome.revision, editedAt: outcome.editedAt, reactions: current.reactions, attachments: current.attachments)
+            }
             timelines[group] = next; changed()
         } else if case .failure(let error) = result {
+            timelines[group]?.pendingMutations.remove(postID)
             timelines[group]?.actionError = error; changed()
         }
         return result
@@ -761,12 +771,21 @@ public actor MlsGroupSession {
     @discardableResult public func reactPost(_ group: String, postID: String, token reactionToken: String, remove: Bool = false) async -> Result<MlsReactOutcome, MlsGroupError> {
         guard admitted, let store = timelines[group], store.readOnly == nil, let seq = store.byPostID[postID] else { return .failure(.unavailable) }
         let epochToken = epoch
+        timelines[group]?.pendingMutations.insert(postID)
+        timelines[group]?.mutationNotice = nil
+        changed()
         let result = await repository.reactMessage(account: account, groupID: group, postID: postID, token: reactionToken, remove: remove)
         guard live(epochToken) else { return .failure(.unavailable) }
         if case .success(let outcome) = result, var next = timelines[group], let current = next.posts[seq] {
-            next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: current.body, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: current.revision, editedAt: current.editedAt, reactions: outcome.reactions)
+            if outcome.queued {
+                next.pendingMutations.insert(postID)
+            } else {
+                next.pendingMutations.remove(postID)
+                next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: current.body, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: current.revision, editedAt: current.editedAt, reactions: outcome.reactions, attachments: current.attachments)
+            }
             timelines[group] = next; changed()
         } else if case .failure(let error) = result {
+            timelines[group]?.pendingMutations.remove(postID)
             timelines[group]?.actionError = error; changed()
         }
         return result
@@ -814,12 +833,22 @@ public actor MlsGroupSession {
             timelines[group] = store
         case .postEdited(let group, _, let postID, let text, let revision, let editedAt, _):
             guard var store = timelines[group], let seq = store.byPostID[postID], let current = store.posts[seq] else { break }
-            store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(text), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: revision, editedAt: editedAt, reactions: current.reactions)
+            store.pendingMutations.remove(postID)
+            store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(text), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: revision, editedAt: editedAt, reactions: current.reactions, attachments: current.attachments)
             timelines[group] = store
         case .reaction(let group, _, let postID, _, _, _, _, let reactions):
             guard var store = timelines[group], let seq = store.byPostID[postID], let current = store.posts[seq] else { break }
-            store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: current.body, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: current.revision, editedAt: current.editedAt, reactions: reactions)
+            store.pendingMutations.remove(postID)
+            store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: current.body, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: current.revision, editedAt: current.editedAt, reactions: reactions, attachments: current.attachments)
             timelines[group] = store
+        case .mutationRefused(let group, _, let postID, let operationID, let reason):
+            if var store = timelines[group] {
+                store.pendingMutations.remove(postID)
+                store.deleting.remove(postID)
+                store.mutationNotice = MlsMutationRefusedNotice(postID: postID, operationID: operationID, reason: reason)
+                timelines[group] = store
+            }
+            scheduleInfo(group)
         case .joinResult(let join): applyJoinEvent(join)
         case .read(let group, let readSeq, let unread, let mentions):
             if let info = groups[group] { groups[group] = info.with(unread: unread, unreadMentions: mentions, readLogSeq: readSeq) }

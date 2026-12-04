@@ -127,7 +127,17 @@ import FeatureChat
         if admin.catchUp == nil { mls.skipDialog = false }
         if snapshot.readOnly != nil { mls.voidTarget = nil }
         let voidError = admin.notice.flatMap { $0.kind == .void ? $0.error : nil }
-        if case .failed(let error) = snapshot.phase { mls.actionError = snapshot.actionError ?? error } else { mls.actionError = snapshot.actionError ?? voidError }
+        let phaseError: MlsGroupError? = if case .failed(let error) = snapshot.phase { error } else { nil }
+        let candidateError = snapshot.actionError ?? voidError ?? phaseError
+        let infoSyncing = info?.isSyncing == true
+        if let candidateError, candidateError.isReadinessRefusal {
+            mls.syncing = true
+            mls.actionError = nil
+        } else {
+            mls.syncing = infoSyncing
+            mls.actionError = candidateError
+        }
+        mls.mutationNotice = snapshot.mutationNotice
         var next = state
         next.mls = mls
         next.messages = mls.messageRecords()

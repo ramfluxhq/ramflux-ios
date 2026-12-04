@@ -288,6 +288,8 @@
 	<string>저장 중…</string>
 	<key>group.push.title</key>
 	<string>이 기기에서의 알림</string>
+	<key>group.readiness.syncing</key>
+	<string>참여 / 동기화 중…</string>
 	<key>group.requests.adding</key>
 	<string>그룹에 추가 중…</string>
 	<key>group.requests.approvalOff</key>

@@ -288,6 +288,8 @@
 	<string>Saving…</string>
 	<key>group.push.title</key>
 	<string>Notifications on this device</string>
+	<key>group.readiness.syncing</key>
+	<string>Joining / Syncing…</string>
 	<key>group.requests.adding</key>
 	<string>Adding to the group…</string>
 	<key>group.requests.approvalOff</key>

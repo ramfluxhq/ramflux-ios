@@ -100,17 +100,24 @@ struct MlsGroupRow: View {
                         Text(Date(timeIntervalSince1970: TimeInterval(row.lastActivityAt) / 1000).formatted(.relative(presentation: .named).locale(locale))).rfFont(.caption).foregroundStyle(theme.secondary)
                     }
                 }
-                HStack(spacing: theme.gap / 2) {
-                    Text(FeatureMlsGroupsStrings.format("group.list.members", row.members, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
-                    if row.agents > 0 {
-                        KitAIMarker(tag: "mls-row-ai-" + row.groupID)
-                        Text(FeatureMlsGroupsStrings.format("group.list.agents", row.agents, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                if row.isSyncing {
+                    HStack(spacing: theme.gap / 2) {
+                        ProgressView().controlSize(.mini)
+                        Text(FeatureMlsGroupsStrings.text("group.readiness.syncing", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                    }.accessibilityIdentifier("mls-row-syncing-" + row.groupID)
+                } else {
+                    HStack(spacing: theme.gap / 2) {
+                        Text(FeatureMlsGroupsStrings.format("group.list.members", row.members, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                        if row.agents > 0 {
+                            KitAIMarker(tag: "mls-row-ai-" + row.groupID)
+                            Text(FeatureMlsGroupsStrings.format("group.list.agents", row.agents, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                        }
                     }
-                }
-                if let snippet = row.lastPost?.snippet, !snippet.isEmpty {
-                    Text(untrusted: snippet).rfFont(.caption).foregroundStyle(theme.secondary).lineLimit(1)
-                } else if row.lastPost != nil {
-                    Text(FeatureMlsGroupsStrings.text("group.list.lastPostAttachment", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).lineLimit(1)
+                    if let snippet = row.lastPost?.snippet, !snippet.isEmpty {
+                        Text(untrusted: snippet).rfFont(.caption).foregroundStyle(theme.secondary).lineLimit(1)
+                    } else if row.lastPost != nil {
+                        Text(FeatureMlsGroupsStrings.text("group.list.lastPostAttachment", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).lineLimit(1)
+                    }
                 }
             }
             if row.unread > 0 {

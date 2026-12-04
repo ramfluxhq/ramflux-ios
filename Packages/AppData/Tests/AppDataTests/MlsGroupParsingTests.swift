@@ -204,4 +204,44 @@ struct MlsGroupParsingTests {
         #expect(info?.visibleHost == "node.example")
         #expect(info?.warnings.map(\.code) == [.hostIpVisible(hostNode: "node.example"), .undecryptable(count: 3, fromLogSeq: 7)])
     }
+    @Test func readinessAndRosterReadyParseOnInfoAndList() {
+        let pendingRowText = #"{"group_id":"g-sync","name":"Syncing","state":"active","owner":null,"roster_ready":false,"readiness":{"ready":false,"reasons":["snapshot_pending","catching_up","rejoin_pending","outbox_pending","owner_unknown"]}}"#
+        let parsed = MlsGroupParsing.info(json(pendingRowText))
+        #expect(parsed?.owner == nil)
+        #expect(parsed?.rosterReady == false)
+        #expect(parsed?.readiness == MlsGroupReadiness(ready: false, reasons: [.snapshotPending, .catchingUp, .rejoinPending, .outboxPending, .ownerUnknown]))
+        #expect(parsed?.isSyncing == true)
+
+        let readyRowText = #"{"group_id":"g-ready","name":"Ready","state":"active","owner":{"anchor":"a1","display":"Owner"},"roster_ready":true,"readiness":{"ready":true,"reasons":[]}}"#
+        let page = MlsGroupParsing.list(json(#"{"groups":[\#(pendingRowText),\#(readyRowText)]}"#))
+        #expect(page.groups.count == 2)
+        #expect(page.groups[0].isSyncing == true)
+        #expect(page.groups[1].isSyncing == false)
+        #expect(page.groups[1].rosterReady == true)
+        #expect(page.groups[1].owner?.anchor == "a1")
+    }
+    @Test func readinessRefusalsParseRetryableAndRetryAfterSecondsWithoutRetryAfterMs() {
+        for (code, expected) in [
+            ("not_ready", MlsGroupError.notReady(retryable: true, retryAfterSeconds: 2)),
+            ("policy_not_ready", MlsGroupError.policyNotReady(retryable: true, retryAfterSeconds: 2)),
+            ("catch_up_running", MlsGroupError.catchUpRunning(retryable: true, retryAfterSeconds: 2)),
+        ] {
+            let frame = CoreFailure(code: 3, response: json(#"{"reason_code":"\#(code)","retry_after_ms":null,"details":{"detail":"waiting","retryable":true,"retry_after_s":2}}"#))
+            let mapped = MlsGroupParsing.error(frame)
+            #expect(mapped == expected)
+            #expect(mapped.isReadinessRefusal == true)
+            #expect(mapped.isRetryableReadiness == true)
+            #expect(mapped.retryAfterSeconds == 2)
+        }
+    }
+    @Test func queuedEditReactAndMutationRefusedEventParseCleanly() {
+        let queuedEdit = MlsGroupParsing.editOutcome(json(#"{"post_id":"p1","state":"queued","params":{"reason":"catching_up"}}"#))
+        #expect(queuedEdit?.postID == "p1" && queuedEdit?.queued == true)
+
+        let queuedReact = MlsGroupParsing.reactOutcome(json(#"{"post_id":"p1","state":"queued","params":{"reason":"catching_up"}}"#), fallbackToken: "👍", fallbackRemove: false)
+        #expect(queuedReact?.postID == "p1" && queuedReact?.token == "👍" && queuedReact?.queued == true)
+
+        let refused = MlsGroupParsing.event(json(#"{"seq":42,"group_id":"g","kind":"mutation_refused","body":{"post_id":"p1","operation_id":"op-1","reason":"edit_conflict"}}"#))
+        #expect(refused == .mutationRefused(groupID: "g", seq: 42, postID: "p1", operationID: "op-1", reason: "edit_conflict"))
+    }
 }

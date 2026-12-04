@@ -17,6 +17,8 @@ private final class FakeMls: MlsGroupRepository, @unchecked Sendable {
         var history: [(after: Int64?, before: Int64?)] = []
         var historyPages: [MlsHistoryPage] = []
         var sendResults: [Result<MlsSendReceipt, MlsGroupError>] = []
+        var editResults: [Result<MlsEditOutcome, MlsGroupError>] = []
+        var reactResults: [Result<MlsReactOutcome, MlsGroupError>] = []
     }
     let state = Mutex(State())
     func count(_ name: String) -> Int { state.withLock { $0.calls[name] ?? 0 } }
@@ -51,6 +53,14 @@ private final class FakeMls: MlsGroupRepository, @unchecked Sendable {
     func refresh(account: String, groupID: String?) async -> Result<[MlsRefreshRow], MlsGroupError> { note("refresh"); return .success([]) }
     func markRead(account: String, groupID: String, logSeq: Int64) async -> Result<MlsReadState, MlsGroupError> { note("markRead"); return .success(MlsReadState(readLogSeq: logSeq, unread: 0, unreadMentions: 0)) }
     func deleteMessage(account: String, groupID: String, postID: String) async -> Result<MlsDeleteOutcome, MlsGroupError> { note("delete"); return .success(.deleted(logSeq: 99)) }
+    func editMessage(account: String, groupID: String, postID: String, text: String, expectedRevision: Int) async -> Result<MlsEditOutcome, MlsGroupError> {
+        note("edit")
+        return state.withLock { $0.editResults.isEmpty ? .failure(.unavailable) : $0.editResults.removeFirst() }
+    }
+    func reactMessage(account: String, groupID: String, postID: String, token: String, remove: Bool) async -> Result<MlsReactOutcome, MlsGroupError> {
+        note("react")
+        return state.withLock { $0.reactResults.isEmpty ? .failure(.unavailable) : $0.reactResults.removeFirst() }
+    }
     func leave(account: String, groupID: String) async -> Result<MlsCommit, MlsGroupError> { note("leave"); return .success(MlsCommit(logSeq: 1)) }
     func events(account: String) -> AsyncStream<MlsGroupEvent> { AsyncStream { $0.finish() } }
     // M3 methods: scripted by MlsGroupAdminTests through `FakeMls`.
@@ -262,6 +272,41 @@ struct MlsGroupSessionTests {
         let lines = await s.timelineSnapshot("g").entries.compactMap { entry -> MlsServiceLine? in if case .service(let line) = entry { line } else { nil } }
         #expect(lines.count == 1)
         if case .joined(let names)? = lines.first?.kind { #expect(names.count == 3) } else { Issue.record("joined") }
+    }
+    @Test func queuedEditAndReactSetPendingAndMutationRefusedClearsWithNotice() async {
+        let fake = FakeMls()
+        let existing = MlsPost(logSeq: 1, postID: "p1", author: author("me", me: true), appendedAt: 1, kind: .text, body: .text("orig"), state: .sent, revision: 1, reactions: [MlsReaction(token: "🔥", count: 1, mine: true)])
+        fake.state.withLock {
+            $0.historyPages = [page([existing])]
+            $0.editResults = [.success(MlsEditOutcome(postID: "p1", revision: 1, editedAt: nil, logSeq: nil, queued: true))]
+            $0.reactResults = [.success(MlsReactOutcome(postID: "p1", token: "👍", remove: false, reactions: [], logSeq: nil, queued: true))]
+        }
+        let s = session(fake)
+        await s.open("g")
+
+        let editOutcome = await s.editPost("g", postID: "p1", text: "updated")
+        #expect(editOutcome == .success(MlsEditOutcome(postID: "p1", revision: 1, editedAt: nil, logSeq: nil, queued: true)))
+        var snap = await s.timelineSnapshot("g")
+        #expect(snap.pendingMutations.contains("p1"))
+        #expect(snap.actionError == nil)
+        #expect(postRows(snap).first?.post.body == .text("orig"))
+
+        let reactOutcome = await s.reactPost("g", postID: "p1", token: "👍", remove: false)
+        #expect(reactOutcome == .success(MlsReactOutcome(postID: "p1", token: "👍", remove: false, reactions: [], logSeq: nil, queued: true)))
+        snap = await s.timelineSnapshot("g")
+        #expect(snap.pendingMutations.contains("p1"))
+        #expect(snap.actionError == nil)
+        #expect(postRows(snap).first?.post.reactions == [MlsReaction(token: "🔥", count: 1, mine: true)])
+
+        await s.handle(.mutationRefused(groupID: "g", seq: 2, postID: "p1", operationID: "op-9", reason: "edit_conflict"))
+        snap = await s.timelineSnapshot("g")
+        #expect(!snap.pendingMutations.contains("p1"))
+        #expect(snap.mutationNotice == MlsMutationRefusedNotice(postID: "p1", operationID: "op-9", reason: "edit_conflict"))
+        #expect(snap.actionError == nil)
+
+        await s.clearActionError("g")
+        snap = await s.timelineSnapshot("g")
+        #expect(snap.mutationNotice == nil)
     }
 }
 
