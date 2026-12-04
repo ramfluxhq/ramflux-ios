@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Core pin bump to `6fdc02f42` (`docs/sdk-contract.json`) and built-in test node preset switch to `vd2` (iOS):
+  - Pinned Core to `6fdc02f426843335d248c2842d6bbbdb2ca6fb22` (no C ABI header, operation table, or policy manifest changes) and verified `RamfluxSDKBinary.xcframework` build.
+  - Updated `Packages/AppData/Sources/AppData/Resources/builtin-nodes.json` (and unit test assertions) from `vd1-rf.sylvode.org:8443` to `https://vd2-rf.sylvode.org:8443` with the `vd2` operator pin.
 - Core pin bump to `d19c68ed2` (`docs/sdk-contract.json`) and finalized C ABI v2 `RamfluxV2VideoResult` (`0`, `32..39`) handling (iOS):
   - Pinned Core to `d19c68ed2637dcddc39ee50e27832ddd5382d85b`, refreshed `ramflux_sdk.h`, `SDKOperation`, `OperationProxies`, and `docs/sdk-method-policy.json` (311 policy-classified operations including `call.media.set_video` and `call.transport.video_*`), and rebuilt `RamfluxSDKBinary.xcframework`.
   - Added typed `VideoAdmissionResult` in `RamfluxCore` mapping all finalized `RamfluxV2VideoResult` codes (`0` admitted, `32` dropped, `33` keyframeNeeded, `34` tooFast, `35` invalidFrame, `36` notEnabled, `37` handleClosed, `38` busy, `39` bandwidthLimited) alongside generic ABI errors across `VideoBridgeHandle.submit`, `take`, and `status`.
