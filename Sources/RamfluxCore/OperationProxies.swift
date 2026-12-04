@@ -324,6 +324,9 @@ public extension CallProxy {
     func callMediaSetMuted(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.callMediaSetMuted, context: context, body: body, secrets: secrets)
     }
+    func callMediaSetVideo(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callMediaSetVideo, context: context, body: body, secrets: secrets)
+    }
     func callMediaStatus(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.callMediaStatus, context: context, body: body, secrets: secrets)
     }
@@ -344,6 +347,15 @@ public extension CallProxy {
     }
     func callTransportTakePcm(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.callTransportTakePcm, context: context, body: body)
+    }
+    func callTransportVideoStatus(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
+        try await perform(.callTransportVideoStatus, context: context, body: body)
+    }
+    func callTransportVideoSubmit(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> JSONValue {
+        try await performSecret(.callTransportVideoSubmit, context: context, body: body, secrets: secrets)
+    }
+    func callTransportVideoTake(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.callTransportVideoTake, context: context, body: body)
     }
 }
 public protocol CardProxy: SDKProxyProtocol {}

@@ -101,18 +101,73 @@ public struct VideoStreamStatus: Equatable, Sendable {
     }
 }
 
+/// Typed result for C ABI v2 native video operations (`RamfluxV2VideoResult`, codes `0` and `32..39`)
+/// alongside generic C ABI status codes (e.g. `1` invalid argument, `12` unauthorized).
+public enum VideoAdmissionResult: Equatable, Sendable {
+    /// `0` (`RAMFLUX_V2_VIDEO_RESULT_ADMITTED`): operation admitted; `take` may report an empty queue.
+    case admitted
+    /// `32` (`RAMFLUX_V2_VIDEO_RESULT_DROPPED`): bounded send queue full; request an IDR next.
+    case dropped
+    /// `33` (`RAMFLUX_V2_VIDEO_RESULT_KEYFRAME_NEEDED`): prediction frame requires SPS/PPS and an IDR first.
+    case keyframeNeeded
+    /// `34` (`RAMFLUX_V2_VIDEO_RESULT_TOO_FAST`): frame is closer than 25 ms to the last admitted input.
+    case tooFast
+    /// `35` (`RAMFLUX_V2_VIDEO_RESULT_INVALID_FRAME`): invalid AVCC, metadata, revision, or non-increasing identity/PTS.
+    case invalidFrame
+    /// `36` (`RAMFLUX_V2_VIDEO_RESULT_NOT_ENABLED`): owner has not enabled the requested video direction.
+    case notEnabled
+    /// `37` (`RAMFLUX_V2_VIDEO_RESULT_HANDLE_CLOSED`): media handle has been retired or superseded.
+    case handleClosed
+    /// `38` (`RAMFLUX_V2_VIDEO_RESULT_BUSY`): short control transition in progress; no frame was queued.
+    case busy
+    /// `39` (`RAMFLUX_V2_VIDEO_RESULT_BANDWIDTH_LIMITED`): AU exceeds available media budget; step down bitrate and request an IDR next.
+    case bandwidthLimited
+    /// Generic C ABI status code outside `RamfluxV2VideoResult` (e.g. `1` bad buffer, `12` unauthorized).
+    case abiError(Int32)
+
+    public init(rawCode: Int32) {
+        switch rawCode {
+        case 0: self = .admitted
+        case 32: self = .dropped
+        case 33: self = .keyframeNeeded
+        case 34: self = .tooFast
+        case 35: self = .invalidFrame
+        case 36: self = .notEnabled
+        case 37: self = .handleClosed
+        case 38: self = .busy
+        case 39: self = .bandwidthLimited
+        default: self = .abiError(rawCode)
+        }
+    }
+
+    public var rawCode: Int32 {
+        switch self {
+        case .admitted: 0
+        case .dropped: 32
+        case .keyframeNeeded: 33
+        case .tooFast: 34
+        case .invalidFrame: 35
+        case .notEnabled: 36
+        case .handleClosed: 37
+        case .busy: 38
+        case .bandwidthLimited: 39
+        case .abiError(let code): code
+        }
+    }
+}
+
 /// Result of polling one decoded-ready H.264 AVCC access unit from `ramflux_v2_video_take`.
 public enum VideoTakeResult: Equatable, Sendable {
     case empty
     case frame(VideoFrameMetadata, Data)
     case bufferTooSmall
-    case error(Int32)
+    case refused(VideoAdmissionResult)
 }
 
 /// Result of polling `ramflux_v2_video_status`.
 public enum VideoStatusResult: Equatable, Sendable {
     case status(VideoStreamStatus)
-    case error(Int32)
+    case refused(VideoAdmissionResult)
 }
 
 /// Bounds-checked Swift bridge over C ABI v2 (`ramflux_v2_video_submit`, `ramflux_v2_video_take`,
@@ -120,7 +175,7 @@ public enum VideoStatusResult: Equatable, Sendable {
 public struct VideoBridgeHandle: Sendable {
     public static let maxAccessUnitBytes = VideoFrameMetadata.maxAccessUnitBytes
 
-    public typealias SubmitHandler = @Sendable (_ account: String, _ callID: String, _ frame: VideoFrameMetadata, _ accessUnit: Data) -> Int32
+    public typealias SubmitHandler = @Sendable (_ account: String, _ callID: String, _ frame: VideoFrameMetadata, _ accessUnit: Data) -> VideoAdmissionResult
     public typealias TakeHandler = @Sendable (_ account: String, _ callID: String, _ capacity: Int) -> VideoTakeResult
     public typealias StatusHandler = @Sendable (_ account: String, _ callID: String) -> VideoStatusResult
 
@@ -150,14 +205,14 @@ public struct VideoBridgeHandle: Sendable {
     }
 
     /// Submits one H.264 AVCC access unit (4-byte big-endian length-prefixed NALUs, <= 48,000 bytes).
-    /// Returns 0 on success, 1 on invalid arguments/bounds, 12 when unauthorized, or SDK status code.
-    public func submit(account: String, callID: String, frame: VideoFrameMetadata, accessUnit: Data) -> Int32 {
+    /// Returns `.admitted` (`0`), a typed `RamfluxV2VideoResult` refusal (`32..39`), or `.abiError(code)`.
+    public func submit(account: String, callID: String, frame: VideoFrameMetadata, accessUnit: Data) -> VideoAdmissionResult {
         guard !account.isEmpty,
               !callID.isEmpty,
               frame.isValid,
               !accessUnit.isEmpty,
               accessUnit.count <= Self.maxAccessUnitBytes else {
-            return 1
+            return .abiError(1)
         }
         if let submitHandler {
             return submitHandler(account, callID, frame, accessUnit)
@@ -165,7 +220,7 @@ public struct VideoBridgeHandle: Sendable {
         var cFrame = frame.toC()
         let accountBytes = Array(account.utf8)
         let callBytes = Array(callID.utf8)
-        return accountBytes.withUnsafeBufferPointer { accPtr in
+        let code = accountBytes.withUnsafeBufferPointer { accPtr in
             callBytes.withUnsafeBufferPointer { callPtr in
                 accessUnit.withUnsafeBytes { auRaw in
                     let auPtr = auRaw.bindMemory(to: UInt8.self).baseAddress
@@ -182,6 +237,7 @@ public struct VideoBridgeHandle: Sendable {
                 }
             }
         }
+        return VideoAdmissionResult(rawCode: code)
     }
 
     /// Copies one complete H.264 AVCC access unit out of the live engine.
@@ -190,7 +246,7 @@ public struct VideoBridgeHandle: Sendable {
               !callID.isEmpty,
               capacity > 0,
               capacity <= Self.maxAccessUnitBytes else {
-            return .error(1)
+            return .refused(.abiError(1))
         }
         if let takeHandler {
             return takeHandler(account, callID, capacity)
@@ -228,10 +284,10 @@ public struct VideoBridgeHandle: Sendable {
             }
         }
         if code == 1 { return .bufferTooSmall }
-        if code != 0 { return .error(code) }
+        if code != 0 { return .refused(VideoAdmissionResult(rawCode: code)) }
         if written == 0 { return .empty }
         guard written <= capacity, let metadata = VideoFrameMetadata(fromC: cFrame) else {
-            return .error(1)
+            return .refused(.abiError(1))
         }
         return .frame(metadata, Data(buffer.prefix(written)))
     }
@@ -239,7 +295,7 @@ public struct VideoBridgeHandle: Sendable {
     /// Reads the redacted target bitrate and keyframe request/ack revisions.
     public func status(account: String, callID: String) -> VideoStatusResult {
         guard !account.isEmpty, !callID.isEmpty else {
-            return .error(1)
+            return .refused(.abiError(1))
         }
         if let statusHandler {
             return statusHandler(account, callID)
@@ -264,8 +320,8 @@ public struct VideoBridgeHandle: Sendable {
                 )
             }
         }
-        guard code == 0 else { return .error(code) }
-        guard let parsed = VideoStreamStatus(fromC: cStatus) else { return .error(1) }
+        guard code == 0 else { return .refused(VideoAdmissionResult(rawCode: code)) }
+        guard let parsed = VideoStreamStatus(fromC: cStatus) else { return .refused(.abiError(1)) }
         return .status(parsed)
     }
 }

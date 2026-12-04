@@ -211,7 +211,7 @@ struct CallVideoTests {
         let bridge = VideoBridgeHandle(
             submit: { _, _, frame, au in
                 submitted.withLock { $0.append((frame, au)) }
-                return 0
+                return .admitted
             },
             take: { _, _, _ in
                 queuedRemote.withLock { queue in
@@ -275,5 +275,131 @@ struct CallVideoTests {
         #expect(await !engine.isLocalCameraEnabled)
         #expect(driver.state.withLock { $0.captureStopped } >= 1)
         #expect(driver.state.withLock { $0.remoteStopped } >= 1)
+    }
+
+    @Test func videoEngineHandlesAllFinalizedVideoResultCodesCleanly() async {
+        let driver = FakeCallVideoDriver()
+        let nextSubmitResult = Mutex<VideoAdmissionResult>(.admitted)
+        let submitCalls = Mutex<Int>(0)
+
+        let bridge = VideoBridgeHandle(
+            submit: { _, _, _, _ in
+                submitCalls.withLock { $0 += 1 }
+                return nextSubmitResult.withLock { $0 }
+            },
+            take: { _, _, _ in .empty },
+            status: { _, _ in .status(VideoStreamStatus(videoTargetBps: 600_000, keyframeRequestRevision: 0, keyframeAckRevision: 0)) }
+        )
+
+        let engine = CallVideoEngine(driver: driver, bridgeProvider: { bridge })
+        await engine.bind(account: "acc", callID: "call-codes")
+        #expect(await engine.setLocalCamera(enabled: true))
+        guard let emitFrame = driver.state.withLock({ $0.onFrame }) else {
+            Issue.record("Capture callback was not registered"); return
+        }
+
+        let sampleAU = Data([0x00, 0x00, 0x00, 0x03, 0x65, 0x88, 0x84])
+        let baselineStops = driver.state.withLock { $0.captureStopped }
+        var pts: UInt64 = 100_000
+        func sendFrame(id: UInt64, result: VideoAdmissionResult) {
+            nextSubmitResult.withLock { $0 = result }
+            pts += 40_000
+            emitFrame(VideoFrameMetadata(frameID: id, ptsUs: pts, flags: [.idr, .config]), sampleAU)
+        }
+
+        // 0: admitted
+        sendFrame(id: 1, result: .admitted)
+        #expect(driver.state.withLock { $0.keyframeRequests } == 0)
+        #expect(driver.state.withLock { $0.captureStopped } == baselineStops)
+        #expect(await engine.isLocalCameraEnabled)
+
+        // 32: dropped -> request next IDR cleanly, do NOT tear down
+        sendFrame(id: 2, result: .dropped)
+        #expect(driver.state.withLock { $0.keyframeRequests } == 1)
+        #expect(driver.state.withLock { $0.captureStopped } == baselineStops)
+        #expect(await engine.isBound)
+
+        // 33: keyframeNeeded -> force next IDR cleanly
+        sendFrame(id: 3, result: .keyframeNeeded)
+        #expect(driver.state.withLock { $0.keyframeRequests } == 2)
+        #expect(driver.state.withLock { $0.captureStopped } == baselineStops)
+        #expect(await engine.isBound)
+
+        // 34: tooFast -> skip cleanly, no IDR, no teardown
+        sendFrame(id: 4, result: .tooFast)
+        #expect(driver.state.withLock { $0.keyframeRequests } == 2)
+        #expect(driver.state.withLock { $0.captureStopped } == baselineStops)
+        #expect(await engine.isBound)
+
+        // 35: invalidFrame -> log redacted metadata, skip cleanly, no IDR, no teardown
+        sendFrame(id: 5, result: .invalidFrame)
+        #expect(driver.state.withLock { $0.keyframeRequests } == 2)
+        #expect(driver.state.withLock { $0.captureStopped } == baselineStops)
+        #expect(await engine.isBound)
+
+        // 36: notEnabled -> no-op / pause submit, no IDR, no teardown
+        sendFrame(id: 6, result: .notEnabled)
+        #expect(driver.state.withLock { $0.keyframeRequests } == 2)
+        #expect(driver.state.withLock { $0.captureStopped } == baselineStops)
+        #expect(await engine.isBound)
+
+        // 38: busy -> skip cleanly, retry next frame
+        sendFrame(id: 7, result: .busy)
+        #expect(driver.state.withLock { $0.keyframeRequests } == 2)
+        #expect(driver.state.withLock { $0.captureStopped } == baselineStops)
+        sendFrame(id: 8, result: .admitted)
+        #expect(driver.state.withLock { $0.keyframeRequests } == 2)
+
+        // 39: bandwidthLimited -> step down bitrate + force next IDR cleanly
+        sendFrame(id: 9, result: .bandwidthLimited)
+        #expect(driver.state.withLock { $0.bitrates } == [450_000])
+        #expect(driver.state.withLock { $0.keyframeRequests } == 3)
+        #expect(await engine.currentTargetBitrateBps == 450_000)
+        #expect(driver.state.withLock { $0.captureStopped } == baselineStops)
+        #expect(await engine.isBound)
+
+        // 37: handleClosed -> stop video pump cleanly without crashing
+        let callsBeforeClose = submitCalls.withLock { $0 }
+        sendFrame(id: 10, result: .handleClosed)
+        #expect(driver.state.withLock { $0.captureStopped } > baselineStops)
+        // Subsequent frames on the retired callback are ignored immediately.
+        sendFrame(id: 11, result: .admitted)
+        #expect(submitCalls.withLock { $0 } == callsBeforeClose + 1)
+
+        // Wait briefly for the detached actor stop() to finish cleanly.
+        for _ in 0..<20 where await engine.isBound {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(await !engine.isBound)
+        #expect(await !engine.isLocalCameraEnabled)
+        #expect(driver.state.withLock { $0.remoteStopped } >= 1)
+    }
+
+    @Test func videoEngineStopsPumpCleanlyOnHandleClosedFromTakeAndStatus() async {
+        // Case 1: handleClosed from take()
+        let driver1 = FakeCallVideoDriver()
+        let bridge1 = VideoBridgeHandle(
+            submit: { _, _, _, _ in .admitted },
+            take: { _, _, _ in .refused(.handleClosed) },
+            status: { _, _ in .status(VideoStreamStatus(videoTargetBps: 600_000, keyframeRequestRevision: 0, keyframeAckRevision: 0)) }
+        )
+        let engine1 = CallVideoEngine(driver: driver1, bridgeProvider: { bridge1 })
+        await engine1.bind(account: "acc", callID: "call-take-closed")
+        #expect(await !engine1.pollReceiveOnce())
+        #expect(await !engine1.isBound)
+        #expect(driver1.state.withLock { $0.remoteStopped } >= 1)
+
+        // Case 2: handleClosed from status()
+        let driver2 = FakeCallVideoDriver()
+        let bridge2 = VideoBridgeHandle(
+            submit: { _, _, _, _ in .admitted },
+            take: { _, _, _ in .empty },
+            status: { _, _ in .refused(.handleClosed) }
+        )
+        let engine2 = CallVideoEngine(driver: driver2, bridgeProvider: { bridge2 })
+        await engine2.bind(account: "acc", callID: "call-status-closed")
+        await engine2.pollStatusOnce()
+        #expect(await !engine2.isBound)
+        #expect(driver2.state.withLock { $0.remoteStopped } >= 1)
     }
 }

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Core pin bump to `d19c68ed2` (`docs/sdk-contract.json`) and finalized C ABI v2 `RamfluxV2VideoResult` (`0`, `32..39`) handling (iOS):
+  - Pinned Core to `d19c68ed2637dcddc39ee50e27832ddd5382d85b`, refreshed `ramflux_sdk.h`, `SDKOperation`, `OperationProxies`, and `docs/sdk-method-policy.json` (311 policy-classified operations including `call.media.set_video` and `call.transport.video_*`), and rebuilt `RamfluxSDKBinary.xcframework`.
+  - Added typed `VideoAdmissionResult` in `RamfluxCore` mapping all finalized `RamfluxV2VideoResult` codes (`0` admitted, `32` dropped, `33` keyframeNeeded, `34` tooFast, `35` invalidFrame, `36` notEnabled, `37` handleClosed, `38` busy, `39` bandwidthLimited) alongside generic ABI errors across `VideoBridgeHandle.submit`, `take`, and `status`.
+  - Wired explicit handling in `CallVideoEngine`: `32` dropped and `33` keyframeNeeded request an immediate IDR without tearing down the call, `39` bandwidthLimited steps down target bitrate (clamped to 120 kbps) and forces an IDR, `34` tooFast / `36` notEnabled / `38` busy skip cleanly, `35` invalidFrame logs redacted frame metadata (never AVCC bytes) and skips, and `37` handleClosed cleanly stops the video capture and polling pumps without crashing; added unit tests in `VideoFrameBridgeTests` and `CallVideoTests`.
 - Core pin bump to `a690777a4` (`docs/sdk-contract.json`), MLS group readiness, retryable readiness refusals, and `mutation_refused` / queued mutation handling (iOS):
   - Pinned Core to `a690777a446dd4c83f568985d62608e5af3e17bc` and rebuilt `RamfluxSDKBinary.xcframework`.
   - Parsed optional `readiness: { ready, reasons }` (`snapshot_pending`, `catching_up`, `rejoin_pending`, `outbox_pending`, `owner_unknown`) and `roster_ready` (preserving nullable `owner`) on `group.info` and `group.list`; surfaced a calm "Joining / Syncing…" status in the group list, merged conversations list, group chat, and group info whenever `readiness.ready == false`, `roster_ready == false`, or an early readiness refusal occurs.

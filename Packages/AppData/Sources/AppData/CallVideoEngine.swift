@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import Foundation
+import os
 import Synchronization
 import RamfluxCore
 #if canImport(AVFoundation) && canImport(VideoToolbox) && os(iOS)
@@ -668,9 +669,37 @@ public struct UnavailableCallVideoDriver: CallVideoDriver {
 /// Iron security rule: local camera capture is started ONLY by explicit `setLocalCamera(enabled: true)`.
 /// Remote frames (`pollReceiveOnce`) and peer status NEVER activate the local camera.
 public actor CallVideoEngine {
+    public static let minTargetBitrateBps: UInt32 = 120_000
+    public static let maxTargetBitrateBps: UInt32 = 2_000_000
+    public static let defaultTargetBitrateBps: UInt32 = 600_000
+
+    private static let logger = Logger(subsystem: "org.ramflux.ios", category: "call.video")
+
+    private final class BitrateBox: Sendable {
+        let state: Mutex<UInt32>
+        init(_ initial: UInt32) { self.state = Mutex(initial) }
+        func get() -> UInt32 { state.withLock { $0 } }
+        func set(_ value: UInt32) { state.withLock { $0 = value } }
+        func updateIfChanged(_ value: UInt32) -> Bool {
+            state.withLock { current in
+                guard current != value else { return false }
+                current = value
+                return true
+            }
+        }
+        func stepDown(min minBps: UInt32) -> UInt32 {
+            state.withLock { current in
+                let next = max(minBps, (current * 3) / 4)
+                current = next
+                return next
+            }
+        }
+    }
+
     private let driver: any CallVideoDriver
     private let bridgeProvider: @Sendable () -> VideoBridgeHandle?
     private let onRemoteVideoChange: @Sendable (_ callID: String, _ active: Bool) -> Void
+    private let targetBitrateBps = BitrateBox(CallVideoEngine.defaultTargetBitrateBps)
 
     private var activeAccount: String?
     private var activeCallID: String?
@@ -678,7 +707,6 @@ public actor CallVideoEngine {
     private var cameraPosition: CallCameraPosition = .front
     private var trackRevision: UInt32 = 0
     private var configRevision: UInt32 = 0
-    private var lastTargetBitrateBps: UInt32 = 600_000
     private var lastHandledKeyframeRequest: UInt32 = 0
     private var remoteVideoActive = false
 
@@ -703,6 +731,8 @@ public actor CallVideoEngine {
     public var currentCameraPosition: CallCameraPosition { cameraPosition }
     public var currentConfigRevision: UInt32 { configRevision }
     public var currentTrackRevision: UInt32 { trackRevision }
+    public var currentTargetBitrateBps: UInt32 { targetBitrateBps.get() }
+    public var isBound: Bool { activeAccount != nil && activeCallID != nil }
 
     /// Binds the video engine to a live call and starts the receive & status poll loops.
     /// Does NOT start the local camera (iron security rule).
@@ -731,6 +761,7 @@ public actor CallVideoEngine {
         activeAccount = nil
         activeCallID = nil
         lastHandledKeyframeRequest = 0
+        targetBitrateBps.set(Self.defaultTargetBitrateBps)
 
         driver.stopCapture()
         driver.stopRemoteRenderer()
@@ -761,29 +792,70 @@ public actor CallVideoEngine {
         configRevision &+= 1
         let bridgeProvider = self.bridgeProvider
         let driver = self.driver
+        let bitrateState = self.targetBitrateBps
         let lastPts = Mutex<UInt64?>(nil)
+        let pumpStopped = Mutex<Bool>(false)
+        let initialBitrate = bitrateState.get()
         let started = driver.startCapture(
             position: cameraPosition,
             trackRevision: trackRevision,
             configRevision: configRevision,
-            targetBitrateBps: lastTargetBitrateBps
-        ) { metadata, accessUnit in
-            guard accessUnit.count <= VideoBridgeHandle.maxAccessUnitBytes,
+            targetBitrateBps: initialBitrate
+        ) { [weak self] metadata, accessUnit in
+            guard !pumpStopped.withLock({ $0 }),
+                  accessUnit.count <= VideoBridgeHandle.maxAccessUnitBytes,
                   let bridge = bridgeProvider() else {
                 return
             }
             let allowed = lastPts.withLock { previous -> Bool in
-                guard AVCCFormatter.acceptsFrame(ptsUs: metadata.ptsUs, lastSubmittedPtsUs: previous) else {
-                    return false
-                }
-                previous = metadata.ptsUs
-                return true
+                AVCCFormatter.acceptsFrame(ptsUs: metadata.ptsUs, lastSubmittedPtsUs: previous)
             }
             guard allowed else { return }
-            let code = bridge.submit(account: account, callID: callID, frame: metadata, accessUnit: accessUnit)
-            if code != 0 {
-                // Request an immediate IDR+CONFIG next on keyframe-needed or transient submit refusal.
+            let result = bridge.submit(account: account, callID: callID, frame: metadata, accessUnit: accessUnit)
+            switch result {
+            case .admitted:
+                // 0: frame admitted into live video engine.
+                lastPts.withLock { $0 = metadata.ptsUs }
+            case .dropped:
+                // 32: bounded send queue full -> request next IDR cleanly, do NOT tear down call.
                 driver.requestKeyframe()
+            case .keyframeNeeded:
+                // 33: prediction frame requires SPS/PPS + IDR -> force next IDR cleanly.
+                driver.requestKeyframe()
+            case .tooFast:
+                // 34: < 25 ms spacing -> drop/skip cleanly, do NOT tear down call.
+                break
+            case .invalidFrame:
+                // 35: log redacted metadata (never AU bytes), skip cleanly.
+                Self.logger.warning(
+                    "video.submit invalidFrame frame_id=\(metadata.frameID, privacy: .public) pts_us=\(metadata.ptsUs, privacy: .public) track_rev=\(metadata.trackRevision, privacy: .public) config_rev=\(metadata.configRevision, privacy: .public) rotation=\(metadata.rotation, privacy: .public) flags=\(metadata.flags.rawValue, privacy: .public) bytes=\(accessUnit.count, privacy: .public)"
+                )
+            case .notEnabled:
+                // 36: direction not enabled -> no-op / pause submit cleanly.
+                break
+            case .handleClosed:
+                // 37: media handle retired or superseded -> stop video pump cleanly without crashing.
+                let shouldStop = pumpStopped.withLock { stopped -> Bool in
+                    if stopped { return false }
+                    stopped = true
+                    return true
+                }
+                if shouldStop {
+                    driver.stopCapture()
+                    Task { [weak self] in
+                        await self?.stop()
+                    }
+                }
+            case .busy:
+                // 38: short control transition in progress -> skip cleanly, retry next frame.
+                break
+            case .bandwidthLimited:
+                // 39: AU exceeds available budget -> step down bitrate + force next IDR cleanly.
+                let stepped = bitrateState.stepDown(min: Self.minTargetBitrateBps)
+                driver.setTargetBitrate(bps: stepped)
+                driver.requestKeyframe()
+            case .abiError(let code):
+                Self.logger.warning("video.submit abiError code=\(code, privacy: .public) bytes=\(accessUnit.count, privacy: .public)")
             }
         }
         localCameraEnabled = started
@@ -817,20 +889,24 @@ public actor CallVideoEngine {
               let bridge = bridgeProvider() else {
             return
         }
-        guard case .status(let status) = bridge.status(account: account, callID: callID) else {
+        switch bridge.status(account: account, callID: callID) {
+        case .status(let status):
+            if status.videoTargetBps > 0 {
+                let clamped = max(Self.minTargetBitrateBps, min(status.videoTargetBps, Self.maxTargetBitrateBps))
+                if targetBitrateBps.updateIfChanged(clamped), localCameraEnabled {
+                    driver.setTargetBitrate(bps: clamped)
+                }
+            }
+            if status.keyframeRequestRevision > lastHandledKeyframeRequest {
+                lastHandledKeyframeRequest = status.keyframeRequestRevision
+                if localCameraEnabled {
+                    driver.requestKeyframe()
+                }
+            }
+        case .refused(.handleClosed):
+            stop()
+        case .refused:
             return
-        }
-        if status.videoTargetBps > 0, status.videoTargetBps != lastTargetBitrateBps {
-            lastTargetBitrateBps = status.videoTargetBps
-            if localCameraEnabled {
-                driver.setTargetBitrate(bps: status.videoTargetBps)
-            }
-        }
-        if status.keyframeRequestRevision > lastHandledKeyframeRequest {
-            lastHandledKeyframeRequest = status.keyframeRequestRevision
-            if localCameraEnabled {
-                driver.requestKeyframe()
-            }
         }
     }
 
@@ -851,7 +927,10 @@ public actor CallVideoEngine {
             }
             driver.renderRemoteFrame(metadata: metadata, accessUnit: accessUnit)
             return true
-        case .empty, .bufferTooSmall, .error:
+        case .refused(.handleClosed):
+            stop()
+            return false
+        case .empty, .bufferTooSmall, .refused:
             return false
         }
     }
