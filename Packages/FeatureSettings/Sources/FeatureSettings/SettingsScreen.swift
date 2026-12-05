@@ -251,8 +251,21 @@ public struct SettingsScreen: View {
             }
             .disabled(state.snapshot.requestPolicy == nil || state.busy || state.unknownMutation)
             .accessibilityIdentifier("settings-auto-accept")
-            group(copy("settings.privacy.openAccount.section"), [
-                KitRow(copy("settings.privacy.openAccount"), icon: "globe", value: copy("settings.state.notAvailable"), trailing: .none, enabled: false, tag: "settings-open-account"),
+            let reachOpen = state.accountReach?.mode == .open
+            Text(copy("settings.privacy.openAccount.section")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
+            Toggle(isOn: Binding(get: { reachOpen }, set: { onAction(.setAccountReach(open: $0)) })) {
+                VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                    Text(copy("settings.privacy.openReach"))
+                    Text(copy(reachOpen ? "settings.privacy.openReach.on" : "settings.privacy.openReach.off"))
+                        .rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                }
+            }
+            .disabled(state.accountReach == nil || state.accountReachBusy || state.busy || state.unknownMutation)
+            .accessibilityIdentifier("settings-open-account")
+            if state.accountReachFailure != nil {
+                Text(copy("settings.privacy.openReach.failed")).rfFont(.caption).foregroundStyle(theme.danger).padding(.horizontal, theme.gap)
+            }
+            group(copy("settings.privacy.username"), [
                 KitRow(copy("settings.privacy.username"), action: { onAction(.open(.username)) }, icon: "at-sign", value: state.username?.name.map { "@" + $0 }, tag: "settings-username"),
             ])
             group(copy("settings.appLock.section"), [

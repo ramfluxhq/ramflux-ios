@@ -96,8 +96,12 @@
 	<string>検索中…</string>
 	<key>contacts.username.lookup</key>
 	<string>検索</string>
+	<key>contacts.username.openPlaceholder</key>
+	<string>メッセージを入力…</string>
 	<key>contacts.username.send</key>
 	<string>連絡先リクエストを送信</string>
+	<key>contacts.username.sendMessage</key>
+	<string>送信</string>
 	<key>request.sentStatus</key>
 	<string>送信したリクエスト・%@</string>
 </dict>

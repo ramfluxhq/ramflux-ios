@@ -508,6 +508,14 @@
 	<string>Open account and username reachability</string>
 	<key>settings.privacy.openAccount.section</key>
 	<string>Open account</string>
+	<key>settings.privacy.openReach</key>
+	<string>Allow messages from anyone with my username</string>
+	<key>settings.privacy.openReach.failed</key>
+	<string>Could not update messaging setting. Review your setting and try again.</string>
+	<key>settings.privacy.openReach.off</key>
+	<string>Only accepted contacts can start a conversation with you.</string>
+	<key>settings.privacy.openReach.on</key>
+	<string>Anyone who knows your username can send you a message request.</string>
 	<key>settings.privacy.requests</key>
 	<string>Contact requests</string>
 	<key>settings.privacy.retention.label</key>

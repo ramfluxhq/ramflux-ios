@@ -77,6 +77,28 @@ import FeatureChat
             guard !state.busy, !state.unknownMutation, let found = state.usernameLookup, found.text == state.principal else { return }
             let principal = found.text
             mutate { [repository, account] in await repository.add(account: account, principal: principal, operationID: UUID().uuidString) }
+        case .openMessage(let text):
+            state.openMessage = String(text.prefix(4096)); state.failure = nil
+        case .sendOpenMessage:
+            guard !state.busy, !state.unknownMutation, let found = state.usernameLookup, found.text == state.principal, found.resolution.reachOpen else { return }
+            let text = state.openMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return }
+            let name = found.resolution.query
+            let current = epoch
+            state.busy = true; state.failure = nil
+            mutation = Task { [weak self, repository, account] in
+                let result = await repository.startOpenConversation(account: account, name: name, text: text, operationID: UUID().uuidString)
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                self.state.busy = false
+                switch result {
+                case .success(let conversationID):
+                    self.state.principal = ""; self.state.openMessage = ""; self.state.usernameLookup = nil
+                    if self.state.mode == .add { self.state.mode = .contacts }
+                    if let conversationID { self.emit(.navigate(.conversation(conversationID))) }
+                    else { self.refresh() }
+                case .failure(let failure): self.state.failure = failure
+                }
+            }
         case .requestDecision(let id, let decision):
             let candidates = state.requests + [state.selectedRequest].compactMap { $0 }
             guard !state.busy, !state.unknownMutation, let request = candidates.first(where: { $0.id == id && $0.direction == "inbound" && $0.state == "pending" }) else { return }
@@ -133,7 +155,7 @@ import FeatureChat
     /// Drops a lookup and its answer when the field changes; a late reply for the old text is then ignored.
     private func invalidateLookup() {
         lookupTicket &+= 1; lookup?.cancel(); lookup = nil
-        state.lookingUp = false; state.usernameLookup = nil
+        state.lookingUp = false; state.usernameLookup = nil; state.openMessage = ""
     }
     private func mutate(_ operation: @escaping @Sendable () async -> RepositoryResult<Void>) {
         let current = epoch; state.busy = true; state.failure = nil

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Open-account messaging UI (`account.reach.get`, `account.reach.set`, `conversation.start`, `contact.requests.reply`) (iOS):
+  - Added `AccountReachMode`, `AccountReachState`, and `UsernameResolution.reachOpen` in `AppData`; wired `accountReach` / `setAccountReach` in `SettingsRepository` and `startOpenConversation` / `replyContactRequest` in `ContactsRepository`.
+  - Replaced the Settings > Privacy open-account placeholder row with a live toggle backed by `account.reach.get` / `account.reach.set` with conflict reload, surfaced an inline unsolicited "Send message" composer on open `@username` lookup results in Contacts, and synced localized strings across all 6 beta locales (`en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, `es`).
 - Core pin bump to `808d8eb18` (`docs/sdk-contract.json`) (iOS):
   - Pinned Core to `808d8eb1880b5253be16986946b20f8bd8617e56` (no C ABI header, operation table, or policy manifest changes) and verified `RamfluxSDKBinary.xcframework` build.
 - Core pin bump to `2751c90b8` (`docs/sdk-contract.json`) (iOS):

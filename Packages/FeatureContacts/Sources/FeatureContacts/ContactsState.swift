@@ -35,6 +35,8 @@ public struct ContactsState: Equatable, Sendable {
     public var usernameLookup: UsernameLookup?
     /// A `@name` lookup is in flight.
     public var lookingUp = false
+    /// Draft unsolicited message for an open `@name` lookup result.
+    public var openMessage = ""
     public init(mode: ContactsMode = .contacts) { self.mode = mode }
 }
 /// The answer of a `@name` lookup, kept with the exact field text it resolved, so a request is sent only for that text.

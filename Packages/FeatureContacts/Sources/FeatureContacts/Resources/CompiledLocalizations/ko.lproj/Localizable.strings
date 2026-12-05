@@ -96,8 +96,12 @@
 	<string>찾는 중…</string>
 	<key>contacts.username.lookup</key>
 	<string>찾기</string>
+	<key>contacts.username.openPlaceholder</key>
+	<string>메시지 입력…</string>
 	<key>contacts.username.send</key>
 	<string>연락처 요청 보내기</string>
+	<key>contacts.username.sendMessage</key>
+	<string>메시지 보내기</string>
 	<key>request.sentStatus</key>
 	<string>보낸 요청 · %@</string>
 </dict>

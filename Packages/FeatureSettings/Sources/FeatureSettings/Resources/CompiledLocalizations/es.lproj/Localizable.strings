@@ -508,6 +508,14 @@
 	<string>Permitir que te encuentren por cuenta abierta o nombre de usuario</string>
 	<key>settings.privacy.openAccount.section</key>
 	<string>Cuenta abierta</string>
+	<key>settings.privacy.openReach</key>
+	<string>Permitir mensajes de cualquiera con mi nombre de usuario</string>
+	<key>settings.privacy.openReach.failed</key>
+	<string>No se pudo actualizar la configuración de mensajes. Revísala e inténtalo de nuevo.</string>
+	<key>settings.privacy.openReach.off</key>
+	<string>Solo los contactos aceptados pueden iniciar una conversación contigo.</string>
+	<key>settings.privacy.openReach.on</key>
+	<string>Cualquiera que conozca tu nombre de usuario puede enviarte una solicitud de mensaje.</string>
 	<key>settings.privacy.requests</key>
 	<string>Solicitudes de contacto</string>
 	<key>settings.privacy.retention.label</key>

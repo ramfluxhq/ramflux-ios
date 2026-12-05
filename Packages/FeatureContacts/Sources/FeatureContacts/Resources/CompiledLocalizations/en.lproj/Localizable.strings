@@ -96,8 +96,12 @@
 	<string>Looking up…</string>
 	<key>contacts.username.lookup</key>
 	<string>Look up</string>
+	<key>contacts.username.openPlaceholder</key>
+	<string>Write a message…</string>
 	<key>contacts.username.send</key>
 	<string>Send contact request</string>
+	<key>contacts.username.sendMessage</key>
+	<string>Send message</string>
 	<key>request.sentStatus</key>
 	<string>Sent request · %@</string>
 </dict>

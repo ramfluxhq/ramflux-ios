@@ -9,4 +9,8 @@ public enum ContactsAction: Equatable, Sendable {
     case identityReview, identityLater, identityAccept(anchor: String)
     /// Sends the contact request for the `@name` that was looked up, only while the field still holds that text.
     case sendUsername
+    /// Updates the draft unsolicited message for an open `@name`.
+    case openMessage(String)
+    /// Sends an unsolicited open-account message (`conversation.start`) to the looked-up `@name`.
+    case sendOpenMessage
 }

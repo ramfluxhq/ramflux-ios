@@ -48,6 +48,7 @@ import RamfluxCore
             refresh(); observe()
             // A configure in flight answers with its own record; a read started now could land after it with the old one.
             if state.route == .appLock, !state.busy { readAppLock() }
+            if state.route == .privacy, !state.accountReachBusy { readAccountReach() }
             if state.route == .username { readUsername() }
             if state.route == .account || state.route == .settings { readOwnAvatar() }
         case .configureAppLock(let enabled, let timeout):
@@ -89,6 +90,23 @@ import RamfluxCore
         case .requestPolicy(let autoAccept):
             guard account != nil else { return }
             dispatch(PendingSettingsMutation(change: .requestPolicy(autoAccept: autoAccept), operationID: UUID().uuidString))
+        case .setAccountReach(let open):
+            guard let account, let current = state.accountReach, !state.accountReachBusy else { return }
+            let target: AccountReachMode = open ? .open : .contactsOnly
+            guard current.mode != target else { return }
+            state.accountReachBusy = true; state.accountReachFailure = nil
+            let currentEpoch = epoch
+            Task { [weak self, repository] in
+                let result = await repository.setAccountReach(account: account, mode: target, expectedRevision: current.revision, operationID: UUID().uuidString)
+                guard !Task.isCancelled, let self, self.epoch == currentEpoch else { return }
+                self.state.accountReachBusy = false
+                switch result {
+                case .success(let updated): self.state.accountReach = updated; self.state.accountReachFailure = nil
+                case .failure(let failure):
+                    self.state.accountReachFailure = failure
+                    self.readAccountReach()
+                }
+            }
         case .startChangeCode: guard account != nil, !state.busy else { return }; state.failure = nil; state.codeChanged = false; state.changingCode = true
         case .cancelChangeCode: if !state.busy { state.changingCode = false }
         case .submitChangeCode(let input):
@@ -223,6 +241,19 @@ import RamfluxCore
             switch result {
             case .success(let record): self.apply(record)
             case .failure(let failure): self.state.failure = failure
+            }
+        }
+    }
+    /// Reads open-account messaging reach mode and revision (`account.reach.get`).
+    private func readAccountReach() {
+        guard let account else { return }
+        let current = epoch
+        Task { [weak self, repository] in
+            let result = await repository.accountReach(account: account)
+            guard !Task.isCancelled, let self, self.epoch == current else { return }
+            switch result {
+            case .success(let reach): self.state.accountReach = reach; self.state.accountReachFailure = nil
+            case .failure: self.state.accountReach = nil
             }
         }
     }

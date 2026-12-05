@@ -20,6 +20,10 @@ public protocol ContactsRepository: Sendable {
     func ownCard(account: String) async -> RepositoryResult<ContactCardExport>
     /// Resolves `@name` in the username directory (`username.resolve`) before a contact request is sent to it.
     func resolveUsername(account: String, name: String) async -> RepositoryResult<UsernameResolution>
+    /// Starts or continues an unsolicited open-account DM by `@name` (`conversation.start`).
+    func startOpenConversation(account: String, name: String, text: String, operationID: String) async -> RepositoryResult<String?>
+    /// Replies to an incoming contact request or open-message thread without accepting (`contact.requests.reply`).
+    func replyContactRequest(account: String, requestID: String, text: String, operationID: String) async -> RepositoryResult<Void>
 }
 public extension ContactsRepository {
     func resolveUsername(account: String, name: String) async -> RepositoryResult<UsernameResolution> { .failure(.unsupported) }
@@ -111,6 +115,43 @@ public struct NativeContactsRepository: ContactsRepository {
             return .success(try UsernameResolution.parse(body, query: query))
         } catch { EventDiagnostics.failed("username.resolve", error); return .failure(AppFailure.mapUsername(error)) }
     }
+    public func startOpenConversation(account: String, name: String, text: String, operationID: String) async -> RepositoryResult<String?> {
+        guard let cleanName = UsernameInput.name(name) else { return .failure(.invalidInput) }
+        let cleanText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanText.isEmpty else { return .failure(.invalidInput) }
+        do {
+            let body = try await gateway.call(
+                .conversationStart,
+                account: account,
+                body: .object([
+                    "name": .string("@" + cleanName),
+                    "text": .string(cleanText),
+                    "operation_id": .string(operationID),
+                ]),
+                operationID: operationID
+            )
+            let id = body["conversation_id"]?.string.flatMap { $0.isEmpty ? nil : $0 }
+            return .success(id)
+        } catch { EventDiagnostics.failed("conversation.start", error); return .failure(AppFailure.map(error)) }
+    }
+    public func replyContactRequest(account: String, requestID: String, text: String, operationID: String) async -> RepositoryResult<Void> {
+        let cleanID = requestID.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanID.isEmpty, !cleanText.isEmpty else { return .failure(.invalidInput) }
+        do {
+            _ = try await gateway.call(
+                .contactRequestsReply,
+                account: account,
+                body: .object([
+                    "request_id": .string(cleanID),
+                    "text": .string(cleanText),
+                    "operation_id": .string(operationID),
+                ]),
+                operationID: operationID
+            )
+            return .success(())
+        } catch { EventDiagnostics.failed("contact.requests.reply", error); return .failure(AppFailure.map(error)) }
+    }
     /// Whether the add-contact input is a contact card (`ramflux-card:` text or a `ramflux://contact/` link).
     static func isCard(_ value: String) -> Bool { value.hasPrefix("ramflux-card:") || value.hasPrefix("ramflux://contact/") }
     public func decide(account: String, request: String, decision: ContactDecision, operationID: String) async -> RepositoryResult<Void> {
@@ -151,6 +192,8 @@ public struct UnavailableContactsRepository: ContactsRepository {
 public extension ContactsRepository {
     func pendingMutation(account: String) async -> PendingContactMutation? { nil }
     func ownCard(account: String) async -> RepositoryResult<ContactCardExport> { .failure(.unsupported) }
+    func startOpenConversation(account: String, name: String, text: String, operationID: String) async -> RepositoryResult<String?> { .failure(.unsupported) }
+    func replyContactRequest(account: String, requestID: String, text: String, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
     func change(account: String, contact: ContactRecord, change: ContactChange, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
     /// Stateless fallback for repositories without a pager: re-reads the list and pages it by offset.
     func contactsPage(account: String, query: String, cursor: String?, limit: Int) async -> RepositoryResult<RowPage<ContactRecord>> {

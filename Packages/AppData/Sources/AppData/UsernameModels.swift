@@ -28,6 +28,26 @@ public struct UsernameStatus: Sendable, Equatable {
     }
 }
 
+/// Who may send unsolicited messages to this account (`account.reach.get` / `set`).
+public enum AccountReachMode: String, Sendable, Equatable {
+    case contactsOnly = "contacts_only"
+    case open = "open"
+}
+
+/// Open-account messaging reach mode and monotonic revision (`account.reach.get` / `set`).
+public struct AccountReachState: Sendable, Equatable {
+    public let mode: AccountReachMode
+    public let revision: UInt64
+    public init(mode: AccountReachMode, revision: UInt64) {
+        self.mode = mode; self.revision = revision
+    }
+    static func parse(_ body: JSONValue) throws -> Self {
+        guard let raw = body["mode"]?.string, let mode = AccountReachMode(rawValue: raw) else { throw AppFailure.invalidData }
+        let rev = ProxyGateway.integer(body["revision"]).flatMap { $0 >= 0 ? UInt64($0) : nil } ?? 0
+        return Self(mode: mode, revision: rev)
+    }
+}
+
 /// The result of resolving `@name` (`username.resolve`): the root to send a contact request to, and the
 /// profile the directory holds for it. `query` is the name that was looked up, with no `@`.
 public struct UsernameResolution: Sendable, Equatable {
@@ -35,14 +55,16 @@ public struct UsernameResolution: Sendable, Equatable {
     public let principal: String
     public let displayName: String?
     public let bio: String?
-    public init(query: String, principal: String, displayName: String? = nil, bio: String? = nil) {
-        self.query = query; self.principal = principal; self.displayName = displayName; self.bio = bio
+    public let reachOpen: Bool
+    public init(query: String, principal: String, displayName: String? = nil, bio: String? = nil, reachOpen: Bool = false) {
+        self.query = query; self.principal = principal; self.displayName = displayName; self.bio = bio; self.reachOpen = reachOpen
     }
     static func parse(_ body: JSONValue, query: String) throws -> Self {
         guard let principal = body["principal_id"]?.string, !principal.isEmpty else { throw AppFailure.invalidData }
         let displayName = body["profile"]?["body"]?["display_name"]?.string.flatMap { $0.isEmpty ? nil : $0 }
         let bio = body["profile"]?["body"]?["bio"]?.string.flatMap { $0.isEmpty ? nil : $0 }
-        return Self(query: query, principal: principal, displayName: displayName, bio: bio)
+        let reachOpen = body["reach"]?["policy"]?["body"]?["mode"]?.string == AccountReachMode.open.rawValue
+        return Self(query: query, principal: principal, displayName: displayName, bio: bio, reachOpen: reachOpen)
     }
 }
 

@@ -53,5 +53,11 @@ public struct SettingsState: Equatable, Sendable {
     public var avatarConflict = false
     /// True while the confirmation dialog for removing the own avatar is open.
     public var confirmingRemoveAvatar = false
+    /// Open-account messaging reach state (`account.reach.get` / `set`); nil when unavailable or not yet loaded.
+    public var accountReach: AccountReachState?
+    /// True while an `account.reach.set` update is in flight.
+    public var accountReachBusy = false
+    /// Inline failure for an open-account reach update.
+    public var accountReachFailure: AppFailure?
     public init(route: AppRoute = .settings) { self.route = route }
 }

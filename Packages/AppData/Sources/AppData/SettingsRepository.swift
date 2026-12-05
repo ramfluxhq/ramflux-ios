@@ -49,6 +49,10 @@ public protocol SettingsRepository: Sendable {
     /// Turns the app lock on or off and sets its timeout (`account.app_lock.configure`); returns the state the SDK now reports.
     /// Core asks for the account code through `credentials` only for a weakening change; a refusal is a typed `AppFailure`.
     func configureAppLock(account: String, enabled: Bool, timeoutMilliseconds: UInt64, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AppLockRecord>
+    /// Reads open-account messaging reach mode and revision (`account.reach.get`).
+    func accountReach(account: String) async -> RepositoryResult<AccountReachState>
+    /// Updates open-account messaging reach mode (`account.reach.set`).
+    func setAccountReach(account: String, mode: AccountReachMode, expectedRevision: UInt64, operationID: String) async -> RepositoryResult<AccountReachState>
 }
 public extension SettingsRepository {
     func username(account: String, operationID: String?) async -> RepositoryResult<UsernameStatus> { .failure(.unsupported) }
@@ -58,6 +62,8 @@ public extension SettingsRepository {
     }
     func appLock(account: String) async -> RepositoryResult<AppLockRecord> { .failure(.unsupported) }
     func configureAppLock(account: String, enabled: Bool, timeoutMilliseconds: UInt64, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AppLockRecord> { .failure(.unsupported) }
+    func accountReach(account: String) async -> RepositoryResult<AccountReachState> { .failure(.unsupported) }
+    func setAccountReach(account: String, mode: AccountReachMode, expectedRevision: UInt64, operationID: String) async -> RepositoryResult<AccountReachState> { .failure(.unsupported) }
 }
 public struct NativeSettingsRepository: SettingsRepository {
     private let gateway: ProxyGateway
@@ -82,6 +88,27 @@ public struct NativeSettingsRepository: SettingsRepository {
     public func configureAppLock(account: String, enabled: Bool, timeoutMilliseconds: UInt64, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AppLockRecord> {
         do { return .success(try await AppLockService(gateway: gateway, stream: updates).configure(account: account, enabled: enabled, timeoutMilliseconds: timeoutMilliseconds, credentials: credentials, operationID: operationID)) }
         catch { return .failure(AppFailure.map(error)) }
+    }
+    public func accountReach(account: String) async -> RepositoryResult<AccountReachState> {
+        do {
+            let body = try await gateway.call(.accountReachGet, account: account)
+            return .success(try AccountReachState.parse(body))
+        } catch { return .failure(AppFailure.map(error)) }
+    }
+    public func setAccountReach(account: String, mode: AccountReachMode, expectedRevision: UInt64, operationID: String) async -> RepositoryResult<AccountReachState> {
+        do {
+            let body = try await gateway.call(
+                .accountReachSet,
+                account: account,
+                body: .object([
+                    "mode": .string(mode.rawValue),
+                    "expected_revision": .number(Double(expectedRevision)),
+                    "operation_id": .string(operationID),
+                ]),
+                operationID: operationID
+            )
+            return .success(try AccountReachState.parse(body))
+        } catch { return .failure(AppFailure.map(error)) }
     }
     public func snapshot(account: String?) async -> RepositoryResult<SettingsSnapshot> {
         let savedNodes: [NodeRecord], withheld: Bool

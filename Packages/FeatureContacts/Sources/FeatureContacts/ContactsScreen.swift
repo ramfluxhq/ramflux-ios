@@ -100,6 +100,20 @@ public struct ContactsScreen: View {
                     Text(FeatureContactsStrings.format("contacts.username.found", found.text.hasPrefix("@") ? String(found.text.dropFirst()) : found.text, locale: locale)).rfFont(.body, weight: .semibold)
                     if let name = found.resolution.displayName { Text(untrusted: name) }
                     if let bio = found.resolution.bio { Text(untrusted: bio).rfFont(.caption) }
+                    if found.resolution.reachOpen {
+                        TextField(
+                            FeatureContactsStrings.text("contacts.username.openPlaceholder", locale: locale),
+                            text: Binding(get: { state.openMessage }, set: { onAction(.openMessage($0)) })
+                        )
+                        .textFieldStyle(.roundedBorder)
+                        .disabled(state.busy)
+                        .accessibilityIdentifier("contacts-open-message-input")
+                        Button(FeatureContactsStrings.text("contacts.username.sendMessage", locale: locale)) {
+                            onAction(.sendOpenMessage)
+                        }
+                        .disabled(state.busy || state.unknownMutation || state.openMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .accessibilityIdentifier("contacts-username-message")
+                    }
                     Button(FeatureContactsStrings.text("contacts.username.send", locale: locale)) { onAction(.sendUsername) }.disabled(state.busy || state.unknownMutation).accessibilityIdentifier("contacts-username-send")
                 }
             }

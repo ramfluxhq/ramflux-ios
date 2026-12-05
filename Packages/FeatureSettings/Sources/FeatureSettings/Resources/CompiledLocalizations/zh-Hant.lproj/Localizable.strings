@@ -508,6 +508,14 @@
 	<string>公開帳號與使用者名稱查詢</string>
 	<key>settings.privacy.openAccount.section</key>
 	<string>公開帳號</string>
+	<key>settings.privacy.openReach</key>
+	<string>允許知道我使用者名稱的人傳訊</string>
+	<key>settings.privacy.openReach.failed</key>
+	<string>無法更新訊息設定，請檢查後再試。</string>
+	<key>settings.privacy.openReach.off</key>
+	<string>僅已接受的聯絡人可以向你發起對話。</string>
+	<key>settings.privacy.openReach.on</key>
+	<string>任何知道你使用者名稱的人都可以向你傳送訊息請求。</string>
 	<key>settings.privacy.requests</key>
 	<string>聯絡人請求</string>
 	<key>settings.privacy.retention.label</key>

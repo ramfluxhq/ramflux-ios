@@ -96,8 +96,12 @@
 	<string>正在查找…</string>
 	<key>contacts.username.lookup</key>
 	<string>查找</string>
+	<key>contacts.username.openPlaceholder</key>
+	<string>输入消息…</string>
 	<key>contacts.username.send</key>
 	<string>发送联系人请求</string>
+	<key>contacts.username.sendMessage</key>
+	<string>发送消息</string>
 	<key>request.sentStatus</key>
 	<string>已发送请求 · %@</string>
 </dict>

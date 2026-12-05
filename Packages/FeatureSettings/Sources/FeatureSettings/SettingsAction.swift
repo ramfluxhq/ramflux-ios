@@ -23,5 +23,7 @@ public enum SettingsAction: Equatable, Sendable, CustomStringConvertible {
     case recoverNetworking, confirmRecoverNetworking
     /// Own profile avatar: upload new image bytes, open/confirm/cancel removal, or retry after revision conflict.
     case setAvatar(Data), requestRemoveAvatar, confirmRemoveAvatar, cancelRemoveAvatar, retryAvatarConflict
+    /// Toggles open-account messaging reach (`account.reach.set`).
+    case setAccountReach(open: Bool)
     public var description: String { "SettingsAction" }
 }
