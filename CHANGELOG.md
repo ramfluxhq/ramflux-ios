@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Core pin bump to `2751c90b8` (`docs/sdk-contract.json`) (iOS):
+  - Pinned Core to `2751c90b8e4c18b12c772db0b2ac16c06b42c360` (no C ABI header, operation table, or policy manifest changes) and verified `RamfluxSDKBinary.xcframework` build.
 - Core pin bump to `291f94afc` (`docs/sdk-contract.json`) (iOS):
   - Pinned Core to `291f94afc5d171bf2bf2f5e6605d95902aca8ce3` (no C ABI header, operation table, or policy manifest changes) and verified `RamfluxSDKBinary.xcframework` build.
 - Core pin bump to `6fdc02f42` (`docs/sdk-contract.json`) and built-in test node preset switch to `vd2` (iOS):
