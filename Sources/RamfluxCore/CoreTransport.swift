@@ -75,7 +75,7 @@ public final class RamfluxClient: Sendable {
     public init(transport: any CoreTransport) {
         self.transport = transport
         workers = OperationQueue(); workers.name = "org.ramflux.core.calls"
-        workers.maxConcurrentOperationCount = 4
+        workers.maxConcurrentOperationCount = 16
         lifecycleWorkers = OperationQueue(); lifecycleWorkers.name = "org.ramflux.core.lifecycle"
         lifecycleWorkers.maxConcurrentOperationCount = 1
         subscriptionWorkers = OperationQueue(); subscriptionWorkers.name = "org.ramflux.core.subscriptions"
