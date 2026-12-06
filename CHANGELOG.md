@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Core pin bump to `2e1c67523965` (`docs/sdk-contract.json`) (iOS):
+  - Pinned Core to `2e1c6752396547e4e1e6d568619fbaeebb601edf` (`cas-pin/2e1c67523965`, no C ABI header, operation table, or policy manifest changes; includes mid-call network-switch recovery and client idle DB CPU fix).
 - Core pin bump to `92225a7759c4` (`docs/sdk-contract.json`) and Always-Relay call setting (`call.settings.get`, `call.settings.set`) (iOS):
   - Pinned Core to `92225a7759c4a564a47c23d4e8699d3d541f2b4e`, regenerated `SDKOperation`, `OperationProxies`, `docs/sdk-method-policy.json`, and `Tests/CABIFixture/include/generated_methods.h` (306 bridge-allowed operations; `methodPolicySHA256` `01aa004866d6e2da894f403a421e2fb56268e2a77a1ebaf6b68087f36d8b65c7`; C header unchanged).
   - Wired `callAlwaysRelay` (`call.settings.get`) and `setCallAlwaysRelay` (`call.settings.set` with `{"always_relay": bool}`) in `SettingsRepository`, added the "Always relay calls" toggle under Settings > Privacy (default OFF, applies to the next call), updated `calls.relay_unavailable` copy for voice and video calls, and synced translations across all 6 beta locales (`en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, `es`).
