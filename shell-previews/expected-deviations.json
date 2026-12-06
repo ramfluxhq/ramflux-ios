@@ -3,7 +3,7 @@
   "boards": {
     "MOB-A01-zh-CN-light": {
       "status": "deviates",
-      "reason": "Wave 2 pass 4: redrawn to the board (header, heading, selected node card with 'change node', 'accounts on this phone' line with info button, 'device not yet authorised' row that explains why joining is unavailable, footnote, pinned unlock). Residuals: the heading and card labels sit 2-5 pt from the design because the Kit row labels use the Kit line heights (1.3/1.4) instead of the export's 1.33/1.41, which accumulates down the page; icons are the Kit 'network' and 'shield-check' glyphs at the Kit tile size. Common to every board: the status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator are the capture frame's, not the design's; the Kit button label face and size (shared with every other board) differ slightly from the design's 17 pt Noto Sans SC, so the pinned button region is listed.",
+      "reason": "Wave 2 pass 4: redrawn to the board (header, heading, selected node card with 'change node', 'accounts on this phone' line with info button, 'device not yet authorised' row that explains why joining is unavailable, footnote, pinned unlock). Residuals: the heading and card labels sit 2-5 pt from the design because the Kit row labels use the Kit line heights (1.3/1.4) instead of the export's 1.33/1.41, which accumulates down the page; icons are the Kit 'network' and 'shield-check' glyphs at the Kit tile size. Common to every board: the status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator are the capture frame's, not the design's; the Kit button label face and size (shared with every other board) differ slightly from the design's 17 pt Noto Sans SC, so the pinned button region is listed. Wave 1 UX polish: removed no-op info button on node card and aligned trailing chevron.",
       "regions": [
         {
           "rect": [
@@ -103,34 +103,26 @@
         },
         {
           "rect": [
-            72,
-            371,
-            147,
-            46
+            15,
+            364,
+            295,
+            53
           ]
         },
         {
           "rect": [
-            38,
-            381,
-            18,
-            25
-          ]
-        },
-        {
-          "rect": [
-            349,
-            386,
-            9,
-            16
+            350,
+            390,
+            8,
+            12
           ]
         },
         {
           "rect": [
             15,
-            430,
+            434,
             295,
-            19
+            15
           ]
         },
         {
