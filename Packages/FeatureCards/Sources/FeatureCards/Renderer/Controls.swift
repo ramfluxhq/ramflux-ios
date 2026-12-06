@@ -1,9 +1,47 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import SwiftUI
+import RamfluxCore
 import AppData
 import RFDesign
 import RFLocalization
+
+enum CardButtonStyleHelper {
+    struct Palette {
+        let foreground: Color
+        let fill: Color
+        let border: Color?
+    }
+
+    static func palette(variant: String, enabled: Bool, theme: RFTheme) -> Palette {
+        switch variant {
+        case "primary":
+            Palette(
+                foreground: enabled ? theme.on_primary : theme.control,
+                fill: enabled ? theme.primary : theme.surface,
+                border: nil
+            )
+        case "danger":
+            Palette(
+                foreground: enabled ? theme.on_danger : theme.control,
+                fill: enabled ? theme.danger : theme.surface,
+                border: nil
+            )
+        case "borderless":
+            Palette(
+                foreground: enabled ? theme.text : theme.control,
+                fill: .clear,
+                border: nil
+            )
+        default:
+            Palette(
+                foreground: enabled ? theme.text : theme.control,
+                fill: enabled ? theme.surface_white : theme.surface,
+                border: enabled ? theme.text : theme.surface
+            )
+        }
+    }
+}
 
 /// A Button sends `activate` only when the card is actionable; the label shows "Submitting..." while its own submit is
 /// in flight. A consumed button stays disabled until the signed update.
@@ -18,28 +56,25 @@ struct CardButtonView: View {
         let enabled = context.actionable && node.attrs["disabled"]?.bool != true
         let busy = context.phase == .submitting && context.local.pressedKey == node.key
         let label = context.tree.children(of: node.key).compactMap { $0.attrs["text"]?.string }.joined(separator: " ")
-        let primary = variant == "primary"
-        let borderless = variant == "borderless"
-        let foreground: Color = !enabled ? theme.control : (primary ? theme.on_primary : theme.text)
-        let fill: Color = borderless ? .clear : (!enabled ? theme.surface : (primary ? theme.primary : theme.surface_white))
+        let style = CardButtonStyleHelper.palette(variant: variant, enabled: enabled, theme: theme)
         Button {
             guard enabled else { return }
             context.local.pressedKey = node.key
             context.onEvent(node.key, .activate)
         } label: {
             HStack(spacing: 6) {
-                if busy { ProgressView().controlSize(.small) }
+                if busy { ProgressView().controlSize(.small).tint(style.foreground) }
                 Text(busy ? FeatureCardsStrings.text("cards.chip.submitting", locale: locale) : RFUntrustedText(label, kind: .identity).text)
                     .lineLimit(2)
             }
             .rfFont(.size(theme.size_button), weight: .medium)
-            .foregroundStyle(foreground)
+            .foregroundStyle(style.foreground)
             .padding(.horizontal, 12)
             .frame(minWidth: 64, minHeight: 44)
-            .background(fill, in: RoundedRectangle(cornerRadius: theme.radius_button))
+            .background(style.fill, in: RoundedRectangle(cornerRadius: theme.radius_button))
             .overlay {
-                if variant == "default" {
-                    RoundedRectangle(cornerRadius: theme.radius_button).strokeBorder(enabled ? theme.text : theme.surface, lineWidth: KitMetrics.stroke)
+                if let border = style.border {
+                    RoundedRectangle(cornerRadius: theme.radius_button).strokeBorder(border, lineWidth: KitMetrics.stroke)
                 }
             }
         }
@@ -117,6 +152,17 @@ private struct CardNumberKeyboard: ViewModifier {
     }
 }
 
+enum CardCheckBoxHelper {
+    enum Variant: Equatable, Sendable {
+        case checkbox
+        case toggle
+    }
+
+    static func variant(from raw: String?) -> Variant {
+        raw == "toggle" ? .toggle : .checkbox
+    }
+}
+
 struct CardCheckBoxView: View {
     let node: CardNode
     let context: CardContext
@@ -125,36 +171,162 @@ struct CardCheckBoxView: View {
     var body: some View {
         let on = node.attrs["value"]?.bool == true
         let editable = context.editable && node.attrs["disabled"]?.bool != true
+        let variant = CardCheckBoxHelper.variant(from: node.attrs["variant"]?.string)
+        let label = RFUntrustedText(node.attrs["label"]?.string ?? "", kind: .identity).text
         let errors = cardErrors(node.attrs["errors"])
         VStack(alignment: .leading, spacing: 4) {
-            Button {
-                guard editable else { return }
-                context.local.touched.insert(node.key)
-                context.onEvent(node.key, .input(.bool(!on)))
-            } label: {
+            if variant == .toggle {
                 HStack(spacing: 12) {
-                    RoundedRectangle(cornerRadius: theme.radius_xs)
-                        .fill(on ? (editable ? theme.primary : theme.control) : theme.input)
-                        .overlay {
-                            if on {
-                                KitIcon(name: "check", size: 14, tint: theme.on_primary)
-                            } else {
-                                RoundedRectangle(cornerRadius: theme.radius_xs).strokeBorder(editable ? theme.control : theme.line_strong, lineWidth: KitMetrics.stroke)
-                            }
-                        }
-                        .frame(width: 18, height: 18)
-                    Text(RFUntrustedText(node.attrs["label"]?.string ?? "", kind: .identity).text)
-                        .rfFont(.body).foregroundStyle(editable ? theme.text : theme.control)
+                    Text(verbatim: label)
+                        .rfFont(.body)
+                        .foregroundStyle(editable ? theme.text : theme.control)
                     Spacer(minLength: 0)
+                    KitSwitch(
+                        checked: on,
+                        onChecked: { next in
+                            guard editable else { return }
+                            context.local.touched.insert(node.key)
+                            context.onEvent(node.key, .input(.bool(next)))
+                        },
+                        enabled: editable,
+                        label: label
+                    )
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
+                .onTapGesture {
+                    guard editable else { return }
+                    context.local.touched.insert(node.key)
+                    context.onEvent(node.key, .input(.bool(!on)))
+                }
+            } else {
+                Button {
+                    guard editable else { return }
+                    context.local.touched.insert(node.key)
+                    context.onEvent(node.key, .input(.bool(!on)))
+                } label: {
+                    HStack(spacing: 12) {
+                        RoundedRectangle(cornerRadius: theme.radius_xs)
+                            .fill(on ? (editable ? theme.primary : theme.control) : theme.input)
+                            .overlay {
+                                if on {
+                                    KitIcon(name: "check", size: 14, tint: theme.on_primary)
+                                } else {
+                                    RoundedRectangle(cornerRadius: theme.radius_xs).strokeBorder(editable ? theme.control : theme.line_strong, lineWidth: KitMetrics.stroke)
+                                }
+                            }
+                            .frame(width: 18, height: 18)
+                        Text(verbatim: label)
+                            .rfFont(.body).foregroundStyle(editable ? theme.text : theme.control)
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!editable)
             }
-            .buttonStyle(.plain)
-            .disabled(!editable)
             if context.local.touched.contains(node.key), !errors.isEmpty {
                 ForEach(errors, id: \.self) { Text(RFUntrustedText($0, kind: .messageBody).text).rfFont(.caption).foregroundStyle(theme.danger) }
             }
+        }
+    }
+}
+
+struct CardChoiceOption: Equatable, Sendable {
+    let label: String
+    let value: String
+    let description: String?
+    let variant: String
+
+    static func parse(_ raw: [JSONValue]?) -> [CardChoiceOption] {
+        (raw ?? []).map {
+            CardChoiceOption(
+                label: $0["label"]?.string ?? "",
+                value: $0["value"]?.string ?? "",
+                description: $0["description"]?.string,
+                variant: $0["variant"]?.string ?? "default"
+            )
+        }
+    }
+}
+
+enum CardChoiceStyleHelper {
+    struct RowPalette {
+        let labelColor: Color
+        let labelWeight: Font.Weight
+        let accentColor: Color
+        let onAccentColor: Color
+        let unselectedBorder: Color
+    }
+
+    struct ChipPalette {
+        let foreground: Color
+        let fill: Color
+        let border: Color
+        let weight: Font.Weight
+    }
+
+    static func rowPalette(variant: String, editable: Bool, theme: RFTheme) -> RowPalette {
+        switch variant {
+        case "danger":
+            RowPalette(
+                labelColor: editable ? theme.danger : theme.control,
+                labelWeight: .medium,
+                accentColor: editable ? theme.danger : theme.control,
+                onAccentColor: theme.on_danger,
+                unselectedBorder: editable ? theme.danger : theme.control
+            )
+        case "primary":
+            RowPalette(
+                labelColor: editable ? theme.text : theme.control,
+                labelWeight: .semibold,
+                accentColor: editable ? theme.primary : theme.control,
+                onAccentColor: theme.on_primary,
+                unselectedBorder: editable ? theme.primary : theme.control
+            )
+        default:
+            RowPalette(
+                labelColor: editable ? theme.text : theme.control,
+                labelWeight: .regular,
+                accentColor: editable ? theme.primary : theme.control,
+                onAccentColor: theme.on_primary,
+                unselectedBorder: theme.control
+            )
+        }
+    }
+
+    static func chipPalette(variant: String, selected: Bool, editable: Bool, theme: RFTheme) -> ChipPalette {
+        if !editable {
+            return ChipPalette(
+                foreground: theme.control,
+                fill: theme.surface,
+                border: theme.line_strong,
+                weight: .regular
+            )
+        }
+        switch variant {
+        case "danger":
+            return ChipPalette(
+                foreground: selected ? theme.on_danger : theme.danger,
+                fill: selected ? theme.danger : theme.danger_bg,
+                border: theme.danger,
+                weight: .medium
+            )
+        case "primary":
+            return ChipPalette(
+                foreground: selected ? theme.on_primary : theme.text,
+                fill: selected ? theme.primary : theme.surface_white,
+                border: theme.primary,
+                weight: .semibold
+            )
+        default:
+            return ChipPalette(
+                foreground: selected ? theme.on_primary : theme.text,
+                fill: selected ? theme.primary : theme.surface_white,
+                border: selected ? theme.primary : theme.line_strong,
+                weight: .regular
+            )
         }
     }
 }
@@ -169,7 +341,7 @@ struct CardChoicePickerView: View {
     @State private var filterText = ""
 
     var body: some View {
-        let options = (node.attrs["options"]?.array ?? []).map { (label: $0["label"]?.string ?? "", value: $0["value"]?.string ?? "") }
+        let options = CardChoiceOption.parse(node.attrs["options"]?.array)
         let selected = Set((node.attrs["value"]?.array ?? []).compactMap(\.string))
         let exclusive = node.attrs["variant"]?.string == "mutuallyExclusive"
         let editable = context.editable && node.attrs["disabled"]?.bool != true
@@ -179,7 +351,9 @@ struct CardChoicePickerView: View {
         let showErrors = !errors.isEmpty && context.local.touched.contains(node.key)
         let query = filterText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let visibleOptions = query.isEmpty ? options : options.filter {
-            $0.label.lowercased().contains(query) || $0.value.lowercased().contains(query)
+            $0.label.lowercased().contains(query)
+                || $0.value.lowercased().contains(query)
+                || ($0.description?.lowercased().contains(query) ?? false)
         }
         VStack(alignment: .leading, spacing: 8) {
             Text(RFUntrustedText(node.attrs["label"]?.string ?? "", kind: .identity).text)
@@ -219,14 +393,25 @@ struct CardChoicePickerView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8, alignment: .leading)], alignment: .leading, spacing: 8) {
                     ForEach(visibleOptions, id: \.value) { option in
                         let on = selected.contains(option.value)
+                        let style = CardChoiceStyleHelper.chipPalette(variant: option.variant, selected: on, editable: editable, theme: theme)
+                        let cleanDesc = option.description.map { RFUntrustedText($0, kind: .messageBody).text } ?? ""
                         Button { choose(option.value, in: options, selected: selected, exclusive: exclusive, node: node, context: context) } label: {
-                            Text(RFUntrustedText(option.label, kind: .identity).text)
-                                .rfFont(.size(theme.size_button))
-                                .foregroundStyle(on ? theme.on_primary : theme.text)
-                                .padding(.horizontal, 12)
-                                .frame(minHeight: 40)
-                                .background(on ? theme.primary : theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_chip))
-                                .overlay { RoundedRectangle(cornerRadius: theme.radius_chip).strokeBorder(on ? theme.primary : theme.line_strong, lineWidth: KitMetrics.stroke) }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(RFUntrustedText(option.label, kind: .identity).text)
+                                    .rfFont(.size(theme.size_button), weight: style.weight)
+                                    .foregroundStyle(style.foreground)
+                                if !cleanDesc.isEmpty {
+                                    Text(verbatim: cleanDesc)
+                                        .rfFont(.caption)
+                                        .foregroundStyle(on ? style.foreground.opacity(0.85) : theme.secondary)
+                                        .lineLimit(2)
+                                }
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, cleanDesc.isEmpty ? 0 : 6)
+                            .frame(minHeight: 40)
+                            .background(style.fill, in: RoundedRectangle(cornerRadius: theme.radius_chip))
+                            .overlay { RoundedRectangle(cornerRadius: theme.radius_chip).strokeBorder(style.border, lineWidth: KitMetrics.stroke) }
                         }
                         .buttonStyle(.plain)
                         .disabled(!editable)
@@ -235,24 +420,39 @@ struct CardChoicePickerView: View {
             } else {
                 ForEach(visibleOptions, id: \.value) { option in
                     let on = selected.contains(option.value)
+                    let style = CardChoiceStyleHelper.rowPalette(variant: option.variant, editable: editable, theme: theme)
+                    let cleanDesc = option.description.map { RFUntrustedText($0, kind: .messageBody).text } ?? ""
                     Button { choose(option.value, in: options, selected: selected, exclusive: exclusive, node: node, context: context) } label: {
-                        HStack(spacing: 12) {
-                            if exclusive {
-                                Circle().strokeBorder(on ? theme.primary : theme.control, lineWidth: on ? 1.5 : KitMetrics.stroke)
-                                    .overlay { if on { Circle().fill(theme.primary).padding(5) } }
-                                    .frame(width: 18, height: 18)
-                            } else {
-                                RoundedRectangle(cornerRadius: theme.radius_xs)
-                                    .fill(on ? (editable ? theme.primary : theme.control) : theme.input)
-                                    .overlay {
-                                        if on { KitIcon(name: "check", size: 14, tint: theme.on_primary) }
-                                        else { RoundedRectangle(cornerRadius: theme.radius_xs).strokeBorder(theme.control, lineWidth: KitMetrics.stroke) }
-                                    }
-                                    .frame(width: 18, height: 18)
+                        HStack(alignment: cleanDesc.isEmpty ? .center : .top, spacing: 12) {
+                            Group {
+                                if exclusive {
+                                    Circle().strokeBorder(on ? style.accentColor : style.unselectedBorder, lineWidth: on ? 1.5 : KitMetrics.stroke)
+                                        .overlay { if on { Circle().fill(style.accentColor).padding(5) } }
+                                        .frame(width: 18, height: 18)
+                                } else {
+                                    RoundedRectangle(cornerRadius: theme.radius_xs)
+                                        .fill(on ? style.accentColor : theme.input)
+                                        .overlay {
+                                            if on { KitIcon(name: "check", size: 14, tint: style.onAccentColor) }
+                                            else { RoundedRectangle(cornerRadius: theme.radius_xs).strokeBorder(style.unselectedBorder, lineWidth: KitMetrics.stroke) }
+                                        }
+                                        .frame(width: 18, height: 18)
+                                }
                             }
-                            Text(RFUntrustedText(option.label, kind: .identity).text).rfFont(.body).foregroundStyle(editable ? theme.text : theme.control)
+                            .padding(.top, cleanDesc.isEmpty ? 0 : 2)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(RFUntrustedText(option.label, kind: .identity).text)
+                                    .rfFont(.body, weight: style.labelWeight)
+                                    .foregroundStyle(style.labelColor)
+                                if !cleanDesc.isEmpty {
+                                    Text(verbatim: cleanDesc)
+                                        .rfFont(.size(theme.size_secondary))
+                                        .foregroundStyle(editable ? theme.secondary : theme.control)
+                                }
+                            }
                             Spacer(minLength: 0)
                         }
+                        .padding(.vertical, cleanDesc.isEmpty ? 0 : 4)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
@@ -268,7 +468,7 @@ struct CardChoicePickerView: View {
         }
     }
 
-    private func choose(_ value: String, in options: [(label: String, value: String)], selected: Set<String>, exclusive: Bool,
+    private func choose(_ value: String, in options: [CardChoiceOption], selected: Set<String>, exclusive: Bool,
                         node: CardNode, context: CardContext) {
         guard context.editable else { return }
         context.local.touched.insert(node.key)

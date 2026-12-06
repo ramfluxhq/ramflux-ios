@@ -13,6 +13,10 @@ public struct RFTheme: Sendable {
     public let bubble_max: CGFloat
     public let chart_1: Color
     public let chart_2: Color
+    public let chart_3: Color
+    public let chart_4: Color
+    public let chart_5: Color
+    public let chart_6: Color
     public let column_max: CGFloat
     public let composer_min: CGFloat
     public let control: Color
@@ -104,6 +108,10 @@ public enum RFDesign {
         bubble_max: 600.0,
         chart_1: Color(.sRGB, red: 0.164705882353, green: 0.470588235294, blue: 0.839215686275, opacity: 1.000000000000),
         chart_2: Color(.sRGB, red: 0.921568627451, green: 0.407843137255, blue: 0.203921568627, opacity: 1.000000000000),
+        chart_3: Color(.sRGB, red: 0.117647058824, green: 0.541176470588, blue: 0.352941176471, opacity: 1.000000000000),
+        chart_4: Color(.sRGB, red: 0.556862745098, green: 0.266666666667, blue: 0.788235294118, opacity: 1.000000000000),
+        chart_5: Color(.sRGB, red: 0.760784313725, green: 0.094117647059, blue: 0.356862745098, opacity: 1.000000000000),
+        chart_6: Color(.sRGB, red: 0.541176470588, green: 0.427450980392, blue: 0.000000000000, opacity: 1.000000000000),
         column_max: 880.0,
         composer_min: 48.0,
         control: Color(.sRGB, red: 0.556862745098, green: 0.556862745098, blue: 0.556862745098, opacity: 1.000000000000),
@@ -194,6 +202,10 @@ public enum RFDesign {
         bubble_max: 600.0,
         chart_1: Color(.sRGB, red: 0.223529411765, green: 0.529411764706, blue: 0.898039215686, opacity: 1.000000000000),
         chart_2: Color(.sRGB, red: 0.850980392157, green: 0.349019607843, blue: 0.149019607843, opacity: 1.000000000000),
+        chart_3: Color(.sRGB, red: 0.247058823529, green: 0.709803921569, blue: 0.478431372549, opacity: 1.000000000000),
+        chart_4: Color(.sRGB, red: 0.662745098039, green: 0.454901960784, blue: 0.878431372549, opacity: 1.000000000000),
+        chart_5: Color(.sRGB, red: 0.898039215686, green: 0.376470588235, blue: 0.603921568627, opacity: 1.000000000000),
+        chart_6: Color(.sRGB, red: 0.788235294118, green: 0.635294117647, blue: 0.152941176471, opacity: 1.000000000000),
         column_max: 880.0,
         composer_min: 48.0,
         control: Color(.sRGB, red: 0.478431372549, green: 0.478431372549, blue: 0.478431372549, opacity: 1.000000000000),

@@ -143,7 +143,13 @@ struct CardTaskView: View {
 
     var body: some View {
         let status = node.attrs["status"]?.string ?? "pending"
-        let steps = (node.attrs["steps"]?.array ?? []).map { (status: $0["status"]?.string ?? "pending", text: $0["text"]?.string ?? "") }
+        let steps = (node.attrs["steps"]?.array ?? []).map {
+            CardTaskStep(
+                status: $0["status"]?.string ?? "pending",
+                text: $0["text"]?.string ?? "",
+                detail: $0["detail"]?.string
+            )
+        }
         let completed = steps.filter { $0.status == "completed" }.count
         let progress = node.attrs["progress"]?.cardInt
         let owner = RFUntrustedText(node.attrs["owner"]?.string ?? "", kind: .identity).text
@@ -163,10 +169,14 @@ struct CardTaskView: View {
                 ProgressView().progressViewStyle(.linear).tint(theme.primary)
             }
             if steps.count <= 3 {
-                ForEach(Array(steps.enumerated()), id: \.offset) { _, step in CardStepRow(status: step.status, text: step.text) }
+                ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+                    CardStepRow(status: step.status, text: step.text, detail: step.detail)
+                }
             } else {
                 DisclosureGroup(FeatureCardsStrings.format("cards.task.steps", completed, steps.count, locale: locale)) {
-                    ForEach(Array(steps.enumerated()), id: \.offset) { _, step in CardStepRow(status: step.status, text: step.text) }
+                    ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+                        CardStepRow(status: step.status, text: step.text, detail: step.detail)
+                    }
                 }
                 .rfFont(.size(theme.size_secondary))
             }
@@ -186,17 +196,44 @@ struct CardTaskView: View {
     }
 }
 
+struct CardTaskStep: Equatable, Sendable {
+    let status: String
+    let text: String
+    let detail: String?
+
+    static func parse(_ raw: [JSONValue]?) -> [CardTaskStep] {
+        (raw ?? []).map {
+            CardTaskStep(
+                status: $0["status"]?.string ?? "pending",
+                text: $0["text"]?.string ?? "",
+                detail: $0["detail"]?.string
+            )
+        }
+    }
+}
+
 private struct CardStepRow: View {
     let status: String
     let text: String
+    let detail: String?
     @Environment(\.rfTheme) private var theme
 
     var body: some View {
-        HStack(spacing: 8) {
-            glyph.frame(width: 14, height: 14)
-            Text(RFUntrustedText(text, kind: .identity).text)
-                .rfFont(.size(theme.size_secondary), weight: status == "running" ? .semibold : .regular)
-                .foregroundStyle(status == "running" ? theme.text : theme.secondary)
+        let cleanDetail = detail.map { RFUntrustedText($0, kind: .messageBody).text } ?? ""
+        HStack(alignment: .top, spacing: 8) {
+            glyph
+                .frame(width: 14, height: 14)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(RFUntrustedText(text, kind: .identity).text)
+                    .rfFont(.size(theme.size_secondary), weight: status == "running" ? .semibold : .regular)
+                    .foregroundStyle(status == "running" ? theme.text : theme.secondary)
+                if !cleanDetail.isEmpty {
+                    Text(verbatim: cleanDetail)
+                        .rfFont(.caption)
+                        .foregroundStyle(theme.secondary)
+                }
+            }
         }
         .frame(minHeight: 28, alignment: .leading)
     }
@@ -271,6 +308,89 @@ enum CardChartMath {
         return stripTrailingZero(String(format: "%.1f", value))
     }
 
+    /// A computed slice of a pie or donut chart.
+    struct PieSlice: Equatable, Sendable {
+        let index: Int
+        let label: String
+        let value: Double
+        let share: Double
+        let startAngle: Double
+        let endAngle: Double
+        let tone: Int
+    }
+
+    /// Resolves a series or slice palette tone (1...6), falling back to `1 + index % 6`.
+    static func resolveTone(_ tone: Int?, fallbackIndex: Int) -> Int {
+        if let tone, (1...6).contains(tone) {
+            return tone
+        }
+        return 1 + (abs(fallbackIndex) % 6)
+    }
+
+    /// Maps a resolved tone (1...6) to the corresponding theme chart color token.
+    static func color(forTone tone: Int, theme: RFTheme) -> Color {
+        switch tone {
+        case 1: theme.chart_1
+        case 2: theme.chart_2
+        case 3: theme.chart_3
+        case 4: theme.chart_4
+        case 5: theme.chart_5
+        default: theme.chart_6
+        }
+    }
+
+    /// Computes positive pie/donut slices starting at -pi/2 (12 o'clock) clockwise.
+    static func pieSlices(points: [(label: String, value: Double)], scale: Double) -> (slices: [PieSlice], total: Double) {
+        let safeScale = max(scale, 1)
+        let scaled = points.map { (label: $0.label, value: max(0, $0.value) / safeScale) }
+        let total = scaled.reduce(0.0) { $0 + ($1.value.isFinite ? $1.value : 0) }
+        guard total > 0, total.isFinite else { return ([], 0) }
+        var angle = -Double.pi / 2.0
+        var slices: [PieSlice] = []
+        for (idx, entry) in scaled.enumerated() where entry.value > 0 && entry.value.isFinite {
+            let share = entry.value / total
+            let sweep = share * 2.0 * Double.pi
+            slices.append(
+                PieSlice(
+                    index: idx,
+                    label: entry.label,
+                    value: entry.value,
+                    share: share,
+                    startAngle: angle,
+                    endAngle: angle + sweep,
+                    tone: resolveTone(nil, fallbackIndex: idx)
+                )
+            )
+            angle += sweep
+        }
+        return (slices, total)
+    }
+
+    /// Returns the slice index hit by a tap point inside the pie or donut ring, or nil if outside.
+    static func pieSliceIndex(
+        at point: CGPoint,
+        center: CGPoint,
+        outerRadius: CGFloat,
+        innerRadius: CGFloat,
+        slices: [PieSlice]
+    ) -> Int? {
+        guard !slices.isEmpty, outerRadius > 0 else { return nil }
+        let dx = Double(point.x - center.x)
+        let dy = Double(point.y - center.y)
+        let dist = hypot(dx, dy)
+        guard dist >= Double(innerRadius), dist <= Double(outerRadius) else { return nil }
+        var angle = atan2(dy, dx)
+        if angle < -Double.pi / 2.0 {
+            angle += 2.0 * Double.pi
+        }
+        for slice in slices {
+            if angle >= slice.startAngle && angle <= slice.endAngle {
+                return slice.index
+            }
+        }
+        return slices.last?.index
+    }
+
     /// Computes the nearest X point index for a horizontal gesture position.
     static func nearestIndex(x: CGFloat, width: CGFloat, count: Int) -> Int? {
         guard count > 0, width > 0 else { return nil }
@@ -284,7 +404,7 @@ enum CardChartMath {
     }
 }
 
-/// A line or bar chart with Y-axis tick labels, nice bounds, interactive tap/drag readout,
+/// A line, bar, pie, or donut chart with 6-tone palette, nice bounds, interactive tap/drag readout,
 /// x labels (at most four) and a complete table alternative.
 struct CardChartView: View {
     let node: CardNode
@@ -294,15 +414,226 @@ struct CardChartView: View {
     @State private var selectedIndex: Int?
 
     var body: some View {
-        let series = (node.attrs["series"]?.array ?? []).map { row in
-            CardSeries(label: row["label"]?.string ?? "",
-                       points: (row["points"]?.array ?? []).map { (label: $0["label"]?.string ?? "", value: $0["value"]?.cardDouble ?? 0) })
+        let series = (node.attrs["series"]?.array ?? []).prefix(6).enumerated().map { idx, row in
+            CardSeries(
+                label: row["label"]?.string ?? "",
+                tone: CardChartMath.resolveTone(row["tone"]?.cardInt, fallbackIndex: idx),
+                points: Array((row["points"]?.array ?? []).prefix(32)).map {
+                    (label: $0["label"]?.string ?? "", value: $0["value"]?.cardDouble ?? 0)
+                }
+            )
         }
         let scale = max(node.attrs["scale"]?.cardDouble ?? 1, 1)
         let unit = RFUntrustedText(node.attrs["unit"]?.string ?? "", kind: .identity).text
-        let bars = node.attrs["kind"]?.string == "bar"
+        let kind = node.attrs["kind"]?.string ?? "line"
+        let isPie = kind == "pie" || kind == "donut"
+        let isDonut = kind == "donut"
+        let bars = kind == "bar"
         let count = series.map { $0.points.count }.max() ?? 0
         let table = context.local.tableMode.contains(node.key)
+
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(verbatim: unit).rfFont(.caption).foregroundStyle(theme.secondary)
+                Spacer(minLength: 0)
+                Button {
+                    selectedIndex = nil
+                    if table { context.local.tableMode.remove(node.key) } else { context.local.tableMode.insert(node.key) }
+                } label: {
+                    Image(systemName: table ? (isPie ? "chart.pie" : "chart.xyaxis.line") : "tablecells")
+                        .foregroundStyle(theme.secondary)
+                        .frame(width: 32, height: 32)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(FeatureCardsStrings.text(table ? "cards.chart.chart" : "cards.chart.table", locale: locale)))
+            }
+            if count == 0 {
+                Text(FeatureCardsStrings.text("cards.chart.empty", locale: locale)).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 96)
+            } else if table {
+                CardChartTable(series: series, scale: scale)
+            } else if isPie {
+                pieBody(points: series.first?.points ?? [], scale: scale, unit: unit, isDonut: isDonut)
+            } else {
+                cartesianBody(series: series, scale: scale, unit: unit, bars: bars, count: count)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func pieBody(points: [(label: String, value: Double)], scale: Double, unit: String, isDonut: Bool) -> some View {
+        let computed = CardChartMath.pieSlices(points: points, scale: scale)
+        let slices = computed.slices
+        let total = computed.total
+        let activeSlice = selectedIndex.flatMap { idx in slices.first { $0.index == idx } }
+
+        if slices.isEmpty {
+            Text(FeatureCardsStrings.text("cards.chart.empty", locale: locale))
+                .rfFont(.size(theme.size_secondary))
+                .foregroundStyle(theme.secondary)
+                .frame(maxWidth: .infinity, minHeight: 96)
+        } else {
+            if let activeSlice {
+                let pct = Int((activeSlice.share * 100).rounded())
+                Button {
+                    selectedIndex = nil
+                } label: {
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(CardChartMath.color(forTone: activeSlice.tone, theme: theme))
+                            .frame(width: 8, height: 8)
+                        Text(RFUntrustedText(activeSlice.label, kind: .identity).text)
+                            .rfFont(.caption, weight: .semibold)
+                            .foregroundStyle(theme.text)
+                            .lineLimit(1)
+                        Text(activeSlice.value, format: .number.locale(context.formatLocale))
+                            .rfFont(.caption, weight: .semibold)
+                            .monospacedDigit()
+                            .foregroundStyle(theme.text)
+                        if !unit.isEmpty {
+                            Text(verbatim: unit)
+                                .rfFont(.caption)
+                                .foregroundStyle(theme.secondary)
+                        }
+                        Text(verbatim: "(\(pct)%)")
+                            .rfFont(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(theme.secondary)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(theme.surface, in: Capsule())
+                    .overlay { Capsule().strokeBorder(theme.line, lineWidth: KitMetrics.stroke) }
+                }
+                .buttonStyle(.plain)
+            }
+
+            GeometryReader { proxy in
+                let size = proxy.size
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                let outerRadius = max(min(size.width, size.height) / 2 - 8, 12)
+                let innerRadius: CGFloat = isDonut ? outerRadius * 0.58 : 0
+
+                ZStack {
+                    Canvas { gc, canvasSize in
+                        let c = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+                        let baseOuter = max(min(canvasSize.width, canvasSize.height) / 2 - 8, 12)
+                        let inner: CGFloat = isDonut ? baseOuter * 0.58 : 0
+
+                        for slice in slices {
+                            let isSelected = activeSlice?.index == slice.index
+                            let dimmed = activeSlice != nil && !isSelected
+                            let outer = isSelected ? baseOuter + 3 : baseOuter
+                            let color = CardChartMath.color(forTone: slice.tone, theme: theme)
+                            var path = Path()
+                            if slices.count == 1 {
+                                path.addEllipse(in: CGRect(x: c.x - outer, y: c.y - outer, width: outer * 2, height: outer * 2))
+                                if isDonut {
+                                    path.addEllipse(in: CGRect(x: c.x - inner, y: c.y - inner, width: inner * 2, height: inner * 2))
+                                }
+                                gc.fill(path, with: .color(color.opacity(dimmed ? 0.45 : 0.96)), style: FillStyle(eoFill: true))
+                            } else {
+                                let start = Angle(radians: slice.startAngle)
+                                let end = Angle(radians: slice.endAngle)
+                                if isDonut {
+                                    path.addArc(center: c, radius: outer, startAngle: start, endAngle: end, clockwise: false)
+                                    path.addArc(center: c, radius: inner, startAngle: end, endAngle: start, clockwise: true)
+                                    path.closeSubpath()
+                                } else {
+                                    path.move(to: c)
+                                    path.addArc(center: c, radius: outer, startAngle: start, endAngle: end, clockwise: false)
+                                    path.closeSubpath()
+                                }
+                                gc.fill(path, with: .color(color.opacity(dimmed ? 0.45 : 0.96)))
+                                gc.stroke(path, with: .color(theme.surface_white), lineWidth: 1.5)
+                            }
+                        }
+                    }
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onEnded { gesture in
+                                let hit = CardChartMath.pieSliceIndex(
+                                    at: gesture.location,
+                                    center: center,
+                                    outerRadius: outerRadius + 4,
+                                    innerRadius: innerRadius,
+                                    slices: slices
+                                )
+                                if hit == selectedIndex {
+                                    selectedIndex = nil
+                                } else {
+                                    selectedIndex = hit
+                                }
+                            }
+                    )
+
+                    if isDonut {
+                        VStack(spacing: 1) {
+                            let centerValue = activeSlice?.value ?? total
+                            Text(verbatim: CardChartMath.formatAxisNumber(centerValue))
+                                .rfFont(.size(theme.size_subheading), weight: .semibold)
+                                .monospacedDigit()
+                                .foregroundStyle(theme.text)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            if let activeSlice {
+                                Text(verbatim: "\(Int((activeSlice.share * 100).rounded()))%")
+                                    .rfFont(.caption)
+                                    .monospacedDigit()
+                                    .foregroundStyle(theme.secondary)
+                            } else if !unit.isEmpty {
+                                Text(verbatim: unit)
+                                    .rfFont(.caption)
+                                    .foregroundStyle(theme.secondary)
+                                    .lineLimit(1)
+                            }
+                        }
+                        .frame(maxWidth: innerRadius * 1.6)
+                        .allowsHitTesting(false)
+                    }
+                }
+            }
+            .frame(height: 164)
+
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(slices, id: \.index) { slice in
+                    let isSelected = activeSlice?.index == slice.index
+                    let pct = Int((slice.share * 100).rounded())
+                    Button {
+                        selectedIndex = isSelected ? nil : slice.index
+                    } label: {
+                        HStack(spacing: 8) {
+                            Circle()
+                                .fill(CardChartMath.color(forTone: slice.tone, theme: theme))
+                                .frame(width: 8, height: 8)
+                            Text(RFUntrustedText(slice.label, kind: .identity).text)
+                                .rfFont(.caption, weight: isSelected ? .semibold : .regular)
+                                .foregroundStyle(isSelected ? theme.text : theme.secondary)
+                                .lineLimit(1)
+                            Spacer(minLength: 4)
+                            Text(slice.value, format: .number.locale(context.formatLocale))
+                                .rfFont(.caption, weight: isSelected ? .semibold : .regular)
+                                .monospacedDigit()
+                                .foregroundStyle(theme.text)
+                            Text(verbatim: "\(pct)%")
+                                .rfFont(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(theme.secondary)
+                                .frame(minWidth: 34, alignment: .trailing)
+                        }
+                        .padding(.vertical, 2)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func cartesianBody(series: [CardSeries], scale: Double, unit: String, bars: Bool, count: Int) -> some View {
         let activeIndex = selectedIndex.flatMap { $0 < count ? $0 : nil }
         let scaledValues = series.flatMap { $0.points.map { $0.value / scale } }
         let bounds = CardChartMath.bounds(values: scaledValues)
@@ -315,149 +646,128 @@ struct CardChartView: View {
         let topPad: CGFloat = 16
         let bottomPad: CGFloat = 6
 
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(verbatim: unit).rfFont(.caption).foregroundStyle(theme.secondary)
-                Spacer(minLength: 0)
-                Button {
-                    selectedIndex = nil
-                    if table { context.local.tableMode.remove(node.key) } else { context.local.tableMode.insert(node.key) }
-                } label: {
-                    Image(systemName: table ? "chart.xyaxis.line" : "tablecells").foregroundStyle(theme.secondary).frame(width: 32, height: 32)
+        headerStrip(series: series, scale: scale, unit: unit, activeIndex: activeIndex)
+
+        HStack(alignment: .top, spacing: 6) {
+            VStack(alignment: .trailing, spacing: 0) {
+                ForEach(Array(yTicks.enumerated()), id: \.offset) { idx, tick in
+                    Text(verbatim: CardChartMath.formatAxisNumber(tick))
+                        .rfFont(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(theme.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    if idx < yTicks.count - 1 { Spacer(minLength: 0) }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(FeatureCardsStrings.text(table ? "cards.chart.chart" : "cards.chart.table", locale: locale)))
             }
-            if count == 0 {
-                Text(FeatureCardsStrings.text("cards.chart.empty", locale: locale)).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 96)
-            } else if table {
-                CardChartTable(series: series, scale: scale)
-            } else {
-                headerStrip(series: series, scale: scale, unit: unit, activeIndex: activeIndex)
+            .frame(width: yAxisWidth, height: canvasHeight, alignment: .trailing)
+            .padding(.top, max(0, topPad - 7))
+            .padding(.bottom, max(0, bottomPad - 7))
 
-                HStack(alignment: .top, spacing: 6) {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        ForEach(Array(yTicks.enumerated()), id: \.offset) { idx, tick in
-                            Text(verbatim: CardChartMath.formatAxisNumber(tick))
-                                .rfFont(.caption)
-                                .monospacedDigit()
-                                .foregroundStyle(theme.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                            if idx < yTicks.count - 1 { Spacer(minLength: 0) }
+            GeometryReader { proxy in
+                Canvas { gc, size in
+                    let plotTop = topPad
+                    let plotHeight = max(size.height - topPad - bottomPad, 1)
+                    let yAt: (Double) -> CGFloat = { value in
+                        plotTop + plotHeight * CGFloat(1 - (value - bounds.min) / span)
+                    }
+
+                    for (tickIdx, tickVal) in yTicks.enumerated() {
+                        let y = plotTop + plotHeight * CGFloat(tickIdx) / 4.0
+                        var grid = Path()
+                        grid.move(to: CGPoint(x: 0, y: y))
+                        grid.addLine(to: CGPoint(x: size.width, y: y))
+                        let isBaseline = abs(tickVal) < 1e-9 || tickIdx == yTicks.count - 1
+                        let style = StrokeStyle(lineWidth: 1, dash: isBaseline ? [] : [3, 3])
+                        gc.stroke(grid, with: .color(theme.line), style: style)
+                    }
+
+                    let pitch = count > 0 ? size.width / CGFloat(count) : size.width
+
+                    if let activeIndex {
+                        let guideX = (CGFloat(activeIndex) + 0.5) * pitch
+                        var guide = Path()
+                        guide.move(to: CGPoint(x: guideX, y: plotTop))
+                        guide.addLine(to: CGPoint(x: guideX, y: plotTop + plotHeight))
+                        gc.stroke(guide, with: .color(theme.line_strong.opacity(0.65)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    }
+
+                    for (index, item) in series.enumerated() {
+                        let color = CardChartMath.color(forTone: item.tone, theme: theme)
+                        let points = item.points.enumerated().map { position, point in
+                            (position: position, value: point.value / scale,
+                             pt: CGPoint(x: (CGFloat(position) + 0.5) * pitch, y: yAt(point.value / scale)))
+                        }
+                        if bars {
+                            let seriesCount = max(series.count, 1)
+                            let innerW = min(pitch * 0.78, CGFloat(seriesCount) * 28)
+                            let barGap: CGFloat = seriesCount > 1 && innerW > CGFloat(seriesCount) * 4 ? 1.5 : 0
+                            let barW = max(2, (innerW - barGap * CGFloat(seriesCount - 1)) / CGFloat(seriesCount))
+                            let baseY = yAt(max(bounds.min, 0))
+                            for entry in points {
+                                let groupLeft = (CGFloat(entry.position) + 0.5) * pitch - innerW / 2
+                                let x = groupLeft + CGFloat(index) * (barW + barGap)
+                                let topY = min(entry.pt.y, baseY)
+                                let barH = max(2, abs(baseY - entry.pt.y))
+                                let rect = CGRect(x: x, y: topY, width: barW, height: barH)
+                                let upward = entry.value >= 0
+                                let cornerRadius = min(4, barW / 2, barH / 2)
+                                let radii = RectangleCornerRadii(
+                                    topLeading: upward ? cornerRadius : 0,
+                                    bottomLeading: upward ? 0 : cornerRadius,
+                                    bottomTrailing: upward ? 0 : cornerRadius,
+                                    topTrailing: upward ? cornerRadius : 0
+                                )
+                                let dimmed = activeIndex != nil && activeIndex != entry.position
+                                gc.fill(Path(roundedRect: rect, cornerRadii: radii), with: .color(color.opacity(dimmed ? 0.45 : 0.94)))
+                                if seriesCount == 1, count <= 8 {
+                                    let labelText = Text(verbatim: CardChartMath.formatAxisNumber(entry.value))
+                                        .font(.system(size: 10).monospacedDigit())
+                                        .foregroundStyle(theme.secondary)
+                                    gc.draw(labelText, at: CGPoint(x: x + barW / 2, y: max(7, topY - 8)), anchor: .center)
+                                }
+                            }
+                        } else if let first = points.first {
+                            var path = Path()
+                            path.move(to: first.pt)
+                            for entry in points.dropFirst() { path.addLine(to: entry.pt) }
+                            let dash: [CGFloat] = index == 0 ? [] : (index % 2 == 1 ? [4, 3] : [2, 2])
+                            gc.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: dash))
+                            let baseRadius: CGFloat = count > 16 ? 2.0 : 3.25
+                            for entry in points {
+                                let isSelected = activeIndex == entry.position
+                                let radius: CGFloat = isSelected ? 4.75 : baseRadius
+                                let circleRect = CGRect(x: entry.pt.x - radius, y: entry.pt.y - radius, width: radius * 2, height: radius * 2)
+                                let circle = Path(ellipseIn: circleRect)
+                                gc.fill(circle, with: .color(theme.surface_white))
+                                gc.stroke(circle, with: .color(color), lineWidth: count > 16 && !isSelected ? 1.5 : 2)
+                            }
                         }
                     }
-                    .frame(width: yAxisWidth, height: canvasHeight, alignment: .trailing)
-                    .padding(.top, max(0, topPad - 7))
-                    .padding(.bottom, max(0, bottomPad - 7))
-
-                    GeometryReader { proxy in
-                        Canvas { gc, size in
-                            let plotTop = topPad
-                            let plotHeight = max(size.height - topPad - bottomPad, 1)
-                            let yAt: (Double) -> CGFloat = { value in
-                                plotTop + plotHeight * CGFloat(1 - (value - bounds.min) / span)
-                            }
-
-                            for (tickIdx, tickVal) in yTicks.enumerated() {
-                                let y = plotTop + plotHeight * CGFloat(tickIdx) / 4.0
-                                var grid = Path()
-                                grid.move(to: CGPoint(x: 0, y: y))
-                                grid.addLine(to: CGPoint(x: size.width, y: y))
-                                let isBaseline = abs(tickVal) < 1e-9 || tickIdx == yTicks.count - 1
-                                let style = StrokeStyle(lineWidth: 1, dash: isBaseline ? [] : [3, 3])
-                                gc.stroke(grid, with: .color(theme.line), style: style)
-                            }
-
-                            let pitch = count > 0 ? size.width / CGFloat(count) : size.width
-
-                            if let activeIndex {
-                                let guideX = (CGFloat(activeIndex) + 0.5) * pitch
-                                var guide = Path()
-                                guide.move(to: CGPoint(x: guideX, y: plotTop))
-                                guide.addLine(to: CGPoint(x: guideX, y: plotTop + plotHeight))
-                                gc.stroke(guide, with: .color(theme.line_strong.opacity(0.65)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                            }
-
-                            for (index, item) in series.enumerated() {
-                                let color = index == 0 ? theme.chart_1 : theme.chart_2
-                                let points = item.points.enumerated().map { position, point in
-                                    (position: position, value: point.value / scale,
-                                     pt: CGPoint(x: (CGFloat(position) + 0.5) * pitch, y: yAt(point.value / scale)))
-                                }
-                                if bars {
-                                    let seriesCount = max(series.count, 1)
-                                    let innerW = min(pitch * 0.72, CGFloat(seriesCount) * 28)
-                                    let barGap: CGFloat = seriesCount > 1 ? 2 : 0
-                                    let barW = max(6, (innerW - barGap * CGFloat(seriesCount - 1)) / CGFloat(seriesCount))
-                                    let baseY = yAt(max(bounds.min, 0))
-                                    for entry in points {
-                                        let groupLeft = (CGFloat(entry.position) + 0.5) * pitch - innerW / 2
-                                        let x = groupLeft + CGFloat(index) * (barW + barGap)
-                                        let topY = min(entry.pt.y, baseY)
-                                        let barH = max(2, abs(baseY - entry.pt.y))
-                                        let rect = CGRect(x: x, y: topY, width: barW, height: barH)
-                                        let upward = entry.value >= 0
-                                        let cornerRadius = min(4, barW / 2, barH / 2)
-                                        let radii = RectangleCornerRadii(
-                                            topLeading: upward ? cornerRadius : 0,
-                                            bottomLeading: upward ? 0 : cornerRadius,
-                                            bottomTrailing: upward ? 0 : cornerRadius,
-                                            topTrailing: upward ? cornerRadius : 0
-                                        )
-                                        let dimmed = activeIndex != nil && activeIndex != entry.position
-                                        gc.fill(Path(roundedRect: rect, cornerRadii: radii), with: .color(color.opacity(dimmed ? 0.45 : 0.94)))
-                                        if seriesCount == 1, count <= 8 {
-                                            let labelText = Text(verbatim: CardChartMath.formatAxisNumber(entry.value))
-                                                .font(.system(size: 10).monospacedDigit())
-                                                .foregroundStyle(theme.secondary)
-                                            gc.draw(labelText, at: CGPoint(x: x + barW / 2, y: max(7, topY - 8)), anchor: .center)
-                                        }
-                                    }
-                                } else if let first = points.first {
-                                    var path = Path()
-                                    path.move(to: first.pt)
-                                    for entry in points.dropFirst() { path.addLine(to: entry.pt) }
-                                    let dash: [CGFloat] = index == 0 ? [] : [4, 3]
-                                    gc.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2.25, lineCap: .round, lineJoin: .round, dash: dash))
-                                    for entry in points {
-                                        let isSelected = activeIndex == entry.position
-                                        let radius: CGFloat = isSelected ? 5 : 3.25
-                                        let circleRect = CGRect(x: entry.pt.x - radius, y: entry.pt.y - radius, width: radius * 2, height: radius * 2)
-                                        let circle = Path(ellipseIn: circleRect)
-                                        gc.fill(circle, with: .color(theme.surface_white))
-                                        gc.stroke(circle, with: .color(color), lineWidth: 2)
-                                    }
-                                }
-                            }
+                }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { gesture in
+                            selectedIndex = CardChartMath.nearestIndex(x: gesture.location.x, width: proxy.size.width, count: count)
                         }
-                        .contentShape(Rectangle())
-                        .gesture(
-                            DragGesture(minimumDistance: 0)
-                                .onChanged { gesture in
-                                    selectedIndex = CardChartMath.nearestIndex(x: gesture.location.x, width: proxy.size.width, count: count)
-                                }
-                        )
-                    }
-                    .frame(height: canvasHeight)
-                }
+                )
+            }
+            .frame(height: canvasHeight)
+        }
 
-                let labels = series.first?.points.map(\.label) ?? []
-                HStack {
-                    ForEach(Array(xLabels(labels).enumerated()), id: \.offset) { _, label in
-                        Text(RFUntrustedText(label, kind: .identity).text)
-                            .rfFont(.caption)
-                            .monospacedDigit()
-                            .foregroundStyle(theme.secondary)
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                .padding(.leading, yAxisWidth + 6)
+        let labels = series.first?.points.map(\.label) ?? []
+        HStack {
+            ForEach(Array(xLabels(labels).enumerated()), id: \.offset) { _, label in
+                Text(RFUntrustedText(label, kind: .identity).text)
+                    .rfFont(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(theme.secondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, yAxisWidth + 6)
     }
 
     @ViewBuilder
@@ -474,10 +784,10 @@ struct CardChartView: View {
                                 .rfFont(.caption, weight: .semibold)
                                 .foregroundStyle(theme.text)
                         }
-                        ForEach(Array(series.enumerated()), id: \.offset) { index, item in
+                        ForEach(Array(series.enumerated()), id: \.offset) { _, item in
                             if let point = item.points[safe: activeIndex] {
                                 HStack(spacing: 5) {
-                                    Circle().fill(index == 0 ? theme.chart_1 : theme.chart_2).frame(width: 8, height: 8)
+                                    Circle().fill(CardChartMath.color(forTone: item.tone, theme: theme)).frame(width: 8, height: 8)
                                     if series.count > 1, !item.label.isEmpty {
                                         Text(RFUntrustedText(item.label, kind: .identity).text)
                                             .rfFont(.caption)
@@ -504,16 +814,18 @@ struct CardChartView: View {
             }
             .buttonStyle(.plain)
         } else {
-            HStack(spacing: 16) {
-                ForEach(Array(series.enumerated()), id: \.offset) { index, item in
-                    HStack(spacing: 7) {
-                        Circle().fill(index == 0 ? theme.chart_1 : theme.chart_2).frame(width: 8, height: 8)
-                        Text(RFUntrustedText(item.label, kind: .identity).text).rfFont(.caption).foregroundStyle(theme.secondary)
-                        if let last = item.points.last {
-                            Text(last.value / scale, format: .number.locale(context.formatLocale))
-                                .rfFont(.caption)
-                                .monospacedDigit()
-                                .foregroundStyle(theme.text)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 14) {
+                    ForEach(Array(series.enumerated()), id: \.offset) { _, item in
+                        HStack(spacing: 6) {
+                            Circle().fill(CardChartMath.color(forTone: item.tone, theme: theme)).frame(width: 8, height: 8)
+                            Text(RFUntrustedText(item.label, kind: .identity).text).rfFont(.caption).foregroundStyle(theme.secondary)
+                            if let last = item.points.last {
+                                Text(last.value / scale, format: .number.locale(context.formatLocale))
+                                    .rfFont(.caption)
+                                    .monospacedDigit()
+                                    .foregroundStyle(theme.text)
+                            }
                         }
                     }
                 }
@@ -530,6 +842,7 @@ struct CardChartView: View {
 
 private struct CardSeries {
     let label: String
+    let tone: Int
     let points: [(label: String, value: Double)]
 }
 
@@ -590,6 +903,25 @@ enum CardTableHelper {
             RFUntrustedText(text, kind: .messageBody).text
         default:
             ""
+        }
+    }
+
+    static func columnAlignment(_ align: String?, numericColumn: Bool) -> Alignment {
+        switch align {
+        case "start": .leading
+        case "center": .center
+        case "end": .trailing
+        default: numericColumn ? .trailing : .leading
+        }
+    }
+
+    static func parseColumns(_ raw: [JSONValue]?) -> [CardTableColumn] {
+        (raw ?? []).prefix(6).map {
+            CardTableColumn(
+                key: $0["key"]?.string ?? "",
+                label: $0["label"]?.string ?? "",
+                align: $0["align"]?.string
+            )
         }
     }
 
@@ -680,8 +1012,15 @@ enum CardTableHelper {
     }
 }
 
-/// An interactive table of up to four columns and up to 16 rows with client-side sorting,
-/// local search filtering, CSV copy export, horizontal scroll, and an expand toggle past 8 rows.
+struct CardTableColumn: Equatable, Sendable {
+    let key: String
+    let label: String
+    let align: String?
+}
+
+/// An interactive table of up to six columns and up to 16 rows with client-side sorting,
+/// local search filtering, explicit column alignment, CSV copy export, horizontal scroll,
+/// and an expand toggle past 8 rows.
 struct CardTableView: View {
     let node: CardNode
     @Environment(\.rfTheme) private var theme
@@ -695,7 +1034,8 @@ struct CardTableView: View {
     @State private var resetTask: Task<Void, Never>?
 
     var body: some View {
-        let columns = (node.attrs["columns"]?.array ?? []).map { $0["label"]?.string ?? "" }
+        let columns = CardTableHelper.parseColumns(node.attrs["columns"]?.array)
+        let columnLabels = columns.map(\.label)
         let rows = (node.attrs["rows"]?.array ?? []).map { ($0["cells"]?.array ?? []) }
         let showSearch = rows.count > 3
         let processed = CardTableHelper.filterAndSort(
@@ -743,7 +1083,7 @@ struct CardTableView: View {
                     if !rows.isEmpty {
                         let copyLabel = FeatureCardsStrings.text(copied ? "cards.table.copied" : "cards.table.copyCsv", locale: locale)
                         Button {
-                            let csv = CardTableHelper.csv(columns: columns, rows: processed, locale: locale)
+                            let csv = CardTableHelper.csv(columns: columnLabels, rows: processed, locale: locale)
                             copyToPasteboard(csv)
                             copied = true
                             copyTrigger += 1
@@ -777,26 +1117,26 @@ struct CardTableView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
                     GridRow {
-                        ForEach(Array(columns.enumerated()), id: \.offset) { colIndex, label in
-                            let isNumeric = numericCols.contains(colIndex)
+                        ForEach(Array(columns.enumerated()), id: \.offset) { colIndex, column in
+                            let alignment = CardTableHelper.columnAlignment(column.align, numericColumn: numericCols.contains(colIndex))
                             let isActive = sortColumn == colIndex
                             Button {
                                 toggleSort(colIndex)
                             } label: {
                                 HStack(spacing: 4) {
-                                    if isNumeric { Spacer(minLength: 0) }
-                                    Text(RFUntrustedText(label, kind: .identity).text)
+                                    if alignment == .trailing || alignment == .center { Spacer(minLength: 0) }
+                                    Text(RFUntrustedText(column.label, kind: .identity).text)
                                         .rfFont(.size(theme.size_meta), weight: .semibold)
                                         .foregroundStyle(isActive ? theme.text : theme.secondary)
                                         .lineLimit(1)
                                     if isActive {
                                         KitIcon(name: sortDirection == .ascending ? "arrow-up" : "arrow-down", size: 11, tint: theme.primary)
                                     }
-                                    if !isNumeric { Spacer(minLength: 0) }
+                                    if alignment == .leading || alignment == .center { Spacer(minLength: 0) }
                                 }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 8)
-                                .frame(minWidth: 68, maxWidth: .infinity, alignment: isNumeric ? .trailing : .leading)
+                                .frame(minWidth: 68, maxWidth: .infinity, alignment: alignment)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -826,8 +1166,9 @@ struct CardTableView: View {
                     } else {
                         ForEach(Array(visibleRows.enumerated()), id: \.offset) { rowIndex, cells in
                             GridRow {
-                                ForEach(Array(columns.indices), id: \.self) { column in
-                                    cell(cells[safe: column] ?? .null, numericColumn: numericCols.contains(column))
+                                ForEach(Array(columns.enumerated()), id: \.offset) { colIndex, column in
+                                    let alignment = CardTableHelper.columnAlignment(column.align, numericColumn: numericCols.contains(colIndex))
+                                    cell(cells[safe: colIndex] ?? .null, alignment: alignment)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 7)
                                 }
@@ -888,26 +1229,26 @@ struct CardTableView: View {
         }
     }
 
-    @ViewBuilder private func cell(_ value: JSONValue, numericColumn: Bool) -> some View {
+    @ViewBuilder private func cell(_ value: JSONValue, alignment: Alignment) -> some View {
         switch value {
         case .bool(let flag):
             Text(FeatureCardsStrings.text(flag ? "cards.table.yes" : "cards.table.no", locale: locale))
                 .rfFont(.size(theme.size_meta))
                 .foregroundStyle(flag ? theme.text : theme.control)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                .frame(maxWidth: .infinity, alignment: alignment)
         case .unsigned, .number:
             Text(value.cardDouble ?? 0, format: .number.locale(locale))
                 .rfFont(.size(theme.size_meta))
                 .monospacedDigit()
                 .foregroundStyle(theme.text)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                .frame(maxWidth: .infinity, alignment: alignment)
         case .string(let text):
             Text(RFUntrustedText(text, kind: .messageBody).text)
                 .rfFont(.size(theme.size_meta))
                 .foregroundStyle(theme.text)
-                .frame(maxWidth: .infinity, alignment: numericColumn ? .trailing : .leading)
+                .frame(maxWidth: .infinity, alignment: alignment)
         default:
-            Text("").frame(maxWidth: .infinity)
+            Text("").frame(maxWidth: .infinity, alignment: alignment)
         }
     }
 
