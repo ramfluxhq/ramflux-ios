@@ -44,6 +44,10 @@
 	<string>Waiting for confirmation</string>
 	<key>cards.chip.waitingForYou</key>
 	<string>Waiting for you</string>
+	<key>cards.choice.filter</key>
+	<string>Filter options</string>
+	<key>cards.choice.noMatches</key>
+	<string>No matching options</string>
 	<key>cards.closed</key>
 	<string>This card is closed</string>
 	<key>cards.contentChanged</key>
@@ -94,10 +98,20 @@
 	<string>The version you saw has changed. Review the new version before deciding.</string>
 	<key>cards.superseded.title</key>
 	<string>Content updated</string>
+	<key>cards.table.copied</key>
+	<string>Copied</string>
+	<key>cards.table.copyCsv</key>
+	<string>Copy CSV</string>
 	<key>cards.table.empty</key>
 	<string>No rows</string>
 	<key>cards.table.no</key>
 	<string>No</string>
+	<key>cards.table.noMatches</key>
+	<string>No matching rows</string>
+	<key>cards.table.search</key>
+	<string>Search rows</string>
+	<key>cards.table.showFewer</key>
+	<string>Show fewer</string>
 	<key>cards.table.showing</key>
 	<string>Showing %1$lld of %2$lld</string>
 	<key>cards.table.yes</key>

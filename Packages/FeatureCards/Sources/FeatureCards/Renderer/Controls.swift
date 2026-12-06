@@ -61,6 +61,7 @@ struct CardTextFieldView: View {
 
     var body: some View {
         let label = node.attrs["label"]?.string ?? ""
+        let placeholder = RFUntrustedText(node.attrs["placeholder"]?.string ?? "", kind: .identity).text
         let variant = node.attrs["variant"]?.string ?? "shortText"
         let editable = context.editable && node.attrs["disabled"]?.bool != true
         let errors = cardErrors(node.attrs["errors"])
@@ -70,7 +71,12 @@ struct CardTextFieldView: View {
             if variant == "obscured" {
                 Text(FeatureCardsStrings.text("cards.contentUnavailable", locale: locale)).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
             } else {
-                TextField("", text: $text, axis: variant == "longText" ? .vertical : .horizontal)
+                TextField(
+                    placeholder,
+                    text: $text,
+                    prompt: placeholder.isEmpty ? nil : Text(verbatim: placeholder).foregroundStyle(theme.secondary),
+                    axis: variant == "longText" ? .vertical : .horizontal
+                )
                     .lineLimit(variant == "longText" ? 3...8 : 1...1)
                     .rfFont(.body)
                     .foregroundStyle(editable ? theme.text : theme.control)
@@ -154,11 +160,13 @@ struct CardCheckBoxView: View {
 }
 
 /// Checkbox rows (multiple selection) or radio rows (mutually exclusive), or chips. Options are sent in the order the
-/// tree lists them. More than six options use the same rows inline; the platform list sheet is not built yet.
+/// tree lists them. Shows an inline filter field when `filterable == true` or there are more than six options.
 struct CardChoicePickerView: View {
     let node: CardNode
     let context: CardContext
     @Environment(\.rfTheme) private var theme
+    @Environment(\.locale) private var locale
+    @State private var filterText = ""
 
     var body: some View {
         let options = (node.attrs["options"]?.array ?? []).map { (label: $0["label"]?.string ?? "", value: $0["value"]?.string ?? "") }
@@ -166,12 +174,50 @@ struct CardChoicePickerView: View {
         let exclusive = node.attrs["variant"]?.string == "mutuallyExclusive"
         let editable = context.editable && node.attrs["disabled"]?.bool != true
         let chips = node.attrs["displayStyle"]?.string == "chips"
+        let filterable = node.attrs["filterable"]?.bool == true || options.count > 6
+        let errors = cardErrors(node.attrs["errors"])
+        let showErrors = !errors.isEmpty && context.local.touched.contains(node.key)
+        let query = filterText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let visibleOptions = query.isEmpty ? options : options.filter {
+            $0.label.lowercased().contains(query) || $0.value.lowercased().contains(query)
+        }
         VStack(alignment: .leading, spacing: 8) {
             Text(RFUntrustedText(node.attrs["label"]?.string ?? "", kind: .identity).text)
                 .rfFont(.size(theme.size_secondary), weight: .medium).foregroundStyle(theme.text)
-            if chips {
+            if filterable {
+                HStack(spacing: 6) {
+                    KitIcon(name: "search", size: 14, tint: theme.secondary)
+                    TextField(FeatureCardsStrings.text("cards.choice.filter", locale: locale), text: $filterText)
+                        .rfFont(.size(theme.size_secondary))
+                        .foregroundStyle(theme.text)
+                    if !filterText.isEmpty {
+                        Button {
+                            filterText = ""
+                        } label: {
+                            KitIcon(name: "x", size: 12, tint: theme.secondary)
+                                .frame(width: 24, height: 24)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(RFDesignStrings.text("kit.clear", locale: locale)))
+                    }
+                }
+                .padding(.horizontal, 10)
+                .frame(minHeight: 36)
+                .background(theme.input, in: RoundedRectangle(cornerRadius: theme.radius_input))
+                .overlay {
+                    RoundedRectangle(cornerRadius: theme.radius_input)
+                        .strokeBorder(theme.input_border, lineWidth: KitMetrics.stroke)
+                }
+            }
+            if visibleOptions.isEmpty && !options.isEmpty {
+                Text(FeatureCardsStrings.text("cards.choice.noMatches", locale: locale))
+                    .rfFont(.size(theme.size_secondary))
+                    .foregroundStyle(theme.secondary)
+                    .padding(.vertical, 4)
+            } else if chips {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8, alignment: .leading)], alignment: .leading, spacing: 8) {
-                    ForEach(options, id: \.value) { option in
+                    ForEach(visibleOptions, id: \.value) { option in
                         let on = selected.contains(option.value)
                         Button { choose(option.value, in: options, selected: selected, exclusive: exclusive, node: node, context: context) } label: {
                             Text(RFUntrustedText(option.label, kind: .identity).text)
@@ -187,7 +233,7 @@ struct CardChoicePickerView: View {
                     }
                 }
             } else {
-                ForEach(options, id: \.value) { option in
+                ForEach(visibleOptions, id: \.value) { option in
                     let on = selected.contains(option.value)
                     Button { choose(option.value, in: options, selected: selected, exclusive: exclusive, node: node, context: context) } label: {
                         HStack(spacing: 12) {
@@ -214,6 +260,11 @@ struct CardChoicePickerView: View {
                     .disabled(!editable)
                 }
             }
+            if showErrors {
+                ForEach(errors, id: \.self) {
+                    Text(RFUntrustedText($0, kind: .messageBody).text).rfFont(.caption).foregroundStyle(theme.danger)
+                }
+            }
         }
     }
 
@@ -228,7 +279,7 @@ struct CardChoicePickerView: View {
     }
 }
 
-/// A slider sends its value once a drag ends.
+/// A slider sends its value once a drag ends. Supports optional discrete `steps`.
 struct CardSliderView: View {
     let node: CardNode
     let context: CardContext
@@ -242,28 +293,41 @@ struct CardSliderView: View {
         let range = low < high ? low...high : 0...1
         let value = min(max(node.attrs["value"]?.cardDouble ?? low, range.lowerBound), range.upperBound)
         let editable = context.editable && node.attrs["disabled"]?.bool != true
+        let steps = node.attrs["steps"]?.cardInt
+        let strideStep: Double? = steps.flatMap { $0 >= 1 ? (range.upperBound - range.lowerBound) / Double($0) : nil }
+        let binding = Binding(get: { dragging ?? value }, set: { dragging = $0 })
+        let onEditingChanged: (Bool) -> Void = { editing in
+            guard !editing, let final = dragging else { return }
+            guard context.editable else { return }
+            context.onEvent(node.key, .input(.number(final)))
+            context.local.touched.insert(node.key)
+        }
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(RFUntrustedText(node.attrs["label"]?.string ?? "", kind: .identity).text)
                     .rfFont(.size(theme.size_secondary), weight: .medium).foregroundStyle(theme.text)
                 Spacer(minLength: 0)
                 Text(dragging ?? value, format: .number.locale(context.formatLocale))
-                    .rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
+                    .rfFont(.size(theme.size_meta))
+                    .monospacedDigit()
+                    .foregroundStyle(theme.secondary)
             }
-            Slider(value: Binding(get: { dragging ?? value }, set: { dragging = $0 }), in: range, onEditingChanged: { editing in
-                guard !editing, let final = dragging else { return }
-                guard context.editable else { return }
-                context.onEvent(node.key, .input(.number(final)))
-                context.local.touched.insert(node.key)
-            })
-            .disabled(!editable)
-            .tint(theme.primary)
+            if let strideStep, strideStep > 0 {
+                Slider(value: binding, in: range, step: strideStep, onEditingChanged: onEditingChanged)
+                    .disabled(!editable)
+                    .tint(theme.primary)
+            } else {
+                Slider(value: binding, in: range, onEditingChanged: onEditingChanged)
+                    .disabled(!editable)
+                    .tint(theme.primary)
+            }
         }
         .onChange(of: value) { _, _ in dragging = nil }
     }
 }
 
-/// A date or date-time field with the system picker. Date-only values are sent as `yyyy-MM-dd`, date-times as RFC 3339.
+/// A date or date-time field with the system picker and optional `min`/`max` range bounds.
+/// Date-only values are sent as `yyyy-MM-dd`, date-times as RFC 3339.
 struct CardDateTimeView: View {
     let node: CardNode
     let context: CardContext
@@ -275,6 +339,8 @@ struct CardDateTimeView: View {
         let value = node.attrs["value"]?.string ?? ""
         let editable = context.editable && node.attrs["disabled"]?.bool != true
         let label = RFUntrustedText(node.attrs["label"]?.string ?? "", kind: .identity).text
+        let minDate = node.attrs["min"]?.string.flatMap { CardDates.parse($0, withTime: withTime) }
+        let maxDate = node.attrs["max"]?.string.flatMap { CardDates.parse($0, withTime: withTime) }
         if !withDate && !withTime {
             HStack {
                 Text(label).rfFont(.size(theme.size_secondary), weight: .medium)
@@ -282,17 +348,43 @@ struct CardDateTimeView: View {
                 Text(RFUntrustedText(value, kind: .identity).text).rfFont(.body)
             }
         } else {
-            let parsed = CardDates.parse(value, withTime: withTime) ?? Date()
-            DatePicker(selection: Binding(get: { parsed }, set: { next in
+            let rawParsed = CardDates.parse(value, withTime: withTime) ?? Date()
+            let clamped = Self.clamp(rawParsed, min: minDate, max: maxDate)
+            let binding = Binding(get: { clamped }, set: { next in
                 guard editable else { return }
                 context.local.touched.insert(node.key)
                 context.onEvent(node.key, .input(.string(CardDates.format(next, withTime: withTime))))
-            }), displayedComponents: withTime ? (withDate ? [.date, .hourAndMinute] : [.hourAndMinute]) : [.date]) {
-                Text(label).rfFont(.size(theme.size_secondary), weight: .medium).foregroundStyle(theme.text)
+            })
+            let components: DatePickerComponents = withTime ? (withDate ? [.date, .hourAndMinute] : [.hourAndMinute]) : [.date]
+            Group {
+                if let minDate, let maxDate, minDate <= maxDate {
+                    DatePicker(selection: binding, in: minDate...maxDate, displayedComponents: components) {
+                        Text(label).rfFont(.size(theme.size_secondary), weight: .medium).foregroundStyle(theme.text)
+                    }
+                } else if let minDate {
+                    DatePicker(selection: binding, in: minDate..., displayedComponents: components) {
+                        Text(label).rfFont(.size(theme.size_secondary), weight: .medium).foregroundStyle(theme.text)
+                    }
+                } else if let maxDate {
+                    DatePicker(selection: binding, in: ...maxDate, displayedComponents: components) {
+                        Text(label).rfFont(.size(theme.size_secondary), weight: .medium).foregroundStyle(theme.text)
+                    }
+                } else {
+                    DatePicker(selection: binding, displayedComponents: components) {
+                        Text(label).rfFont(.size(theme.size_secondary), weight: .medium).foregroundStyle(theme.text)
+                    }
+                }
             }
             .environment(\.locale, context.formatLocale)
             .environment(\.calendar, withTime ? Calendar.current : CardDates.utcCalendar)
             .disabled(!editable)
         }
+    }
+
+    static func clamp(_ date: Date, min minDate: Date?, max maxDate: Date?) -> Date {
+        var result = date
+        if let minDate, result < minDate { result = minDate }
+        if let maxDate, result > maxDate { result = maxDate }
+        return result
     }
 }

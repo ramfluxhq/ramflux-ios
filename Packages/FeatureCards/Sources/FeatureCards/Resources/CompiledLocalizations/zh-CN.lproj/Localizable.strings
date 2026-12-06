@@ -44,6 +44,10 @@
 	<string>等待确认</string>
 	<key>cards.chip.waitingForYou</key>
 	<string>等待你处理</string>
+	<key>cards.choice.filter</key>
+	<string>筛选选项</string>
+	<key>cards.choice.noMatches</key>
+	<string>无匹配选项</string>
 	<key>cards.closed</key>
 	<string>此卡片已关闭</string>
 	<key>cards.contentChanged</key>
@@ -94,10 +98,20 @@
 	<string>你看到的版本已变化。请先查看新版本再做决定。</string>
 	<key>cards.superseded.title</key>
 	<string>内容已更新</string>
+	<key>cards.table.copied</key>
+	<string>已复制</string>
+	<key>cards.table.copyCsv</key>
+	<string>复制 CSV</string>
 	<key>cards.table.empty</key>
 	<string>没有行</string>
 	<key>cards.table.no</key>
 	<string>否</string>
+	<key>cards.table.noMatches</key>
+	<string>无匹配行</string>
+	<key>cards.table.search</key>
+	<string>搜索行</string>
+	<key>cards.table.showFewer</key>
+	<string>收起</string>
 	<key>cards.table.showing</key>
 	<string>显示 %1$lld / 共 %2$lld</string>
 	<key>cards.table.yes</key>

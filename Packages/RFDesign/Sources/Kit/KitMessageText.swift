@@ -39,16 +39,29 @@ public struct KitMessageText: View {
         let points = kitScaledSize(size ?? theme.size_mobile_body, typeSize)
         let face = KitTypeface.face(for: .ui, text: clean, locale: locale)
         let ink = color ?? theme.text
-        Text(Self.linked(clean))
-            .font(kitFont(size: points, weight: kitWeight(.regular), face: face))
-            .foregroundStyle(ink)
-            .tint(ink)
-            .modifier(KitLineHeight(size: points, weight: .regular, line: KitMetrics.lineBubble, face: face))
-            .lineLimit(lines)
-            .multilineTextAlignment(.leading)
-            .modifier(KitTextSelection(enabled: selectable))
-            .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: .leading)
-            .environment(\.layoutDirection, Self.direction(of: clean, surrounding: layoutDirection))
+        Group {
+            if lines == nil, KitMarkdownParser.containsMarkdown(clean) {
+                KitMarkdownView(text: clean, points: points, ink: ink, fillsWidth: fillsWidth)
+                    .modifier(KitTextSelection(enabled: selectable))
+            } else {
+                Text(Self.linked(clean))
+                    .font(kitFont(size: points, weight: kitWeight(.regular), face: face))
+                    .foregroundStyle(ink)
+                    .tint(ink)
+                    .modifier(KitLineHeight(size: points, weight: .regular, line: KitMetrics.lineBubble, face: face))
+                    .lineLimit(lines)
+                    .multilineTextAlignment(.leading)
+                    .modifier(KitTextSelection(enabled: selectable))
+                    .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: .leading)
+            }
+        }
+        .environment(\.layoutDirection, Self.direction(of: clean, surrounding: layoutDirection))
+    }
+
+    /// True when the message contains block-level Markdown (code fences, tables, headings, lists,
+    /// blockquotes, or horizontal rules) that benefits from full bubble width.
+    nonisolated public static func hasBlockMarkdown(_ text: String) -> Bool {
+        KitMarkdownParser.hasBlockMarkdown(RFUntrustedText(text, kind: .messageBody).text)
     }
 
     /// The direction the message is laid out in.

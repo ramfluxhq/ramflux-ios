@@ -22,6 +22,8 @@
 	<string>清除</string>
 	<key>kit.close</key>
 	<string>關閉</string>
+	<key>kit.copied</key>
+	<string>已拷貝</string>
 	<key>kit.copy</key>
 	<string>拷貝</string>
 	<key>kit.info</key>
@@ -32,6 +34,8 @@
 	<string>正在讀取本機記錄</string>
 	<key>kit.load.retry</key>
 	<string>重試</string>
+	<key>kit.markdown.code</key>
+	<string>程式碼</string>
 	<key>kit.more</key>
 	<string>更多</string>
 	<key>kit.receipt.delivered</key>

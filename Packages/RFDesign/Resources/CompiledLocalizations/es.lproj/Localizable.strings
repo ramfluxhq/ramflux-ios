@@ -22,6 +22,8 @@
 	<string>Borrar</string>
 	<key>kit.close</key>
 	<string>Cerrar</string>
+	<key>kit.copied</key>
+	<string>Copiado</string>
 	<key>kit.copy</key>
 	<string>Copiar</string>
 	<key>kit.info</key>
@@ -32,6 +34,8 @@
 	<string>Leyendo tus registros locales</string>
 	<key>kit.load.retry</key>
 	<string>Reintentar</string>
+	<key>kit.markdown.code</key>
+	<string>Código</string>
 	<key>kit.more</key>
 	<string>Más</string>
 	<key>kit.receipt.delivered</key>

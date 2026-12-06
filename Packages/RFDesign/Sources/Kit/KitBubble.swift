@@ -109,9 +109,11 @@ public struct KitBubble: View {
             if kind == .file {
                 fileRow(meta: meta)
             } else {
-                // At accessibility text sizes the meta cluster moves under the text (trailing), so a
-                // narrow bubble does not squeeze the message into a one-word column.
-                let layout = typeSize.isAccessibilitySize
+                // At accessibility text sizes or when rendering block Markdown (tables, fenced code,
+                // headings, lists), the meta cluster moves under the content (trailing), so a narrow
+                // bubble does not squeeze the message or block elements into a cramped column.
+                let stackMeta = typeSize.isAccessibilitySize || (!deleted && KitMessageText.hasBlockMarkdown(bodyText))
+                let layout = stackMeta
                     ? AnyLayout(VStackLayout(alignment: .trailing, spacing: KitMetrics.bubbleGap))
                     : AnyLayout(HStackLayout(alignment: .bottom, spacing: KitMetrics.headerGap))
                 layout {

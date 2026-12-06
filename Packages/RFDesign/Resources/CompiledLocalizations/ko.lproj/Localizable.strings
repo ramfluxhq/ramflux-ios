@@ -22,6 +22,8 @@
 	<string>지우기</string>
 	<key>kit.close</key>
 	<string>닫기</string>
+	<key>kit.copied</key>
+	<string>복사됨</string>
 	<key>kit.copy</key>
 	<string>복사</string>
 	<key>kit.info</key>
@@ -32,6 +34,8 @@
 	<string>로컬 기록을 읽는 중</string>
 	<key>kit.load.retry</key>
 	<string>다시 시도</string>
+	<key>kit.markdown.code</key>
+	<string>코드</string>
 	<key>kit.more</key>
 	<string>더보기</string>
 	<key>kit.receipt.delivered</key>

@@ -5,6 +5,11 @@ import RamfluxCore
 import AppData
 import RFDesign
 import RFLocalization
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 /// An image node. The pixels come from the Image host slot of the node: the SDK resolved the card's attachment selector to
 /// an object, and the host reads it through the object API (checked and decoded within the limits). Until they arrive the
@@ -208,12 +213,85 @@ private struct CardStepRow: View {
     }
 }
 
-/// A line or bar chart with its legend, x labels (at most four) and a complete table alternative.
+/// Pure math & formatting helpers for `CardChartView`, matching PRX Console's `A2UiCharts`.
+enum CardChartMath {
+    /// Computes a clean Y-axis upper bound divisible into 4 nice intervals.
+    static func niceAxisUpper(_ rawMax: Double) -> Double {
+        guard rawMax > 0, rawMax.isFinite else { return 1 }
+        let roughStep = rawMax / 4.0
+        let pow10 = pow(10.0, floor(log10(roughStep)))
+        let frac = roughStep / pow10
+        let niceFrac: Double
+        if frac <= 1 {
+            niceFrac = 1
+        } else if frac <= 2 {
+            niceFrac = 2
+        } else if frac <= 2.5 {
+            niceFrac = 2.5
+        } else if frac <= 5 {
+            niceFrac = 5
+        } else {
+            niceFrac = 10
+        }
+        return niceFrac * pow10 * 4.0
+    }
+
+    /// Computes padded Y-axis bounds for a set of scaled values.
+    static func bounds(values: [Double]) -> (min: Double, max: Double) {
+        var maxVal = 0.0
+        var minVal = 0.0
+        for value in values where value.isFinite {
+            if value > maxVal { maxVal = value }
+            if value < minVal { minVal = value }
+        }
+        if maxVal == minVal { maxVal = minVal + 1 }
+        if minVal >= 0 {
+            let upper = niceAxisUpper(maxVal * 1.08)
+            return (0, upper > 0 ? upper : 1)
+        }
+        let range = maxVal - minVal
+        let paddedMax = maxVal + range * 0.12
+        let paddedMin = minVal - range * 0.1
+        return (paddedMin, paddedMax > paddedMin ? paddedMax : paddedMin + 1)
+    }
+
+    /// Formats an axis tick or bar value compactly with `K` / `M` suffixes.
+    static func formatAxisNumber(_ value: Double) -> String {
+        guard value.isFinite else { return "0" }
+        let absVal = abs(value)
+        if absVal >= 1_000_000 {
+            return stripTrailingZero(String(format: "%.1f", value / 1_000_000)) + "M"
+        }
+        if absVal >= 1_000 {
+            return stripTrailingZero(String(format: "%.1f", value / 1_000)) + "K"
+        }
+        if value.rounded() == value, absVal < 9_007_199_254_740_991 {
+            return String(Int64(value))
+        }
+        return stripTrailingZero(String(format: "%.1f", value))
+    }
+
+    /// Computes the nearest X point index for a horizontal gesture position.
+    static func nearestIndex(x: CGFloat, width: CGFloat, count: Int) -> Int? {
+        guard count > 0, width > 0 else { return nil }
+        let pitch = width / CGFloat(count)
+        let raw = Int(floor(x / pitch))
+        return min(max(raw, 0), count - 1)
+    }
+
+    private static func stripTrailingZero(_ text: String) -> String {
+        text.hasSuffix(".0") ? String(text.dropLast(2)) : text
+    }
+}
+
+/// A line or bar chart with Y-axis tick labels, nice bounds, interactive tap/drag readout,
+/// x labels (at most four) and a complete table alternative.
 struct CardChartView: View {
     let node: CardNode
     let context: CardContext
     @Environment(\.rfTheme) private var theme
     @Environment(\.locale) private var locale
+    @State private var selectedIndex: Int?
 
     var body: some View {
         let series = (node.attrs["series"]?.array ?? []).map { row in
@@ -221,15 +299,28 @@ struct CardChartView: View {
                        points: (row["points"]?.array ?? []).map { (label: $0["label"]?.string ?? "", value: $0["value"]?.cardDouble ?? 0) })
         }
         let scale = max(node.attrs["scale"]?.cardDouble ?? 1, 1)
-        let unit = node.attrs["unit"]?.string ?? ""
+        let unit = RFUntrustedText(node.attrs["unit"]?.string ?? "", kind: .identity).text
         let bars = node.attrs["kind"]?.string == "bar"
         let count = series.map { $0.points.count }.max() ?? 0
         let table = context.local.tableMode.contains(node.key)
+        let activeIndex = selectedIndex.flatMap { $0 < count ? $0 : nil }
+        let scaledValues = series.flatMap { $0.points.map { $0.value / scale } }
+        let bounds = CardChartMath.bounds(values: scaledValues)
+        let span = max(bounds.max - bounds.min, 1e-9)
+        let yTicks: [Double] = (0...4).reversed().map { step in
+            bounds.min + (bounds.max - bounds.min) * Double(step) / 4.0
+        }
+        let yAxisWidth: CGFloat = 40
+        let canvasHeight: CGFloat = 152
+        let topPad: CGFloat = 16
+        let bottomPad: CGFloat = 6
+
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(RFUntrustedText(unit, kind: .identity).text).rfFont(.caption).foregroundStyle(theme.secondary)
+                Text(verbatim: unit).rfFont(.caption).foregroundStyle(theme.secondary)
                 Spacer(minLength: 0)
                 Button {
+                    selectedIndex = nil
                     if table { context.local.tableMode.remove(node.key) } else { context.local.tableMode.insert(node.key) }
                 } label: {
                     Image(systemName: table ? "chart.xyaxis.line" : "tablecells").foregroundStyle(theme.secondary).frame(width: 32, height: 32)
@@ -243,63 +334,191 @@ struct CardChartView: View {
             } else if table {
                 CardChartTable(series: series, scale: scale)
             } else {
-                HStack(spacing: 16) {
-                    ForEach(Array(series.enumerated()), id: \.offset) { index, item in
-                        HStack(spacing: 7) {
-                            Circle().fill(index == 0 ? theme.chart_1 : theme.chart_2).frame(width: 8, height: 8)
-                            Text(RFUntrustedText(item.label, kind: .identity).text).rfFont(.caption).foregroundStyle(theme.secondary)
-                            if let last = item.points.last {
-                                Text(last.value / scale, format: .number.locale(context.formatLocale)).rfFont(.caption).foregroundStyle(theme.text)
-                            }
+                headerStrip(series: series, scale: scale, unit: unit, activeIndex: activeIndex)
+
+                HStack(alignment: .top, spacing: 6) {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        ForEach(Array(yTicks.enumerated()), id: \.offset) { idx, tick in
+                            Text(verbatim: CardChartMath.formatAxisNumber(tick))
+                                .rfFont(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(theme.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            if idx < yTicks.count - 1 { Spacer(minLength: 0) }
                         }
                     }
+                    .frame(width: yAxisWidth, height: canvasHeight, alignment: .trailing)
+                    .padding(.top, max(0, topPad - 7))
+                    .padding(.bottom, max(0, bottomPad - 7))
+
+                    GeometryReader { proxy in
+                        Canvas { gc, size in
+                            let plotTop = topPad
+                            let plotHeight = max(size.height - topPad - bottomPad, 1)
+                            let yAt: (Double) -> CGFloat = { value in
+                                plotTop + plotHeight * CGFloat(1 - (value - bounds.min) / span)
+                            }
+
+                            for (tickIdx, tickVal) in yTicks.enumerated() {
+                                let y = plotTop + plotHeight * CGFloat(tickIdx) / 4.0
+                                var grid = Path()
+                                grid.move(to: CGPoint(x: 0, y: y))
+                                grid.addLine(to: CGPoint(x: size.width, y: y))
+                                let isBaseline = abs(tickVal) < 1e-9 || tickIdx == yTicks.count - 1
+                                let style = StrokeStyle(lineWidth: 1, dash: isBaseline ? [] : [3, 3])
+                                gc.stroke(grid, with: .color(theme.line), style: style)
+                            }
+
+                            let pitch = count > 0 ? size.width / CGFloat(count) : size.width
+
+                            if let activeIndex {
+                                let guideX = (CGFloat(activeIndex) + 0.5) * pitch
+                                var guide = Path()
+                                guide.move(to: CGPoint(x: guideX, y: plotTop))
+                                guide.addLine(to: CGPoint(x: guideX, y: plotTop + plotHeight))
+                                gc.stroke(guide, with: .color(theme.line_strong.opacity(0.65)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                            }
+
+                            for (index, item) in series.enumerated() {
+                                let color = index == 0 ? theme.chart_1 : theme.chart_2
+                                let points = item.points.enumerated().map { position, point in
+                                    (position: position, value: point.value / scale,
+                                     pt: CGPoint(x: (CGFloat(position) + 0.5) * pitch, y: yAt(point.value / scale)))
+                                }
+                                if bars {
+                                    let seriesCount = max(series.count, 1)
+                                    let innerW = min(pitch * 0.72, CGFloat(seriesCount) * 28)
+                                    let barGap: CGFloat = seriesCount > 1 ? 2 : 0
+                                    let barW = max(6, (innerW - barGap * CGFloat(seriesCount - 1)) / CGFloat(seriesCount))
+                                    let baseY = yAt(max(bounds.min, 0))
+                                    for entry in points {
+                                        let groupLeft = (CGFloat(entry.position) + 0.5) * pitch - innerW / 2
+                                        let x = groupLeft + CGFloat(index) * (barW + barGap)
+                                        let topY = min(entry.pt.y, baseY)
+                                        let barH = max(2, abs(baseY - entry.pt.y))
+                                        let rect = CGRect(x: x, y: topY, width: barW, height: barH)
+                                        let upward = entry.value >= 0
+                                        let cornerRadius = min(4, barW / 2, barH / 2)
+                                        let radii = RectangleCornerRadii(
+                                            topLeading: upward ? cornerRadius : 0,
+                                            bottomLeading: upward ? 0 : cornerRadius,
+                                            bottomTrailing: upward ? 0 : cornerRadius,
+                                            topTrailing: upward ? cornerRadius : 0
+                                        )
+                                        let dimmed = activeIndex != nil && activeIndex != entry.position
+                                        gc.fill(Path(roundedRect: rect, cornerRadii: radii), with: .color(color.opacity(dimmed ? 0.45 : 0.94)))
+                                        if seriesCount == 1, count <= 8 {
+                                            let labelText = Text(verbatim: CardChartMath.formatAxisNumber(entry.value))
+                                                .font(.system(size: 10).monospacedDigit())
+                                                .foregroundStyle(theme.secondary)
+                                            gc.draw(labelText, at: CGPoint(x: x + barW / 2, y: max(7, topY - 8)), anchor: .center)
+                                        }
+                                    }
+                                } else if let first = points.first {
+                                    var path = Path()
+                                    path.move(to: first.pt)
+                                    for entry in points.dropFirst() { path.addLine(to: entry.pt) }
+                                    let dash: [CGFloat] = index == 0 ? [] : [4, 3]
+                                    gc.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2.25, lineCap: .round, lineJoin: .round, dash: dash))
+                                    for entry in points {
+                                        let isSelected = activeIndex == entry.position
+                                        let radius: CGFloat = isSelected ? 5 : 3.25
+                                        let circleRect = CGRect(x: entry.pt.x - radius, y: entry.pt.y - radius, width: radius * 2, height: radius * 2)
+                                        let circle = Path(ellipseIn: circleRect)
+                                        gc.fill(circle, with: .color(theme.surface_white))
+                                        gc.stroke(circle, with: .color(color), lineWidth: 2)
+                                    }
+                                }
+                            }
+                        }
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { gesture in
+                                    selectedIndex = CardChartMath.nearestIndex(x: gesture.location.x, width: proxy.size.width, count: count)
+                                }
+                        )
+                    }
+                    .frame(height: canvasHeight)
                 }
-                Canvas { gc, size in
-                    let values = series.flatMap { $0.points.map { $0.value / scale } }
-                    let high = max(values.max() ?? 1, 0), low = min(values.min() ?? 0, 0)
-                    let span = high - low > 0 ? high - low : 1
-                    for line in 0...3 {
-                        let y = size.height * CGFloat(line) / 3
-                        var grid = Path(); grid.move(to: CGPoint(x: 0, y: y)); grid.addLine(to: CGPoint(x: size.width, y: y))
-                        gc.stroke(grid, with: .color(theme.line), lineWidth: 1)
-                    }
-                    let pitch = count > 0 ? size.width / CGFloat(count) : size.width
-                    for (index, item) in series.enumerated() {
-                        let color = index == 0 ? theme.chart_1 : theme.chart_2
-                        let points = item.points.enumerated().map { position, point in
-                            CGPoint(x: (CGFloat(position) + 0.5) * pitch, y: size.height * CGFloat(1 - (point.value / scale - low) / span))
-                        }
-                        if bars {
-                            let width: CGFloat = 11
-                            for (position, point) in points.enumerated() {
-                                let x = (CGFloat(position) + 0.5) * pitch - width / 2 + CGFloat(index) * (width + 2) - (CGFloat(series.count) - 1) * (width + 2) / 2
-                                let base = size.height * CGFloat(1 - (0 - low) / span)
-                                gc.fill(Path(CGRect(x: x, y: min(point.y, base), width: width, height: abs(base - point.y))), with: .color(color))
-                            }
-                        } else if let first = points.first {
-                            var path = Path(); path.move(to: first)
-                            for point in points.dropFirst() { path.addLine(to: point) }
-                            let dash: [CGFloat] = index == 0 ? [] : [4, 3]
-                            gc.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: dash))
-                            if let last = points.last {
-                                let dot = index == 0 ? Path(ellipseIn: CGRect(x: last.x - 3, y: last.y - 3, width: 6, height: 6))
-                                    : Path(CGRect(x: last.x - 3, y: last.y - 3, width: 6, height: 6))
-                                gc.fill(dot, with: .color(color))
-                            }
-                        }
-                    }
-                }
-                .frame(height: 140)
+
                 let labels = series.first?.points.map(\.label) ?? []
                 HStack {
                     ForEach(Array(xLabels(labels).enumerated()), id: \.offset) { _, label in
-                        Text(RFUntrustedText(label, kind: .identity).text).rfFont(.caption).foregroundStyle(theme.secondary)
+                        Text(RFUntrustedText(label, kind: .identity).text)
+                            .rfFont(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(theme.secondary)
+                            .lineLimit(1)
                             .frame(maxWidth: .infinity)
+                    }
+                }
+                .padding(.leading, yAxisWidth + 6)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func headerStrip(series: [CardSeries], scale: Double, unit: String, activeIndex: Int?) -> some View {
+        if let activeIndex {
+            let xLabel = RFUntrustedText(series.first?.points[safe: activeIndex]?.label ?? "", kind: .identity).text
+            Button {
+                selectedIndex = nil
+            } label: {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        if !xLabel.isEmpty {
+                            Text(verbatim: xLabel)
+                                .rfFont(.caption, weight: .semibold)
+                                .foregroundStyle(theme.text)
+                        }
+                        ForEach(Array(series.enumerated()), id: \.offset) { index, item in
+                            if let point = item.points[safe: activeIndex] {
+                                HStack(spacing: 5) {
+                                    Circle().fill(index == 0 ? theme.chart_1 : theme.chart_2).frame(width: 8, height: 8)
+                                    if series.count > 1, !item.label.isEmpty {
+                                        Text(RFUntrustedText(item.label, kind: .identity).text)
+                                            .rfFont(.caption)
+                                            .foregroundStyle(theme.secondary)
+                                    }
+                                    Text(point.value / scale, format: .number.locale(context.formatLocale))
+                                        .rfFont(.caption, weight: .semibold)
+                                        .monospacedDigit()
+                                        .foregroundStyle(theme.text)
+                                    if !unit.isEmpty {
+                                        Text(verbatim: unit)
+                                            .rfFont(.caption)
+                                            .foregroundStyle(theme.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                }
+                .background(theme.surface, in: Capsule())
+                .overlay { Capsule().strokeBorder(theme.line, lineWidth: KitMetrics.stroke) }
+            }
+            .buttonStyle(.plain)
+        } else {
+            HStack(spacing: 16) {
+                ForEach(Array(series.enumerated()), id: \.offset) { index, item in
+                    HStack(spacing: 7) {
+                        Circle().fill(index == 0 ? theme.chart_1 : theme.chart_2).frame(width: 8, height: 8)
+                        Text(RFUntrustedText(item.label, kind: .identity).text).rfFont(.caption).foregroundStyle(theme.secondary)
+                        if let last = item.points.last {
+                            Text(last.value / scale, format: .number.locale(context.formatLocale))
+                                .rfFont(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(theme.text)
+                        }
                     }
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// First, last and evenly spaced labels, at most four.
@@ -339,7 +558,10 @@ private struct CardChartTable: View {
                         .foregroundStyle(theme.text).frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(Array(series.enumerated()), id: \.offset) { _, item in
                         Text((item.points[safe: row]?.value ?? 0) / scale, format: .number.locale(locale))
-                            .rfFont(.size(theme.size_meta)).foregroundStyle(theme.text).frame(maxWidth: .infinity, alignment: .trailing)
+                            .rfFont(.size(theme.size_meta))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.text)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
                     }
                 }
                 .frame(minHeight: 28)
@@ -349,58 +571,353 @@ private struct CardChartTable: View {
     }
 }
 
-/// A table of up to four columns and up to 16 rows. More than eight rows show eight and a count.
+/// Sorting, filtering, and RFC 4180 CSV export helpers for `CardTableView`.
+enum CardTableHelper {
+    enum SortDirection: Equatable, Sendable {
+        case ascending
+        case descending
+    }
+
+    static func plainText(_ value: JSONValue, locale: Locale) -> String {
+        switch value {
+        case .bool(let flag):
+            FeatureCardsStrings.text(flag ? "cards.table.yes" : "cards.table.no", locale: locale)
+        case .unsigned(let n):
+            Double(n).formatted(.number.locale(locale))
+        case .number(let n):
+            n.formatted(.number.locale(locale))
+        case .string(let text):
+            RFUntrustedText(text, kind: .messageBody).text
+        default:
+            ""
+        }
+    }
+
+    static func isNumericColumn(_ colIndex: Int, rows: [[JSONValue]]) -> Bool {
+        var sawValue = false
+        for row in rows {
+            guard let cell = row[safe: colIndex], cell != .null else { continue }
+            sawValue = true
+            switch cell {
+            case .number, .unsigned:
+                continue
+            default:
+                return false
+            }
+        }
+        return sawValue
+    }
+
+    static func filterAndSort(
+        rows: [[JSONValue]],
+        query: String,
+        sortColumn: Int?,
+        sortDirection: SortDirection,
+        locale: Locale
+    ) -> [[JSONValue]] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let filtered: [[JSONValue]]
+        if trimmed.isEmpty {
+            filtered = rows
+        } else {
+            filtered = rows.filter { row in
+                row.contains { cell in
+                    plainText(cell, locale: locale).lowercased().contains(trimmed)
+                }
+            }
+        }
+        guard let col = sortColumn else { return filtered }
+        let ascending = sortDirection == .ascending
+        return filtered.sorted { lhs, rhs in
+            let a = lhs[safe: col] ?? .null
+            let b = rhs[safe: col] ?? .null
+            let order = compare(a, b, locale: locale)
+            return ascending ? order == .orderedAscending : order == .orderedDescending
+        }
+    }
+
+    static func compare(_ a: JSONValue, _ b: JSONValue, locale: Locale) -> ComparisonResult {
+        if let na = numericValue(a), let nb = numericValue(b) {
+            if na < nb { return .orderedAscending }
+            if na > nb { return .orderedDescending }
+            return .orderedSame
+        }
+        if case .bool(let ba) = a, case .bool(let bb) = b {
+            if ba == bb { return .orderedSame }
+            return ba ? .orderedDescending : .orderedAscending
+        }
+        return plainText(a, locale: locale).localizedStandardCompare(plainText(b, locale: locale))
+    }
+
+    static func csv(columns: [String], rows: [[JSONValue]], locale: Locale) -> String {
+        var lines: [String] = []
+        lines.append(columns.map { escapeCSV(RFUntrustedText($0, kind: .identity).text) }.joined(separator: ","))
+        for row in rows {
+            let line = columns.indices.map { col in
+                escapeCSV(plainText(row[safe: col] ?? .null, locale: locale))
+            }.joined(separator: ",")
+            lines.append(line)
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private static func numericValue(_ value: JSONValue) -> Double? {
+        switch value {
+        case .number(let n): n
+        case .unsigned(let n): Double(n)
+        case .string(let s):
+            Double(s.trimmingCharacters(in: .whitespaces))
+        default:
+            nil
+        }
+    }
+
+    private static func escapeCSV(_ value: String) -> String {
+        if value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r") {
+            return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
+        return value
+    }
+}
+
+/// An interactive table of up to four columns and up to 16 rows with client-side sorting,
+/// local search filtering, CSV copy export, horizontal scroll, and an expand toggle past 8 rows.
 struct CardTableView: View {
     let node: CardNode
     @Environment(\.rfTheme) private var theme
     @Environment(\.locale) private var locale
+    @State private var searchQuery = ""
+    @State private var sortColumn: Int?
+    @State private var sortDirection: CardTableHelper.SortDirection = .ascending
+    @State private var expanded = false
+    @State private var copied = false
+    @State private var copyTrigger = 0
+    @State private var resetTask: Task<Void, Never>?
 
     var body: some View {
         let columns = (node.attrs["columns"]?.array ?? []).map { $0["label"]?.string ?? "" }
         let rows = (node.attrs["rows"]?.array ?? []).map { ($0["cells"]?.array ?? []) }
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                ForEach(Array(columns.enumerated()), id: \.offset) { _, label in
-                    Text(RFUntrustedText(label, kind: .identity).text).rfFont(.size(theme.size_meta), weight: .semibold)
-                        .foregroundStyle(theme.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            .frame(minHeight: 28)
-            Rectangle().fill(theme.line).frame(height: 1)
-            if rows.isEmpty {
-                Text(FeatureCardsStrings.text("cards.table.empty", locale: locale)).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-            }
-            ForEach(Array(rows.prefix(8).enumerated()), id: \.offset) { _, cells in
+        let showSearch = rows.count > 3
+        let processed = CardTableHelper.filterAndSort(
+            rows: rows,
+            query: searchQuery,
+            sortColumn: sortColumn,
+            sortDirection: sortDirection,
+            locale: locale
+        )
+        let visibleRows = expanded ? processed : Array(processed.prefix(8))
+        let numericCols = Set(columns.indices.filter { CardTableHelper.isNumericColumn($0, rows: rows) })
+
+        VStack(alignment: .leading, spacing: 8) {
+            if showSearch || !rows.isEmpty {
                 HStack(spacing: 8) {
-                    ForEach(Array(columns.indices), id: \.self) { column in
-                        cell(cells[safe: column] ?? .null)
+                    if showSearch {
+                        HStack(spacing: 6) {
+                            KitIcon(name: "search", size: 14, tint: theme.secondary)
+                            TextField(FeatureCardsStrings.text("cards.table.search", locale: locale), text: $searchQuery)
+                                .rfFont(.size(theme.size_secondary))
+                                .foregroundStyle(theme.text)
+                            if !searchQuery.isEmpty {
+                                Button {
+                                    searchQuery = ""
+                                } label: {
+                                    KitIcon(name: "x", size: 12, tint: theme.secondary)
+                                        .frame(width: 24, height: 24)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(Text(RFDesignStrings.text("kit.clear", locale: locale)))
+                            }
+                        }
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 34)
+                        .background(theme.input, in: RoundedRectangle(cornerRadius: theme.radius_input))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: theme.radius_input)
+                                .strokeBorder(theme.input_border, lineWidth: KitMetrics.stroke)
+                        }
+                    } else {
+                        Spacer(minLength: 0)
+                    }
+
+                    if !rows.isEmpty {
+                        let copyLabel = FeatureCardsStrings.text(copied ? "cards.table.copied" : "cards.table.copyCsv", locale: locale)
+                        Button {
+                            let csv = CardTableHelper.csv(columns: columns, rows: processed, locale: locale)
+                            copyToPasteboard(csv)
+                            copied = true
+                            copyTrigger += 1
+                            resetTask?.cancel()
+                            resetTask = Task {
+                                try? await Task.sleep(for: .seconds(1.6))
+                                if !Task.isCancelled { copied = false }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                KitIcon(name: copied ? "check" : "copy", size: 13, tint: copied ? theme.success : theme.secondary)
+                                Text(verbatim: copyLabel)
+                                    .rfFont(.caption, weight: .medium)
+                                    .foregroundStyle(copied ? theme.success : theme.text)
+                            }
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 34)
+                            .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_input))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: theme.radius_input)
+                                    .strokeBorder(theme.line, lineWidth: KitMetrics.stroke)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: copyLabel))
+                        .sensoryFeedback(.success, trigger: copyTrigger)
                     }
                 }
-                .frame(minHeight: 28)
-                Rectangle().fill(theme.line_soft).frame(height: 1)
             }
-            if rows.count > 8 {
-                Text(FeatureCardsStrings.format("cards.table.showing", 8, rows.count, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
-                    .padding(.top, 4)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
+                    GridRow {
+                        ForEach(Array(columns.enumerated()), id: \.offset) { colIndex, label in
+                            let isNumeric = numericCols.contains(colIndex)
+                            let isActive = sortColumn == colIndex
+                            Button {
+                                toggleSort(colIndex)
+                            } label: {
+                                HStack(spacing: 4) {
+                                    if isNumeric { Spacer(minLength: 0) }
+                                    Text(RFUntrustedText(label, kind: .identity).text)
+                                        .rfFont(.size(theme.size_meta), weight: .semibold)
+                                        .foregroundStyle(isActive ? theme.text : theme.secondary)
+                                        .lineLimit(1)
+                                    if isActive {
+                                        KitIcon(name: sortDirection == .ascending ? "arrow-up" : "arrow-down", size: 11, tint: theme.primary)
+                                    }
+                                    if !isNumeric { Spacer(minLength: 0) }
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 8)
+                                .frame(minWidth: 68, maxWidth: .infinity, alignment: isNumeric ? .trailing : .leading)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .background(theme.surface)
+
+                    Rectangle()
+                        .fill(theme.line)
+                        .frame(height: 1)
+                        .gridCellUnsizedAxes(.horizontal)
+
+                    if rows.isEmpty {
+                        Text(FeatureCardsStrings.text("cards.table.empty", locale: locale))
+                            .rfFont(.size(theme.size_secondary))
+                            .foregroundStyle(theme.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .padding(.horizontal, 12)
+                            .gridCellColumns(max(columns.count, 1))
+                    } else if visibleRows.isEmpty {
+                        Text(FeatureCardsStrings.text("cards.table.noMatches", locale: locale))
+                            .rfFont(.size(theme.size_secondary))
+                            .foregroundStyle(theme.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .padding(.horizontal, 12)
+                            .gridCellColumns(max(columns.count, 1))
+                    } else {
+                        ForEach(Array(visibleRows.enumerated()), id: \.offset) { rowIndex, cells in
+                            GridRow {
+                                ForEach(Array(columns.indices), id: \.self) { column in
+                                    cell(cells[safe: column] ?? .null, numericColumn: numericCols.contains(column))
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 7)
+                                }
+                            }
+                            if rowIndex + 1 < visibleRows.count {
+                                Rectangle()
+                                    .fill(theme.line_soft)
+                                    .frame(height: 1)
+                                    .gridCellUnsizedAxes(.horizontal)
+                            }
+                        }
+                    }
+                }
             }
+            .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_md))
+            .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
+            .overlay {
+                RoundedRectangle(cornerRadius: theme.radius_md)
+                    .strokeBorder(theme.line, lineWidth: KitMetrics.stroke)
+            }
+
+            if !rows.isEmpty {
+                HStack(spacing: 8) {
+                    Text(FeatureCardsStrings.format("cards.table.showing", visibleRows.count, rows.count, locale: locale))
+                        .rfFont(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(theme.secondary)
+                    Spacer(minLength: 0)
+                    if processed.count > 8 {
+                        Button {
+                            expanded.toggle()
+                        } label: {
+                            Text(expanded
+                                ? FeatureCardsStrings.text("cards.table.showFewer", locale: locale)
+                                : FeatureCardsStrings.format("cards.list.showAll", processed.count, locale: locale))
+                                .rfFont(.caption, weight: .medium)
+                                .foregroundStyle(theme.primary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .onDisappear { resetTask?.cancel() }
+    }
+
+    private func toggleSort(_ column: Int) {
+        if sortColumn == column {
+            if sortDirection == .ascending {
+                sortDirection = .descending
+            } else {
+                sortColumn = nil
+                sortDirection = .ascending
+            }
+        } else {
+            sortColumn = column
+            sortDirection = .ascending
         }
     }
 
-    @ViewBuilder private func cell(_ value: JSONValue) -> some View {
+    @ViewBuilder private func cell(_ value: JSONValue, numericColumn: Bool) -> some View {
         switch value {
         case .bool(let flag):
-            Text(FeatureCardsStrings.text(flag ? "cards.table.yes" : "cards.table.no", locale: locale)).rfFont(.size(theme.size_meta))
-                .foregroundStyle(flag ? theme.text : theme.control).frame(maxWidth: .infinity, alignment: .trailing)
+            Text(FeatureCardsStrings.text(flag ? "cards.table.yes" : "cards.table.no", locale: locale))
+                .rfFont(.size(theme.size_meta))
+                .foregroundStyle(flag ? theme.text : theme.control)
+                .frame(maxWidth: .infinity, alignment: .trailing)
         case .unsigned, .number:
-            Text(value.cardDouble ?? 0, format: .number.locale(locale)).rfFont(.size(theme.size_meta)).foregroundStyle(theme.text)
+            Text(value.cardDouble ?? 0, format: .number.locale(locale))
+                .rfFont(.size(theme.size_meta))
+                .monospacedDigit()
+                .foregroundStyle(theme.text)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         case .string(let text):
-            Text(RFUntrustedText(text, kind: .messageBody).text).rfFont(.size(theme.size_meta)).foregroundStyle(theme.text)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(RFUntrustedText(text, kind: .messageBody).text)
+                .rfFont(.size(theme.size_meta))
+                .foregroundStyle(theme.text)
+                .frame(maxWidth: .infinity, alignment: numericColumn ? .trailing : .leading)
         default:
             Text("").frame(maxWidth: .infinity)
         }
+    }
+
+    private func copyToPasteboard(_ value: String) {
+        #if canImport(UIKit)
+        UIPasteboard.general.string = value
+        #elseif canImport(AppKit)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(value, forType: .string)
+        #endif
     }
 }
 

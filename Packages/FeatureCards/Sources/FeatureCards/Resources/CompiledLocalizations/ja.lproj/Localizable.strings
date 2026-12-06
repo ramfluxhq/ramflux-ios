@@ -44,6 +44,10 @@
 	<string>確認待ち</string>
 	<key>cards.chip.waitingForYou</key>
 	<string>操作待ち</string>
+	<key>cards.choice.filter</key>
+	<string>選択肢を絞り込む</string>
+	<key>cards.choice.noMatches</key>
+	<string>一致する選択肢がありません</string>
 	<key>cards.closed</key>
 	<string>このカードは終了しました</string>
 	<key>cards.contentChanged</key>
@@ -94,10 +98,20 @@
 	<string>表示していたバージョンが変更されました。判断する前に新しいバージョンを確認してください。</string>
 	<key>cards.superseded.title</key>
 	<string>内容が更新されました</string>
+	<key>cards.table.copied</key>
+	<string>コピーしました</string>
+	<key>cards.table.copyCsv</key>
+	<string>CSV をコピー</string>
 	<key>cards.table.empty</key>
 	<string>行がありません</string>
 	<key>cards.table.no</key>
 	<string>いいえ</string>
+	<key>cards.table.noMatches</key>
+	<string>一致する行がありません</string>
+	<key>cards.table.search</key>
+	<string>行を検索</string>
+	<key>cards.table.showFewer</key>
+	<string>折りたたむ</string>
 	<key>cards.table.showing</key>
 	<string>%2$lld 件中 %1$lld 件を表示</string>
 	<key>cards.table.yes</key>

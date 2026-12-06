@@ -22,6 +22,8 @@
 	<string>消去</string>
 	<key>kit.close</key>
 	<string>閉じる</string>
+	<key>kit.copied</key>
+	<string>コピーしました</string>
 	<key>kit.copy</key>
 	<string>コピー</string>
 	<key>kit.info</key>
@@ -32,6 +34,8 @@
 	<string>ローカルの記録を読み取り中</string>
 	<key>kit.load.retry</key>
 	<string>もう一度試す</string>
+	<key>kit.markdown.code</key>
+	<string>コード</string>
 	<key>kit.more</key>
 	<string>その他</string>
 	<key>kit.receipt.delivered</key>

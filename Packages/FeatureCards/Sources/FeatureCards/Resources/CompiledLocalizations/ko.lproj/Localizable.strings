@@ -44,6 +44,10 @@
 	<string>확인 대기 중</string>
 	<key>cards.chip.waitingForYou</key>
 	<string>나의 응답 대기 중</string>
+	<key>cards.choice.filter</key>
+	<string>옵션 필터</string>
+	<key>cards.choice.noMatches</key>
+	<string>일치하는 옵션이 없습니다</string>
 	<key>cards.closed</key>
 	<string>이 카드는 닫혔습니다</string>
 	<key>cards.contentChanged</key>
@@ -94,10 +98,20 @@
 	<string>보신 버전이 바뀌었습니다. 결정하기 전에 새 버전을 확인하세요.</string>
 	<key>cards.superseded.title</key>
 	<string>내용이 업데이트됨</string>
+	<key>cards.table.copied</key>
+	<string>복사됨</string>
+	<key>cards.table.copyCsv</key>
+	<string>CSV 복사</string>
 	<key>cards.table.empty</key>
 	<string>행이 없습니다</string>
 	<key>cards.table.no</key>
 	<string>아니요</string>
+	<key>cards.table.noMatches</key>
+	<string>일치하는 행이 없습니다</string>
+	<key>cards.table.search</key>
+	<string>행 검색</string>
+	<key>cards.table.showFewer</key>
+	<string>간략히 보기</string>
 	<key>cards.table.showing</key>
 	<string>%1$lld / %2$lld개 행 표시</string>
 	<key>cards.table.yes</key>

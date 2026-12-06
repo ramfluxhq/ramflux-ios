@@ -22,6 +22,8 @@
 	<string>清除</string>
 	<key>kit.close</key>
 	<string>关闭</string>
+	<key>kit.copied</key>
+	<string>已复制</string>
 	<key>kit.copy</key>
 	<string>复制</string>
 	<key>kit.info</key>
@@ -32,6 +34,8 @@
 	<string>正在读取本地记录</string>
 	<key>kit.load.retry</key>
 	<string>重试</string>
+	<key>kit.markdown.code</key>
+	<string>代码</string>
 	<key>kit.more</key>
 	<string>更多</string>
 	<key>kit.receipt.delivered</key>
