@@ -151,7 +151,7 @@
 	<key>calls.refresh</key>
 	<string>Refresh</string>
 	<key>calls.relay_unavailable</key>
-	<string>Voice relay unavailable</string>
+	<string>Call relay unavailable</string>
 	<key>calls.review</key>
 	<string>Review signaling action</string>
 	<key>calls.row.detail</key>

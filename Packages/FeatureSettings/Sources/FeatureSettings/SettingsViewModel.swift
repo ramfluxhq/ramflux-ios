@@ -49,6 +49,7 @@ import RamfluxCore
             // A configure in flight answers with its own record; a read started now could land after it with the old one.
             if state.route == .appLock, !state.busy { readAppLock() }
             if state.route == .privacy, !state.accountReachBusy { readAccountReach() }
+            if state.route == .privacy, !state.callAlwaysRelayBusy { readCallAlwaysRelay() }
             if state.route == .username { readUsername() }
             if state.route == .account || state.route == .settings { readOwnAvatar() }
         case .configureAppLock(let enabled, let timeout):
@@ -105,6 +106,22 @@ import RamfluxCore
                 case .failure(let failure):
                     self.state.accountReachFailure = failure
                     self.readAccountReach()
+                }
+            }
+        case .setCallAlwaysRelay(let alwaysRelay):
+            guard let account, let current = state.callAlwaysRelay, !state.callAlwaysRelayBusy else { return }
+            guard current != alwaysRelay else { return }
+            state.callAlwaysRelayBusy = true; state.callAlwaysRelayFailure = nil
+            let currentEpoch = epoch
+            Task { [weak self, repository] in
+                let result = await repository.setCallAlwaysRelay(account: account, alwaysRelay: alwaysRelay, operationID: UUID().uuidString)
+                guard !Task.isCancelled, let self, self.epoch == currentEpoch else { return }
+                self.state.callAlwaysRelayBusy = false
+                switch result {
+                case .success(let updated): self.state.callAlwaysRelay = updated; self.state.callAlwaysRelayFailure = nil
+                case .failure(let failure):
+                    self.state.callAlwaysRelayFailure = failure
+                    self.readCallAlwaysRelay(clearFailure: false)
                 }
             }
         case .startChangeCode: guard account != nil, !state.busy else { return }; state.failure = nil; state.codeChanged = false; state.changingCode = true
@@ -254,6 +271,21 @@ import RamfluxCore
             switch result {
             case .success(let reach): self.state.accountReach = reach; self.state.accountReachFailure = nil
             case .failure: self.state.accountReach = nil
+            }
+        }
+    }
+    /// Reads the relay-only call transport setting (`call.settings.get`).
+    private func readCallAlwaysRelay(clearFailure: Bool = true) {
+        guard let account else { return }
+        let current = epoch
+        Task { [weak self, repository] in
+            let result = await repository.callAlwaysRelay(account: account)
+            guard !Task.isCancelled, let self, self.epoch == current else { return }
+            switch result {
+            case .success(let alwaysRelay):
+                self.state.callAlwaysRelay = alwaysRelay
+                if clearFailure { self.state.callAlwaysRelayFailure = nil }
+            case .failure: self.state.callAlwaysRelay = nil
             }
         }
     }

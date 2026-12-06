@@ -498,12 +498,20 @@
 	<string>No se pueden mostrar los nodos mientras otra cuenta de este dispositivo está bloqueada. Desbloquea esa cuenta para ver o añadir nodos.</string>
 	<key>settings.pending</key>
 	<string>Hay una acción de ajustes anterior sin resolver.</string>
+	<key>settings.privacy.alwaysRelay</key>
+	<string>Retransmitir siempre las llamadas</string>
+	<key>settings.privacy.alwaysRelay.description</key>
+	<string>Enruta las llamadas de voz y video a través del servidor de retransmisión de tu nodo para ocultar tu dirección IP y ayudar en VPN o redes restringidas. Se aplica a la próxima llamada.</string>
+	<key>settings.privacy.alwaysRelay.failed</key>
+	<string>No se pudo actualizar la configuración de retransmisión de llamadas. Revísala e inténtalo de nuevo.</string>
 	<key>settings.privacy.autoAccept</key>
 	<string>Aceptar solicitudes de contacto automáticamente</string>
 	<key>settings.privacy.autoAccept.off</key>
 	<string>Revisas cada solicitud.</string>
 	<key>settings.privacy.autoAccept.on</key>
 	<string>Cualquiera que tenga tu tarjeta de contacto se convierte en contacto sin preguntarte.</string>
+	<key>settings.privacy.calls.section</key>
+	<string>Llamadas</string>
 	<key>settings.privacy.openAccount</key>
 	<string>Permitir que te encuentren por cuenta abierta o nombre de usuario</string>
 	<key>settings.privacy.openAccount.section</key>

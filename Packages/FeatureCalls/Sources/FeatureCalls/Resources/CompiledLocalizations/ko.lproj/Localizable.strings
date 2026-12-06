@@ -151,7 +151,7 @@
 	<key>calls.refresh</key>
 	<string>새로 고침</string>
 	<key>calls.relay_unavailable</key>
-	<string>음성 중계 서버를 사용할 수 없음</string>
+	<string>통화 중계 서버를 사용할 수 없음</string>
 	<key>calls.review</key>
 	<string>신호 동작 검토</string>
 	<key>calls.row.detail</key>

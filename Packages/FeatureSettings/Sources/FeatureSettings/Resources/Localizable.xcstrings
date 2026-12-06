@@ -10175,6 +10175,132 @@
         }
       }
     },
+    "settings.privacy.alwaysRelay": {
+      "comment": "Switch label in Privacy settings to route all voice and video calls through the node relay server.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always relay calls"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retransmitir siempre las llamadas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常にリレー経由で通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "항상 중계 서버로 통화"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始终通过中继通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始終透過中繼通話"
+          }
+        }
+      }
+    },
+    "settings.privacy.alwaysRelay.description": {
+      "comment": "Helper text explaining that enabling Always relay calls routes voice and video calls through the node relay server to hide your IP address and help on VPNs or restrictive networks, applying to the next call.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route voice and video calls through your node’s relay server to hide your IP address and help on VPNs or restrictive networks. Applies to the next call."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enruta las llamadas de voz y video a través del servidor de retransmisión de tu nodo para ocultar tu dirección IP y ayudar en VPN o redes restringidas. Se aplica a la próxima llamada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードのリレーサーバー経由で音声・ビデオ通話を行い、IPアドレスを隠してVPNや制限されたネットワークでの接続を助けます。次の通話から適用されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드의 중계 서버를 통해 음성 및 영상 통화를 라우팅하여 IP 주소를 숨기고 VPN이나 제한된 네트워크에서 연결을 돕습니다. 다음 통화부터 적용됩니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过节点的中继服务器路由语音和视频通话，隐藏你的 IP 地址，并帮助在 VPN 或受限网络下建立连接。将在下一次通话生效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "透過節點的中繼伺服器路由語音與視訊通話，隱藏你的 IP 位址，並協助在 VPN 或受限網路下建立連線。將於下一次通話生效。"
+          }
+        }
+      }
+    },
+    "settings.privacy.alwaysRelay.failed": {
+      "comment": "Inline error shown when updating the always-relay call setting fails.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not update call relay setting. Review your setting and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo actualizar la configuración de retransmisión de llamadas. Revísala e inténtalo de nuevo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話リレー設定を更新できませんでした。確認してもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 중계 설정을 업데이트할 수 없습니다. 확인 후 다시 시도하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更新通话中继设置，请检查后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法更新通話中繼設定，請檢查後再試。"
+          }
+        }
+      }
+    },
     "settings.privacy.autoAccept": {
       "comment": "Switch in Settings > Privacy.",
       "localizations": {
@@ -10294,6 +10420,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "任何持有你聯絡人名片的人都會直接成為聯絡人，無需經過你同意。"
+          }
+        }
+      }
+    },
+    "settings.privacy.calls.section": {
+      "comment": "Section label on the privacy screen: voice and video call privacy.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calls"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamadas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話"
           }
         }
       }

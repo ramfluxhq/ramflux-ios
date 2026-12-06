@@ -498,12 +498,20 @@
 	<string>此设备上的另一个账户已锁定，暂时无法显示节点。解锁该账户后即可查看或添加节点。</string>
 	<key>settings.pending</key>
 	<string>之前的设置操作结果尚未确定。</string>
+	<key>settings.privacy.alwaysRelay</key>
+	<string>始终通过中继通话</string>
+	<key>settings.privacy.alwaysRelay.description</key>
+	<string>通过节点的中继服务器路由语音和视频通话，隐藏你的 IP 地址，并帮助在 VPN 或受限网络下建立连接。将在下一次通话生效。</string>
+	<key>settings.privacy.alwaysRelay.failed</key>
+	<string>无法更新通话中继设置，请检查后重试。</string>
 	<key>settings.privacy.autoAccept</key>
 	<string>自动接受联系人请求</string>
 	<key>settings.privacy.autoAccept.off</key>
 	<string>逐个审核每个请求。</string>
 	<key>settings.privacy.autoAccept.on</key>
 	<string>任何拥有你联系人名片的人都会直接成为联系人，无需你同意。</string>
+	<key>settings.privacy.calls.section</key>
+	<string>通话</string>
 	<key>settings.privacy.openAccount</key>
 	<string>公开账户与用户名查找</string>
 	<key>settings.privacy.openAccount.section</key>

@@ -53,6 +53,10 @@ public protocol SettingsRepository: Sendable {
     func accountReach(account: String) async -> RepositoryResult<AccountReachState>
     /// Updates open-account messaging reach mode (`account.reach.set`).
     func setAccountReach(account: String, mode: AccountReachMode, expectedRevision: UInt64, operationID: String) async -> RepositoryResult<AccountReachState>
+    /// Reads the relay-only call transport setting (`call.settings.get`).
+    func callAlwaysRelay(account: String) async -> RepositoryResult<Bool>
+    /// Updates the relay-only call transport setting (`call.settings.set`).
+    func setCallAlwaysRelay(account: String, alwaysRelay: Bool, operationID: String) async -> RepositoryResult<Bool>
 }
 public extension SettingsRepository {
     func username(account: String, operationID: String?) async -> RepositoryResult<UsernameStatus> { .failure(.unsupported) }
@@ -64,6 +68,8 @@ public extension SettingsRepository {
     func configureAppLock(account: String, enabled: Bool, timeoutMilliseconds: UInt64, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AppLockRecord> { .failure(.unsupported) }
     func accountReach(account: String) async -> RepositoryResult<AccountReachState> { .failure(.unsupported) }
     func setAccountReach(account: String, mode: AccountReachMode, expectedRevision: UInt64, operationID: String) async -> RepositoryResult<AccountReachState> { .failure(.unsupported) }
+    func callAlwaysRelay(account: String) async -> RepositoryResult<Bool> { .failure(.unsupported) }
+    func setCallAlwaysRelay(account: String, alwaysRelay: Bool, operationID: String) async -> RepositoryResult<Bool> { .failure(.unsupported) }
 }
 public struct NativeSettingsRepository: SettingsRepository {
     private let gateway: ProxyGateway
@@ -108,6 +114,25 @@ public struct NativeSettingsRepository: SettingsRepository {
                 operationID: operationID
             )
             return .success(try AccountReachState.parse(body))
+        } catch { return .failure(AppFailure.map(error)) }
+    }
+    public func callAlwaysRelay(account: String) async -> RepositoryResult<Bool> {
+        do {
+            let body = try await gateway.call(.callSettingsGet, account: account)
+            guard case .bool(let alwaysRelay) = body["always_relay"] else { return .failure(.invalidData) }
+            return .success(alwaysRelay)
+        } catch { return .failure(AppFailure.map(error)) }
+    }
+    public func setCallAlwaysRelay(account: String, alwaysRelay: Bool, operationID: String) async -> RepositoryResult<Bool> {
+        do {
+            let body = try await gateway.call(
+                .callSettingsSet,
+                account: account,
+                body: .object(["always_relay": .bool(alwaysRelay)]),
+                operationID: operationID
+            )
+            guard case .bool(let stored) = body["always_relay"] else { return .failure(.invalidData) }
+            return .success(stored)
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func snapshot(account: String?) async -> RepositoryResult<SettingsSnapshot> {

@@ -265,6 +265,20 @@ public struct SettingsScreen: View {
             if state.accountReachFailure != nil {
                 Text(copy("settings.privacy.openReach.failed")).rfFont(.caption).foregroundStyle(theme.danger).padding(.horizontal, theme.gap)
             }
+            let alwaysRelay = state.callAlwaysRelay ?? false
+            Text(copy("settings.privacy.calls.section")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
+            Toggle(isOn: Binding(get: { alwaysRelay }, set: { onAction(.setCallAlwaysRelay($0)) })) {
+                VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                    Text(copy("settings.privacy.alwaysRelay"))
+                    Text(copy("settings.privacy.alwaysRelay.description"))
+                        .rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                }
+            }
+            .disabled(state.callAlwaysRelay == nil || state.callAlwaysRelayBusy || state.busy || state.unknownMutation)
+            .accessibilityIdentifier("settings-always-relay")
+            if state.callAlwaysRelayFailure != nil {
+                Text(copy("settings.privacy.alwaysRelay.failed")).rfFont(.caption).foregroundStyle(theme.danger).padding(.horizontal, theme.gap)
+            }
             group(copy("settings.privacy.username"), [
                 KitRow(copy("settings.privacy.username"), action: { onAction(.open(.username)) }, icon: "at-sign", value: state.username?.name.map { "@" + $0 }, tag: "settings-username"),
             ])

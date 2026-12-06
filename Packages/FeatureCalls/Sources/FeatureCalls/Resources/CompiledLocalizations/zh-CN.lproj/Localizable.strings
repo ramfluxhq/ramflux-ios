@@ -151,7 +151,7 @@
 	<key>calls.refresh</key>
 	<string>刷新</string>
 	<key>calls.relay_unavailable</key>
-	<string>语音中继不可用</string>
+	<string>通话中继不可用</string>
 	<key>calls.review</key>
 	<string>审核信令操作</string>
 	<key>calls.row.detail</key>

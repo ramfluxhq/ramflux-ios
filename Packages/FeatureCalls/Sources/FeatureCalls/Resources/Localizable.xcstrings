@@ -2075,42 +2075,42 @@
       }
     },
     "calls.relay_unavailable": {
-      "comment": "Call end reason: the voice relay server was unavailable.",
+      "comment": "Call failure reason: the call relay server was unavailable.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voice relay unavailable"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音声リレーを利用できません"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "语音中继不可用"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "語音中繼無法使用"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "음성 중계 서버를 사용할 수 없음"
+            "value": "Call relay unavailable"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relé de voz no disponible"
+            "value": "Relé de llamada no disponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話リレーを利用できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 중계 서버를 사용할 수 없음"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通话中继不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話中繼無法使用"
           }
         }
       }

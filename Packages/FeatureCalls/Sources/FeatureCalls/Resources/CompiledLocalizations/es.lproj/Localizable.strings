@@ -151,7 +151,7 @@
 	<key>calls.refresh</key>
 	<string>Actualizar</string>
 	<key>calls.relay_unavailable</key>
-	<string>Relé de voz no disponible</string>
+	<string>Relé de llamada no disponible</string>
 	<key>calls.review</key>
 	<string>Revisar acción de señalización</string>
 	<key>calls.row.detail</key>

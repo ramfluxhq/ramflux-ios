@@ -498,12 +498,20 @@
 	<string>此裝置上的另一個帳號已鎖定，因此無法顯示節點。請解鎖該帳號後再查看或新增節點。</string>
 	<key>settings.pending</key>
 	<string>先前的設定操作結果尚未確認。</string>
+	<key>settings.privacy.alwaysRelay</key>
+	<string>始終透過中繼通話</string>
+	<key>settings.privacy.alwaysRelay.description</key>
+	<string>透過節點的中繼伺服器路由語音與視訊通話，隱藏你的 IP 位址，並協助在 VPN 或受限網路下建立連線。將於下一次通話生效。</string>
+	<key>settings.privacy.alwaysRelay.failed</key>
+	<string>無法更新通話中繼設定，請檢查後再試。</string>
 	<key>settings.privacy.autoAccept</key>
 	<string>自動接受聯絡人請求</string>
 	<key>settings.privacy.autoAccept.off</key>
 	<string>由你逐一審核每則請求。</string>
 	<key>settings.privacy.autoAccept.on</key>
 	<string>任何持有你聯絡人名片的人都會直接成為聯絡人，無需經過你同意。</string>
+	<key>settings.privacy.calls.section</key>
+	<string>通話</string>
 	<key>settings.privacy.openAccount</key>
 	<string>公開帳號與使用者名稱查詢</string>
 	<key>settings.privacy.openAccount.section</key>

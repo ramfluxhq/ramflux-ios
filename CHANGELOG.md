@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Core pin bump to `92225a7759c4` (`docs/sdk-contract.json`) and Always-Relay call setting (`call.settings.get`, `call.settings.set`) (iOS):
+  - Pinned Core to `92225a7759c4a564a47c23d4e8699d3d541f2b4e`, regenerated `SDKOperation`, `OperationProxies`, `docs/sdk-method-policy.json`, and `Tests/CABIFixture/include/generated_methods.h` (306 bridge-allowed operations; `methodPolicySHA256` `01aa004866d6e2da894f403a421e2fb56268e2a77a1ebaf6b68087f36d8b65c7`; C header unchanged).
+  - Wired `callAlwaysRelay` (`call.settings.get`) and `setCallAlwaysRelay` (`call.settings.set` with `{"always_relay": bool}`) in `SettingsRepository`, added the "Always relay calls" toggle under Settings > Privacy (default OFF, applies to the next call), updated `calls.relay_unavailable` copy for voice and video calls, and synced translations across all 6 beta locales (`en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, `es`).
 - Concurrency hardening (`RamfluxCore`): raised `RamfluxClient` blocking C-ABI worker queue `maxConcurrentOperationCount` from `4` to `16` (still bounded well below the 64-call / 4 MiB admission cap) to prevent slow network, media, or PoW calls from head-of-line starving fast local UI reads.
 - Open-account messaging UI (`account.reach.get`, `account.reach.set`, `conversation.start`, `contact.requests.reply`) (iOS):
   - Added `AccountReachMode`, `AccountReachState`, and `UsernameResolution.reachOpen` in `AppData`; wired `accountReach` / `setAccountReach` in `SettingsRepository` and `startOpenConversation` / `replyContactRequest` in `ContactsRepository`.

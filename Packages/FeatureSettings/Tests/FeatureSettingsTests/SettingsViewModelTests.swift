@@ -12,7 +12,16 @@ private actor SettingsFake: SettingsRepository {
     func snapshot(account: String?) -> RepositoryResult<SettingsSnapshot> { .success(SettingsSnapshot(accountID: account)) }
     func revoke(account: String, device: DeviceRecord, operationID: String) -> RepositoryResult<Void> { revoked.append(device.id); return unknown ? .failure(.outcomeUnknown) : .success(()) }
     private(set) var locks = 0
+    private(set) var alwaysRelay = false
+    private(set) var failAlwaysRelaySet = false
     func lock(account: String) -> RepositoryResult<Void> { locks += 1; return .success(()) }
+    func callAlwaysRelay(account: String) -> RepositoryResult<Bool> { .success(alwaysRelay) }
+    func setCallAlwaysRelay(account: String, alwaysRelay: Bool, operationID: String) -> RepositoryResult<Bool> {
+        if failAlwaysRelaySet { return .failure(.outcomeUnknown) }
+        self.alwaysRelay = alwaysRelay
+        return .success(alwaysRelay)
+    }
+    func setFailAlwaysRelaySet(_ value: Bool) { failAlwaysRelaySet = value }
     func retention(account: String, seconds: Int64, operationID: String) -> RepositoryResult<Void> { .success(()) }
     func setRequestPolicy(account: String, autoAccept: Bool, operationID: String) -> RepositoryResult<Void> { .success(()) }
     func changeCode(account: String, credentials: SensitiveSubmission, operationID: String) -> RepositoryResult<Void> { credentials.erase(); return .success(()) }
@@ -148,5 +157,21 @@ private actor SettingsFake: SettingsRepository {
         let vm = SettingsViewModel(repository: UnavailableSettingsRepository(), nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString), account: "account", state: SettingsState(route: .devices), emit: { _ in })
         vm.send(.refresh); await vm.settle()
         #expect(vm.state.failure == .sdkUnavailable); #expect(vm.state.snapshot.devices.isEmpty); vm.send(.disappeared)
+    }
+    @Test func privacyAlwaysRelayReadsTogglesAndRecoversOnFailure() async {
+        let fake = SettingsFake()
+        let vm = model(fake, state: SettingsState(route: .privacy))
+        vm.send(.appeared)
+        for _ in 0..<20 where vm.state.callAlwaysRelay == nil { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(vm.state.callAlwaysRelay == false)
+        vm.send(.setCallAlwaysRelay(true))
+        for _ in 0..<20 where vm.state.callAlwaysRelay != true || vm.state.callAlwaysRelayBusy { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(vm.state.callAlwaysRelay == true); #expect(vm.state.callAlwaysRelayFailure == nil)
+        await fake.setFailAlwaysRelaySet(true)
+        vm.send(.setCallAlwaysRelay(false))
+        for _ in 0..<20 where vm.state.callAlwaysRelayFailure == nil || vm.state.callAlwaysRelayBusy { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(vm.state.callAlwaysRelayFailure == .outcomeUnknown)
+        #expect(vm.state.callAlwaysRelay == true)
+        vm.send(.disappeared)
     }
 }

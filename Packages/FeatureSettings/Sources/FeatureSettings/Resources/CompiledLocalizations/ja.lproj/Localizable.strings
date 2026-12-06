@@ -498,12 +498,20 @@
 	<string>このデバイスの別のアカウントがロックされている間は、ノードを表示できません。そのアカウントのロックを解除して、ノードを表示または追加してください。</string>
 	<key>settings.pending</key>
 	<string>以前の設定操作が未解決です。</string>
+	<key>settings.privacy.alwaysRelay</key>
+	<string>常にリレー経由で通話</string>
+	<key>settings.privacy.alwaysRelay.description</key>
+	<string>ノードのリレーサーバー経由で音声・ビデオ通話を行い、IPアドレスを隠してVPNや制限されたネットワークでの接続を助けます。次の通話から適用されます。</string>
+	<key>settings.privacy.alwaysRelay.failed</key>
+	<string>通話リレー設定を更新できませんでした。確認してもう一度お試しください。</string>
 	<key>settings.privacy.autoAccept</key>
 	<string>連絡先リクエストを自動で承認</string>
 	<key>settings.privacy.autoAccept.off</key>
 	<string>リクエストを1件ずつ確認します。</string>
 	<key>settings.privacy.autoAccept.on</key>
 	<string>あなたの連絡先カードを持っている人は、確認なしで連絡先になります。</string>
+	<key>settings.privacy.calls.section</key>
+	<string>通話</string>
 	<key>settings.privacy.openAccount</key>
 	<string>オープンアカウントとユーザー名での到達</string>
 	<key>settings.privacy.openAccount.section</key>

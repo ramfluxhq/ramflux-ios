@@ -498,12 +498,20 @@
 	<string>이 기기의 다른 계정이 잠겨 있어 노드를 표시할 수 없습니다. 노드를 보거나 추가하려면 그 계정의 잠금을 해제하세요.</string>
 	<key>settings.pending</key>
 	<string>이전 설정 작업이 해결되지 않았습니다.</string>
+	<key>settings.privacy.alwaysRelay</key>
+	<string>항상 중계 서버로 통화</string>
+	<key>settings.privacy.alwaysRelay.description</key>
+	<string>노드의 중계 서버를 통해 음성 및 영상 통화를 라우팅하여 IP 주소를 숨기고 VPN이나 제한된 네트워크에서 연결을 돕습니다. 다음 통화부터 적용됩니다.</string>
+	<key>settings.privacy.alwaysRelay.failed</key>
+	<string>통화 중계 설정을 업데이트할 수 없습니다. 확인 후 다시 시도하세요.</string>
 	<key>settings.privacy.autoAccept</key>
 	<string>연락처 요청 자동 수락</string>
 	<key>settings.privacy.autoAccept.off</key>
 	<string>요청은 하나씩 직접 검토합니다.</string>
 	<key>settings.privacy.autoAccept.on</key>
 	<string>연락처 카드를 가진 사람은 묻지 않고 연락처가 됩니다.</string>
+	<key>settings.privacy.calls.section</key>
+	<string>통화</string>
 	<key>settings.privacy.openAccount</key>
 	<string>공개 계정 및 사용자 이름으로 연락 허용</string>
 	<key>settings.privacy.openAccount.section</key>

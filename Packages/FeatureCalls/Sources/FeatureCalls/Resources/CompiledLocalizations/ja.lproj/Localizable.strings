@@ -151,7 +151,7 @@
 	<key>calls.refresh</key>
 	<string>更新</string>
 	<key>calls.relay_unavailable</key>
-	<string>音声リレーを利用できません</string>
+	<string>通話リレーを利用できません</string>
 	<key>calls.review</key>
 	<string>シグナリング操作を確認</string>
 	<key>calls.row.detail</key>

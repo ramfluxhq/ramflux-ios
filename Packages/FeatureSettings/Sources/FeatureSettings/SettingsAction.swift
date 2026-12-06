@@ -25,5 +25,7 @@ public enum SettingsAction: Equatable, Sendable, CustomStringConvertible {
     case setAvatar(Data), requestRemoveAvatar, confirmRemoveAvatar, cancelRemoveAvatar, retryAvatarConflict
     /// Toggles open-account messaging reach (`account.reach.set`).
     case setAccountReach(open: Bool)
+    /// Toggles relay-only call transport (`call.settings.set`).
+    case setCallAlwaysRelay(Bool)
     public var description: String { "SettingsAction" }
 }

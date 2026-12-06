@@ -333,6 +333,12 @@ public extension CallProxy {
     func callReject(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.callReject, context: context, body: body, secrets: secrets)
     }
+    func callSettingsGet(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.callSettingsGet, context: context, body: body)
+    }
+    func callSettingsSet(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.callSettingsSet, context: context, body: body, secrets: secrets)
+    }
     func callTransportClose(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> JSONValue {
         try await performSecret(.callTransportClose, context: context, body: body, secrets: secrets)
     }

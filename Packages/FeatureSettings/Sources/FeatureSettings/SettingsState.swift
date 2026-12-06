@@ -59,5 +59,11 @@ public struct SettingsState: Equatable, Sendable {
     public var accountReachBusy = false
     /// Inline failure for an open-account reach update.
     public var accountReachFailure: AppFailure?
+    /// Relay-only call transport setting (`call.settings.get` / `set`); nil when unavailable or not yet loaded.
+    public var callAlwaysRelay: Bool?
+    /// True while a `call.settings.set` update is in flight.
+    public var callAlwaysRelayBusy = false
+    /// Inline failure for a call relay setting update.
+    public var callAlwaysRelayFailure: AppFailure?
     public init(route: AppRoute = .settings) { self.route = route }
 }

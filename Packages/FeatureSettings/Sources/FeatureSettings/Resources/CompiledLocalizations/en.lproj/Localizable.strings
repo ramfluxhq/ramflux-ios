@@ -498,12 +498,20 @@
 	<string>Nodes can't be shown while another account on this device is locked. Unlock that account to see or add nodes.</string>
 	<key>settings.pending</key>
 	<string>An earlier Settings action is unresolved.</string>
+	<key>settings.privacy.alwaysRelay</key>
+	<string>Always relay calls</string>
+	<key>settings.privacy.alwaysRelay.description</key>
+	<string>Route voice and video calls through your node’s relay server to hide your IP address and help on VPNs or restrictive networks. Applies to the next call.</string>
+	<key>settings.privacy.alwaysRelay.failed</key>
+	<string>Could not update call relay setting. Review your setting and try again.</string>
 	<key>settings.privacy.autoAccept</key>
 	<string>Accept contact requests automatically</string>
 	<key>settings.privacy.autoAccept.off</key>
 	<string>You review each request.</string>
 	<key>settings.privacy.autoAccept.on</key>
 	<string>Anyone who has your contact card becomes a contact without asking you.</string>
+	<key>settings.privacy.calls.section</key>
+	<string>Calls</string>
 	<key>settings.privacy.openAccount</key>
 	<string>Open account and username reachability</string>
 	<key>settings.privacy.openAccount.section</key>

@@ -65,6 +65,30 @@ import RamfluxCore
         #expect(try SubscriptionFilter(topics: []).body["attended_frontend"] == nil)
         #expect(try SubscriptionFilter(topics: [], attendedFrontend: true).body["attended_frontend"] == .bool(true))
     }
+    @Test func callAlwaysRelayReadsAndWritesStrictPayload() async {
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "call.settings.get": return .object(["always_relay": .bool(false)])
+            case "call.settings.set":
+                guard case .object(let fields) = request.body,
+                      fields.count == 1,
+                      case .bool(let value) = fields["always_relay"] else {
+                    throw CoreFailure(code: 3, effect: .refused, reasonCode: "validation_failed")
+                }
+                return .object(["always_relay": .bool(value)])
+            default: return .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: ProxyTransport { _ in .object([:]) })
+        let repository = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: UnavailableNodeRepository(), updates: NativeUpdateSource(client: client))
+        guard case .success(let initial) = await repository.callAlwaysRelay(account: "a") else { Issue.record("call.settings.get failed"); return }
+        #expect(!initial)
+        guard case .success(let updated) = await repository.setCallAlwaysRelay(account: "a", alwaysRelay: true, operationID: "op-relay-1") else { Issue.record("call.settings.set failed"); return }
+        #expect(updated)
+        let recorded = transport.calls.withLock { $0 }
+        #expect(recorded.map(\.method) == ["call.settings.get", "call.settings.set"])
+        #expect(recorded.last?.body == .object(["always_relay": .bool(true)]))
+    }
 }
 
 private struct RefusedNodes: NodeRepository {
