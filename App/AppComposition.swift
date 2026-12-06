@@ -330,7 +330,16 @@ import Push
         let mode: CallsMode = conversation.map { .dial($0) } ?? .history
         if let currentCalls, currentCalls.0 == account, currentCalls.1 == mode, currentCalls.2 == video { return currentCalls.3 }
         currentCalls?.3.send(.disappeared)
-        let coordinator = CallsCoordinator(repository: repositories.calls, microphone: repositories.microphone, avatars: repositories.avatars, account: account, mode: mode, preferVideo: video, permissions: self,
+        let dialPeerName: String? = conversation.flatMap { id in
+            if let currentChat, currentChat.0 == account, currentChat.1 == id, !currentChat.3.viewModel.state.displayTitle.isEmpty {
+                return currentChat.3.viewModel.state.displayTitle
+            }
+            if let inbox, inbox.0 == account, let row = inbox.2.viewModel.state.rows.first(where: { $0.id == id }), !row.title.isEmpty {
+                return row.title
+            }
+            return nil
+        }
+        let coordinator = CallsCoordinator(repository: repositories.calls, microphone: repositories.microphone, avatars: repositories.avatars, account: account, mode: mode, preferVideo: video, dialPeerName: dialPeerName, permissions: self,
                                            peerNames: ContactCallPeerNames(contacts: repositories.contacts)) { [weak self] row in
             guard let service = self?.callService else { return }
             Task { await service.outgoingStarted(row) }

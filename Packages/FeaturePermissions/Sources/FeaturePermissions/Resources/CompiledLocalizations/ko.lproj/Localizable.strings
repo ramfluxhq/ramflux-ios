@@ -9,7 +9,7 @@
 	<key>camera</key>
 	<string>카메라</string>
 	<key>camera.detail</key>
-	<string>사진을 찍거나 QR 코드를 스캔할 때만 요청합니다. 사용할 수 없는 기능에는 요청하지 않습니다.</string>
+	<string>1:1 영상 통화, 사진 촬영 또는 QR 코드 스캔 시에만 요청합니다.</string>
 	<key>camera.needed</key>
 	<string>카메라 접근이 필요함</string>
 	<key>camera.scope</key>
@@ -33,7 +33,7 @@
 	<key>incomingCalls</key>
 	<string>수신 통화 화면</string>
 	<key>incomingCalls.detail</key>
-	<string>수신 통화는 시스템 통화 화면을 사용하며 권한이 필요하지 않습니다. 이 빌드에 통화 미디어가 들어올 때까지 음성과 영상 통화는 사용할 수 없어 통화 화면에서 아직 응답할 수 없습니다.</string>
+	<string>1:1 음성 및 영상 수신 통화는 시스템 통화 화면을 사용하며 권한이 필요하지 않습니다.</string>
 	<key>intro</key>
 	<string>권한 상태는 이 기기에만 보관됩니다. 동기화되거나 노드로 전송되지 않습니다. Ramflux로 돌아오면 새로 고쳐집니다.</string>
 	<key>loading</key>
@@ -41,7 +41,7 @@
 	<key>microphone</key>
 	<string>마이크</string>
 	<key>microphone.detail</key>
-	<string>이 버전에서는 음성 미디어를 사용할 수 없습니다. 음성 통화를 지원할 때만 마이크 권한을 요청합니다.</string>
+	<string>1:1 음성 및 영상 통화 중에 사용됩니다. 마이크 권한은 통화를 걸거나 받을 때만 요청합니다.</string>
 	<key>microphone.needed</key>
 	<string>마이크 접근이 필요함</string>
 	<key>microphone.scope</key>

@@ -122,7 +122,10 @@ private struct RFEdgeSwipeBackEnabler: UIViewControllerRepresentable {
     final class Controller: UIViewController {
         override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); attach() }
         override func didMove(toParent parent: UIViewController?) { super.didMove(toParent: parent); attach() }
-        private func attach() { navigationController?.interactivePopGestureRecognizer?.delegate = RFEdgeSwipeDelegate.shared }
+        private func attach() {
+            navigationController?.interactivePopGestureRecognizer?.delegate = RFEdgeSwipeDelegate.shared
+            navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        }
     }
 }
 @MainActor private final class RFEdgeSwipeDelegate: NSObject, UIGestureRecognizerDelegate {

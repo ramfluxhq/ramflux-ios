@@ -111,7 +111,7 @@
 	<key>tasks.receipt</key>
 	<string>决策回执</string>
 	<key>tasks.reconcile</key>
-	<string>核对原始操作</string>
+	<string>检查待处理操作</string>
 	<key>tasks.refresh</key>
 	<string>刷新</string>
 	<key>tasks.requester</key>

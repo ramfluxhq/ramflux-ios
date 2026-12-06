@@ -406,6 +406,8 @@
 	<string>Entrega de mensajes</string>
 	<key>settings.details.accountId</key>
 	<string>ID de la cuenta</string>
+	<key>settings.details.copied</key>
+	<string>Copiado</string>
 	<key>settings.details.copy</key>
 	<string>Copiar</string>
 	<key>settings.details.deviceId</key>
@@ -547,7 +549,7 @@
 	<key>settings.privacy.username</key>
 	<string>Encontrar personas por @nombre de usuario</string>
 	<key>settings.reconcile</key>
-	<string>Comprobar la acción original</string>
+	<string>Comprobar acción pendiente</string>
 	<key>settings.section.accountDevices</key>
 	<string>Cuenta y dispositivos</string>
 	<key>settings.section.app</key>

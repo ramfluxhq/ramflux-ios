@@ -19,6 +19,12 @@ public struct MlsCreateSheet: View {
         RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             Text(FeatureMlsGroupsStrings.text("group.create.title", locale: locale)).rfFont(.page)
             KitTextField(value: $name, label: FeatureMlsGroupsStrings.text("group.create.name", locale: locale), error: nameError, enabled: !model.creating, tag: "mls-create-name")
+                .submitLabel(.done)
+                .onSubmit {
+                    if case .ok = check, !model.creating {
+                        model.create(name: name, approval: approval, inviteContactIDs: selectedContacts)
+                    }
+                }
             HStack {
                 Text(FeatureMlsGroupsStrings.text("group.create.approval", locale: locale)).rfFont(.body)
                 Spacer()
@@ -34,11 +40,13 @@ public struct MlsCreateSheet: View {
                         else { selectedContacts.insert(contact.id) }
                     } label: {
                         HStack(spacing: theme.gap) {
-                            Image(systemName: selectedContacts.contains(contact.id) ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(selectedContacts.contains(contact.id) ? theme.accent : theme.secondary)
+                            KitCheckbox(checked: selectedContacts.contains(contact.id)) { checked in
+                                if checked { selectedContacts.insert(contact.id) } else { selectedContacts.remove(contact.id) }
+                            }
+                            .allowsHitTesting(false)
                             Text(untrusted: contact.displayName.isEmpty ? contact.id : contact.displayName).rfFont(.body)
                             Spacer(minLength: 0)
-                        }.contentShape(Rectangle())
+                        }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityIdentifier("mls-create-contact-" + contact.id)
                 }
             }

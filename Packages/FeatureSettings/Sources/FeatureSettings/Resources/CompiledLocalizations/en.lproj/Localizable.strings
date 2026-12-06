@@ -406,6 +406,8 @@
 	<string>Message delivery</string>
 	<key>settings.details.accountId</key>
 	<string>Account ID</string>
+	<key>settings.details.copied</key>
+	<string>Copied</string>
 	<key>settings.details.copy</key>
 	<string>Copy</string>
 	<key>settings.details.deviceId</key>
@@ -547,7 +549,7 @@
 	<key>settings.privacy.username</key>
 	<string>Find people by @username</string>
 	<key>settings.reconcile</key>
-	<string>Reconcile original action</string>
+	<string>Check pending action</string>
 	<key>settings.section.accountDevices</key>
 	<string>Account and devices</string>
 	<key>settings.section.app</key>

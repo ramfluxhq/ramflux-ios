@@ -9,7 +9,7 @@
 	<key>camera</key>
 	<string>カメラ</string>
 	<key>camera.detail</key>
-	<string>写真の撮影または QR コードのスキャン時にのみ確認します。利用できない機能については要求しません。</string>
+	<string>1対1のビデオ通話、写真の撮影、または QR コードのスキャン時にのみ確認します。</string>
 	<key>camera.needed</key>
 	<string>カメラへのアクセスが必要です</string>
 	<key>camera.scope</key>
@@ -33,7 +33,7 @@
 	<key>incomingCalls</key>
 	<string>着信画面</string>
 	<key>incomingCalls.detail</key>
-	<string>着信にはシステムの通話画面が使われ、権限は不要です。このビルドに通話メディアが含まれるまで、音声通話とビデオ通話は利用できないため、通話画面から応答することはまだできません。</string>
+	<string>1対1の音声・ビデオ着信にはシステムの通話画面が使われ、権限は不要です。</string>
 	<key>intro</key>
 	<string>権限の状態はこのデバイスにのみ保存されます。同期されたり、ノードに送信されたりすることはありません。Ramflux に戻ると更新されます。</string>
 	<key>loading</key>
@@ -41,7 +41,7 @@
 	<key>microphone</key>
 	<string>マイク</string>
 	<key>microphone.detail</key>
-	<string>このバージョンでは音声メディアを利用できません。マイクの権限は、音声通話に対応したときにのみ要求されます。</string>
+	<string>1対1の音声通話およびビデオ通話で使用します。マイクの権限は、通話を開始または応答するときにのみ要求されます。</string>
 	<key>microphone.needed</key>
 	<string>マイクへのアクセスが必要です</string>
 	<key>microphone.scope</key>

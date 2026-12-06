@@ -2320,45 +2320,45 @@
       }
     },
     "calls.reconcile": {
-      "comment": "Button that checks the result of a call action whose outcome is unknown.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reconcile original signaling action"
+            "value": "Check pending action"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "元のシグナリング操作を照合"
+            "value": "保留中の操作を確認"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "核实原始信令操作"
+            "value": "检查待处理操作"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "核對原始訊令操作"
+            "value": "檢查待處理操作"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "원래 신호 동작 확인"
+            "value": "대기 중인 작업 확인"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprobar la acción de señalización original"
+            "value": "Comprobar acción pendiente"
           }
         }
-      }
+      },
+      "comment": "Button that checks the result of a call action whose outcome is unknown."
     },
     "calls.review": {
       "comment": "Title of the confirmation for a call action.",

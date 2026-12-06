@@ -16,10 +16,12 @@ public struct BackupScreen: View {
     public init(state: BackupState, onAction: @escaping (BackupAction) -> Void) { self.state = state; self.onAction = onAction }
     private func copy(_ key: String) -> String { FeatureSettingsStrings.text(key, locale: locale) }
     public var body: some View {
-        RFPage { ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) {
+        RFPage { VStack(spacing: 0) {
             KitPageHeader(copy("settings.backup.title"), onBack: { dismiss() }, tag: "backup-header")
-            if case .restored(let done) = state.step { restored(done) } else { overview }
-        }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) } }
+            ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) {
+                if case .restored(let done) = state.step { restored(done) } else { overview }
+            }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
+        } }
             .privacySensitive().rfHidesNavigationBar()
             .fileImporter(isPresented: Binding(get: { state.importSelecting }, set: { if !$0 { onAction(.cancelImport) } }), allowedContentTypes: [.data]) { result in
                 switch result { case .success(let url): onAction(.importSelected(url)); case .failure: onAction(.importFailed) }

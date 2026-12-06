@@ -111,7 +111,7 @@
 	<key>tasks.receipt</key>
 	<string>결정 영수증</string>
 	<key>tasks.reconcile</key>
-	<string>원래 동작 확인</string>
+	<string>대기 중인 작업 확인</string>
 	<key>tasks.refresh</key>
 	<string>새로 고침</string>
 	<key>tasks.requester</key>

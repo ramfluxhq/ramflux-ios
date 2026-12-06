@@ -73,11 +73,13 @@ public struct MlsInvitePanel: View {
                                     else { pickedContacts.insert(contact.id) }
                                 } label: {
                                     HStack(spacing: theme.gap) {
-                                        Image(systemName: pickedContacts.contains(contact.id) ? "checkmark.circle.fill" : "circle")
-                                            .foregroundStyle(pickedContacts.contains(contact.id) ? theme.accent : theme.secondary)
+                                        KitCheckbox(checked: pickedContacts.contains(contact.id)) { checked in
+                                            if checked { pickedContacts.insert(contact.id) } else { pickedContacts.remove(contact.id) }
+                                        }
+                                        .allowsHitTesting(false)
                                         Text(untrusted: contact.displayName.isEmpty ? contact.id : contact.displayName).rfFont(.body)
                                         Spacer(minLength: 0)
-                                    }.contentShape(Rectangle())
+                                    }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle())
                                 }.buttonStyle(.plain)
                             }
                             KitButton(FeatureMlsGroupsStrings.text("group.invite.contactsSend", locale: locale), action: {

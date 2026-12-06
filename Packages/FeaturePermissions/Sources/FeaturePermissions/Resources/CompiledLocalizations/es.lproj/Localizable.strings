@@ -9,7 +9,7 @@
 	<key>camera</key>
 	<string>Cámara</string>
 	<key>camera.detail</key>
-	<string>Se pide solo al hacer una foto o escanear un código QR. No se pide para funciones no disponibles.</string>
+	<string>Se pide solo al hacer una videollamada 1 a 1, tomar una foto o escanear un código QR.</string>
 	<key>camera.needed</key>
 	<string>Hace falta acceso a la cámara</string>
 	<key>camera.scope</key>
@@ -33,7 +33,7 @@
 	<key>incomingCalls</key>
 	<string>Pantalla de llamadas entrantes</string>
 	<key>incomingCalls.detail</key>
-	<string>Las llamadas entrantes usan la pantalla de llamada del sistema, que no necesita permisos. La voz y el vídeo no están disponibles hasta que esta versión tenga contenido de llamada, así que la pantalla aún no puede responder.</string>
+	<string>Las llamadas entrantes de voz y vídeo 1 a 1 usan la pantalla de llamada del sistema, que no necesita permisos.</string>
 	<key>intro</key>
 	<string>El estado de los permisos se queda en este dispositivo. Nunca se sincroniza ni se envía al nodo. Se actualiza al volver a Ramflux.</string>
 	<key>loading</key>
@@ -41,7 +41,7 @@
 	<key>microphone</key>
 	<string>Micrófono</string>
 	<key>microphone.detail</key>
-	<string>El contenido de voz no está disponible en esta versión. El permiso del micrófono se pedirá solo cuando las llamadas de voz sean compatibles.</string>
+	<string>Se usa en llamadas de voz y vídeo 1 a 1. El permiso del micrófono se pide solo al iniciar o responder una llamada.</string>
 	<key>microphone.needed</key>
 	<string>Hace falta acceso al micrófono</string>
 	<key>microphone.scope</key>

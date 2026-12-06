@@ -9,7 +9,7 @@
 	<key>camera</key>
 	<string>相机</string>
 	<key>camera.detail</key>
-	<string>仅在拍照或扫码时询问；功能尚不可用时不会申请权限。</string>
+	<string>仅在进行一对一视频通话、拍照或扫码时询问。</string>
 	<key>camera.needed</key>
 	<string>需要相机权限</string>
 	<key>camera.scope</key>
@@ -33,7 +33,7 @@
 	<key>incomingCalls</key>
 	<string>来电界面</string>
 	<key>incomingCalls.detail</key>
-	<string>来电使用系统通话界面，无需权限。在此版本具备通话媒体之前，语音和视频通话暂不可用，因此暂时无法接听。</string>
+	<string>一对一语音和视频来电使用系统通话界面，无需权限。</string>
 	<key>intro</key>
 	<string>权限状态仅保存在本设备上，不会同步或发送给节点。返回 Ramflux 时会重新读取。</string>
 	<key>loading</key>
@@ -41,7 +41,7 @@
 	<key>microphone</key>
 	<string>麦克风</string>
 	<key>microphone.detail</key>
-	<string>此版本暂不提供语音媒体；支持语音通话后，仅在使用通话时申请麦克风权限。</string>
+	<string>用于一对一语音和视频通话。仅在你发起或接听通话时申请麦克风权限。</string>
 	<key>microphone.needed</key>
 	<string>需要麦克风权限</string>
 	<key>microphone.scope</key>

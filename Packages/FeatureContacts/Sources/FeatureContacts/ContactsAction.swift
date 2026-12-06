@@ -13,4 +13,8 @@ public enum ContactsAction: Equatable, Sendable {
     case openMessage(String)
     /// Sends an unsolicited open-account message (`conversation.start`) to the looked-up `@name`.
     case sendOpenMessage
+    /// Opens the 1:1 conversation with an accepted contact.
+    case message(ContactRecord)
+    /// Starts a 1:1 call with an accepted contact.
+    case call(ContactRecord)
 }

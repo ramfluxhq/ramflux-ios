@@ -40,6 +40,10 @@
 	<string>Loading contacts</string>
 	<key>contacts.loadingMore</key>
 	<string>Loading more</string>
+	<key>contacts.myCard.copied</key>
+	<string>Copied</string>
+	<key>contacts.myCard.copy</key>
+	<string>Copy link</string>
 	<key>contacts.myCard.explain</key>
 	<string>Someone who adds this card can reach you through your home node. It expires after seven days; open this screen again for a new one.</string>
 	<key>contacts.myCard.qr</key>
@@ -54,6 +58,10 @@
 	<string>Block contact</string>
 	<key>contacts.profile.blocked</key>
 	<string>Blocked</string>
+	<key>contacts.profile.call</key>
+	<string>Call</string>
+	<key>contacts.profile.message</key>
+	<string>Message</string>
 	<key>contacts.profile.missing</key>
 	<string>This contact is unavailable. Refresh your contacts.</string>
 	<key>contacts.profile.remove</key>
@@ -63,7 +71,7 @@
 	<key>contacts.profile.unblock</key>
 	<string>Unblock contact</string>
 	<key>contacts.reconcile</key>
-	<string>Reconcile original contact action</string>
+	<string>Check pending action</string>
 	<key>contacts.request.accept</key>
 	<string>Accept</string>
 	<key>contacts.request.block</key>

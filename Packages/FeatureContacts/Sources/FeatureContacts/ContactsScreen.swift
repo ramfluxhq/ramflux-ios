@@ -16,17 +16,28 @@ public struct ContactsScreen: View {
     public let onAction: (ContactsAction) -> Void
     public init(state: ContactsState, onAction: @escaping (ContactsAction) -> Void) { self.state = state; self.onAction = onAction }
     /// Only the contact list pulls to refresh; the event stream keeps every page current.
-    @ViewBuilder private var page: some View {
-        if state.mode == .contacts { scrolling.refreshable { onAction(.refresh) } } else { scrolling }
+    private var page: some View {
+        RFPage {
+            VStack(spacing: 0) {
+                KitPageHeader(title, onBack: handleBack, tag: "contacts-header")
+                if state.mode == .contacts {
+                    scrolling.refreshable { onAction(.refresh) }
+                } else {
+                    scrolling
+                }
+            }
+        }
     }
     private var scrolling: some View {
-        RFPage { ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) {
-            KitPageHeader(title, onBack: handleBack, tag: "contacts-header")
-            if state.pendingMutation != nil { Button(FeatureContactsStrings.text("contacts.reconcile", locale: locale)) { onAction(.retryPendingMutation) }.disabled(state.busy) }
+        ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) {
+            if state.pendingMutation != nil {
+                KitButton(FeatureContactsStrings.text("contacts.reconcile", locale: locale), action: { onAction(.retryPendingMutation) }, kind: .secondary, size: .compact, enabled: !state.busy, tag: "contacts-reconcile")
+            }
             if state.loading { ProgressView(FeatureContactsStrings.text("contacts.loading", locale: locale)) }
             content
             if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-        }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) } }
+        }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
+        .scrollDismissesKeyboard(.interactively)
     }
     public var body: some View {
         page
@@ -87,8 +98,27 @@ public struct ContactsScreen: View {
     @ViewBuilder private var content: some View {
         switch state.mode {
         case .contacts:
-            HStack { Button(FeatureContactsStrings.text("contacts.strangers.title", locale: locale)) { onAction(.mode(.strangers)) }.accessibilityIdentifier("contacts-strangers"); Button(FeatureContactsStrings.text("contacts.sent.title", locale: locale)) { onAction(.mode(.sent)) }.accessibilityIdentifier("contacts-sent"); Spacer(); Button(FeatureContactsStrings.text("contacts.add.action", locale: locale), systemImage: "person.badge.plus") { onAction(.mode(.add)) }.accessibilityIdentifier("contacts-add") }
-            Button(FeatureContactsStrings.text("contacts.myCard.title", locale: locale), systemImage: "qrcode") { onAction(.mode(.myCard)) }.accessibilityIdentifier("contacts-my-card")
+            HStack {
+                Button(FeatureContactsStrings.text("contacts.strangers.title", locale: locale)) { onAction(.mode(.strangers)) }
+                    .accessibilityIdentifier("contacts-strangers")
+                Button(FeatureContactsStrings.text("contacts.sent.title", locale: locale)) { onAction(.mode(.sent)) }
+                    .accessibilityIdentifier("contacts-sent")
+                Spacer()
+                Button { onAction(.mode(.add)) } label: {
+                    HStack(spacing: 6) {
+                        KitIcon(name: "user-plus", size: KitMetrics.glyph16, tint: theme.primary)
+                        Text(FeatureContactsStrings.text("contacts.add.action", locale: locale))
+                    }
+                }
+                .accessibilityIdentifier("contacts-add")
+            }
+            Button { onAction(.mode(.myCard)) } label: {
+                HStack(spacing: 6) {
+                    KitIcon(name: "qr-code", size: KitMetrics.glyph16, tint: theme.primary)
+                    Text(FeatureContactsStrings.text("contacts.myCard.title", locale: locale))
+                }
+            }
+            .accessibilityIdentifier("contacts-my-card")
             KitSearchField(value: Binding(get: { state.query }, set: { onAction(.filter($0)) }), placeholder: FeatureContactsStrings.text("contacts.filter.placeholder", locale: locale), tag: "contact-filter")
             let rows = state.contacts
             if rows.isEmpty && !state.loading { RFUnavailableView(title: FeatureContactsStrings.text("contacts.empty.title", locale: locale), message: FeatureContactsStrings.text("contacts.empty.message", locale: locale)) }
@@ -102,13 +132,16 @@ public struct ContactsScreen: View {
         case .myCard:
             if let card = state.ownCard { MyContactCardView(card: card) }
         case .add:
-            TextField(FeatureContactsStrings.text("contacts.add.address", locale: locale), text: Binding(get: { state.principal }, set: { onAction(.principal($0)) }))
-                .textFieldStyle(.roundedBorder)
-                .rfAddressInput()
-                .submitLabel(.search)
-                .onSubmit { onAction(.add) }
-                .disabled(state.busy)
-                .accessibilityIdentifier("contacts-add-address")
+            KitTextField(
+                value: Binding(get: { state.principal }, set: { onAction(.principal($0)) }),
+                label: FeatureContactsStrings.text("contacts.add.address", locale: locale),
+                placeholder: FeatureContactsStrings.text("contacts.add.address", locale: locale),
+                enabled: !state.busy,
+                tag: "contacts-add-address"
+            )
+            .rfAddressInput()
+            .submitLabel(.search)
+            .onSubmit { onAction(.add) }
             if state.lookingUp { ProgressView(FeatureContactsStrings.text("contacts.username.lookingUp", locale: locale)) }
             let resolvedCurrent = state.usernameLookup?.text == state.principal
             if let found = state.usernameLookup, found.text == state.principal {
@@ -118,24 +151,46 @@ public struct ContactsScreen: View {
                     if let name = found.resolution.displayName { Text(untrusted: name) }
                     if let bio = found.resolution.bio { Text(untrusted: bio).rfFont(.caption) }
                     if found.resolution.reachOpen {
-                        TextField(
-                            FeatureContactsStrings.text("contacts.username.openPlaceholder", locale: locale),
-                            text: Binding(get: { state.openMessage }, set: { onAction(.openMessage($0)) })
+                        KitTextField(
+                            value: Binding(get: { state.openMessage }, set: { onAction(.openMessage($0)) }),
+                            label: FeatureContactsStrings.text("contacts.username.openPlaceholder", locale: locale),
+                            placeholder: FeatureContactsStrings.text("contacts.username.openPlaceholder", locale: locale),
+                            enabled: !state.busy,
+                            tag: "contacts-open-message-input"
                         )
-                        .textFieldStyle(.roundedBorder)
-                        .disabled(state.busy)
-                        .accessibilityIdentifier("contacts-open-message-input")
-                        Button(FeatureContactsStrings.text("contacts.username.sendMessage", locale: locale)) {
-                            onAction(.sendOpenMessage)
+                        .submitLabel(.send)
+                        .onSubmit {
+                            if !state.busy && !state.unknownMutation && !state.openMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                onAction(.sendOpenMessage)
+                            }
                         }
-                        .disabled(state.busy || state.unknownMutation || state.openMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityIdentifier("contacts-username-message")
+                        KitButton(
+                            FeatureContactsStrings.text("contacts.username.sendMessage", locale: locale),
+                            action: { onAction(.sendOpenMessage) },
+                            kind: .primary,
+                            enabled: !state.busy && !state.unknownMutation && !state.openMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                            loading: state.busy,
+                            tag: "contacts-username-message"
+                        )
                     }
-                    Button(FeatureContactsStrings.text("contacts.username.send", locale: locale)) { onAction(.sendUsername) }.disabled(state.busy || state.unknownMutation).accessibilityIdentifier("contacts-username-send")
+                    KitButton(
+                        FeatureContactsStrings.text("contacts.username.send", locale: locale),
+                        action: { onAction(.sendUsername) },
+                        kind: found.resolution.reachOpen ? .secondary : .primary,
+                        enabled: !state.busy && !state.unknownMutation,
+                        tag: "contacts-username-send"
+                    )
                 }
             }
             if !resolvedCurrent {
-                Button(FeatureContactsStrings.text(state.principal.hasPrefix("@") ? "contacts.username.lookup" : "contacts.add.send", locale: locale)) { onAction(.add) }.disabled(state.busy || state.unknownMutation || state.lookingUp || state.principal.isEmpty).accessibilityIdentifier("contacts-add-send")
+                KitButton(
+                    FeatureContactsStrings.text(state.principal.hasPrefix("@") ? "contacts.username.lookup" : "contacts.add.send", locale: locale),
+                    action: { onAction(.add) },
+                    kind: .primary,
+                    enabled: !state.busy && !state.unknownMutation && !state.lookingUp && !state.principal.isEmpty,
+                    loading: state.busy || state.lookingUp,
+                    tag: "contacts-add-send"
+                )
             }
         case .strangers, .sent:
             Text(FeatureContactsStrings.text("contacts.strangers.replyNote", locale: locale)).rfFont(.caption)
@@ -157,6 +212,10 @@ public struct ContactsScreen: View {
                 }
                 KitIdentifierText(contact.id).textSelection(.enabled)
                 if contact.blocked { Label(FeatureContactsStrings.text("contacts.profile.blocked", locale: locale), systemImage: "hand.raised") }
+                if !contact.blocked {
+                    KitButton(FeatureContactsStrings.text("contacts.profile.message", locale: locale), action: { onAction(.message(contact)) }, kind: .primary, enabled: !state.busy, loading: state.busy, tag: "contact-message")
+                    KitButton(FeatureContactsStrings.text("contacts.profile.call", locale: locale), action: { onAction(.call(contact)) }, kind: .secondary, enabled: !state.busy, tag: "contact-call")
+                }
                 IdentityEncryptionSection(panel: state.identity, showsSecurity: false, onReview: { onAction(.identityReview) })
                 changeButtons(contact)
             } else { Text(FeatureContactsStrings.text("contacts.profile.missing", locale: locale)) }
@@ -184,11 +243,12 @@ public struct ContactsScreen: View {
             if let preview = request.preview { Text(untrusted: preview, kind: .messageBody) }
             Text(AppDataStrings.status(request.state, locale: locale))
             if request.direction == "inbound" && request.state == "pending" {
-                HStack {
-                    Button(FeatureContactsStrings.text("contacts.request.decline", locale: locale)) { onAction(.requestDecision(request.id, .decline)) }
-                    Button(FeatureContactsStrings.text("contacts.request.accept", locale: locale)) { onAction(.requestDecision(request.id, .accept)) }
-                }.disabled(state.busy || state.unknownMutation)
-                Button(FeatureContactsStrings.text("contacts.request.block", locale: locale), role: .destructive) { onAction(.requestDecision(request.id, .block)) }.disabled(state.busy || state.unknownMutation)
+                let actionsEnabled = !state.busy && !state.unknownMutation
+                HStack(spacing: theme.gap) {
+                    KitButton(FeatureContactsStrings.text("contacts.request.decline", locale: locale), action: { onAction(.requestDecision(request.id, .decline)) }, kind: .secondary, size: .compact, enabled: actionsEnabled, tag: "contacts-request-decline")
+                    KitButton(FeatureContactsStrings.text("contacts.request.accept", locale: locale), action: { onAction(.requestDecision(request.id, .accept)) }, kind: .primary, size: .compact, enabled: actionsEnabled, tag: "contacts-request-accept")
+                }
+                KitButton(FeatureContactsStrings.text("contacts.request.block", locale: locale), action: { onAction(.requestDecision(request.id, .block)) }, kind: .destructive, size: .compact, enabled: actionsEnabled, tag: "contacts-request-block")
             }
         }
     }

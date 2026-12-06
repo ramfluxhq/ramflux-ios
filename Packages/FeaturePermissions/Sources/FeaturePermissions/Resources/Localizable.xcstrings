@@ -942,37 +942,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voice media is unavailable in this version. Microphone permission will be requested only when voice calls are supported."
+            "value": "Used during 1:1 voice and video calls. Microphone permission is requested only when you start or answer a call."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このバージョンでは音声メディアを利用できません。マイクの権限は、音声通話に対応したときにのみ要求されます。"
+            "value": "1対1の音声通話およびビデオ通話で使用します。マイクの権限は、通話を開始または応答するときにのみ要求されます。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此版本暂不提供语音媒体；支持语音通话后，仅在使用通话时申请麦克风权限。"
+            "value": "用于一对一语音和视频通话。仅在你发起或接听通话时申请麦克风权限。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此版本尚不提供語音媒體。支援語音通話後，才會在需要時要求麥克風權限。"
+            "value": "用於一對一語音和視訊通話。僅在你發起或接聽通話時要求麥克風權限。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 버전에서는 음성 미디어를 사용할 수 없습니다. 음성 통화를 지원할 때만 마이크 권한을 요청합니다."
+            "value": "1:1 음성 및 영상 통화 중에 사용됩니다. 마이크 권한은 통화를 걸거나 받을 때만 요청합니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El contenido de voz no está disponible en esta versión. El permiso del micrófono se pedirá solo cuando las llamadas de voz sean compatibles."
+            "value": "Se usa en llamadas de voz y vídeo 1 a 1. El permiso del micrófono se pide solo al iniciar o responder una llamada."
           }
         }
       }
@@ -1224,37 +1224,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asked only when taking a photo or scanning a QR code. No request is made for an unavailable feature."
+            "value": "Asked only when making a 1:1 video call, taking a photo, or scanning a QR code."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "写真の撮影または QR コードのスキャン時にのみ確認します。利用できない機能については要求しません。"
+            "value": "1対1のビデオ通話、写真の撮影、または QR コードのスキャン時にのみ確認します。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅在拍照或扫码时询问；功能尚不可用时不会申请权限。"
+            "value": "仅在进行一对一视频通话、拍照或扫码时询问。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "僅在拍照或掃描 QR Code 時詢問。不會為尚無法使用的功能要求權限。"
+            "value": "僅在進行一對一視訊通話、拍照或掃描 QR Code 時詢問。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "사진을 찍거나 QR 코드를 스캔할 때만 요청합니다. 사용할 수 없는 기능에는 요청하지 않습니다."
+            "value": "1:1 영상 통화, 사진 촬영 또는 QR 코드 스캔 시에만 요청합니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se pide solo al hacer una foto o escanear un código QR. No se pide para funciones no disponibles."
+            "value": "Se pide solo al hacer una videollamada 1 a 1, tomar una foto o escanear un código QR."
           }
         }
       }
@@ -1788,37 +1788,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Incoming calls use the system call screen, which needs no permission. Voice and video stay unavailable until this build has call media, so the call screen cannot answer yet."
+            "value": "Incoming 1:1 voice and video calls use the system call screen, which needs no permission."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "着信にはシステムの通話画面が使われ、権限は不要です。このビルドに通話メディアが含まれるまで、音声通話とビデオ通話は利用できないため、通話画面から応答することはまだできません。"
+            "value": "1対1の音声・ビデオ着信にはシステムの通話画面が使われ、権限は不要です。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "来电使用系统通话界面，无需权限。在此版本具备通话媒体之前，语音和视频通话暂不可用，因此暂时无法接听。"
+            "value": "一对一语音和视频来电使用系统通话界面，无需权限。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "來電會使用系統通話畫面，不需要權限。在此版本具備通話媒體之前，語音和視訊通話仍無法使用，因此通話畫面暫時無法接聽。"
+            "value": "一對一語音和視訊來電會使用系統通話畫面，不需要權限。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "수신 통화는 시스템 통화 화면을 사용하며 권한이 필요하지 않습니다. 이 빌드에 통화 미디어가 들어올 때까지 음성과 영상 통화는 사용할 수 없어 통화 화면에서 아직 응답할 수 없습니다."
+            "value": "1:1 음성 및 영상 수신 통화는 시스템 통화 화면을 사용하며 권한이 필요하지 않습니다."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las llamadas entrantes usan la pantalla de llamada del sistema, que no necesita permisos. La voz y el vídeo no están disponibles hasta que esta versión tenga contenido de llamada, así que la pantalla aún no puede responder."
+            "value": "Las llamadas entrantes de voz y vídeo 1 a 1 usan la pantalla de llamada del sistema, que no necesita permisos."
           }
         }
       }

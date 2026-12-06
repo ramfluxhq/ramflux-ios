@@ -115,8 +115,8 @@ import AppData
             epoch &+= 1; readID &+= 1; watchID &+= 1
             [read, more, mutation, observer, mediaWatch, connecting].forEach { $0?.cancel() }; observer = nil; mediaWatch = nil; pendingRefresh = false
             localVideoOptInCalls.removeAll(); pendingOutgoingVideoOptIn = false
-            let mode = state.mode; let preferVideo = state.preferVideo
-            state = CallsState(mode: mode, preferVideo: preferVideo); state.accountID = account; state.media = repository.mediaAvailability()
+            let mode = state.mode; let preferVideo = state.preferVideo; let dialPeerName = state.dialPeerName
+            state = CallsState(mode: mode, preferVideo: preferVideo, dialPeerName: dialPeerName); state.accountID = account; state.media = repository.mediaAvailability()
         }
     }
     static func allowed(_ control: CallMediaControl, _ capabilities: CallMediaCapabilities) -> Bool {

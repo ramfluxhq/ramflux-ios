@@ -25,9 +25,10 @@ struct CallSessionScreen<Facts: View>: View {
         return row.videoNegotiated ? "start.video" : "dial"
     }
     var body: some View {
-        RFPage { ScrollView { VStack(spacing: theme.gap) {
+        RFPage { VStack(spacing: 0) {
             KitPageHeader(copy(headerTitleKey), onBack: { onAction(.mode(.history)) }, tag: "call-session-header")
-            identity
+            ScrollView { VStack(spacing: theme.gap) {
+                identity
             if state.media.capabilities?.video == true,
                [.connecting, .inCall, .connectionLost].contains(stage),
                state.remoteVideo || state.camera || row.videoNegotiated {
@@ -47,7 +48,8 @@ struct CallSessionScreen<Facts: View>: View {
             if let failure = state.failure, failure != state.audioFailure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
             if !state.fresh { Text(copy("stale")).rfFont(.caption) }
             DisclosureGroup(copy("history")) { facts() }
-        }.padding(theme.gap).frame(maxWidth: theme.column_max).frame(maxWidth: .infinity) } }
+        }.padding(theme.gap).frame(maxWidth: theme.column_max).frame(maxWidth: .infinity) }
+        } }
         .safeAreaInset(edge: .bottom) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: theme.gap) { primaryActions }

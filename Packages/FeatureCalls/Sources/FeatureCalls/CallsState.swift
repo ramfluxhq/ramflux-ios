@@ -18,6 +18,7 @@ public struct CallsState: Equatable, Sendable {
     public var nextCursor: String?
     public var selected: CallRecord?
     public var names: [String: String] = [:]
+    public var dialPeerName: String? = nil
     public var avatars: [String: Data] = [:]
     public var microphone: MicrophoneStatus = .unavailable
     public var query = ""
@@ -55,5 +56,5 @@ public struct CallsState: Equatable, Sendable {
         case .unknown: return nil
         }
     }
-    public init(mode: CallsMode = .history, preferVideo: Bool = false) { self.mode = mode; self.preferVideo = preferVideo }
+    public init(mode: CallsMode = .history, preferVideo: Bool = false, dialPeerName: String? = nil) { self.mode = mode; self.preferVideo = preferVideo; self.dialPeerName = dialPeerName }
 }

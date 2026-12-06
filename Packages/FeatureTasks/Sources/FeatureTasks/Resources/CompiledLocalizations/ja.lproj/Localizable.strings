@@ -111,7 +111,7 @@
 	<key>tasks.receipt</key>
 	<string>判断の受領証</string>
 	<key>tasks.reconcile</key>
-	<string>元の操作を照合</string>
+	<string>保留中の操作を確認</string>
 	<key>tasks.refresh</key>
 	<string>更新</string>
 	<key>tasks.requester</key>

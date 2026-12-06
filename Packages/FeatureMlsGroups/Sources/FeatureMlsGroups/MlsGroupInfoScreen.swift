@@ -35,8 +35,9 @@ public struct MlsGroupInfoScreen: View {
         self.model = model; self.onMembers = onMembers; self.onInvites = onInvites; self.onRequests = onRequests; self.onSettings = onSettings; self.onBans = onBans; self.onTransferOwner = onTransferOwner
     }
     public var body: some View {
-        RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+        RFPage { VStack(spacing: 0) {
             KitPageHeader(FeatureMlsGroupsStrings.text("group.info.title", locale: locale), onBack: { dismiss() }, tag: "mls-info-header")
+            ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             if let info = model.info {
                 HStack(spacing: theme.gap) {
                     groupAvatarView(name: info.name)
@@ -103,7 +104,8 @@ public struct MlsGroupInfoScreen: View {
                     if model.isOwner { showOwnerLeave = true } else { confirmLeave = true }
                 }, kind: .destructive, enabled: !model.leaving, loading: model.leaving, tag: "mls-info-leave")
             }
-        }.padding(theme.gap) } }
+        }.padding(theme.gap) }
+        } }
         .privacySensitive().rfHidesNavigationBar()
         .task { model.start(); model.loadAvatar() }
         .onDisappear { model.stop() }
@@ -139,7 +141,7 @@ public struct MlsGroupInfoScreen: View {
     private var requestsEntry: some View {
         let requests = model.admin.requests
         let text = requests.more ? FeatureMlsGroupsStrings.format("group.requests.entryMore", requests.count, locale: locale) : FeatureMlsGroupsStrings.format("group.requests.entry", requests.count, locale: locale)
-        return Button(action: onRequests) { HStack { Text(FeatureMlsGroupsStrings.text("group.info.requestsEntry", locale: locale)).rfFont(.body); Spacer(); Text(text).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-requests-count"); Image(systemName: "chevron.forward").foregroundStyle(theme.secondary) }.contentShape(Rectangle()) }
+        return Button(action: onRequests) { HStack { Text(FeatureMlsGroupsStrings.text("group.info.requestsEntry", locale: locale)).rfFont(.body); Spacer(); Text(text).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-requests-count"); KitIcon(name: "chevron-right", size: KitMetrics.glyph16, tint: theme.secondary) }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle()) }
             .buttonStyle(.plain).accessibilityIdentifier("mls-requests-entry")
     }
     /// A warning row repeats the banner text. The admission row also carries the hint for members of a group that is not read-only.
@@ -164,7 +166,7 @@ public struct MlsGroupInfoScreen: View {
         #endif
     }
     private func entry(_ key: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { HStack { Text(FeatureMlsGroupsStrings.text(key, locale: locale)).rfFont(.body); Spacer(); Image(systemName: "chevron.forward").foregroundStyle(theme.secondary) }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle()) }
+        Button(action: action) { HStack { Text(FeatureMlsGroupsStrings.text(key, locale: locale)).rfFont(.body); Spacer(); KitIcon(name: "chevron-right", size: KitMetrics.glyph16, tint: theme.secondary) }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle()) }
             .buttonStyle(.plain).accessibilityIdentifier(id)
     }
 }

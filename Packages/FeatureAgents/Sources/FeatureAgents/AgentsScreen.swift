@@ -66,13 +66,15 @@ public struct AgentsScreen: View {
                 .frame(maxWidth: theme.column_max, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
+            .scrollDismissesKeyboard(.interactively)
         }
     }
     private func detail(_ id: String, editing: Bool) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: theme.gap) {
-                KitPageHeader(copy(editing ? "edit" : "profile"), onBack: { onAction(.mode(editing ? .profile(id) : .directory)) }, tag: "agent-header")
-                if state.loading { ProgressView(copy("loading")) }
+        VStack(spacing: 0) {
+            KitPageHeader(copy(editing ? "edit" : "profile"), onBack: { onAction(.mode(editing ? .profile(id) : .directory)) }, tag: "agent-header")
+            ScrollView {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    if state.loading { ProgressView(copy("loading")) }
                 if let agent = state.selected, agent.id == id {
                     if editing {
                         KitTextField(value: Binding(get: { state.draft.name }, set: { onAction(.draftName($0)) }), label: copy("name"), tag: "agent-name")
@@ -103,6 +105,8 @@ public struct AgentsScreen: View {
             .padding(theme.gap)
             .frame(maxWidth: theme.column_max, alignment: .leading)
             .frame(maxWidth: .infinity)
+        }
+        .scrollDismissesKeyboard(.interactively)
         }
     }
     private func creationCard(_ creation: AgentCreationRequest) -> some View {

@@ -9,7 +9,7 @@
 	<key>camera</key>
 	<string>Camera</string>
 	<key>camera.detail</key>
-	<string>Asked only when taking a photo or scanning a QR code. No request is made for an unavailable feature.</string>
+	<string>Asked only when making a 1:1 video call, taking a photo, or scanning a QR code.</string>
 	<key>camera.needed</key>
 	<string>Camera access needed</string>
 	<key>camera.scope</key>
@@ -33,7 +33,7 @@
 	<key>incomingCalls</key>
 	<string>Incoming-call UI</string>
 	<key>incomingCalls.detail</key>
-	<string>Incoming calls use the system call screen, which needs no permission. Voice and video stay unavailable until this build has call media, so the call screen cannot answer yet.</string>
+	<string>Incoming 1:1 voice and video calls use the system call screen, which needs no permission.</string>
 	<key>intro</key>
 	<string>Permission status stays on this device. It is never synced or sent to the node. It refreshes when you return to Ramflux.</string>
 	<key>loading</key>
@@ -41,7 +41,7 @@
 	<key>microphone</key>
 	<string>Microphone</string>
 	<key>microphone.detail</key>
-	<string>Voice media is unavailable in this version. Microphone permission will be requested only when voice calls are supported.</string>
+	<string>Used during 1:1 voice and video calls. Microphone permission is requested only when you start or answer a call.</string>
 	<key>microphone.needed</key>
 	<string>Microphone access needed</string>
 	<key>microphone.scope</key>

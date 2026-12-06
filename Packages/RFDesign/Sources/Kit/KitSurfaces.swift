@@ -78,9 +78,9 @@ public struct KitTipBar: View {
             KitLabel(text, size: theme.size_secondary, weight: .regular, color: theme.text, line: KitMetrics.lineSecondary, lines: nil)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let actionTitle, let onAction {
-                KitLabel(actionTitle, size: theme.size_secondary, weight: .semibold, color: theme.text, line: KitMetrics.lineSecondary, lines: nil)
-                    .contentShape(Rectangle())
-                    .onTapGesture(perform: onAction)
+                KitHit(label: actionTitle, hitTag: tag.map { $0 + "-action" }, action: onAction) {
+                    KitLabel(actionTitle, size: theme.size_secondary, weight: .semibold, color: theme.text, line: KitMetrics.lineSecondary, lines: nil)
+                }
             }
         }
         .padding(.horizontal, KitMetrics.tipPadH)

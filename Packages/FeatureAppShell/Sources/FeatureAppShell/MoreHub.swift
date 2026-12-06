@@ -152,8 +152,8 @@ private struct MoreHubRow: View {
                 KitIcon(name: "chevron-right", size: KitMetrics.glyph16, tint: theme.control)
             }
             .padding(.horizontal, KitMetrics.gutter)
-            .frame(maxWidth: .infinity)
-            .frame(height: 70)
+            .padding(.vertical, KitMetrics.rowPadV)
+            .frame(maxWidth: .infinity, minHeight: 70)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

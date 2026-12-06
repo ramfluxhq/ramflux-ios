@@ -26,8 +26,9 @@ public struct MlsSettingsScreen: View {
         return clean != info.name && !model.entriesBlocked() && model.readOnly == nil
     }
     public var body: some View {
-        RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+        RFPage { VStack(spacing: 0) {
             KitPageHeader(FeatureMlsGroupsStrings.text("group.settings.title", locale: locale), onBack: { dismiss() }, tag: "mls-settings-header")
+            ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             if let info = model.info {
                 KitTextField(value: $name, label: FeatureMlsGroupsStrings.text("group.settings.name", locale: locale), error: nameError, enabled: saving != .name, tag: "mls-settings-name")
                 HStack(spacing: theme.gap) {
@@ -43,7 +44,9 @@ public struct MlsSettingsScreen: View {
                 }
                 if model.admin.busy != nil, saving == nil { Text(FeatureMlsGroupsStrings.text("group.member.action.busy", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary) }
             } else { ProgressView() }
-        }.padding(theme.gap) } }
+        }.padding(theme.gap) }
+        .scrollDismissesKeyboard(.interactively)
+        } }
         .privacySensitive().rfHidesNavigationBar()
         .task { model.start(); seedIfNeeded() }
         .onChange(of: model.info?.name) { _, _ in seedIfNeeded(force: !(saving == .name)) }

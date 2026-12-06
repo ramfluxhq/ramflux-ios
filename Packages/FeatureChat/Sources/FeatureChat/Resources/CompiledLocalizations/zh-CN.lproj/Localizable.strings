@@ -160,6 +160,8 @@
 	<string>消息操作</string>
 	<key>chat.message.callHistory</key>
 	<string>通话记录</string>
+	<key>chat.message.copied</key>
+	<string>已复制</string>
 	<key>chat.message.copy</key>
 	<string>复制文字</string>
 	<key>chat.message.deleteMine</key>

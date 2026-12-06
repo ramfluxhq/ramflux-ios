@@ -406,6 +406,8 @@
 	<string>消息送达</string>
 	<key>settings.details.accountId</key>
 	<string>账户 ID</string>
+	<key>settings.details.copied</key>
+	<string>已复制</string>
 	<key>settings.details.copy</key>
 	<string>复制</string>
 	<key>settings.details.deviceId</key>
@@ -547,7 +549,7 @@
 	<key>settings.privacy.username</key>
 	<string>通过 @用户名查找</string>
 	<key>settings.reconcile</key>
-	<string>核对原始操作</string>
+	<string>检查待处理操作</string>
 	<key>settings.section.accountDevices</key>
 	<string>账户与设备</string>
 	<key>settings.section.app</key>

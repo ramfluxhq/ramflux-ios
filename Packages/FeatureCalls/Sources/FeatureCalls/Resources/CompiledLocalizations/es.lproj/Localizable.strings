@@ -151,7 +151,7 @@
 	<key>calls.reasonUnknown</key>
 	<string>Motivo no disponible</string>
 	<key>calls.reconcile</key>
-	<string>Comprobar la acción de señalización original</string>
+	<string>Comprobar acción pendiente</string>
 	<key>calls.refresh</key>
 	<string>Actualizar</string>
 	<key>calls.relay_unavailable</key>

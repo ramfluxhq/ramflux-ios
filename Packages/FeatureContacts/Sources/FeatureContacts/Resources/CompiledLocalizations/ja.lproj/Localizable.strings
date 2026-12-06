@@ -40,6 +40,10 @@
 	<string>連絡先を読み込み中</string>
 	<key>contacts.loadingMore</key>
 	<string>さらに読み込み中</string>
+	<key>contacts.myCard.copied</key>
+	<string>コピーしました</string>
+	<key>contacts.myCard.copy</key>
+	<string>リンクをコピー</string>
 	<key>contacts.myCard.explain</key>
 	<string>このカードを追加した相手は、あなたのホームノード経由で連絡できます。有効期限は7日間です。新しいカードが必要な場合は、この画面をもう一度開いてください。</string>
 	<key>contacts.myCard.qr</key>
@@ -54,6 +58,10 @@
 	<string>連絡先をブロック</string>
 	<key>contacts.profile.blocked</key>
 	<string>ブロック済み</string>
+	<key>contacts.profile.call</key>
+	<string>通話</string>
+	<key>contacts.profile.message</key>
+	<string>メッセージ</string>
 	<key>contacts.profile.missing</key>
 	<string>この連絡先を利用できません。連絡先を更新してください。</string>
 	<key>contacts.profile.remove</key>
@@ -63,7 +71,7 @@
 	<key>contacts.profile.unblock</key>
 	<string>連絡先のブロックを解除</string>
 	<key>contacts.reconcile</key>
-	<string>元の連絡先操作を照合</string>
+	<string>保留中の操作を確認</string>
 	<key>contacts.request.accept</key>
 	<string>承認</string>
 	<key>contacts.request.block</key>

@@ -160,6 +160,8 @@
 	<string>Message actions</string>
 	<key>chat.message.callHistory</key>
 	<string>Call history</string>
+	<key>chat.message.copied</key>
+	<string>Copied</string>
 	<key>chat.message.copy</key>
 	<string>Copy text</string>
 	<key>chat.message.deleteMine</key>

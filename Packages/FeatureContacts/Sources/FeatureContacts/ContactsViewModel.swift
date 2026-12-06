@@ -118,6 +118,10 @@ import FeatureChat
         case .identityReview: review?.review.review()
         case .identityLater: review?.review.later()
         case .identityAccept(let anchor): review?.review.accept(anchor: anchor)
+        case .message(let contact):
+            openDirectConversation(for: contact, route: { .conversation($0) })
+        case .call(let contact):
+            openDirectConversation(for: contact, route: { .calls($0) })
         case .disappeared:
             epoch &+= 1; readID &+= 1; watchID &+= 1; read?.cancel(); mutation?.cancel(); observer?.cancel(); observer = nil; pendingRefresh = false
             invalidateLookup(); stopIdentity()
@@ -156,6 +160,20 @@ import FeatureChat
     private func invalidateLookup() {
         lookupTicket &+= 1; lookup?.cancel(); lookup = nil
         state.lookingUp = false; state.usernameLookup = nil; state.openMessage = ""
+    }
+    private func openDirectConversation(for contact: ContactRecord, route: @escaping @Sendable (String) -> AppRoute) {
+        guard !state.busy else { return }
+        let current = epoch
+        state.busy = true; state.failure = nil
+        mutation = Task { [weak self, repository, account] in
+            let result = await repository.directConversation(account: account, contact: contact)
+            guard !Task.isCancelled, let self, self.epoch == current else { return }
+            self.state.busy = false
+            switch result {
+            case .success(let conversationID): self.emit(.navigate(route(conversationID)))
+            case .failure(let failure): self.state.failure = failure
+            }
+        }
     }
     private func mutate(_ operation: @escaping @Sendable () async -> RepositoryResult<Void>) {
         let current = epoch; state.busy = true; state.failure = nil

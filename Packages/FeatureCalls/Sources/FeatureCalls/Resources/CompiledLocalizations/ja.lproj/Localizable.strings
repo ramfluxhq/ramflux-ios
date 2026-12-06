@@ -151,7 +151,7 @@
 	<key>calls.reasonUnknown</key>
 	<string>理由を取得できません</string>
 	<key>calls.reconcile</key>
-	<string>元のシグナリング操作を照合</string>
+	<string>保留中の操作を確認</string>
 	<key>calls.refresh</key>
 	<string>更新</string>
 	<key>calls.relay_unavailable</key>

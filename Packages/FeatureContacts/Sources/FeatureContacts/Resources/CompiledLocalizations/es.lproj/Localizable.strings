@@ -40,6 +40,10 @@
 	<string>Cargando contactos</string>
 	<key>contacts.loadingMore</key>
 	<string>Cargando más</string>
+	<key>contacts.myCard.copied</key>
+	<string>Copiado</string>
+	<key>contacts.myCard.copy</key>
+	<string>Copiar enlace</string>
 	<key>contacts.myCard.explain</key>
 	<string>Quien añada esta tarjeta podrá contactar contigo a través de tu nodo de inicio. Caduca a los siete días; vuelve a abrir esta pantalla para obtener una nueva.</string>
 	<key>contacts.myCard.qr</key>
@@ -54,6 +58,10 @@
 	<string>Bloquear contacto</string>
 	<key>contacts.profile.blocked</key>
 	<string>Bloqueado</string>
+	<key>contacts.profile.call</key>
+	<string>Llamar</string>
+	<key>contacts.profile.message</key>
+	<string>Mensaje</string>
 	<key>contacts.profile.missing</key>
 	<string>Este contacto no está disponible. Actualiza tus contactos.</string>
 	<key>contacts.profile.remove</key>
@@ -63,7 +71,7 @@
 	<key>contacts.profile.unblock</key>
 	<string>Desbloquear contacto</string>
 	<key>contacts.reconcile</key>
-	<string>Comprobar la acción de contacto original</string>
+	<string>Comprobar acción pendiente</string>
 	<key>contacts.request.accept</key>
 	<string>Aceptar</string>
 	<key>contacts.request.block</key>

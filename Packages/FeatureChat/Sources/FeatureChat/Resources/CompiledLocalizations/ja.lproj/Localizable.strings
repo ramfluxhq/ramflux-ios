@@ -160,6 +160,8 @@
 	<string>メッセージの操作</string>
 	<key>chat.message.callHistory</key>
 	<string>通話履歴</string>
+	<key>chat.message.copied</key>
+	<string>コピーしました</string>
 	<key>chat.message.copy</key>
 	<string>テキストをコピー</string>
 	<key>chat.message.deleteMine</key>

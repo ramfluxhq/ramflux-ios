@@ -20,8 +20,14 @@ struct ChatDetailsSheet: View {
         RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             Text(FeatureChatStrings.text("chat.details.title", locale: locale)).rfFont(.page)
             Text(untrusted: title).rfFont(.body)
-            Text(FeatureChatStrings.text("chat.details.conversationID", locale: locale)).rfFont(.caption)
-            KitIdentifierText(conversationID)
+            DisclosureGroup {
+                KitIdentifierText(conversationID)
+                    .textSelection(.enabled)
+                    .padding(.top, KitMetrics.rowGap)
+            } label: {
+                Text(FeatureChatStrings.text("chat.details.conversationID", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+            }
+            .tint(theme.text)
             if state.loading { ProgressView(FeatureChatStrings.text("chat.loading", locale: locale)) }
             if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
             if let details = state.details {
@@ -59,7 +65,7 @@ struct ChatDetailsSheet: View {
                     }
                 }
             }
-            Button(FeatureChatStrings.text("chat.details.close", locale: locale)) { onAction(.closeDetails) }
+            KitButton(FeatureChatStrings.text("chat.details.close", locale: locale), action: { onAction(.closeDetails) }, kind: .secondary, tag: "chat-details-close")
         }.padding(theme.gap) } }
         .sheet(isPresented: Binding(get: { identity.showsSheet }, set: { if !$0 { onAction(.identityLater) } })) {
             IdentityChangeSheet(panel: identity, onAccept: { onAction(.identityAccept(anchor: $0)) }, onLater: { onAction(.identityLater) })

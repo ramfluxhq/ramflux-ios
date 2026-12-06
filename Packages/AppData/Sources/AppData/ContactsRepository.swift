@@ -24,6 +24,8 @@ public protocol ContactsRepository: Sendable {
     func startOpenConversation(account: String, name: String, text: String, operationID: String) async -> RepositoryResult<String?>
     /// Replies to an incoming contact request or open-message thread without accepting (`contact.requests.reply`).
     func replyContactRequest(account: String, requestID: String, text: String, operationID: String) async -> RepositoryResult<Void>
+    /// Resolves the direct 1:1 conversation ID for an accepted contact.
+    func directConversation(account: String, contact: ContactRecord) async -> RepositoryResult<String>
 }
 public extension ContactsRepository {
     func resolveUsername(account: String, name: String) async -> RepositoryResult<UsernameResolution> { .failure(.unsupported) }
@@ -170,6 +172,17 @@ public struct NativeContactsRepository: ContactsRepository {
             return .success(ContactCardExport(card: card, link: link))
         } catch { return .failure(AppFailure.map(error)) }
     }
+    public func directConversation(account: String, contact: ContactRecord) async -> RepositoryResult<String> {
+        do {
+            if let root = contact.rootCommitment, let id = try await DirectConversationID.resolve(gateway, account: account, peer: root) {
+                return .success(id)
+            }
+            guard let id = try await DirectConversationID.resolve(gateway, account: account, peer: contact.id) else {
+                return .failure(.invalidInput)
+            }
+            return .success(id)
+        } catch { return .failure(AppFailure.map(error)) }
+    }
     public func unavailable(_ capability: ContactUnavailable) -> AppFailure { Self.refusal(capability) }
     static func refusal(_ capability: ContactUnavailable) -> AppFailure {
         switch capability {
@@ -194,6 +207,7 @@ public extension ContactsRepository {
     func ownCard(account: String) async -> RepositoryResult<ContactCardExport> { .failure(.unsupported) }
     func startOpenConversation(account: String, name: String, text: String, operationID: String) async -> RepositoryResult<String?> { .failure(.unsupported) }
     func replyContactRequest(account: String, requestID: String, text: String, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+    func directConversation(account: String, contact: ContactRecord) async -> RepositoryResult<String> { .failure(.unsupported) }
     func change(account: String, contact: ContactRecord, change: ContactChange, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
     /// Stateless fallback for repositories without a pager: re-reads the list and pages it by offset.
     func contactsPage(account: String, query: String, cursor: String?, limit: Int) async -> RepositoryResult<RowPage<ContactRecord>> {

@@ -151,7 +151,7 @@
 	<key>calls.reasonUnknown</key>
 	<string>原因不可用</string>
 	<key>calls.reconcile</key>
-	<string>核实原始信令操作</string>
+	<string>检查待处理操作</string>
 	<key>calls.refresh</key>
 	<string>刷新</string>
 	<key>calls.relay_unavailable</key>

@@ -160,6 +160,8 @@
 	<string>메시지 동작</string>
 	<key>chat.message.callHistory</key>
 	<string>통화 기록</string>
+	<key>chat.message.copied</key>
+	<string>복사됨</string>
 	<key>chat.message.copy</key>
 	<string>텍스트 복사</string>
 	<key>chat.message.deleteMine</key>

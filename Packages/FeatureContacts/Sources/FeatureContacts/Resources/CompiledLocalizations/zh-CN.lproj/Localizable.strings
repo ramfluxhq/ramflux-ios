@@ -40,6 +40,10 @@
 	<string>正在加载联系人</string>
 	<key>contacts.loadingMore</key>
 	<string>正在加载更多</string>
+	<key>contacts.myCard.copied</key>
+	<string>已复制</string>
+	<key>contacts.myCard.copy</key>
+	<string>复制链接</string>
 	<key>contacts.myCard.explain</key>
 	<string>对方添加此名片后，即可通过你的主节点联系你。名片七天后失效，届时请重新打开此页面获取新名片。</string>
 	<key>contacts.myCard.qr</key>
@@ -54,6 +58,10 @@
 	<string>屏蔽联系人</string>
 	<key>contacts.profile.blocked</key>
 	<string>已屏蔽</string>
+	<key>contacts.profile.call</key>
+	<string>通话</string>
+	<key>contacts.profile.message</key>
+	<string>发消息</string>
 	<key>contacts.profile.missing</key>
 	<string>此联系人不可用。请刷新联系人列表。</string>
 	<key>contacts.profile.remove</key>
@@ -63,7 +71,7 @@
 	<key>contacts.profile.unblock</key>
 	<string>取消屏蔽</string>
 	<key>contacts.reconcile</key>
-	<string>核实原始联系人操作</string>
+	<string>检查待处理操作</string>
 	<key>contacts.request.accept</key>
 	<string>接受</string>
 	<key>contacts.request.block</key>

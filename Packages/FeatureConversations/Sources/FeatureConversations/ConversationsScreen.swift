@@ -142,7 +142,7 @@ public struct ConversationsScreen: View {
         return avatar.overlay(alignment: .bottomTrailing) {
             // The peer's identity changed and is not accepted yet.
             if let peer = row.peer, state.changedPeers.contains(peer) {
-                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 14)).foregroundStyle(theme.warning)
+                KitIcon(name: "triangle-alert", size: 14, tint: theme.warning)
                     .accessibilityLabel(Text(FeatureConversationsStrings.text("identity.state.changed", locale: locale)))
                     .accessibilityIdentifier("identity-badge-" + row.id)
             }

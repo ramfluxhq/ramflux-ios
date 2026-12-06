@@ -133,9 +133,29 @@ public struct MessageBubble: View {
     }
     @ViewBuilder private var quote: some View {
         if let preview = message.replyPreview {
-            KitMessageText(preview, size: theme.size_secondary, color: theme.secondary, lines: 2, fillsWidth: false)
+            HStack(spacing: theme.gap / 2) {
+                Capsule()
+                    .fill(own ? theme.on_primary : theme.accent)
+                    .frame(width: KitMetrics.replyAccentWidth)
+                KitMessageText(preview, size: theme.size_secondary, color: theme.secondary, lines: 2, fillsWidth: false)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, theme.gap)
+            .padding(.vertical, theme.gap / 2)
+            .background(own ? theme.outgoing_quote : theme.incoming_quote, in: RoundedRectangle(cornerRadius: theme.radius_sm))
         } else if message.replyTo != nil {
-            Text(FeatureChatStrings.text("chat.reply.quote", locale: locale)).rfFont(.caption)
+            HStack(spacing: theme.gap / 2) {
+                Capsule()
+                    .fill(own ? theme.on_primary : theme.accent)
+                    .frame(width: KitMetrics.replyAccentWidth)
+                Text(FeatureChatStrings.text("chat.reply.quote", locale: locale))
+                    .rfFont(.caption)
+                    .foregroundStyle(theme.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, theme.gap)
+            .padding(.vertical, theme.gap / 2)
+            .background(own ? theme.outgoing_quote : theme.incoming_quote, in: RoundedRectangle(cornerRadius: theme.radius_sm))
         }
     }
     /// Own messages sit on the trailing side in direct and group conversations alike.
@@ -233,6 +253,8 @@ struct OutboxBubble: View {
             }
         } label: {
             KitIcon(name: "info", size: KitMetrics.iconInfo, tint: theme.secondary)
+                .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.details", locale: locale)))
     }

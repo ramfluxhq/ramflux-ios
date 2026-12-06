@@ -18,6 +18,8 @@ public struct ChatScreen: View {
     @State private var sendFeedbackTrigger = 0
     @State private var copyFeedbackTrigger = 0
     @State private var errorFeedbackTrigger = 0
+    @State private var copiedToastVisible = false
+    @State private var copiedToastTask: Task<Void, Never>?
     public init(state: ChatState, onAction: @escaping (ChatAction) -> Void) { self.state = state; self.onAction = onAction }
     public var body: some View {
         RFPage { VStack(spacing: 0) {
@@ -56,7 +58,7 @@ public struct ChatScreen: View {
                             scrollToBottomSerial &+= 1
                         } label: {
                             KitIcon(name: "chevron-down", size: KitMetrics.iconAction, tint: theme.text)
-                                .frame(width: 40, height: 40)
+                                .frame(width: KitMetrics.hit, height: KitMetrics.hit)
                                 .background(theme.surface, in: Circle())
                                 .overlay(Circle().stroke(theme.line, lineWidth: 1))
                         }
@@ -94,10 +96,20 @@ public struct ChatScreen: View {
         } }.privacySensitive()
             .environment(\.mlsRetryLocked, state.mls?.composerOffUntil != nil)
             .environment(\.chatPeerName, state.isGroup ? nil : state.displayTitle)
-            .overlay { if let target = actionMessage { ChatActionsOverlay(message: target, mls: state.mls, onCopy: { copyFeedbackTrigger &+= 1 }, onAction: onAction) } }
-            #if os(iOS)
-            .navigationBarBackButtonHidden(true)
-            #endif
+            .overlay { if let target = actionMessage { ChatActionsOverlay(message: target, mls: state.mls, onCopy: { showCopiedToast() }, onAction: onAction) } }
+            .overlay(alignment: .top) {
+                if copiedToastVisible {
+                    Text(FeatureChatStrings.text("chat.message.copied", locale: locale))
+                        .rfFont(.caption, weight: .semibold)
+                        .foregroundStyle(theme.on_primary)
+                        .padding(.horizontal, theme.gap)
+                        .padding(.vertical, theme.gap / 2)
+                        .background(theme.primary, in: Capsule())
+                        .padding(.top, KitMetrics.header + theme.gap)
+                        .accessibilityIdentifier("chat-copied-toast")
+                        .allowsHitTesting(false)
+                }
+            }
             .rfHidesNavigationBar()
             .sheet(isPresented: Binding(get: { state.pendingDelete != nil }, set: { if !$0 { onAction(.cancelDelete) } })) {
                 if let pending = state.pendingDelete { MessageDeleteConfirmation(pending: pending, onAction: onAction) }
@@ -146,6 +158,17 @@ public struct ChatScreen: View {
             .sensoryFeedback(.impact(weight: .light), trigger: sendFeedbackTrigger)
             .sensoryFeedback(.success, trigger: copyFeedbackTrigger)
             .sensoryFeedback(.error, trigger: errorFeedbackTrigger)
+            .onDisappear { copiedToastTask?.cancel(); copiedToastTask = nil; copiedToastVisible = false }
+    }
+    private func showCopiedToast() {
+        copyFeedbackTrigger &+= 1
+        copiedToastVisible = true
+        copiedToastTask?.cancel()
+        copiedToastTask = Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            copiedToastVisible = false
+        }
     }
     /// The composer of a direct chat, and of a group chat while it can send.
     private var composer: some View {
@@ -360,9 +383,17 @@ struct MlsComposerArea<Composer: View>: View {
             } else {
                 quotaAndPrivacy
                 if !mls.mentionCandidates.isEmpty {
-                    HStack { Button { onAction(.mlsMentionPicker(true)) } label: { Text(verbatim: "@").rfFont(.page) }
-                        .accessibilityLabel(Text(FeatureChatStrings.text("group.mention.action", locale: locale))).accessibilityIdentifier("mls-mention")
-                        Spacer() }.padding(.horizontal, KitMetrics.gutter)
+                    HStack {
+                        Button { onAction(.mlsMentionPicker(true)) } label: {
+                            Text(verbatim: "@").rfFont(.page)
+                                .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(FeatureChatStrings.text("group.mention.action", locale: locale)))
+                        .accessibilityIdentifier("mls-mention")
+                        Spacer()
+                    }.padding(.horizontal, KitMetrics.gutter)
                 }
                 composer()
             }

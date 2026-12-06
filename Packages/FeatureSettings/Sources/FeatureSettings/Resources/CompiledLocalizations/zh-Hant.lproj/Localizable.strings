@@ -406,6 +406,8 @@
 	<string>訊息送達</string>
 	<key>settings.details.accountId</key>
 	<string>帳號 ID</string>
+	<key>settings.details.copied</key>
+	<string>已複製</string>
 	<key>settings.details.copy</key>
 	<string>拷貝</string>
 	<key>settings.details.deviceId</key>
@@ -547,7 +549,7 @@
 	<key>settings.privacy.username</key>
 	<string>透過 @使用者名稱 尋找對方</string>
 	<key>settings.reconcile</key>
-	<string>核對原始操作</string>
+	<string>檢查待處理操作</string>
 	<key>settings.section.accountDevices</key>
 	<string>帳號與裝置</string>
 	<key>settings.section.app</key>

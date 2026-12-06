@@ -406,6 +406,8 @@
 	<string>메시지 전달</string>
 	<key>settings.details.accountId</key>
 	<string>계정 ID</string>
+	<key>settings.details.copied</key>
+	<string>복사됨</string>
 	<key>settings.details.copy</key>
 	<string>복사</string>
 	<key>settings.details.deviceId</key>
@@ -547,7 +549,7 @@
 	<key>settings.privacy.username</key>
 	<string>@사용자 이름으로 사람 찾기</string>
 	<key>settings.reconcile</key>
-	<string>원래 작업 확인</string>
+	<string>대기 중인 작업 확인</string>
 	<key>settings.section.accountDevices</key>
 	<string>계정 및 기기</string>
 	<key>settings.section.app</key>

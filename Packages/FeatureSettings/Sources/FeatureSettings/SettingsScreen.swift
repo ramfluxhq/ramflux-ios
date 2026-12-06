@@ -26,6 +26,9 @@ public struct SettingsScreen: View {
     #if canImport(PhotosUI)
     @State private var avatarPickerItem: PhotosPickerItem?
     #endif
+    @State private var copiedTag: String?
+    @State private var copyFeedbackTrigger = 0
+    @State private var copyResetTask: Task<Void, Never>?
     /// Review captures only: draw the open confirmation or form itself instead of the page under its sheet (a host snapshot
     /// does not render presented sheets).
     private let modalOnly: Bool
@@ -37,6 +40,8 @@ public struct SettingsScreen: View {
             page
                 .privacySensitive().rfHidesNavigationBar()
                 .sheet(item: Binding(get: { modal }, set: { if $0 == nil { onAction(.dismissModal) } })) { modal in sheet(modal) }
+                .sensoryFeedback(.success, trigger: copyFeedbackTrigger)
+                .onDisappear { copyResetTask?.cancel(); copyResetTask = nil; copiedTag = nil }
         }
     }
     private func sheet(_ modal: SettingsModal) -> some View {
@@ -353,8 +358,20 @@ public struct SettingsScreen: View {
             if let claim = state.claim {
                 Text(copy("settings.username.claim.title")).rfFont(.page)
                 if claim.step == .name {
-                    TextField(copy("settings.username.claim.name"), text: Binding(get: { claim.name }, set: { onAction(.claimNameChanged($0)) }))
-                        .textFieldStyle(.roundedBorder).rfAddressInput().disabled(state.busy).accessibilityIdentifier("username-claim-name")
+                    KitTextField(
+                        value: Binding(get: { claim.name }, set: { onAction(.claimNameChanged($0)) }),
+                        label: copy("settings.username.claim.name"),
+                        placeholder: copy("settings.username.claim.name"),
+                        enabled: !state.busy,
+                        tag: "username-claim-name"
+                    )
+                    .rfAddressInput()
+                    .submitLabel(.continue)
+                    .onSubmit {
+                        if !state.busy && UsernameInput.name(claim.name) != nil {
+                            onAction(.continueClaimUsername)
+                        }
+                    }
                     KitButton(copy("settings.username.claim.continue"), action: { onAction(.continueClaimUsername) }, kind: .primary, enabled: !state.busy && UsernameInput.name(claim.name) != nil, tag: "username-claim-continue")
                 } else {
                     Text(copy("settings.username.claim.phrase")).rfFont(.body, weight: .semibold)
@@ -405,7 +422,9 @@ public struct SettingsScreen: View {
         } else {
             switch state.username?.state {
             case .committed?:
-                Text(untrusted: "@" + (state.username?.name ?? "")).rfFont(.page).textSelection(.enabled)
+                let handle = "@" + (state.username?.name ?? "")
+                Text(untrusted: handle).rfFont(.page).textSelection(.enabled)
+                copyButton(handle, tag: "settings-username-copy")
                 Text(copy("settings.username.committed")).foregroundStyle(theme.secondary)
                 KitButton(copy("settings.username.change"), action: { onAction(.startClaimUsername) }, kind: .secondary, enabled: !state.busy, tag: "settings-username-change")
             case .pending?:
@@ -502,7 +521,17 @@ public struct SettingsScreen: View {
     /// Copies a value to the pasteboard of this device only (no handoff to other devices).
     @ViewBuilder private func copyButton(_ value: String, tag: String) -> some View {
         #if canImport(UIKit)
-        KitButton(copy("settings.details.copy"), action: { UIPasteboard.general.setItems([[UTType.plainText.identifier: value]], options: [.localOnly: true]) }, kind: .secondary, tag: tag)
+        KitButton(copy(copiedTag == tag ? "settings.details.copied" : "settings.details.copy"), action: {
+            UIPasteboard.general.setItems([[UTType.plainText.identifier: value]], options: [.localOnly: true])
+            copiedTag = tag
+            copyFeedbackTrigger &+= 1
+            copyResetTask?.cancel()
+            copyResetTask = Task {
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled else { return }
+                if copiedTag == tag { copiedTag = nil }
+            }
+        }, kind: .secondary, tag: tag)
         #endif
     }
     /// The node row subtitle: the key-changed state outranks the default-node line, since such a node cannot be used until its operator key is entered.

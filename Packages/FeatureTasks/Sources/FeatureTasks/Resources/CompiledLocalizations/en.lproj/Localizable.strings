@@ -111,7 +111,7 @@
 	<key>tasks.receipt</key>
 	<string>Decision receipt</string>
 	<key>tasks.reconcile</key>
-	<string>Reconcile original action</string>
+	<string>Check pending action</string>
 	<key>tasks.refresh</key>
 	<string>Refresh</string>
 	<key>tasks.requester</key>

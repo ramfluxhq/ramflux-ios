@@ -111,7 +111,7 @@
 	<key>tasks.receipt</key>
 	<string>Recibo de la decisión</string>
 	<key>tasks.reconcile</key>
-	<string>Comprobar la acción original</string>
+	<string>Comprobar acción pendiente</string>
 	<key>tasks.refresh</key>
 	<string>Actualizar</string>
 	<key>tasks.requester</key>

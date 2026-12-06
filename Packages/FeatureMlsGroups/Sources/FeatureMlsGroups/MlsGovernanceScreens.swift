@@ -40,7 +40,7 @@ public struct MlsOwnerTransferScreen: View {
                                         Text(untrusted: member.display ?? FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale)).rfFont(.body)
                                         if member.aiFlag { KitAIMarker(tag: "mls-transfer-ai-" + member.anchor) }
                                         Spacer(minLength: 0)
-                                        Image(systemName: "chevron.forward").foregroundStyle(theme.secondary)
+                                        KitIcon(name: "chevron-right", size: KitMetrics.glyph16, tint: theme.secondary)
                                     }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle())
                                 }.buttonStyle(.plain).accessibilityIdentifier("mls-transfer-pick-" + member.anchor)
                             }

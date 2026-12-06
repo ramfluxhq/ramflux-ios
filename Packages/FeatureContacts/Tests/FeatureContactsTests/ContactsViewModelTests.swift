@@ -9,6 +9,7 @@ private actor ContactsFake: ContactsRepository {
     private(set) var attempts: [(String, String)] = []
     init(gate: MutationGate? = nil) { self.gate = gate }
     func ownCard(account: String) async -> RepositoryResult<ContactCardExport> { .success(ContactCardExport(card: "ramflux-card:v3:" + account, link: "ramflux://contact/v3/" + account)) }
+    func directConversation(account: String, contact: ContactRecord) async -> RepositoryResult<String> { .success("dm:" + contact.id) }
     func pendingMutation(account: String) async -> PendingContactMutation? {
         guard let row = await journal.snapshot(scope: account), row.unresolved else { return nil }
         return PendingContactMutation(arguments: row.arguments, operationID: row.operationID)
@@ -83,5 +84,17 @@ private actor ContactsFake: ContactsRepository {
         model.send(.refresh); await model.settle()
         #expect(model.state.contacts.isEmpty); #expect(model.state.failure == .sdkUnavailable)
         model.send(.disappeared)
+    }
+    @Test func messageAndCallActionsNavigateToDirectConversation() async {
+        var routes: [AppRoute] = []
+        let coordinator = ContactsCoordinator(repository: ContactsFake(), account: "a", mode: .profile("peer-1")) { routes.append($0) }
+        let contact = ContactRecord(id: "peer-1", displayName: "Peer One", subtitle: "peer-1", linkID: "link-1")
+        coordinator.send(.message(contact))
+        await coordinator.viewModel.settle()
+        #expect(routes == [.conversation("dm:peer-1")])
+        coordinator.send(.call(contact))
+        await coordinator.viewModel.settle()
+        #expect(routes == [.conversation("dm:peer-1"), .calls("dm:peer-1")])
+        coordinator.send(.disappeared)
     }
 }

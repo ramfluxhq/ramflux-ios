@@ -18,20 +18,23 @@ public struct CallsScreen: View {
         } else { regularBody }
     }
     private var regularBody: some View {
-        RFPage { ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) {
+        RFPage { VStack(spacing: 0) {
             KitPageHeader(copy("title"), onBack: { dismiss() }, actionLabel: copy("history"), onAction: { onAction(.mode(.history)) }, actions: [KitHeaderAction(icon: "refresh-cw", label: copy("refresh"), action: { onAction(.refresh) })], tag: "calls-header")
-            if state.loading { ProgressView(copy("loading")) }
-            if state.busy { ProgressView(copy("applying")) }
-            if let pending = state.pending {
-                Text(copy("pending")).rfFont(.body, weight: .semibold)
-                KitIdentifierText(pending.expected.peerID)
-                Button(copy("reconcile")) { onAction(.reconcile(pending.operationID)) }.disabled(state.busy)
-            }
-            if !state.fresh && !state.calls.isEmpty { Text(copy("stale")).rfFont(.caption) }
-            content
-            if let failure = state.failure, !CallsScreen.ownsFailure(state) { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-            if state.mode == .history { Button(copy("permissions")) { onAction(.mode(.permissions)) } }
-        }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) } }
+            ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) {
+                if state.loading { ProgressView(copy("loading")) }
+                if state.busy { ProgressView(copy("applying")) }
+                if let pending = state.pending {
+                    Text(copy("pending")).rfFont(.body, weight: .semibold)
+                    KitIdentifierText(pending.expected.peerID)
+                    Button(copy("reconcile")) { onAction(.reconcile(pending.operationID)) }.disabled(state.busy)
+                }
+                if !state.fresh && !state.calls.isEmpty { Text(copy("stale")).rfFont(.caption) }
+                content
+                if let failure = state.failure, !CallsScreen.ownsFailure(state) { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+                if state.mode == .history { Button(copy("permissions")) { onAction(.mode(.permissions)) } }
+            }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
+            .scrollDismissesKeyboard(.interactively)
+        } }
         .privacySensitive().rfHidesNavigationBar()
     }
     /// The dial page draws its own offline and unavailable states (MOB-K08).
@@ -64,7 +67,11 @@ public struct CallsScreen: View {
     @ViewBuilder private func dial(_ conversation: String) -> some View {
         VStack(alignment: .leading, spacing: theme.gap) {
             Text(copy("conversation")).rfFont(.caption).foregroundStyle(theme.secondary)
-            KitIdentifierText(conversation, tag: "calls-dial-conversation")
+            if let peerName = dialPeerName(for: conversation) {
+                Text(untrusted: peerName).rfFont(.body, weight: .semibold).accessibilityIdentifier("calls-dial-conversation")
+            } else {
+                KitIdentifierText(conversation, tag: "calls-dial-conversation")
+            }
             if state.failure == .offline {
                 CallNotice(icon: "wifi-off", title: copy("offline.title"), message: copy("offline.message"), tone: .warning, tag: "calls-offline")
             } else if !state.canCall {
@@ -82,6 +89,14 @@ public struct CallsScreen: View {
                 Text(copy("video.unavailable")).rfFont(.caption).foregroundStyle(theme.secondary)
             }
         }
+    }
+    private func dialPeerName(for conversation: String) -> String? {
+        if let name = state.dialPeerName, !name.isEmpty { return name }
+        if let row = state.calls.first(where: { $0.conversationID == conversation }),
+           let name = state.names[row.peerID], !name.isEmpty {
+            return name
+        }
+        return nil
     }
     private func detail(_ row: CallRecord) -> some View {
         VStack(alignment: .leading, spacing: theme.gap) {
@@ -119,6 +134,7 @@ struct CallHistoryRow: View {
     }
     var icon: String {
         if row.phase == .ended, ["missed", "declined", "timeout", "failed", "busy"].contains(row.endReason ?? "") { return "phone-off" }
+        if row.videoNegotiated { return "video" }
         return row.direction == .incoming ? "phone-incoming" : "phone"
     }
     var body: some View {

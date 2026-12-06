@@ -151,7 +151,7 @@
 	<key>calls.reasonUnknown</key>
 	<string>사유를 사용할 수 없음</string>
 	<key>calls.reconcile</key>
-	<string>원래 신호 동작 확인</string>
+	<string>대기 중인 작업 확인</string>
 	<key>calls.refresh</key>
 	<string>새로 고침</string>
 	<key>calls.relay_unavailable</key>

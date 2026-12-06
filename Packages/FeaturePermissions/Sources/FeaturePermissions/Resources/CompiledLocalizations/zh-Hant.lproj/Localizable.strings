@@ -9,7 +9,7 @@
 	<key>camera</key>
 	<string>相機</string>
 	<key>camera.detail</key>
-	<string>僅在拍照或掃描 QR Code 時詢問。不會為尚無法使用的功能要求權限。</string>
+	<string>僅在進行一對一視訊通話、拍照或掃描 QR Code 時詢問。</string>
 	<key>camera.needed</key>
 	<string>需要相機權限</string>
 	<key>camera.scope</key>
@@ -33,7 +33,7 @@
 	<key>incomingCalls</key>
 	<string>來電介面</string>
 	<key>incomingCalls.detail</key>
-	<string>來電會使用系統通話畫面，不需要權限。在此版本具備通話媒體之前，語音和視訊通話仍無法使用，因此通話畫面暫時無法接聽。</string>
+	<string>一對一語音和視訊來電會使用系統通話畫面，不需要權限。</string>
 	<key>intro</key>
 	<string>權限狀態僅保存在此裝置上，不會同步或傳送給節點。返回 Ramflux 時會重新讀取。</string>
 	<key>loading</key>
@@ -41,7 +41,7 @@
 	<key>microphone</key>
 	<string>麥克風</string>
 	<key>microphone.detail</key>
-	<string>此版本尚不提供語音媒體。支援語音通話後，才會在需要時要求麥克風權限。</string>
+	<string>用於一對一語音和視訊通話。僅在你發起或接聽通話時要求麥克風權限。</string>
 	<key>microphone.needed</key>
 	<string>需要麥克風權限</string>
 	<key>microphone.scope</key>

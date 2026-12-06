@@ -406,6 +406,8 @@
 	<string>メッセージの配信</string>
 	<key>settings.details.accountId</key>
 	<string>アカウント ID</string>
+	<key>settings.details.copied</key>
+	<string>コピーしました</string>
 	<key>settings.details.copy</key>
 	<string>コピー</string>
 	<key>settings.details.deviceId</key>
@@ -547,7 +549,7 @@
 	<key>settings.privacy.username</key>
 	<string>@ユーザー名で検索できるようにする</string>
 	<key>settings.reconcile</key>
-	<string>元の操作を照合</string>
+	<string>保留中の操作を確認</string>
 	<key>settings.section.accountDevices</key>
 	<string>アカウントとデバイス</string>
 	<key>settings.section.app</key>
