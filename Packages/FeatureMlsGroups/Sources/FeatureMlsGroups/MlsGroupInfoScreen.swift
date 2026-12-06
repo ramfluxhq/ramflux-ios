@@ -17,6 +17,7 @@ import UIKit
 public struct MlsGroupInfoScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     let model: MlsGroupModel
     let onMembers: () -> Void
     let onInvites: () -> Void
@@ -35,7 +36,7 @@ public struct MlsGroupInfoScreen: View {
     }
     public var body: some View {
         RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-            KitPageHeader(FeatureMlsGroupsStrings.text("group.info.title", locale: locale), tag: "mls-info-header")
+            KitPageHeader(FeatureMlsGroupsStrings.text("group.info.title", locale: locale), onBack: { dismiss() }, tag: "mls-info-header")
             if let info = model.info {
                 HStack(spacing: theme.gap) {
                     groupAvatarView(name: info.name)
@@ -103,6 +104,7 @@ public struct MlsGroupInfoScreen: View {
                 }, kind: .destructive, enabled: !model.leaving, loading: model.leaving, tag: "mls-info-leave")
             }
         }.padding(theme.gap) } }
+        .privacySensitive().rfHidesNavigationBar()
         .task { model.start(); model.loadAvatar() }
         .onDisappear { model.stop() }
         .onChange(of: model.info?.avatar?.avatarID) { _, _ in model.loadAvatar() }

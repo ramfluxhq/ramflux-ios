@@ -181,17 +181,17 @@
 	<key>failure.upgradeRequired.title</key>
 	<string>Se requiere una actualización</string>
 	<key>groups.unavailable.archive</key>
-	<string>El archivo de grupos no está disponible en el SDK actual.</string>
+	<string>Archivar grupos aún no está disponible.</string>
 	<key>groups.unavailable.build</key>
-	<string>No disponible en esta versión.</string>
+	<string>Esta función aún no está disponible.</string>
 	<key>groups.unavailable.history</key>
-	<string>El SDK actual no permite cambiar la política de historial para nuevos miembros.</string>
+	<string>Cambiar la visibilidad del historial de mensajes para nuevos miembros aún no está disponible.</string>
 	<key>groups.unavailable.permission</key>
-	<string>Este dispositivo no tiene el permiso raíz actual para gestionar este grupo. No se ha enviado ningún cambio de gestión.</string>
+	<string>Este dispositivo no tiene permiso para administrar este grupo. No se realizó ningún cambio.</string>
 	<key>groups.unavailable.threads</key>
-	<string>Los hilos de grupo y las publicaciones del foro no están disponibles en esta versión del teléfono.</string>
+	<string>Los hilos y publicaciones de foro en grupos aún no están disponibles.</string>
 	<key>groups.unavailable.transfer</key>
-	<string>La transferencia de propiedad requiere la aceptación autenticada del nuevo propietario y su certificado. Esta integración del teléfono aún no ofrece ese proceso.</string>
+	<string>Transferir la propiedad del grupo aún no está disponible en este dispositivo.</string>
 	<key>notification.historyErased.title</key>
 	<string>Historial del agente borrado</string>
 	<key>notification.message.title</key>
@@ -219,9 +219,9 @@
 	<key>onboarding.vaultMissing</key>
 	<string>Faltan las credenciales de cuenta necesarias en el llavero privado. Recupera la cuenta antes de continuar.</string>
 	<key>onboarding.vaultPermission</key>
-	<string>Esta app no puede acceder a su llavero privado. Instala una versión firmada correctamente con el derecho de llavero de la app.</string>
+	<string>Ramflux no puede acceder al almacenamiento seguro en este dispositivo. Reinstala la app o reinicia el dispositivo e inténtalo de nuevo.</string>
 	<key>onboarding.vaultUnavailable</key>
-	<string>El proveedor de llavero privado no está disponible en este dispositivo.</string>
+	<string>El almacenamiento seguro no está disponible en este dispositivo en este momento. Inténtalo de nuevo en un momento.</string>
 	<key>pairing.failure.Busy</key>
 	<string>Otro paso de vinculación sigue en curso. Inténtalo de nuevo en un momento.</string>
 	<key>pairing.failure.Expired</key>

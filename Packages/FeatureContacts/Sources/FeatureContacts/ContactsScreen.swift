@@ -21,7 +21,7 @@ public struct ContactsScreen: View {
     }
     private var scrolling: some View {
         RFPage { ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) {
-            KitPageHeader(title, onBack: { dismiss() }, tag: "contacts-header")
+            KitPageHeader(title, onBack: handleBack, tag: "contacts-header")
             if state.pendingMutation != nil { Button(FeatureContactsStrings.text("contacts.reconcile", locale: locale)) { onAction(.retryPendingMutation) }.disabled(state.busy) }
             if state.loading { ProgressView(FeatureContactsStrings.text("contacts.loading", locale: locale)) }
             content
@@ -54,6 +54,16 @@ public struct ContactsScreen: View {
                     if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
                 }.padding(theme.gap) } }.interactiveDismissDisabled(state.busy)
             }
+    }
+    private func handleBack() {
+        switch state.mode {
+        case .add, .strangers, .sent, .myCard:
+            onAction(.mode(.contacts))
+        case .request:
+            onAction(.mode(state.selectedRequest?.direction == "outbound" ? .sent : .strangers))
+        case .contacts, .profile:
+            dismiss()
+        }
     }
     private func changeLabel(_ change: ContactChange) -> String {
         switch change {
@@ -92,8 +102,15 @@ public struct ContactsScreen: View {
         case .myCard:
             if let card = state.ownCard { MyContactCardView(card: card) }
         case .add:
-            TextField(FeatureContactsStrings.text("contacts.add.address", locale: locale), text: Binding(get: { state.principal }, set: { onAction(.principal($0)) })).textFieldStyle(.roundedBorder).rfAddressInput().disabled(state.busy).accessibilityIdentifier("contacts-add-address")
+            TextField(FeatureContactsStrings.text("contacts.add.address", locale: locale), text: Binding(get: { state.principal }, set: { onAction(.principal($0)) }))
+                .textFieldStyle(.roundedBorder)
+                .rfAddressInput()
+                .submitLabel(.search)
+                .onSubmit { onAction(.add) }
+                .disabled(state.busy)
+                .accessibilityIdentifier("contacts-add-address")
             if state.lookingUp { ProgressView(FeatureContactsStrings.text("contacts.username.lookingUp", locale: locale)) }
+            let resolvedCurrent = state.usernameLookup?.text == state.principal
             if let found = state.usernameLookup, found.text == state.principal {
                 // The result card: what the directory holds for the name. Sending targets only this text.
                 VStack(alignment: .leading, spacing: theme.gap / 2) {
@@ -117,10 +134,11 @@ public struct ContactsScreen: View {
                     Button(FeatureContactsStrings.text("contacts.username.send", locale: locale)) { onAction(.sendUsername) }.disabled(state.busy || state.unknownMutation).accessibilityIdentifier("contacts-username-send")
                 }
             }
-            Button(FeatureContactsStrings.text(state.principal.hasPrefix("@") ? "contacts.username.lookup" : "contacts.add.send", locale: locale)) { onAction(.add) }.disabled(state.busy || state.unknownMutation || state.lookingUp || state.principal.isEmpty).accessibilityIdentifier("contacts-add-send")
+            if !resolvedCurrent {
+                Button(FeatureContactsStrings.text(state.principal.hasPrefix("@") ? "contacts.username.lookup" : "contacts.add.send", locale: locale)) { onAction(.add) }.disabled(state.busy || state.unknownMutation || state.lookingUp || state.principal.isEmpty).accessibilityIdentifier("contacts-add-send")
+            }
         case .strangers, .sent:
             Text(FeatureContactsStrings.text("contacts.strangers.replyNote", locale: locale)).rfFont(.caption)
-            if state.mode == .strangers { Button(FeatureContactsStrings.text("contacts.strangers.batch", locale: locale)) { onAction(.unavailable(.batch)) } }
             let requests = state.requests
             if requests.isEmpty && !state.loading { RFUnavailableView(title: FeatureContactsStrings.text("contacts.requests.empty.title", locale: locale), message: FeatureContactsStrings.text("contacts.requests.empty.message", locale: locale)) }
             ForEach(requests) { request in
@@ -168,11 +186,9 @@ public struct ContactsScreen: View {
             if request.direction == "inbound" && request.state == "pending" {
                 HStack {
                     Button(FeatureContactsStrings.text("contacts.request.decline", locale: locale)) { onAction(.requestDecision(request.id, .decline)) }
-                    Button(FeatureContactsStrings.text("common.action.reply", locale: locale)) { onAction(.unavailable(.replyWithoutAcceptance)) }
                     Button(FeatureContactsStrings.text("contacts.request.accept", locale: locale)) { onAction(.requestDecision(request.id, .accept)) }
                 }.disabled(state.busy || state.unknownMutation)
                 Button(FeatureContactsStrings.text("contacts.request.block", locale: locale), role: .destructive) { onAction(.requestDecision(request.id, .block)) }.disabled(state.busy || state.unknownMutation)
-                Button(FeatureContactsStrings.text("contacts.request.report", locale: locale)) { onAction(.unavailable(.reporting)) }
             }
         }
     }

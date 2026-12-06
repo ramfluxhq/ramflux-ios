@@ -24,6 +24,8 @@
 	<string>目前的身分授權機構無法使用</string>
 	<key>calls.busy</key>
 	<string>忙線中</string>
+	<key>calls.callAgain</key>
+	<string>重新呼叫</string>
 	<key>calls.cancel</key>
 	<string>取消</string>
 	<key>calls.cancelled</key>
@@ -66,6 +68,8 @@
 	<string>已拒絕</string>
 	<key>calls.dial</key>
 	<string>語音通話</string>
+	<key>calls.done</key>
+	<string>完成</string>
 	<key>calls.duration</key>
 	<string>時長</string>
 	<key>calls.empty</key>
@@ -151,7 +155,7 @@
 	<key>calls.refresh</key>
 	<string>重新整理</string>
 	<key>calls.relay_unavailable</key>
-	<string>通話中繼無法使用</string>
+	<string>無法透過通話中繼連線。請檢查網路後重試。</string>
 	<key>calls.review</key>
 	<string>審核訊令操作</string>
 	<key>calls.row.detail</key>
@@ -180,6 +184,8 @@
 	<string>通話中</string>
 	<key>calls.stage.incoming</key>
 	<string>語音來電</string>
+	<key>calls.stage.incoming.video</key>
+	<string>視訊來電</string>
 	<key>calls.stage.outgoing</key>
 	<string>正在撥號…</string>
 	<key>calls.stale</key>

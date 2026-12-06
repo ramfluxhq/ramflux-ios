@@ -12190,6 +12190,88 @@
           }
         }
       }
+    },
+    "settings.backup.delete.confirm.title": {
+      "comment": "Confirmation dialog title before deleting a local backup archive from this phone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete backup from this phone?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar la copia de seguridad de este teléfono?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末からバックアップを削除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 백업을 삭제할까요?"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要从此手机删除备份吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要從此手機刪除備份嗎？"
+          }
+        }
+      }
+    },
+    "settings.backup.delete.confirm.message": {
+      "comment": "Confirmation dialog message explaining that deleting removes the local backup file from this phone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the local backup file from this phone. Make sure you have saved a copy elsewhere if you still need it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto elimina el archivo de copia de seguridad local de este teléfono. Asegúrate de haber guardado una copia en otro lugar si aún la necesitas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末からローカルのバックアップファイルが削除されます。必要な場合は別の場所にコピーを保存してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 로컬 백업 파일이 삭제됩니다. 계속 필요하다면 다른 곳에 사본을 저장해 두세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这会从此手机移除本地备份文件。如果还需要它，请确认已在其他位置保存副本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這會從此手機移除本機備份檔案。如果還需要它，請確認已在其他位置保存副本。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

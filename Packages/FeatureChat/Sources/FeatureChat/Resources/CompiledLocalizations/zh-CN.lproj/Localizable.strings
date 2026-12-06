@@ -237,7 +237,7 @@
 	<key>chat.reply.quote</key>
 	<string>回复</string>
 	<key>chat.send.retry</key>
-	<string>重试原始发送操作</string>
+	<string>重新发送</string>
 	<key>chat.storage.clear</key>
 	<string>清除已下载的媒体</string>
 	<key>chat.storage.clearAll</key>

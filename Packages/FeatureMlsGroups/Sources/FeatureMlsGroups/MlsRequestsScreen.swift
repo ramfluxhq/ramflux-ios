@@ -20,6 +20,7 @@ func mlsRowTag(_ prefix: String, index: Int, fixtureID: String) -> String {
 public struct MlsRequestsScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     let model: MlsGroupModel
     @State private var confirmation: MlsAdminConfirmation?
     @ScaledMetric(relativeTo: .body) private var avatarSize: CGFloat = 36
@@ -27,10 +28,11 @@ public struct MlsRequestsScreen: View {
     private var requests: MlsRequestsSnapshot { model.admin.requests }
     public var body: some View {
         RFPage { VStack(spacing: 0) {
-            KitPageHeader(FeatureMlsGroupsStrings.text("group.requests.title", locale: locale), tag: "mls-requests-header")
+            KitPageHeader(FeatureMlsGroupsStrings.text("group.requests.title", locale: locale), onBack: { dismiss() }, tag: "mls-requests-header")
             VStack(alignment: .leading, spacing: theme.gap) { notices }.padding(.horizontal, theme.gap).frame(maxWidth: .infinity, alignment: .leading)
             ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) { content }.padding(.horizontal, theme.gap) }.accessibilityIdentifier("mls-requests-list")
         } }
+        .privacySensitive().rfHidesNavigationBar()
         .task { model.start(); model.openRequests() }
         .onDisappear { model.stop(); model.clearNotice() }
         .mlsAdminConfirm($confirmation) { model.perform($0) }

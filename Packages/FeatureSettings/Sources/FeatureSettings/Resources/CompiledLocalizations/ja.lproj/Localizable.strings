@@ -298,6 +298,10 @@
 	<string>バックアップは、あなたが設定したバックアップのパスフレーズで暗号化されます。バックアップの復元にはこのパスフレーズが必要で、誰もあなたに代わって取り戻すことはできません。</string>
 	<key>settings.backup.create.title</key>
 	<string>このアカウントをバックアップ</string>
+	<key>settings.backup.delete.confirm.message</key>
+	<string>この端末からローカルのバックアップファイルが削除されます。必要な場合は別の場所にコピーを保存してください。</string>
+	<key>settings.backup.delete.confirm.title</key>
+	<string>この端末からバックアップを削除しますか？</string>
 	<key>settings.backup.install.code.action</key>
 	<string>アカウントを復元</string>
 	<key>settings.backup.install.code.body</key>

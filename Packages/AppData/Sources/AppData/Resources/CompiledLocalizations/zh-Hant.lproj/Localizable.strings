@@ -181,17 +181,17 @@
 	<key>failure.upgradeRequired.title</key>
 	<string>需要更新</string>
 	<key>groups.unavailable.archive</key>
-	<string>目前的 SDK 尚不支援封存群組。</string>
+	<string>暫不支援封存群組。</string>
 	<key>groups.unavailable.build</key>
-	<string>此版本暫不提供。</string>
+	<string>此功能暫時無法使用。</string>
 	<key>groups.unavailable.history</key>
-	<string>目前的 SDK 尚不支援變更新成員的歷史記錄政策。</string>
+	<string>暫不支援更改新成員可見的訊息紀錄設定。</string>
 	<key>groups.unavailable.permission</key>
-	<string>此裝置目前沒有與根身分綁定的群組管理權限。未提交任何管理變更。</string>
+	<string>此裝置沒有管理此群組的權限，未做任何變更。</string>
 	<key>groups.unavailable.threads</key>
-	<string>此手機版本尚不支援群組討論串和論壇貼文。</string>
+	<string>群組話題與貼文功能暫時無法使用。</string>
 	<key>groups.unavailable.transfer</key>
-	<string>轉讓擁有者身分需要新擁有者經過驗證的接受操作與憑證。此手機整合功能目前尚不支援該流程。</string>
+	<string>暫不支援在此裝置上轉讓群主身分。</string>
 	<key>notification.historyErased.title</key>
 	<string>智慧代理歷史已清除</string>
 	<key>notification.message.title</key>
@@ -219,9 +219,9 @@
 	<key>onboarding.vaultMissing</key>
 	<string>私有鑰匙圈中缺少必要的帳號憑證。請先復原帳號再繼續。</string>
 	<key>onboarding.vaultPermission</key>
-	<string>此 App 無法存取其私有鑰匙圈。請安裝已正確簽署並具備 App 鑰匙圈權限的版本。</string>
+	<string>Ramflux 無法存取此裝置上的安全儲存空間。請重新安裝應用程式或重新啟動裝置後重試。</string>
 	<key>onboarding.vaultUnavailable</key>
-	<string>此裝置上的私有鑰匙圈提供者無法使用。</string>
+	<string>此裝置上的安全儲存空間暫時無法使用，請稍後重試。</string>
 	<key>pairing.failure.Busy</key>
 	<string>另一個連結步驟仍在進行中。請稍後再試。</string>
 	<key>pairing.failure.Expired</key>

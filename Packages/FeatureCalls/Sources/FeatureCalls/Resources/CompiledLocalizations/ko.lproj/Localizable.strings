@@ -24,6 +24,8 @@
 	<string>현재 신원 기관을 사용할 수 없음</string>
 	<key>calls.busy</key>
 	<string>통화 중</string>
+	<key>calls.callAgain</key>
+	<string>다시 걸기</string>
 	<key>calls.cancel</key>
 	<string>취소</string>
 	<key>calls.cancelled</key>
@@ -66,6 +68,8 @@
 	<string>거부됨</string>
 	<key>calls.dial</key>
 	<string>음성 통화</string>
+	<key>calls.done</key>
+	<string>완료</string>
 	<key>calls.duration</key>
 	<string>길이</string>
 	<key>calls.empty</key>
@@ -151,7 +155,7 @@
 	<key>calls.refresh</key>
 	<string>새로 고침</string>
 	<key>calls.relay_unavailable</key>
-	<string>통화 중계 서버를 사용할 수 없음</string>
+	<string>통화 중계 서버에 연결할 수 없습니다. 네트워크를 확인하거나 다시 시도하세요.</string>
 	<key>calls.review</key>
 	<string>신호 동작 검토</string>
 	<key>calls.row.detail</key>
@@ -180,6 +184,8 @@
 	<string>통화 중</string>
 	<key>calls.stage.incoming</key>
 	<string>수신 음성 통화</string>
+	<key>calls.stage.incoming.video</key>
+	<string>영상 통화 수신</string>
 	<key>calls.stage.outgoing</key>
 	<string>거는 중…</string>
 	<key>calls.stale</key>

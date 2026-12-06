@@ -21,7 +21,7 @@ public struct MlsOwnerTransferScreen: View {
     public var body: some View {
         RFPage {
             VStack(spacing: 0) {
-                KitPageHeader(FeatureMlsGroupsStrings.text("group.transfer.title", locale: locale), tag: "mls-transfer-header")
+                KitPageHeader(FeatureMlsGroupsStrings.text("group.transfer.title", locale: locale), onBack: { dismiss() }, tag: "mls-transfer-header")
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: theme.gap) {
                         Text(FeatureMlsGroupsStrings.text("group.transfer.subtitle", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)

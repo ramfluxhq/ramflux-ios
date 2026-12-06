@@ -71,15 +71,17 @@ public struct ConversationsScreen: View {
                 RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) { onAction(.refresh) }
                     .padding(.horizontal, theme.gap).padding(.bottom, theme.gap)
             }
-            KitConversationRow(
-                FeatureConversationsStrings.text("contacts.strangers.title", locale: locale),
-                preview: FeatureConversationsStrings.pendingRequests(state.strangersUnread ?? 0, locale: locale),
-                time: "",
-                badge: badge(state.strangersUnread),
-                tag: "strangers",
-                action: { onAction(.strangers) }
-            ) {
-                KitAvatar("", size: 44, kind: .person, icon: "user-round", tag: "strangers-avatar")
+            if (state.strangersUnread ?? 0) > 0 && state.query.isEmpty {
+                KitConversationRow(
+                    FeatureConversationsStrings.text("contacts.strangers.title", locale: locale),
+                    preview: FeatureConversationsStrings.pendingRequests(state.strangersUnread ?? 0, locale: locale),
+                    time: "",
+                    badge: badge(state.strangersUnread),
+                    tag: "strangers",
+                    action: { onAction(.strangers) }
+                ) {
+                    KitAvatar("", size: 44, kind: .person, icon: "user-round", tag: "strangers-avatar")
+                }
             }
             if shownRows.isEmpty && !state.query.isEmpty {
                 Text(FeatureConversationsStrings.text("conversations.search.empty", locale: locale)).foregroundStyle(theme.secondary).padding(theme.gap).accessibilityIdentifier("message-search-empty")
@@ -110,6 +112,7 @@ public struct ConversationsScreen: View {
                 Text(FeatureConversationsStrings.text("conversations.order.note", locale: locale)).font(.footnote).foregroundStyle(theme.secondary).padding(theme.gap)
             }
         } }
+        .scrollDismissesKeyboard(.interactively)
         .refreshable { onAction(.refresh) }
     }
     /// The loaded chats whose title contains the query, ignoring case, accents and width; all of them while the field is empty.

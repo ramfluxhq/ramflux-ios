@@ -99,7 +99,7 @@ public struct NativeContactsRepository: ContactsRepository {
             guard let name = UsernameInput.name(value) else { return .failure(.invalidInput) }
             return await mutations.run(scope: account, arguments: .add(value), operationID: operationID) { [gateway] in
                 do { _ = try await gateway.call(.usernameContactAdd, account: account, body: .object(["name": .string(name)]), operationID: operationID); return .success(()) }
-                catch { EventDiagnostics.failed("username.contact.add", error); return .failure(AppFailure.mapUsername(error)) }
+                catch { EventDiagnostics.failed("username.contact.add", error); return .failure(AppFailure.mapUsername(error, claiming: false)) }
             }
         }
         let body: JSONValue = .object(card ? ["card": .string(value)] : ["principal_id": .string(value)])
@@ -113,7 +113,7 @@ public struct NativeContactsRepository: ContactsRepository {
         do {
             let body = try await gateway.call(.usernameResolve, account: account, body: .object(["name": .string(query)]))
             return .success(try UsernameResolution.parse(body, query: query))
-        } catch { EventDiagnostics.failed("username.resolve", error); return .failure(AppFailure.mapUsername(error)) }
+        } catch { EventDiagnostics.failed("username.resolve", error); return .failure(AppFailure.mapUsername(error, claiming: false)) }
     }
     public func startOpenConversation(account: String, name: String, text: String, operationID: String) async -> RepositoryResult<String?> {
         guard let cleanName = UsernameInput.name(name) else { return .failure(.invalidInput) }

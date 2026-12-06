@@ -2627,201 +2627,206 @@
       }
     },
     "groups.unavailable.threads": {
+      "comment": "",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Group threads and forum posts are not available in this phone build."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このスマートフォン版では、グループスレッドとフォーラム投稿は利用できません。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此手机版本暂不支持群组线程和论坛帖子。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此手機版本尚不支援群組討論串和論壇貼文。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 휴대폰 빌드에서는 그룹 스레드와 포럼 게시물을 사용할 수 없습니다."
+            "value": "Group threads and forum posts are not available yet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los hilos de grupo y las publicaciones del foro no están disponibles en esta versión del teléfono."
+            "value": "Los hilos y publicaciones de foro en grupos aún no están disponibles."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループのスレッドやフォーラム投稿はまだ利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 스레드와 포럼 게시물은 아직 사용할 수 없습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群组话题和帖子功能暂不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組話題與貼文功能暫時無法使用。"
           }
         }
       }
     },
     "groups.unavailable.transfer": {
+      "comment": "",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ownership transfer requires the new owner’s authenticated acceptance and certificate. This phone integration does not provide that flow yet."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オーナー権限の譲渡には、新しいオーナーの認証済みの承諾と証明書が必要です。このスマートフォン版では、まだこの手順に対応していません。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "转让群主身份需要新群主的已认证接受操作和证书。此手机集成暂不支持该流程。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轉讓擁有者身分需要新擁有者經過驗證的接受操作與憑證。此手機整合功能目前尚不支援該流程。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소유권 이전에는 새 소유자의 인증된 수락과 인증서가 필요합니다. 이 휴대폰 연동은 아직 이 절차를 제공하지 않습니다."
+            "value": "Transferring group ownership is not available on this device yet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La transferencia de propiedad requiere la aceptación autenticada del nuevo propietario y su certificado. Esta integración del teléfono aún no ofrece ese proceso."
+            "value": "Transferir la propiedad del grupo aún no está disponible en este dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末ではグループ所有権の移譲はまだ利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서는 그룹 소유권 이전을 아직 사용할 수 없습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不支持在此设备上转让群主身份。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫不支援在此裝置上轉讓群主身分。"
           }
         }
       }
     },
     "groups.unavailable.history": {
+      "comment": "",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Changing new-member history policy is not available in the current SDK."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新規メンバーの履歴ポリシーの変更は、現在の SDK では利用できません。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "当前 SDK 暂不支持更改新成员的历史记录策略。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目前的 SDK 尚不支援變更新成員的歷史記錄政策。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "현재 SDK에서는 새 구성원의 이전 기록 정책을 변경할 수 없습니다."
+            "value": "Changing message history visibility for new members is not available yet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El SDK actual no permite cambiar la política de historial para nuevos miembros."
+            "value": "Cambiar la visibilidad del historial de mensajes para nuevos miembros aún no está disponible."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいメンバーのメッセージ履歴の表示設定の変更はまだ利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 멤버의 메시지 기록 표시 설정 변경은 아직 사용할 수 없습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不支持更改新成员可见的消息历史设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫不支援更改新成員可見的訊息紀錄設定。"
           }
         }
       }
     },
     "groups.unavailable.archive": {
+      "comment": "",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Group archive is not available in the current SDK."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "グループのアーカイブは、現在の SDK では利用できません。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "当前 SDK 暂不支持归档群组。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目前的 SDK 尚不支援封存群組。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "현재 SDK에서는 그룹 보관을 사용할 수 없습니다."
+            "value": "Archiving groups is not available yet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El archivo de grupos no está disponible en el SDK actual."
+            "value": "Archivar grupos aún no está disponible."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループのアーカイブはまだ利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 보관은 아직 사용할 수 없습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不支持归档群组。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫不支援封存群組。"
           }
         }
       }
     },
     "groups.unavailable.permission": {
+      "comment": "",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This device has no current root-qualified permission to manage this group. No management change has been submitted."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このデバイスには、このグループを管理するための有効なルート権限がありません。管理に関する変更は送信されていません。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此设备当前没有与根身份绑定的群组管理权限。未提交任何管理变更。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此裝置目前沒有與根身分綁定的群組管理權限。未提交任何管理變更。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 기기에는 이 그룹을 관리할 현재 루트 권한이 없습니다. 관리 변경 사항은 제출되지 않았습니다."
+            "value": "This device does not have permission to manage this group. No changes were made."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este dispositivo no tiene el permiso raíz actual para gestionar este grupo. No se ha enviado ningún cambio de gestión."
+            "value": "Este dispositivo no tiene permiso para administrar este grupo. No se realizó ningún cambio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末にはこのグループを管理する権限がありません。変更は行われませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에는 이 그룹을 관리할 권한이 없습니다. 변경 사항이 적용되지 않았습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备没有管理此群组的权限，未作任何更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置沒有管理此群組的權限，未做任何變更。"
           }
         }
       }
@@ -3192,41 +3197,42 @@
       "comment": "Shown when the operator key differs from the node's key."
     },
     "onboarding.vaultPermission": {
+      "comment": "",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This app cannot access its private Keychain. Install a correctly signed build with the app’s Keychain entitlement."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このアプリは非公開のキーチェーンにアクセスできません。アプリのキーチェーン権限を含む、正しく署名されたビルドをインストールしてください。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此应用无法访问其私有钥匙串。请安装包含应用钥匙串权限且正确签名的版本。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此 App 無法存取其私有鑰匙圈。請安裝已正確簽署並具備 App 鑰匙圈權限的版本。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 앱은 비공개 키체인에 접근할 수 없습니다. 앱의 키체인 권한이 포함된 올바르게 서명된 빌드를 설치하세요."
+            "value": "Ramflux cannot access secure storage on this device. Reinstall the app or restart your device and try again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta app no puede acceder a su llavero privado. Instala una versión firmada correctamente con el derecho de llavero de la app."
+            "value": "Ramflux no puede acceder al almacenamiento seguro en este dispositivo. Reinstala la app o reinicia el dispositivo e inténtalo de nuevo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末の安全なストレージにアクセスできません。アプリを再インストールするか、端末を再起動してもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기의 보안 저장소에 접근할 수 없습니다. 앱을 다시 설치하거나 기기를 재시작한 후 다시 시도하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 无法访问此设备上的安全存储。请重新安装应用或重启设备后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 無法存取此裝置上的安全儲存空間。請重新安裝應用程式或重新啟動裝置後重試。"
           }
         }
       }
@@ -3392,41 +3398,42 @@
       }
     },
     "onboarding.vaultUnavailable": {
+      "comment": "",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The private Keychain provider is unavailable on this device."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "非公開のキーチェーンプロバイダは、このデバイスでは利用できません。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本设备上的私有钥匙串提供程序不可用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此裝置上的私有鑰匙圈提供者無法使用。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 기기에서 비공개 키체인 제공자를 사용할 수 없습니다."
+            "value": "Secure storage is currently unavailable on this device. Try again in a moment."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El proveedor de llavero privado no está disponible en este dispositivo."
+            "value": "El almacenamiento seguro no está disponible en este dispositivo en este momento. Inténtalo de nuevo en un momento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末の安全なストレージは現在利用できません。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기의 보안 저장소를 현재 사용할 수 없습니다. 잠시 후 다시 시도하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备上的安全存储暂时不可用，请稍后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置上的安全儲存空間暫時無法使用，請稍後重試。"
           }
         }
       }
@@ -8509,37 +8516,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not available in this build."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此版本暂不可用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此版本暫不提供。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このビルドでは利用できません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 빌드에서는 사용할 수 없습니다."
+            "value": "This feature is not available yet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No disponible en esta versión."
+            "value": "Esta función aún no está disponible."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この機能はまだ利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기능은 아직 사용할 수 없습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此功能暂不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此功能暫時無法使用。"
           }
         }
       }

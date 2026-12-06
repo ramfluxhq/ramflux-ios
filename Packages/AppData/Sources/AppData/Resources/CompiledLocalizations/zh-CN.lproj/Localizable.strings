@@ -181,17 +181,17 @@
 	<key>failure.upgradeRequired.title</key>
 	<string>需要更新</string>
 	<key>groups.unavailable.archive</key>
-	<string>当前 SDK 暂不支持归档群组。</string>
+	<string>暂不支持归档群组。</string>
 	<key>groups.unavailable.build</key>
-	<string>此版本暂不可用。</string>
+	<string>此功能暂不可用。</string>
 	<key>groups.unavailable.history</key>
-	<string>当前 SDK 暂不支持更改新成员的历史记录策略。</string>
+	<string>暂不支持更改新成员可见的消息历史设置。</string>
 	<key>groups.unavailable.permission</key>
-	<string>此设备当前没有与根身份绑定的群组管理权限。未提交任何管理变更。</string>
+	<string>此设备没有管理此群组的权限，未作任何更改。</string>
 	<key>groups.unavailable.threads</key>
-	<string>此手机版本暂不支持群组线程和论坛帖子。</string>
+	<string>群组话题和帖子功能暂不可用。</string>
 	<key>groups.unavailable.transfer</key>
-	<string>转让群主身份需要新群主的已认证接受操作和证书。此手机集成暂不支持该流程。</string>
+	<string>暂不支持在此设备上转让群主身份。</string>
 	<key>notification.historyErased.title</key>
 	<string>智能体历史已清除</string>
 	<key>notification.message.title</key>
@@ -219,9 +219,9 @@
 	<key>onboarding.vaultMissing</key>
 	<string>私有钥匙串中缺少所需账户凭据。请先恢复账户。</string>
 	<key>onboarding.vaultPermission</key>
-	<string>此应用无法访问其私有钥匙串。请安装包含应用钥匙串权限且正确签名的版本。</string>
+	<string>Ramflux 无法访问此设备上的安全存储。请重新安装应用或重启设备后重试。</string>
 	<key>onboarding.vaultUnavailable</key>
-	<string>本设备上的私有钥匙串提供程序不可用。</string>
+	<string>此设备上的安全存储暂时不可用，请稍后重试。</string>
 	<key>pairing.failure.Busy</key>
 	<string>另一个关联步骤仍在进行，请稍后再试。</string>
 	<key>pairing.failure.Expired</key>

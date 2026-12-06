@@ -105,7 +105,7 @@ import RamfluxCore
                 case .success(let updated): self.state.accountReach = updated; self.state.accountReachFailure = nil
                 case .failure(let failure):
                     self.state.accountReachFailure = failure
-                    self.readAccountReach()
+                    self.readAccountReach(clearFailure: false)
                 }
             }
         case .setCallAlwaysRelay(let alwaysRelay):
@@ -262,14 +262,16 @@ import RamfluxCore
         }
     }
     /// Reads open-account messaging reach mode and revision (`account.reach.get`).
-    private func readAccountReach() {
+    private func readAccountReach(clearFailure: Bool = true) {
         guard let account else { return }
         let current = epoch
         Task { [weak self, repository] in
             let result = await repository.accountReach(account: account)
             guard !Task.isCancelled, let self, self.epoch == current else { return }
             switch result {
-            case .success(let reach): self.state.accountReach = reach; self.state.accountReachFailure = nil
+            case .success(let reach):
+                self.state.accountReach = reach
+                if clearFailure { self.state.accountReachFailure = nil }
             case .failure: self.state.accountReach = nil
             }
         }

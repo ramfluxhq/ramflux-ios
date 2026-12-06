@@ -9,6 +9,7 @@ import RFDesign
 public struct MlsBansScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     let model: MlsGroupModel
     @State private var unbanTarget: MlsBanRow?
     public init(model: MlsGroupModel) { self.model = model }
@@ -16,7 +17,7 @@ public struct MlsBansScreen: View {
     public var body: some View {
         RFPage {
             VStack(spacing: 0) {
-                KitPageHeader(FeatureMlsGroupsStrings.text("group.bans.title", locale: locale), tag: "mls-bans-header")
+                KitPageHeader(FeatureMlsGroupsStrings.text("group.bans.title", locale: locale), onBack: { dismiss() }, tag: "mls-bans-header")
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: theme.gap) {
                         if let error = model.bansError {

@@ -298,6 +298,10 @@
 	<string>La copia de seguridad se cifra con una frase de acceso que tú eliges. La necesitas para restaurar la copia, y nadie puede recuperarla por ti.</string>
 	<key>settings.backup.create.title</key>
 	<string>Hacer copia de seguridad de esta cuenta</string>
+	<key>settings.backup.delete.confirm.message</key>
+	<string>Esto elimina el archivo de copia de seguridad local de este teléfono. Asegúrate de haber guardado una copia en otro lugar si aún la necesitas.</string>
+	<key>settings.backup.delete.confirm.title</key>
+	<string>¿Eliminar la copia de seguridad de este teléfono?</string>
 	<key>settings.backup.install.code.action</key>
 	<string>Restaurar cuenta</string>
 	<key>settings.backup.install.code.body</key>

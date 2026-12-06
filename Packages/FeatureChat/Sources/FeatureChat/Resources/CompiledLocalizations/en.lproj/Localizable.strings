@@ -237,7 +237,7 @@
 	<key>chat.reply.quote</key>
 	<string>Reply</string>
 	<key>chat.send.retry</key>
-	<string>Retry original send</string>
+	<string>Try sending again</string>
 	<key>chat.storage.clear</key>
 	<string>Clear downloaded media</string>
 	<key>chat.storage.clearAll</key>

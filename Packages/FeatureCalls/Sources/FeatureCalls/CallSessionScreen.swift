@@ -17,9 +17,15 @@ struct CallSessionScreen<Facts: View>: View {
     @ViewBuilder let facts: () -> Facts
     private func copy(_ key: String) -> String { FeatureCallsStrings.text("calls." + key, locale: locale) }
     private var stage: CallStage { state.stage ?? .ended }
+    private var headerTitleKey: String {
+        if stage == .incoming {
+            return row.videoNegotiated ? "stage.incoming.video" : "stage.incoming"
+        }
+        return row.videoNegotiated ? "start.video" : "dial"
+    }
     var body: some View {
         RFPage { ScrollView { VStack(spacing: theme.gap) {
-            KitPageHeader(copy(stage == .incoming ? "stage.incoming" : "dial"), onBack: { onAction(.mode(.history)) }, actionLabel: copy("history"), onAction: { onAction(.mode(.history)) }, tag: "call-session-header")
+            KitPageHeader(copy(headerTitleKey), onBack: { onAction(.mode(.history)) }, tag: "call-session-header")
             identity
             if state.media.capabilities?.video == true,
                [.connecting, .inCall, .connectionLost].contains(stage),
@@ -51,8 +57,11 @@ struct CallSessionScreen<Facts: View>: View {
     private var identity: some View {
         VStack(spacing: theme.gap) {
             KitAvatar(String((state.names[row.peerID] ?? row.peerID).prefix(1)), size: KitMetrics.conversation + theme.gap * 2, kind: .person, imageData: state.avatars[row.peerID]).accessibilityHidden(true)
-            if let name = state.names[row.peerID] { Text(untrusted: name).rfFont(.size(theme.size_page), weight: .semibold).multilineTextAlignment(.center) }
-            KitIdentifierText(row.peerID, tag: "call-session-peer")
+            if let name = state.names[row.peerID] {
+                Text(untrusted: name).rfFont(.size(theme.size_page), weight: .semibold).multilineTextAlignment(.center)
+            } else {
+                Text(RFIdentifier.display(row.peerID)).rfFont(.size(theme.size_page), weight: .semibold).multilineTextAlignment(.center)
+            }
             stageLine
         }.frame(maxWidth: .infinity).padding(.vertical, theme.gap)
     }
@@ -69,7 +78,7 @@ struct CallSessionScreen<Facts: View>: View {
     private var stageKey: String {
         switch stage {
         case .outgoing: return "stage.outgoing"
-        case .incoming: return "stage.incoming"
+        case .incoming: return row.videoNegotiated ? "stage.incoming.video" : "stage.incoming"
         case .connecting: return "stage.connecting"
         case .inCall: return "stage.inCall"
         case .connectionLost: return "stage.connectionLost"
@@ -132,6 +141,11 @@ struct CallSessionScreen<Facts: View>: View {
             }
         } else if row.canHangup {
             action("hangup", icon: "phone-off", destructive: true, enabled: state.canHangup) { onAction(.signal(.hangup, callID: row.id, sequence: row.sequence)) }
+        } else if stage == .ended || stage == .failed {
+            if !row.conversationID.isEmpty {
+                KitButton(copy("callAgain"), action: { onAction(.mode(.dial(row.conversationID))) }, kind: .primary, enabled: !state.busy, tag: "call-session-call-again")
+            }
+            KitButton(copy("done"), action: { onAction(.mode(.history)) }, kind: .secondary, enabled: !state.busy, tag: "call-session-done")
         }
     }
     private func action(_ key: String, icon: String, destructive: Bool, enabled: Bool, perform: @escaping () -> Void) -> some View {

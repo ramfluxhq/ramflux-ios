@@ -237,7 +237,7 @@
 	<key>chat.reply.quote</key>
 	<string>Respuesta</string>
 	<key>chat.send.retry</key>
-	<string>Reintentar el envío original</string>
+	<string>Volver a enviar</string>
 	<key>chat.storage.clear</key>
 	<string>Borrar multimedia descargado</string>
 	<key>chat.storage.clearAll</key>

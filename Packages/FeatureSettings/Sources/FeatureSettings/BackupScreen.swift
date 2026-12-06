@@ -10,6 +10,7 @@ public struct BackupScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @State private var confirmDiscardJobID: String?
     public let state: BackupState
     public let onAction: (BackupAction) -> Void
     public init(state: BackupState, onAction: @escaping (BackupAction) -> Void) { self.state = state; self.onAction = onAction }
@@ -32,6 +33,19 @@ public struct BackupScreen: View {
                     if state.busy { ProgressView(copy("settings.busy")) }
                     if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
                 }.padding(theme.gap) } } }.interactiveDismissDisabled(state.busy)
+            }
+            .confirmationDialog(
+                copy("settings.backup.delete.confirm.title"),
+                isPresented: Binding(get: { confirmDiscardJobID != nil }, set: { if !$0 { confirmDiscardJobID = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button(copy("settings.backup.action.delete"), role: .destructive) {
+                    if let id = confirmDiscardJobID { onAction(.discard(id)) }
+                    confirmDiscardJobID = nil
+                }
+                Button(copy("settings.account.changeCode.cancel"), role: .cancel) { confirmDiscardJobID = nil }
+            } message: {
+                Text(copy("settings.backup.delete.confirm.message"))
             }
     }
     private var sheetVisible: Bool {
@@ -75,7 +89,7 @@ public struct BackupScreen: View {
                 if job.kind == "backup" && job.failure?.code == "attachments_unavailable" && state.account != nil {
                     KitButton(copy("settings.backup.action.allowMissing"), action: { onAction(.retryAllowingMissing) }, kind: .secondary, size: .compact, enabled: state.attended && !state.busy)
                 }
-                if job.shareURL != nil { KitButton(copy("settings.backup.action.delete"), action: { onAction(.discard(job.id)) }, kind: .destructive, size: .compact, enabled: !state.busy) }
+                if job.shareURL != nil { KitButton(copy("settings.backup.action.delete"), action: { confirmDiscardJobID = job.id }, kind: .destructive, size: .compact, enabled: !state.busy) }
             } }
         }
     }

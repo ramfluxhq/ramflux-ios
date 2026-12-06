@@ -129,13 +129,15 @@ public enum AppFailure: Error, Sendable, Equatable {
         return count(frame)
     }
     /// A username directory call: the directory's typed refusals (`username_directory` codes) become an
-    /// honest unavailable state; anything else maps as usual.
-    public static func mapUsername(_ error: any Error) -> Self {
+    /// honest unavailable state; anything else maps as usual. `authentication_required` / `signature_invalid`
+    /// only indicate a recovery phrase mismatch when claiming a username (`claiming: true`).
+    public static func mapUsername(_ error: any Error, claiming: Bool = true) -> Self {
         guard let failure = error as? CoreFailure else { return map(error) }
         switch failure.reasonCode ?? failure.reason ?? failure.response?["error"]?["code"]?.string {
         case "directory_unavailable": return .unavailableResource("username.unavailable.directory")
         case "name_not_found", "not_found": return .unavailableResource("username.unavailable.notFound")
-        case "authentication_required", "signature_invalid": return .unavailableResource("username.claim.phraseMismatch")
+        case "authentication_required", "signature_invalid":
+            return .unavailableResource(claiming ? "username.claim.phraseMismatch" : "username.unavailable.directory")
         case "invalid_username": return .unavailableResource("username.claim.invalid")
         case "username_taken": return .unavailableResource("username.claim.taken")
         case "rate_limited", "capacity":

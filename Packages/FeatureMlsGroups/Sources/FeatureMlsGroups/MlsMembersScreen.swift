@@ -10,6 +10,7 @@ import RFDesign
 public struct MlsMembersScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     @Bindable var model: MlsGroupModel
     @State private var confirmation: MlsAdminConfirmation?
     @State private var resetAgentTarget: MlsMemberRow?
@@ -17,7 +18,7 @@ public struct MlsMembersScreen: View {
     public init(model: MlsGroupModel) { self.model = model }
     public var body: some View {
         RFPage { VStack(spacing: 0) {
-            KitPageHeader(FeatureMlsGroupsStrings.text("group.members.title", locale: locale), tag: "mls-members-header")
+            KitPageHeader(FeatureMlsGroupsStrings.text("group.members.title", locale: locale), onBack: { dismiss() }, tag: "mls-members-header")
             KitSearchField(value: $model.search, placeholder: FeatureMlsGroupsStrings.text("group.members.search", locale: locale), tag: "mls-members-search").padding(.horizontal, theme.gap)
             if model.members.loadingAll && !model.search.isEmpty {
                 Text(FeatureMlsGroupsStrings.format("group.members.loadingAll", model.members.rows.count, model.info?.members ?? model.members.rows.count, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap).accessibilityIdentifier("mls-members-progress")
@@ -44,6 +45,7 @@ public struct MlsMembersScreen: View {
                 }
             }.padding(.horizontal, theme.gap) }.accessibilityIdentifier("mls-members-list")
         } }
+        .privacySensitive().rfHidesNavigationBar()
         .task { model.start(); model.openMembers() }
         .onDisappear { model.stop() }
         .onChange(of: model.search) { _, _ in model.searchChanged() }

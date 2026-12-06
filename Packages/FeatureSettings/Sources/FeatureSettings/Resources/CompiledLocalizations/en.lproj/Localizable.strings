@@ -298,6 +298,10 @@
 	<string>The backup is encrypted with a backup passphrase you choose. You need it to restore the backup, and nobody can recover it for you.</string>
 	<key>settings.backup.create.title</key>
 	<string>Back up this account</string>
+	<key>settings.backup.delete.confirm.message</key>
+	<string>This removes the local backup file from this phone. Make sure you have saved a copy elsewhere if you still need it.</string>
+	<key>settings.backup.delete.confirm.title</key>
+	<string>Delete backup from this phone?</string>
 	<key>settings.backup.install.code.action</key>
 	<string>Restore account</string>
 	<key>settings.backup.install.code.body</key>

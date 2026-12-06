@@ -237,7 +237,7 @@
 	<key>chat.reply.quote</key>
 	<string>답장</string>
 	<key>chat.send.retry</key>
-	<string>원래 전송 다시 시도</string>
+	<string>다시 보내기</string>
 	<key>chat.storage.clear</key>
 	<string>다운로드한 미디어 지우기</string>
 	<key>chat.storage.clearAll</key>

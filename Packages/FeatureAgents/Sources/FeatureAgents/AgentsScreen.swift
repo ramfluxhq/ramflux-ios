@@ -56,7 +56,6 @@ public struct AgentsScreen: View {
                             }
                             if state.loadingMore { ProgressView(copy("loadingMore")).padding(.horizontal, theme.gap) }
                             Text(copy("directory.note")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap).padding(.top, 12)
-                            multiAgentLink.padding(.top, 12)
                         }
                     } else if state.failure == nil && !state.loading {
                         KitTipBar(copy("desktop"), icon: "info", tag: "agents-desktop").padding(.horizontal, theme.gap)
@@ -96,7 +95,6 @@ public struct AgentsScreen: View {
                         Text(copy("access")).rfFont(.body, weight: .semibold)
                         KitRow(copy("access.dm"), value: AppDataStrings.status(agent.access.dm, locale: locale), trailing: .none, tag: "agent-access-dm")
                         KitRow(copy("access.groups"), value: AppDataStrings.status(agent.access.groupInviters, locale: locale), trailing: .none, tag: "agent-access-groups")
-                        KitButton(copy("access.change"), action: { onAction(.unavailable(.access)) }, kind: .secondary, tag: "agent-access-change")
                         KitButton(copy("remove"), action: { onAction(.delete) }, kind: .destructive, enabled: !state.busy, tag: "agent-remove")
                     }
                 }
@@ -115,10 +113,6 @@ public struct AgentsScreen: View {
             if let expires = creation.expiresAt {
                 LabeledContent(copy("creation.expires"), value: Date(timeIntervalSince1970: TimeInterval(expires > 100_000_000_000 ? expires / 1000 : expires)).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale)))
             }
-            HStack(spacing: theme.gap) {
-                KitButton(copy("creation.decline"), action: { onAction(.unavailable(.creationDecision)) }, kind: .secondary, tag: "agent-creation-decline")
-                KitButton(copy("creation.approve"), action: { onAction(.unavailable(.creationDecision)) }, tag: "agent-creation-approve")
-            }
         }
         .padding(theme.gap)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_card))
@@ -132,24 +126,6 @@ public struct AgentsScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
     }
-    private var multiAgentLink: some View {
-        Button(action: {}) {
-            HStack(spacing: 12) {
-                KitIcon(name: "users-round", size: 20, tint: theme.text)
-                Text(copy("multi"))
-                    .rfFont(.size(theme.size_mobile_body), weight: .medium)
-                    .foregroundStyle(theme.text)
-            }
-            .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 48)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, theme.gap)
-        .accessibilityIdentifier("agents-multi")
-    }
-
     private var searchMiss: some View {
         VStack(alignment: .leading, spacing: theme.gap) {
             KitStatusHero(icon: "search-x", tag: "agents-empty")

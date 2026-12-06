@@ -2080,37 +2080,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Call relay unavailable"
+            "value": "Could not connect through the call relay. Check your network or try again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relé de llamada no disponible"
+            "value": "No se pudo conectar a través del relé de llamadas. Comprueba tu red o vuelve a intentarlo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "通話リレーを利用できません"
+            "value": "通話リレーに接続できませんでした。ネットワークを確認して、もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "통화 중계 서버를 사용할 수 없음"
+            "value": "통화 중계 서버에 연결할 수 없습니다. 네트워크를 확인하거나 다시 시도하세요."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "通话中继不可用"
+            "value": "无法通过通话中继连接。请检查网络后重试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "通話中繼無法使用"
+            "value": "無法透過通話中繼連線。請檢查網路後重試。"
           }
         }
       }
@@ -4253,6 +4253,129 @@
           "stringUnit": {
             "state": "translated",
             "value": "Llamada de Ramflux"
+          }
+        }
+      }
+    },
+    "calls.stage.incoming.video": {
+      "comment": "Stage label and header title for an incoming video call.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incoming video call"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videollamada entrante"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオ着信"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상 통화 수신"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視訊來電"
+          }
+        }
+      }
+    },
+    "calls.callAgain": {
+      "comment": "Primary action button to start a new call with the same contact after a call ends or fails.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamar de nuevo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度かける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 걸기"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新呼叫"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新呼叫"
+          }
+        }
+      }
+    },
+    "calls.done": {
+      "comment": "Secondary action button to return to call history after a call ends or fails.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
           }
         }
       }

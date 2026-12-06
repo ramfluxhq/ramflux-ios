@@ -298,6 +298,10 @@
 	<string>备份使用你设置的备份口令加密。恢复备份时需要这个备份口令，任何人都无法帮你找回。</string>
 	<key>settings.backup.create.title</key>
 	<string>备份此账户</string>
+	<key>settings.backup.delete.confirm.message</key>
+	<string>这会从此手机移除本地备份文件。如果还需要它，请确认已在其他位置保存副本。</string>
+	<key>settings.backup.delete.confirm.title</key>
+	<string>要从此手机删除备份吗？</string>
 	<key>settings.backup.install.code.action</key>
 	<string>恢复账户</string>
 	<key>settings.backup.install.code.body</key>

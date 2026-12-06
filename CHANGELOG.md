@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- UX polish Wave 1 (iOS):
+  - Fixed Contacts header Back navigation (`ContactsScreen`) to step back one mode level (`.add`/`.strangers`/`.sent`/`.myCard` to `.contacts`, `.request` to `.sent` or `.strangers`) and dismiss only at root `.contacts` / `.profile`.
+  - Added `@Environment(\.dismiss)`, `onBack: { dismiss() }`, and `.rfHidesNavigationBar()` consistently across all 6 MLS group sub-screens (`MlsBansScreen`, `MlsOwnerTransferScreen`, `MlsGroupInfoScreen`, `MlsMembersScreen`, `MlsRequestsScreen`, `MlsSettingsScreen`), eliminating navigation traps and duplicate navigation bars.
+  - Split `AppFailure.mapUsername(_:claiming:)` so `authentication_required` / `signature_invalid` maps to recovery-phrase mismatch only during username claim and to directory-unavailable copy during lookup/add (`ContactsRepository`, `SettingsRepository`).
+  - Added `clearFailure: Bool = true` to `SettingsViewModel.readAccountReach(clearFailure:)` and passed `clearFailure: false` on toggle rollback so the failure banner stays visible.
+  - Updated `CallSessionScreen` to branch header and incoming stage copy on `row.videoNegotiated`, render *Call again* + *Done* actions on `.ended`/`.failed`, remove the duplicate header action, keep raw `peerID` inside the collapsed disclosure, and rewrite `calls.relay_unavailable` with clear human guidance across all 6 beta locales.
+  - Removed dead-end and no-op buttons in `AgentsScreen`, `ContactsScreen`, `OnboardingScreen`, and `SettingsScreen`.
+  - Added a `.confirmationDialog` guard before deleting a local backup archive in `BackupScreen`.
+  - Bundled ergonomic polish: hide the *Strangers* row in `ConversationsScreen` when unread count is 0 or search is active and add `.scrollDismissesKeyboard(.interactively)`; remove the non-interactive chevron on `OnboardingScreen.nodeCard`; add `.submitLabel(.search)` + `.onSubmit` on Contacts `.add` and hide the redundant *Look up* button once the current text is resolved; de-jargonize `onboarding.vaultPermission`, `onboarding.vaultUnavailable`, `groups.unavailable.*`, and `chat.send.retry` across all 6 beta locales and regenerated `CompiledLocalizations/`.
 - Core pin bump to `2e1c67523965` (`docs/sdk-contract.json`) (iOS):
   - Pinned Core to `2e1c6752396547e4e1e6d568619fbaeebb601edf` (`cas-pin/2e1c67523965`, no C ABI header, operation table, or policy manifest changes; includes mid-call network-switch recovery and client idle DB CPU fix).
 - Core pin bump to `92225a7759c4` (`docs/sdk-contract.json`) and Always-Relay call setting (`call.settings.get`, `call.settings.set`) (iOS):

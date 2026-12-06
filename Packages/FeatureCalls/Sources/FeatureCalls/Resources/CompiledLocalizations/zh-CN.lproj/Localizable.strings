@@ -24,6 +24,8 @@
 	<string>当前身份授权不可用</string>
 	<key>calls.busy</key>
 	<string>忙线</string>
+	<key>calls.callAgain</key>
+	<string>重新呼叫</string>
 	<key>calls.cancel</key>
 	<string>取消</string>
 	<key>calls.cancelled</key>
@@ -66,6 +68,8 @@
 	<string>已拒绝</string>
 	<key>calls.dial</key>
 	<string>语音通话</string>
+	<key>calls.done</key>
+	<string>完成</string>
 	<key>calls.duration</key>
 	<string>时长</string>
 	<key>calls.empty</key>
@@ -151,7 +155,7 @@
 	<key>calls.refresh</key>
 	<string>刷新</string>
 	<key>calls.relay_unavailable</key>
-	<string>通话中继不可用</string>
+	<string>无法通过通话中继连接。请检查网络后重试。</string>
 	<key>calls.review</key>
 	<string>审核信令操作</string>
 	<key>calls.row.detail</key>
@@ -180,6 +184,8 @@
 	<string>通话中</string>
 	<key>calls.stage.incoming</key>
 	<string>语音来电</string>
+	<key>calls.stage.incoming.video</key>
+	<string>视频来电</string>
 	<key>calls.stage.outgoing</key>
 	<string>正在呼叫…</string>
 	<key>calls.stale</key>

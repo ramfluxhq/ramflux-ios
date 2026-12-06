@@ -181,17 +181,17 @@
 	<key>failure.upgradeRequired.title</key>
 	<string>アップデートが必要です</string>
 	<key>groups.unavailable.archive</key>
-	<string>グループのアーカイブは、現在の SDK では利用できません。</string>
+	<string>グループのアーカイブはまだ利用できません。</string>
 	<key>groups.unavailable.build</key>
-	<string>このビルドでは利用できません。</string>
+	<string>この機能はまだ利用できません。</string>
 	<key>groups.unavailable.history</key>
-	<string>新規メンバーの履歴ポリシーの変更は、現在の SDK では利用できません。</string>
+	<string>新しいメンバーのメッセージ履歴の表示設定の変更はまだ利用できません。</string>
 	<key>groups.unavailable.permission</key>
-	<string>このデバイスには、このグループを管理するための有効なルート権限がありません。管理に関する変更は送信されていません。</string>
+	<string>この端末にはこのグループを管理する権限がありません。変更は行われませんでした。</string>
 	<key>groups.unavailable.threads</key>
-	<string>このスマートフォン版では、グループスレッドとフォーラム投稿は利用できません。</string>
+	<string>グループのスレッドやフォーラム投稿はまだ利用できません。</string>
 	<key>groups.unavailable.transfer</key>
-	<string>オーナー権限の譲渡には、新しいオーナーの認証済みの承諾と証明書が必要です。このスマートフォン版では、まだこの手順に対応していません。</string>
+	<string>この端末ではグループ所有権の移譲はまだ利用できません。</string>
 	<key>notification.historyErased.title</key>
 	<string>エージェントの履歴を消去しました</string>
 	<key>notification.message.title</key>
@@ -219,9 +219,9 @@
 	<key>onboarding.vaultMissing</key>
 	<string>必要なアカウントの認証情報が非公開のキーチェーンにありません。続行する前にアカウントを復旧してください。</string>
 	<key>onboarding.vaultPermission</key>
-	<string>このアプリは非公開のキーチェーンにアクセスできません。アプリのキーチェーン権限を含む、正しく署名されたビルドをインストールしてください。</string>
+	<string>この端末の安全なストレージにアクセスできません。アプリを再インストールするか、端末を再起動してもう一度お試しください。</string>
 	<key>onboarding.vaultUnavailable</key>
-	<string>非公開のキーチェーンプロバイダは、このデバイスでは利用できません。</string>
+	<string>この端末の安全なストレージは現在利用できません。しばらくしてからもう一度お試しください。</string>
 	<key>pairing.failure.Busy</key>
 	<string>別のリンク手順が実行中です。しばらくしてからもう一度お試しください。</string>
 	<key>pairing.failure.Expired</key>

@@ -11,6 +11,7 @@ import RFDesign
 public struct MlsSettingsScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     let model: MlsGroupModel
     @State private var name = ""
     @State private var seeded = false
@@ -26,7 +27,7 @@ public struct MlsSettingsScreen: View {
     }
     public var body: some View {
         RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-            KitPageHeader(FeatureMlsGroupsStrings.text("group.settings.title", locale: locale), tag: "mls-settings-header")
+            KitPageHeader(FeatureMlsGroupsStrings.text("group.settings.title", locale: locale), onBack: { dismiss() }, tag: "mls-settings-header")
             if let info = model.info {
                 KitTextField(value: $name, label: FeatureMlsGroupsStrings.text("group.settings.name", locale: locale), error: nameError, enabled: saving != .name, tag: "mls-settings-name")
                 HStack(spacing: theme.gap) {
@@ -43,6 +44,7 @@ public struct MlsSettingsScreen: View {
                 if model.admin.busy != nil, saving == nil { Text(FeatureMlsGroupsStrings.text("group.member.action.busy", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary) }
             } else { ProgressView() }
         }.padding(theme.gap) } }
+        .privacySensitive().rfHidesNavigationBar()
         .task { model.start(); seedIfNeeded() }
         .onChange(of: model.info?.name) { _, _ in seedIfNeeded(force: !(saving == .name)) }
         .onDisappear { model.stop(); model.clearNotice() }

@@ -82,8 +82,8 @@ public struct NativeSettingsRepository: SettingsRepository {
     public init(client: RamfluxClient, nodes: any NodeRepository, updates: NativeUpdateSource, lifecycle: AccountLifecycleHooks = AccountLifecycleHooks(), usernameConfigured: Bool = false) {
         gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.nodes = nodes; self.updates = updates; self.lifecycle = lifecycle; self.usernameConfigured = usernameConfigured
     }
-    private func usernameFailure(_ error: any Error) -> AppFailure {
-        let failure = AppFailure.mapUsername(error)
+    private func usernameFailure(_ error: any Error, claiming: Bool) -> AppFailure {
+        let failure = AppFailure.mapUsername(error, claiming: claiming)
         if !usernameConfigured, case .unavailableResource("username.unavailable.directory") = failure { return .unavailableResource("username.unavailable.notConfigured") }
         return failure
     }
@@ -221,7 +221,7 @@ public struct NativeSettingsRepository: SettingsRepository {
         do {
             let body = try await gateway.call(.usernameStatus, account: account, body: operationID.map { .object(["operation_id": .string($0)]) } ?? .object([:]))
             return .success(try UsernameStatus.parse(body))
-        } catch { EventDiagnostics.failed("username.status", error); return .failure(usernameFailure(error)) }
+        } catch { EventDiagnostics.failed("username.status", error); return .failure(usernameFailure(error, claiming: false)) }
     }
     /// The claim: `username.mutate` prepare (the draft operation stays admitted), authorization with the recovery phrase
     /// through the C ABI, release of the draft, then submit and a status poll (2 s steps, 30 s). The phrase is erased
@@ -244,7 +244,7 @@ public struct NativeSettingsRepository: SettingsRepository {
             let signed = try await gateway.proxy.client.authorizeUsername(draft, publicRequest: publicRequest, phrase: words)
             draft.release()
             return try await submitClaim(account: account, signed: signed, operationID: operationID)
-        } catch { EventDiagnostics.failed("username.mutate", error); return .failure(usernameFailure(error)) }
+        } catch { EventDiagnostics.failed("username.mutate", error); return .failure(usernameFailure(error, claiming: true)) }
     }
     private func prepareClaim(account: String, change: JSONValue, operationID: String) async throws -> (response: JSONValue, operation: UsernameDraftOperation) {
         let context = try gateway.context(.usernameMutate, account: account, operationID: operationID)

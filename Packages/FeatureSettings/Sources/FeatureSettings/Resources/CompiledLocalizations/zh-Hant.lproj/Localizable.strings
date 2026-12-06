@@ -298,6 +298,10 @@
 	<string>備份會使用你設定的備份口令加密。還原備份時需要這個備份口令，任何人都無法幫你找回。</string>
 	<key>settings.backup.create.title</key>
 	<string>備份此帳號</string>
+	<key>settings.backup.delete.confirm.message</key>
+	<string>這會從此手機移除本機備份檔案。如果還需要它，請確認已在其他位置保存副本。</string>
+	<key>settings.backup.delete.confirm.title</key>
+	<string>要從此手機刪除備份嗎？</string>
 	<key>settings.backup.install.code.action</key>
 	<string>還原帳號</string>
 	<key>settings.backup.install.code.body</key>

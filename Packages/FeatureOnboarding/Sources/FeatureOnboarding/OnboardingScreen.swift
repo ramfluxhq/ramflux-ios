@@ -118,9 +118,6 @@ public struct OnboardingScreen: View {
                 KitRow(copy("onboarding.s02.changeNode"), action: { onAction(.customNode) }, icon: "network", value: copy("onboarding.a01.changeNode.detail"), enabled: !state.busy, tag: "a01-change-node")
             }
             infoLine(copy("onboarding.a01.local"), info: { onAction(.unlockInfo(true)) }, tag: "a01-info")
-            card {
-                KitRow(copy("onboarding.a01.unauthorized"), action: { onAction(.link) }, icon: "shield-check", value: copy("onboarding.a01.unauthorized.detail"), enabled: !state.busy, tag: "a01-link")
-            }
             Text(copy("onboarding.a01.noAccount")).rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
         } footer: {
             KitButton(copy("onboarding.welcome.unlockSaved"), action: { onAction(.unlockExisting) }, enabled: !state.busy, tag: "a01-unlock")
@@ -399,8 +396,6 @@ public struct OnboardingScreen: View {
                         .foregroundStyle(theme.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                KitIcon(name: "chevron-right", size: KitMetrics.chevron, tint: theme.control)
-                    .opacity(KitMetrics.disabledAlpha)
             }
             .padding(.horizontal, KitMetrics.gutter)
             // The row height is a minimum: at the largest text sizes the address and its line grow the card instead of spilling over the note.
