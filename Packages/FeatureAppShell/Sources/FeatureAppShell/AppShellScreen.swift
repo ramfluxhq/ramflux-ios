@@ -82,11 +82,17 @@ public struct AppShellScreen: View {
 
     private func kitTab(_ tab: AppTab) -> KitTab {
         switch tab {
-        case .messages: KitTab(icon: "messages-square", label: tab.title(locale: locale), hitTag: "tab-messages")
-        case .groups: KitTab(icon: "users-round", label: tab.title(locale: locale), hitTag: "tab-groups")
+        case .messages: KitTab(icon: "messages-square", label: tab.title(locale: locale), badge: Self.tabBadge(state.messagesUnread, locale: locale), hitTag: "tab-messages")
+        case .groups: KitTab(icon: "users-round", label: tab.title(locale: locale), badge: Self.tabBadge(state.groupsUnread, locale: locale), hitTag: "tab-groups")
         case .agents: KitTab(icon: "bot", label: tab.title(locale: locale), hitTag: "tab-agents")
         case .more: KitTab(icon: "ellipsis", label: tab.title(locale: locale), hitTag: "tab-more")
         }
+    }
+
+    public static func tabBadge(_ count: UInt, locale: Locale = .current) -> String? {
+        guard count > 0 else { return nil }
+        if count > 99 { return "99+" }
+        return count.formatted(.number.locale(locale))
     }
 
     @ViewBuilder private var sessionStatus: some View {

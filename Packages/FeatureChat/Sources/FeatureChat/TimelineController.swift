@@ -18,6 +18,7 @@ import RFDesign
 ///   view model can mark the conversation read.
 @MainActor public final class TimelineController: UITableViewController {
     public var onAction: (ChatAction) -> Void = { _ in }
+    public var onScrolledAwayChanged: ((Bool) -> Void)?
     private var theme: RFTheme = .light
     private var locale: Locale = .current
     private var isGroup = false
@@ -29,6 +30,8 @@ import RFDesign
     private var heights: [String: CGFloat] = [:]
     private var heightContext: String = ""
     private var requestedOlderAt: Int?
+    private var isScrolledAway = false
+    private var scrollToBottomSerial = 0
     var presentationRevision: UInt64 { revision }
     public override func viewDidLoad() {
         super.viewDidLoad()
@@ -93,6 +96,7 @@ import RFDesign
             } else if let anchorID, let path = source.indexPath(for: anchorID), let anchorY {
                 self.tableView.contentOffset.y = self.tableView.rectForRow(at: path).minY - anchorY
             }
+            self.reportScrolledAway()
         }
     }
     private var scrolledSerial = 0
@@ -102,6 +106,34 @@ import RFDesign
         scrolledSerial = serial
         guard let source, let path = source.indexPath(for: id) else { return }
         tableView.scrollToRow(at: path, at: .middle, animated: true)
+    }
+    /// Smoothly scrolls to the newest timeline row once per serial.
+    func scrollToBottom(serial: Int) {
+        guard serial > scrollToBottomSerial else { return }
+        scrollToBottomSerial = serial
+        guard let source, let last = previous.last, let path = source.indexPath(for: last.id) else { return }
+        tableView.scrollToRow(at: path, at: .bottom, animated: true)
+        if isScrolledAway {
+            isScrolledAway = false
+            let callback = onScrolledAwayChanged
+            Task { @MainActor in callback?(false) }
+        }
+    }
+    private var isNearBottom: Bool {
+        guard !previous.isEmpty, tableView.contentSize.height > tableView.bounds.height else { return true }
+        let bottomEdge = tableView.contentSize.height + tableView.adjustedContentInset.bottom
+        return tableView.contentOffset.y + tableView.bounds.height >= bottomEdge - 120
+    }
+    private func reportScrolledAway() {
+        let away = !isNearBottom
+        guard away != isScrolledAway else { return }
+        isScrolledAway = away
+        let callback = onScrolledAwayChanged
+        Task { @MainActor in callback?(away) }
+    }
+    public override func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard scrollView.isDragging || scrollView.isDecelerating || scrollView.isTracking else { return }
+        reportScrolledAway()
     }
     /// A group timeline can be pulled to refresh (`group.refresh` through the session's coalescing).
     private func updatePullToRefresh(enabled: Bool) {

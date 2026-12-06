@@ -37,7 +37,7 @@ import RFDesign
         }
     }
     @ViewBuilder private var appRoot: some View {
-            RFThemeScope(selection: appearance.rawValue) { AppShellHost(coordinator: coordinator, tabContent: { tab, account in composition.tabContent(tab, account: account) }, lockPage: { account in composition.lockPage(for: account, pushed: false) }) { route in
+            RFThemeScope(selection: appearance.rawValue) { AppShellHost(coordinator: coordinator, tabContent: { tab, account in composition.tabContent(tab, account: account) }, lockPage: { account in composition.lockPage(for: account, pushed: false) }, tabUnreadCounts: { account in composition.tabUnreadCounts(account: account) }) { route in
                 switch route {
                 case .systemPermissions: return AnyView(PermissionsHost(coordinator: composition.permissions))
                 case .delivery: return AnyView(DeliveryHost(coordinator: composition.delivery))

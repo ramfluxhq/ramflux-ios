@@ -120,4 +120,13 @@ private actor SessionFake: SessionRepository {
         var after = before; after.tab = .agents
         #expect(before.tab == .messages); #expect(before != after)
     }
+    @Test func tabBadgeFormatsCountsAndHidesZero() {
+        let english = Locale(identifier: "en")
+        #expect(AppShellState().messagesUnread == 0)
+        #expect(AppShellState().groupsUnread == 0)
+        #expect(AppShellScreen.tabBadge(0, locale: english) == nil)
+        #expect(AppShellScreen.tabBadge(1, locale: english) == "1")
+        #expect(AppShellScreen.tabBadge(99, locale: english) == "99")
+        #expect(AppShellScreen.tabBadge(100, locale: english) == "99+")
+    }
 }

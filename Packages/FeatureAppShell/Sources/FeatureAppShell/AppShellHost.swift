@@ -11,10 +11,12 @@ public struct AppShellHost: View {
     private let tabContent: (AppTab, String?) -> AnyView?
     private let destination: (AppRoute) -> AnyView
     private let lockPage: ((AccountRecord) -> AnyView)?
-    public init(coordinator: AppShellCoordinator, tabContent: @escaping (AppTab, String?) -> AnyView? = { _, _ in nil }, lockPage: ((AccountRecord) -> AnyView)? = nil, destination: @escaping (AppRoute) -> AnyView = { _ in AnyView(RFUnavailableView(title: FeatureAppShellStrings.text("common.appName"), message: UnavailableReason.featureNotInstalled.message)) }) { self.coordinator = coordinator; self.destination = destination; self.tabContent = tabContent; self.lockPage = lockPage }
+    private let tabUnreadCounts: (String?) -> (messages: UInt, groups: UInt)
+    public init(coordinator: AppShellCoordinator, tabContent: @escaping (AppTab, String?) -> AnyView? = { _, _ in nil }, lockPage: ((AccountRecord) -> AnyView)? = nil, tabUnreadCounts: @escaping (String?) -> (messages: UInt, groups: UInt) = { _ in (0, 0) }, destination: @escaping (AppRoute) -> AnyView = { _ in AnyView(RFUnavailableView(title: FeatureAppShellStrings.text("common.appName"), message: UnavailableReason.featureNotInstalled.message)) }) { self.coordinator = coordinator; self.destination = destination; self.tabContent = tabContent; self.lockPage = lockPage; self.tabUnreadCounts = tabUnreadCounts }
     public var body: some View {
         NavigationStack(path: $coordinator.path) {
-            AppShellScreen(state: coordinator.viewModel.state, onAction: coordinator.send, featureContent: tabContent(coordinator.viewModel.state.tab, coordinator.viewModel.state.featureAccount), lockPage: lockPage)
+            let shellState = resolvedShellState
+            AppShellScreen(state: shellState, onAction: coordinator.send, featureContent: tabContent(shellState.tab, shellState.featureAccount), lockPage: lockPage)
                 .rfHidesNavigationBar()
                 .navigationDestination(for: AppRoute.self) { route in
                     // One header per screen: the kit header is the only one, so the system bar is hidden on every route
@@ -24,6 +26,13 @@ public struct AppShellHost: View {
         }.sheet(item: $coordinator.sheet) { _ in
             AccountPickerScreen(state: coordinator.viewModel.state, onAction: coordinator.send)
         }
+    }
+    private var resolvedShellState: AppShellState {
+        var state = coordinator.viewModel.state
+        let counts = tabUnreadCounts(state.featureAccount)
+        state.messagesUnread = counts.messages
+        state.groupsUnread = counts.groups
+        return state
     }
     private func title(_ route: AppRoute) -> String {
         switch route { case .settings: FeatureAppShellStrings.text("settings.title", locale: locale); case .conversation: FeatureAppShellStrings.text("shell.conversation.title", locale: locale); case .devices: FeatureAppShellStrings.text("settings.devices.title", locale: locale); case .contacts: FeatureAppShellStrings.text("common.tab.contacts", locale: locale); default: FeatureAppShellStrings.text("common.appName", locale: locale) }

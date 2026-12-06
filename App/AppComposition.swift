@@ -215,6 +215,25 @@ import Push
         }
         return nil
     }
+    /// Unread badge counts for the bottom tab bar for the active unlocked account (0 when locked or no unread).
+    func tabUnreadCounts(account: String?) -> (messages: UInt, groups: UInt) {
+        guard let account else { return (0, 0) }
+        let messages: UInt = if let inbox, inbox.0 == account {
+            inbox.2.viewModel.state.rows.reduce(0) { total, row in
+                row.muted ? total : total + (row.unreadCount ?? 0)
+            }
+        } else {
+            0
+        }
+        let groups: UInt = if let module = mlsModules[account] {
+            module.list.rows.reduce(0) { total, row in
+                total + UInt(max(0, row.unread))
+            }
+        } else {
+            0
+        }
+        return (messages, groups)
+    }
     /// The accounts whose feature coordinators are kept in memory (inbox, chat, contacts, groups, calls, agents, tasks and
     /// settings pages).
     var accountsWithScreens: Set<String> {

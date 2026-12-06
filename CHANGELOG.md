@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- UX polish Wave 2 (iOS):
+  - Wired unread count badges onto the Chats and Groups tabs in `AppShellScreen` (`AppShellState.messagesUnread` / `groupsUnread`, populated via `AppShellHost` and `AppComposition.tabUnreadCounts(account:)`), formatting `99+` above 99 and hiding badges at 0.
+  - Added a floating "Scroll to bottom" button in `ChatScreen` (`TimelineController` scroll-away tracking and smooth `scrollToBottom(serial:)`) that appears above the composer only when scrolled away from the latest message.
+  - Added native SwiftUI `.sensoryFeedback` haptics in `ChatScreen` (message sent `.impact(weight: .light)`, message copy `.success`, failure/action error `.error`) and `CallSessionScreen` (mute, speaker, hangup, and decline `.impact(weight: .light)`).
 - UX polish Wave 1 (iOS):
   - Fixed Contacts header Back navigation (`ContactsScreen`) to step back one mode level (`.add`/`.strangers`/`.sent`/`.myCard` to `.contacts`, `.request` to `.sent` or `.strangers`) and dismiss only at root `.contacts` / `.profile`.
   - Added `@Environment(\.dismiss)`, `onBack: { dismiss() }`, and `.rfHidesNavigationBar()` consistently across all 6 MLS group sub-screens (`MlsBansScreen`, `MlsOwnerTransferScreen`, `MlsGroupInfoScreen`, `MlsMembersScreen`, `MlsRequestsScreen`, `MlsSettingsScreen`), eliminating navigation traps and duplicate navigation bars.

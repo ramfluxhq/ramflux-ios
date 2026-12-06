@@ -11,6 +11,7 @@ import RFLocalization
 struct CallSessionScreen<Facts: View>: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @State private var controlFeedbackTrigger = 0
     let state: CallsState
     let row: CallRecord
     let onAction: (CallsAction) -> Void
@@ -53,6 +54,7 @@ struct CallSessionScreen<Facts: View>: View {
                 VStack(spacing: theme.gap) { primaryActions }
             }.padding(theme.gap).frame(maxWidth: .infinity).background(theme.bg)
         }.privacySensitive()
+        .sensoryFeedback(.impact(weight: .light), trigger: controlFeedbackTrigger)
     }
     private var identity: some View {
         VStack(spacing: theme.gap) {
@@ -108,8 +110,14 @@ struct CallSessionScreen<Facts: View>: View {
         let capabilities = state.media.capabilities
         let live = row.phase == .active
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: KitMetrics.conversation + theme.gap), spacing: theme.gap)], spacing: theme.gap) {
-            control(state.muted ? "control.unmute" : "control.mute", icon: state.muted ? "mic-off" : "mic", on: state.muted, enabled: live && capabilities?.audio == true) { onAction(.control(.mute(!state.muted))) }
-            control("control.speaker", icon: "volume-2", on: state.route == .speaker, enabled: live && capabilities?.speakerRoute == true) { onAction(.control(.route(state.route == .speaker ? .receiver : .speaker))) }
+            control(state.muted ? "control.unmute" : "control.mute", icon: state.muted ? "mic-off" : "mic", on: state.muted, enabled: live && capabilities?.audio == true) {
+                controlFeedbackTrigger &+= 1
+                onAction(.control(.mute(!state.muted)))
+            }
+            control("control.speaker", icon: "volume-2", on: state.route == .speaker, enabled: live && capabilities?.speakerRoute == true) {
+                controlFeedbackTrigger &+= 1
+                onAction(.control(.route(state.route == .speaker ? .receiver : .speaker)))
+            }
             control(state.camera ? "control.cameraOff" : "control.camera", icon: state.camera ? "video" : "camera-off", on: state.camera, enabled: live && capabilities?.video == true) { onAction(.control(.camera(!state.camera))) }
             if state.camera {
                 control("control.switchCamera", icon: "refresh-cw", on: false, enabled: live && capabilities?.cameraSwitch == true) { onAction(.control(.switchCamera)) }
@@ -131,7 +139,10 @@ struct CallSessionScreen<Facts: View>: View {
     }
     @ViewBuilder private var primaryActions: some View {
         if row.canDecline {
-            action("decline", icon: "phone-off", destructive: true, enabled: state.canDecline) { onAction(.signal(.decline, callID: row.id, sequence: row.sequence)) }
+            action("decline", icon: "phone-off", destructive: true, enabled: state.canDecline) {
+                controlFeedbackTrigger &+= 1
+                onAction(.signal(.decline, callID: row.id, sequence: row.sequence))
+            }
             if row.videoNegotiated {
                 action("answer.audioOnly", icon: "phone", destructive: false, enabled: state.canAnswer) { onAction(.answer) }
                 action("answer.video", icon: "video", destructive: false, enabled: state.canAnswer && state.canVideoCall) { onAction(.answerVideo) }
@@ -140,7 +151,10 @@ struct CallSessionScreen<Facts: View>: View {
                 action("answer", icon: "phone", destructive: false, enabled: state.canAnswer) { onAction(.answer) }
             }
         } else if row.canHangup {
-            action("hangup", icon: "phone-off", destructive: true, enabled: state.canHangup) { onAction(.signal(.hangup, callID: row.id, sequence: row.sequence)) }
+            action("hangup", icon: "phone-off", destructive: true, enabled: state.canHangup) {
+                controlFeedbackTrigger &+= 1
+                onAction(.signal(.hangup, callID: row.id, sequence: row.sequence))
+            }
         } else if stage == .ended || stage == .failed {
             if !row.conversationID.isEmpty {
                 KitButton(copy("callAgain"), action: { onAction(.mode(.dial(row.conversationID))) }, kind: .primary, enabled: !state.busy, tag: "call-session-call-again")

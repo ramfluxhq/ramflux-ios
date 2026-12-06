@@ -13,6 +13,11 @@ public struct ChatScreen: View {
     @Environment(\.dismiss) private var dismiss
     public let state: ChatState
     public let onAction: (ChatAction) -> Void
+    @State private var scrolledAway = false
+    @State private var scrollToBottomSerial = 0
+    @State private var sendFeedbackTrigger = 0
+    @State private var copyFeedbackTrigger = 0
+    @State private var errorFeedbackTrigger = 0
     public init(state: ChatState, onAction: @escaping (ChatAction) -> Void) { self.state = state; self.onAction = onAction }
     public var body: some View {
         RFPage { VStack(spacing: 0) {
@@ -32,13 +37,35 @@ public struct ChatScreen: View {
             if state.messages.isEmpty && state.outbox.isEmpty && !state.loading && (state.mls?.entries.isEmpty ?? true) { RFUnavailableView(title: FeatureChatStrings.text("chat.empty.title", locale: locale), message: FeatureChatStrings.text("chat.empty.message", locale: locale)) }
             ZStack(alignment: .bottom) {
                 #if os(iOS)
-                ChatTimeline(messages: state.messages, outbox: state.outbox, isGroup: state.isGroup, unreadAnchorID: state.unreadAnchorID, olderAvailable: state.olderAvailable, loadingOlder: state.loadingOlder, media: state.media, revealed: state.revealed, cards: state.cards, agentAuthors: state.agentAuthors, service: state.identity.serviceLines, mls: state.mls?.entries, mlsScroll: state.mls.map { ($0.scrollSerial, "service:mls:undecryptable") }, onAction: onAction)
+                ChatTimeline(messages: state.messages, outbox: state.outbox, isGroup: state.isGroup, unreadAnchorID: state.unreadAnchorID, olderAvailable: state.olderAvailable, loadingOlder: state.loadingOlder, media: state.media, revealed: state.revealed, cards: state.cards, agentAuthors: state.agentAuthors, service: state.identity.serviceLines, mls: state.mls?.entries, mlsScroll: state.mls.map { ($0.scrollSerial, "service:mls:undecryptable") }, scrollToBottomSerial: scrollToBottomSerial, onScrolledAwayChanged: { away in
+                    if scrolledAway != away { scrolledAway = away }
+                }, onAction: onAction)
                 #else
                 ScrollView { LazyVStack { ForEach(TimelineProjection.items(state.messages, outbox: state.outbox, calendar: .current, unreadAnchorID: state.unreadAnchorID, loadingOlder: state.loadingOlder, media: state.media, revealed: state.revealed, cards: state.cards, agentAuthors: state.agentAuthors, service: state.identity.serviceLines, mls: state.mls?.entries, locale: locale), id: \.id) { TimelineRow(item: $0, isGroup: state.isGroup, onAction: onAction) } } }
                 #endif
                 if state.detached {
-                    Button(FeatureChatStrings.text("chat.timeline.jumpToLatest", locale: locale)) { onAction(.jumpToLatest) }
-                        .rfFont(.caption).padding(theme.gap).background(theme.surface, in: Capsule()).padding(theme.gap)
+                    Button(FeatureChatStrings.text("chat.timeline.jumpToLatest", locale: locale)) {
+                        scrollToBottomSerial &+= 1
+                        onAction(.jumpToLatest)
+                    }
+                    .rfFont(.caption).padding(theme.gap).background(theme.surface, in: Capsule()).padding(theme.gap)
+                } else if scrolledAway {
+                    HStack {
+                        Spacer(minLength: 0)
+                        Button {
+                            scrollToBottomSerial &+= 1
+                        } label: {
+                            KitIcon(name: "chevron-down", size: KitMetrics.iconAction, tint: theme.text)
+                                .frame(width: 40, height: 40)
+                                .background(theme.surface, in: Circle())
+                                .overlay(Circle().stroke(theme.line, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(FeatureChatStrings.text("chat.timeline.jumpToLatest", locale: locale)))
+                        .accessibilityIdentifier("chat-scroll-to-bottom")
+                    }
+                    .padding(.horizontal, KitMetrics.gutter)
+                    .padding(.bottom, theme.gap)
                 }
             }
             if state.peerTyping || state.activeAgentTurn != nil {
@@ -67,7 +94,7 @@ public struct ChatScreen: View {
         } }.privacySensitive()
             .environment(\.mlsRetryLocked, state.mls?.composerOffUntil != nil)
             .environment(\.chatPeerName, state.isGroup ? nil : state.displayTitle)
-            .overlay { if let target = actionMessage { ChatActionsOverlay(message: target, mls: state.mls, onAction: onAction) } }
+            .overlay { if let target = actionMessage { ChatActionsOverlay(message: target, mls: state.mls, onCopy: { copyFeedbackTrigger &+= 1 }, onAction: onAction) } }
             #if os(iOS)
             .navigationBarBackButtonHidden(true)
             #endif
@@ -110,13 +137,27 @@ public struct ChatScreen: View {
             .sheet(isPresented: Binding(get: { state.identity.showsSheet && state.details == nil }, set: { if !$0 { onAction(.identityLater) } })) {
                 IdentityChangeSheet(panel: state.identity, onAccept: { onAction(.identityAccept(anchor: $0)) }, onLater: { onAction(.identityLater) })
             }
+            .onChange(of: state.failure) { old, new in
+                if new != nil && new != old { errorFeedbackTrigger &+= 1 }
+            }
+            .onChange(of: state.mls?.actionError) { old, new in
+                if new != nil && new != old { errorFeedbackTrigger &+= 1 }
+            }
+            .sensoryFeedback(.impact(weight: .light), trigger: sendFeedbackTrigger)
+            .sensoryFeedback(.success, trigger: copyFeedbackTrigger)
+            .sensoryFeedback(.error, trigger: errorFeedbackTrigger)
     }
     /// The composer of a direct chat, and of a group chat while it can send.
     private var composer: some View {
             KitComposer(
             value: draft,
             placeholder: FeatureChatStrings.text("chat.composer.placeholder", locale: locale),
-            onSend: { if composerEnabled { onAction(.send) } },
+            onSend: {
+                if composerEnabled && !state.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    sendFeedbackTrigger &+= 1
+                }
+                if composerEnabled { onAction(.send) }
+            },
             onAttach: { onAction(.attachRequested) },
             sendActive: composerEnabled && !state.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
             attachEnabled: !state.staging && state.mls == nil,
@@ -162,6 +203,7 @@ struct ChatActionsOverlay: View {
     let message: MessageRecord
     /// Set in a group chat: no reactions, edit, forward or local delete; "Delete for everyone" on own posted rows.
     var mls: MlsChatState?
+    var onCopy: () -> Void = {}
     let onAction: (ChatAction) -> Void
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
@@ -187,6 +229,7 @@ struct ChatActionsOverlay: View {
                 #if canImport(UIKit)
                 UIPasteboard.general.string = text
                 #endif
+                onCopy()
                 onAction(.closeActions)
             }))
             list.append(Entry(entry: KitMenuEntry(label: FeatureChatStrings.text("chat.message.selectText", locale: locale), icon: "type"), run: { onAction(.selectText(message.id)) }))
@@ -206,6 +249,7 @@ struct ChatActionsOverlay: View {
                 #if canImport(UIKit)
                 UIPasteboard.general.string = text
                 #endif
+                onCopy()
                 onAction(.closeActions)
             }))
             list.append(Entry(entry: KitMenuEntry(label: FeatureChatStrings.text("chat.message.selectText", locale: locale), icon: "type"), run: { onAction(.selectText(message.id)) }))
