@@ -67,6 +67,7 @@ public struct NativePairingRepository: PairingRepository {
         } catch { return .failure(Self.failure(error)) }
     }
     public func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress> {
+        let requestID = invitation.requestID
         defer { invitation.erase(); submission.erase() }
         guard let name = Self.validName(deviceName) else { return .failure(.pairing(.deviceName)) }
         guard let token = invitation.takeToken(), let accountCode = submission.takeAccountCode() else { return .failure(.invalidInput) }
@@ -84,7 +85,22 @@ public struct NativePairingRepository: PairingRepository {
                 return holder.take()
             }
             return .success(try Self.progress(response))
-        } catch { return .failure(Self.failure(error)) }
+        } catch {
+            let mapped = Self.failure(error)
+            if mapped == .outcomeUnknown, let requestID {
+                let operation = PairingOperation(id: requestID, generation: 1)
+                for attempt in 0..<5 {
+                    if attempt > 0 { try? await Task.sleep(for: .milliseconds(500)) }
+                    if Task.isCancelled { break }
+                    switch await status(account: account, operation: operation) {
+                    case .success(let progress): return .success(progress)
+                    case .failure(.pairing(.notFound)), .failure(.pairing(.busy)), .failure(.outcomeUnknown): continue
+                    case .failure(let statusFailure): return .failure(statusFailure)
+                    }
+                }
+            }
+            return .failure(mapped)
+        }
     }
     public func status(account: String, operation: PairingOperation) async -> RepositoryResult<PairingProgress> {
         await run(.devicePairStatus, account: account, operationID: nil, body: Self.base("StatusRequest", operation))
@@ -148,7 +164,6 @@ public struct NativePairingRepository: PairingRepository {
         }
         let capabilities = try ProxyGateway.rows(value, "capabilities").map { row -> String in guard let text = row.string else { throw AppFailure.invalidData }; return text }
         let peerName = value["peer_name"]?.string, peerDevice = value["peer_ref"]?["device_id"]?.string
-        guard (peerName == nil) == (peerDevice == nil) else { throw AppFailure.invalidData }
         return PairingProgress(operation: PairingOperation(id: try ProxyGateway.text(value, "operation_id"), generation: generation), phase: phase,
             expiresAt: date(expires), transcriptHash: value["transcript_hash"]?.string, emoji: emoji, peerDeviceID: peerDevice, peerName: peerName,
             capabilities: capabilities, leaseNotBefore: date(unsigned(value["lease_not_before"]) ?? 0), leaseExpiresAt: date(unsigned(value["lease_expires_at"]) ?? 0),

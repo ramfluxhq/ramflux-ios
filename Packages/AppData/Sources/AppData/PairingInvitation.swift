@@ -34,11 +34,13 @@ public final class PairingInvitation: Sendable, Equatable, CustomStringConvertib
 public final class PairingJoinInput: Sendable, CustomStringConvertible, CustomDebugStringConvertible {
     public static let linkCodePrefix = "ramflux-pair-v2:"
     public static let maxTokenBytes = 32_768
+    public let requestID: String?
     public let expiresAt: Date
     private let token: Mutex<SecretBytes?>
     public var description: String { "PairingJoinInput" }
     public var debugDescription: String { description }
-    init(expiresAt: Date, token: SecretBytes) {
+    init(requestID: String?, expiresAt: Date, token: SecretBytes) {
+        self.requestID = requestID
         self.expiresAt = expiresAt
         self.token = Mutex(token)
     }
@@ -62,30 +64,31 @@ public final class PairingJoinInput: Sendable, CustomStringConvertible, CustomDe
         var canonical: [UInt8] = []
         canonical.reserveCapacity(jsonBytes.count)
         defer { PairingInvitation.zero(&canonical) }
-        let expiresSeconds: UInt64
+        let parsedMeta: (requestID: String?, expiresSeconds: UInt64)
         do {
-            expiresSeconds = try jsonBytes.withUnsafeBufferPointer { buffer in
+            parsedMeta = try jsonBytes.withUnsafeBufferPointer { buffer in
                 let reader = SealedPairingFrame.Reader(bytes: buffer)
                 let root = try reader.value(at: 0)
                 let schema = try reader.text(reader.member(root, "schema"))
                 let invitation = try reader.member(root, "invitation")
                 let body = try invitation.flatMap { try reader.member($0, "body") }
+                let requestID = try reader.text(reader.member(body, "request_id"))
                 let expires = try reader.integer(reader.member(body, "expires_at")) ?? reader.integer(reader.member(root, "expires_at"))
                 guard let expires, (schema?.contains("InviteToken") == true || invitation != nil) else {
                     throw AppFailure.invalidData
                 }
                 try reader.canonical(root, into: &canonical)
-                return expires
+                return (requestID, expires)
             }
         } catch {
             return .failure(.invalidInput)
         }
-        let expiresAt = Date(timeIntervalSince1970: TimeInterval(expiresSeconds))
+        let expiresAt = Date(timeIntervalSince1970: TimeInterval(parsedMeta.expiresSeconds))
         if expiresAt <= now { return .failure(.expired) }
         guard let secret = try? canonical.withUnsafeBytes({ try SecretBytes(copying: $0) }) else {
             return .failure(.invalidInput)
         }
-        return .success(PairingJoinInput(expiresAt: expiresAt, token: secret))
+        return .success(PairingJoinInput(requestID: parsedMeta.requestID, expiresAt: expiresAt, token: secret))
     }
     /// Takes the erasable token bytes once; later calls return nil.
     public func takeToken() -> SecretBytes? {

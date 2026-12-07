@@ -173,4 +173,30 @@ import RamfluxCore
         #expect(invitation.takeToken() == nil)
         #expect(submission.takeAccountCode() == nil)
     }
+    @Test func joinRecoversFromOutcomeUnknownByPollingStatus() async throws {
+        let canonical = #"{"invitation":{"body":{"capabilities":["message","sync"],"expires_at":1900000300,"node_key":"nk","request_id":"\#(Self.operation)"},"signature":"sig"},"recipient_token":"rt","schema":"ramflux.pairing.InviteToken.v2","version":2}"#
+        guard case .success(let invitation) = PairingJoinInput.parse(canonical, now: Date(timeIntervalSince1970: 1_900_000_000)) else { Issue.record("parse failed"); return }
+        #expect(invitation.requestID == Self.operation)
+        let statusAttempts = Mutex(0)
+        let transport = ProxyTransport(onAttendedSecret: { request, _ in
+            throw CoreFailure(code: 10, effect: .unknown, operationID: request.request.operationID?.rawValue)
+        }) { request in
+            #expect(request.method == "device.pair.status")
+            #expect(request.body["operation_id"] == .string(Self.operation))
+            #expect(request.body["generation"] == .unsigned(1))
+            let n = statusAttempts.withLock { count -> Int in count += 1; return count }
+            if n == 1 {
+                return .object(["schema": .string("ramflux.pairing.LocalResult.v2"), "version": .number(2),
+                                "outcome": .object(["tag": .string("error"), "error": .object(["code": .string("NotFound")])])])
+            }
+            return Self.update("sas_pending", extra: Self.peer.merging(["emoji_indices": .array((0..<7).map { .number(Double($0)) })]) { $1 })
+        }
+        let repository = NativePairingRepository(client: RamfluxClient(transport: transport))
+        let submission = SensitiveSubmission(values: ["passphrase": "482915", "passphraseRepeat": "482915"], accountCode: .new)
+        guard case .success(let progress) = await repository.join(account: "acct-join-recover", invitation: invitation, submission: submission, deviceName: "My iPhone", operationID: "op-join") else {
+            Issue.record("join recovery failed"); return
+        }
+        #expect(progress.phase == .sasPending && progress.canCompare)
+        #expect(statusAttempts.withLock { $0 } == 2)
+    }
 }

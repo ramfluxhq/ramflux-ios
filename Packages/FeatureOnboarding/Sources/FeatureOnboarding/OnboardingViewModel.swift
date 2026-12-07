@@ -17,6 +17,8 @@ import AppData
     @ObservationIgnored private var pendingInvitation: PairingJoinInput?
     @ObservationIgnored private var linkAccountID: String?
     @ObservationIgnored private var linkConfirmedTranscript: String?
+    @ObservationIgnored private var linkFallbackOperation: PairingOperation?
+    @ObservationIgnored private var linkFallbackExpiresAt: Date?
     /// How long the completion step follows networking, and how often it asks.
     @ObservationIgnored var networkWatch: (attempts: Int, interval: Duration) = (45, .seconds(2))
     /// Polling cadence and busy-retry backoff during `device.pair.join`.
@@ -183,6 +185,8 @@ import AppData
                 let accountID = "acct-" + UUID().uuidString.lowercased()
                 let deviceName = state.link.deviceName
                 linkAccountID = accountID; linkConfirmedTranscript = nil
+                linkFallbackOperation = invitation.requestID.map { PairingOperation(id: $0, generation: 1) }
+                linkFallbackExpiresAt = invitation.expiresAt
                 state.link.step = .joining
                 run { [pairing] in .linkJoined(await pairing.join(account: accountID, invitation: invitation, submission: input, deviceName: deviceName, operationID: UUID().uuidString)) }
             } else if state.unlockingSavedAccount {
@@ -265,6 +269,14 @@ import AppData
             recoveryRefused(error)
         case .linkJoined(.success(let progress)):
             applyLinkProgress(progress)
+        case .linkJoined(.failure(.outcomeUnknown)):
+            if let operation = linkFallbackOperation, linkAccountID != nil {
+                state.failure = nil
+                state.link.step = .waiting(PairingProgress(operation: operation, phase: .commitments, expiresAt: linkFallbackExpiresAt ?? now()))
+                scheduleLinkPoll(immediately: true)
+            } else {
+                failLink(.outcomeUnknown)
+            }
         case .linkJoined(.failure(let error)):
             failLink(error)
         case .linkUpdated(.success(let progress), let confirmed):
@@ -361,17 +373,17 @@ import AppData
         if case .joining = state.link.step {
             stopLinkPolling(); state.link.step = .failed(nil); return
         }
-        if case .pairing(let issue) = failure, issue != .busy, issue != .comparisonChanged, issue != .publicationPending, issue != .deviceName {
+        if case .pairing(let issue) = failure, issue != .busy, issue != .comparisonChanged, issue != .publicationPending, issue != .deviceName, issue != .notFound {
             stopLinkPolling(); state.link.step = .failed(nil); return
         }
         if state.link.operation != nil { scheduleLinkPoll() }
     }
-    private func scheduleLinkPoll() {
+    private func scheduleLinkPoll(immediately: Bool = false) {
         guard state.stage == .link, let accountID = linkAccountID, let operation = state.link.operation else { return }
         linkPoll?.cancel()
         let epoch = generation, interval = pairingPollInterval
         linkPoll = Task { [weak self, pairing] in
-            try? await Task.sleep(for: interval)
+            if !immediately { try? await Task.sleep(for: interval) }
             guard !Task.isCancelled, let self, self.generation == epoch, !self.state.busy,
                   self.state.stage == .link, self.state.link.operation == operation else { return }
             let result = await pairing.status(account: accountID, operation: operation)
@@ -387,6 +399,7 @@ import AppData
         stopLinkPolling()
         pendingInvitation?.erase(); pendingInvitation = nil
         linkAccountID = nil; linkConfirmedTranscript = nil
+        linkFallbackOperation = nil; linkFallbackExpiresAt = nil
         state.link = LinkJoinState()
     }
     private func cleanup(dismiss: Bool) {

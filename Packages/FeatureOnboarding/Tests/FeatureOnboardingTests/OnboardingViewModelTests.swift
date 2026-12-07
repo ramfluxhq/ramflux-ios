@@ -495,6 +495,24 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
         #expect(await pairing2.cancelCalls == 1)
         #expect(model2.state.link.step == .enterInvitation)
     }
+    @Test func linkJoinOutcomeUnknownRecoversViaStatusPollToSasCompare() async {
+        let fake = FlowFake()
+        let op = PairingOperation(id: "OP-JOIN-RECOVER", generation: 1)
+        let sasProgress = PairingProgress(operation: op, phase: .sasPending, expiresAt: Date(timeIntervalSince1970: 1_900_000_300),
+                                          transcriptHash: "TH-REC", emoji: [0, 1, 2, 3, 4, 5, 6], peerDeviceID: "DEV-PRIMARY", peerName: "Primary Phone")
+        let pairing = LinkPairingFake(joinResult: .failure(.outcomeUnknown), confirmResult: .success(sasProgress), statusResults: [.success(sasProgress)])
+        let model = OnboardingViewModel(repository: fake, nodes: fake, pairing: pairing, now: { Date(timeIntervalSince1970: 1_900_000_000) }, emit: { _ in })
+        model.pairingPollInterval = .milliseconds(5)
+        let validJSON = #"{"invitation":{"body":{"expires_at":1900000300,"node_key":"nk","request_id":"OP-JOIN-RECOVER"},"signature":"sig"},"recipient_token":"rt","schema":"ramflux.pairing.InviteToken.v2","version":2}"#
+        model.send(.link)
+        model.send(.linkInvitationChanged(validJSON))
+        model.send(.linkContinueInvitation)
+        model.send(.submit(SensitiveSubmission(values: ["passphrase": "482915", "passphraseRepeat": "482915"], accountCode: .new)))
+        await model.settle()
+        await model.settleLinkPoll()
+        #expect(model.state.failure == nil)
+        #expect(model.state.link.step == .compare(sasProgress))
+    }
 }
 
 private actor LinkPairingFake: PairingRepository {
