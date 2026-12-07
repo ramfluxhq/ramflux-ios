@@ -269,7 +269,7 @@ import AppData
             recoveryRefused(error)
         case .linkJoined(.success(let progress)):
             applyLinkProgress(progress)
-        case .linkJoined(.failure(.outcomeUnknown)):
+        case .linkJoined(.failure(.outcomeUnknown)), .linkJoined(.failure(.pairing(.busy))):
             if let operation = linkFallbackOperation, linkAccountID != nil {
                 state.failure = nil
                 state.link.step = .waiting(PairingProgress(operation: operation, phase: .commitments, expiresAt: linkFallbackExpiresAt ?? now()))

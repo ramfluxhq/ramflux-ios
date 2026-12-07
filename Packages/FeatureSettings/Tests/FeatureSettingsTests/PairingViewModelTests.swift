@@ -179,4 +179,32 @@ private let image: CGImage = {
         #expect(PairingSymbols.entry(63) == PairingSymbols.Entry(index: 63, glyph: "📌", name: "Pin"))
         #expect(PairingSymbols.entry(64) == nil)
     }
+    @Test func reopeningScreenResumesPersistedCeremonyAndCancelClearsStore() async {
+        let store = InMemoryPairingOperationStore()
+        store.save(operation, account: "acc-resume")
+        let sas = progress(.sasPending, transcript: "TH", emoji: [1, 2, 3, 4, 5, 6, 7])
+        let fake = PairingFake(statuses: [.success(sas)])
+        let model = PairingViewModel(repository: fake, account: "acc-resume", pollInterval: .seconds(60), busyRetryDelay: .milliseconds(1), render: { _ in image }, operationStore: store)
+        model.send(.appeared)
+        await until { if case .compare = model.state.step { true } else { false } }
+        guard case .compare(let resumed) = model.state.step else { Issue.record("did not resume sas_pending"); return }
+        #expect(resumed.operation == operation)
+        model.send(.cancel)
+        await until { if case .finished = model.state.step { true } else { false } }
+        #expect(await fake.log.contains("cancel"))
+        #expect(store.load(account: "acc-resume") == nil)
+    }
+    @Test func busyOnBeginResumesPersistedActiveCeremony() async {
+        let store = InMemoryPairingOperationStore()
+        store.save(operation, account: "acc-busy")
+        let sas = progress(.sasPending, transcript: "TH", emoji: [0, 1, 2, 3, 4, 5, 6])
+        let fake = PairingFake(statuses: [.success(sas)], beginResults: [.failure(.pairing(.busy)), .failure(.pairing(.busy))])
+        let model = PairingViewModel(repository: fake, account: "acc-busy", pollInterval: .seconds(60), busyRetryDelay: .milliseconds(1), render: { _ in image }, operationStore: store)
+        model.send(.setName("New iPhone"))
+        model.send(.begin)
+        await until { if case .compare = model.state.step { true } else { false } }
+        #expect(model.state.failure == nil)
+        guard case .compare(let resumed) = model.state.step else { Issue.record("did not recover from Busy"); return }
+        #expect(resumed.operation == operation)
+    }
 }
