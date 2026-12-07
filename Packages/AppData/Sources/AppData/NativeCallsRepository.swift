@@ -54,7 +54,9 @@ public struct NativeCallsRepository: CallsRepository {
             } catch { return .failure(AppFailure.map(error)) }
             do {
                 let row = try Self.record(response)
-                let settled: Bool = attempt.signal == .answer ? [.connecting, .active, .ended].contains(row.phase) : row.phase == .ended
+                // When the gateway call lease is still resolving (`media_held`), `call.answer` records
+                // the answer intent and returns `incoming_ringing` until the resolve completes.
+                let settled: Bool = attempt.signal == .answer ? [.incomingRinging, .connecting, .active, .ended].contains(row.phase) : row.phase == .ended
                 guard row.id == attempt.expected.id, row.conversationID == attempt.expected.conversationID,
                       row.peerID == attempt.expected.peerID, row.direction == attempt.expected.direction,
                       settled, row.sequence >= attempt.expected.sequence else { throw AppFailure.outcomeUnknown }
@@ -119,17 +121,38 @@ public struct NativeCallsRepository: CallsRepository {
     /// The shared fan-out: its filter names `call.changed` explicitly (never `*`).
     public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
     static func record(_ row: JSONValue) throws -> CallRecord {
-        guard let sequence = unsigned(row["seq"]), let generation = unsigned(row["media_generation"]),
+        let phase = CallPhase(rawValue: try ProxyGateway.text(row, "state")) ?? .unknown
+        let direction = CallDirection(rawValue: try ProxyGateway.text(row, "direction")) ?? .unknown
+        // Ended call summary rows from `call.list` (`client/call/history.rs`) omit `seq`, `media_generation`,
+        // and `peer_id` (carrying `caller_principal_id` / `callee_principal_id` instead).
+        guard let sequence = unsigned(row["seq"]) ?? (phase == .ended ? 0 : nil),
+              let generation = unsigned(row["media_generation"]) ?? (phase == .ended ? 0 : nil),
               let created = ProxyGateway.integer(row["created_at"]), (0...253402300799).contains(created) else { throw AppFailure.invalidData }
         func time(_ key: String) throws -> Int64? {
             guard let value = row[key], value != .null else { return nil }
             guard let time = ProxyGateway.integer(value), (0...253402300799).contains(time) else { throw AppFailure.invalidData }; return time
         }
-        let phase = CallPhase(rawValue: try ProxyGateway.text(row, "state")) ?? .unknown
-        let direction = CallDirection(rawValue: try ProxyGateway.text(row, "direction")) ?? .unknown
-        return CallRecord(id: try ProxyGateway.text(row, "call_id"), conversationID: try ProxyGateway.text(row, "conversation_id"), peerID: try ProxyGateway.text(row, "peer_id"), direction: direction, phase: phase,
+        let peerID: String
+        if let direct = row["peer_id"]?.string, !direct.isEmpty, direct.utf8.count <= 65_536 {
+            peerID = direct
+        } else if phase == .ended {
+            let fallback = direction == .incoming
+                ? (row["caller_principal_id"]?.string ?? row["callee_principal_id"]?.string)
+                : (row["callee_principal_id"]?.string ?? row["caller_principal_id"]?.string)
+            guard let fallback, !fallback.isEmpty, fallback.utf8.count <= 65_536 else { throw AppFailure.invalidData }
+            peerID = fallback
+        } else {
+            throw AppFailure.invalidData
+        }
+        let video = row["video"]
+        let videoNegotiated = row["video_negotiated"]?.bool
+            ?? (video?["negotiated"]?.bool == true)
+            || (phase == .incomingRinging && video?["offered"]?.bool == true)
+        let localVideoEnabled = row["local_video_enabled"]?.bool ?? (video?["local_enabled"]?.bool ?? false)
+        let peerVideoEnabled = row["peer_video_enabled"]?.bool ?? (video?["peer_enabled"]?.bool ?? false)
+        return CallRecord(id: try ProxyGateway.text(row, "call_id"), conversationID: try ProxyGateway.text(row, "conversation_id"), peerID: peerID, direction: direction, phase: phase,
             endReason: row["end_reason"]?.string, failureReason: row["failure_reason"]?.string.map { CallFailureReason(rawValue: $0) ?? .unknown }, peerReason: row["peer_reason"]?.string.map { CallFailureReason(rawValue: $0) ?? .unknown }, sequence: sequence, mediaGeneration: generation, createdAt: created, answeredAt: try time("answered_at"), endedAt: try time("ended_at"),
-            videoNegotiated: row["video_negotiated"]?.bool ?? false, localVideoEnabled: row["local_video_enabled"]?.bool ?? false, peerVideoEnabled: row["peer_video_enabled"]?.bool ?? false)
+            videoNegotiated: videoNegotiated, localVideoEnabled: localVideoEnabled, peerVideoEnabled: peerVideoEnabled)
     }
     private static func unsigned(_ value: JSONValue?) -> UInt64? { switch value { case .unsigned(let value): value; case .number(let value): UInt64(exactly: value); case .string(let value): UInt64(value); default: nil } }
 }

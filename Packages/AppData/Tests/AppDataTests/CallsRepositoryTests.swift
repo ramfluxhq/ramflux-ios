@@ -310,4 +310,44 @@ struct FakeMicrophoneRepository: MicrophoneRepository {
         #expect(renderCode == 0)
         #expect(output[0] == 0 && output[42] == 42)
     }
+    @Test func endedSummaryRowsAndNestedVideoObjectParseCleanly() throws {
+        let endedSummary: JSONValue = .object([
+            "call_id": .string("c-ended"),
+            "conversation_id": .string("dm:1"),
+            "state": .string("ended"),
+            "direction": .string("incoming"),
+            "end_reason": .string("missed"),
+            "created_at": .number(1_800_000_000),
+            "ended_at": .number(1_800_000_030),
+            "caller_principal_id": .string("peer-caller"),
+            "callee_principal_id": .string("self-callee"),
+        ])
+        let summary = try NativeCallsRepository.record(endedSummary)
+        #expect(summary.id == "c-ended")
+        #expect(summary.phase == .ended)
+        #expect(summary.peerID == "peer-caller")
+        #expect(summary.sequence == 0)
+        #expect(summary.mediaGeneration == 0)
+
+        let incomingVideo: JSONValue = .object([
+            "call_id": .string("c-vid"),
+            "conversation_id": .string("dm:1"),
+            "peer_id": .string("peer-caller"),
+            "state": .string("incoming_ringing"),
+            "direction": .string("incoming"),
+            "seq": .number(2),
+            "media_generation": .number(1),
+            "created_at": .number(1_800_000_100),
+            "video": .object([
+                "offered": .bool(true),
+                "negotiated": .bool(false),
+                "local_enabled": .bool(false),
+                "peer_enabled": .bool(true),
+            ]),
+        ])
+        let vid = try NativeCallsRepository.record(incomingVideo)
+        #expect(vid.videoNegotiated == true)
+        #expect(vid.peerVideoEnabled == true)
+        #expect(vid.localVideoEnabled == false)
+    }
 }
