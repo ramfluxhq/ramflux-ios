@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
+import Synchronization
 import Testing
 @testable import AppData
 
@@ -38,5 +39,24 @@ import Testing
         #expect(resumed.map(\.messageID) == ["m-next"])
         gate.continuation.finish(); _ = await stuck.value
         #expect(await outbox.entries("a", "c").isEmpty)
+    }
+
+    @Test func queuedEntryAutoRetriesWithBoundedBackoffAndDelivers() async {
+        let outbox = ChatOutbox()
+        await outbox.setRetryDelays([.milliseconds(10), .milliseconds(20)])
+        await outbox.enqueue("a", "c", entry: entry("op-auto"))
+        let attempts = Mutex(0)
+        let first = await outbox.flush("a", "c") { entry in
+            let n = attempts.withLock { c -> Int in c += 1; return c }
+            return n == 1 ? .failure(.outcomeUnknown) : .success(SendOutcome(messageID: "m-" + entry.operationID, state: .submitted))
+        }
+        #expect(first.isEmpty)
+        #expect(await outbox.entries("a", "c").map(\.state) == [.queued])
+        var waited = 0
+        while !(await outbox.entries("a", "c").isEmpty) && waited < 200 {
+            try? await Task.sleep(for: .milliseconds(5)); waited += 1
+        }
+        #expect(await outbox.entries("a", "c").isEmpty)
+        #expect(attempts.withLock { $0 } == 2)
     }
 }

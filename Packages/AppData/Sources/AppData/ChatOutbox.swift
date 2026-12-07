@@ -263,6 +263,8 @@ actor ChatOutbox {
     /// The flush running per account and conversation; a seal forgets them so a send interrupted by a
     /// lock or by the SDK closing in the background cannot hold the queue after the next unlock.
     private var flushing: [String: UUID] = [:]
+    private var retryTasks: [String: Task<Void, Never>] = [:]
+    private var retryDelays: [Duration] = [.seconds(2), .seconds(5), .seconds(10)]
     private var draftWrites: [String: Task<Void, Never>] = [:]
     /// The flush waiting for each in-flight send (`account NUL operation`), woken early when the user
     /// pauses that send.
@@ -721,7 +723,14 @@ actor ChatOutbox {
     /// (`retry` when entries may be waiting for a flush).
     func flush(_ account: String, _ conversation: String, send: @escaping @Sendable (OutboxEntry) async -> RepositoryResult<SendOutcome>,
                settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void = { _, _, _ in }) async -> [SendOutcome] {
+        await flush(account, conversation, send: send, settled: settled, scheduleBackoff: true)
+    }
+
+    private func flush(_ account: String, _ conversation: String, send: @escaping @Sendable (OutboxEntry) async -> RepositoryResult<SendOutcome>,
+                       settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void,
+                       scheduleBackoff: Bool) async -> [SendOutcome] {
         let scope = account + "\u{0}" + conversation
+        if scheduleBackoff { retryTasks.removeValue(forKey: scope)?.cancel() }
         guard await self.account(account) != nil, flushing[scope] == nil else { return [] }
         let token = UUID(); flushing[scope] = token
         defer { if flushing[scope] == token { flushing[scope] = nil } }
@@ -742,11 +751,44 @@ actor ChatOutbox {
             case .ended(let result):
                 let step = await apply(account, conversation, entry: entry, result: result)
                 if let outcome = step.admitted { admitted.append(outcome) }
-                if step.stop { return admitted }
+                if step.stop {
+                    if scheduleBackoff { scheduleRetry(account, conversation, scope: scope, send: send, settled: settled) }
+                    return admitted
+                }
             }
         }
         return admitted
     }
+
+    /// Bounded automatic backoff retry (2s / 5s / 10s) for `.queued` entries when a send hits a transient
+    /// `.outcomeUnknown`/`.busy`/`.offline` while the account remains open. Cancelled on seal/purge/deinit.
+    private func scheduleRetry(_ account: String, _ conversation: String, scope: String,
+                               send: @escaping @Sendable (OutboxEntry) async -> RepositoryResult<SendOutcome>,
+                               settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void) {
+        guard !sealed.contains(account), !retryDelays.isEmpty else { return }
+        retryTasks[scope]?.cancel()
+        let delays = retryDelays
+        retryTasks[scope] = Task { [weak self] in
+            for delay in delays {
+                do { try await Task.sleep(for: delay) } catch { return }
+                guard !Task.isCancelled, let self else { return }
+                guard await self.hasQueuedEntries(account, conversation) else { break }
+                _ = await self.flush(account, conversation, send: send, settled: settled, scheduleBackoff: false)
+                guard await self.hasQueuedEntries(account, conversation) else { break }
+            }
+            await self?.clearRetryTask(scope)
+        }
+    }
+
+    private func hasQueuedEntries(_ account: String, _ conversation: String) -> Bool {
+        guard !sealed.contains(account) else { return false }
+        return accounts[account]?.queues[conversation]?.contains(where: { $0.state == .queued && !$0.paused && !$0.deleting }) == true
+    }
+
+    private func clearRetryTask(_ scope: String) { retryTasks[scope] = nil }
+
+    /// Overrides retry backoff delays for deterministic unit tests.
+    func setRetryDelays(_ delays: [Duration]) { retryDelays = delays }
 
     /// Waits for a send to end, or until the user pauses it while it uploads.
     private func settle(_ key: String, _ running: Task<RepositoryResult<SendOutcome>, Never>) async -> Settled {
@@ -902,6 +944,7 @@ actor ChatOutbox {
         // The next load reads the sealed file again.
         unreadable.remove(account)
         for scope in flushing.keys where scope.hasPrefix(account + "\u{0}") { flushing[scope] = nil }
+        for scope in Array(retryTasks.keys) where scope.hasPrefix(account + "\u{0}") { retryTasks.removeValue(forKey: scope)?.cancel() }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
     }
 
@@ -933,6 +976,7 @@ actor ChatOutbox {
     func purge(_ account: String) async -> [OutboxEntry] {
         let entries = await self.account(account, force: true)?.queues.values.flatMap { $0 } ?? []
         draftWrites[account]?.cancel(); draftWrites[account] = nil
+        for scope in Array(retryTasks.keys) where scope.hasPrefix(account + "\u{0}") { retryTasks.removeValue(forKey: scope)?.cancel() }
         accounts[account] = nil
         unreadable.remove(account)
         for key in deferred.keys where key.hasPrefix(account + "\u{0}") { deferred[key] = nil }
@@ -940,5 +984,10 @@ actor ChatOutbox {
         mintedOrder.removeAll { $0.hasPrefix(account + "\u{0}") }; minted = minted.filter { !$0.key.hasPrefix(account + "\u{0}") }
         await vault?.erase(account)
         return entries
+    }
+
+    deinit {
+        for task in retryTasks.values { task.cancel() }
+        for task in draftWrites.values { task.cancel() }
     }
 }

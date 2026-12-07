@@ -109,7 +109,7 @@ private func tinyPNG() throws -> URL {
     @Test func pickedFilesAreStagedInTheOutboxSentAndRetriedWithTheSameKey() async throws {
         let fake = ChatFake()
         await fake.setMediaSendResult(.failure(.offline))
-        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", isNetworkOffline: { true }, emit: { _ in })
         model.send(.appeared); await model.settle()
         let picked = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try Data("report body".utf8).write(to: picked)

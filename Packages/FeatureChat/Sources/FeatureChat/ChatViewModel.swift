@@ -22,6 +22,7 @@ import FeatureCards
     @ObservationIgnored var trust: MediaPolicy.Sender?
     @ObservationIgnored var pendingSave: URL?
     @ObservationIgnored let network: @Sendable () -> MediaPolicy.Network
+    @ObservationIgnored let isNetworkOffline: @Sendable () -> Bool
     @ObservationIgnored private var window: TimelineWindow
     /// The direct peer's contact key and its identity review; nil in a group or while the peer is unknown.
     @ObservationIgnored var peerContact: String?
@@ -59,11 +60,11 @@ import FeatureCards
     @ObservationIgnored private var lastMarked: MessageOrder?
     @ObservationIgnored private var marking = false
     @ObservationIgnored private var typingSentAt: Date?
-    public init(repository: any ChatRepository, cards: any CardsRepository = UnavailableCardsRepository(), identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), agents: any AgentsRepository = UnavailableAgentsRepository(), peerContact: String? = nil, account: String, conversation: String, isGroup: Bool = false, groupID: String? = nil, title: String? = nil, peerIsAgent: Bool = false, state: ChatState = ChatState(), windowCapacity: Int = 600, now: @escaping @Sendable () -> Date = Date.init, network: (@Sendable () -> MediaPolicy.Network)? = nil, emit: @escaping (ChatEvent) -> Void) {
+    public init(repository: any ChatRepository, cards: any CardsRepository = UnavailableCardsRepository(), identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), agents: any AgentsRepository = UnavailableAgentsRepository(), peerContact: String? = nil, account: String, conversation: String, isGroup: Bool = false, groupID: String? = nil, title: String? = nil, peerIsAgent: Bool = false, state: ChatState = ChatState(), windowCapacity: Int = 600, now: @escaping @Sendable () -> Date = Date.init, network: (@Sendable () -> MediaPolicy.Network)? = nil, isNetworkOffline: (@Sendable () -> Bool)? = nil, emit: @escaping (ChatEvent) -> Void) {
         // A group's conversation id and group_id are equal only for groups this app created; the
         // host passes the real group_id, and the conversation id stands in only when it has none.
         self.groupID = isGroup ? (groupID ?? conversation) : nil
-        self.repository = repository; self.cards = cards; self.identityRepository = identity; self.avatars = avatars; self.agents = agents; self.peerContact = isGroup ? nil : peerContact; self.account = account; self.conversation = conversation; self.now = now; self.network = network ?? { ChatNetwork.shared.current }
+        self.repository = repository; self.cards = cards; self.identityRepository = identity; self.avatars = avatars; self.agents = agents; self.peerContact = isGroup ? nil : peerContact; self.account = account; self.conversation = conversation; self.now = now; self.network = network ?? { ChatNetwork.shared.current }; self.isNetworkOffline = isNetworkOffline ?? { ChatNetwork.shared.isOffline }
         var initial = state; initial.conversationID = conversation; initial.isGroup = isGroup; initial.displayTitle = title ?? conversation; initial.peerIsAgent = peerIsAgent
         self.state = initial; self.emit = emit; window = TimelineWindow(capacity: windowCapacity)
     }
@@ -271,7 +272,7 @@ import FeatureCards
             if entry.state == .sending, let known = progress[entry.operationID] ?? entry.progress { entry.progress = known } else if entry.state == .sending { entry.progress = nil }
             return entry
         }
-        state.offline = entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
+        state.offline = isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
         for outcome in admitted { emit(.messageSubmitted(outcome.messageID)) }
         if !admitted.isEmpty { refresh() }
     }
@@ -367,7 +368,7 @@ import FeatureCards
                 self.state.failure = .outcomeUnknown
             }
             self.state.outbox = entries
-            self.state.offline = entries.contains { $0.state == .queued }
+            self.state.offline = self.isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
             for outcome in admitted { self.emit(.messageSubmitted(outcome.messageID)) }
             switch result {
             case .success(let page):
@@ -411,7 +412,7 @@ import FeatureCards
             guard !Task.isCancelled, let self, self.readID == current else { return }
             self.reading = false
             self.state.outbox = entries
-            self.state.offline = entries.contains { $0.state == .queued }
+            self.state.offline = self.isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
             for outcome in admitted { self.emit(.messageSubmitted(outcome.messageID)) }
             switch failure {
             case .resyncRequired?, .typedRefusal("resync_required")?, .invalidData?: self.reload(); return

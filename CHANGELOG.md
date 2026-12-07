@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Outbox automatic backoff retry & accurate offline banner (`AppData`, `FeatureChat`) (iOS):
+  - Added bounded automatic backoff retry (2s / 5s / 10s, cancelled cleanly on seal/purge/deinit) in `ChatOutbox` so messages transiently `.queued` on `.outcomeUnknown`/`.busy` auto-deliver without requiring an app restart.
+  - Tracked real `NWPathMonitor` reachability (`ChatNetwork.isOffline`) and gated `ChatState.offline` in `ChatViewModel` on `isNetworkOffline()` so transiently queued/retrying sends while online no longer show `"Offline · messages will be sent when the connection returns"`.
 - Contacts profile navigation & stranger-request accept/decline dismissal fix (`AppComposition`, `FeatureContacts`) (iOS):
   - Replaced single `currentContacts` cache in `AppComposition` with per-mode `contactsPages: [ContactsMode: ContactsCoordinator]` so pushing `.profile(id)` over `.contacts` no longer sends `.disappeared` and wipes `state.selected` on SwiftUI stack rebuilds, and hid `contacts.profile.missing` / `contacts.request.missing` while `state.loading` is active.
   - Returned `ContactsViewModel` from `.request(id)` back to `.strangers` (clearing `selectedRequest`) automatically after `Accept` or `Decline` succeeds.

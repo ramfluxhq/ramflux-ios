@@ -407,12 +407,16 @@ final class ChatNetwork: Sendable {
     static let shared = ChatNetwork()
     private let monitor = NWPathMonitor()
     private let value = Mutex(MediaPolicy.Network.constrained)
+    private let online = Mutex(true)
     init() {
         monitor.pathUpdateHandler = { [weak self] path in
-            let network: MediaPolicy.Network = path.status != .satisfied || path.isConstrained || ProcessInfo.processInfo.isLowPowerModeEnabled ? .constrained : (path.isExpensive ? .cellular : .wifi)
+            let satisfied = path.status == .satisfied
+            let network: MediaPolicy.Network = !satisfied || path.isConstrained || ProcessInfo.processInfo.isLowPowerModeEnabled ? .constrained : (path.isExpensive ? .cellular : .wifi)
+            self?.online.withLock { $0 = satisfied }
             self?.value.withLock { $0 = network }
         }
         monitor.start(queue: .global(qos: .utility))
     }
     var current: MediaPolicy.Network { value.withLock { $0 } }
+    var isOffline: Bool { online.withLock { !$0 } }
 }

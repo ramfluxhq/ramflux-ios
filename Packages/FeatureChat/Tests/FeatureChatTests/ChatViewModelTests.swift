@@ -205,25 +205,34 @@ extension MessageWindowPage {
 @Suite(.timeLimit(.minutes(1))) @MainActor struct ChatViewModelTests {
     @Test func offlineSendsQueueInOrderSurviveTheScreenAndRetryWithTheirKeys() async {
         let fake = ChatFake()
-        let a = ChatCoordinator(repository: fake, account: "a", conversation: "A")
-        a.send(.appeared); await a.viewModel.settle()
-        a.send(.draftChanged("first")); a.send(.send); await a.viewModel.settle()
-        #expect(a.viewModel.state.draft.isEmpty)
-        a.send(.draftChanged("second")); a.send(.send); await a.viewModel.settle()
-        #expect(a.viewModel.state.outbox.map(\.text) == ["first", "second"])
-        #expect(a.viewModel.state.outbox.allSatisfy { $0.state == .queued }); #expect(a.viewModel.state.offline)
-        #expect(a.viewModel.state.messages.map(\.id) == ["m"])
+        let a = ChatViewModel(repository: fake, account: "a", conversation: "A", isNetworkOffline: { true }, emit: { _ in })
+        a.send(.appeared); await a.settle()
+        a.send(.draftChanged("first")); a.send(.send); await a.settle()
+        #expect(a.state.draft.isEmpty)
+        a.send(.draftChanged("second")); a.send(.send); await a.settle()
+        #expect(a.state.outbox.map(\.text) == ["first", "second"])
+        #expect(a.state.outbox.allSatisfy { $0.state == .queued }); #expect(a.state.offline)
+        #expect(a.state.messages.map(\.id) == ["m"])
         a.send(.conceal)
-        let returned = ChatCoordinator(repository: fake, account: "a", conversation: "A")
+        let returned = ChatViewModel(repository: fake, account: "a", conversation: "A", isNetworkOffline: { false }, emit: { _ in })
         await fake.setOnline(true)
-        returned.send(.appeared); await returned.viewModel.settle()
-        #expect(returned.viewModel.state.outbox.isEmpty); #expect(!returned.viewModel.state.offline)
+        returned.send(.appeared); await returned.settle()
+        #expect(returned.state.outbox.isEmpty); #expect(!returned.state.offline)
         let attempts = await fake.attempts
         let firstKey = attempts.first?.0
         #expect(attempts.filter { $0.1 == "first" }.allSatisfy { $0.0 == firstKey })
         #expect(attempts.map(\.1).last == "second")
         #expect(Set(attempts.filter { $0.1 == "second" }.map(\.0)).count == 1)
         returned.send(.conceal)
+    }
+    @Test func queuedEntryWhileOnlineDoesNotShowOfflineBanner() async {
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "A", isNetworkOffline: { false }, emit: { _ in })
+        model.send(.appeared); await model.settle()
+        model.send(.draftChanged("queued while online")); model.send(.send); await model.settle()
+        #expect(model.state.outbox.map(\.state) == [.queued])
+        #expect(!model.state.offline)
+        model.send(.disappeared)
     }
     /// The agent history erase: "Erasing…" while a target runs, "Erased" plus one notification when all completed, and a
     /// final failure offers Retry, which asks the repository to erase again.
