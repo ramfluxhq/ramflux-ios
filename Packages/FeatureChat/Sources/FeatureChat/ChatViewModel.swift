@@ -72,8 +72,8 @@ import FeatureCards
         case .mlsRetry, .mlsDiscard, .mlsRequestDelete, .mlsConfirmDelete, .mlsCancelDelete, .mlsMentionPicker, .mlsMention, .mlsDismissError, .mlsSkipCatchUp, .mlsCancelSkip, .mlsConfirmSkip, .mlsHideBanner, .mlsShowUndecryptable, .mlsVoid, .mlsCancelVoid, .mlsConfirmVoid, .mlsOpenInvite: break   // handled by MlsGroupChatModel
         case .openGroupJoinLink(let link): emit(.navigate(.groupJoin(link: link)))
         case .stopAgentTurn: stopActiveAgentTurn()
-        case .callRequested: if state.isGroup { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }
-        case .videoCallRequested: if state.isGroup { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.videoCall(conversation))) }
+        case .callRequested: if state.isGroup || state.peerIsAgent { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }
+        case .videoCallRequested: if state.isGroup || state.peerIsAgent { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.videoCall(conversation))) }
         case .appeared: restoreDraft(); reload(); observe(); followTyping(); followHistoryErase(); followSendProgress(); loadCards(); loadAgentAuthors(); startIdentity(); loadPeerAvatar()
         case .refresh: reload(); observe(); loadPeerAvatar()
         case .appLocked:

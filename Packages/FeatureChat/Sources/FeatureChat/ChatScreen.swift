@@ -22,8 +22,9 @@ public struct ChatScreen: View {
     @State private var copiedToastTask: Task<Void, Never>?
     public init(state: ChatState, onAction: @escaping (ChatAction) -> Void) { self.state = state; self.onAction = onAction }
     public var body: some View {
+        let callsHidden = state.isGroup || state.mls != nil || state.peerIsAgent
         RFPage { VStack(spacing: 0) {
-            KitChatHeader(state.displayTitle, subtitle: nil, onBack: { dismiss() }, onCall: state.isGroup || state.mls != nil ? nil : { onAction(.callRequested) }, onVideoCall: state.isGroup || state.mls != nil ? nil : { onAction(.videoCallRequested) }, onMore: { onAction(.detailsRequested) }, moreLabel: state.mls == nil ? nil : FeatureChatStrings.text("group.info.entry", locale: locale), moreTag: state.mls == nil ? nil : "mls-group-info-entry", aiMarker: state.peerIsAgent, tag: state.conversationID) {
+            KitChatHeader(state.displayTitle, subtitle: nil, onBack: { dismiss() }, onCall: callsHidden ? nil : { onAction(.callRequested) }, onVideoCall: callsHidden ? nil : { onAction(.videoCallRequested) }, onMore: { onAction(.detailsRequested) }, moreLabel: state.mls == nil ? nil : FeatureChatStrings.text("group.info.entry", locale: locale), moreTag: state.mls == nil ? nil : "mls-group-info-entry", aiMarker: state.peerIsAgent, tag: state.conversationID) {
                 KitAvatar(String(state.displayTitle.prefix(1)), size: 36, kind: state.isGroup ? .channel : .person, imageData: state.isGroup ? nil : state.peerAvatar, tag: state.conversationID + "-avatar")
             }
             if !state.isGroup && state.identity.isChanged {

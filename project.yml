@@ -135,11 +135,11 @@ targets:
         TARGETED_DEVICE_FAMILY: '1,2'
         MARKETING_VERSION: '0.2.6'
         CURRENT_PROJECT_VERSION: '8'
-        # The username directory trust pin (public configuration; empty means none, and usernames stay unavailable).
-        RAMFLUX_USERNAME_DIRECTORY_URL: ''
-        RAMFLUX_USERNAME_DIRECTORY_ID: ''
-        RAMFLUX_USERNAME_DIRECTORY_PUBLIC_KEY: ''
-        RAMFLUX_USERNAME_DIRECTORY_GENERATION: ''
+        # The username directory trust pin (public configuration; defaults to the public vd2 directory, overridable per build).
+        RAMFLUX_USERNAME_DIRECTORY_URL: 'https://central-rf.sylvode.org:59484'
+        RAMFLUX_USERNAME_DIRECTORY_ID: 'central-rf.sylvode.org'
+        RAMFLUX_USERNAME_DIRECTORY_PUBLIC_KEY: 'pYz74XngVfs3Tnq1NWz1czykQrY_W5xikG10vPawcBw'
+        RAMFLUX_USERNAME_DIRECTORY_GENERATION: '1'
     info:
       path: build/App-Info.plist
       properties:

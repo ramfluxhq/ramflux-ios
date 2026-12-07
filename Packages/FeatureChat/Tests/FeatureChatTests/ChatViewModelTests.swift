@@ -430,6 +430,15 @@ extension MessageWindowPage {
         #expect(model.state.details?.details?.muted == true); #expect(await fake.muted == [true])
         model.send(.disappeared)
     }
+    @Test func agentDMBlocksVoiceAndVideoCalls() {
+        let fake = ChatFake()
+        var events: [ChatEvent] = []
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "dm:agent", peerIsAgent: true, emit: { events.append($0) })
+        model.send(.callRequested)
+        model.send(.videoCallRequested)
+        #expect(events.isEmpty)
+        #expect(model.state.failure != nil)
+    }
 }
 
 final class TestClock: @unchecked Sendable {

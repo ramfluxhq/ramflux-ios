@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-- Link existing account (`device.pair.join`) onboarding flow (iOS):
+- Link existing account (`device.pair.join`) onboarding flow, `Busy` ceremony resume/cancel, `vd2` username-directory pin defaults, and Agent DM call-button guard (iOS):
+  - Configured the public `vd2` username-directory trust pin defaults in `project.yml` (`RAMFLUX_USERNAME_DIRECTORY_{URL,ID,PUBLIC_KEY,GENERATION}`, overridable per build) and hid/blocked Voice and Video Call actions in `ChatScreen` / `ChatViewModel` for `headless_ai` Agent DMs (`state.peerIsAgent`).
+  - Added `PairingOperationStore` in `FeatureSettings` (`PairingViewModel`) to persist public `(operation_id, generation)` per account so reopening `PairingScreen` or hitting `Busy` resumes or cancels an interrupted ceremony cleanly, and added `.outcomeUnknown` / `Busy` recovery via `device.pair.status` polling in `PairingRepository.join` and `OnboardingViewModel`.
   - Extended `RamfluxCore` C ABI v2 attended credential bridge (`CredentialAction.setup`, `CredentialExchange.prompt`, `credentialProviderCallback` filling both output and confirmation buffers for `setup`, `SecretField.rawJSON` in `SecretRequest`, and `executeAttendedSecretRequestResponse` / `performAttendedSecretRequestResponse` gated to `device.pair.join`).
   - Wired `PairingJoinInput` (parsing `ramflux-pair-v2:` link codes and raw `InviteToken` JSON into erasable `SecretBytes` with expiry checks), shared `PairingSymbols` in `AppData`, and `PairingRepository.join(...)` / `NativePairingRepository.join(...)` using the canonical `ramflux.pairing.Join.v2` wire body and attended account-code setup.
   - Wired the full join state machine in `OnboardingViewModel` / `OnboardingCoordinator` / `AppComposition` and surfaced "Link an existing account" on `MOB-S18` (`OnboardingScreen`), covering invitation paste, 6-digit account code setup, 7-symbol SAS verification, approval polling, cancel/finalizing guards, and completion.
