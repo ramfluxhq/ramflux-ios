@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import Foundation
+import Synchronization
 import RamfluxCore
 #if canImport(UIKit)
 import UIKit
 #endif
 
-/// This phone as the account's primary device inviting and approving another device
-/// (`device.pair.begin`, `status`, `confirm`, `approve`, `cancel`; reference caller `apps/rf/src/handlers/pairing.rs`).
-/// The joining side (`device.pair.join`) needs the SDK's attended credential channel, which the in-process
-/// ABI does not open; it is not offered here.
+/// Device pairing for both the inviting primary device (`device.pair.begin`, `status`, `confirm`, `approve`, `cancel`)
+/// and the joining new device (`device.pair.join` with attended account-code setup, followed by `status`, `confirm`, `cancel`).
 public protocol PairingRepository: Sendable {
     /// Starts a ceremony for a new device labelled `deviceName`. The invitation is a show-once secret.
     func begin(account: String, deviceName: String, operationID: String) async -> RepositoryResult<PairingInvitation>
+    /// Joins an existing account using a parsed invitation (`PairingJoinInput`) and the new local six-digit
+    /// account code (`SensitiveSubmission`), erasing both inputs on every path.
+    func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress>
     func status(account: String, operation: PairingOperation) async -> RepositoryResult<PairingProgress>
     /// Records whether the seven symbols on both devices match. A positive answer re-reads the status first and
     /// refuses when the transcript changed since `shown`; a negative answer ends the ceremony on both devices.
@@ -20,6 +22,13 @@ public protocol PairingRepository: Sendable {
     /// Approves or declines the joining device's enrolment proposal reviewed in `reviewed`.
     func approve(account: String, reviewed: PairingProgress, approved: Bool, operationID: String) async -> RepositoryResult<PairingProgress>
     func cancel(account: String, operation: PairingOperation, operationID: String) async -> RepositoryResult<PairingProgress>
+}
+
+public extension PairingRepository {
+    func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress> {
+        invitation.erase(); submission.erase()
+        return .failure(.sdkUnavailable)
+    }
 }
 
 public struct NativePairingRepository: PairingRepository {
@@ -55,6 +64,26 @@ public struct NativePairingRepository: PairingRepository {
             let context = try gateway.context(.devicePairBegin, account: account, operationID: operationID)
             let frame = try await gateway.proxy.performSecretRequestResponse(.devicePairBegin, context: context, body: body, secrets: [:])
             return .success(try SealedPairingFrame.invitation(frame))
+        } catch { return .failure(Self.failure(error)) }
+    }
+    public func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress> {
+        defer { invitation.erase(); submission.erase() }
+        guard let name = Self.validName(deviceName) else { return .failure(.pairing(.deviceName)) }
+        guard let token = invitation.takeToken(), let accountCode = submission.takeAccountCode() else { return .failure(.invalidInput) }
+        let holder = OneShotCredential(accountCode)
+        defer { holder.erase() }
+        let body: JSONValue = .object([
+            "schema": .string("ramflux.pairing.Join.v2"),
+            "version": .number(2),
+            "display_name": .string(name),
+        ])
+        do {
+            let response = try await gateway.callAttendedSecret(.devicePairJoin, account: account, body: body, operationID: operationID,
+                                                                secrets: ["token": .rawJSON(token)]) { action in
+                guard action == .setup || action == .unlock else { return nil }
+                return holder.take()
+            }
+            return .success(try Self.progress(response))
         } catch { return .failure(Self.failure(error)) }
     }
     public func status(account: String, operation: PairingOperation) async -> RepositoryResult<PairingProgress> {
@@ -98,7 +127,7 @@ public struct NativePairingRepository: PairingRepository {
         ["schema": .string("ramflux.pairing.\(name).v2"), "version": .number(2), "operation_id": .string(operation.id), "generation": .unsigned(operation.generation)]
     }
     /// The SDK's display-name rule (`local_dto::name`): at most 128 bytes of free text without control or format characters.
-    static func validName(_ value: String) -> String? {
+    public static func validName(_ value: String) -> String? {
         let name = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name.utf8.count <= 128,
               !name.unicodeScalars.contains(where: { $0.properties.generalCategory == .control || $0.properties.generalCategory == .format }) else { return nil }
@@ -145,8 +174,29 @@ public struct NativePairingRepository: PairingRepository {
 public struct UnavailablePairingRepository: PairingRepository {
     public init() {}
     public func begin(account: String, deviceName: String, operationID: String) async -> RepositoryResult<PairingInvitation> { .failure(.sdkUnavailable) }
+    public func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress> { invitation.erase(); submission.erase(); return .failure(.sdkUnavailable) }
     public func status(account: String, operation: PairingOperation) async -> RepositoryResult<PairingProgress> { .failure(.sdkUnavailable) }
     public func confirm(account: String, shown: PairingProgress, matches: Bool, operationID: String) async -> RepositoryResult<PairingProgress> { .failure(.sdkUnavailable) }
     public func approve(account: String, reviewed: PairingProgress, approved: Bool, operationID: String) async -> RepositoryResult<PairingProgress> { .failure(.sdkUnavailable) }
     public func cancel(account: String, operation: PairingOperation, operationID: String) async -> RepositoryResult<PairingProgress> { .failure(.sdkUnavailable) }
+}
+
+/// Holds a one-shot `SecretBytes` account code for an attended `device.pair.join` callback and erases it on deinit.
+private final class OneShotCredential: Sendable {
+    private let secret: Mutex<SecretBytes?>
+    init(_ secret: SecretBytes) { self.secret = Mutex(secret) }
+    func take() -> SecretBytes? {
+        secret.withLock { current in
+            let taken = current
+            current = nil
+            return taken
+        }
+    }
+    func erase() {
+        secret.withLock { current in
+            current?.erase()
+            current = nil
+        }
+    }
+    deinit { erase() }
 }

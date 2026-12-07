@@ -74,7 +74,7 @@ public final class SensitiveSubmission: Sendable, Equatable, CustomStringConvert
         guard var fields = take() else { return nil }
         let code = fields.removeValue(forKey: "passphrase")
         for field in fields.values {
-            switch field { case .text(let secret): secret.erase(); case .words(let words): words.forEach { $0.erase() } }
+            switch field { case .text(let secret), .rawJSON(let secret): secret.erase(); case .words(let words): words.forEach { $0.erase() } }
         }
         guard case .text(let secret)? = code, let copy = try? secret.consume({ try SecretBytes(copying: $0) }) else { return nil }
         return copy

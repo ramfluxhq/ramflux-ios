@@ -140,10 +140,42 @@
 	<string>创建账户</string>
 	<key>onboarding.create.title</key>
 	<string>创建账户</string>
+	<key>onboarding.link.accountCode.instructions</key>
+	<string>请设置六位账户码，用于保护此手机上的账户。</string>
+	<key>onboarding.link.cancel</key>
+	<string>取消关联</string>
+	<key>onboarding.link.codeField</key>
+	<string>配对码或二维码内容</string>
+	<key>onboarding.link.codeNote</key>
+	<string>以 ramflux-pair-v2: 开头，或为完整的邀请 JSON 内容。</string>
+	<key>onboarding.link.compare.instructions</key>
+	<string>请将以下七个符号和编号与另一台设备对比，仅在全部按顺序一致时确认。</string>
+	<key>onboarding.link.compare.match</key>
+	<string>符号一致</string>
+	<key>onboarding.link.compare.mismatch</key>
+	<string>符号不一致</string>
+	<key>onboarding.link.deviceName</key>
+	<string>设备名称</string>
+	<key>onboarding.link.installing</key>
+	<string>正在完成设备配置…</string>
+	<key>onboarding.link.instructions</key>
+	<string>请在现有设备上打开设置，选择已关联设备，复制配对码或二维码内容并粘贴到下方，以关联此手机。</string>
+	<key>onboarding.link.joinAction</key>
+	<string>关联设备</string>
+	<key>onboarding.link.joining</key>
+	<string>正在连接到你的另一台设备…</string>
+	<key>onboarding.link.paste</key>
+	<string>粘贴配对码</string>
+	<key>onboarding.link.restart</key>
+	<string>更换配对码</string>
 	<key>onboarding.link.title</key>
 	<string>关联现有账户</string>
+	<key>onboarding.link.tryAgain</key>
+	<string>重试</string>
 	<key>onboarding.link.unavailable</key>
 	<string>暂不支持将这部手机关联到其他设备上的账户：加入时需要新设备安全地提交新的账户码，此版本的应用还无法做到。你可以创建账户、用恢复短语恢复或从备份恢复。如果这部手机是主设备，可以在“设置 › 设备”中关联其他设备。</string>
+	<key>onboarding.link.waitingApproval</key>
+	<string>正在等待另一台设备批准…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>本地账户 ID</string>
 	<key>onboarding.n01.create</key>

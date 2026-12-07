@@ -58,7 +58,7 @@ public struct PairingProgress: Equatable, Sendable {
 }
 
 /// Why a pairing step could not go ahead: the SDK's pairing error codes (`channel::error_code`) plus local checks.
-public enum PairingIssue: String, CaseIterable, Equatable, Sendable {
+public enum PairingIssue: String, CaseIterable, Equatable, Error, Sendable {
     case busy = "Busy", invalidInput = "InvalidInput", expired = "Expired", retired = "Retired", wrongRole = "WrongRole"
     case wrongContext = "WrongContext", replay = "Replay", headChanged = "HeadChanged", primaryRequired = "PrimaryRequired"
     case sasMismatch = "SasMismatch", publicationPending = "PublicationPending", updateRequired = "UpdateRequired"

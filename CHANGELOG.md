@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Link existing account (`device.pair.join`) onboarding flow (iOS):
+  - Extended `RamfluxCore` C ABI v2 attended credential bridge (`CredentialAction.setup`, `CredentialExchange.prompt`, `credentialProviderCallback` filling both output and confirmation buffers for `setup`, `SecretField.rawJSON` in `SecretRequest`, and `executeAttendedSecretRequestResponse` / `performAttendedSecretRequestResponse` gated to `device.pair.join`).
+  - Wired `PairingJoinInput` (parsing `ramflux-pair-v2:` link codes and raw `InviteToken` JSON into erasable `SecretBytes` with expiry checks), shared `PairingSymbols` in `AppData`, and `PairingRepository.join(...)` / `NativePairingRepository.join(...)` using the canonical `ramflux.pairing.Join.v2` wire body and attended account-code setup.
+  - Wired the full join state machine in `OnboardingViewModel` / `OnboardingCoordinator` / `AppComposition` and surfaced "Link an existing account" on `MOB-S18` (`OnboardingScreen`), covering invitation paste, 6-digit account code setup, 7-symbol SAS verification, approval polling, cancel/finalizing guards, and completion.
+  - Added `en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, and `es` localizations for the join flow and added unit tests in `CredentialProviderTests`, `PairingRepositoryTests`, and `OnboardingViewModelTests`.
 - Core pin bump to `2eb8946c3efa` (`rf-card-v1` 1:4) and native pie/donut charts, 6-tone palette, and extended card controls (iOS):
   - Pinned Core to `2eb8946c3efa9359648033c0a3cb746db8f6417d` (`docs/sdk-contract.json`, `catalogSHA256` `3aea60db...`, `trustManifestBLAKE3` `97cc7b21...`) and synced all 95 `card-fixtures/` files via `sync-card-fixtures.py`.
   - Added `chart_3`..`chart_6` design tokens (`rf-chart-3`..`rf-chart-6`) to `design-tokens/mobile-kit-tokens.json`, `Packages/RFDesign/Generated/RFTokens.swift`, `Packages/RFDesign/Resources/Themes/{light,dark}.json`, `RFThemeRegistry.swift`, `RFThemeEquality.swift`, and `RegisteredTheme.swift`, and updated the token SHA-256 pin in `scripts/check-mobile-tokens.py`.

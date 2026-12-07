@@ -31,6 +31,8 @@ public protocol CoreTransport: Sendable {
     func submitSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> any PendingCall
     /// Runs `account.app_lock.configure` with the attended account-code provider registered for that call only.
     func executeAttended(_ request: CoreRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> JSONValue
+    /// Runs `device.pair.join` with both a secret request/response and the attended account-code provider registered for that call only.
+    func executeAttendedSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> SecretBytes
     /// Admits `username.mutate` prepare and keeps its operation unreleased until the draft is released.
     func prepareUsername(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> (response: JSONValue, operation: UsernameDraftOperation)
     /// Authorizes the draft with the recovery phrase (borrowed; erased by the caller) and returns the signed change.
@@ -58,6 +60,7 @@ public extension CoreTransport {
         SettledCall(result: Result { try executeSecretRequestResponse(request, cancellation: cancellation) })
     }
     func executeAttended(_ request: CoreRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> JSONValue { throw BridgeError.invalidInput }
+    func executeAttendedSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> SecretBytes { throw BridgeError.invalidInput }
     func prepareUsername(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> (response: JSONValue, operation: UsernameDraftOperation) { throw BridgeError.invalidInput }
     func authorizeUsername(_ draft: UsernameDraftOperation, publicRequest: JSONValue, phrase: SecretBytes) throws -> JSONValue { throw BridgeError.invalidInput }
     func mediaPCMHandle() -> MediaPCMHandle? { nil }
@@ -171,6 +174,17 @@ public final class RamfluxClient: Sendable {
         return try await withTaskCancellationHandler {
             if Task.isCancelled { cancellation.cancel() }
             return try await offload { [transport] in try transport.executeAttended(request, cancellation: cancellation, credentials: credentials) }
+        } onCancel: { cancellation.cancel() }
+    }
+    /// The attended `device.pair.join`: carries the invitation token in a secret request and answers the account-code setup prompt.
+    public func executeAttendedSecretRequestResponse(_ request: SecretRequest, credentials: @escaping CredentialAsk) async throws -> SecretBytes {
+        defer { request.json.erase() }
+        let bytes = request.json.byteCount
+        try admit(bytes: bytes); defer { release(bytes: bytes) }
+        let cancellation = try transport.newCancellation()
+        return try await withTaskCancellationHandler {
+            if Task.isCancelled { cancellation.cancel() }
+            return try await offload { [transport] in try transport.executeAttendedSecretRequestResponse(request, cancellation: cancellation, credentials: credentials) }
         } onCancel: { cancellation.cancel() }
     }
     /// The username prepare step: the draft operation stays admitted until the caller releases it.

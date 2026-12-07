@@ -2,8 +2,33 @@
 // Copyright (c) 2026 Span Brain
 import Foundation
 import AppData
+
+/// State for the `device.pair.join` ("Link to existing account") onboarding step.
+/// Raw invitation secrets and account codes are never stored here once parsed/submitted.
+public struct LinkJoinState: Equatable, Sendable {
+    public enum Step: Equatable, Sendable {
+        case enterInvitation
+        case setAccountCode
+        case joining
+        case compare(PairingProgress)
+        case waiting(PairingProgress)
+        case failed(PairingProgress?)
+    }
+    public var step: Step = .enterInvitation
+    public var deviceName: String = NativePairingRepository.defaultDeviceLabel()
+    public var invitationCode = ""
+    public init() {}
+    public var operation: PairingOperation? {
+        switch step {
+        case .compare(let progress), .waiting(let progress): progress.operation
+        default: nil
+        }
+    }
+}
+
 public struct OnboardingState: Equatable, Sendable {
     public var stage: OnboardingStage = .connection
+    public var link = LinkJoinState()
     public var name = ""
     public var address = ""
     public var recoveryAccount = ""

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
+import Foundation
 import Testing
 import AppData
 @testable import FeatureOnboarding
@@ -396,5 +397,128 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
         #expect(OnboardingPreviews.states.count == 25)
         #expect(Set(OnboardingPreviews.states.map(\.stage.board)).count == 25)
         #expect(String(describing: OnboardingAction.submit(SensitiveSubmission(values: ["phrase":"private"]))) == "submit")
+        #expect(String(describing: OnboardingAction.linkInvitationChanged("ramflux-pair-v2:secret")) == "linkInvitationChanged")
+    }
+    @Test func linkExistingAccountCompletesJoinConfirmPollAndDone() async {
+        let fake = FlowFake()
+        let op = PairingOperation(id: "OP-JOIN-1", generation: 1)
+        let sasProgress = PairingProgress(operation: op, phase: .sasPending, expiresAt: Date(timeIntervalSince1970: 1_900_000_300),
+                                          transcriptHash: "TH-1", emoji: [0, 1, 2, 3, 4, 5, 6], peerDeviceID: "DEV-PRIMARY", peerName: "Primary Mac")
+        let waitingProgress = PairingProgress(operation: op, phase: .mutuallyConfirmed, expiresAt: Date(timeIntervalSince1970: 1_900_000_300),
+                                              transcriptHash: "TH-1", peerDeviceID: "DEV-PRIMARY", peerName: "Primary Mac")
+        let completedProgress = PairingProgress(operation: op, phase: .completed, expiresAt: Date(timeIntervalSince1970: 1_900_000_300),
+                                                transcriptHash: "TH-1", peerDeviceID: "DEV-PRIMARY", peerName: "Primary Mac")
+        let pairing = LinkPairingFake(joinResult: .success(sasProgress), confirmResult: .success(waitingProgress), statusResults: [.success(completedProgress)])
+        var events: [OnboardingEvent] = []
+        let model = OnboardingViewModel(repository: fake, nodes: fake, pairing: pairing, now: { Date(timeIntervalSince1970: 1_900_000_000) }, emit: { events.append($0) })
+        model.pairingPollInterval = .milliseconds(5)
+        model.networkWatch = (1, .milliseconds(1))
+
+        model.send(.link)
+        #expect(model.state.stage == .link && model.state.failure == nil)
+        if case .enterInvitation = model.state.link.step { } else { Issue.record("expected enterInvitation") }
+
+        // Bad invitation is refused locally without calling SDK.
+        model.send(.linkInvitationChanged("not-a-code"))
+        model.send(.linkContinueInvitation)
+        #expect(model.state.failure == .pairing(.invalidInput))
+
+        // Valid invitation moves to setAccountCode and clears raw invitation string from state.
+        let validJSON = #"{"invitation":{"body":{"expires_at":1900000300,"node_key":"nk","request_id":"OP-JOIN-1"},"signature":"sig"},"recipient_token":"rt","schema":"ramflux.pairing.InviteToken.v2","version":2}"#
+        model.send(.linkDeviceNameChanged("My iPhone"))
+        model.send(.linkInvitationChanged(validJSON))
+        model.send(.linkContinueInvitation)
+        #expect(model.state.link.invitationCode.isEmpty)
+        #expect(model.state.link.step == .setAccountCode)
+
+        // Trivial account code is refused locally without calling pairing.join.
+        model.send(.submit(SensitiveSubmission(values: ["passphrase": "111111", "passphraseRepeat": "111111"], accountCode: .new)))
+        #expect(model.state.failure == .accountCode(.trivial))
+        #expect(await pairing.joinCalls == 0)
+
+        // Valid 6-digit account code invokes pairing.join and lands on SAS compare.
+        model.send(.submit(SensitiveSubmission(values: ["passphrase": "482915", "passphraseRepeat": "482915"], accountCode: .new)))
+        await model.settle()
+        #expect(await pairing.joinCalls == 1)
+        #expect(model.state.link.step == .compare(sasProgress))
+
+        // Confirming matching symbols transitions to waiting, then poll completes onboarding.
+        model.send(.linkSymbolsMatch(true))
+        await model.settle()
+        #expect(await pairing.confirmCalls == 1)
+        #expect(model.state.link.step == .waiting(waitingProgress))
+        await model.settleLinkPoll()
+        #expect(model.state.stage == .complete)
+        #expect(model.state.completedAccount?.displayName == "Primary Mac")
+
+        model.send(.done)
+        #expect(events.count == 1)
+        if case .completed(let account) = events.first {
+            #expect(account.displayName == "Primary Mac")
+        } else {
+            Issue.record("expected completed event")
+        }
+    }
+    @Test func linkCancelWhileFinalizingIsIgnoredAndWhileWaitingCancelsCeremony() async {
+        let fake = FlowFake()
+        let op = PairingOperation(id: "OP-JOIN-2", generation: 1)
+        let finalizing = PairingProgress(operation: op, phase: .locallyInstalled, expiresAt: Date(timeIntervalSince1970: 1_900_000_300))
+        let waiting = PairingProgress(operation: op, phase: .mutuallyConfirmed, expiresAt: Date(timeIntervalSince1970: 1_900_000_300))
+        let pairing = LinkPairingFake(joinResult: .success(finalizing), confirmResult: .success(waiting), statusResults: [])
+        let model = OnboardingViewModel(repository: fake, nodes: fake, pairing: pairing, now: { Date(timeIntervalSince1970: 1_900_000_000) }, emit: { _ in })
+        model.pairingPollInterval = .seconds(60)
+        let validJSON = #"{"invitation":{"body":{"expires_at":1900000300,"node_key":"nk","request_id":"OP-JOIN-2"},"signature":"sig"},"recipient_token":"rt","schema":"ramflux.pairing.InviteToken.v2","version":2}"#
+        model.send(.link)
+        model.send(.linkInvitationChanged(validJSON))
+        model.send(.linkContinueInvitation)
+        model.send(.submit(SensitiveSubmission(values: ["passphrase": "482915", "passphraseRepeat": "482915"], accountCode: .new)))
+        await model.settle()
+        #expect(model.state.link.step == .waiting(finalizing))
+
+        // Finalizing ceremony cannot be cancelled.
+        model.send(.linkCancel)
+        await model.settle()
+        #expect(await pairing.cancelCalls == 0)
+        #expect(model.state.link.step == .waiting(finalizing))
+
+        // Non-finalizing waiting ceremony can be cancelled.
+        let pairing2 = LinkPairingFake(joinResult: .success(waiting), confirmResult: .success(waiting), statusResults: [])
+        let model2 = OnboardingViewModel(repository: fake, nodes: fake, pairing: pairing2, now: { Date(timeIntervalSince1970: 1_900_000_000) }, emit: { _ in })
+        model2.pairingPollInterval = .seconds(60)
+        model2.send(.link)
+        model2.send(.linkInvitationChanged(validJSON))
+        model2.send(.linkContinueInvitation)
+        model2.send(.submit(SensitiveSubmission(values: ["passphrase": "482915", "passphraseRepeat": "482915"], accountCode: .new)))
+        await model2.settle()
+        model2.send(.linkCancel)
+        await model2.settle()
+        #expect(await pairing2.cancelCalls == 1)
+        #expect(model2.state.link.step == .enterInvitation)
+    }
+}
+
+private actor LinkPairingFake: PairingRepository {
+    let joinResult: RepositoryResult<PairingProgress>
+    let confirmResult: RepositoryResult<PairingProgress>
+    var statusResults: [RepositoryResult<PairingProgress>]
+    var joinCalls = 0
+    var confirmCalls = 0
+    var cancelCalls = 0
+    init(joinResult: RepositoryResult<PairingProgress>, confirmResult: RepositoryResult<PairingProgress>, statusResults: [RepositoryResult<PairingProgress>]) {
+        self.joinResult = joinResult; self.confirmResult = confirmResult; self.statusResults = statusResults
+    }
+    func begin(account: String, deviceName: String, operationID: String) async -> RepositoryResult<PairingInvitation> { .failure(.sdkUnavailable) }
+    func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress> {
+        invitation.erase(); submission.erase(); joinCalls += 1; return joinResult
+    }
+    func status(account: String, operation: PairingOperation) async -> RepositoryResult<PairingProgress> {
+        statusResults.isEmpty ? .failure(.sdkUnavailable) : statusResults.removeFirst()
+    }
+    func confirm(account: String, shown: PairingProgress, matches: Bool, operationID: String) async -> RepositoryResult<PairingProgress> {
+        confirmCalls += 1; return confirmResult
+    }
+    func approve(account: String, reviewed: PairingProgress, approved: Bool, operationID: String) async -> RepositoryResult<PairingProgress> { .failure(.sdkUnavailable) }
+    func cancel(account: String, operation: PairingOperation, operationID: String) async -> RepositoryResult<PairingProgress> {
+        cancelCalls += 1; return .success(PairingProgress(operation: operation, phase: .cancelled, expiresAt: .distantFuture))
     }
 }

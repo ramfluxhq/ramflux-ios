@@ -140,10 +140,42 @@
 	<string>アカウントを作成</string>
 	<key>onboarding.create.title</key>
 	<string>アカウントを作成</string>
+	<key>onboarding.link.accountCode.instructions</key>
+	<string>この端末でアカウントを保護するための6桁のアカウントコードを設定してください。</string>
+	<key>onboarding.link.cancel</key>
+	<string>リンクをキャンセル</string>
+	<key>onboarding.link.codeField</key>
+	<string>ペアリングコードまたはQRデータ</string>
+	<key>onboarding.link.codeNote</key>
+	<string>ramflux-pair-v2: で始まるコード、または招待JSONを入力してください。</string>
+	<key>onboarding.link.compare.instructions</key>
+	<string>以下の7つのシンボルと番号をもう一方のデバイスと比較し、すべて順番どおり一致する場合のみ確認してください。</string>
+	<key>onboarding.link.compare.match</key>
+	<string>シンボルが一致する</string>
+	<key>onboarding.link.compare.mismatch</key>
+	<string>一致しない</string>
+	<key>onboarding.link.deviceName</key>
+	<string>デバイス名</string>
+	<key>onboarding.link.installing</key>
+	<string>デバイスの設定を完了しています…</string>
+	<key>onboarding.link.instructions</key>
+	<string>既存のデバイスで設定を開き、リンク済みデバイスからペアリングコードまたはQRデータをコピーして下に貼り付けてください。</string>
+	<key>onboarding.link.joinAction</key>
+	<string>デバイスをリンク</string>
+	<key>onboarding.link.joining</key>
+	<string>別のデバイスに接続しています…</string>
+	<key>onboarding.link.paste</key>
+	<string>ペアリングコードを貼り付け</string>
+	<key>onboarding.link.restart</key>
+	<string>別のペアリングコードを使う</string>
 	<key>onboarding.link.title</key>
 	<string>既存のアカウントをリンク</string>
+	<key>onboarding.link.tryAgain</key>
+	<string>もう一度試す</string>
 	<key>onboarding.link.unavailable</key>
 	<string>別のデバイス上のアカウントにこのスマートフォンをリンクする機能は、まだ利用できません。参加するには、新しいデバイスが新しいアカウントコードをアカウントへ安全に渡す必要がありますが、このバージョンのアプリでは対応していません。アカウントの作成、復旧フレーズによる復旧、バックアップからの復元は可能です。このスマートフォンがプライマリデバイスの場合は、設定 › デバイスから他のデバイスをリンクできます。</string>
+	<key>onboarding.link.waitingApproval</key>
+	<string>もう一方のデバイスでの承認を待っています…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>ローカルアカウント ID</string>
 	<key>onboarding.n01.create</key>

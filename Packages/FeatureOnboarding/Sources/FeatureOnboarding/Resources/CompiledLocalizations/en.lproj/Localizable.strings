@@ -140,10 +140,42 @@
 	<string>Create account</string>
 	<key>onboarding.create.title</key>
 	<string>Create an account</string>
+	<key>onboarding.link.accountCode.instructions</key>
+	<string>Set a six-digit account code to protect this account on this phone.</string>
+	<key>onboarding.link.cancel</key>
+	<string>Cancel linking</string>
+	<key>onboarding.link.codeField</key>
+	<string>Pairing code or QR data</string>
+	<key>onboarding.link.codeNote</key>
+	<string>Starts with ramflux-pair-v2: or an invitation JSON object.</string>
+	<key>onboarding.link.compare.instructions</key>
+	<string>Compare these seven symbols and numbers with your other device. Confirm only if all seven match in order.</string>
+	<key>onboarding.link.compare.match</key>
+	<string>Symbols match</string>
+	<key>onboarding.link.compare.mismatch</key>
+	<string>They do not match</string>
+	<key>onboarding.link.deviceName</key>
+	<string>Device name</string>
+	<key>onboarding.link.installing</key>
+	<string>Finishing device setup…</string>
+	<key>onboarding.link.instructions</key>
+	<string>On your existing device, open Settings, choose Linked devices, and copy the pairing code or QR payload. Paste it below to link this phone.</string>
+	<key>onboarding.link.joinAction</key>
+	<string>Link device</string>
+	<key>onboarding.link.joining</key>
+	<string>Connecting to your other device…</string>
+	<key>onboarding.link.paste</key>
+	<string>Paste pairing code</string>
+	<key>onboarding.link.restart</key>
+	<string>Use a different pairing code</string>
 	<key>onboarding.link.title</key>
 	<string>Link an existing account</string>
+	<key>onboarding.link.tryAgain</key>
+	<string>Try again</string>
 	<key>onboarding.link.unavailable</key>
 	<string>Linking this phone to an account on another device is not available yet: joining needs the new device to hand its new account code to the account securely, which this version of the app cannot do. You can create an account, recover with your recovery phrase or restore a backup. If this phone is your primary device, you can link other devices from Settings › Devices.</string>
+	<key>onboarding.link.waitingApproval</key>
+	<string>Waiting for approval on your other device…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>Local account ID</string>
 	<key>onboarding.n01.create</key>

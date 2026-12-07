@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import Foundation
+import Synchronization
 import Testing
 import RamfluxCore
 @testable import AppData
@@ -119,5 +120,57 @@ import RamfluxCore
             }
             #expect(refused, "accepted \(source)")
         }
+    }
+    @Test func joinInputParsesLinkCodeAndRawJSONAndRejectsExpiredOrMalformed() throws {
+        let canonical = #"{"invitation":{"body":{"capabilities":["message","sync"],"expires_at":1900000300,"node_key":"nk","request_id":"\#(Self.operation)"},"signature":"sig"},"recipient_token":"rt","schema":"ramflux.pairing.InviteToken.v2","version":2}"#
+        let base64url = Data(canonical.utf8).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        let now = Date(timeIntervalSince1970: 1_900_000_000)
+        guard case .success(let fromCode) = PairingJoinInput.parse("ramflux-pair-v2:" + base64url, now: now) else { Issue.record("link code rejected"); return }
+        #expect("\(fromCode)" == "PairingJoinInput")
+        #expect(fromCode.expiresAt == Date(timeIntervalSince1970: 1_900_000_300))
+        let taken = try #require(fromCode.takeToken())
+        let text = try taken.consume { String(decoding: $0, as: UTF8.self) }
+        #expect(text == canonical)
+        #expect(fromCode.takeToken() == nil)
+
+        guard case .success(let fromJSON) = PairingJoinInput.parse(canonical, now: now) else { Issue.record("raw json rejected"); return }
+        fromJSON.erase()
+        #expect(fromJSON.takeToken() == nil)
+
+        guard case .failure(.expired) = PairingJoinInput.parse(canonical, now: Date(timeIntervalSince1970: 1_900_000_301)) else { Issue.record("expired token accepted"); return }
+        for bad in ["", "not-a-code", "ramflux-pair-v2:!!!", #"{"schema":"other"}"#] {
+            guard case .failure(.invalidInput) = PairingJoinInput.parse(bad, now: now) else { Issue.record("accepted bad input \(bad)"); return }
+        }
+    }
+    @Test func joinSendsCanonicalBodyAndSuppliesSetupAccountCode() async throws {
+        let canonical = #"{"invitation":{"body":{"capabilities":["message","sync"],"expires_at":1900000300,"node_key":"nk","request_id":"\#(Self.operation)"},"signature":"sig"},"recipient_token":"rt","schema":"ramflux.pairing.InviteToken.v2","version":2}"#
+        guard case .success(let invitation) = PairingJoinInput.parse(canonical, now: Date(timeIntervalSince1970: 1_900_000_000)) else { Issue.record("parse failed"); return }
+        let capturedCode = Mutex<String?>(nil)
+        let transport = ProxyTransport(onAttendedSecret: { request, credentials in
+            #expect(request.request.method == "device.pair.join")
+            #expect(request.request.accountID == "acct-join-test")
+            #expect(request.request.body["schema"] == .string("ramflux.pairing.Join.v2"))
+            #expect(request.request.body["version"] == .number(2))
+            #expect(request.request.body["display_name"] == .string("My iPhone"))
+            let sema = DispatchSemaphore(value: 0)
+            Task.detached {
+                if let secret = await credentials(.setup) {
+                    let value = try? secret.consume { String(decoding: $0, as: UTF8.self) }
+                    capturedCode.withLock { $0 = value }
+                }
+                sema.signal()
+            }
+            _ = sema.wait(timeout: .now() + 2)
+            return Self.update("sas_pending", extra: Self.peer.merging(["emoji_indices": .array((0..<7).map { .number(Double($0)) })]) { $1 })
+        }) { _ in Self.update("sas_pending") }
+        let repository = NativePairingRepository(client: RamfluxClient(transport: transport))
+        let submission = SensitiveSubmission(values: ["passphrase": "482915", "passphraseRepeat": "482915"], accountCode: .new)
+        guard case .success(let progress) = await repository.join(account: "acct-join-test", invitation: invitation, submission: submission, deviceName: "  My iPhone ", operationID: "op-join") else {
+            Issue.record("join failed"); return
+        }
+        #expect(progress.phase == .sasPending && progress.canCompare)
+        #expect(capturedCode.withLock { $0 } == "482915")
+        #expect(invitation.takeToken() == nil)
+        #expect(submission.takeAccountCode() == nil)
     }
 }

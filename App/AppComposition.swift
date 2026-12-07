@@ -38,7 +38,7 @@ import Push
         let waiters = permissionWaiters.removeValue(forKey: permission) ?? []
         waiters.forEach { $0(granted) }
     }
-    @ObservationIgnored lazy var onboarding = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, created: { [weak self] account in self?.permissions.send(.accountCreated(account.id)) },
+    @ObservationIgnored lazy var onboarding = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, pairing: repositories.pairing, created: { [weak self] account in self?.permissions.send(.accountCreated(account.id)) },
         restoreBackup: { [weak self] in self?.shell.send(.open(.backup)) }) { [weak self] account in
         self?.shell.path = []
         if account != nil { self?.shell.send(.retry) }

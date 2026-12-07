@@ -4,16 +4,19 @@
 /// The 64 short-authentication symbols of the SDK (`ramflux_crypto::custody::pairing::SAS_EMOJI`), in index
 /// order. Both devices draw the same glyphs and 1–64 numbers for the seven indices of `device.pair.status`;
 /// they are compared symbols, not copy, so they are not localised.
-enum PairingSymbols {
-    struct Entry: Equatable, Sendable {
-        let index: Int
-        let glyph: String
-        let name: String
-        var number: Int { index + 1 }
-        var numberText: String { String(number) }
-        var accessibilityLabel: String { "\(name), \(number)" }
+public enum PairingSymbols {
+    public struct Entry: Equatable, Sendable {
+        public let index: Int
+        public let glyph: String
+        public let name: String
+        public var number: Int { index + 1 }
+        public var numberText: String { String(number) }
+        public var accessibilityLabel: String { "\(name), \(number)" }
+        public init(index: Int, glyph: String, name: String) {
+            self.index = index; self.glyph = glyph; self.name = name
+        }
     }
-    static let table: [(glyph: String, name: String)] = [
+    public static let table: [(glyph: String, name: String)] = [
         ("🐶", "Dog"), ("🐱", "Cat"), ("🦁", "Lion"), ("🐴", "Horse"),
         ("🦄", "Unicorn"), ("🐷", "Pig"), ("🐘", "Elephant"), ("🐰", "Rabbit"),
         ("🐼", "Panda"), ("🐓", "Rooster"), ("🐧", "Penguin"), ("🐢", "Turtle"),
@@ -31,9 +34,9 @@ enum PairingSymbols {
         ("⚽", "Ball"), ("🎸", "Guitar"), ("🎺", "Trumpet"), ("🔔", "Bell"),
         ("⚓", "Anchor"), ("🎧", "Headphones"), ("📁", "Folder"), ("📌", "Pin"),
     ]
-    static var glyphs: [String] { table.map(\.glyph) }
-    static func glyph(_ index: Int) -> String? { table.indices.contains(index) ? table[index].glyph : nil }
-    static func entry(_ index: Int) -> Entry? {
+    public static var glyphs: [String] { table.map(\.glyph) }
+    public static func glyph(_ index: Int) -> String? { table.indices.contains(index) ? table[index].glyph : nil }
+    public static func entry(_ index: Int) -> Entry? {
         guard table.indices.contains(index) else { return nil }
         return Entry(index: index, glyph: table[index].glyph, name: table[index].name)
     }

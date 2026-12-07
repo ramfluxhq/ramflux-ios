@@ -140,10 +140,42 @@
 	<string>Crear cuenta</string>
 	<key>onboarding.create.title</key>
 	<string>Crear cuenta</string>
+	<key>onboarding.link.accountCode.instructions</key>
+	<string>Establece un código de cuenta de seis dígitos para proteger esta cuenta en este teléfono.</string>
+	<key>onboarding.link.cancel</key>
+	<string>Cancelar vinculación</string>
+	<key>onboarding.link.codeField</key>
+	<string>Código de vinculación o datos QR</string>
+	<key>onboarding.link.codeNote</key>
+	<string>Empieza por ramflux-pair-v2: o es un objeto JSON de invitación.</string>
+	<key>onboarding.link.compare.instructions</key>
+	<string>Compara estos siete símbolos y números con tu otro dispositivo. Confirma solo si los siete coinciden en orden.</string>
+	<key>onboarding.link.compare.match</key>
+	<string>Los símbolos coinciden</string>
+	<key>onboarding.link.compare.mismatch</key>
+	<string>No coinciden</string>
+	<key>onboarding.link.deviceName</key>
+	<string>Nombre del dispositivo</string>
+	<key>onboarding.link.installing</key>
+	<string>Finalizando la configuración del dispositivo…</string>
+	<key>onboarding.link.instructions</key>
+	<string>En tu dispositivo actual, abre Ajustes, elige Dispositivos vinculados y copia el código de vinculación o el contenido del QR. Pégalo abajo para vincular este teléfono.</string>
+	<key>onboarding.link.joinAction</key>
+	<string>Vincular dispositivo</string>
+	<key>onboarding.link.joining</key>
+	<string>Conectando con tu otro dispositivo…</string>
+	<key>onboarding.link.paste</key>
+	<string>Pegar código de vinculación</string>
+	<key>onboarding.link.restart</key>
+	<string>Usar otro código de vinculación</string>
 	<key>onboarding.link.title</key>
 	<string>Vincular una cuenta existente</string>
+	<key>onboarding.link.tryAgain</key>
+	<string>Intentar de nuevo</string>
 	<key>onboarding.link.unavailable</key>
 	<string>Vincular este teléfono a una cuenta de otro dispositivo aún no está disponible: unirse requiere que el dispositivo nuevo entregue su nuevo código de cuenta a la cuenta de forma segura, y esta versión de la app no puede hacerlo. Puedes crear una cuenta, recuperarla con tu frase de recuperación o restaurar una copia de seguridad. Si este teléfono es tu dispositivo principal, puedes vincular otros dispositivos desde Ajustes › Dispositivos.</string>
+	<key>onboarding.link.waitingApproval</key>
+	<string>Esperando la aprobación en tu otro dispositivo…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>ID de cuenta local</string>
 	<key>onboarding.n01.create</key>

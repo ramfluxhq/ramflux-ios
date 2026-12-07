@@ -56,6 +56,14 @@ public struct SecretRequest: Sendable, CustomStringConvertible, CustomDebugStrin
                 try append(91)
                 for (index, word) in words.enumerated() { if index > 0 { try append(44) }; try text(word) }
                 try append(93)
+            case .rawJSON(let secret):
+                try secret.consume { bytes in
+                    guard bytes.count >= 2, bytes.first == 123, bytes.last == 125 else { throw BridgeError.invalidInput }
+                    for byte in bytes {
+                        guard byte != 0 else { throw BridgeError.invalidInput }
+                        try append(byte)
+                    }
+                }
             }
         }
         try append(125); try append(125)

@@ -140,10 +140,42 @@
 	<string>建立帳號</string>
 	<key>onboarding.create.title</key>
 	<string>建立帳號</string>
+	<key>onboarding.link.accountCode.instructions</key>
+	<string>請設定六位帳號碼，用於保護此手機上的帳號。</string>
+	<key>onboarding.link.cancel</key>
+	<string>取消連結</string>
+	<key>onboarding.link.codeField</key>
+	<string>配對碼或二維碼內容</string>
+	<key>onboarding.link.codeNote</key>
+	<string>以 ramflux-pair-v2: 開頭，或為完整的邀請 JSON 內容。</string>
+	<key>onboarding.link.compare.instructions</key>
+	<string>請將以下七個符號與編號和另一台裝置比對，僅在全部依序一致時確認。</string>
+	<key>onboarding.link.compare.match</key>
+	<string>符號一致</string>
+	<key>onboarding.link.compare.mismatch</key>
+	<string>符號不一致</string>
+	<key>onboarding.link.deviceName</key>
+	<string>裝置名稱</string>
+	<key>onboarding.link.installing</key>
+	<string>正在完成裝置設定…</string>
+	<key>onboarding.link.instructions</key>
+	<string>請在現有裝置上開啟設定，選擇已連結裝置，複製配對碼或二維碼內容並貼上至下方，以連結此手機。</string>
+	<key>onboarding.link.joinAction</key>
+	<string>連結裝置</string>
+	<key>onboarding.link.joining</key>
+	<string>正在連線至你的另一台裝置…</string>
+	<key>onboarding.link.paste</key>
+	<string>貼上配對碼</string>
+	<key>onboarding.link.restart</key>
+	<string>更換配對碼</string>
 	<key>onboarding.link.title</key>
 	<string>連結現有帳號</string>
+	<key>onboarding.link.tryAgain</key>
+	<string>重試</string>
 	<key>onboarding.link.unavailable</key>
 	<string>目前尚不支援將這支手機連結到其他裝置上的帳號：加入時需要新裝置安全地將新的帳號代碼交給該帳號，此版本的 App 還無法做到。你可以建立帳號、使用復原詞組復原，或還原備份。如果這支手機是主要裝置，可以在「設定 › 裝置」中連結其他裝置。</string>
+	<key>onboarding.link.waitingApproval</key>
+	<string>正在等待另一台裝置核准…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>本機帳號 ID</string>
 	<key>onboarding.n01.create</key>

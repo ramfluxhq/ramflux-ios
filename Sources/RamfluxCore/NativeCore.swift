@@ -146,6 +146,27 @@ public final class NativeCore: CoreTransport {
             try requestResult($0, request: request, cancellation: cancellation) { try self.jsonCompletion($0, request: request) }.response
         }
     }
+    /// `device.pair.join` only. Registers the attended credential provider (for account-code `setup` / `unlock`)
+    /// for this single call and clears it once terminal.
+    public func executeAttendedSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> SecretBytes {
+        guard request.request.method == SDKOperation.devicePairJoin.rawValue else { throw BridgeError.invalidInput }
+        let claimed = attendedInFlight.withLock { inFlight -> Bool in
+            guard !inFlight else { return false }
+            inFlight = true; return true
+        }
+        guard claimed else { throw CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none, operationID: request.request.operationID?.rawValue, reasonCode: "attended_busy") }
+        defer { attendedInFlight.withLock { $0 = false } }
+        let client = try currentHandle()
+        let exchange = Unmanaged.passRetained(CredentialExchange(accountID: request.request.accountID, ask: credentials))
+        defer { exchange.release() }
+        guard ramflux_v2_set_credential_provider(client, credentialProviderCallback, exchange.toOpaque()) == 0 else {
+            throw CoreFailure(code: 16, effect: .none, operationID: request.request.operationID?.rawValue)
+        }
+        defer { _ = ramflux_v2_set_credential_provider(client, nil, nil) }
+        return try request.json.consume {
+            try requestResult($0, request: request.request, cancellation: cancellation) { try self.sealedCompletion($0, request: request.request) }.response
+        }
+    }
     private func sealedCompletion(_ buffer: UnsafeMutablePointer<RamfluxBuffer>, request: CoreRequest) throws -> SecretBytes {
         var code: Int32 = 0
         guard rf_completion_code(buffer, &code) == 1 else {

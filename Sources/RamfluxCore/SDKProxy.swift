@@ -30,6 +30,14 @@ public extension SDKProxyProtocol {
         guard operation == .accountAppLockConfigure else { throw BridgeError.invalidInput }
         return try await client.executeAttended(makeRequest(operation, context: context, body: body), credentials: credentials)
     }
+    /// Only `device.pair.join` runs attended with both a secret input and sealed output.
+    func performAttendedSecretRequestResponse(_ operation: SDKOperation, context: RequestContext, body: JSONValue = .object([:]),
+                                              secrets: [String: SecretField], credentials: @escaping CredentialAsk) async throws -> SecretBytes {
+        defer { secrets.values.forEach { $0.erase() } }
+        guard operation == .devicePairJoin else { throw BridgeError.invalidInput }
+        let request = try makeRequest(operation, context: context, body: body)
+        return try await client.executeAttendedSecretRequestResponse(SecretRequest(request: request, fields: secrets), credentials: credentials)
+    }
     func performSecretResponse(_ operation: SDKOperation, context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await client.executeSecretResponse(makeRequest(operation, context: context, body: body))
     }

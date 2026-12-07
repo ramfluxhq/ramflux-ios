@@ -4,8 +4,9 @@ import Foundation
 import Synchronization
 import CRamflux
 
-/// The attended request core makes during one call. Only `unlock` exists: the account's own code, given once.
-public enum CredentialAction: String, Sendable { case unlock }
+/// The attended request core makes during one call: `unlock` (existing account code) or `setup` (new account code
+/// during `device.pair.join`, copied into both output and confirmation buffers).
+public enum CredentialAction: String, Sendable { case unlock, setup }
 
 /// Asks the host for the account code of one attended call. Nil means the host refused (dismissed, backgrounded,
 /// or no answer). The SDK copies the answer once and the bridge erases its copy on every path.
@@ -19,14 +20,14 @@ final class CredentialExchange: Sendable {
     static let codeCapacity = 1024
     private let state = Mutex(State())
     private let signal = DispatchSemaphore(value: 0)
-    /// The account the attended configure was issued for. A prompt for any other account is refused.
+    /// The account the attended call was issued for. A prompt for any other account is refused.
     private let accountID: String?
     private let ask: CredentialAsk
     init(accountID: String?, ask: @escaping CredentialAsk) { self.accountID = accountID; self.ask = ask }
     /// Asks the host for the code of `account` (the prompt's `local_account_id`). Nil when that is not the configured account.
-    func request(account: String) -> SecretBytes? {
+    func request(account: String, action: CredentialAction = .unlock) -> SecretBytes? {
         guard let accountID, accountID == account else { return nil }
-        Task.detached { [self] in deliver(await ask(.unlock)) }
+        Task.detached { [self] in deliver(await ask(action)) }
         _ = signal.wait(timeout: .now() + Self.waitSeconds)
         return state.withLock { state in
             state.abandoned = true
@@ -44,11 +45,17 @@ final class CredentialExchange: Sendable {
         late?.erase()
         signal.signal()
     }
+    /// The `(action, local_account_id)` of an `unlock` or `setup` prompt. Any other action, or metadata that does not parse, yields nil.
+    static func prompt(_ metadata: UnsafePointer<UInt8>, _ count: Int) -> (action: CredentialAction, account: String)? {
+        guard count > 0, count <= 4096, let json = try? JSONValue.decode(Data(bytes: metadata, count: count)) else { return nil }
+        guard let rawAction = json["action"]?.string, let action = CredentialAction(rawValue: rawAction),
+              let account = json["local_account_id"]?.string else { return nil }
+        return (action, account)
+    }
     /// The `local_account_id` of an `unlock` prompt. Any other action, or metadata that does not parse, yields nil.
     static func unlockAccount(_ metadata: UnsafePointer<UInt8>, _ count: Int) -> String? {
-        guard count > 0, count <= 4096, let json = try? JSONValue.decode(Data(bytes: metadata, count: count)) else { return nil }
-        guard json["action"]?.string == CredentialAction.unlock.rawValue else { return nil }
-        return json["local_account_id"]?.string
+        guard let parsed = prompt(metadata, count), parsed.action == .unlock else { return nil }
+        return parsed.account
     }
 }
 
@@ -56,13 +63,21 @@ final class CredentialExchange: Sendable {
 let credentialProviderCallback: CredentialProviderCallback = { metadata, metadataLength, output, capacity, length, confirmOutput, confirmCapacity, confirmLength, context in
     confirmLength?.pointee = 0
     length?.pointee = 0
-    guard let context, let metadata, let output, let length, let account = CredentialExchange.unlockAccount(metadata, metadataLength) else { return 1 }
-    _ = confirmOutput; _ = confirmCapacity
+    guard let context, let metadata, let output, let length, let parsed = CredentialExchange.prompt(metadata, metadataLength) else { return 1 }
     let exchange = Unmanaged<CredentialExchange>.fromOpaque(context).takeUnretainedValue()
-    guard let secret = exchange.request(account: account) else { return 1 }
+    guard let secret = exchange.request(account: parsed.account, action: parsed.action) else { return 1 }
     let copied = (try? secret.consume { bytes -> Bool in
         guard bytes.count > 0, bytes.count <= min(capacity, CredentialExchange.codeCapacity), let source = bytes.baseAddress else { return false }
-        output.update(from: source.assumingMemoryBound(to: UInt8.self), count: bytes.count)
+        let raw = source.assumingMemoryBound(to: UInt8.self)
+        if parsed.action == .setup {
+            guard let confirmOutput, let confirmLength, bytes.count <= min(confirmCapacity, CredentialExchange.codeCapacity) else { return false }
+            output.update(from: raw, count: bytes.count)
+            length.pointee = bytes.count
+            confirmOutput.update(from: raw, count: bytes.count)
+            confirmLength.pointee = bytes.count
+            return true
+        }
+        output.update(from: raw, count: bytes.count)
         length.pointee = bytes.count
         return true
     }) ?? false

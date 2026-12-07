@@ -28,6 +28,90 @@ public final class PairingInvitation: Sendable, Equatable, CustomStringConvertib
     static func zero(_ bytes: inout [UInt8]) { bytes.withUnsafeMutableBytes { if let base = $0.baseAddress { _ = memset_s(base, $0.count, 0, $0.count) } } }
 }
 
+/// A parsed pairing invitation pasted or scanned on the joining device (`ramflux-pair-v2:` link code or raw
+/// `InviteToken` JSON). Holds the canonical invitation JSON in an erasable `SecretBytes` buffer so the raw
+/// bearer token never lives in UI state or logs.
+public final class PairingJoinInput: Sendable, CustomStringConvertible, CustomDebugStringConvertible {
+    public static let linkCodePrefix = "ramflux-pair-v2:"
+    public static let maxTokenBytes = 32_768
+    public let expiresAt: Date
+    private let token: Mutex<SecretBytes?>
+    public var description: String { "PairingJoinInput" }
+    public var debugDescription: String { description }
+    init(expiresAt: Date, token: SecretBytes) {
+        self.expiresAt = expiresAt
+        self.token = Mutex(token)
+    }
+    /// Parses a trimmed `ramflux-pair-v2:<base64url>` link code or raw JSON invitation object, verifying
+    /// size limits, structure, and expiry against `now`.
+    public static func parse(_ raw: String, now: Date = Date()) -> Result<PairingJoinInput, PairingIssue> {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.utf8.count <= maxTokenBytes else { return .failure(.invalidInput) }
+        var jsonBytes: [UInt8]
+        if trimmed.hasPrefix(linkCodePrefix) {
+            let encoded = String(trimmed.dropFirst(linkCodePrefix.count))
+            guard let decoded = decodeBase64URL(encoded), decoded.count <= maxTokenBytes else { return .failure(.invalidInput) }
+            jsonBytes = decoded
+        } else if trimmed.hasPrefix("{") {
+            jsonBytes = Array(trimmed.utf8)
+        } else {
+            return .failure(.invalidInput)
+        }
+        defer { PairingInvitation.zero(&jsonBytes) }
+        guard jsonBytes.count >= 2, jsonBytes.first == 123, jsonBytes.last == 125 else { return .failure(.invalidInput) }
+        var canonical: [UInt8] = []
+        canonical.reserveCapacity(jsonBytes.count)
+        defer { PairingInvitation.zero(&canonical) }
+        let expiresSeconds: UInt64
+        do {
+            expiresSeconds = try jsonBytes.withUnsafeBufferPointer { buffer in
+                let reader = SealedPairingFrame.Reader(bytes: buffer)
+                let root = try reader.value(at: 0)
+                let schema = try reader.text(reader.member(root, "schema"))
+                let invitation = try reader.member(root, "invitation")
+                let body = try invitation.flatMap { try reader.member($0, "body") }
+                let expires = try reader.integer(reader.member(body, "expires_at")) ?? reader.integer(reader.member(root, "expires_at"))
+                guard let expires, (schema?.contains("InviteToken") == true || invitation != nil) else {
+                    throw AppFailure.invalidData
+                }
+                try reader.canonical(root, into: &canonical)
+                return expires
+            }
+        } catch {
+            return .failure(.invalidInput)
+        }
+        let expiresAt = Date(timeIntervalSince1970: TimeInterval(expiresSeconds))
+        if expiresAt <= now { return .failure(.expired) }
+        guard let secret = try? canonical.withUnsafeBytes({ try SecretBytes(copying: $0) }) else {
+            return .failure(.invalidInput)
+        }
+        return .success(PairingJoinInput(expiresAt: expiresAt, token: secret))
+    }
+    /// Takes the erasable token bytes once; later calls return nil.
+    public func takeToken() -> SecretBytes? {
+        token.withLock { current in
+            let taken = current
+            current = nil
+            return taken
+        }
+    }
+    public func erase() {
+        token.withLock { current in
+            current?.erase()
+            current = nil
+        }
+    }
+    deinit { erase() }
+    private static func decodeBase64URL(_ input: String) -> [UInt8]? {
+        var standard = input.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        let remainder = standard.count % 4
+        if remainder == 1 { return nil }
+        if remainder > 0 { standard += String(repeating: "=", count: 4 - remainder) }
+        guard let data = Data(base64Encoded: standard) else { return nil }
+        return Array(data)
+    }
+}
+
 /// Reads the sealed `device.pair.begin` frame by byte ranges. Only the non-secret fields are decoded into
 /// values; the invitation token is re-encoded canonically (sorted object keys, no whitespace, scalars copied
 /// verbatim) straight from the sealed buffer into the invitation's own buffer.

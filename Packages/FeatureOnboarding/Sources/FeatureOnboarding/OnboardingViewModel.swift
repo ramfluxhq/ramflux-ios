@@ -7,18 +7,29 @@ import AppData
     public private(set) var state: OnboardingState
     private let repository: any OnboardingRepository
     private let nodes: any NodeRepository
+    private let pairing: any PairingRepository
     private let emit: @MainActor (OnboardingEvent) -> Void
+    private let now: @Sendable () -> Date
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var expiry: Task<Void, Never>?
     @ObservationIgnored private var network: Task<Void, Never>?
+    @ObservationIgnored private var linkPoll: Task<Void, Never>?
+    @ObservationIgnored private var pendingInvitation: PairingJoinInput?
+    @ObservationIgnored private var linkAccountID: String?
+    @ObservationIgnored private var linkConfirmedTranscript: String?
     /// How long the completion step follows networking, and how often it asks.
     @ObservationIgnored var networkWatch: (attempts: Int, interval: Duration) = (45, .seconds(2))
+    /// Polling cadence and busy-retry backoff during `device.pair.join`.
+    @ObservationIgnored var pairingPollInterval: Duration = .seconds(2)
+    @ObservationIgnored var pairingBusyRetryDelay: Duration = .milliseconds(500)
     @ObservationIgnored private var unresolvedConfirmation = false
     @ObservationIgnored private var generation: UInt64 = 0
     /// The state a cleanup returns to: the plain start, or the unlock step of a known account.
     @ObservationIgnored private let base: OnboardingState
-    public init(repository: any OnboardingRepository, nodes: any NodeRepository, state: OnboardingState = OnboardingState(), emit: @escaping @MainActor (OnboardingEvent) -> Void) {
-        self.repository = repository; self.nodes = nodes; self.state = state; self.base = state; self.emit = emit
+    public init(repository: any OnboardingRepository, nodes: any NodeRepository, pairing: any PairingRepository = UnavailablePairingRepository(),
+                state: OnboardingState = OnboardingState(), now: @escaping @Sendable () -> Date = Date.init,
+                emit: @escaping @MainActor (OnboardingEvent) -> Void) {
+        self.repository = repository; self.nodes = nodes; self.pairing = pairing; self.state = state; self.base = state; self.now = now; self.emit = emit
     }
     public func send(_ action: OnboardingAction) {
         switch action {
@@ -51,8 +62,51 @@ import AppData
         case .recover: state.creatingAccount = false; state.stage = .recover
         case .restoreBackup: if !state.recoveryAccountFixed { emit(.restoreBackup) }
         case .link:
+            resetLinkState()
+            state.creatingAccount = false; state.unlockingSavedAccount = false
             state.stage = .link
-            state.failure = .unavailableResource("onboarding.failure.pairingUnavailable")
+        case .linkDeviceNameChanged(let value):
+            if case .enterInvitation = state.link.step { state.link.deviceName = String(value.prefix(128)) }
+        case .linkInvitationChanged(let value):
+            if case .enterInvitation = state.link.step { state.link.invitationCode = String(value.prefix(PairingJoinInput.maxTokenBytes)) }
+        case .linkContinueInvitation:
+            guard state.stage == .link, case .enterInvitation = state.link.step else { return }
+            guard let name = NativePairingRepository.validName(state.link.deviceName) else { state.failure = .pairing(.deviceName); return }
+            switch PairingJoinInput.parse(state.link.invitationCode, now: now()) {
+            case .failure(let issue): state.failure = .pairing(issue)
+            case .success(let parsed):
+                pendingInvitation?.erase()
+                pendingInvitation = parsed
+                state.link.deviceName = name
+                state.link.invitationCode = ""
+                state.link.step = .setAccountCode
+            }
+        case .linkSymbolsMatch(let matches):
+            guard state.stage == .link, case .compare(let shown) = state.link.step, let accountID = linkAccountID else { return }
+            stopLinkPolling()
+            let delay = pairingBusyRetryDelay
+            run { [pairing] in
+                var result = await pairing.confirm(account: accountID, shown: shown, matches: matches, operationID: UUID().uuidString)
+                if case .failure(.pairing(.busy)) = result, !Task.isCancelled {
+                    try? await Task.sleep(for: delay)
+                    if !Task.isCancelled {
+                        result = await pairing.confirm(account: accountID, shown: shown, matches: matches, operationID: UUID().uuidString)
+                    }
+                }
+                return .linkUpdated(result, confirmedTranscript: matches ? shown.transcriptHash : nil)
+            }
+        case .linkCancel:
+            guard state.stage == .link else { return }
+            if case .waiting(let progress) = state.link.step, progress.isFinalizing { return }
+            stopLinkPolling()
+            if let accountID = linkAccountID, let operation = state.link.operation {
+                run { [pairing] in .linkCancelled(await pairing.cancel(account: accountID, operation: operation, operationID: UUID().uuidString)) }
+            } else {
+                resetLinkState()
+            }
+        case .linkRestart:
+            guard state.stage == .link else { return }
+            resetLinkState()
         case .customNode: state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.builtinPin = nil; state.stage = .address
         case .builtinNode(let address):
             guard let node = state.builtinNodes.first(where: { $0.address == address }), let normalized = try? NodeAddress(node.address) else { return }
@@ -123,7 +177,15 @@ import AppData
             guard !state.confirmationConsumed else { input.erase(); return }
             // A code the SDK would refuse must not spend the single-attempt confirmation.
             if let issue = input.accountCodeIssue { input.erase(); state.failure = .accountCode(issue); return }
-            if state.unlockingSavedAccount {
+            if state.stage == .link {
+                guard case .setAccountCode = state.link.step, let invitation = pendingInvitation else { input.erase(); state.failure = .invalidInput; return }
+                pendingInvitation = nil
+                let accountID = "acct-" + UUID().uuidString.lowercased()
+                let deviceName = state.link.deviceName
+                linkAccountID = accountID; linkConfirmedTranscript = nil
+                state.link.step = .joining
+                run { [pairing] in .linkJoined(await pairing.join(account: accountID, invitation: invitation, submission: input, deviceName: deviceName, operationID: UUID().uuidString)) }
+            } else if state.unlockingSavedAccount {
                 guard !state.recoveryAccount.isEmpty else { input.erase(); state.failure = .invalidInput; return }
                 let id = state.recoveryAccount
                 run { [repository] in .confirmed(await repository.unlock(accountID: id, submission: input)) }
@@ -147,6 +209,9 @@ import AppData
         case recovery(RepositoryResult<CeremonyMetadata>), confirmed(RepositoryResult<AccountRecord>)
         /// A new recovery ceremony started after a wrong phrase, while the form and its refusal line stay on screen.
         case recoveryRestarted(RepositoryResult<CeremonyMetadata>)
+        case linkJoined(RepositoryResult<PairingProgress>)
+        case linkUpdated(RepositoryResult<PairingProgress>, confirmedTranscript: String?)
+        case linkCancelled(RepositoryResult<PairingProgress>)
     }
     private func run(_ operation: @escaping @Sendable () async -> Completion) {
         generation &+= 1; let epoch = generation; state.busy = true
@@ -198,6 +263,17 @@ import AppData
             if account.networking != .live { watchNetwork(account) }
         case .confirmed(.failure(let error)) where state.stage == .recover && error != .outcomeUnknown:
             recoveryRefused(error)
+        case .linkJoined(.success(let progress)):
+            applyLinkProgress(progress)
+        case .linkJoined(.failure(let error)):
+            failLink(error)
+        case .linkUpdated(.success(let progress), let confirmed):
+            if let confirmed { linkConfirmedTranscript = confirmed }
+            applyLinkProgress(progress)
+        case .linkUpdated(.failure(let error), _):
+            failLink(error)
+        case .linkCancelled:
+            resetLinkState()
         case .nodes(.failure(let error)), .node(.failure(let error)), .saved(.failure(let error), _), .defaultSet(.failure(let error)), .began(.failure(let error)), .display(.failure(let error)), .challenge(.failure(let error)), .recovery(.failure(let error)), .confirmed(.failure(let error)):
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
             if state.stage == .verifying { state.stage = .connectionFailed }
@@ -253,14 +329,85 @@ import AppData
     }
     /// Test barrier for the networking watch.
     func settleNetwork() async { await network?.value }
+    /// Test barrier for the pairing join status poll.
+    func settleLinkPoll() async { await linkPoll?.value }
+    private func applyLinkProgress(_ progress: PairingProgress) {
+        guard state.stage == .link else { return }
+        if progress.phase == .completed {
+            stopLinkPolling()
+            let accountID = linkAccountID ?? ""
+            let displayName = progress.peerName.flatMap { NativePairingRepository.validName($0) } ?? state.link.deviceName
+            let account = AccountRecord(id: accountID, displayName: displayName, isLocked: false, networking: .networkingPending)
+            state.completedAccount = account
+            state.stage = .complete
+            watchNetwork(account)
+            return
+        }
+        if progress.phase.isTerminal {
+            stopLinkPolling()
+            state.link.step = .failed(progress)
+            if let result = progress.result, let issue = PairingIssue.sdk(result) { state.failure = .pairing(issue) }
+            return
+        }
+        if progress.canCompare && progress.transcriptHash != linkConfirmedTranscript {
+            state.link.step = .compare(progress)
+        } else {
+            state.link.step = .waiting(progress)
+        }
+        scheduleLinkPoll()
+    }
+    private func failLink(_ failure: AppFailure) {
+        state.failure = failure
+        if case .joining = state.link.step {
+            stopLinkPolling(); state.link.step = .failed(nil); return
+        }
+        if case .pairing(let issue) = failure, issue != .busy, issue != .comparisonChanged, issue != .publicationPending, issue != .deviceName {
+            stopLinkPolling(); state.link.step = .failed(nil); return
+        }
+        if state.link.operation != nil { scheduleLinkPoll() }
+    }
+    private func scheduleLinkPoll() {
+        guard state.stage == .link, let accountID = linkAccountID, let operation = state.link.operation else { return }
+        linkPoll?.cancel()
+        let epoch = generation, interval = pairingPollInterval
+        linkPoll = Task { [weak self, pairing] in
+            try? await Task.sleep(for: interval)
+            guard !Task.isCancelled, let self, self.generation == epoch, !self.state.busy,
+                  self.state.stage == .link, self.state.link.operation == operation else { return }
+            let result = await pairing.status(account: accountID, operation: operation)
+            guard !Task.isCancelled, self.generation == epoch, !self.state.busy, self.state.stage == .link else { return }
+            switch result {
+            case .success(let progress): self.state.failure = nil; self.applyLinkProgress(progress)
+            case .failure(let failure): self.failLink(failure)
+            }
+        }
+    }
+    private func stopLinkPolling() { linkPoll?.cancel(); linkPoll = nil }
+    private func resetLinkState() {
+        stopLinkPolling()
+        pendingInvitation?.erase(); pendingInvitation = nil
+        linkAccountID = nil; linkConfirmedTranscript = nil
+        state.link = LinkJoinState()
+    }
     private func cleanup(dismiss: Bool) {
         network?.cancel(); network = nil
+        stopLinkPolling()
+        pendingInvitation?.erase(); pendingInvitation = nil
+        let cancelLink: (account: String, operation: PairingOperation)? = {
+            guard state.stage == .link, let accountID = linkAccountID, let operation = state.link.operation else { return nil }
+            if case .waiting(let progress) = state.link.step, progress.isFinalizing { return nil }
+            return (accountID, operation)
+        }()
+        linkAccountID = nil; linkConfirmedTranscript = nil
         generation &+= 1; let epoch = generation
         emit(.revokeRecovery); expiry?.cancel(); expiry = nil
         let previous = work; previous?.cancel()
         state = base; state.busy = true
-        work = Task { [weak self, repository] in
+        work = Task { [weak self, repository, pairing] in
             await previous?.value
+            if let cancelLink {
+                _ = await pairing.cancel(account: cancelLink.account, operation: cancelLink.operation, operationID: UUID().uuidString)
+            }
             let result = await repository.cancel()
             let unresolved = await repository.confirmationUnresolved()
             guard let self, self.generation == epoch else { return }
@@ -273,5 +420,5 @@ import AppData
         }
     }
     public func settle() async { await work?.value }
-    deinit { work?.cancel(); expiry?.cancel(); network?.cancel() }
+    deinit { work?.cancel(); expiry?.cancel(); network?.cancel(); linkPoll?.cancel(); pendingInvitation?.erase() }
 }

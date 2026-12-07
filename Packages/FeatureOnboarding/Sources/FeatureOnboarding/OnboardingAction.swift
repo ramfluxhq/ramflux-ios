@@ -19,6 +19,14 @@ public enum OnboardingAction: Equatable, Sendable, CustomStringConvertible, Cust
     case enterOperatorKey(nodeID: String)
     /// A node from the build's built-in list: its address and operator key are filled in and its identity is checked.
     case builtinNode(String)
-    public var description: String { switch self { case .submit: "submit"; default: "OnboardingAction" } }
+    /// Joining an existing account (`device.pair.join`): device name, pasted invitation code, SAS confirmation, cancel, restart.
+    case linkDeviceNameChanged(String), linkInvitationChanged(String), linkContinueInvitation, linkSymbolsMatch(Bool), linkCancel, linkRestart
+    public var description: String {
+        switch self {
+        case .submit: "submit"
+        case .linkInvitationChanged: "linkInvitationChanged"
+        default: "OnboardingAction"
+        }
+    }
     public var debugDescription: String { description }
 }

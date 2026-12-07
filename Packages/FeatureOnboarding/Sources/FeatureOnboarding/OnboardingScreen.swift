@@ -97,6 +97,7 @@ public struct OnboardingScreen: View {
         } footer: {
             VStack(spacing: KitMetrics.headerGap) {
                 KitButton(copy("onboarding.create.title"), action: { onAction(.create) }, enabled: !state.busy, tag: "s18-create")
+                KitButton(copy("onboarding.link.title"), action: { onAction(.link) }, kind: .secondary, enabled: !state.busy, tag: "s18-link")
                 KitButton(copy("onboarding.s18.existing"), action: { onAction(.existingAccount) }, kind: .secondary, enabled: !state.busy, tag: "s18-existing")
                 KitButton(copy("onboarding.s18.recover"), action: { onAction(.recover) }, kind: .text, enabled: !state.busy, tag: "s18-recover")
             }
@@ -509,8 +510,7 @@ public struct OnboardingScreen: View {
                 }
             }
         case .link:
-            KitStatusHero(icon: "link", tag: "onboarding-link")
-            Text(copy("onboarding.link.unavailable")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+            linkContent
         case .verifying, .restoring, .saving: ProgressView(state.stage.title(locale: locale))
         case .connectionFailed, .verificationFailed, .saveFailed, .configuration, .offline:
             KitTipBar(copy("onboarding.connection.preserved"), icon: "info", tag: "onboarding-connection-preserved")
@@ -544,6 +544,7 @@ public struct OnboardingScreen: View {
         case .confirmPhrase: primary(copy("onboarding.stage.localUnlock"), .continueUnlock)
         case .recover: if state.metadata == nil { KitButton(copy("onboarding.continue"), action: { onAction(.beginRecovery) }, enabled: !state.busy, tag: "onboarding-recover-continue") }
         case .complete: primary(copy("onboarding.complete.continue"), .done)
+        case .link: linkFooter
         case .connectionFailed, .verificationFailed, .saveFailed, .configuration, .offline: primary(copy("onboarding.connection.editAddress"), .customNode)
         default: EmptyView()
         }
@@ -691,6 +692,115 @@ public struct OnboardingScreen: View {
     }
     private func secondary(_ title: String, _ action: OnboardingAction) -> some View {
         KitButton(title, action: { onAction(action) }, kind: .secondary, enabled: !state.busy, tag: title)
+    }
+
+    // MARK: Link existing account (`device.pair.join`)
+
+    @ViewBuilder private var linkContent: some View {
+        switch state.link.step {
+        case .enterInvitation:
+            Text(copy("onboarding.link.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            KitTextField(
+                value: Binding(get: { state.link.deviceName }, set: { onAction(.linkDeviceNameChanged($0)) }),
+                label: copy("onboarding.link.deviceName"),
+                enabled: !state.busy,
+                tag: "onboarding-link-device-name"
+            )
+            KitTextField(
+                value: Binding(get: { state.link.invitationCode }, set: { onAction(.linkInvitationChanged($0)) }),
+                label: copy("onboarding.link.codeField"),
+                note: copy("onboarding.link.codeNote"),
+                enabled: !state.busy,
+                tag: "onboarding-link-code"
+            )
+            .rfAddressInput()
+            #if os(iOS)
+            KitButton(copy("onboarding.link.paste"), action: {
+                if let pasted = UIPasteboard.general.string { onAction(.linkInvitationChanged(pasted)) }
+            }, kind: .secondary, size: .compact, enabled: !state.busy, tag: "onboarding-link-paste")
+            #endif
+        case .setAccountCode:
+            Text(copy("onboarding.link.accountCode.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            #if os(iOS)
+            SecureOnboardingForm(
+                steps: [
+                    RFSecureEntryStep(
+                        title: copy("onboarding.stage.localUnlock"),
+                        fields: [
+                            RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.new"), kind: .accountCode),
+                            RFSecureEntryField(id: "passphraseRepeat", label: copy("onboarding.accountCode.repeat"), kind: .accountCode, repeats: "passphrase"),
+                        ],
+                        helper: copy("onboarding.accountCode.helper"),
+                        actionLabel: copy("onboarding.link.joinAction")
+                    ),
+                ],
+                accountCode: .new,
+                enabled: !state.busy,
+                mismatchMessage: copy("onboarding.accountCode.mismatch")
+            ) { onAction(.submit($0)) }
+            #else
+            Text(copy("common.secureInput.hostRequired"))
+            #endif
+        case .joining:
+            ProgressView(copy("onboarding.link.joining"))
+        case .compare(let progress):
+            Text(copy("onboarding.link.compare.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let indices = progress.emoji {
+                linkSymbolsGrid(indices)
+            }
+        case .waiting(let progress):
+            ProgressView(copy(progress.isFinalizing ? "onboarding.link.installing" : "onboarding.link.waitingApproval"))
+        case .failed:
+            KitStatusHero(icon: "link", tag: "onboarding-link-failed")
+        }
+    }
+
+    @ViewBuilder private var linkFooter: some View {
+        switch state.link.step {
+        case .enterInvitation:
+            let ready = !state.busy
+                && !state.link.invitationCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && !state.link.deviceName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            KitButton(copy("onboarding.continue"), action: { onAction(.linkContinueInvitation) }, enabled: ready, tag: "onboarding-link-continue")
+        case .setAccountCode:
+            KitButton(copy("onboarding.link.restart"), action: { onAction(.linkRestart) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-restart")
+        case .joining:
+            EmptyView()
+        case .compare:
+            VStack(spacing: KitMetrics.headerGap) {
+                KitButton(copy("onboarding.link.compare.match"), action: { onAction(.linkSymbolsMatch(true)) }, enabled: !state.busy, loading: state.busy, tag: "onboarding-link-match")
+                KitButton(copy("onboarding.link.compare.mismatch"), action: { onAction(.linkSymbolsMatch(false)) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-mismatch")
+            }
+        case .waiting(let progress):
+            if !progress.isFinalizing {
+                KitButton(copy("onboarding.link.cancel"), action: { onAction(.linkCancel) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-cancel")
+            }
+        case .failed:
+            KitButton(copy("onboarding.link.tryAgain"), action: { onAction(.linkRestart) }, enabled: !state.busy, tag: "onboarding-link-retry")
+        }
+    }
+
+    private func linkSymbolsGrid(_ indices: [Int]) -> some View {
+        let entries = indices.compactMap { PairingSymbols.entry($0) }
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 8)], spacing: 10) {
+            ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
+                VStack(spacing: 4) {
+                    Text(verbatim: entry.glyph).font(.title2)
+                    Text(verbatim: entry.numberText).rfFont(.caption).monospacedDigit().foregroundStyle(theme.secondary)
+                }
+                .frame(minWidth: 44, minHeight: 52)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: entry.accessibilityLabel))
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .padding(theme.gap)
+        .frame(maxWidth: .infinity)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_md))
+        .accessibilityIdentifier("onboarding-link-symbols")
     }
 }
 

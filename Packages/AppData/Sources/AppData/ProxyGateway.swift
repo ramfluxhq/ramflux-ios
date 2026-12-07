@@ -50,6 +50,15 @@ struct ProxyGateway: Sendable {
         guard frame["ok"] == .bool(true), let body = frame["body"] else { throw AppFailure.outcomeUnknown }
         return body
     }
+    /// Attended secret request/response (`device.pair.join` only): carries the invitation token as a secret field
+    /// and answers the SDK's account-code `setup` / `unlock` prompt through `credentials`.
+    func callAttendedSecret(_ operation: SDKOperation, account: String, body: JSONValue, operationID: String,
+                            secrets: [String: SecretField], credentials: @escaping CredentialAsk) async throws -> JSONValue {
+        let ctx = try context(operation, account: account, operationID: operationID, deadline: Self.attendedDeadlineMilliseconds)
+        let frame = try await proxy.performAttendedSecretRequestResponse(operation, context: ctx, body: body, secrets: secrets, credentials: credentials)
+        do { return try Self.body(frame) }
+        catch { throw AppFailure.outcomeUnknown }
+    }
     /// 60 s for the account code plus the configure itself.
     static let attendedDeadlineMilliseconds: UInt64 = 90_000
     static func body(_ value: SecretBytes) throws -> JSONValue {
