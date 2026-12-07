@@ -185,9 +185,14 @@ import FeatureChat
             switch result {
             case .success:
                 let removedID = self.state.pendingChange?.change == .remove ? self.state.pendingChange?.contact.id : nil
+                let decidedRequest = self.state.pending != nil
                 self.state.unknownMutation = false; self.state.pendingMutation = nil; self.state.pending = nil; self.state.pendingChange = nil; self.state.principal = ""
                 self.state.usernameLookup = nil
                 if self.state.mode == .add { self.state.mode = .contacts }
+                if decidedRequest, case .request = self.state.mode {
+                    self.state.selectedRequest = nil
+                    self.state.mode = .strangers
+                }
                 if let removedID {
                     self.state.avatars[removedID] = nil
                     Task { [avatars = self.avatars, account = self.account] in await avatars.evict(account: account, contact: removedID) }

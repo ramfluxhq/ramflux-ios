@@ -64,6 +64,17 @@ private actor ContactsFake: ContactsRepository {
         model.send(.confirmDecision); await model.settle(); #expect(await fake.decisions == ["incoming:decline"])
         model.send(.disappeared); #expect(model.state.requests.isEmpty)
     }
+    @Test func acceptingRequestInDetailModeReturnsToStrangers() async {
+        let fake = ContactsFake(); let model = ContactsViewModel(repository: fake, account: "a", emit: { _ in })
+        model.send(.mode(.strangers)); await model.settle()
+        model.send(.mode(.request("incoming")))
+        #expect(model.state.mode == .request("incoming") && model.state.selectedRequest?.id == "incoming")
+        model.send(.requestDecision("incoming", .accept))
+        model.send(.confirmDecision); await model.settle()
+        #expect(await fake.decisions == ["incoming:accept"])
+        #expect(model.state.mode == .strangers && model.state.selectedRequest == nil)
+        model.send(.disappeared)
+    }
     @Test func unknownMutationPreventsFreshMutationAndUnsupportedReplyNeverAccepts() async {
         let fake = ContactsFake(); let model = ContactsViewModel(repository: fake, account: "a", emit: { _ in })
         model.send(.refresh); await model.settle(); model.send(.unavailable(.replyWithoutAcceptance)); #expect(await fake.decisions.isEmpty)

@@ -101,7 +101,7 @@ import Push
     private func retireAccountScreens() {
         inbox?.2.send(.disappeared); inbox = nil
         currentChat?.3.send(.disappeared); currentChat = nil
-        currentContacts?.2.send(.disappeared); currentContacts = nil
+        contactsPages.values.forEach { $0.send(.disappeared) }; contactsPages = [:]; contactsAccount = nil
         for module in mlsModules.values { module.stop(); module.reset() }; mlsModules = [:]
         currentCalls?.3.send(.disappeared); currentCalls = nil
         currentAgents?.1.send(.disappeared); currentAgents = nil
@@ -237,7 +237,8 @@ import Push
     /// The accounts whose feature coordinators are kept in memory (inbox, chat, contacts, groups, calls, agents, tasks and
     /// settings pages).
     var accountsWithScreens: Set<String> {
-        var accounts = Set([inbox?.0, currentChat?.0, currentContacts?.0, currentCalls?.0, currentAgents?.0, currentTasks?.0].compactMap { $0 })
+        var accounts = Set([inbox?.0, currentChat?.0, currentCalls?.0, currentAgents?.0, currentTasks?.0].compactMap { $0 })
+        if !contactsPages.isEmpty, let contactsAccount { accounts.insert(contactsAccount) }
         accounts.formUnion(mlsModules.keys)
         if !settingsPages.isEmpty, let settingsAccount { accounts.insert(settingsAccount) }
         return accounts
@@ -297,12 +298,17 @@ import Push
         guard let currentChat, currentChat.0 == account, currentChat.1 == conversation else { return nil }
         return currentChat.3
     }
-    @ObservationIgnored private var currentContacts: (String, ContactsMode, ContactsCoordinator)?
+    @ObservationIgnored private var contactsPages: [ContactsMode: ContactsCoordinator] = [:]
+    @ObservationIgnored private var contactsAccount: String?
     func contacts(account: String, mode: ContactsMode) -> ContactsCoordinator {
-        if let currentContacts, currentContacts.0 == account, currentContacts.1 == mode { return currentContacts.2 }
-        currentContacts?.2.send(.disappeared)
+        if contactsAccount != account {
+            contactsPages.values.forEach { $0.send(.disappeared) }
+            contactsPages = [:]
+            contactsAccount = account
+        }
+        if let existing = contactsPages[mode] { return existing }
         let coordinator = ContactsCoordinator(repository: repositories.contacts, identity: repositories.identity, avatars: repositories.avatars, account: account, mode: mode) { [weak self] route in self?.shell.send(.open(route)) }
-        currentContacts = (account, mode, coordinator); return coordinator
+        contactsPages[mode] = coordinator; return coordinator
     }
     /// One MLS group session per account: it owns the join, send and timeline records, so they outlive every view. Lock
     /// and removal clear it; it refuses writes until the account is admitted again after the unlock.
@@ -488,7 +494,7 @@ import Push
     private func reloadScreensAfterAppLock() {
         inbox?.2.send(.refresh)
         currentChat?.3.send(.refresh)
-        currentContacts?.2.send(.refresh)
+        contactsPages.values.forEach { $0.send(.refresh) }
         for module in mlsModules.values { module.refresh() }
         currentCalls?.3.send(.refresh)
         currentAgents?.1.send(.retry)

@@ -202,7 +202,7 @@ public struct ContactsScreen: View {
             pagingFooter
         case .request(let id):
             if let request = state.selectedRequest, request.id == id { requestDetails(request) }
-            else { Text(FeatureContactsStrings.text("contacts.request.missing", locale: locale)) }
+            else if !state.loading { Text(FeatureContactsStrings.text("contacts.request.missing", locale: locale)) }
         case .profile(let id):
             if let contact = state.selected, contact.id == id {
                 HStack(spacing: theme.gap) {
@@ -218,7 +218,7 @@ public struct ContactsScreen: View {
                 }
                 IdentityEncryptionSection(panel: state.identity, showsSecurity: false, onReview: { onAction(.identityReview) })
                 changeButtons(contact)
-            } else { Text(FeatureContactsStrings.text("contacts.profile.missing", locale: locale)) }
+            } else if !state.loading { Text(FeatureContactsStrings.text("contacts.profile.missing", locale: locale)) }
         }
     }
     @ViewBuilder private func changeButtons(_ contact: ContactRecord) -> some View {

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Contacts profile navigation & stranger-request accept/decline dismissal fix (`AppComposition`, `FeatureContacts`) (iOS):
+  - Replaced single `currentContacts` cache in `AppComposition` with per-mode `contactsPages: [ContactsMode: ContactsCoordinator]` so pushing `.profile(id)` over `.contacts` no longer sends `.disappeared` and wipes `state.selected` on SwiftUI stack rebuilds, and hid `contacts.profile.missing` / `contacts.request.missing` while `state.loading` is active.
+  - Returned `ContactsViewModel` from `.request(id)` back to `.strangers` (clearing `selectedRequest`) automatically after `Accept` or `Decline` succeeds.
 - Sign-out confirmation name & sheet dismissal fix (`FeatureSettings`, `AppData`, `AppComposition`) (iOS):
   - Populated `SettingsSnapshot.displayName` from `account.status`, synced cached Settings coordinators' `AccountRecord` via `SettingsViewModel.updateAccount`, and resolved the real account display name in the Sign out and Remove local confirmation sheets instead of falling back to generic `"Account"`.
   - Cleared `state.confirmingSignOut` on successful sign-out in `SettingsViewModel.dispatch` and retired cached Settings coordinators on `.locked` in `AppComposition` so the confirmation sheet dismisses and navigation returns cleanly to the lock/account-picker screen.
