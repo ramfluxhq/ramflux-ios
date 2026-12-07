@@ -388,7 +388,8 @@ public struct SettingsScreen: View {
             VStack(alignment: .leading, spacing: theme.gap) {
                 Text(copy("settings.account.signOut.confirm.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
                 if let account = state.snapshot.accountID {
-                    let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
+                    let displayName = (state.account?.displayName.isEmpty == false ? state.account?.displayName : nil) ?? state.snapshot.displayName ?? ""
+                    let record = AccountRecord(id: account, displayName: displayName, isLocked: state.account?.isLocked ?? false)
                     KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-sign-out-account")
                 }
                 Text(copy("settings.account.signOut.confirm.fact")).foregroundStyle(theme.secondary)
@@ -402,7 +403,8 @@ public struct SettingsScreen: View {
                     confirmTag: "confirm-recover-networking", cancelTag: "cancel-recover-networking", confirm: { onAction(.confirmRecoverNetworking) }, cancel: { onAction(.dismissModal) })
             }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-recover-networking-confirm")
         case .removeLocal(let account):
-            let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
+            let displayName = (state.account?.displayName.isEmpty == false ? state.account?.displayName : nil) ?? state.snapshot.displayName ?? ""
+            let record = AccountRecord(id: account, displayName: displayName, isLocked: state.account?.isLocked ?? false)
             // The same confirmation as on the lock page (title, account row, body, "I understand", Remove, Cancel focused).
             Text(copy("settings.account.removeLocal.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
             KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-remove-account")

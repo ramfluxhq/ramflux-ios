@@ -42,6 +42,11 @@ import RamfluxCore
         self.repository = repository; self.nodes = nodes; self.preferences = preferences; self.avatars = avatars; self.account = account; self.state = state; self.emit = emit
         self.state.accountOpen = account != nil
     }
+    /// Syncs the account record (e.g. display name) when the shell's account list refreshes after the page opened.
+    public func updateAccount(_ record: AccountRecord?) {
+        guard let record, record.id == account else { return }
+        if state.account != record { state.account = record }
+    }
     public func send(_ action: SettingsAction) {
         switch action {
         case .appeared, .refresh:
@@ -374,7 +379,7 @@ import RamfluxCore
             self.state.busy = false; self.state.pendingMutation = pending; self.state.unknownMutation = pending != nil
             switch result {
             case .success:
-                self.state.pendingRevoke = nil; self.state.confirmingRemoval = false; self.state.removalAcknowledged = false
+                self.state.pendingRevoke = nil; self.state.confirmingSignOut = false; self.state.confirmingRemoval = false; self.state.removalAcknowledged = false
                 if attempt.change == .removeLocal { self.emit(.removed(removedName)) }
                 else if [.lock, .signOut].contains(attempt.change) { self.emit(.locked) } else { self.refresh() }
             case .failure(let failure): self.state.failure = failure; self.state.unknownMutation = pending != nil || failure == .outcomeUnknown || failure == .offline

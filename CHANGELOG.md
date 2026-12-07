@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Sign-out confirmation name & sheet dismissal fix (`FeatureSettings`, `AppData`, `AppComposition`) (iOS):
+  - Populated `SettingsSnapshot.displayName` from `account.status`, synced cached Settings coordinators' `AccountRecord` via `SettingsViewModel.updateAccount`, and resolved the real account display name in the Sign out and Remove local confirmation sheets instead of falling back to generic `"Account"`.
+  - Cleared `state.confirmingSignOut` on successful sign-out in `SettingsViewModel.dispatch` and retired cached Settings coordinators on `.locked` in `AppComposition` so the confirmation sheet dismisses and navigation returns cleanly to the lock/account-picker screen.
 - Link existing account (`device.pair.join`) onboarding flow, `Busy` ceremony resume/cancel, `vd2` username-directory pin defaults, and Agent DM call-button guard (iOS):
   - Configured the public `vd2` username-directory trust pin defaults in `project.yml` (`RAMFLUX_USERNAME_DIRECTORY_{URL,ID,PUBLIC_KEY,GENERATION}`, overridable per build) and hid/blocked Voice and Video Call actions in `ChatScreen` / `ChatViewModel` for `headless_ai` Agent DMs (`state.peerIsAgent`).
   - Added `PairingOperationStore` in `FeatureSettings` (`PairingViewModel`) to persist public `(operation_id, generation)` per account so reopening `PairingScreen` or hitting `Busy` resumes or cancels an interrupted ceremony cleanly, and added `.outcomeUnknown` / `Busy` recovery via `device.pair.status` polling in `PairingRepository.join` and `OnboardingViewModel`.

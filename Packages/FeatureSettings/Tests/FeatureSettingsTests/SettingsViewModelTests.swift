@@ -8,7 +8,16 @@ import AppData
 private actor SettingsFake: SettingsRepository {
     private(set) var revoked: [String] = []
     let unknown: Bool
-    init(unknown: Bool = false) { self.unknown = unknown }
+    let allowSignOut: Bool
+    init(unknown: Bool = false, allowSignOut: Bool = false) { self.unknown = unknown; self.allowSignOut = allowSignOut }
+    func mutate(account: String?, change: SettingsMutation, operationID: String) async -> RepositoryResult<Void> {
+        switch change {
+        case .signOut where allowSignOut: return .success(())
+        case .revoke(let device): guard let account else { return .failure(.invalidInput) }; return await revoke(account: account, device: device, operationID: operationID)
+        case .lock: guard let account else { return .failure(.invalidInput) }; return await lock(account: account)
+        default: return .failure(.unsupported)
+        }
+    }
     func snapshot(account: String?) -> RepositoryResult<SettingsSnapshot> { .success(SettingsSnapshot(accountID: account)) }
     func revoke(account: String, device: DeviceRecord, operationID: String) -> RepositoryResult<Void> { revoked.append(device.id); return unknown ? .failure(.outcomeUnknown) : .success(()) }
     private(set) var locks = 0
@@ -103,6 +112,17 @@ private actor SettingsFake: SettingsRepository {
         vm.send(.signOut); await vm.settle(); #expect(vm.state.failure == nil); #expect(events.isEmpty)
         // Confirmed: the change reaches the repository (the fake refuses it, which proves it was dispatched).
         vm.send(.requestSignOut); vm.send(.signOut); await vm.settle(); #expect(vm.state.failure == .unsupported)
+
+        // Successful sign out closes the confirmation sheet and emits `.locked`.
+        var successEvents: [SettingsEvent] = []
+        let okVM = SettingsViewModel(repository: SettingsFake(allowSignOut: true), nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+                                     account: "account", state: SettingsState(), emit: { successEvents.append($0) })
+        okVM.updateAccount(AccountRecord(id: "account", displayName: "E2EUserA", isLocked: false))
+        #expect(okVM.state.account?.displayName == "E2EUserA")
+        okVM.send(.requestSignOut); #expect(okVM.state.confirmingSignOut)
+        okVM.send(.signOut); await okVM.settle()
+        #expect(!okVM.state.confirmingSignOut)
+        #expect(successEvents == [.locked])
         let english = Locale(identifier: "en")
         #expect(FeatureSettingsStrings.text("settings.account.signOut.confirm.title", locale: english) == "Sign out of this account?")
     }

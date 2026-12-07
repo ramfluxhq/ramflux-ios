@@ -375,13 +375,21 @@ import Push
         }
         // Pages popped off the path are released; the rest keep their coordinator.
         for (open, page) in settingsPages where open != route && !shell.path.contains(open) { retireSettings(page); settingsPages[open] = nil }
-        if let page = settingsPages[route] { return page }
         let owner = account ?? settingsAccount
+        let accountRecord = shell.viewModel.state.session.accounts.first { $0.id == owner }
+        if let page = settingsPages[route] {
+            page.viewModel.updateAccount(accountRecord)
+            return page
+        }
         let coordinator = SettingsCoordinator(repository: repositories.settings, backup: repositories.backup, pairing: repositories.pairing, nodes: repositories.nodes,
-            preferences: repositories.preferences, avatars: repositories.avatars, account: owner, accountRecord: shell.viewModel.state.session.accounts.first { $0.id == owner }, route: route) { [weak self] event in
+            preferences: repositories.preferences, avatars: repositories.avatars, account: owner, accountRecord: accountRecord, route: route) { [weak self] event in
             switch event {
             case .navigate(let route): self?.shell.send(.open(route))
-            case .locked: self?.accountLocked(); self?.shell.path = []; self?.shell.send(.retry)
+            case .locked:
+                self?.settingsPages.values.forEach { self?.retireSettings($0) }
+                self?.settingsPages = [:]
+                self?.settingsAccount = nil
+                self?.accountLocked(); self?.shell.path = []; self?.shell.send(.retry)
             case .appearanceChanged(let mode): self?.appearance = mode
             case .appLockChanged(let enabled): Task { [session = self?.repositories.session] in await session?.appLockConfigured(enabled: enabled) }
             case .restored: self?.shell.path = []; self?.shell.send(.retry)

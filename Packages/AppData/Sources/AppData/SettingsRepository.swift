@@ -4,6 +4,7 @@ import Foundation
 import RamfluxCore
 public struct SettingsSnapshot: Equatable, Sendable {
     public let accountID: String?
+    public let displayName: String?
     public let networking: AccountNetworking?
     public let devices: [DeviceRecord]
     public let nodes: [NodeRecord]
@@ -16,9 +17,9 @@ public struct SettingsSnapshot: Equatable, Sendable {
     public let localDeviceAuthorized: Bool?
     /// The account was restored here and waits for its node: the recovery ceremony is the way to reconnect it.
     public var needsNetworkingRecovery: Bool { accountID != nil && networking == .networkingPending && localDeviceAuthorized == false }
-    public init(accountID: String? = nil, networking: AccountNetworking? = nil, devices: [DeviceRecord] = [], nodes: [NodeRecord] = [], retentionSeconds: Int64? = nil, requestPolicy: String? = nil, nodesWithheldByAppLock: Bool = false,
+    public init(accountID: String? = nil, displayName: String? = nil, networking: AccountNetworking? = nil, devices: [DeviceRecord] = [], nodes: [NodeRecord] = [], retentionSeconds: Int64? = nil, requestPolicy: String? = nil, nodesWithheldByAppLock: Bool = false,
                 localDeviceAuthorized: Bool? = nil) {
-        self.accountID = accountID; self.networking = networking; self.devices = devices; self.nodes = nodes; self.retentionSeconds = retentionSeconds; self.requestPolicy = requestPolicy
+        self.accountID = accountID; self.displayName = displayName; self.networking = networking; self.devices = devices; self.nodes = nodes; self.retentionSeconds = retentionSeconds; self.requestPolicy = requestPolicy
         self.nodesWithheldByAppLock = nodesWithheldByAppLock; self.localDeviceAuthorized = localDeviceAuthorized
     }
 }
@@ -159,7 +160,7 @@ public struct NativeSettingsRepository: SettingsRepository {
                 return DeviceRecord(id: try ProxyGateway.text(row, "device_id"), isLocal: local, capabilities: capabilities)
             }
             guard Set(devices.map(\.id)).count == devices.count else { throw AppFailure.invalidData }
-            return .success(SettingsSnapshot(accountID: account, networking: status["networking"]?.string.flatMap(AccountNetworking.init(rawValue:)), devices: devices, nodes: savedNodes,
+            return .success(SettingsSnapshot(accountID: account, displayName: status["display_name"]?.string, networking: status["networking"]?.string.flatMap(AccountNetworking.init(rawValue:)), devices: devices, nodes: savedNodes,
                 retentionSeconds: ProxyGateway.integer(config["offline_retention_secs"]), requestPolicy: policy["contact_requests"]?.string, nodesWithheldByAppLock: withheld,
                 localDeviceAuthorized: status["local_device_authorized"]?.bool))
         } catch { return .failure(AppFailure.map(error)) }
