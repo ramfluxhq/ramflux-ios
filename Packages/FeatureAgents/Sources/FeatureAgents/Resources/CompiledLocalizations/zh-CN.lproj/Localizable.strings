@@ -14,12 +14,16 @@
 	<string>取消</string>
 	<key>agents.creation.approve</key>
 	<string>批准</string>
+	<key>agents.creation.confirm.summary</key>
+	<string>批准创建智能体</string>
 	<key>agents.creation.decline</key>
 	<string>拒绝</string>
 	<key>agents.creation.expires</key>
 	<string>过期时间</string>
 	<key>agents.creation.message</key>
 	<string>你的桌面端请求使用此账户创建智能体。请在请求过期前处理。</string>
+	<key>agents.creation.submitting</key>
+	<string>正在发送决定…</string>
 	<key>agents.creation.title</key>
 	<string>有智能体创建等待你处理</string>
 	<key>agents.desktop</key>

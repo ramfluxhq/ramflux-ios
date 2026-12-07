@@ -14,12 +14,16 @@
 	<string>キャンセル</string>
 	<key>agents.creation.approve</key>
 	<string>承認</string>
+	<key>agents.creation.confirm.summary</key>
+	<string>エージェントの作成を承認</string>
 	<key>agents.creation.decline</key>
 	<string>拒否</string>
 	<key>agents.creation.expires</key>
 	<string>有効期限</string>
 	<key>agents.creation.message</key>
 	<string>デスクトップが、このアカウントでのエージェント作成をリクエストしました。期限が切れる前にリクエストを確認してください。</string>
+	<key>agents.creation.submitting</key>
+	<string>決定を送信しています…</string>
 	<key>agents.creation.title</key>
 	<string>エージェントの作成が待機中です</string>
 	<key>agents.desktop</key>

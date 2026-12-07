@@ -14,12 +14,16 @@
 	<string>Cancel</string>
 	<key>agents.creation.approve</key>
 	<string>Approve</string>
+	<key>agents.creation.confirm.summary</key>
+	<string>Approve agent creation</string>
 	<key>agents.creation.decline</key>
 	<string>Decline</string>
 	<key>agents.creation.expires</key>
 	<string>Expires</string>
 	<key>agents.creation.message</key>
 	<string>Your desktop asked to create an agent with this account. Review the request before it expires.</string>
+	<key>agents.creation.submitting</key>
+	<string>Sending decision…</string>
 	<key>agents.creation.title</key>
 	<string>Agent creation waiting for you</string>
 	<key>agents.desktop</key>

@@ -40,15 +40,17 @@ public struct AgentCreationRequest: Identifiable, Equatable, Sendable {
     /// Unix seconds.
     public let expiresAt: Int64?
     public let failureReason: String?
-    public init(id: String, state: String, agentAnchor: String?, expiresAt: Int64?, failureReason: String?) {
-        self.id = id; self.state = state; self.agentAnchor = agentAnchor; self.expiresAt = expiresAt; self.failureReason = failureReason
+    /// `register_plan_hash` of the frozen plan, repeated back to `agent.creation.decide`.
+    public let requestHash: String
+    public init(id: String, state: String, agentAnchor: String?, expiresAt: Int64?, failureReason: String?, requestHash: String = "") {
+        self.id = id; self.state = state; self.agentAnchor = agentAnchor; self.expiresAt = expiresAt; self.failureReason = failureReason; self.requestHash = requestHash
     }
 }
 /// Agent capabilities the pinned SDK does not offer to this phone.
 public enum AgentUnavailable: String, Equatable, Sendable, CaseIterable {
     /// `agent.access.set` needs the record's event identity as `base`; `agent.list`/`agent.get` do not return it.
     case access
-    /// `agent.creation.decide` needs `request_hash`, computed from the plan bytes by Rust code the C ABI does not expose.
+    /// `agent.creation.decide` requires `request_hash` from the pending creation status.
     case creationDecision
     /// The agent anchor is not a canonical root anchor (or is this account's own root), so no direct conversation id can be derived for it.
     case chat

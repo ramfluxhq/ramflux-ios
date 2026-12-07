@@ -12,6 +12,8 @@ public protocol AgentsRepository: Sendable {
     func delete(account: String, agent: String) async -> RepositoryResult<AgentRecord>
     /// The pending desktop-started creation, if any (`agent.operation.get` with an empty id).
     func pendingCreation(account: String) async -> RepositoryResult<AgentCreationRequest?>
+    /// Approves or declines a pending desktop-started agent creation (`agent.creation.decide`).
+    func decideCreation(account: String, requestID: String, requestHash: String, approved: Bool) async -> RepositoryResult<AgentCreationRequest>
     /// The direct conversation with an agent: the SDK's DM scope of this account's root
     /// (`account.status` `principal_commitment`) and the agent anchor, not the anchor itself.
     func chatConversation(account: String, agent: String) async -> RepositoryResult<String>
@@ -22,6 +24,9 @@ public protocol AgentsRepository: Sendable {
     func unavailable(_ capability: AgentUnavailable) -> AppFailure
 }
 public extension AgentsRepository {
+    func decideCreation(account: String, requestID: String, requestHash: String, approved: Bool) async -> RepositoryResult<AgentCreationRequest> {
+        .failure(.unsupported)
+    }
     func stopTurn(account: String, agentAccountID: String, conversation: String, turnID: String?) async -> RepositoryResult<Bool> {
         .failure(.unsupported)
     }
@@ -70,9 +75,34 @@ public struct NativeAgentsRepository: AgentsRepository {
     public func pendingCreation(account: String) async -> RepositoryResult<AgentCreationRequest?> {
         await read {
             guard let status = try await gateway.call(.agentOperationGet, account: account, body: .object(["operation_id": .string("")]))["custody"] else { return nil }
-            return AgentCreationRequest(id: try ProxyGateway.text(status, "requestId"), state: try ProxyGateway.text(status, "state"), agentAnchor: status["agentAnchor"]?.string,
-                                        expiresAt: ProxyGateway.integer(status["expiresAt"]), failureReason: status["error"]?["reasonCode"]?.string)
+            return try Self.creationRequest(status)
         }
+    }
+    public func decideCreation(account: String, requestID: String, requestHash: String, approved: Bool) async -> RepositoryResult<AgentCreationRequest> {
+        let trimmedID = requestID.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedHash = requestHash.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedID.isEmpty, !trimmedHash.isEmpty else { return .failure(.invalidInput) }
+        let body: JSONValue = .object([
+            "request_id": .string(trimmedID),
+            "request_hash": .string(trimmedHash),
+            "approved": .bool(approved),
+        ])
+        return await read {
+            guard let status = try await gateway.call(.agentCreationDecide, account: account, body: body)["custody"] else {
+                throw AppFailure.invalidData
+            }
+            return try Self.creationRequest(status)
+        }
+    }
+    private static func creationRequest(_ status: JSONValue) throws -> AgentCreationRequest {
+        AgentCreationRequest(
+            id: try ProxyGateway.text(status, "requestId"),
+            state: try ProxyGateway.text(status, "state"),
+            agentAnchor: status["agentAnchor"]?.string,
+            expiresAt: ProxyGateway.integer(status["expiresAt"]),
+            failureReason: status["error"]?["reasonCode"]?.string,
+            requestHash: status["requestHash"]?.string ?? status["request_hash"]?.string ?? ""
+        )
     }
     public func chatConversation(account: String, agent: String) async -> RepositoryResult<String> {
         do {
@@ -128,6 +158,7 @@ public struct UnavailableAgentsRepository: AgentsRepository {
     public func editPersona(account: String, agent: String, persona: AgentPersona) async -> RepositoryResult<AgentRecord> { .failure(.sdkUnavailable) }
     public func delete(account: String, agent: String) async -> RepositoryResult<AgentRecord> { .failure(.sdkUnavailable) }
     public func pendingCreation(account: String) async -> RepositoryResult<AgentCreationRequest?> { .failure(.sdkUnavailable) }
+    public func decideCreation(account: String, requestID: String, requestHash: String, approved: Bool) async -> RepositoryResult<AgentCreationRequest> { .failure(.sdkUnavailable) }
     public func observe(account: String) async -> RepositoryObservation { RepositoryObservation(failure: .sdkUnavailable) }
     public func unavailable(_ capability: AgentUnavailable) -> AppFailure { .unavailableResource("agents.unavailable." + capability.rawValue) }
 }

@@ -117,6 +117,23 @@ public struct AgentsScreen: View {
             if let expires = creation.expiresAt {
                 LabeledContent(copy("creation.expires"), value: Date(timeIntervalSince1970: TimeInterval(expires > 100_000_000_000 ? expires / 1000 : expires)).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale)))
             }
+            if state.busy {
+                ProgressView(copy("creation.submitting"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            RFHostConfirmationActions(
+                summary: copy("creation.confirm.summary"),
+                confirmLabel: copy("creation.approve"),
+                cancelLabel: copy("creation.decline"),
+                enabled: !state.busy && !creation.requestHash.isEmpty,
+                cancelEnabled: !state.busy && !creation.requestHash.isEmpty,
+                grantsAuthority: true,
+                confirmTag: "agent-creation-approve-hit",
+                cancelTag: "agent-creation-decline-hit",
+                confirm: { onAction(.decideCreation(approved: true)) },
+                cancel: { onAction(.decideCreation(approved: false)) }
+            )
+            .id(creation.id + ":" + creation.requestHash)
         }
         .padding(theme.gap)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_card))

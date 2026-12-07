@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Agent creation approval on Primary Phone (`agent.creation.decide`) (iOS):
+  - Added `requestHash` to `AgentCreationRequest` (`AppData`) parsed from `agent.operation.get` (`requestHash`) and wired `AgentsRepository.decideCreation(account:requestID:requestHash:approved:)` to `agent.creation.decide`.
+  - Wired `AgentsAction.decideCreation(approved:)`, busy/error handling, post-decision directory refresh, and live invalidation refresh in `AgentsViewModel`, and added `RFHostConfirmationActions` Approve (`agent-creation-approve-hit`) / Decline (`agent-creation-decline-hit`) controls to `AgentsScreen.creationCard` with localized strings across all 6 beta locales (`en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, `es`) and unit tests in `AgentsRepositoryTests` and `AgentsViewModelTests`.
 - Core pin bump to `2eb8946c3efa` (`rf-card-v1` 1:4) and native pie/donut charts, 6-tone palette, and extended card controls (iOS):
   - Pinned Core to `2eb8946c3efa9359648033c0a3cb746db8f6417d` (`docs/sdk-contract.json`, `catalogSHA256` `3aea60db...`, `trustManifestBLAKE3` `97cc7b21...`) and synced all 95 `card-fixtures/` files via `sync-card-fixtures.py`.
   - Added `chart_3`..`chart_6` design tokens (`rf-chart-3`..`rf-chart-6`) to `design-tokens/mobile-kit-tokens.json`, `Packages/RFDesign/Generated/RFTokens.swift`, `Packages/RFDesign/Resources/Themes/{light,dark}.json`, `RFThemeRegistry.swift`, `RFThemeEquality.swift`, and `RegisteredTheme.swift`, and updated the token SHA-256 pin in `scripts/check-mobile-tokens.py`.

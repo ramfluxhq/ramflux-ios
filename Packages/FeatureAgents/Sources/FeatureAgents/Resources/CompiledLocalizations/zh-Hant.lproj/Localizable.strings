@@ -14,12 +14,16 @@
 	<string>取消</string>
 	<key>agents.creation.approve</key>
 	<string>核准</string>
+	<key>agents.creation.confirm.summary</key>
+	<string>核准建立智慧代理</string>
 	<key>agents.creation.decline</key>
 	<string>拒絕</string>
 	<key>agents.creation.expires</key>
 	<string>到期時間</string>
 	<key>agents.creation.message</key>
 	<string>你的桌面版請求使用此帳號建立智慧代理。請在請求過期前處理。</string>
+	<key>agents.creation.submitting</key>
+	<string>正在傳送決定…</string>
 	<key>agents.creation.title</key>
 	<string>有智慧代理建立等待你處理</string>
 	<key>agents.desktop</key>
