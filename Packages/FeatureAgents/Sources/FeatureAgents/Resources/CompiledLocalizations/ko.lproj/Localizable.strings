@@ -14,12 +14,16 @@
 	<string>취소</string>
 	<key>agents.creation.approve</key>
 	<string>승인</string>
+	<key>agents.creation.confirm.summary</key>
+	<string>에이전트 생성 승인</string>
 	<key>agents.creation.decline</key>
 	<string>거절</string>
 	<key>agents.creation.expires</key>
 	<string>만료</string>
 	<key>agents.creation.message</key>
 	<string>데스크톱에서 이 계정으로 에이전트 생성을 요청했습니다. 만료되기 전에 요청을 검토하세요.</string>
+	<key>agents.creation.submitting</key>
+	<string>결정을 전송하는 중…</string>
 	<key>agents.creation.title</key>
 	<string>에이전트 생성 대기 중</string>
 	<key>agents.desktop</key>

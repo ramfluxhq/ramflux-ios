@@ -59,6 +59,22 @@ import AppData
                 guard let self else { return }
                 self.window = self.window.removing(record.id); self.state.selected = nil; self.state.mode = .directory; self.project()
             }
+        case .decideCreation(let approved):
+            guard !state.busy, let creation = state.creation else { return }
+            guard !creation.requestHash.isEmpty else { state.failure = repository.unavailable(.creationDecision); return }
+            generation &+= 1; let id = generation; state.busy = true; state.failure = nil; task?.cancel()
+            task = Task { [weak self, repository, account] in
+                let result = await repository.decideCreation(account: account, requestID: creation.id, requestHash: creation.requestHash, approved: approved)
+                guard !Task.isCancelled, let self, self.generation == id else { return }
+                self.state.busy = false
+                switch result {
+                case .success:
+                    self.state.creation = nil
+                    self.load()
+                case .failure(let failure):
+                    self.state.failure = failure
+                }
+            }
         case .unavailable(let capability): state.failure = repository.unavailable(capability)
         case .disappeared:
             generation &+= 1; task?.cancel(); observer?.cancel(); observer = nil
@@ -127,11 +143,16 @@ import AppData
             let observation = await repository.observe(account: account)
             for await update in observation.stream {
                 guard !Task.isCancelled, let self else { break }
-                guard case .invalidated = update, !self.journal.isEmpty, !self.state.loading, !self.state.busy else { continue }
-                if case .success(let changes) = await repository.changes(account: account, since: self.journal) {
+                guard case .invalidated = update, !self.state.loading, !self.state.busy else { continue }
+                if !self.journal.isEmpty, case .success(let changes) = await repository.changes(account: account, since: self.journal) {
                     for record in changes.page.rows { self.window = record.lifecycle == "retired" ? self.window.removing(record.id) : self.window.patching(record) }
                     if !changes.journalCursor.isEmpty { self.journal = changes.journalCursor }
                     self.project()
+                }
+                if case .success(let request) = await repository.pendingCreation(account: account) {
+                    self.state.creation = request
+                } else {
+                    self.state.creation = nil
                 }
             }
             await observation.stop()

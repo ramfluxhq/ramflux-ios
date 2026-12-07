@@ -14,12 +14,16 @@
 	<string>Cancelar</string>
 	<key>agents.creation.approve</key>
 	<string>Aprobar</string>
+	<key>agents.creation.confirm.summary</key>
+	<string>Aprobar la creación del agente</string>
 	<key>agents.creation.decline</key>
 	<string>Rechazar</string>
 	<key>agents.creation.expires</key>
 	<string>Caduca</string>
 	<key>agents.creation.message</key>
 	<string>Tu escritorio ha pedido crear un agente con esta cuenta. Revisa la solicitud antes de que caduque.</string>
+	<key>agents.creation.submitting</key>
+	<string>Enviando decisión…</string>
 	<key>agents.creation.title</key>
 	<string>Creación de agente pendiente de tu respuesta</string>
 	<key>agents.desktop</key>

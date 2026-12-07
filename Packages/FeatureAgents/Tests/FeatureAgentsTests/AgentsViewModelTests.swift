@@ -8,8 +8,13 @@ import AppData
 /// 50,000 agents paged by the SDK cursor, plus recorded mutations.
 private final class SyntheticAgents: AgentsRepository, Sendable {
     let calls = Mutex<[String]>([])
+    let pending: Mutex<AgentCreationRequest?>
+    let decideFailure = Mutex<AppFailure?>(nil)
     let total: Int
-    init(total: Int = 50_000) { self.total = total }
+    init(total: Int = 50_000, pending: AgentCreationRequest? = AgentCreationRequest(id: "req", state: "authorization_pending", agentAnchor: nil, expiresAt: 1, failureReason: nil, requestHash: "hash-1")) {
+        self.total = total
+        self.pending = Mutex(pending)
+    }
     private func agent(_ index: Int, name: String? = nil) -> AgentRecord {
         AgentRecord(id: String(format: "a%05d", index), persona: AgentPersona(name: name ?? "Agent \(index)", avatar: "orbit", responsibility: "r\(index)"), lifecycle: "active", role: "assistant",
                     access: AgentAccess(dm: "contacts", groupInviters: "owner", allowedHumans: []))
@@ -29,7 +34,13 @@ private final class SyntheticAgents: AgentsRepository, Sendable {
     }
     func delete(account: String, agent id: String) async -> RepositoryResult<AgentRecord> { calls.withLock { $0.append("delete:" + id) }; return .success(agent(Int(id.dropFirst()) ?? 0)) }
     func chatConversation(account: String, agent: String) async -> RepositoryResult<String> { .success("dm:" + agent) }
-    func pendingCreation(account: String) async -> RepositoryResult<AgentCreationRequest?> { .success(AgentCreationRequest(id: "req", state: "pending", agentAnchor: nil, expiresAt: 1, failureReason: nil)) }
+    func pendingCreation(account: String) async -> RepositoryResult<AgentCreationRequest?> { .success(pending.withLock { $0 }) }
+    func decideCreation(account: String, requestID: String, requestHash: String, approved: Bool) async -> RepositoryResult<AgentCreationRequest> {
+        calls.withLock { $0.append("decide:" + requestID + ":" + requestHash + ":" + (approved ? "approve" : "decline")) }
+        if let failure = decideFailure.withLock({ $0 }) { return .failure(failure) }
+        pending.withLock { $0 = nil }
+        return .success(AgentCreationRequest(id: requestID, state: approved ? "authorized" : "refused", agentAnchor: nil, expiresAt: 1, failureReason: nil, requestHash: requestHash))
+    }
     func observe(account: String) async -> RepositoryObservation {
         let pair = AsyncStream<RepositoryUpdate>.makeStream(bufferingPolicy: .bufferingNewest(1))
         return RepositoryObservation(stream: pair.stream, onStop: { pair.continuation.finish() })
@@ -64,6 +75,45 @@ private final class SyntheticAgents: AgentsRepository, Sendable {
         model.send(.chat("a00001")); await model.settle(); #expect(events == [.navigate(.conversation("dm:a00001"))])
         model.send(.draftName("  ")); model.send(.mode(.edit("a00001"))); await model.settle(); model.send(.draftName(" ")); model.send(.save)
         #expect(model.state.failure == .invalidInput); #expect(!model.state.confirmingEdit)
+        model.send(.disappeared)
+    }
+    @Test func creationDecisionApprovesDeclinesHandlesErrorsAndRefreshes() async {
+        let source = SyntheticAgents(total: 2)
+        let model = AgentsViewModel(repository: source, account: "a", emit: { _ in })
+        model.send(.retry); await model.settle()
+        #expect(model.state.creation?.id == "req")
+        #expect(model.state.creation?.requestHash == "hash-1")
+
+        // Failure keeps the creation card visible and surfaces the error.
+        source.decideFailure.withLock { $0 = .typedRefusal("creation_plan_changed") }
+        model.send(.decideCreation(approved: true)); await model.settle()
+        #expect(source.calls.withLock { $0 } == ["decide:req:hash-1:approve"])
+        #expect(model.state.failure == .typedRefusal("creation_plan_changed"))
+        #expect(model.state.creation?.id == "req")
+        #expect(!model.state.busy)
+
+        // Approval clears the card, clears failure, and reloads the directory.
+        source.decideFailure.withLock { $0 = nil }
+        model.send(.decideCreation(approved: true)); await model.settle()
+        #expect(source.calls.withLock { $0 } == ["decide:req:hash-1:approve", "decide:req:hash-1:approve"])
+        #expect(model.state.failure == nil)
+        #expect(model.state.creation == nil)
+        #expect(model.state.entries.count == 2)
+
+        // Decline sends approved: false and clears the card.
+        source.pending.withLock { $0 = AgentCreationRequest(id: "req-2", state: "authorization_pending", agentAnchor: nil, expiresAt: 2, failureReason: nil, requestHash: "hash-2") }
+        model.send(.retry); await model.settle()
+        #expect(model.state.creation?.id == "req-2")
+        model.send(.decideCreation(approved: false)); await model.settle()
+        #expect(source.calls.withLock { $0 }.last == "decide:req-2:hash-2:decline")
+        #expect(model.state.creation == nil)
+
+        // Missing requestHash refuses locally with typed unavailable reason.
+        source.pending.withLock { $0 = AgentCreationRequest(id: "req-3", state: "authorization_pending", agentAnchor: nil, expiresAt: 3, failureReason: nil, requestHash: "") }
+        model.send(.retry); await model.settle()
+        model.send(.decideCreation(approved: true)); await model.settle()
+        #expect(model.state.failure == .unavailableResource("agents.unavailable.creationDecision"))
+        #expect(model.state.creation?.id == "req-3")
         model.send(.disappeared)
     }
     @Test func missingSDKCapabilitiesAreTypedUnavailable() async {
