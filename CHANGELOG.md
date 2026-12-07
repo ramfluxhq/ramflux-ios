@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Fix nested `NavigationStack` crash on Groups tab and wire microphone permission + in-app incoming call surfacing (iOS):
+  - Added `embedded: Bool` mode to `MlsGroupsHost` and `onOpenGroup` delegation on `MlsGroupsCoordinator` so the Groups tab no longer mounts a nested `NavigationStack(path:)` inside `AppShellHost`'s `NavigationStack(path:)`, eliminating `NavigationColumnState.boundPathChange` `SIGTRAP` crashes after switching tabs or pushing routes.
+  - Enabled `.microphone` permission requests in `PermissionsViewModel` and `NativeDevicePermissionsRepository` (`AVAudioApplication.requestRecordPermission()`), unblocking outgoing 1:1 voice and video calls (`calls-start-voice-hit` / `calls-start-video-hit`).
+  - Added `CallSystemService.onIncomingCall` wired in `AppComposition` and auto-selection of live incoming ringing calls in `CallsViewModel.project()` so incoming 1:1 calls surface in-app even when CallKit is unavailable (e.g. iOS Simulator).
+
 - Outbox automatic backoff retry & accurate offline banner (`AppData`, `FeatureChat`) (iOS):
   - Added bounded automatic backoff retry (2s / 5s / 10s, cancelled cleanly on seal/purge/deinit) in `ChatOutbox` so messages transiently `.queued` on `.outcomeUnknown`/`.busy` auto-deliver without requiring an app restart.
   - Tracked real `NWPathMonitor` reachability (`ChatNetwork.isOffline`) and gated `ChatState.offline` in `ChatViewModel` on `isNetworkOffline()` so transiently queued/retrying sends while online no longer show `"Offline · messages will be sent when the connection returns"`.

@@ -203,7 +203,7 @@ import Push
     /// The Messages, Groups and Agents tabs build and keep that account's coordinator; More needs no account.
     func tabContent(_ tab: AppTab, account: String?) -> AnyView? {
         if tab == .messages, let account { return AnyView(VStack(spacing: 0) { NotificationPermissionBanner(state: permissions.viewModel.state, onAction: permissions.send); ConversationsHost(coordinator: conversations(account: account)) }) }
-        if tab == .groups, let account { return AnyView(MlsGroupsHost(model: mlsGroups(account: account))) }
+        if tab == .groups, let account { return AnyView(MlsGroupsHost(model: mlsGroups(account: account), embedded: true)) }
         if tab == .agents, let account { return AnyView(AgentsHost(coordinator: agents(account: account))) }
         if tab == .more {
             let shell = shell
@@ -323,6 +323,9 @@ import Push
     func mlsGroups(account: String) -> MlsGroupsCoordinator {
         if let existing = mlsModules[account] { return existing }
         let module = MlsGroupsCoordinator(session: mlsSession(account: account), account: account, contacts: repositories.contacts, chat: repositories.chat, conversations: repositories.conversations)
+        module.onOpenGroup = { [weak self] group in
+            self?.shell.send(.open(.groupConversation(group, group: group, title: nil)))
+        }
         mlsModules[account] = module; return module
     }
     private func clearMlsSession(_ account: String, forget: Bool) async {
@@ -507,7 +510,17 @@ import Push
     @ObservationIgnored private let chatLifecycle = ChatLifecycleQueue()
     /// One system call integration per process (one CallKit provider). It reports nothing while the
     /// media engine refuses (see docs/app-shell.md, "Calls and the media engine boundary").
-    @ObservationIgnored private(set) lazy var callService = CallSystemService(repository: repositories.calls, provider: CallKitProvider(supportsVideo: true), audio: CallAudioSession())
+    @ObservationIgnored private(set) lazy var callService: CallSystemService = {
+        let service = CallSystemService(repository: repositories.calls, provider: CallKitProvider(supportsVideo: true), audio: CallAudioSession())
+        service.onIncomingCall = { [weak self] account, row in
+            guard let self, self.unlockedAccount == account, !self.shell.viewModel.state.privacyShield else { return }
+            let route: AppRoute = row.videoNegotiated ? .videoCall(row.conversationID) : .calls(row.conversationID)
+            if case .calls(let open) = self.shell.path.last, open == row.conversationID { return }
+            if case .videoCall(let open) = self.shell.path.last, open == row.conversationID { return }
+            self.shell.send(.open(route))
+        }
+        return service
+    }()
     /// Call wakes that must ring (PushKit later, the debug injector now) report a placeholder to the system call UI.
     @ObservationIgnored private(set) lazy var callWakeHandler = CallWakeHandler(bridge: callService.bridge)
     /// A remote notification delivered to the app process (clears, debug wakes). Returns what the system is told.

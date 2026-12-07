@@ -151,7 +151,12 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
     public func openCreateSheet() { createError = nil; sheet = .create }
 
     // MARK: Navigation and the one-time host notice
-    public func open(_ group: String) { path.append(.chat(group)) }
+    /// When hosted inside the app shell's `NavigationStack`, delegates opening a group to the outer stack
+    /// so no nested `NavigationStack` is mounted.
+    public var onOpenGroup: ((String) -> Void)?
+    public func open(_ group: String) {
+        if let onOpenGroup { onOpenGroup(group) } else { path.append(.chat(group)) }
+    }
     public func inviteClosed(group: String, fromCreate: Bool) {
         sheet = nil
         guard fromCreate else { return }

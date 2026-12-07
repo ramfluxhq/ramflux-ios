@@ -236,6 +236,10 @@ import AppData
         state.visibleCalls = state.query.isEmpty ? state.calls : state.calls.filter { row in
             row.peerID.localizedCaseInsensitiveContains(state.query) || state.names[row.peerID]?.localizedCaseInsensitiveContains(state.query) == true
         }
+        if case .dial(let conversation) = state.mode,
+           let incoming = state.calls.first(where: { $0.conversationID == conversation && $0.phase == .incomingRinging }) {
+            state.mode = .detail(incoming.id)
+        }
         if case .detail(let id) = state.mode { state.selected = state.calls.first { $0.id == id } } else { state.selected = nil }
     }
     /// Hands an active call's media to the engine once, and stops it when the call ends.

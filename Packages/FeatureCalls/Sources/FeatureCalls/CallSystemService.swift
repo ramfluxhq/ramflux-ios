@@ -14,7 +14,9 @@ import RFLocalization
     private var observer: Task<Void, Never>?
     private var account: String?
     private var rows: [String: CallRecord] = [:]
+    private var surfacedIncoming: Set<String> = []
     private let audio: CallAudioSession?
+    public var onIncomingCall: ((String, CallRecord) -> Void)?
     public init(repository: any CallsRepository, provider: any CallSystemProvider, audio: CallAudioSession? = nil, display: @escaping (CallRecord) -> String = { CallDisplay.handle($0) }) {
         self.repository = repository; self.audio = audio
         bridge = CallSystemBridge(provider: provider, availability: { repository.mediaAvailability() }, display: display)
@@ -46,7 +48,7 @@ import RFLocalization
     public func stop() {
         observer?.cancel(); observer = nil; account = nil
         let activeIDs = Array(rows.keys)
-        rows = [:]; audio?.stopObserving()
+        rows = [:]; surfacedIncoming.removeAll(); audio?.stopObserving()
         for id in activeIDs {
             Task { [repository] in await repository.stopMedia(callID: id) }
         }
@@ -61,10 +63,15 @@ import RFLocalization
     private func refresh(account: String) async {
         guard bridge.enabled, case .success(let page) = await repository.history(account: account, cursor: nil), self.account == account else { return }
         for row in page.rows { rows[row.id] = row }
-        if let incoming = page.rows.first(where: { $0.phase == .incomingRinging }) { configureAudio(video: incoming.videoNegotiated) }
+        if let incoming = page.rows.first(where: { $0.phase == .incomingRinging }) {
+            configureAudio(video: incoming.videoNegotiated)
+            if surfacedIncoming.insert(incoming.id).inserted {
+                onIncomingCall?(account, incoming)
+            }
+        }
         await bridge.update(page.rows)
         for row in page.rows where row.phase == .connecting || row.phase == .active { _ = await repository.connectMedia(account: account, call: row) }
-        for row in page.rows where row.phase == .ended { await repository.stopMedia(callID: row.id); rows[row.id] = nil }
+        for row in page.rows where row.phase == .ended { await repository.stopMedia(callID: row.id); rows[row.id] = nil; surfacedIncoming.remove(row.id) }
     }
     private func perform(_ intent: CallSystemIntent) {
         guard let account else { return }

@@ -56,8 +56,7 @@ import Photos
     }
     public func request(_ permission: DevicePermission) async -> RepositoryResult<DevicePermissionStatus> {
         #if os(iOS)
-        // Media is unavailable in v1; do not ask for a microphone merely to enable no action.
-        guard [.notifications, .camera, .photoAdd].contains(permission) else { return .failure(.unsupported) }
+        guard [.notifications, .microphone, .camera, .photoAdd].contains(permission) else { return .failure(.unsupported) }
         let current = await snapshot()[permission]
         guard current == .notAsked else { return .success(current) }
         switch permission {
@@ -67,6 +66,15 @@ import Photos
                 let result = Self.notificationStatus(await UNUserNotificationCenter.current().notificationSettings().authorizationStatus)
                 return .success(result)
             } catch { return .failure(.localFailure) }
+        case .microphone:
+            _ = await AVAudioApplication.requestRecordPermission()
+            let status: DevicePermissionStatus = switch AVAudioApplication.shared.recordPermission {
+            case .undetermined: .notAsked
+            case .denied: .denied
+            case .granted: .allowed
+            @unknown default: .unavailable
+            }
+            return .success(status)
         case .camera:
             _ = await AVCaptureDevice.requestAccess(for: .video)
             return .success(Self.cameraStatus(AVCaptureDevice.authorizationStatus(for: .video)))

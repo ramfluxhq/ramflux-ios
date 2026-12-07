@@ -106,10 +106,15 @@ import AppData
         let vm = PermissionsViewModel(repository: repo, emit: { events.append($0) })
         vm.send(.need(.photoAdd)); await vm.settle(); vm.send(.confirmExplanation); vm.send(.explanationDismissed); await vm.settle()
         #expect(events == [.ready(.photoAdd)]); #expect(vm.state.snapshot[.photoAdd] == .limited)
-        for permission: DevicePermission in [.microphone, .incomingCalls, .files, .photoPicker] {
+        for permission: DevicePermission in [.incomingCalls, .files, .photoPicker] {
             vm.send(.need(permission)); await vm.settle(); #expect(vm.state.failure == .unsupported)
         }
         #expect(repo.requests == [.photoAdd])
+        repo.next = .allowed
+        vm.send(.need(.microphone)); await vm.settle(); #expect(vm.state.explanation == .microphone)
+        vm.send(.confirmExplanation); vm.send(.explanationDismissed); await vm.settle()
+        #expect(events == [.ready(.photoAdd), .ready(.microphone)])
+        #expect(repo.requests == [.photoAdd, .microphone])
     }
     @Test func systemRestrictedSensorsAreNeverTreatedAsUsableOrPromptedAgain() async {
         let repo = PermissionsFake(); repo.value.values[.camera] = .restricted; repo.value.values[.photoAdd] = .restricted

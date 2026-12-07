@@ -66,23 +66,30 @@ public struct MlsGroupShellHost: View {
 /// account's `MlsGroupSession` does.
 public struct MlsGroupsHost: View {
     @Bindable var model: MlsGroupsCoordinator
+    let embedded: Bool
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
-    public init(model: MlsGroupsCoordinator) { self.model = model }
+    public init(model: MlsGroupsCoordinator, embedded: Bool = false) { self.model = model; self.embedded = embedded }
     public var body: some View {
-        NavigationStack(path: $model.path) {
-            MlsGroupsScreen(model: model)
-                .navigationDestination(for: MlsRoute.self) { route in
-                    switch route {
-                    case .chat(let group): MlsGroupChatHost(model: model.chat(group))
-                    case .info(let group): MlsGroupInfoScreen(model: model.detail(group), onMembers: { model.path.append(.members(group)) }, onInvites: { model.sheet = .invite(group: group, fromCreate: false) }, onRequests: { model.path.append(.requests(group)) }, onSettings: { model.path.append(.settings(group)) }, onBans: { model.path.append(.bans(group)) }, onTransferOwner: { model.path.append(.transferOwner(group)) })
-                    case .members(let group): MlsMembersScreen(model: model.detail(group))
-                    case .requests(let group): MlsRequestsScreen(model: model.detail(group))
-                    case .settings(let group): MlsSettingsScreen(model: model.detail(group))
-                    case .bans(let group): MlsBansScreen(model: model.detail(group))
-                    case .transferOwner(let group): MlsOwnerTransferScreen(model: model.detail(group))
-                    }
+        Group {
+            if embedded {
+                MlsGroupsScreen(model: model)
+            } else {
+                NavigationStack(path: $model.path) {
+                    MlsGroupsScreen(model: model)
+                        .navigationDestination(for: MlsRoute.self) { route in
+                            switch route {
+                            case .chat(let group): MlsGroupChatHost(model: model.chat(group))
+                            case .info(let group): MlsGroupInfoScreen(model: model.detail(group), onMembers: { model.path.append(.members(group)) }, onInvites: { model.sheet = .invite(group: group, fromCreate: false) }, onRequests: { model.path.append(.requests(group)) }, onSettings: { model.path.append(.settings(group)) }, onBans: { model.path.append(.bans(group)) }, onTransferOwner: { model.path.append(.transferOwner(group)) })
+                            case .members(let group): MlsMembersScreen(model: model.detail(group))
+                            case .requests(let group): MlsRequestsScreen(model: model.detail(group))
+                            case .settings(let group): MlsSettingsScreen(model: model.detail(group))
+                            case .bans(let group): MlsBansScreen(model: model.detail(group))
+                            case .transferOwner(let group): MlsOwnerTransferScreen(model: model.detail(group))
+                            }
+                        }
                 }
+            }
         }
         .task { model.start() }
         .sheet(item: $model.sheet) { sheet in
