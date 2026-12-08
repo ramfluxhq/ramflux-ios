@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 
 /// One in-app banner: a new incoming message announced by a view the app draws itself while it is in the

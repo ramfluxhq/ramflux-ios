@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 
 // The timeline of one MLS group (common 3.3): a bounded, deduplicated window of posts keyed by `(group_id, log_seq)`,

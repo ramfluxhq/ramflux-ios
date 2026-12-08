@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import AppData
 public struct FrozenSend: Equatable, Sendable, CustomStringConvertible {
     public let operationID: String

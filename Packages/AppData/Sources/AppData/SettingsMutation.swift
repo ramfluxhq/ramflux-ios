@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 public enum SettingsMutation: Equatable, Sendable {
     case revoke(DeviceRecord), retention(Int64), setDefault(NodeRecord)
     /// "Lock now" on the App lock page: `account.app_lock.lock`, only while the app lock is on.

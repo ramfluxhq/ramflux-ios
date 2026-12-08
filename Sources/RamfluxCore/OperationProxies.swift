@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 // Generated forwarding APIs; SDK payload schemas remain authoritative.
 public protocol A2IProxy: SDKProxyProtocol {}
 public extension A2IProxy {

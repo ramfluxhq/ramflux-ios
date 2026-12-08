@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 
 /// The App Group and Keychain access group the app and its extension share. Both identifiers come from the host

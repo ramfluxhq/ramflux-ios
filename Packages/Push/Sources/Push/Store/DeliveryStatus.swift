@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 
 /// Where message delivery stands for an account, as the Settings delivery page shows it.
 public enum DeliveryStatus: String, Sendable, Equatable {

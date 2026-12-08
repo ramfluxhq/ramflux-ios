@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 
 /// The claim sheet of the Username page: the name is typed first, then the recovery phrase authorizes it.

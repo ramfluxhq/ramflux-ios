@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import SwiftUI
 
 /// The AI marker shown next to a participant the SDK verified as an AI agent (`verified_classification`

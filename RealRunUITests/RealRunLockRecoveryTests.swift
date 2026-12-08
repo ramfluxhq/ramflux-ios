@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import XCTest
 
 /// Flow 22: an app-locked account whose code checks are used up is recovered with its recovery phrase and

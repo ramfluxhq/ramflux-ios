@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Span Brain
+# Copyright (c) 2026 Sylvode LLC
 #
 # Opt-in real run of the beta flows: the native app with the real SDK against a test node, with peer
 # accounts (alice and bob, and carol for the invitation flows) driven through the rf CLI.

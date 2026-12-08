@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 
 /// Removes metadata blocks from a GIF without re-encoding it (media design 4.2): comment

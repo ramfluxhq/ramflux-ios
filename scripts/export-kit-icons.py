@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Span Brain
+# Copyright (c) 2026 Sylvode LLC
 """Turn the Lucide 24px stroke vectors into a Swift path table.
 
 The Android kit already vendors those vectors as ic_kit_*.xml. This script
@@ -199,7 +199,7 @@ def main():
     files = sorted(DRAWABLE.glob("ic_kit_*.xml"))
     if len(files) != 122:
         raise SystemExit(f"expected 122 lucide vectors, found {len(files)}")
-    rows = ["// SPDX-License-Identifier: AGPL-3.0-or-later", "// Copyright (c) 2026 Span Brain", "enum KitIconOp {", "    case move(CGFloat, CGFloat)", "    case line(CGFloat, CGFloat)", "    case cubic(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)", "    case close", "}", "", "enum KitIconPaths {", "    static let glyphs: [String: [[KitIconOp]]] = ["]
+    rows = ["// SPDX-License-Identifier: AGPL-3.0-or-later", "// Copyright (c) 2026 Sylvode LLC", "enum KitIconOp {", "    case move(CGFloat, CGFloat)", "    case line(CGFloat, CGFloat)", "    case cubic(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)", "    case close", "}", "", "enum KitIconPaths {", "    static let glyphs: [String: [[KitIconOp]]] = ["]
     for file in files:
         name = file.name.removeprefix("ic_kit_").removesuffix(".xml").replace("_", "-")
         data = re.findall(r'android:pathData="([^"]*)"', file.read_text())

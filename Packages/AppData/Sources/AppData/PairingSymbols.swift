@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 
 /// The 64 short-authentication symbols of the SDK (`ramflux_crypto::custody::pairing::SAS_EMOJI`), in index
 /// order. Both devices draw the same glyphs and 1–64 numbers for the seven indices of `device.pair.status`;

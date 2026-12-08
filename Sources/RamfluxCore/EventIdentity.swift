@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 struct EventIdentity: Sendable {
     /// Connection-wide frames `event_poll` hands out ahead of subscription events. `account.app_lock.changed` is
     /// the single control slot (its generation is this subscription's, or 0 for another account or no

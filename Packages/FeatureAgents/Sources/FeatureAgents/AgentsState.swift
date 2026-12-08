@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import AppData
 /// One directory row projected from an `AgentRecord`.
 public struct AgentEntry: Equatable, Sendable, Identifiable {

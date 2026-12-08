@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Span Brain
+# Copyright (c) 2026 Sylvode LLC
 #
 # Fails when a Release app binary still contains the debug wake injector (App/Debug/DebugWakeInjector.swift,
 # compiled only with RAMFLUX_DEBUG_WAKE) or the MLS gallery and its fixtures (App/Debug/MlsGallery.swift and

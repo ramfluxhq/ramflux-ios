@@ -1,6 +1,6 @@
 // swift-tools-version: 6.2
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import PackageDescription
 // Extension-safe: shared by the app and the notification service extension. No UIKit.
 let package = Package(name: "Push", defaultLocalization: "en", platforms: [.iOS(.v18), .macOS(.v15)],

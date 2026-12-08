@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 /// Repository-owned attempts outlive cancelled UI waiters. Only identical arguments/key may retry.
 public actor RetainedMutation<Arguments: Equatable & Sendable, Value: Sendable> {
     public struct Snapshot: Sendable {

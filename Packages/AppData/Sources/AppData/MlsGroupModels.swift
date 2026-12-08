@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 
 // MLS groups (MLS-GUI M2): the value types of the r3 method table. Every enum has `unknown(String)`. Times are unix

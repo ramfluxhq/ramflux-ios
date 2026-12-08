@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 /// An agent of this account as `agent.list` and `agent.get` return it (protocol `AgentRecord`).
 public struct AgentRecord: Identifiable, Equatable, Sendable {
     /// The agent anchor: the stable SDK id.

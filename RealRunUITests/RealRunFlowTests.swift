@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import XCTest
 
 /// The beta flows against the local node, in the order of the real-run brief. Method names sort in run order.

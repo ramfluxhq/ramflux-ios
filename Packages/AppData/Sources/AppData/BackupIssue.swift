@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 /// Why a backup or restore step could not go ahead: local pre-checks, SDK refusals (`BackupRefused`
 /// `reason_code`, archive passphrase policy codes) and job failure codes (protocol `BackupFailureCode`).

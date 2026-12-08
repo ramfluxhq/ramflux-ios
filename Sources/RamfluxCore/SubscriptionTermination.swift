@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 
 /// The core closed the subscription for good: an account really locked, or a permission check failed. The terminal
 /// notice is a `stream.lagged` event with `ok:false`, `error.code:"app_locked"` and the body

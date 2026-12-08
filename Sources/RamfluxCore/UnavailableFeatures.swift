@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 
 /// Feature boundaries this app does not call.
 /// Search methods exist on the pinned bridge. This type refuses them locally because there is no search screen.

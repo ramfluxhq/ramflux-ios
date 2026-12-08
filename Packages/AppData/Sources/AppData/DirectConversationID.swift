@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 /// The SDK's direct conversation id for two account roots (`ramflux-protocol` `message/dm_scope.rs`):
 /// `"dm:" + base64url(BLAKE3(lp(DOMAIN) || lp(lower root) || lp(higher root)))`, where `lp` prefixes each

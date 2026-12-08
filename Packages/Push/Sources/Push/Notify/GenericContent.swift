@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import UserNotifications
 
 /// Builds notification content from fixed catalog texts only: no sender, conversation, thread, attachment or

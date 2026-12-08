@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 
 // The admin owner of the MLS group session (MLS-GUI M3, common 3.1 to 3.7). It lives inside the account-scoped

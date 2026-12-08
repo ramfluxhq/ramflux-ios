@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 /// Sole owner of the application session. Transport and secret types stay inside AppData.
 /// One subscriber per app scene; closing the scene ends observation and suspends storage.
 public protocol SessionRepository: Sendable {

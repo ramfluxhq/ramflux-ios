@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 
 /// The prepare step of a username change, kept admitted until its authorization has returned: the core
 /// refuses `ramflux_v2_username_authorize` for a released or cancelled parent. Release it exactly once,

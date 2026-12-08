@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 @preconcurrency import UserNotifications
 
 /// Category ids and the single-slot rule of system notifications. A pushed message is one notification per

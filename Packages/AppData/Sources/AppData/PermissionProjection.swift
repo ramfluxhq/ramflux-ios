@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import RamfluxCore
 /// SDK grant state and compact approval receipts are separate wire shapes.
 enum PermissionProjection {

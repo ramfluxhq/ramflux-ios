@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import SwiftUI
 
 /// The account a lock page or a removal dialog refers to: an initial avatar, the display name and, when two accounts

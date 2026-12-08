@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import UIKit
 /// Public UIKit event subclasses carry real key/phase/window/responder information.
 /// No private HID injection or empty press events are used.

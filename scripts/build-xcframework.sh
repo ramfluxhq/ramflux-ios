@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Span Brain
+# Copyright (c) 2026 Sylvode LLC
 set -euo pipefail
 if [[ $# != 1 ]]; then echo 'Usage: build-xcframework.sh <product-checkout>' >&2; exit 2; fi
 sdk_root=$(cd "$1" && pwd)

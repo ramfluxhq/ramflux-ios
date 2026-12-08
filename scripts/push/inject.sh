@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Span Brain
+# Copyright (c) 2026 Sylvode LLC
 #
 # Debug operations script: injects one of the payloads in scripts/push/payloads into the Debug app on a
 # simulator with `xcrun simctl push`. It is not part of any test target. Prints only the class and the outcome.

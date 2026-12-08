@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 /// The fifteen launch languages (master plan) and which of them have a translated catalog. Only translated
 /// languages ship in `CFBundleLocalizations`; iOS picks the per-app language in the app's system settings.

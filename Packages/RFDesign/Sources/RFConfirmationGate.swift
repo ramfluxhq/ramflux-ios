@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 /// One explicit activation per presentation. Keys never grant confirmation authority.
 struct RFConfirmationGate {
     enum Source { case tap, accessibility, hardwareKey }

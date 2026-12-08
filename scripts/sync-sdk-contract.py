@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Span Brain
+# Copyright (c) 2026 Sylvode LLC
 """Generate names-only Swift adapters from a pinned, SDK-owned method policy."""
 import argparse
 import hashlib
@@ -17,7 +17,7 @@ CARD_HEADER_PATH = "crates/ramflux-card/include/ramflux_card.h"
 CARD_ABI_PATH = "crates/ramflux-card/src/package.rs"
 CARD_CATALOG_PATH = "crates/ramflux-protocol/catalogs/rf-card-v1.json"
 CARD_TRUST_PATH = "crates/ramflux-sdk/include/card/trust.json"
-LICENSE = "// SPDX-License-Identifier: AGPL-3.0-or-later\n// Copyright (c) 2026 Span Brain\n"
+LICENSE = "// SPDX-License-Identifier: AGPL-3.0-or-later\n// Copyright (c) 2026 Sylvode LLC\n"
 # A discovery namespace: one or more lowercase segments, including contact.verify.cas.
 CAPABILITY = r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*"
 CORE_FIELDS = ("name", "capability", "secret_input", "secret_output", "show_once", "key_export", "bridge_allowed")
@@ -242,7 +242,7 @@ def generate(sdk, commit, update_pin=False, check=False):
     methods_json = json.dumps([row['name'] for row in callable_rows], separators=(',', ':'))
     fixture = LICENSE + '#ifndef RF_GENERATED_METHODS_H\n#define RF_GENERATED_METHODS_H\n#define RF_FIXTURE_METHODS_JSON ' + json.dumps(methods_json) + '\n#define RF_FIXTURE_POLICY_JSON ' + json.dumps(json.dumps(json.loads(policy_bytes), separators=(',', ':'))) + '\n#endif\n'
     outputs = {
-        'Sources/CRamflux/include/ramflux_sdk.h': b'// SPDX-License-Identifier: BSD-3-Clause\n// Copyright (c) 2026 Span Brain\n' + header,
+        'Sources/CRamflux/include/ramflux_sdk.h': b'// SPDX-License-Identifier: BSD-3-Clause\n// Copyright (c) 2026 Sylvode LLC\n' + header,
         'Sources/CRamflux/include/ramflux_card.h': card_header,
         'Sources/RamfluxCore/SDKOperation.swift': ''.join(lines).encode(),
         'Sources/RamfluxCore/OperationProxies.swift': ''.join(proxies).encode(),

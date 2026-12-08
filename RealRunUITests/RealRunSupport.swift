@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import XCTest
 
 /// Settings handed in by scripts/realrun.sh as `TEST_RUNNER_*` environment (the runner strips the prefix).

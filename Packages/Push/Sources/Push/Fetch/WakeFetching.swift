@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 
 /// The outcome of one wake fetch (the core's `ramflux_v2_wake_fetch`).
 public enum WakeFetchOutcome: Sendable, Equatable {

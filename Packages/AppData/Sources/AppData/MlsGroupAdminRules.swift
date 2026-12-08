@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 
 // The pure rules of the MLS admin and edge states (MLS-GUI M3, common 2.6, 2.7, 2.8, 3.7): the head-commit rule, the

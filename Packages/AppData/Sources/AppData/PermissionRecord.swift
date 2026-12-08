@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 public enum PermissionRecord: Identifiable, Equatable, Sendable {
     case grant(PermissionGrant), approval(PermissionApproval), receipt(PermissionReceipt)
     public var id: String { switch self { case .grant: "grant:" + referenceID; case .approval: "approval:" + referenceID; case .receipt: "receipt:" + referenceID } }

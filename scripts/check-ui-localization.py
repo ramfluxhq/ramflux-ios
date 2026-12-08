@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Span Brain
+# Copyright (c) 2026 Sylvode LLC
 """Reject visible literal copy and incomplete or unsafe String Catalogs in every package.
 
 The check is language-agnostic. The shipped locales are the locales present in

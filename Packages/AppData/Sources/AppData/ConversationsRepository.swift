@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import Foundation
 import RamfluxCore
 /// One page of the conversation directory. `nextCursor` is the SDK's opaque cursor; nil means the end.
