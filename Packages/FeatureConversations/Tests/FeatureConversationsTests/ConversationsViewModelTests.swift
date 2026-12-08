@@ -5,8 +5,10 @@ import AppData
 @testable import FeatureConversations
 private actor DirectoryFake: ConversationsRepository {
     var failure: AppFailure?
+    var unread: UInt? = nil
     func fail() { failure = .offline }
-    func page(account: String, cursor: String?, limit: Int) -> RepositoryResult<ConversationPage> { if let failure { return .failure(failure) }; return .success(ConversationPage(rows: [ConversationRecord(id: "thread", title: "Thread", preview: ""), ConversationRecord(id: "team-thread", title: "Team", preview: "", kind: "group", groupID: "team")], nextCursor: nil)) }
+    func setUnread(_ value: UInt?) { unread = value }
+    func page(account: String, cursor: String?, limit: Int) -> RepositoryResult<ConversationPage> { if let failure { return .failure(failure) }; return .success(ConversationPage(rows: [ConversationRecord(id: "thread", title: "Thread", preview: "", unreadCount: unread), ConversationRecord(id: "team-thread", title: "Team", preview: "", kind: "group", groupID: "team")], nextCursor: nil)) }
     func pendingRequests(account: String) -> RepositoryResult<UInt> { .success(2) }
     func search(account: String, query: String) -> RepositoryResult<[ConversationRecord]> { .failure(.notAvailable("Search unavailable")) }
     func observe(account: String) -> RepositoryObservation { {
@@ -63,5 +65,18 @@ private actor DirectoryFake: ConversationsRepository {
         model.send(.refresh); await model.settle()
         #expect(model.state.rows.isEmpty); #expect(model.state.failure == .sdkUnavailable)
         model.send(.disappeared)
+    }
+    @Test func reappearingWhileObservingReloadsClearedUnreadCount() async {
+        let repository = DirectoryFake()
+        await repository.setUnread(2)
+        let model = ConversationsViewModel(repository: repository, account: "a", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        #expect(model.isObserving)
+        #expect(model.state.rows.first(where: { $0.id == "thread" })?.unreadCount == 2)
+        await repository.setUnread(0)
+        model.send(.appeared); await model.settle()
+        #expect(model.state.rows.first(where: { $0.id == "thread" })?.unreadCount == 0)
+        model.send(.disappeared); model.send(.disappeared)
+        #expect(!model.isObserving)
     }
 }

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Fix stuck DM unread badge after opening a chat and returning to Chats (iOS):
+  - Coalesced synchronous bursts of `willDisplay` read-mark events in `ChatViewModel.markRead(_:)` onto the highest-order displayed incoming row before invoking `message.receipt.read`, drained newer displayed rows that arrive while a read receipt is in flight, and flushed pending read marks on `.disappeared` instead of dropping them when `marking` was active.
+  - Added a local-projection fallback in `ChatViewModel` when `message.receipt.read` on a `callHistory` row (which carries `hlc = 0` in the SDK's shared identity) is refused with permission denied, advancing the local read cursor to the earliest subsequent own message so stale call unread counts clear without marking unseen incoming messages.
+  - Emitted `ChatEvent.readMarked(_:)` on read-cursor advancement, refreshed active `ConversationsViewModel` observers on `.appeared` and `.readMarked`, bumped an asynchronous `inboxGeneration` token in `AppComposition` so the bottom Chats tab badge subscribes immediately on cold launch, and added regression tests in `ChatViewModelTests` and `ConversationsViewModelTests`.
+
 - Fix nested Settings observation loop, delayed outbox reconciliation, direct-chat header resolution, DM call summaries, ringing video call title, onboarding exit/restore-only backup, and copy polish (iOS):
   - Removed synchronous `@Observable` mutations (`retireSettings` and `updateAccount`) from `AppComposition.settings(account:route:)` during SwiftUI `body` evaluation, moving popped-route retirement to `SettingsHost` appear/disappear hooks and `.onChange(of: coordinator.path)` (`pathChanged(_:)`) and account-record syncing to `sessionChanged(_:)`, eliminating the infinite `Observation tracking feedback loop` freeze on Back in nested Settings (`Privacy -> App lock / Username`, `My devices -> Link new device`).
   - Added `ChatOutbox.reconcileText` and `ChatRepository.reconcileOutbox` (with per-operation pre-existing message exclusions) invoked in `ChatViewModel.reload()` and `refresh()` so delayed server commits immediately prune matching pending/failed text outbox entries without leaving duplicate `Pending` bubbles.

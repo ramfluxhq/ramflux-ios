@@ -35,12 +35,20 @@ import AppData
         self.state = initial
         self.emit = emit
     }
+    /// Whether the inbox is actively presented and observing changes.
+    public var isObserving: Bool { observer != nil }
     public func send(_ action: ConversationsAction) {
         switch action {
         case .appeared:
             presenters += 1
             EventDiagnostics.note("inbox appeared presenters=\(presenters) observing=\(observer != nil)")
-            guard observer == nil else { return }; startObserving()
+            if observer == nil {
+                startObserving()
+            } else if state.loading || state.loadingMore {
+                pendingRefresh = true
+            } else {
+                reload(search: false)
+            }
         case .refresh: if observer == nil { startObserving() } else { reload(search: false) }
         case .loadMore: loadMore()
         case .loadBefore: if window.evictedAbove, state.canLoadBefore, !state.loading, !state.loadingMore { reload(search: false) }

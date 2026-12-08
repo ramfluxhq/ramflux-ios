@@ -57,8 +57,9 @@ import FeatureCards
     @ObservationIgnored private var pendingRefresh = false
     /// A page read or change follow is in flight; invalidations arriving meanwhile are coalesced.
     @ObservationIgnored private var reading = false
-    @ObservationIgnored private var lastMarked: MessageOrder?
-    @ObservationIgnored private var marking = false
+    @ObservationIgnored private var lastMarked: (id: String, order: MessageOrder)?
+    @ObservationIgnored private var pendingMark: (id: String, order: MessageOrder)?
+    @ObservationIgnored private var markReadTask: Task<Void, Never>?
     @ObservationIgnored private var typingSentAt: Date?
     /// Normalized message ids already present in the timeline when each outbox send was queued, so a pre-existing
     /// identical message never reconciles a newer send of the same text.
@@ -190,9 +191,25 @@ import FeatureCards
         case .disappeared, .conceal:
             if !state.draft.isEmpty || action == .conceal { saveDraft(state.draft) }
             if typingSentAt != nil { typing(active: false) }
+            if action == .disappeared, let finalMark = pendingMark, Self.advancesRead(finalMark, past: lastMarked) {
+                let fallback = fallbackReadAnchor(for: finalMark)
+                pendingMark = nil
+                lastMarked = finalMark
+                sideTasks.append(Task { @MainActor [weak self, repository, account, conversation] in
+                    let result = await repository.markRead(account: account, conversation: conversation, message: finalMark.id)
+                    if case .success = result {
+                        self?.emit(.readMarked(finalMark.id))
+                    } else if case .failure(let error) = result, Self.shouldFallbackCallRead(error), let fallback {
+                        if case .success = await repository.markRead(account: account, conversation: conversation, message: fallback.id) {
+                            self?.emit(.readMarked(fallback.id))
+                        }
+                    }
+                })
+            }
+            if action == .conceal { markReadTask?.cancel() }
             epoch &+= 1; readID &+= 1; watchID &+= 1
             load?.cancel(); older?.cancel(); mutation?.cancel(); observer?.cancel(); outboxTask?.cancel(); detailsTask?.cancel()
-            observer = nil; pendingRefresh = false; marking = false; reading = false; older = nil; window = TimelineWindow(capacity: window.capacity)
+            observer = nil; pendingRefresh = false; pendingMark = nil; markReadTask = nil; lastMarked = nil; reading = false; older = nil; window = TimelineWindow(capacity: window.capacity)
             baselineBeforeOutbox = [:]
             state.sending = false; state.loading = false; state.loadingOlder = false; state.messages = []; state.outbox = []; state.pendingDelete = nil
             state.composer = nil; state.reactionTarget = nil; state.reactionRemove = false; state.held = nil; state.actionTarget = nil; state.details = nil
@@ -498,17 +515,73 @@ import FeatureCards
     // MARK: Read position, typing, drafts
 
     /// Marks the conversation read through the newest incoming message the timeline displayed.
+    /// Synchronous bursts of `willDisplay` callbacks coalesce onto the highest-order displayed
+    /// incoming row before invoking the SDK, and any newer row displayed while a read receipt is in
+    /// flight is drained once the in-flight call finishes.
     private func markRead(_ id: String) {
-        guard let message = state.messages.first(where: { $0.id == id }), message.isOwn != true, message.kind != .deleted, let order = message.order else { return }
-        guard lastMarked.map({ order > $0 }) ?? true, !marking else { return }
-        marking = true; lastMarked = order
+        guard let message = state.messages.first(where: { $0.id == id }) else { return }
+        guard message.isOwn != true, message.kind != .deleted, let order = message.order else {
+            EventDiagnostics.note("markRead skip own=\(message.isOwn.map { "\($0)" } ?? "nil") kind=\(message.kind == .callHistory ? "call" : (message.kind == .deleted ? "del" : "msg")) hasOrder=\(message.order != nil)")
+            return
+        }
+        let candidate = (id: id, order: order)
+        guard Self.advancesRead(candidate, past: lastMarked) else { return }
+        guard Self.advancesRead(candidate, past: pendingMark) else { return }
+        EventDiagnostics.note("markRead queue kind=\(message.kind == .callHistory ? "call" : "msg") ms=\(order.milliseconds)")
+        pendingMark = candidate
+        scheduleMarkRead()
+    }
+    private static func advancesRead(_ candidate: (id: String, order: MessageOrder), past current: (id: String, order: MessageOrder)?) -> Bool {
+        guard let current else { return true }
+        if candidate.order != current.order { return candidate.order > current.order }
+        return candidate.id > current.id
+    }
+    /// Call summary rows carry `hlc = 0` in the Core SDK's shared identity, so `message.receipt.read`
+    /// can be refused with permission denied when an earlier read cursor has a higher order key.
+    /// Advancing the local read cursor to the earliest subsequent own message (`direction == outgoing`,
+    /// local projection only) clears the stale unread count without marking unseen incoming messages.
+    private func fallbackReadAnchor(for target: (id: String, order: MessageOrder)) -> (id: String, order: MessageOrder)? {
+        guard state.messages.first(where: { $0.id == target.id })?.kind == .callHistory else { return nil }
+        return state.messages.last(where: { message in
+            message.isOwn == true && message.kind != .deleted && message.kind != .callHistory
+                && (message.order.map { $0 > target.order } ?? false)
+        }).flatMap { message in message.order.map { (id: message.id, order: $0) } }
+    }
+    /// `RAMFLUX_ERROR_CODE_PERMISSION_DENIED` (code 12, `StorageError::AuthorizationRejected`)
+    /// maps to `.outcomeUnknown` when the call carries an operation id with `effect=unknown`,
+    /// or `.locked` otherwise.
+    private static func shouldFallbackCallRead(_ error: AppFailure) -> Bool {
+        error == .locked || error == .outcomeUnknown
+    }
+    private func scheduleMarkRead() {
+        guard markReadTask == nil, pendingMark != nil else { return }
         let current = epoch
-        sideTasks.append(Task { [weak self, repository, account, conversation] in
-            let result = await repository.markRead(account: account, conversation: conversation, message: id)
-            guard let self, self.epoch == current else { return }
-            self.marking = false
-            if case .failure = result, self.lastMarked == order { self.lastMarked = nil }
-        })
+        markReadTask = Task { @MainActor [weak self, repository, account, conversation] in
+            // Yield once so all synchronous `willDisplay` calls in one layout pass coalesce onto
+            // the single newest visible incoming row before hitting the SDK.
+            await Task.yield()
+            while !Task.isCancelled, let self, self.epoch == current, let target = self.pendingMark {
+                self.pendingMark = nil
+                guard Self.advancesRead(target, past: self.lastMarked) else { continue }
+                let previous = self.lastMarked
+                let fallback = self.fallbackReadAnchor(for: target)
+                self.lastMarked = target
+                let result = await repository.markRead(account: account, conversation: conversation, message: target.id)
+                if case .success = result, !Task.isCancelled {
+                    self.emit(.readMarked(target.id))
+                } else if case .failure(let error) = result, Self.shouldFallbackCallRead(error), !Task.isCancelled, let fallback {
+                    let fallbackResult = await repository.markRead(account: account, conversation: conversation, message: fallback.id)
+                    if case .success = fallbackResult, !Task.isCancelled {
+                        if self.epoch == current { self.lastMarked = fallback }
+                        self.emit(.readMarked(fallback.id))
+                        continue
+                    }
+                }
+                guard !Task.isCancelled, self.epoch == current else { return }
+                if case .failure = result, self.lastMarked?.id == target.id { self.lastMarked = previous }
+            }
+            if let self, self.epoch == current { self.markReadTask = nil }
+        }
     }
     /// Typing is best effort: at most one start per four seconds while the draft has text, and
     /// one stop when it empties, is sent, or the chat goes away. Failures are ignored.
@@ -627,8 +700,13 @@ import FeatureCards
     public func settle() async {
         await review?.settle()
         await mutation?.value; await outboxTask?.value; await detailsTask?.value
-        while true { let current = readID; await load?.value; await older?.value; if current == readID { break } }
-        for task in sideTasks { await task.value }
+        while true {
+            let current = readID
+            await load?.value; await older?.value
+            await markReadTask?.value
+            for task in sideTasks { await task.value }
+            if current == readID && markReadTask == nil && pendingMark == nil { break }
+        }
     }
     private static func held(_ pending: PendingChatMutation) -> HeldMutation? {
         switch pending.key.kind {
@@ -670,5 +748,5 @@ import FeatureCards
         }
         sideTasks.append(task)
     }
-    deinit { load?.cancel(); older?.cancel(); mutation?.cancel(); observer?.cancel(); outboxTask?.cancel(); detailsTask?.cancel() }
+    deinit { load?.cancel(); older?.cancel(); mutation?.cancel(); observer?.cancel(); outboxTask?.cancel(); detailsTask?.cancel(); markReadTask?.cancel() }
 }

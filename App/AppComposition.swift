@@ -217,6 +217,7 @@ import Push
     }
     /// Unread badge counts for the bottom tab bar for the active unlocked account (0 when locked or no unread).
     func tabUnreadCounts(account: String?) -> (messages: UInt, groups: UInt) {
+        _ = inboxGeneration
         guard let account else { return (0, 0) }
         let messages: UInt = if let inbox, inbox.0 == account {
             inbox.2.viewModel.state.rows.reduce(0) { total, row in
@@ -244,6 +245,9 @@ import Push
         return accounts
     }
     @ObservationIgnored private var inbox: (String, String, ConversationsCoordinator)?
+    /// Bumped asynchronously when `inbox` is created so `tabUnreadCounts` re-subscribes without
+    /// mutating `@Observable` state during SwiftUI `body` evaluation.
+    private var inboxGeneration: UInt64 = 0
     func conversations(account: String) -> ConversationsCoordinator {
         let title = shell.viewModel.state.session.accounts.first { $0.id == account }?.displayName ?? ""
         // The title is part of the coordinator: while the app lock is engaged the SDK hides the account's name, so the
@@ -251,7 +255,9 @@ import Push
         if let inbox, inbox.0 == account, inbox.1 == title { return inbox.2 }
         if let previous = inbox?.2 { Task { @MainActor in previous.send(.disappeared) } }
         let coordinator = ConversationsCoordinator(repository: repositories.conversations, identity: repositories.identity, avatars: repositories.avatars, account: account, accountTitle: title) { [weak self] route in self?.shell.send(.open(route)) }
-        inbox = (account, title, coordinator); return coordinator
+        inbox = (account, title, coordinator)
+        Task { @MainActor [weak self] in self?.inboxGeneration &+= 1 }
+        return coordinator
     }
     @ObservationIgnored private var currentChat: (String, String, String?, ChatCoordinator)?
     /// Peer contacts remembered when opening a direct conversation or call from Contacts, so the header
@@ -284,6 +290,10 @@ import Push
             requestPermission(permission) { [weak self] granted in self?.openChat(account, conversation)?.send(.permissionResolved(permission, granted: granted)) }
         case .chooseForwardTarget(let message): forwarding = ForwardRequest(id: message, account: account, conversation: conversation)
         case .messageSubmitted: break
+        case .readMarked:
+            if let inbox, inbox.0 == account, inbox.2.viewModel.isObserving {
+                inbox.2.send(.refresh)
+            }
         }
     }
     /// The picker closed: forwards to the chosen conversation, or does nothing when it was cancelled.

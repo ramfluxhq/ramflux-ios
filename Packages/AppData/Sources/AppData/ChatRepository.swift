@@ -680,8 +680,12 @@ public struct NativeChatRepository: ChatRepository {
             let reader = try await devices.device(account: account) { [gateway] in try ProxyGateway.text(try await gateway.call(.accountStatus, account: account), "device_id") }
             let body = try await gateway.call(.messageReceiptRead, account: account, body: .object(["conversation_id": .string(conversation), "message_id": .string(message), "reader_id": .string(reader)]))
             guard body["conversation_id"] == .string(conversation) else { throw AppFailure.invalidData }
+            EventDiagnostics.note("message.receipt.read ok scope=\(body["scope"]?.string ?? "-")")
             return .success(())
-        } catch { return .failure(AppFailure.map(error)) }
+        } catch {
+            EventDiagnostics.failed("message.receipt.read", error)
+            return .failure(AppFailure.map(error))
+        }
     }
     public func setTyping(account: String, conversation: String, isGroup: Bool, active: Bool) async -> RepositoryResult<Void> {
         guard Self.identity(conversation) else { return .failure(.invalidInput) }

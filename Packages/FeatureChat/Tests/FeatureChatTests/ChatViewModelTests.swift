@@ -128,7 +128,16 @@ actor ChatFake: ChatRepository {
     var deleteResult: RepositoryResult<Void> = .success(())
     func setDeleteResult(_ result: RepositoryResult<Void>) { deleteResult = result }
     func delete(account: String, conversation: String, message: String, scope: MessageDeleteScope, operationID: String) -> RepositoryResult<Void> { deletes.append((message, scope)); return deleteResult }
-    func markRead(account: String, conversation: String, message: String) -> RepositoryResult<Void> { reads.append(message); return .success(()) }
+    var markReadGate: MutationGate?
+    var markReadRefusedIDs: Set<String> = []
+    func setMarkReadGate(_ value: MutationGate?) { markReadGate = value }
+    func setMarkReadRefusedIDs(_ ids: Set<String>) { markReadRefusedIDs = ids }
+    func markRead(account: String, conversation: String, message: String) async -> RepositoryResult<Void> {
+        reads.append(message)
+        if let markReadGate, reads.count == 1 { await markReadGate.wait() }
+        if markReadRefusedIDs.contains(message) { return .failure(.outcomeUnknown) }
+        return .success(())
+    }
     func setTyping(account: String, conversation: String, isGroup: Bool, active: Bool) -> RepositoryResult<Void> { typing.append(active); return .success(()) }
     func details(account: String, conversation: String, peerAnchor: String?) -> RepositoryResult<ChatDetails> { detailResult }
     func setMuted(account: String, conversation: String, muted value: Bool, operationID: String) -> RepositoryResult<Bool> { muted.append(value); return .success(value) }
@@ -398,12 +407,68 @@ extension MessageWindowPage {
     }
     @Test func displayedIncomingRowsMarkReadOnceInOrderAndOwnRowsNever() async {
         let fake = ChatFake(history: [record("new", ms: 3_000), record("mine", own: true, ms: 2_000), record("old", ms: 1_000)])
-        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { _ in })
+        var events: [ChatEvent] = []
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { events.append($0) })
         model.send(.appeared); await model.settle()
         model.send(.displayed("old")); await model.settle()
         model.send(.displayed("mine")); model.send(.displayed("new")); await model.settle()
         model.send(.displayed("old")); model.send(.displayed("new")); await model.settle()
         #expect(await fake.reads == ["old", "new"])
+        #expect(events == [.readMarked("old"), .readMarked("new")])
+        model.send(.disappeared)
+    }
+    @Test func displayedBurstCoalescesToNewestIncomingRowAndDrainsWhileInFlight() async {
+        let call1 = MessageRecord(id: "c1", sender: "", kind: .callHistory, isOwn: false, timestamp: 100, order: MessageOrder(milliseconds: 100_000))
+        let call2 = MessageRecord(id: "c2", sender: "", kind: .callHistory, isOwn: false, timestamp: 200, order: MessageOrder(milliseconds: 200_000))
+        let call3 = MessageRecord(id: "c3", sender: "", kind: .callHistory, isOwn: false, timestamp: 300, order: MessageOrder(milliseconds: 300_000))
+        let newer = record("m4", ms: 400_000)
+        let fake = ChatFake(history: [newer, call3, call2, call1])
+        let gate = MutationGate()
+        await fake.setMarkReadGate(gate)
+        var events: [ChatEvent] = []
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { events.append($0) })
+        model.send(.appeared); await model.settle()
+        // Synchronous layout pass displays c1, c2, c3 back-to-back: must coalesce to c3 rather than dropping c2/c3.
+        model.send(.displayed("c1"))
+        model.send(.displayed("c2"))
+        model.send(.displayed("c3"))
+        var entered = gate.entered.stream.makeAsyncIterator(); _ = await entered.next()
+        #expect(await fake.reads == ["c3"])
+        // While c3 is still in flight, a newer row appears and must drain once c3 finishes.
+        model.send(.displayed("m4"))
+        gate.release()
+        await model.settle()
+        #expect(await fake.reads == ["c3", "m4"])
+        #expect(events == [.readMarked("c3"), .readMarked("m4")])
+        model.send(.disappeared)
+    }
+    @Test func displayedBeforeImmediateDisappearStillFlushesNewestRead() async {
+        let fake = ChatFake(history: [record("m2", ms: 2_000), record("m1", ms: 1_000)])
+        var events: [ChatEvent] = []
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { events.append($0) })
+        model.send(.appeared); await model.settle()
+        model.send(.displayed("m1"))
+        model.send(.displayed("m2"))
+        model.send(.disappeared)
+        await model.settle()
+        #expect(await fake.reads == ["m2"])
+        #expect(events == [.readMarked("m2")])
+    }
+    @Test func refusedCallSummaryReadFallsBackToEarliestSubsequentOwnMessage() async {
+        let call1 = MessageRecord(id: "c1", sender: "", kind: .callHistory, isOwn: false, timestamp: 100, order: MessageOrder(milliseconds: 100_000))
+        let call2 = MessageRecord(id: "c2", sender: "", kind: .callHistory, isOwn: false, timestamp: 200, order: MessageOrder(milliseconds: 200_000))
+        let own1 = record("own-1", own: true, ms: 300_000)
+        let own2 = record("own-2", own: true, ms: 400_000)
+        let fake = ChatFake(history: [own2, own1, call2, call1])
+        await fake.setMarkReadRefusedIDs(["c2"])
+        var events: [ChatEvent] = []
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", emit: { events.append($0) })
+        model.send(.appeared); await model.settle()
+        model.send(.displayed("c1"))
+        model.send(.displayed("c2"))
+        await model.settle()
+        #expect(await fake.reads == ["c2", "own-1"])
+        #expect(events == [.readMarked("own-1")])
         model.send(.disappeared)
     }
     @Test func typingIsThrottledAndStopsWhenTheDraftIsSentOrCleared() async {

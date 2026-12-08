@@ -10,4 +10,6 @@ public enum ChatEvent: Equatable, Sendable {
     /// answers with `ChatAction.forwardTo`, giving the target's conversation id and, for a group,
     /// its `group_id` (the two can differ for groups created elsewhere).
     case chooseForwardTarget(messageID: String)
+    /// The SDK advanced this conversation's read cursor through the given message id.
+    case readMarked(String)
 }
