@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Core pin bump to `7c316713af44` (iOS):
+  - Pinned Core to `7c316713af447908a2d0353d4fb2392bc0620777` in `docs/sdk-contract.json` and synced `card-fixtures/MANIFEST.json`, picking up Core hybrid post-quantum MLS (`0x0011`), PQ pairing (ML-KEM-768 + X25519), PQ TLS (`X25519MLKEM768`), large-commit blob spill and owner undo hardening, shared call start-time summary ordering, and boxed custody connection steps.
+
 - Align failed outgoing message bubble UI and tap-to-retry UX (`FeatureChat`) (iOS):
   - Removed the red outer stroke border from failed `OutboxBubble` and `MlsPendingBubble` outgoing bubbles so the bubble keeps clean native styling.
   - Made the red alert (`!`) mark immediately to the left of failed outgoing text, media, and MLS group bubbles a tappable retry button (`outbox-retry-icon-*` / `mls-retry-icon-*`) that retries sending in place.
