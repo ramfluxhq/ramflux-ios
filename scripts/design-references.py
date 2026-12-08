@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Span Brain
+# Copyright (c) 2026 Sylvode LLC
 """Maintain the board reference images in shell-previews/ from the design exports.
 
 Usage:

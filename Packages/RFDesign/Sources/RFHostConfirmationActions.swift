@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import SwiftUI
 /// The host owns the action summary and confirmation; peer content supplies neither callback.
 public struct RFHostConfirmationActions: View {

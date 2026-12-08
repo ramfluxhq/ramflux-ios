@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 public struct UnavailableSessionRepository: SessionRepository {
     public let reason: UnavailableReason
     public init(reason: UnavailableReason = .nativeCoreMissing) { self.reason = reason }

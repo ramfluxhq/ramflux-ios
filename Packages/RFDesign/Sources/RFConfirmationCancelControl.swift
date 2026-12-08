@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 #if os(iOS)
 import UIKit
 /// An explicit keyboard responder, so Cancel can take input away from an outside editor.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 
 /// Shortcut order for the More hub and the edit-navigation page.
 /// Core ids stay visible. Contacts and tasks can move or hide.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Span Brain
+# Copyright (c) 2026 Sylvode LLC
 """Minimal dependency-free PNG reader and writer shared by the design comparison scripts.
 
 Reads 8-bit and 16-bit RGB and RGBA images (16-bit samples keep their high byte).

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 public struct UnavailableTasksRepository: TasksRepository {
     public init() {}
     public func page(account: String, conversation: String, cursor: String?) async -> RepositoryResult<TaskPage> { .failure(.sdkUnavailable) }

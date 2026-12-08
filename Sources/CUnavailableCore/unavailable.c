@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 // No database, transport, accounts or fixtures. Absent Rust is always UnsupportedVersion.
 #include "../CRamflux/include/ramflux_sdk.h"
 #include <stdlib.h>

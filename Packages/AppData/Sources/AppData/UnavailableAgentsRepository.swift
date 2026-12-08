@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 /// Agent configuration is absent in the pinned SDK. Bot installation is a different domain.
 public struct UnavailableAgentsRepository: AgentsRepository {
     public init() {}

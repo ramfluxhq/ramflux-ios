@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 public enum GroupMutation: Equatable, Sendable {
     case create(id: String, name: String)
     case rename(group: String, epoch: UInt64, name: String)

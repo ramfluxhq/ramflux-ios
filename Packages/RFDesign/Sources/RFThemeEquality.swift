@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import SwiftUI
 extension RFTheme: Equatable {
     public static func == (lhs: Self, rhs: Self) -> Bool {

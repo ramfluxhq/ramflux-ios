@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 import AppData
 public enum ChatAction: Equatable, Sendable, CustomStringConvertible {
     case callRequested, detailsRequested, appeared, disappeared, conceal, refresh, unavailableAttachment

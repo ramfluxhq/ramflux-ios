@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (c) 2026 Span Brain
+// Copyright (c) 2026 Sylvode LLC
 public struct TaskRecord: Identifiable, Equatable, Sendable {
     public let id: String
     public let conversationID: String
