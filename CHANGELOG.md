@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Core pin bump to `4aafc295a5e2` (iOS):
+  - Pinned Core to `4aafc295a5e2a4259a8c99ef05b7c5d27e20f170` in `docs/sdk-contract.json` and synced `card-fixtures/MANIFEST.json`, picking up Core transport/relay TCP-TLS fallback fixes, stored group host discovery fallback, DM send manifest reuse, hosted agent custodian admission, and `serde_json` 1.0.157.
+
 - Fix stuck DM unread badge after opening a chat and returning to Chats (iOS):
   - Coalesced synchronous bursts of `willDisplay` read-mark events in `ChatViewModel.markRead(_:)` onto the highest-order displayed incoming row before invoking `message.receipt.read`, drained newer displayed rows that arrive while a read receipt is in flight, and flushed pending read marks on `.disappeared` instead of dropping them when `marking` was active.
   - Added a local-projection fallback in `ChatViewModel` when `message.receipt.read` on a `callHistory` row (which carries `hlc = 0` in the SDK's shared identity) is refused with permission denied, advancing the local read cursor to the earliest subsequent own message so stale call unread counts clear without marking unseen incoming messages.
