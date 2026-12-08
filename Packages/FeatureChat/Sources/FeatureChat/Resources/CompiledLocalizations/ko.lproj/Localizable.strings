@@ -246,6 +246,8 @@
 	<string>보내는 중</string>
 	<key>chat.outbox.sendingPercent</key>
 	<string>보내는 중 %@</string>
+	<key>chat.outbox.tapToRetry</key>
+	<string>전송 실패 · 탭하여 재전송</string>
 	<key>chat.reaction.add</key>
 	<string>반응 추가</string>
 	<key>chat.reaction.remove</key>

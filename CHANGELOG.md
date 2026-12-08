@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Align failed outgoing message bubble UI and tap-to-retry UX (`FeatureChat`) (iOS):
+  - Removed the red outer stroke border from failed `OutboxBubble` and `MlsPendingBubble` outgoing bubbles so the bubble keeps clean native styling.
+  - Made the red alert (`!`) mark immediately to the left of failed outgoing text, media, and MLS group bubbles a tappable retry button (`outbox-retry-icon-*` / `mls-retry-icon-*`) that retries sending in place.
+  - Replaced stacked `"Not sent"` / `"Retry"` / `"Delete unsent message"` rows on retryable failed sends with a single subtle tappable `"Failed · Tap to retry"` (`chat.outbox.tapToRetry`, localized across all 6 beta locales) hint beside the compact details/discard menu.
+
 - Core pin bump to `4aafc295a5e2` (iOS):
   - Pinned Core to `4aafc295a5e2a4259a8c99ef05b7c5d27e20f170` in `docs/sdk-contract.json` and synced `card-fixtures/MANIFEST.json`, picking up Core transport/relay TCP-TLS fallback fixes, stored group host discovery fallback, DM send manifest reuse, hosted agent custodian admission, and `serde_json` 1.0.157.
 

@@ -1270,6 +1270,47 @@
         }
       }
     },
+    "chat.outbox.tapToRetry": {
+      "comment": "Subtle retry hint shown under a failed outgoing message bubble; tapping retries sending in place.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed · Tap to retry"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送失败 · 点击重发"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信失敗 · タップして再送"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送失敗 · 點擊重發"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전송 실패 · 탭하여 재전송"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al enviar · Toca para reintentar"
+          }
+        }
+      }
+    },
     "chat.outbox.discard": {
       "comment": "Destructive menu action that removes an unsent message from this device without sending it.",
       "localizations": {

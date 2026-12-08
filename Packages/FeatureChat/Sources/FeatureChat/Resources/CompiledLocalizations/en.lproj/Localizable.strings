@@ -246,6 +246,8 @@
 	<string>Sending</string>
 	<key>chat.outbox.sendingPercent</key>
 	<string>Sending %@</string>
+	<key>chat.outbox.tapToRetry</key>
+	<string>Failed · Tap to retry</string>
 	<key>chat.reaction.add</key>
 	<string>Add reaction</string>
 	<key>chat.reaction.remove</key>

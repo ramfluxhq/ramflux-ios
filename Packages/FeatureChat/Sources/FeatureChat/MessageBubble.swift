@@ -213,8 +213,8 @@ public struct MessageBubble: View {
     }
 }
 
-/// A send the SDK has not admitted: pending with a clock (MOB-B08), or failed with a red border,
-/// an alert mark and "Not sent · Retry" (MOB-B05).
+/// A send the SDK has not admitted: pending with a clock (MOB-B08), or failed with a tappable
+/// red alert mark beside a clean outgoing bubble and a subtle tap-to-retry hint.
 struct OutboxBubble: View {
     let entry: OutboxEntry
     let onAction: (ChatAction) -> Void
@@ -223,11 +223,20 @@ struct OutboxBubble: View {
     @Environment(\.chatPeerName) private var peerName
     var body: some View {
         VStack(alignment: .trailing, spacing: theme.gap / 2) {
-            if !entry.media.isEmpty { OutboxMediaTiles(entry: entry) }
+            if !entry.media.isEmpty {
+                if entry.text.isEmpty && failed {
+                    HStack(alignment: .center, spacing: theme.gap / 2) {
+                        failedMark
+                        OutboxMediaTiles(entry: entry)
+                    }
+                } else {
+                    OutboxMediaTiles(entry: entry)
+                }
+            }
             if !entry.text.isEmpty || entry.media.isEmpty {
-                HStack(alignment: .center, spacing: theme.gap) {
-                    if failed { KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).accessibilityHidden(true) }
-                    KitBubble(entry.text, kind: .own, time: failed || !entry.media.isEmpty ? nil : FeatureChatStrings.text(entry.state == .sending ? "chat.outbox.sending" : "chat.outbox.pending", locale: locale), pending: !failed && entry.state != .cancelled, failed: failed, tag: "outbox-" + entry.operationID)
+                HStack(alignment: .center, spacing: theme.gap / 2) {
+                    if failed { failedMark }
+                    KitBubble(entry.text, kind: .own, time: failed || !entry.media.isEmpty ? nil : FeatureChatStrings.text(entry.state == .sending ? "chat.outbox.sending" : "chat.outbox.pending", locale: locale), pending: !failed && entry.state != .cancelled, tag: "outbox-" + entry.operationID)
                 }
             }
             if !entry.media.isEmpty, let status = mediaStatus {
@@ -250,40 +259,56 @@ struct OutboxBubble: View {
         .padding(.vertical, KitMetrics.bubbleGap)
         .accessibilityElement(children: .contain)
     }
-    /// "Not sent" with its reason on a second line (read as one element), then Retry (the primary
-    /// colour; red is for removing only), the direct delete action and the details menu. A media send
-    /// that may have reached some devices is removed only by deleting it for everyone.
+    private var retryableFailure: Bool {
+        if entry.deleteNotDone { return true }
+        if entry.stopped { return false }
+        if case .failed(let failure) = entry.state { return failure != .localStorage }
+        return false
+    }
+    @ViewBuilder private var failedMark: some View {
+        if retryableFailure {
+            Button { onAction(.retryOutbox(entry.operationID)) } label: {
+                KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger)
+                    .frame(minWidth: 28, minHeight: 28)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.tapToRetry", locale: locale)))
+            .accessibilityIdentifier("outbox-retry-icon-" + entry.operationID)
+        } else {
+            KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger)
+                .accessibilityHidden(true)
+        }
+    }
+    /// Subtle tap-to-retry hint with an info menu for details and discard/delete. A media send that
+    /// may have reached some devices is removed only by deleting it for everyone.
     @ViewBuilder private func notSentLine(_ failure: AppFailure) -> some View {
         VStack(alignment: .trailing, spacing: theme.gap / 2) {
-            VStack(alignment: .trailing, spacing: 0) {
-                Text(FeatureChatStrings.text("chat.outbox.failed", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger)
-                if !entry.media.isEmpty {
-                    Text(ChatMediaText.sendFailure(failure, peer: peerName, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+            HStack(spacing: theme.gap / 2) {
+                if failure != .localStorage {
+                    Button { onAction(.retryOutbox(entry.operationID)) } label: {
+                        Text(FeatureChatStrings.text("chat.outbox.tapToRetry", locale: locale))
+                            .rfFont(.caption)
+                            .foregroundStyle(theme.danger)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("outbox-retry-" + entry.operationID)
+                } else {
+                    Text(FeatureChatStrings.text("chat.outbox.failed", locale: locale))
+                        .rfFont(.caption)
+                        .foregroundStyle(theme.danger)
+                        .accessibilityIdentifier("outbox-not-sent-" + entry.operationID)
                 }
+                notSentDetailsMenu(failure)
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("outbox-not-sent-" + entry.operationID)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: theme.gap) { notSentActions(failure) }
-                VStack(alignment: .trailing, spacing: theme.gap / 2) { notSentActions(failure) }
+            if !entry.media.isEmpty {
+                Text(ChatMediaText.sendFailure(failure, peer: peerName, locale: locale))
+                    .rfFont(.caption)
+                    .foregroundStyle(theme.secondary)
             }
         }
     }
-    @ViewBuilder private func notSentActions(_ failure: AppFailure) -> some View {
-        if failure != .localStorage {
-            Button(FeatureChatStrings.text("chat.outbox.retry", locale: locale)) { onAction(.retryOutbox(entry.operationID)) }
-                .rfFont(.caption).foregroundStyle(theme.primary).buttonStyle(.plain)
-                .accessibilityIdentifier("outbox-retry-" + entry.operationID)
-        }
-        if entry.notSentAfterIssue {
-            Button(FeatureChatStrings.text("chat.delete.everyone", locale: locale), role: .destructive) { onAction(.requestOutboxDelete(entry.operationID)) }
-                .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
-                .accessibilityIdentifier("outbox-delete-" + entry.operationID)
-        } else {
-            Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
-                .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain)
-                .accessibilityIdentifier("outbox-discard-" + entry.operationID)
-        }
+    @ViewBuilder private func notSentDetailsMenu(_ failure: AppFailure) -> some View {
         Menu {
             Text(failure.message(locale: locale))
             if entry.notSentAfterIssue {
@@ -292,8 +317,8 @@ struct OutboxBubble: View {
                 Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.discardOutbox(entry.operationID)) }
             }
         } label: {
-            KitIcon(name: "info", size: KitMetrics.iconInfo, tint: theme.secondary)
-                .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
+            KitIcon(name: "info", size: KitMetrics.metaIcon, tint: theme.secondary)
+                .frame(minWidth: 24, minHeight: 24)
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.details", locale: locale)))
@@ -606,25 +631,46 @@ struct MlsPendingBubble: View {
     @Environment(\.rfTheme) private var theme
     var body: some View {
         VStack(alignment: .trailing, spacing: theme.gap / 2) {
-            HStack(alignment: .center, spacing: theme.gap) {
-                if notSent { KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).accessibilityHidden(true) }
-                KitBubble(pending.text, kind: .own, time: nil, pending: !notSent, failed: notSent, tag: "mls-pending-" + pending.localID)
+            HStack(alignment: .center, spacing: theme.gap / 2) {
+                if notSent {
+                    Button { onAction(.mlsRetry(pending.localID)) } label: {
+                        KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: retryLocked ? theme.secondary : theme.danger)
+                            .frame(minWidth: 28, minHeight: 28)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(retryLocked)
+                    .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.tapToRetry", locale: locale)))
+                    .accessibilityIdentifier("mls-retry-icon-" + pending.localID)
+                }
+                KitBubble(pending.text, kind: .own, time: nil, pending: !notSent, tag: "mls-pending-" + pending.localID)
             }
-            HStack(spacing: theme.gap) {
+            HStack(spacing: theme.gap / 2) {
                 if case .queued = pending.state { KitIcon(name: "clock-3", size: KitMetrics.iconInfo, tint: theme.secondary).accessibilityHidden(true) }
                 if case .delayed = pending.state { KitIcon(name: "clock-3", size: KitMetrics.iconInfo, tint: theme.secondary).accessibilityHidden(true) }
-                Text(MlsChatText.status(pending.state, locale: locale)).rfFont(.caption).foregroundStyle(notSent ? theme.danger : theme.secondary)
-                    .accessibilityIdentifier("mls-send-state")
+                if notSent && !retryLocked {
+                    Button(FeatureChatStrings.text("chat.outbox.tapToRetry", locale: locale)) { onAction(.mlsRetry(pending.localID)) }
+                        .rfFont(.caption).foregroundStyle(theme.danger).buttonStyle(.plain).accessibilityIdentifier("mls-retry")
+                } else {
+                    Text(MlsChatText.status(pending.state, locale: locale)).rfFont(.caption).foregroundStyle(notSent ? theme.danger : theme.secondary)
+                        .accessibilityIdentifier("mls-send-state")
+                    if notSent {
+                        Button(FeatureChatStrings.text("group.send.retry", locale: locale)) { onAction(.mlsRetry(pending.localID)) }
+                            .rfFont(.caption).foregroundStyle(theme.secondary).buttonStyle(.plain).disabled(true).accessibilityIdentifier("mls-retry")
+                    }
+                }
                 if notSent {
-                    Button(FeatureChatStrings.text("group.send.retry", locale: locale)) { onAction(.mlsRetry(pending.localID)) }
-                        .rfFont(.caption).foregroundStyle(retryLocked ? theme.secondary : theme.danger).buttonStyle(.plain).disabled(retryLocked).accessibilityIdentifier("mls-retry")
                     Menu {
                         Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.mlsDiscard(pending.localID)) }
-                    } label: { KitIcon(name: "info", size: KitMetrics.iconInfo, tint: theme.secondary) }
-                        .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.details", locale: locale)))
+                    } label: {
+                        KitIcon(name: "info", size: KitMetrics.metaIcon, tint: theme.secondary)
+                            .frame(minWidth: 24, minHeight: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.details", locale: locale)))
                 }
             }
-            if case .notSent(let reason) = pending.state {
+            if case .notSent(let reason) = pending.state, showsNotSentDetail(reason) {
                 Text(MlsChatText.notSentDetail(reason, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).multilineTextAlignment(.trailing)
             }
         }
@@ -633,6 +679,10 @@ struct MlsPendingBubble: View {
         .accessibilityElement(children: .contain)
     }
     private var notSent: Bool { if case .notSent = pending.state { true } else { false } }
+    private func showsNotSentDetail(_ reason: MlsNotSentReason) -> Bool {
+        if case .failed = reason, !retryLocked { return false }
+        return true
+    }
 }
 
 /// The confirmation before a message is deleted, for this phone only or for everyone.

@@ -246,6 +246,8 @@
 	<string>送信中</string>
 	<key>chat.outbox.sendingPercent</key>
 	<string>送信中 %@</string>
+	<key>chat.outbox.tapToRetry</key>
+	<string>送信失敗 · タップして再送</string>
 	<key>chat.reaction.add</key>
 	<string>リアクションを追加</string>
 	<key>chat.reaction.remove</key>
