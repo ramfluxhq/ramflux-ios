@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Updated security contact email to `soc@sylvode.org`.
 
 - Updated copyright headers, legal notices, and security contact references to Sylvode LLC (`sylvode.org`).
 
