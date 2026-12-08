@@ -1149,47 +1149,6 @@
         }
       }
     },
-    "pairing.join.unavailable": {
-      "comment": "Notice: linking THIS phone to another account (the joining side) is not available yet; only inviting other devices is.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Joining another account from this phone is not available yet: the app cannot yet receive the new device code that joining needs. This phone can invite other devices."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unirse a otra cuenta desde este teléfono todavía no está disponible: la app aún no puede recibir el código del nuevo dispositivo que necesita la unión. Este teléfono sí puede invitar a otros dispositivos."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このスマートフォンから別のアカウントに参加する機能は、まだ利用できません。参加に必要な新しいデバイスのコードを、アプリがまだ受け取れないためです。このスマートフォンから他のデバイスを招待することはできます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 휴대폰을 다른 계정에 연결하는 기능은 아직 사용할 수 없습니다. 앱이 아직 참여에 필요한 새 기기 코드를 받을 수 없습니다. 이 휴대폰은 다른 기기를 초대할 수 있습니다."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暂不支持用这部手机加入其他账户：应用还无法接收加入所需的新设备代码。这部手机可以邀请其他设备。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目前尚不支援使用這支手機加入其他帳號：App 還無法接收加入所需的新裝置代碼。這支手機可以邀請其他裝置。"
-          }
-        }
-      }
-    },
     "pairing.name.body": {
       "comment": "Explains the first step of linking a device from this phone, which is the account's primary device.",
       "localizations": {
@@ -1319,37 +1278,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shown in your device list. Up to 128 bytes."
+            "value": "Shown in your device list."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se muestra en tu lista de dispositivos. Hasta 128 bytes."
+            "value": "Se muestra en tu lista de dispositivos."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "デバイスリストに表示されます。128バイトまで。"
+            "value": "デバイスリストに表示されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기기 목록에 표시됩니다. 최대 128바이트."
+            "value": "기기 목록에 표시됩니다."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "显示在你的设备列表中，最多 128 字节。"
+            "value": "显示在你的设备列表中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "會顯示在你的裝置列表中，最多 128 位元組。"
+            "value": "會顯示在你的裝置列表中。"
           }
         }
       }
@@ -10224,7 +10183,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Route voice and video calls through your node’s relay server to hide your IP address and help on VPNs or restrictive networks. Applies to the next call."
+            "value": "Route voice and video calls through your node's relay server to hide your IP address and help on VPNs or restrictive networks. Applies to the next call."
           }
         },
         "es": {

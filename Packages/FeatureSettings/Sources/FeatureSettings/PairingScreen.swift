@@ -43,7 +43,6 @@ public struct PairingScreen: View {
             Text(copy("pairing.name.body")).foregroundStyle(theme.secondary)
             KitTextField(value: Binding(get: { state.deviceName }, set: { onAction(.setName($0)) }), label: copy("pairing.name.label"), placeholder: copy("pairing.name.placeholder"),
                          note: copy("pairing.name.note"), enabled: !state.busy, tag: "pairing-name")
-            KitTipBar(copy("pairing.join.unavailable"), icon: "info", tag: "pairing-join-unavailable")
         case .invitation(let code):
             Text(copy("pairing.invitation.body")).foregroundStyle(theme.secondary)
             KitQrCode(code.image, label: copy("pairing.invitation.qrLabel"), tag: "pairing-qr").frame(maxWidth: .infinity)

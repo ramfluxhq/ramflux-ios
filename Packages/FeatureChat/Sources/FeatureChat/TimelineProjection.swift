@@ -111,7 +111,7 @@ enum TimelineProjection {
     }
 
     static func date(of message: MessageRecord) -> Date? {
-        guard let timestamp = message.timestamp, (0...253402300799).contains(timestamp) else { return nil }
+        guard let timestamp = message.timestamp, (1...253402300799).contains(timestamp) else { return nil }
         return Date(timeIntervalSince1970: TimeInterval(timestamp))
     }
 

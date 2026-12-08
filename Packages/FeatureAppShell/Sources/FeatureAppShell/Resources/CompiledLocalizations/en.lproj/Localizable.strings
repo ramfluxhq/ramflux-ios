@@ -99,7 +99,7 @@
 	<key>shell.more.calls</key>
 	<string>Calls</string>
 	<key>shell.more.calls.preview</key>
-	<string>Call history and voice calls</string>
+	<string>Call history, voice, and video calls</string>
 	<key>shell.more.navigation</key>
 	<string>Edit navigation</string>
 	<key>shell.more.navigation.detail</key>

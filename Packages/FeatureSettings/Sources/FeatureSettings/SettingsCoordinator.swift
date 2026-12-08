@@ -8,7 +8,7 @@ import AppData
     public init(repository: any SettingsRepository, backup: any BackupRepository, pairing: any PairingRepository = UnavailablePairingRepository(), nodes: any NodeRepository, preferences: any PreferencesRepository, avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String?, accountRecord: AccountRecord? = nil, route: AppRoute = .settings, onEvent: @escaping (SettingsEvent) -> Void) {
         var initial = SettingsState(route: route); initial.account = accountRecord
         viewModel = SettingsViewModel(repository: repository, nodes: nodes, preferences: preferences, avatars: avatars, account: account, state: initial, emit: onEvent)
-        self.backup = BackupViewModel(repository: backup, account: account, emit: onEvent)
+        self.backup = BackupViewModel(repository: backup, account: account, restoreOnly: route == .restoreBackup, emit: onEvent)
         self.pairing = PairingViewModel(repository: pairing, account: account)
     }
     public func send(_ action: BackupAction) { backup.send(action) }

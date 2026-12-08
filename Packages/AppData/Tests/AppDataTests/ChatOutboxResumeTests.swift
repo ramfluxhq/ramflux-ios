@@ -59,4 +59,28 @@ import Testing
         #expect(await outbox.entries("a", "c").isEmpty)
         #expect(attempts.withLock { $0 } == 2)
     }
+
+    @Test func reconcileTextPrunesPendingAndFailedOutboxWhenDelayedServerCommitLands() async {
+        let outbox = ChatOutbox()
+        await outbox.enqueue("a", "c", entry: OutboxEntry(operationID: "op-pending", text: "delayed hello", created: 1_800_000_000, state: .queued))
+        await outbox.enqueue("a", "c", entry: OutboxEntry(operationID: "op-failed", text: "failed hello", created: 1_800_000_005, state: .failed(.outcomeUnknown)))
+        await outbox.enqueue("a", "c", entry: OutboxEntry(operationID: "op-still-waiting", text: "not yet", created: 1_800_000_010, state: .queued))
+
+        let committed = [
+            MessageRecord(id: "srv-1", sender: "me", kind: .text("delayed hello"), isOwn: true, timestamp: 1_800_000_057),
+            MessageRecord(id: "srv-2", sender: "me", kind: .text("failed hello"), isOwn: true, timestamp: 1_800_000_060),
+        ]
+        let pruned = await outbox.reconcileText("a", "c", delivered: committed)
+        #expect(Set(pruned) == Set(["op-pending", "op-failed"]))
+        #expect(await outbox.entries("a", "c").map(\.operationID) == ["op-still-waiting"])
+    }
+
+    @Test func reconcileTextDoesNotPruneNewerIdenticalSendUsingPreExistingRow() async {
+        let outbox = ChatOutbox()
+        await outbox.enqueue("a", "c", entry: OutboxEntry(operationID: "op-second", text: "ok", created: 1_800_000_010, state: .queued))
+        let existing = [MessageRecord(id: "srv-first", sender: "me", kind: .text("ok"), isOwn: true, timestamp: 1_800_000_005)]
+        let pruned = await outbox.reconcileText("a", "c", delivered: existing, excludedByOperation: ["op-second": ["srv-first"]])
+        #expect(pruned.isEmpty)
+        #expect(await outbox.entries("a", "c").map(\.operationID) == ["op-second"])
+    }
 }

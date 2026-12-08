@@ -1564,37 +1564,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Call history and voice calls"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通話履歴と音声通話"
+            "value": "Call history, voice, and video calls"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "通话记录与语音通话"
+            "value": "通话记录与音视频通话"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "通話記錄與語音通話"
+            "value": "通話記錄與音視訊通話"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話履歴・音声およびビデオ通話"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "통화 기록과 음성 통화"
+            "value": "통화 기록, 음성 및 영상 통화"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Historial de llamadas y llamadas de voz"
+            "value": "Historial de llamadas, llamadas de voz y videollamadas"
           }
         }
       }

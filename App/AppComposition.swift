@@ -39,7 +39,7 @@ import Push
         waiters.forEach { $0(granted) }
     }
     @ObservationIgnored lazy var onboarding = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, pairing: repositories.pairing, created: { [weak self] account in self?.permissions.send(.accountCreated(account.id)) },
-        restoreBackup: { [weak self] in self?.shell.send(.open(.backup)) }) { [weak self] account in
+        restoreBackup: { [weak self] in self?.shell.send(.open(.restoreBackup)) }) { [weak self] account in
         self?.shell.path = []
         if account != nil { self?.shell.send(.retry) }
     }
@@ -71,7 +71,6 @@ import Push
         // The one account this page is bound to, by id, as `account.list` names it (only its own name and initial are drawn).
         let record = shell.viewModel.state.session.accounts.first { $0.id == account }
         if let existing = appLockScreens[account] {
-            if let record, existing.account != record { existing.account = record }
             return existing
         }
         let model = AppLockModel(repository: repositories.onboarding, settings: repositories.settings, account: account, record: record,
@@ -106,7 +105,8 @@ import Push
         currentCalls?.3.send(.disappeared); currentCalls = nil
         currentAgents?.1.send(.disappeared); currentAgents = nil
         currentTasks?.2.send(.disappeared); currentTasks = nil
-        settingsPages.values.forEach(retireSettings); settingsPages = [:]; settingsAccount = nil
+        settingsPages.values.forEach(retireSettings); settingsPages = [:]; visibleSettingsRoutes = []; settingsAccount = nil
+        directPeerHints = [:]
     }
     /// Shown at the top after an account was removed from this device ("<name> was removed from this device."); clears itself.
     private(set) var removedNotice: String?
@@ -182,7 +182,7 @@ import Push
     @ObservationIgnored private var networkingRecoveries: (account: String, coordinator: OnboardingCoordinator)?
     func networkingRecovery(account: String) -> OnboardingCoordinator {
         if let networkingRecoveries, networkingRecoveries.account == account { return networkingRecoveries.coordinator }
-        networkingRecoveries?.coordinator.send(.disappeared)
+        if let previous = networkingRecoveries?.coordinator { Task { @MainActor in previous.send(.disappeared) } }
         let name = shell.viewModel.state.session.accounts.first { $0.id == account }?.displayName ?? ""
         let coordinator = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, initialState: .recoverRestoredAccount(account, name: name)) { [weak self] recovered in
             guard let self else { return }
@@ -249,20 +249,27 @@ import Push
         // The title is part of the coordinator: while the app lock is engaged the SDK hides the account's name, so the
         // inbox is built again once the real name is back after the unlock.
         if let inbox, inbox.0 == account, inbox.1 == title { return inbox.2 }
-        inbox?.2.send(.disappeared)
+        if let previous = inbox?.2 { Task { @MainActor in previous.send(.disappeared) } }
         let coordinator = ConversationsCoordinator(repository: repositories.conversations, identity: repositories.identity, avatars: repositories.avatars, account: account, accountTitle: title) { [weak self] route in self?.shell.send(.open(route)) }
         inbox = (account, title, coordinator); return coordinator
     }
     @ObservationIgnored private var currentChat: (String, String, String?, ChatCoordinator)?
+    /// Peer contacts remembered when opening a direct conversation or call from Contacts, so the header
+    /// shows the contact's name, avatar and agent marker immediately even before the inbox lists the row.
+    @ObservationIgnored private var directPeerHints: [String: ContactRecord] = [:]
     /// Opens a conversation; `group` is the SDK `group_id` of a group conversation (nil for a direct one).
     func chat(account: String, conversation: String, group: String? = nil, title: String? = nil) -> ChatCoordinator {
         if let currentChat, currentChat.0 == account, currentChat.1 == conversation, currentChat.2 == group { return currentChat.3 }
-        currentChat?.3.send(.disappeared)
-        // A direct conversation takes the name its directory row resolved (contact name or short identifier).
+        if let previous = currentChat?.3 { Task { @MainActor in previous.send(.disappeared) } }
+        // A direct conversation takes the name its directory row or contacts hint resolved (contact name or short identifier).
         let row = inbox.flatMap { $0.0 == account ? $0.2.viewModel.state.rows.first { $0.id == conversation } : nil }
-        let resolved = title ?? row?.title
-        let coordinator = ChatCoordinator(repository: repositories.chat, cards: repositories.cards, identity: repositories.identity, avatars: repositories.avatars, agents: repositories.agents, peerContact: group == nil ? row?.peer : nil, account: account, conversation: conversation, isGroup: group != nil, groupID: group, title: resolved,
-                                          peerIsAgent: group == nil && row?.classification.isAIAgent == true) { [weak self] event in
+        let hint = group == nil ? directPeerHints[account + "\u{0}" + conversation] : nil
+        let hintName = hint.flatMap { $0.displayName.isEmpty ? nil : $0.displayName }
+        let resolved = title ?? row?.title ?? hintName
+        let peer = group == nil ? (row?.peer ?? hint?.id) : nil
+        let isAgent = group == nil && (row?.classification.isAIAgent == true || hint?.classification.isAIAgent == true)
+        let coordinator = ChatCoordinator(repository: repositories.chat, cards: repositories.cards, identity: repositories.identity, avatars: repositories.avatars, agents: repositories.agents, peerContact: peer, account: account, conversation: conversation, isGroup: group != nil, groupID: group, title: resolved,
+                                          peerIsAgent: isAgent) { [weak self] event in
             self?.chatEvent(event, account: account, conversation: conversation)
         }
         currentChat = (account, conversation, group, coordinator); return coordinator
@@ -302,12 +309,16 @@ import Push
     @ObservationIgnored private var contactsAccount: String?
     func contacts(account: String, mode: ContactsMode) -> ContactsCoordinator {
         if contactsAccount != account {
-            contactsPages.values.forEach { $0.send(.disappeared) }
+            let previous = Array(contactsPages.values)
             contactsPages = [:]
             contactsAccount = account
+            if !previous.isEmpty { Task { @MainActor in previous.forEach { $0.send(.disappeared) } } }
         }
         if let existing = contactsPages[mode] { return existing }
-        let coordinator = ContactsCoordinator(repository: repositories.contacts, identity: repositories.identity, avatars: repositories.avatars, account: account, mode: mode) { [weak self] route in self?.shell.send(.open(route)) }
+        let coordinator = ContactsCoordinator(repository: repositories.contacts, identity: repositories.identity, avatars: repositories.avatars, account: account, mode: mode,
+                                              onDirectContact: { [weak self] conversation, contact in
+            self?.directPeerHints[account + "\u{0}" + conversation] = contact
+        }) { [weak self] route in self?.shell.send(.open(route)) }
         contactsPages[mode] = coordinator; return coordinator
     }
     /// One MLS group session per account: it owns the join, send and timeline records, so they outlive every view. Lock
@@ -338,13 +349,17 @@ import Push
     func calls(account: String, conversation: String?, video: Bool = false) -> CallsCoordinator {
         let mode: CallsMode = conversation.map { .dial($0) } ?? .history
         if let currentCalls, currentCalls.0 == account, currentCalls.1 == mode, currentCalls.2 == video { return currentCalls.3 }
-        currentCalls?.3.send(.disappeared)
+        if let previous = currentCalls?.3 { Task { @MainActor in previous.send(.disappeared) } }
         let dialPeerName: String? = conversation.flatMap { id in
-            if let currentChat, currentChat.0 == account, currentChat.1 == id, !currentChat.3.viewModel.state.displayTitle.isEmpty {
-                return currentChat.3.viewModel.state.displayTitle
+            if let currentChat, currentChat.0 == account, currentChat.1 == id {
+                let title = currentChat.3.viewModel.state.displayTitle
+                if !title.isEmpty && title != id { return title }
             }
-            if let inbox, inbox.0 == account, let row = inbox.2.viewModel.state.rows.first(where: { $0.id == id }), !row.title.isEmpty {
+            if let inbox, inbox.0 == account, let row = inbox.2.viewModel.state.rows.first(where: { $0.id == id }), !row.title.isEmpty, row.title != id {
                 return row.title
+            }
+            if let hint = directPeerHints[account + "\u{0}" + id], !hint.displayName.isEmpty {
+                return hint.displayName
             }
             return nil
         }
@@ -358,14 +373,14 @@ import Push
     @ObservationIgnored private var currentAgents: (String, AgentsCoordinator)?
     func agents(account: String) -> AgentsCoordinator {
         if let currentAgents, currentAgents.0 == account { return currentAgents.1 }
-        currentAgents?.1.send(.disappeared)
+        if let previous = currentAgents?.1 { Task { @MainActor in previous.send(.disappeared) } }
         let coordinator = AgentsCoordinator(repository: repositories.agents, account: account) { [weak self] event in if case .navigate(let route) = event { self?.shell.send(.open(route)) } }
         currentAgents = (account, coordinator); return coordinator
     }
     @ObservationIgnored private var currentTasks: (String, Bool, TasksCoordinator)?
     func tasks(account: String, permissions: Bool) -> TasksCoordinator {
         if let currentTasks, currentTasks.0 == account, currentTasks.1 == permissions { return currentTasks.2 }
-        currentTasks?.2.send(.disappeared)
+        if let previous = currentTasks?.2 { Task { @MainActor in previous.send(.disappeared) } }
         let coordinator = TasksCoordinator(repository: repositories.tasks, conversations: repositories.conversations, account: account, mode: permissions ? .permissions : .conversations)
         currentTasks = (account, permissions, coordinator); return coordinator
     }
@@ -375,21 +390,24 @@ import Push
     /// Privacy, App lock), and SwiftUI rebuilds every destination on the path when the shell changes: a single cached page
     /// made each rebuild replace the others, so the page on top lost its state and its pending change.
     @ObservationIgnored private var settingsPages: [AppRoute: SettingsCoordinator] = [:]
+    @ObservationIgnored private var visibleSettingsRoutes: Set<AppRoute> = []
     @ObservationIgnored private var settingsAccount: String?
+    /// Pure read/lazy-create for SwiftUI `body`: NEVER synchronously mutates `@Observable` state of
+    /// existing coordinators or retires popped routes (doing so during `body` creates an infinite
+    /// Observation tracking feedback loop on NavigationStack Back transitions).
     func settings(account: String?, route: AppRoute) -> SettingsCoordinator {
         // A nil account is the shell reporting none for a moment (a foreground still opening, a failed activation), not a
         // different account: the open pages keep their account and their state. Only a real change replaces them.
         if let account, account != settingsAccount {
-            settingsPages.values.forEach(retireSettings); settingsPages = [:]; settingsAccount = account
+            let stale = Array(settingsPages.values)
+            settingsPages = [:]; visibleSettingsRoutes = []; settingsAccount = account
+            if !stale.isEmpty { Task { @MainActor [weak self] in stale.forEach { self?.retireSettings($0) } } }
         }
-        // Pages popped off the path are released; the rest keep their coordinator.
-        for (open, page) in settingsPages where open != route && !shell.path.contains(open) { retireSettings(page); settingsPages[open] = nil }
-        let owner = account ?? settingsAccount
-        let accountRecord = shell.viewModel.state.session.accounts.first { $0.id == owner }
         if let page = settingsPages[route] {
-            page.viewModel.updateAccount(accountRecord)
             return page
         }
+        let owner = account ?? settingsAccount
+        let accountRecord = shell.viewModel.state.session.accounts.first { $0.id == owner }
         let coordinator = SettingsCoordinator(repository: repositories.settings, backup: repositories.backup, pairing: repositories.pairing, nodes: repositories.nodes,
             preferences: repositories.preferences, avatars: repositories.avatars, account: owner, accountRecord: accountRecord, route: route) { [weak self] event in
             switch event {
@@ -397,6 +415,7 @@ import Push
             case .locked:
                 self?.settingsPages.values.forEach { self?.retireSettings($0) }
                 self?.settingsPages = [:]
+                self?.visibleSettingsRoutes = []
                 self?.settingsAccount = nil
                 self?.accountLocked(); self?.shell.path = []; self?.shell.send(.retry)
             case .appearanceChanged(let mode): self?.appearance = mode
@@ -408,6 +427,25 @@ import Push
             }
         }
         settingsPages[route] = coordinator; return coordinator
+    }
+    func settingsDidAppear(route: AppRoute) {
+        visibleSettingsRoutes.insert(route)
+    }
+    func settingsDidDisappear(route: AppRoute, coordinator: SettingsCoordinator) {
+        visibleSettingsRoutes.remove(route)
+        if !shell.path.contains(route), settingsPages[route] === coordinator {
+            settingsPages[route] = nil
+            retireSettings(coordinator)
+        }
+    }
+    /// Retires off-screen settings routes that were popped off `shell.path` (called from `.onChange(of: path)`,
+    /// outside SwiftUI `body`). Routes still animating out stay alive until `settingsDidDisappear`.
+    func pathChanged(_ path: [AppRoute]) {
+        let onPath = Set(path)
+        for (open, page) in Array(settingsPages) where !onPath.contains(open) && !visibleSettingsRoutes.contains(open) {
+            settingsPages[open] = nil
+            retireSettings(page)
+        }
     }
     private func retireSettings(_ page: SettingsCoordinator) {
         page.send(SettingsAction.disappeared); page.send(BackupAction.disappeared); page.send(PairingAction.disappeared)
@@ -445,6 +483,19 @@ import Push
     /// Whether this launch already looked at its first ready session (KI-23).
     @ObservationIgnored private var firstLaunchChecked = false
     func sessionChanged(_ session: SessionSnapshot) {
+        // Sync open settings & app-lock models outside SwiftUI `body`.
+        for record in session.accounts {
+            if let lock = appLockScreens[record.id], lock.account != record { lock.account = record }
+        }
+        if let active = session.activeAccountID {
+            if let existing = settingsAccount, existing != active {
+                let stale = Array(settingsPages.values)
+                settingsPages = [:]; visibleSettingsRoutes = []; settingsAccount = active
+                stale.forEach(retireSettings)
+            } else if settingsAccount == active, let record = session.accounts.first(where: { $0.id == active }) {
+                for page in settingsPages.values { page.viewModel.updateAccount(record) }
+            }
+        }
         // The lock-recovery state is keyed by the locked account: a change of account drops it (G05f audit F4).
         if let lockRecovery, lockRecovery.account != session.activeAccountID { clearLockRecovery() }
         // Not ready (opening, failed, stopped): nothing of the account is followed for banners or notifications.
@@ -514,7 +565,7 @@ import Push
         let service = CallSystemService(repository: repositories.calls, provider: CallKitProvider(supportsVideo: true), audio: CallAudioSession())
         service.onIncomingCall = { [weak self] account, row in
             guard let self, self.unlockedAccount == account, !self.shell.viewModel.state.privacyShield else { return }
-            let route: AppRoute = row.videoNegotiated ? .videoCall(row.conversationID) : .calls(row.conversationID)
+            let route: AppRoute = (row.videoNegotiated || row.videoOffered) ? .videoCall(row.conversationID) : .calls(row.conversationID)
             if case .calls(let open) = self.shell.path.last, open == row.conversationID { return }
             if case .videoCall(let open) = self.shell.path.last, open == row.conversationID { return }
             self.shell.send(.open(route))

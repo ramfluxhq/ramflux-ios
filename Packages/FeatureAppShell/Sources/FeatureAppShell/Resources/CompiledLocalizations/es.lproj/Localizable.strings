@@ -99,7 +99,7 @@
 	<key>shell.more.calls</key>
 	<string>Llamadas</string>
 	<key>shell.more.calls.preview</key>
-	<string>Historial de llamadas y llamadas de voz</string>
+	<string>Historial de llamadas, llamadas de voz y videollamadas</string>
 	<key>shell.more.navigation</key>
 	<string>Editar navegación</string>
 	<key>shell.more.navigation.detail</key>

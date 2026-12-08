@@ -28,8 +28,8 @@ import AppData
     @ObservationIgnored private var reconciled = false
     /// Jobs whose installation this session asked for with an unknown outcome; never installed again.
     @ObservationIgnored private var unknownInstalls: Set<String> = []
-    public init(repository: any BackupRepository, account: String?, emit: @escaping (SettingsEvent) -> Void) {
-        self.repository = repository; self.emit = emit; state = BackupState(account: account)
+    public init(repository: any BackupRepository, account: String?, restoreOnly: Bool = false, emit: @escaping (SettingsEvent) -> Void) {
+        self.repository = repository; self.emit = emit; state = BackupState(account: account, restoreOnly: restoreOnly)
     }
     public func send(_ action: BackupAction) {
         switch action {
@@ -37,8 +37,8 @@ import AppData
         case .refresh: reload()
         case .loadMore: loadMore()
         case .disappeared: stop()
-        case .startCreate: guard state.account != nil, !state.busy else { return }; state.failure = nil; state.step = .createPassphrase(allowMissingAttachments: false)
-        case .retryAllowingMissing: guard state.account != nil, !state.busy else { return }; state.failure = nil; state.step = .createPassphrase(allowMissingAttachments: true)
+        case .startCreate: guard state.account != nil, !state.restoreOnly, !state.busy else { return }; state.failure = nil; state.step = .createPassphrase(allowMissingAttachments: false)
+        case .retryAllowingMissing: guard state.account != nil, !state.restoreOnly, !state.busy else { return }; state.failure = nil; state.step = .createPassphrase(allowMissingAttachments: true)
         case .submitCreate(let input):
             guard case .createPassphrase(let allow) = state.step, let account = state.account, ready(input) else { return }
             run { [repository] in await repository.create(account: account, credentials: input, allowMissingAttachments: allow, operationID: UUID().uuidString) }

@@ -513,6 +513,23 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
         #expect(model.state.failure == nil)
         #expect(model.state.link.step == .compare(sasProgress))
     }
+
+    @Test func onboardingWithExistingAccountsOffersBackExitAndDismissesOnCancel() async {
+        let getStarted = OnboardingState(stage: .connection)
+        let welcome = OnboardingState(stage: .welcome)
+        #expect(!OnboardingScreen.drawsOwnBack(getStarted, canDismiss: false))
+        #expect(OnboardingScreen.drawsOwnBack(getStarted, canDismiss: true))
+        #expect(!OnboardingScreen.drawsOwnBack(welcome, canDismiss: false))
+        #expect(OnboardingScreen.drawsOwnBack(welcome, canDismiss: true))
+        var dismissed = false
+        let fake = FlowFake()
+        let model = OnboardingViewModel(repository: fake, nodes: fake, state: welcome) { event in
+            if case .dismissed = event { dismissed = true }
+        }
+        model.send(.cancel)
+        await model.settle()
+        #expect(dismissed)
+    }
 }
 
 private actor LinkPairingFake: PairingRepository {

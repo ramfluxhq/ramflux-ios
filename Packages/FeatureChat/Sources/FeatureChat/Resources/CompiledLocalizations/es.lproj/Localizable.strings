@@ -14,6 +14,24 @@
 	<string>Adjuntar</string>
 	<key>chat.attachment.typeSize</key>
 	<string>%1$@ · %2$@</string>
+	<key>chat.call.answeredElsewhere</key>
+	<string>Respondida en otro dispositivo</string>
+	<key>chat.call.cancelled</key>
+	<string>Cancelada</string>
+	<key>chat.call.completed</key>
+	<string>Completada</string>
+	<key>chat.call.declined</key>
+	<string>Rechazada</string>
+	<key>chat.call.failed</key>
+	<string>Fallida</string>
+	<key>chat.call.incoming</key>
+	<string>Entrante</string>
+	<key>chat.call.missed</key>
+	<string>Perdida</string>
+	<key>chat.call.outgoing</key>
+	<string>Saliente</string>
+	<key>chat.call.separator</key>
+	<string> · </string>
 	<key>chat.common.close</key>
 	<string>Cerrar</string>
 	<key>chat.composer.cancel</key>

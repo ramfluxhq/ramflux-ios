@@ -186,6 +186,28 @@ struct CallVideoTests {
         }
         #expect(invited.videoNegotiated)
 
+        let outgoingOfferedJSON: JSONValue = .object([
+            "call_id": .string("c-ring"),
+            "conversation_id": .string("conv-1"),
+            "peer_id": .string("peer-1"),
+            "direction": .string("outgoing"),
+            "state": .string("outgoing_ringing"),
+            "seq": .unsigned(1),
+            "media_generation": .unsigned(0),
+            "created_at": .number(1_800_000_000),
+            "video": .object([
+                "offered": .bool(true),
+                "negotiated": .bool(false),
+                "local_enabled": .bool(false),
+                "peer_enabled": .bool(false),
+            ]),
+        ])
+        guard let ringing = try? NativeCallsRepository.record(outgoingOfferedJSON) else {
+            Issue.record("Failed to parse outgoing offered video call"); return
+        }
+        #expect(ringing.videoOffered == true)
+        #expect(ringing.videoNegotiated == false)
+
         guard case .success(let page) = await repo.history(account: "acc", cursor: nil), let incoming = page.rows.first else {
             Issue.record("History failed"); return
         }

@@ -385,4 +385,15 @@ private actor BackupFake: BackupRepository {
         print("BACKUP_WINDOW_50K rows=\(vm.state.window.count) pages=21 elapsed=\(elapsed)")
         vm.send(.disappeared)
     }
+    @Test func restoreOnlyModeDisablesCreateBackupEvenWithOpenAccount() async {
+        let fake = BackupFake(), vm = BackupViewModel(repository: fake, account: "a", restoreOnly: true, emit: { _ in })
+        vm.send(.appeared); fake.live.yield(.invalidated)
+        await waitUntil { vm.state.attended }
+        #expect(vm.state.restoreOnly == true)
+        vm.send(.startCreate)
+        #expect(vm.state.step == .overview)
+        vm.send(.retryAllowingMissing)
+        #expect(vm.state.step == .overview)
+        vm.send(.disappeared)
+    }
 }

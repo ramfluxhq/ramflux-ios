@@ -99,7 +99,7 @@
 	<key>shell.more.calls</key>
 	<string>通話</string>
 	<key>shell.more.calls.preview</key>
-	<string>通話履歴と音声通話</string>
+	<string>通話履歴・音声およびビデオ通話</string>
 	<key>shell.more.navigation</key>
 	<string>ナビゲーションを編集</string>
 	<key>shell.more.navigation.detail</key>

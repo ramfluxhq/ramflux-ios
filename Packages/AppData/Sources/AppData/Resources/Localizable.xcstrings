@@ -7320,37 +7320,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter a device name of up to 128 bytes without control characters."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "制御文字を含まない、128バイト以内のデバイス名を入力してください。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请输入不超过 128 字节、不含控制字符的设备名称。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請輸入不超過 128 位元組、且不含控制字元的裝置名稱。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "128바이트 이하이고 제어 문자가 없는 기기 이름을 입력하세요."
+            "value": "Enter a valid device name."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduce un nombre de dispositivo de hasta 128 bytes sin caracteres de control."
+            "value": "Introduce un nombre de dispositivo válido."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効なデバイス名を入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유효한 기기 이름을 입력하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入有效的设备名称。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入有效的裝置名稱。"
           }
         }
       }

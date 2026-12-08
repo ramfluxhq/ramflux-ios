@@ -14,6 +14,24 @@
 	<string>첨부</string>
 	<key>chat.attachment.typeSize</key>
 	<string>%1$@ · %2$@</string>
+	<key>chat.call.answeredElsewhere</key>
+	<string>다른 기기에서 응답함</string>
+	<key>chat.call.cancelled</key>
+	<string>발신자가 취소함</string>
+	<key>chat.call.completed</key>
+	<string>완료됨</string>
+	<key>chat.call.declined</key>
+	<string>거절됨</string>
+	<key>chat.call.failed</key>
+	<string>실패</string>
+	<key>chat.call.incoming</key>
+	<string>수신</string>
+	<key>chat.call.missed</key>
+	<string>부재중</string>
+	<key>chat.call.outgoing</key>
+	<string>발신</string>
+	<key>chat.call.separator</key>
+	<string> · </string>
 	<key>chat.common.close</key>
 	<string>닫기</string>
 	<key>chat.composer.cancel</key>

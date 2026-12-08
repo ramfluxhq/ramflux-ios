@@ -55,11 +55,11 @@ public struct BackupScreen: View {
     }
     @ViewBuilder private var overview: some View {
         if !state.attended { KitTipBar(copy("settings.backup.connecting"), icon: "info", loading: true, tag: "backup-connecting") }
-        if state.account != nil {
+        if state.account != nil && !state.restoreOnly {
             section(copy("settings.backup.create.title"), body: copy("settings.backup.create.body"))
             KitButton(copy("settings.backup.create.action"), action: { onAction(.startCreate) }, enabled: state.attended && !state.busy, tag: "backup-create")
         }
-        section(copy("settings.backup.restore.title"), body: copy(state.account == nil ? "settings.backup.restore.newInstall" : "settings.backup.restore.body"))
+        section(copy("settings.backup.restore.title"), body: copy((state.account == nil || state.restoreOnly) ? "settings.backup.restore.newInstall" : "settings.backup.restore.body"))
         Text(copy("settings.backup.restore.limit")).rfFont(.caption).foregroundStyle(theme.secondary)
         KitButton(copy("settings.backup.restore.action"), action: { onAction(.selectImport) }, kind: .secondary, enabled: !state.busy, tag: "backup-import")
         if let failure = state.failure, !sheetVisible { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
@@ -88,7 +88,7 @@ public struct BackupScreen: View {
                 if job.isRunning || job.state == "verified" { KitButton(copy("settings.backup.action.cancel"), action: { onAction(.cancelJob(job.id)) }, kind: .text, size: .compact, enabled: state.attended && !state.busy) }
                 if job.state == "verified" { KitButton(copy("settings.backup.action.install"), action: { onAction(.requestInstall(job.id)) }, size: .compact, enabled: state.attended && !state.busy) }
                 if job.shareURL != nil { KitButton(copy("settings.backup.action.save"), action: { onAction(.export(job.id)) }, kind: .secondary, size: .compact) }
-                if job.kind == "backup" && job.failure?.code == "attachments_unavailable" && state.account != nil {
+                if job.kind == "backup" && job.failure?.code == "attachments_unavailable" && state.account != nil && !state.restoreOnly {
                     KitButton(copy("settings.backup.action.allowMissing"), action: { onAction(.retryAllowingMissing) }, kind: .secondary, size: .compact, enabled: state.attended && !state.busy)
                 }
                 if job.shareURL != nil { KitButton(copy("settings.backup.action.delete"), action: { confirmDiscardJobID = job.id }, kind: .destructive, size: .compact, enabled: !state.busy) }

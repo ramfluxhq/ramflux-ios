@@ -448,6 +448,41 @@ extension MessageWindowPage {
         #expect(events.isEmpty)
         #expect(model.state.failure != nil)
     }
+    @Test func chatResolvesPeerDisplayNameOnAppearWhenOpenedWithRawDMID() async {
+        let fake = ChatFake()
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "dm:raw123", emit: { _ in })
+        #expect(model.state.displayTitle == "dm:raw123")
+        model.send(.appeared); await model.settle()
+        #expect(model.state.displayTitle == "Lin")
+        model.send(.disappeared)
+    }
+    @Test func delayedServerCommitReconcilesPendingOutboxBubble() async {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let fake = ChatFake(history: [])
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", now: { now }, emit: { _ in })
+        model.send(.appeared); await model.settle()
+        model.send(.draftChanged("delayed hi"))
+        model.send(.send); await model.settle()
+        #expect(model.state.outbox.count == 1)
+        #expect(model.state.outbox[0].state == .queued)
+        // Server commits the message asynchronously ~57s later.
+        let committed = MessageRecord(id: "srv-delayed", sender: "me", kind: .text("delayed hi"), isOwn: true, timestamp: 1_800_000_057, order: MessageOrder(milliseconds: 1_800_000_057_000))
+        await fake.setHistory([committed])
+        model.send(.refresh); await model.settle()
+        #expect(model.state.messages.map(\.id) == ["srv-delayed"])
+        #expect(model.state.outbox.isEmpty)
+        model.send(.disappeared)
+    }
+    @Test func callSummaryRowFormatsDirectionAndOutcomeAndRejectsEpochZero() {
+        let epochZero = MessageRecord(id: "c0", sender: "", kind: .callHistory, isOwn: true, timestamp: 0)
+        #expect(TimelineProjection.date(of: epochZero) == nil)
+        let call = MessageRecord(id: "c1", sender: "", kind: .callHistory, isOwn: true, timestamp: 1_765_179_300, callSummary: CallSummaryInfo(outcome: .cancelled))
+        let label = MessageBubble.callSummaryText(message: call, clock: "11:35", locale: Locale(identifier: "en"))
+        #expect(label == "Outgoing · Cancelled · 11:35")
+        let answered = MessageRecord(id: "c2", sender: "", kind: .callHistory, isOwn: false, timestamp: 1_765_179_300, callSummary: CallSummaryInfo(outcome: .completed, durationSeconds: 75))
+        let answeredLabel = MessageBubble.callSummaryText(message: answered, clock: "11:35", locale: Locale(identifier: "en"))
+        #expect(answeredLabel == "Incoming · Completed · 1:15")
+    }
 }
 
 final class TestClock: @unchecked Sendable {

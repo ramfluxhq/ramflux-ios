@@ -259,7 +259,7 @@
 	<key>pairing.failure.credential_input_refused</key>
 	<string>輸入已取消或遭拒絕，請再試一次。</string>
 	<key>pairing.failure.deviceName</key>
-	<string>請輸入不超過 128 位元組、且不含控制字元的裝置名稱。</string>
+	<string>請輸入有效的裝置名稱。</string>
 	<key>pairing.failure.invitationTooLarge</key>
 	<string>邀請過大，無法顯示為 QR Code，已取消連結。</string>
 	<key>pairing.failure.other</key>

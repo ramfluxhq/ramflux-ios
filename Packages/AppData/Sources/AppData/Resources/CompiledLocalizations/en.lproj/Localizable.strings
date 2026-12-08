@@ -259,7 +259,7 @@
 	<key>pairing.failure.credential_input_refused</key>
 	<string>Input was cancelled or refused; try again.</string>
 	<key>pairing.failure.deviceName</key>
-	<string>Enter a device name of up to 128 bytes without control characters.</string>
+	<string>Enter a valid device name.</string>
 	<key>pairing.failure.invitationTooLarge</key>
 	<string>The invitation is too large to show as a QR code, so linking was cancelled.</string>
 	<key>pairing.failure.other</key>

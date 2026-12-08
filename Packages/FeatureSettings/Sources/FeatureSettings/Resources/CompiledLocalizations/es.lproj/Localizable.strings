@@ -58,8 +58,6 @@
 	<string>Código QR de invitación para el nuevo dispositivo</string>
 	<key>pairing.invitation.secret</key>
 	<string>Cualquiera que escanee este código antes que el nuevo dispositivo puede intentar unirse. Muéstralo solo a tu nuevo dispositivo.</string>
-	<key>pairing.join.unavailable</key>
-	<string>Unirse a otra cuenta desde este teléfono todavía no está disponible: la app aún no puede recibir el código del nuevo dispositivo que necesita la unión. Este teléfono sí puede invitar a otros dispositivos.</string>
 	<key>pairing.name.body</key>
 	<string>Este teléfono es el dispositivo principal de la cuenta. Dale un nombre al nuevo dispositivo y muestra la invitación en él. El nuevo dispositivo se une con Ramflux en ese dispositivo.</string>
 	<key>pairing.name.create</key>
@@ -67,7 +65,7 @@
 	<key>pairing.name.label</key>
 	<string>Nombre del dispositivo</string>
 	<key>pairing.name.note</key>
-	<string>Se muestra en tu lista de dispositivos. Hasta 128 bytes.</string>
+	<string>Se muestra en tu lista de dispositivos.</string>
 	<key>pairing.name.placeholder</key>
 	<string>Por ejemplo: portátil de la oficina</string>
 	<key>pairing.restart</key>

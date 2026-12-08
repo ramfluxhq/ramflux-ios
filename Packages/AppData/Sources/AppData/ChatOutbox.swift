@@ -393,6 +393,43 @@ actor ChatOutbox {
         return entry
     }
 
+    /// Prunes text-only outbox entries whose message has already landed as a committed own server row in
+    /// `delivered` (for example after a delayed commit following an `outcome_unknown` send), preventing
+    /// duplicate pending/failed + sent bubbles until relaunch.
+    func reconcileText(_ account: String, _ conversation: String, delivered: [MessageRecord], excludedByOperation: [String: Set<String>] = [:]) async -> [String] {
+        guard let entries = await self.account(account)?.queues[conversation], !entries.isEmpty, !delivered.isEmpty else { return [] }
+        let ownTextRows: [(id: String, text: String, timestamp: Int64?)] = delivered.compactMap { record in
+            guard record.isOwn == true, record.attachments.isEmpty, case .text(let body) = record.kind else { return nil }
+            return (record.id, body, record.timestamp)
+        }
+        guard !ownTextRows.isEmpty else { return [] }
+        let prefix = account + "\u{0}"
+        var usedRowIDs = Set(admitted.filter { $0.key.hasPrefix(prefix) }.values.map(MessageIdentifier.normalized))
+        var matched: [(operationID: String, messageID: String)] = []
+        let clockSkewSeconds: Int64 = 30
+        for entry in entries {
+            guard entry.media.isEmpty, !entry.deleting, entry.state != .cancelled else { continue }
+            let excluded = excludedByOperation[entry.operationID] ?? []
+            if let match = ownTextRows.first(where: { row in
+                let normalized = MessageIdentifier.normalized(row.id)
+                guard !usedRowIDs.contains(normalized), !excluded.contains(row.id), !excluded.contains(normalized) else { return false }
+                guard row.text == entry.text else { return false }
+                return row.timestamp == nil || row.timestamp! >= entry.created - clockSkewSeconds
+            }) {
+                usedRowIDs.insert(MessageIdentifier.normalized(match.id))
+                matched.append((entry.operationID, match.id))
+            }
+        }
+        guard !matched.isEmpty else { return [] }
+        let matchedIDs = Set(matched.map(\.operationID))
+        await update(account) { $0.queues[conversation]?.removeAll { matchedIDs.contains($0.operationID) } }
+        for pair in matched { rememberAdmitted(account, operationID: pair.operationID, message: pair.messageID) }
+        if !hasQueuedEntries(account, conversation) {
+            retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
+        }
+        return matched.map(\.operationID)
+    }
+
     /// One entry, or nil (none, or the account is sealed).
     func entry(_ account: String, _ conversation: String, operationID: String) async -> OutboxEntry? {
         await self.account(account)?.queues[conversation]?.first { $0.operationID == operationID }

@@ -24,7 +24,8 @@ public struct OnboardingScreen: View {
     public let securePresentation: AnyView?
     public let state: OnboardingState
     public let onAction: (OnboardingAction) -> Void
-    public init(state: OnboardingState, onAction: @escaping (OnboardingAction) -> Void, securePresentation: AnyView? = nil) { self.state = state; self.onAction = onAction; self.securePresentation = securePresentation }
+    public let canDismiss: Bool
+    public init(state: OnboardingState, onAction: @escaping (OnboardingAction) -> Void, securePresentation: AnyView? = nil, canDismiss: Bool = false) { self.state = state; self.onAction = onAction; self.securePresentation = securePresentation; self.canDismiss = canDismiss }
     public var body: some View {
         Group {
             if state.showingUnlockInfo { unlockInfo }
@@ -48,14 +49,14 @@ public struct OnboardingScreen: View {
         .accessibilityIdentifier(state.stage.board)
         #if os(iOS)
         // Steps with a Kit header carry their own back control; the system one would be a second.
-        .navigationBarBackButtonHidden(Self.drawsOwnBack(state))
+        .navigationBarBackButtonHidden(Self.drawsOwnBack(state, canDismiss: canDismiss))
         #endif
     }
 
     /// Whether the current step draws a Kit page header with a back control (every step but the
-    /// splash, get started and welcome boards, which keep the system back control).
-    static func drawsOwnBack(_ state: OnboardingState) -> Bool {
-        state.showingUnlockInfo || ![.launch, .connection, .welcome].contains(state.stage)
+    /// splash, get started and welcome boards, unless an existing account allows cancelling back).
+    static func drawsOwnBack(_ state: OnboardingState, canDismiss: Bool = false) -> Bool {
+        state.showingUnlockInfo || (canDismiss && [.connection, .welcome].contains(state.stage)) || ![.launch, .connection, .welcome].contains(state.stage)
     }
 
     // MARK: Board pages
@@ -205,6 +206,9 @@ public struct OnboardingScreen: View {
     private func start(top: CGFloat, signature: CGFloat, purpose: String, footerBottom: CGFloat = OnboardingMetrics.footerBottom,
                        @ViewBuilder content: () -> some View, @ViewBuilder footer: () -> some View) -> some View {
         VStack(spacing: 0) {
+            if canDismiss {
+                KitPageHeader("", onBack: { onAction(.cancel) }, actionLabel: copy("onboarding.link.cancel"), onAction: { onAction(.cancel) }, tag: "onboarding-exit-header")
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: OnboardingMetrics.sectionGap) {
                     BrandWordmark(text: copy("common.appName"), size: OnboardingMetrics.wordmark)

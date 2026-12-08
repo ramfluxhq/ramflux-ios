@@ -14,6 +14,24 @@
 	<string>添加附件</string>
 	<key>chat.attachment.typeSize</key>
 	<string>%1$@ · %2$@</string>
+	<key>chat.call.answeredElsewhere</key>
+	<string>已在其他设备接听</string>
+	<key>chat.call.cancelled</key>
+	<string>已取消</string>
+	<key>chat.call.completed</key>
+	<string>已完成</string>
+	<key>chat.call.declined</key>
+	<string>已拒绝</string>
+	<key>chat.call.failed</key>
+	<string>失败</string>
+	<key>chat.call.incoming</key>
+	<string>呼入</string>
+	<key>chat.call.missed</key>
+	<string>未接听</string>
+	<key>chat.call.outgoing</key>
+	<string>呼出</string>
+	<key>chat.call.separator</key>
+	<string> · </string>
 	<key>chat.common.close</key>
 	<string>关闭</string>
 	<key>chat.composer.cancel</key>

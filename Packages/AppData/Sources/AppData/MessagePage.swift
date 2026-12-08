@@ -110,12 +110,29 @@ enum MessagePage {
             overlays[target] = (revision, text)
         }
         var records: [MessageRecord] = []
+        var hasPatchedCallOrder = false
         for row in rows {
             guard row["conversation_id"] == .string(conversation) else { throw AppFailure.invalidData }
             guard let id = row["id"]?.string, !id.isEmpty, id.utf8.count <= 256 else { throw AppFailure.invalidData }
-            if let record = try record(row, conversation, overlays: overlays) { records.append(record) }
+            if let record = try record(row, conversation, overlays: overlays) {
+                if record.kind == .callHistory, (ProxyGateway.integer(row["hlc_ms"]) ?? 0) <= 0, record.order != nil {
+                    hasPatchedCallOrder = true
+                }
+                records.append(record)
+            }
         }
         guard Set(records.map { normalizeIdentifier($0.id) }).count == records.count else { throw AppFailure.invalidData }
+        if hasPatchedCallOrder {
+            // Shared call summary identities carry `hlc_ms = 0` in the store, so Core lists them after timed
+            // messages; re-order by their patched display order (newest first) while preserving relative order
+            // for rows without an order.
+            records = records.enumerated().sorted { lhs, rhs in
+                switch (lhs.element.order, rhs.element.order) {
+                case (let a?, let b?): if a != b { return a > b }; return lhs.offset < rhs.offset
+                default: return lhs.offset < rhs.offset
+                }
+            }.map(\.element)
+        }
         return resolveReplies(records)
     }
 
@@ -146,7 +163,16 @@ enum MessagePage {
             return MessageRecord(id: id, sender: "", kind: .deleted, isOwn: own, timestamp: stamp, authorAnchor: anchor, order: order, journalSequence: journal)
         }
         if kindName == "call" {
-            return MessageRecord(id: id, sender: "", kind: .callHistory, isOwn: own, timestamp: stamp, authorAnchor: anchor, order: order, journalSequence: journal)
+            let parsed = parseCallSummary(row)
+            let callStamp = stamp ?? parsed.timestamp
+            let callOrder: MessageOrder? = {
+                if let raw = ProxyGateway.integer(row["hlc_ms"]), raw > 0 { return order }
+                if let fallback = callStamp {
+                    return MessageOrder(milliseconds: fallback * 1000, logical: ProxyGateway.integer(row["hlc_logical"]) ?? 0, sequence: row["device_sequence"]?.string ?? "")
+                }
+                return nil
+            }()
+            return MessageRecord(id: id, sender: "", kind: .callHistory, isOwn: own, timestamp: callStamp, authorAnchor: anchor, order: callOrder, journalSequence: journal, callSummary: parsed.info)
         }
         if state == "unsupported" || kindName == "unsupported" {
             return MessageRecord(id: id, sender: sender, kind: .unsupported(AppDataStrings.text("chat.message.unsupported")), isOwn: own, timestamp: stamp, authorAnchor: anchor, order: order, journalSequence: journal)
@@ -204,10 +230,66 @@ enum MessagePage {
         return AttachmentThumbnail(mime: mime, width: Int(width), height: Int(height), data: data)
     }
 
+    private static func parseCallSummary(_ row: JSONValue) -> (timestamp: Int64?, info: CallSummaryInfo?) {
+        let call = row["content"]?["call"]
+        let summary = call?["summary"] ?? call
+        func intField(_ keys: [String]) -> Int64? {
+            for container in [summary, call, row] {
+                guard let container else { continue }
+                for key in keys {
+                    if let value = ProxyGateway.integer(container[key]), value > 0 { return value }
+                }
+            }
+            return nil
+        }
+        let timestamp = displayTime(intField(["started_at_ms", "startedAtMs", "created_at_ms", "createdAtMs", "createdAt", "created_at", "ended_at_ms", "endedAtMs", "endedAt", "ended_at", "answeredAt", "answered_at"]))
+        let outcome = parseCallOutcome(summary?["outcome"] ?? call?["outcome"] ?? row["outcome"])
+        let rawDuration = intField(["durationSeconds", "duration_seconds"])
+        let isVideo = summary?["video"]?.bool
+            ?? summary?["isVideo"]?.bool
+            ?? summary?["is_video"]?.bool
+            ?? summary?["videoNegotiated"]?.bool
+            ?? summary?["video_negotiated"]?.bool
+            ?? false
+        let info = (outcome != nil || rawDuration != nil || isVideo)
+            ? CallSummaryInfo(outcome: outcome, durationSeconds: rawDuration, isVideo: isVideo)
+            : nil
+        return (timestamp, info)
+    }
+
+    private static func parseCallOutcome(_ value: JSONValue?) -> CallSummaryInfo.Outcome? {
+        guard let value else { return nil }
+        if let raw = value.string?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty {
+            let normalized = raw.lowercased()
+                .replacingOccurrences(of: "call_summary_outcome_", with: "")
+            switch normalized {
+            case "completed": return .completed
+            case "missed", "timeout": return .missed
+            case "declined", "busy": return .declined
+            case "cancelled", "canceled": return .cancelled
+            case "answered_elsewhere", "answeredelsewhere": return .answeredElsewhere
+            case "failed": return .failed
+            default: return nil
+            }
+        }
+        if let code = ProxyGateway.integer(value) {
+            switch code {
+            case 1: return .completed
+            case 2: return .missed
+            case 3: return .declined
+            case 4: return .cancelled
+            case 5: return .answeredElsewhere
+            case 6: return .failed
+            default: return nil
+            }
+        }
+        return nil
+    }
+
     private static func displayTime(_ raw: Int64?) -> Int64? {
-        guard let raw else { return nil }
+        guard let raw, raw > 0 else { return nil }
         let seconds = raw > 10_000_000_000 ? raw / 1000 : raw
-        return (0...253402300799).contains(seconds) ? seconds : nil
+        return (1...253402300799).contains(seconds) ? seconds : nil
     }
 
     static func unsigned(_ value: JSONValue?) -> UInt64? {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
+import Foundation
 import Testing
 import RamfluxCore
 @testable import AppData
@@ -137,5 +138,74 @@ import RamfluxCore
         let done = NativeChatRepository(client: RamfluxClient(transport: terminal), updates: NativeUpdateSource(client: RamfluxClient(transport: terminal)))
         #expect(refused(await done.reply(account: "a", conversation: "c", message: "m", text: "Back", operationID: key)) == .failed)
         #expect(await done.mutationState(account: "a", conversation: "c")?.unresolved == false)
+    }
+
+    @Test func callSummaryRowWithEpochZeroHlcUsesSummaryTimestampAndOutcome() throws {
+        let body: JSONValue = .object([
+            "schema": .string(MessagePage.readModel),
+            "conversation_id": .string("dm:peer"),
+            "snapshot_sequence": .unsigned(42),
+            "messages": .array([
+                .object([
+                    "id": .string("m-text"),
+                    "conversation_id": .string("dm:peer"),
+                    "kind": .string("message"),
+                    "state": .string("content"),
+                    "is_own": .bool(true),
+                    "hlc_ms": .number(1_765_179_000_000),
+                    "text": .string("earlier text"),
+                ]),
+                .object([
+                    "id": .string("m-call"),
+                    "conversation_id": .string("dm:peer"),
+                    "kind": .string("call"),
+                    "state": .string("content"),
+                    "is_own": .bool(true),
+                    "hlc_ms": .number(0),
+                    "content": .object([
+                        "call": .object([
+                            "summary": .object([
+                                "outcome": .string("CALL_SUMMARY_OUTCOME_CANCELLED"),
+                                "createdAt": .string("1765179300"),
+                                "endedAt": .string("1765179308"),
+                            ]),
+                        ]),
+                    ]),
+                ]),
+            ]),
+        ])
+        let page = try MessagePage.page(body: body, conversation: "dm:peer")
+        // Call happened at 1765179300 (after text at 1765179000), so newest-first puts call first instead of 1970.
+        #expect(page.records.map(\.id) == ["m-call", "m-text"])
+        let call = page.records[0]
+        #expect(call.kind == .callHistory)
+        #expect(call.timestamp == 1_765_179_300)
+        #expect(call.callSummary == CallSummaryInfo(outcome: .cancelled, durationSeconds: nil, isVideo: false))
+    }
+
+    @Test func detailsResolvesPeerDisplayNameFromDirectoryAndContactsWithoutPeerAnchor() async {
+        let own = CanonicalJSON.base64URL(Data(repeating: 1, count: 32))
+        let peerRoot = CanonicalJSON.base64URL(Data(repeating: 2, count: 32))
+        guard let dm = DirectConversationID.derive(own, peerRoot) else { Issue.record("DM derivation failed"); return }
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "conversation.directory":
+                return .object(["conversations": .array([])])
+            case "contact.list":
+                return .object(["contacts": .array([
+                    .object(["principal_id": .string("peer-b"), "root_commitment": .string(peerRoot), "display_name": .string("E2E Peer B")]),
+                ])])
+            case "account.status":
+                return .object(["principal_commitment": .string(own)])
+            default:
+                return .object([:])
+            }
+        }
+        let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)))
+        guard case .success(let details) = await repo.details(account: "a", conversation: dm, peerAnchor: nil) else {
+            Issue.record("details failed"); return
+        }
+        #expect(details.peerPrincipal == "peer-b")
+        #expect(details.peerName == "E2E Peer B")
     }
 }

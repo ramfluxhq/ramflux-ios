@@ -99,7 +99,7 @@
 	<key>shell.more.calls</key>
 	<string>통화</string>
 	<key>shell.more.calls.preview</key>
-	<string>통화 기록과 음성 통화</string>
+	<string>통화 기록, 음성 및 영상 통화</string>
 	<key>shell.more.navigation</key>
 	<string>탐색 편집</string>
 	<key>shell.more.navigation.detail</key>

@@ -259,7 +259,7 @@
 	<key>pairing.failure.credential_input_refused</key>
 	<string>入力がキャンセルまたは拒否されました。もう一度お試しください。</string>
 	<key>pairing.failure.deviceName</key>
-	<string>制御文字を含まない、128バイト以内のデバイス名を入力してください。</string>
+	<string>有効なデバイス名を入力してください。</string>
 	<key>pairing.failure.invitationTooLarge</key>
 	<string>招待が大きすぎて QR コードとして表示できないため、リンクをキャンセルしました。</string>
 	<key>pairing.failure.other</key>

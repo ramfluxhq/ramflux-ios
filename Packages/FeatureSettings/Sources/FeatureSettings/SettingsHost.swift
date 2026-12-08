@@ -12,7 +12,11 @@ public struct SettingsHost: View {
     @Environment(\.scenePhase) private var phase
     @State private var screenCaptured = Self.isScreenCaptured
     public let coordinator: SettingsCoordinator
-    public init(coordinator: SettingsCoordinator) { self.coordinator = coordinator }
+    private let onHostAppear: (() -> Void)?
+    private let onHostDisappear: (() -> Void)?
+    public init(coordinator: SettingsCoordinator, onHostAppear: (() -> Void)? = nil, onHostDisappear: (() -> Void)? = nil) {
+        self.coordinator = coordinator; self.onHostAppear = onHostAppear; self.onHostDisappear = onHostDisappear
+    }
     private static var isScreenCaptured: Bool {
         #if canImport(UIKit)
         return UIScreen.main.isCaptured
@@ -24,14 +28,15 @@ public struct SettingsHost: View {
         coordinator.send(PairingAction.covered(phase != .active || screenCaptured))
     }
     public var body: some View {
-        if coordinator.viewModel.state.route == .backup {
+        if coordinator.viewModel.state.route == .backup || coordinator.viewModel.state.route == .restoreBackup {
             BackupScreen(state: coordinator.backup.state, onAction: { coordinator.send($0) })
-                .onAppear { coordinator.send(BackupAction.appeared) }.onDisappear { coordinator.send(BackupAction.disappeared) }
+                .onAppear { onHostAppear?(); coordinator.send(BackupAction.appeared) }
+                .onDisappear { coordinator.send(BackupAction.disappeared); onHostDisappear?() }
         } else if coordinator.viewModel.state.route == .pairDevice {
             // Leaving the app or capturing the screen covers the invitation; only leaving the screen ends the ceremony.
             PairingScreen(state: coordinator.pairing.state, onAction: { coordinator.send($0) })
-                .onAppear { screenCaptured = Self.isScreenCaptured; updatePairingCover(); coordinator.send(PairingAction.appeared) }
-                .onDisappear { coordinator.send(PairingAction.disappeared); coordinator.send(SettingsAction.refresh) }
+                .onAppear { onHostAppear?(); screenCaptured = Self.isScreenCaptured; updatePairingCover(); coordinator.send(PairingAction.appeared) }
+                .onDisappear { coordinator.send(PairingAction.disappeared); coordinator.send(SettingsAction.refresh); onHostDisappear?() }
                 .onChange(of: phase) { _, _ in updatePairingCover() }
                 #if canImport(UIKit)
                 .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
@@ -39,7 +44,9 @@ public struct SettingsHost: View {
                 }
                 #endif
         } else {
-            SettingsScreen(state: coordinator.viewModel.state, onAction: { coordinator.send($0) }).onAppear { coordinator.send(SettingsAction.appeared) }.onDisappear { coordinator.send(SettingsAction.disappeared) }
+            SettingsScreen(state: coordinator.viewModel.state, onAction: { coordinator.send($0) })
+                .onAppear { onHostAppear?(); coordinator.send(SettingsAction.appeared) }
+                .onDisappear { coordinator.send(SettingsAction.disappeared); onHostDisappear?() }
                 .onChange(of: phase) { _, value in if value != .active { coordinator.send(SettingsAction.conceal) } else { coordinator.send(SettingsAction.refresh) } }
         }
     }

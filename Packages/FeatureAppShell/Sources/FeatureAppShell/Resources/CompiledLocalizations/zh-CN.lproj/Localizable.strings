@@ -99,7 +99,7 @@
 	<key>shell.more.calls</key>
 	<string>通话</string>
 	<key>shell.more.calls.preview</key>
-	<string>通话记录与语音通话</string>
+	<string>通话记录与音视频通话</string>
 	<key>shell.more.navigation</key>
 	<string>编辑导航</string>
 	<key>shell.more.navigation.detail</key>

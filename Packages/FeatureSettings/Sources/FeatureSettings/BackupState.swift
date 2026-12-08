@@ -19,6 +19,8 @@ public struct BackupState: Equatable, Sendable {
         case restored(BackupRestored)
     }
     public let account: String?
+    /// True when entered from Onboarding "Restore from a backup" (hides "Back up this account").
+    public let restoreOnly: Bool
     public var window = RowWindow<BackupRecord>()
     public var step: Step = .overview
     /// The attended subscription is live; the SDK refuses job requests until it is.
@@ -31,7 +33,7 @@ public struct BackupState: Equatable, Sendable {
     public var confirmingRecovery = false
     /// The finished backup whose archive is being moved to a place the user picks.
     public var exporting: BackupRecord?
-    public init(account: String?) { self.account = account }
+    public init(account: String?, restoreOnly: Bool = false) { self.account = account; self.restoreOnly = restoreOnly }
 }
 /// A finished installation, as the done step shows it.
 public struct BackupRestored: Equatable, Sendable {

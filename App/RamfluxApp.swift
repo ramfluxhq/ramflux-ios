@@ -67,7 +67,7 @@ import RFDesign
                         let mode: ContactsMode = switch route { case .strangers: .strangers; case .contact(let id): .profile(id); default: .contacts }
                         return AnyView(ContactsHost(coordinator: composition.contacts(account: account, mode: mode)))
                     } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.contactsMessage")) }
-                case .onboarding, .recoverAccount, .linkDevice: return AnyView(OnboardingHost(coordinator: composition.onboarding))
+                case .onboarding, .recoverAccount, .linkDevice: return AnyView(OnboardingHost(coordinator: composition.onboarding, canDismiss: !coordinator.viewModel.state.session.accounts.isEmpty))
                 case .recoverNetworking(let account): return AnyView(OnboardingHost(coordinator: composition.networkingRecovery(account: account)))
                 case .unlockAccount(let account):
                     if let record = coordinator.viewModel.state.session.accounts.first(where: { $0.id == account }) { return composition.lockPage(for: record, pushed: true) }
@@ -82,7 +82,9 @@ import RFDesign
                 default:
                     // A replaced coordinator is a new view: its identity makes SwiftUI run `appeared`, which reads the account again.
                     let settings = composition.settings(account: coordinator.viewModel.state.session.activeAccountID, route: route)
-                    return AnyView(SettingsHost(coordinator: settings).id(ObjectIdentifier(settings)))
+                    return AnyView(SettingsHost(coordinator: settings,
+                                                onHostAppear: { composition.settingsDidAppear(route: route) },
+                                                onHostDisappear: { composition.settingsDidDisappear(route: route, coordinator: settings) }).id(ObjectIdentifier(settings)))
                 }
             }
                 .overlay { InAppBannerOverlay(banner: composition.banner, captured: captured, locked: coordinator.viewModel.state.privacyShield,
@@ -118,6 +120,7 @@ import RFDesign
                     PrivacyCover.setStateCover(visible: wanted, appearance: appearance.rawValue) { AnyView(StateCoverContent(coordinator: coordinator, composition: composition)) }
                 }
                 .onChange(of: coordinator.viewModel.state.session) { _, session in composition.sessionChanged(session) }
+                .onChange(of: coordinator.path) { _, path in composition.pathChanged(path) }
                 // The activation answered (the lock was read): the cover held for the app lock may go.
                 .onChange(of: coordinator.viewModel.state.busy) { _, busy in if !busy { PrivacyCover.releaseAppLockHold() } }
                 .onChange(of: phase) { _, phase in

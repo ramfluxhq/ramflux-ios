@@ -134,7 +134,7 @@ struct CallHistoryRow: View {
     }
     var icon: String {
         if row.phase == .ended, ["missed", "declined", "timeout", "failed", "busy"].contains(row.endReason ?? "") { return "phone-off" }
-        if row.videoNegotiated { return "video" }
+        if row.videoNegotiated || row.videoOffered { return "video" }
         return row.direction == .incoming ? "phone-incoming" : "phone"
     }
     var body: some View {

@@ -58,8 +58,6 @@
 	<string>Invitation QR code for the new device</string>
 	<key>pairing.invitation.secret</key>
 	<string>Anyone who scans this code before the new device can try to join. Show it only to your new device.</string>
-	<key>pairing.join.unavailable</key>
-	<string>Joining another account from this phone is not available yet: the app cannot yet receive the new device code that joining needs. This phone can invite other devices.</string>
 	<key>pairing.name.body</key>
 	<string>This phone is the account's primary device. Name the new device, then show the invitation to it. The new device joins with Ramflux on that device.</string>
 	<key>pairing.name.create</key>
@@ -67,7 +65,7 @@
 	<key>pairing.name.label</key>
 	<string>Device name</string>
 	<key>pairing.name.note</key>
-	<string>Shown in your device list. Up to 128 bytes.</string>
+	<string>Shown in your device list.</string>
 	<key>pairing.name.placeholder</key>
 	<string>For example: Office laptop</string>
 	<key>pairing.restart</key>
@@ -507,7 +505,7 @@
 	<key>settings.privacy.alwaysRelay</key>
 	<string>Always relay calls</string>
 	<key>settings.privacy.alwaysRelay.description</key>
-	<string>Route voice and video calls through your node’s relay server to hide your IP address and help on VPNs or restrictive networks. Applies to the next call.</string>
+	<string>Route voice and video calls through your node's relay server to hide your IP address and help on VPNs or restrictive networks. Applies to the next call.</string>
 	<key>settings.privacy.alwaysRelay.failed</key>
 	<string>Could not update call relay setting. Review your setting and try again.</string>
 	<key>settings.privacy.autoAccept</key>

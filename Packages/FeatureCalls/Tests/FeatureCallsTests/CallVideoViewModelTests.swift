@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Span Brain
 import Foundation
+import SwiftUI
 import Testing
 import AppData
 @testable import FeatureCalls
@@ -211,5 +212,24 @@ struct CallVideoViewModelTests {
         #expect(vm.state.camera == false)
         #expect(await fake.controls.isEmpty)
         vm.send(.disappeared)
+    }
+
+    @Test func outgoingVideoCallShowsVideoCallTitleWhileRinging() {
+        let ringing = CallRecord(
+            id: "c-out-v",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .outgoing,
+            phase: .outgoingRinging,
+            sequence: 1,
+            createdAt: 1_800_000_000,
+            videoOffered: true,
+            videoNegotiated: false
+        )
+        var state = CallsState(mode: .detail("c-out-v"))
+        state.calls = [ringing]
+        state.selected = ringing
+        let screen = CallSessionScreen(state: state, row: ringing, onAction: { _ in }, facts: { EmptyView() })
+        #expect(screen.headerTitleKey == "start.video")
     }
 }

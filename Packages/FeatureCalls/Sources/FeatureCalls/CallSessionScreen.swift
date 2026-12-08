@@ -18,11 +18,14 @@ struct CallSessionScreen<Facts: View>: View {
     @ViewBuilder let facts: () -> Facts
     private func copy(_ key: String) -> String { FeatureCallsStrings.text("calls." + key, locale: locale) }
     private var stage: CallStage { state.stage ?? .ended }
-    private var headerTitleKey: String {
+    private var isVideoCall: Bool {
+        row.videoNegotiated || row.videoOffered || (stage == .outgoing && state.preferVideo)
+    }
+    var headerTitleKey: String {
         if stage == .incoming {
-            return row.videoNegotiated ? "stage.incoming.video" : "stage.incoming"
+            return (row.videoNegotiated || row.videoOffered) ? "stage.incoming.video" : "stage.incoming"
         }
-        return row.videoNegotiated ? "start.video" : "dial"
+        return isVideoCall ? "start.video" : "dial"
     }
     var body: some View {
         RFPage { VStack(spacing: 0) {
@@ -82,7 +85,7 @@ struct CallSessionScreen<Facts: View>: View {
     private var stageKey: String {
         switch stage {
         case .outgoing: return "stage.outgoing"
-        case .incoming: return row.videoNegotiated ? "stage.incoming.video" : "stage.incoming"
+        case .incoming: return (row.videoNegotiated || row.videoOffered) ? "stage.incoming.video" : "stage.incoming"
         case .connecting: return "stage.connecting"
         case .inCall: return "stage.inCall"
         case .connectionLost: return "stage.connectionLost"
@@ -145,7 +148,7 @@ struct CallSessionScreen<Facts: View>: View {
                 controlFeedbackTrigger &+= 1
                 onAction(.signal(.decline, callID: row.id, sequence: row.sequence))
             }
-            if row.videoNegotiated {
+            if row.videoNegotiated || row.videoOffered {
                 action("answer.audioOnly", icon: "phone", destructive: false, enabled: state.canAnswer) { onAction(.answer) }
                 action("answer.video", icon: "video", destructive: false, enabled: state.canAnswer && state.canVideoCall) { onAction(.answerVideo) }
             } else {

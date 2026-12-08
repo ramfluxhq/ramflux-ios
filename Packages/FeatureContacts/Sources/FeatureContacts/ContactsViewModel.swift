@@ -12,6 +12,7 @@ import FeatureChat
     private let entryMode: ContactsMode
     private let account: String
     private let emit: (ContactsEvent) -> Void
+    private let onDirectContact: ((String, ContactRecord) -> Void)?
     @ObservationIgnored private var read: Task<Void, Never>?
     @ObservationIgnored private var avatarRead: Task<Void, Never>?
     @ObservationIgnored private var mutation: Task<Void, Never>?
@@ -29,7 +30,7 @@ import FeatureChat
     @ObservationIgnored private var requestWindow = RowWindow<ContactRequestRecord>()
     /// The identity review of the profile contact (the one place a changed identity is accepted from this screen).
     @ObservationIgnored private var review: (contact: String, review: IdentityReview)?
-    public init(repository: any ContactsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, state: ContactsState = ContactsState(), emit: @escaping (ContactsEvent) -> Void) { self.repository = repository; self.identityRepository = identity; self.avatars = avatars; self.entryMode = state.mode; self.account = account; self.state = state; self.emit = emit }
+    public init(repository: any ContactsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, state: ContactsState = ContactsState(), onDirectContact: ((String, ContactRecord) -> Void)? = nil, emit: @escaping (ContactsEvent) -> Void) { self.repository = repository; self.identityRepository = identity; self.avatars = avatars; self.entryMode = state.mode; self.account = account; self.state = state; self.onDirectContact = onDirectContact; self.emit = emit }
     public func send(_ action: ContactsAction) {
         switch action {
         case .appeared: state.mode = entryMode; refresh(); observe()
@@ -170,7 +171,9 @@ import FeatureChat
             guard !Task.isCancelled, let self, self.epoch == current else { return }
             self.state.busy = false
             switch result {
-            case .success(let conversationID): self.emit(.navigate(route(conversationID)))
+            case .success(let conversationID):
+                self.onDirectContact?(conversationID, contact)
+                self.emit(.navigate(route(conversationID)))
             case .failure(let failure): self.state.failure = failure
             }
         }

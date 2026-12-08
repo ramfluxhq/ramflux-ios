@@ -14,6 +14,24 @@
 	<string>添付</string>
 	<key>chat.attachment.typeSize</key>
 	<string>%1$@・%2$@</string>
+	<key>chat.call.answeredElsewhere</key>
+	<string>別のデバイスで応答済み</string>
+	<key>chat.call.cancelled</key>
+	<string>キャンセル済み</string>
+	<key>chat.call.completed</key>
+	<string>完了</string>
+	<key>chat.call.declined</key>
+	<string>拒否済み</string>
+	<key>chat.call.failed</key>
+	<string>失敗</string>
+	<key>chat.call.incoming</key>
+	<string>着信</string>
+	<key>chat.call.missed</key>
+	<string>不在着信</string>
+	<key>chat.call.outgoing</key>
+	<string>発信</string>
+	<key>chat.call.separator</key>
+	<string>・</string>
 	<key>chat.common.close</key>
 	<string>閉じる</string>
 	<key>chat.composer.cancel</key>

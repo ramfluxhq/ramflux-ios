@@ -60,6 +60,9 @@ import FeatureCards
     @ObservationIgnored private var lastMarked: MessageOrder?
     @ObservationIgnored private var marking = false
     @ObservationIgnored private var typingSentAt: Date?
+    /// Normalized message ids already present in the timeline when each outbox send was queued, so a pre-existing
+    /// identical message never reconciles a newer send of the same text.
+    @ObservationIgnored private var baselineBeforeOutbox: [String: Set<String>] = [:]
     public init(repository: any ChatRepository, cards: any CardsRepository = UnavailableCardsRepository(), identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), agents: any AgentsRepository = UnavailableAgentsRepository(), peerContact: String? = nil, account: String, conversation: String, isGroup: Bool = false, groupID: String? = nil, title: String? = nil, peerIsAgent: Bool = false, state: ChatState = ChatState(), windowCapacity: Int = 600, now: @escaping @Sendable () -> Date = Date.init, network: (@Sendable () -> MediaPolicy.Network)? = nil, isNetworkOffline: (@Sendable () -> Bool)? = nil, emit: @escaping (ChatEvent) -> Void) {
         // A group's conversation id and group_id are equal only for groups this app created; the
         // host passes the real group_id, and the conversation id stands in only when it has none.
@@ -75,10 +78,11 @@ import FeatureCards
         case .stopAgentTurn: stopActiveAgentTurn()
         case .callRequested: if state.isGroup || state.peerIsAgent { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }
         case .videoCallRequested: if state.isGroup || state.peerIsAgent { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.videoCall(conversation))) }
-        case .appeared: restoreDraft(); reload(); observe(); followTyping(); followHistoryErase(); followSendProgress(); loadCards(); loadAgentAuthors(); startIdentity(); loadPeerAvatar()
-        case .refresh: reload(); observe(); loadPeerAvatar()
+        case .appeared: restoreDraft(); reload(); observe(); followTyping(); followHistoryErase(); followSendProgress(); loadCards(); loadAgentAuthors(); startIdentity(); loadPeerAvatar(); resolvePeer()
+        case .refresh: reload(); observe(); loadPeerAvatar(); resolvePeer()
         case .appLocked:
             outboxTask?.cancel(); outboxTask = nil
+            baselineBeforeOutbox = [:]
             state.outbox = []; state.pendingOutboxDelete = nil; state.pendingOutboxRemove = nil
         case .retryHistoryErase: retryHistoryErase()
         case .loadOlder: loadOlder()
@@ -189,6 +193,7 @@ import FeatureCards
             epoch &+= 1; readID &+= 1; watchID &+= 1
             load?.cancel(); older?.cancel(); mutation?.cancel(); observer?.cancel(); outboxTask?.cancel(); detailsTask?.cancel()
             observer = nil; pendingRefresh = false; marking = false; reading = false; older = nil; window = TimelineWindow(capacity: window.capacity)
+            baselineBeforeOutbox = [:]
             state.sending = false; state.loading = false; state.loadingOlder = false; state.messages = []; state.outbox = []; state.pendingDelete = nil
             state.composer = nil; state.reactionTarget = nil; state.reactionRemove = false; state.held = nil; state.actionTarget = nil; state.details = nil
             state.olderAvailable = false; state.detached = false
@@ -233,6 +238,7 @@ import FeatureCards
             runHeld { [repository, account, conversation] in await repository.reply(account: account, conversation: conversation, message: messageID, text: attempt.text, operationID: attempt.operationID) }
         case nil:
             let attempt = FrozenSend(operationID: UUID().uuidString, text: state.draft)
+            baselineBeforeOutbox[attempt.operationID] = Set(state.messages.map { MessageIdentifier.normalized($0.id) })
             // The text moves from the composer into a local outbox row at once (MOB-B08); it is
             // never drawn as a delivered message until the read model has it.
             state.outbox.append(OutboxEntry(operationID: attempt.operationID, text: attempt.text, created: Int64(now().timeIntervalSince1970), state: .sending))
@@ -356,9 +362,13 @@ import FeatureCards
     private func reload() {
         readID &+= 1; let current = readID; state.loading = true; reading = true; load?.cancel(); older?.cancel(); older = nil; state.loadingOlder = false
         let capacity = window.capacity
+        let baseline = baselineBeforeOutbox
         load = Task { [weak self, repository, account, conversation] in
             let result = await repository.messages(account: account, conversation: conversation, before: nil)
             let mutation = await repository.mutationState(account: account, conversation: conversation)
+            if case .success(let page) = result {
+                _ = await repository.reconcileOutbox(account: account, conversation: conversation, delivered: page.records, excludedByOperation: baseline)
+            }
             let admitted = await repository.flushOutbox(account: account, conversation: conversation)
             let entries = await repository.outbox(account: account, conversation: conversation)
             guard !Task.isCancelled, let self, self.readID == current else { return }
@@ -367,8 +377,7 @@ import FeatureCards
                 self.state.held = restored
                 self.state.failure = .outcomeUnknown
             }
-            self.state.outbox = entries
-            self.state.offline = self.isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
+            self.applyOutbox(entries)
             for outcome in admitted { self.emit(.messageSubmitted(outcome.messageID)) }
             switch result {
             case .success(let page):
@@ -390,6 +399,7 @@ import FeatureCards
         if reading { pendingRefresh = true; return }
         readID &+= 1; let current = readID; reading = true; load?.cancel()
         let snapshot = window
+        let baseline = baselineBeforeOutbox
         load = Task { [weak self, repository, account, conversation] in
             var working = snapshot
             var cursor = journal
@@ -407,12 +417,14 @@ import FeatureCards
                 break
             }
             EventDiagnostics.note("chat refresh from=\(journal) to=\(cursor) failure=\(failure.map { "\($0)" } ?? "none")")
+            if failure == nil {
+                _ = await repository.reconcileOutbox(account: account, conversation: conversation, delivered: working.records, excludedByOperation: baseline)
+            }
             let admitted = await repository.flushOutbox(account: account, conversation: conversation)
             let entries = await repository.outbox(account: account, conversation: conversation)
             guard !Task.isCancelled, let self, self.readID == current else { return }
             self.reading = false
-            self.state.outbox = entries
-            self.state.offline = self.isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
+            self.applyOutbox(entries)
             for outcome in admitted { self.emit(.messageSubmitted(outcome.messageID)) }
             switch failure {
             case .resyncRequired?, .typedRefusal("resync_required")?, .invalidData?: self.reload(); return
@@ -422,6 +434,12 @@ import FeatureCards
             if working.needsReload { self.reload(); return }
             if self.pendingRefresh || !admitted.isEmpty { self.pendingRefresh = false; self.refresh() }
         }
+    }
+    private func applyOutbox(_ entries: [OutboxEntry]) {
+        state.outbox = entries
+        let activeIDs = Set(entries.map(\.operationID))
+        baselineBeforeOutbox = baselineBeforeOutbox.filter { activeIDs.contains($0.key) }
+        state.offline = isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
     }
     private func loadOlder() {
         guard window.loaded, let cursor = window.nextBefore, older == nil, !reading else { return }
@@ -559,8 +577,16 @@ import FeatureCards
             switch result {
             case .success(let details):
                 self.state.details = ChatDetailsState(loading: false, details: details)
-                // A chat opened without a directory row learns its peer here.
-                if self.peerContact == nil, !self.state.isGroup, let principal = details.peerPrincipal { self.peerContact = principal; self.startIdentity() }
+                // A chat opened without a directory row learns its peer and display name here.
+                if let name = details.peerName, !name.isEmpty, self.state.displayTitle == self.conversation {
+                    self.state.displayTitle = name
+                }
+                if self.peerContact == nil, !self.state.isGroup, let principal = details.peerPrincipal {
+                    self.peerContact = principal
+                    self.startIdentity()
+                    self.loadPeerAvatar()
+                    if self.state.agentAuthors.contains(principal) { self.state.peerIsAgent = true }
+                }
             case .failure(let error): self.state.details = ChatDetailsState(loading: false, failure: error)
             }
             self.state.details?.storage = storage
@@ -613,6 +639,25 @@ import FeatureCards
             guard let scope = MessageDeleteScope(rawValue: pending.key.scope) else { return nil }
             return .deletion(operationID: pending.operationID, messageID: pending.key.message, scope: scope)
         }
+    }
+    private func resolvePeer() {
+        guard !state.isGroup, state.displayTitle == conversation || peerContact == nil else { return }
+        let current = epoch
+        let anchor = state.messages.first(where: { $0.isOwn == false && $0.authorAnchor != nil })?.authorAnchor
+        let task = Task { [weak self, repository, account, conversation] in
+            guard case .success(let details) = await repository.details(account: account, conversation: conversation, peerAnchor: anchor),
+                  !Task.isCancelled, let self, self.epoch == current else { return }
+            if let name = details.peerName, !name.isEmpty, self.state.displayTitle == self.conversation {
+                self.state.displayTitle = name
+            }
+            if self.peerContact == nil, let principal = details.peerPrincipal, !principal.isEmpty {
+                self.peerContact = principal
+                self.startIdentity()
+                self.loadPeerAvatar()
+                if self.state.agentAuthors.contains(principal) { self.state.peerIsAgent = true }
+            }
+        }
+        sideTasks.append(task)
     }
     private func loadPeerAvatar() {
         guard !state.isGroup, let peer = peerContact else { return }

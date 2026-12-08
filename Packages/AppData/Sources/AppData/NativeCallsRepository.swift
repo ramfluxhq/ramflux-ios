@@ -145,14 +145,15 @@ public struct NativeCallsRepository: CallsRepository {
             throw AppFailure.invalidData
         }
         let video = row["video"]
+        let videoOffered = row["video_offered"]?.bool ?? (video?["offered"]?.bool ?? false)
         let videoNegotiated = row["video_negotiated"]?.bool
             ?? (video?["negotiated"]?.bool == true)
-            || (phase == .incomingRinging && video?["offered"]?.bool == true)
+            || (phase == .incomingRinging && videoOffered)
         let localVideoEnabled = row["local_video_enabled"]?.bool ?? (video?["local_enabled"]?.bool ?? false)
         let peerVideoEnabled = row["peer_video_enabled"]?.bool ?? (video?["peer_enabled"]?.bool ?? false)
         return CallRecord(id: try ProxyGateway.text(row, "call_id"), conversationID: try ProxyGateway.text(row, "conversation_id"), peerID: peerID, direction: direction, phase: phase,
             endReason: row["end_reason"]?.string, failureReason: row["failure_reason"]?.string.map { CallFailureReason(rawValue: $0) ?? .unknown }, peerReason: row["peer_reason"]?.string.map { CallFailureReason(rawValue: $0) ?? .unknown }, sequence: sequence, mediaGeneration: generation, createdAt: created, answeredAt: try time("answered_at"), endedAt: try time("ended_at"),
-            videoNegotiated: videoNegotiated, localVideoEnabled: localVideoEnabled, peerVideoEnabled: peerVideoEnabled)
+            videoOffered: videoOffered, videoNegotiated: videoNegotiated, localVideoEnabled: localVideoEnabled, peerVideoEnabled: peerVideoEnabled)
     }
     private static func unsigned(_ value: JSONValue?) -> UInt64? { switch value { case .unsigned(let value): value; case .number(let value): UInt64(exactly: value); case .string(let value): UInt64(value); default: nil } }
 }

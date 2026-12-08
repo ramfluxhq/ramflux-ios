@@ -28,6 +28,18 @@ public struct MessageOrder: Sendable, Equatable, Comparable {
         (lhs.milliseconds, lhs.logical, lhs.sequence) < (rhs.milliseconds, rhs.logical, rhs.sequence)
     }
 }
+/// Structured call summary details parsed from a `kind == "call"` timeline row.
+public struct CallSummaryInfo: Sendable, Equatable {
+    public enum Outcome: String, Sendable, Equatable {
+        case completed, missed, declined, cancelled, answeredElsewhere, failed
+    }
+    public let outcome: Outcome?
+    public let durationSeconds: Int64?
+    public let isVideo: Bool
+    public init(outcome: Outcome? = nil, durationSeconds: Int64? = nil, isVideo: Bool = false) {
+        self.outcome = outcome; self.durationSeconds = durationSeconds; self.isVideo = isVideo
+    }
+}
 public struct MessageRecord: Identifiable, Sendable, Equatable, CustomStringConvertible, CustomDebugStringConvertible {
     public var description: String { "MessageRecord" }
     public var debugDescription: String { description }
@@ -53,15 +65,17 @@ public struct MessageRecord: Identifiable, Sendable, Equatable, CustomStringConv
     public let journalSequence: UInt64?
     /// Highest applied edit revision (0 when unedited); `conversation.edit` needs it as `expected_revision`.
     public let revision: Int64
-    public init(id: String, sender: String, kind: Kind, isOwn: Bool?, timestamp: Int64? = nil, delivery: MessageDelivery? = nil, receipts: [MessageReceipt] = [], attachments: [AttachmentRecord] = [], edited: Bool = false, replyTo: String? = nil, replyPreview: String? = nil, reactions: [MessageReaction] = [], authorAnchor: String? = nil, order: MessageOrder? = nil, journalSequence: UInt64? = nil, revision: Int64 = 0) {
+    /// Parsed call summary metadata for `.callHistory` rows, when present in `content.call.summary`.
+    public let callSummary: CallSummaryInfo?
+    public init(id: String, sender: String, kind: Kind, isOwn: Bool?, timestamp: Int64? = nil, delivery: MessageDelivery? = nil, receipts: [MessageReceipt] = [], attachments: [AttachmentRecord] = [], edited: Bool = false, replyTo: String? = nil, replyPreview: String? = nil, reactions: [MessageReaction] = [], authorAnchor: String? = nil, order: MessageOrder? = nil, journalSequence: UInt64? = nil, revision: Int64 = 0, callSummary: CallSummaryInfo? = nil) {
         self.revision = revision
         self.id = id; self.sender = sender; self.kind = kind; self.isOwn = isOwn; self.timestamp = timestamp; self.delivery = delivery; self.receipts = receipts; self.attachments = attachments
         self.edited = edited; self.replyTo = replyTo; self.replyPreview = replyPreview; self.reactions = reactions
-        self.authorAnchor = authorAnchor; self.order = order; self.journalSequence = journalSequence
+        self.authorAnchor = authorAnchor; self.order = order; self.journalSequence = journalSequence; self.callSummary = callSummary
     }
     /// A copy with the reply preview resolved from another row of the window.
     public func withReplyPreview(_ preview: String?) -> MessageRecord {
-        MessageRecord(id: id, sender: sender, kind: kind, isOwn: isOwn, timestamp: timestamp, delivery: delivery, receipts: receipts, attachments: attachments, edited: edited, replyTo: replyTo, replyPreview: preview, reactions: reactions, authorAnchor: authorAnchor, order: order, journalSequence: journalSequence, revision: revision)
+        MessageRecord(id: id, sender: sender, kind: kind, isOwn: isOwn, timestamp: timestamp, delivery: delivery, receipts: receipts, attachments: attachments, edited: edited, replyTo: replyTo, replyPreview: preview, reactions: reactions, authorAnchor: authorAnchor, order: order, journalSequence: journalSequence, revision: revision, callSummary: callSummary)
     }
 }
 

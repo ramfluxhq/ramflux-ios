@@ -58,8 +58,6 @@
 	<string>供新设备扫描的邀请二维码</string>
 	<key>pairing.invitation.secret</key>
 	<string>在新设备之前扫描此二维码的人都可以尝试加入。只向你的新设备出示。</string>
-	<key>pairing.join.unavailable</key>
-	<string>暂不支持用这部手机加入其他账户：应用还无法接收加入所需的新设备代码。这部手机可以邀请其他设备。</string>
 	<key>pairing.name.body</key>
 	<string>这部手机是账户的主设备。为新设备命名，然后向它出示邀请。新设备在其上的 Ramflux 中加入。</string>
 	<key>pairing.name.create</key>
@@ -67,7 +65,7 @@
 	<key>pairing.name.label</key>
 	<string>设备名称</string>
 	<key>pairing.name.note</key>
-	<string>显示在你的设备列表中，最多 128 字节。</string>
+	<string>显示在你的设备列表中。</string>
 	<key>pairing.name.placeholder</key>
 	<string>例如：办公室笔记本</string>
 	<key>pairing.restart</key>

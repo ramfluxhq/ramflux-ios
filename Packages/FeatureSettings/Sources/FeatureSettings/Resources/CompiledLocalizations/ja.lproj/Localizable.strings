@@ -58,8 +58,6 @@
 	<string>新しいデバイス用の招待 QR コード</string>
 	<key>pairing.invitation.secret</key>
 	<string>新しいデバイスより先にこのコードをスキャンした人は、参加を試みることができます。新しいデバイスにだけ表示してください。</string>
-	<key>pairing.join.unavailable</key>
-	<string>このスマートフォンから別のアカウントに参加する機能は、まだ利用できません。参加に必要な新しいデバイスのコードを、アプリがまだ受け取れないためです。このスマートフォンから他のデバイスを招待することはできます。</string>
 	<key>pairing.name.body</key>
 	<string>このスマートフォンは、アカウントのプライマリデバイスです。新しいデバイスに名前を付けてから、招待を表示してください。新しいデバイスでは、そのデバイスの Ramflux から参加します。</string>
 	<key>pairing.name.create</key>
@@ -67,7 +65,7 @@
 	<key>pairing.name.label</key>
 	<string>デバイス名</string>
 	<key>pairing.name.note</key>
-	<string>デバイスリストに表示されます。128バイトまで。</string>
+	<string>デバイスリストに表示されます。</string>
 	<key>pairing.name.placeholder</key>
 	<string>例: 会社のノートパソコン</string>
 	<key>pairing.restart</key>

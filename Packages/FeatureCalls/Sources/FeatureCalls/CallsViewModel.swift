@@ -46,6 +46,7 @@ import AppData
             // While the engine refuses, a real invite would ring a peer this phone cannot hear.
             guard state.canCall else { state.failure = repository.audioUnavailable(); return }
             pendingOutgoingVideoOptIn = false
+            state.preferVideo = false
             withMicrophone { [weak self, repository, account] in self?.perform { await repository.start(account: account, conversation: conversation, video: false) } }
         case .startVideo:
             guard !state.busy, state.pending == nil, case .dial(let conversation) = state.mode else { return }
@@ -56,10 +57,12 @@ import AppData
                 self.withCameraForVideo { granted in
                     if granted {
                         self.pendingOutgoingVideoOptIn = true
+                        self.state.preferVideo = true
                         self.perform { await repository.start(account: account, conversation: conversation, video: true) }
                     } else {
                         self.state.permissionNeeded = .camera
                         self.pendingOutgoingVideoOptIn = false
+                        self.state.preferVideo = false
                         self.perform { await repository.start(account: account, conversation: conversation, video: false) }
                     }
                 }

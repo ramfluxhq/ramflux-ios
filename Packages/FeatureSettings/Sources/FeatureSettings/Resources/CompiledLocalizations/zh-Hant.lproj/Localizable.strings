@@ -58,8 +58,6 @@
 	<string>供新裝置掃描的邀請 QR Code</string>
 	<key>pairing.invitation.secret</key>
 	<string>任何比新裝置更早掃描此 QR Code 的人都可以嘗試加入。請只向你的新裝置出示。</string>
-	<key>pairing.join.unavailable</key>
-	<string>目前尚不支援使用這支手機加入其他帳號：App 還無法接收加入所需的新裝置代碼。這支手機可以邀請其他裝置。</string>
 	<key>pairing.name.body</key>
 	<string>這支手機是帳號的主要裝置。請為新裝置命名，然後向它出示邀請。新裝置會透過其上的 Ramflux 加入。</string>
 	<key>pairing.name.create</key>
@@ -67,7 +65,7 @@
 	<key>pairing.name.label</key>
 	<string>裝置名稱</string>
 	<key>pairing.name.note</key>
-	<string>會顯示在你的裝置列表中，最多 128 位元組。</string>
+	<string>會顯示在你的裝置列表中。</string>
 	<key>pairing.name.placeholder</key>
 	<string>例如：辦公室筆電</string>
 	<key>pairing.restart</key>

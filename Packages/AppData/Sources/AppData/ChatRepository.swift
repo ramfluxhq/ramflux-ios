@@ -49,6 +49,8 @@ public protocol ChatRepository: Sendable {
     /// Puts a failed entry back into the queue with its original key and text, then flushes.
     func retryOutbox(account: String, conversation: String, operationID: String) async -> [SendOutcome]
     func discardOutbox(account: String, conversation: String, operationID: String) async -> Bool
+    /// Reconciles text-only outbox entries against committed own server rows and returns the remaining queue.
+    func reconcileOutbox(account: String, conversation: String, delivered: [MessageRecord], excludedByOperation: [String: Set<String>]) async -> [OutboxEntry]
     /// Cancels a media send whose request cannot have been sent yet: a waiting entry at once, an
     /// in-flight one after its current chunk (its prepares are cancelled in the SDK). The entry
     /// stays as cancelled with its staged files until it is sent again or discarded. A send whose
@@ -162,6 +164,33 @@ public extension ChatRepository {
     func sealAllForLock() async {}
     func openForUnlock(account: String) async -> UInt64? { nil }
     func continueUnlock(account: String, epoch: UInt64) async -> [SendOutcome] { [] }
+    func reconcileOutbox(account: String, conversation: String, delivered: [MessageRecord], excludedByOperation: [String: Set<String>]) async -> [OutboxEntry] {
+        let entries = await outbox(account: account, conversation: conversation)
+        guard !entries.isEmpty, !delivered.isEmpty else { return entries }
+        let ownTextRows: [(id: String, text: String, timestamp: Int64?)] = delivered.compactMap { record in
+            guard record.isOwn == true, record.attachments.isEmpty, case .text(let body) = record.kind else { return nil }
+            return (record.id, body, record.timestamp)
+        }
+        guard !ownTextRows.isEmpty else { return entries }
+        var usedRowIDs = Set<String>()
+        var pruned = false
+        let clockSkewSeconds: Int64 = 30
+        for entry in entries where entry.media.isEmpty && !entry.deleting && entry.state != .cancelled {
+            let excluded = excludedByOperation[entry.operationID] ?? []
+            if let match = ownTextRows.first(where: { row in
+                let normalized = MessageIdentifier.normalized(row.id)
+                guard !usedRowIDs.contains(normalized), !excluded.contains(row.id), !excluded.contains(normalized) else { return false }
+                guard row.text == entry.text else { return false }
+                return row.timestamp == nil || row.timestamp! >= entry.created - clockSkewSeconds
+            }) {
+                usedRowIDs.insert(MessageIdentifier.normalized(match.id))
+                if await discardOutbox(account: account, conversation: conversation, operationID: entry.operationID) {
+                    pruned = true
+                }
+            }
+        }
+        return pruned ? await outbox(account: account, conversation: conversation) : entries
+    }
 }
 public struct NativeChatRepository: ChatRepository {
     private let sends = RetainedMutation<String, SendOutcome>()
@@ -351,6 +380,10 @@ public struct NativeChatRepository: ChatRepository {
         guard let entry = removed else { return false }
         for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
         return true
+    }
+    public func reconcileOutbox(account: String, conversation: String, delivered: [MessageRecord], excludedByOperation: [String: Set<String>]) async -> [OutboxEntry] {
+        _ = await queue.reconcileText(account, conversation, delivered: delivered, excludedByOperation: excludedByOperation)
+        return await outbox(account: account, conversation: conversation)
     }
     /// The local cancel sequence: the running send is told to stop and the entry's lock is taken in
     /// one step; under the lock the entry is read again and, when it was never issued, stored as
@@ -680,11 +713,33 @@ public struct NativeChatRepository: ChatRepository {
                 guard row == nil, let next = page["next_cursor"]?.string, !next.isEmpty else { break }
                 cursor = next
             }
-            var principal: String?, name: String?
-            if let peerAnchor, !peerAnchor.isEmpty {
-                let contacts = try ProxyGateway.rows(try await gateway.call(.contactList, account: account), "contacts")
-                if let contact = contacts.first(where: { $0["root_commitment"] == .string(peerAnchor) }) {
-                    principal = try ProxyGateway.text(contact, "principal_id"); name = contact["display_name"]?.string
+            var principal: String? = row.flatMap(NativeConversationsRepository.peer)
+            var name: String? = row?["peer_display_name"]?.string.flatMap { $0.isEmpty || $0.utf8.count > 1024 ? nil : $0 }
+            if principal == nil || name == nil {
+                if let contactsBody = try? await gateway.call(.contactList, account: account),
+                   let contacts = try? ProxyGateway.rows(contactsBody, "contacts") {
+                    var matched: JSONValue?
+                    if let peerAnchor, !peerAnchor.isEmpty {
+                        matched = contacts.first(where: { $0["root_commitment"] == .string(peerAnchor) || $0["principal_id"] == .string(peerAnchor) })
+                    }
+                    if matched == nil, let principal {
+                        matched = contacts.first(where: { $0["principal_id"] == .string(principal) || $0["root_commitment"] == .string(principal) })
+                    }
+                    if matched == nil, conversation.hasPrefix("dm:"),
+                       let status = try? await gateway.call(.accountStatus, account: account),
+                       let own = status["principal_commitment"]?.string {
+                        matched = contacts.first(where: { contact in
+                            if let root = contact["root_commitment"]?.string, DirectConversationID.derive(own, root) == conversation { return true }
+                            if let pid = contact["principal_id"]?.string, DirectConversationID.derive(own, pid) == conversation { return true }
+                            return false
+                        })
+                    }
+                    if let contact = matched {
+                        if let pid = try? ProxyGateway.text(contact, "principal_id") { principal = pid }
+                        if let display = contact["display_name"]?.string, !display.isEmpty, display.utf8.count <= 1024 {
+                            name = display
+                        }
+                    }
                 }
             }
             return .success(ChatDetails(muted: row?["muted"]?.bool, muteUntil: row.flatMap { ProxyGateway.integer($0["mute_until"]) }, peerPrincipal: principal, peerName: name))

@@ -259,7 +259,7 @@
 	<key>pairing.failure.credential_input_refused</key>
 	<string>输入已取消或被拒绝，请重试。</string>
 	<key>pairing.failure.deviceName</key>
-	<string>请输入不超过 128 字节、不含控制字符的设备名称。</string>
+	<string>请输入有效的设备名称。</string>
 	<key>pairing.failure.invitationTooLarge</key>
 	<string>邀请过大，无法显示为二维码，已取消关联。</string>
 	<key>pairing.failure.other</key>

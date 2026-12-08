@@ -35,7 +35,14 @@ public struct MessageBubble: View {
     init(message: MessageRecord, isGroup: Bool, media: MessageMedia, onAction: @escaping (ChatAction) -> Void) { self.isGroup = isGroup; self.message = message; self.media = media; self.onAction = onAction }
     public var body: some View {
         if message.kind == .callHistory {
-            Label(FeatureChatStrings.text("chat.message.callHistory", locale: locale), systemImage: "phone").rfFont(.caption).frame(maxWidth: .infinity).padding(theme.gap)
+            HStack(spacing: theme.gap / 2) {
+                KitIcon(name: callHistoryIcon, size: KitMetrics.iconInfo, tint: theme.secondary).accessibilityHidden(true)
+                Text(callHistoryLabel).rfFont(.caption).foregroundStyle(theme.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(theme.gap)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("message-call-history")
         } else {
             let placement = BubblePlacement(isOwn: own, text: text, uiDirection: layoutDirection)
             VStack(alignment: placement.alignment, spacing: theme.gap / 2) {
@@ -167,9 +174,42 @@ public struct MessageBubble: View {
         switch message.kind {
         case .text(let text): text
         case .deleted: FeatureChatStrings.text(own ? "chat.message.deletedOwn" : "chat.message.deleted", locale: locale)
-        case .callHistory: FeatureChatStrings.text("chat.message.callHistory", locale: locale)
+        case .callHistory: callHistoryLabel
         case .unsupported(let reason): reason
         }
+    }
+    private var callHistoryIcon: String {
+        if let outcome = message.callSummary?.outcome, [.missed, .declined, .failed].contains(outcome) { return "phone-off" }
+        if message.callSummary?.isVideo == true { return "video" }
+        return message.isOwn == false ? "phone-incoming" : "phone"
+    }
+    private var callHistoryLabel: String {
+        Self.callSummaryText(message: message, clock: clock, locale: locale)
+    }
+    static func callSummaryText(message: MessageRecord, clock: String?, locale: Locale) -> String {
+        var parts: [String] = []
+        if let isOwn = message.isOwn {
+            parts.append(FeatureChatStrings.text(isOwn ? "chat.call.outgoing" : "chat.call.incoming", locale: locale))
+        }
+        if let outcome = message.callSummary?.outcome {
+            let key: String = switch outcome {
+            case .completed: "chat.call.completed"
+            case .missed: "chat.call.missed"
+            case .declined: "chat.call.declined"
+            case .cancelled: "chat.call.cancelled"
+            case .answeredElsewhere: "chat.call.answeredElsewhere"
+            case .failed: "chat.call.failed"
+            }
+            parts.append(FeatureChatStrings.text(key, locale: locale))
+        }
+        if let duration = message.callSummary?.durationSeconds, duration > 0 {
+            parts.append(Duration.seconds(duration).formatted(.time(pattern: .minuteSecond).locale(locale)))
+        } else if let clock {
+            parts.append(clock)
+        }
+        guard !parts.isEmpty else { return FeatureChatStrings.text("chat.message.callHistory", locale: locale) }
+        let separator = FeatureChatStrings.text("chat.call.separator", locale: locale)
+        return parts.joined(separator: separator)
     }
 }
 
