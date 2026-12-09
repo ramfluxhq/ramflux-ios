@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Core pin bump to `7a81b28f6f9c` (iOS):
+  - Pinned Core to `7a81b28f6f9c6c3ec485e047f140dc8b67bb3d80` in `docs/sdk-contract.json` and synced `card-fixtures/MANIFEST.json`, picking up Core asynchronous durable `conversation.send` intent acceptance, off-actor sealing and sibling submission, per-conversation send ordering and expiry, merged outbox page journaling and writer commits, and restored one-second account writer slicing.
+
 - Support dual synchronous and asynchronous `conversation.send` delivery (`conversation.send.changed`) (iOS):
   - Subscribed to `conversation.send.changed` in `NativeUpdateSource.topics` and added typed `SendChangedEvent` parsing and fan-out alongside existing live updates.
   - Extended `SendOutcome` and `NativeChatRepository.outcome(_:conversation:)` to accept `delivery_state: "pending"` with nullable `message_id`, optional `reason`, and `client_message_id`, as well as `delivery_state: "failed"` with optional `error_code`, while preserving synchronous `delivery_state: "submitted"` responses.
