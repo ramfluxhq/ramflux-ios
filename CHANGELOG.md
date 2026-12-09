@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+- Fix `call.media.set_video` routing and secret-transport dispatch in `NativeCallsRepository` (iOS):
+  - Routed `NativeCallsRepository.setVideo(account:callID:enabled:)` through `ProxyGateway.call(.callMediaSetVideo, ...)` so `call.media.set_video` uses the contract capability `sdk_api: "call"` and the secret request/response transport instead of a raw plain `CoreRequest` with `sdk_api: "call.media"`.
+  - Removed the `BridgeError.invalidInput` / `unsupportedVersion` swallowing catch blocks so transport and core errors are propagated cleanly instead of silently failing to enable outgoing 1:1 video.
+  - Added strict contract-policy unit tests in `CallVideoTests` verifying `sdkAPI` and secret-transport routing across `NativeCallsRepository` methods and failure propagation on `setVideo`.
+
 - Updated security contact email to `soc@sylvode.org`.
 
 - Updated copyright headers, legal notices, and security contact references to Sylvode LLC (`sylvode.org`).

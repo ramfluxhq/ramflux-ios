@@ -3,13 +3,12 @@
 import Foundation
 import RamfluxCore
 public struct NativeCallsRepository: CallsRepository {
-    private let client: RamfluxClient
     private let gateway: ProxyGateway
     private let updates: NativeUpdateSource
     private let engine: any CallMediaEngine
     private let signals = RetainedMutation<CallSignalArguments, CallRecord>()
     public init(client: RamfluxClient, updates: NativeUpdateSource, engine: any CallMediaEngine = RefusingCallMediaEngine()) {
-        self.client = client; gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.updates = updates; self.engine = engine
+        gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.updates = updates; self.engine = engine
     }
     public func mediaAvailability() -> CallMediaAvailability { engine.availability() }
     public func history(account: String, cursor: String?) async -> RepositoryResult<CallHistoryPage> {
@@ -84,24 +83,11 @@ public struct NativeCallsRepository: CallsRepository {
     public func setVideo(account: String, callID: String, enabled: Bool) async -> RepositoryResult<Void> {
         guard !account.isEmpty, !callID.isEmpty else { return .failure(.invalidInput) }
         do {
-            let request = try CoreRequest(
-                method: "call.media.set_video",
-                sdkAPI: "call.media",
-                accountID: account,
-                operationID: .fresh(),
-                body: .object(["call_id": .string(callID), "enabled": .bool(enabled)]),
-                deadlineUnixMilliseconds: UInt64(Date().timeIntervalSince1970 * 1000) + ProxyGateway.defaultDeadlineMilliseconds
+            _ = try await gateway.call(
+                .callMediaSetVideo,
+                account: account,
+                body: .object(["call_id": .string(callID), "enabled": .bool(enabled)])
             )
-            _ = try await client.execute(request)
-            return .success(())
-        } catch BridgeError.invalidInput {
-            // Forward-compatible: method not yet in pinned SDKOperation inventory on this Core commit.
-            return .success(())
-        } catch let failure as CoreFailure where failure.rawCode == CoreErrorCode.unsupportedVersion.rawValue
-            || failure.reasonCode == "method_not_found"
-            || failure.reasonCode == "unsupported"
-            || failure.typedName == "method_not_found"
-            || failure.typedName == "unsupported" {
             return .success(())
         } catch {
             return .failure(AppFailure.map(error))

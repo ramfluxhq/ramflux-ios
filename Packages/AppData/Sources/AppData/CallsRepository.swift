@@ -22,7 +22,7 @@ public protocol CallsRepository: Sendable {
     /// `call.invite` for a direct conversation (voice or 1:1 video).
     func start(account: String, conversation: String) async -> RepositoryResult<CallRecord>
     func start(account: String, conversation: String, video: Bool) async -> RepositoryResult<CallRecord>
-    /// Forward-compatible `call.media.set_video` signaling for local camera toggle.
+    /// `call.media.set_video` signaling for local camera toggle.
     func setVideo(account: String, callID: String, enabled: Bool) async -> RepositoryResult<Void>
     /// Media for an active call. The core keeps media keys inside the SDK engine over the C ABI, so
     /// this reports media as unavailable until a host engine is wired to the SDK's media control.

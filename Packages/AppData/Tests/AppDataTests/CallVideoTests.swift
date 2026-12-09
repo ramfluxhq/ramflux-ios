@@ -124,7 +124,62 @@ struct CallVideoTests {
         #expect(videoRow.peerVideoEnabled)
     }
 
-    @Test func inviteAnswerAndForwardCompatibleSetVideoWireExpectedBodies() async {
+    @Test func inviteAnswerAndSetVideoUseContractSdkAPIAndSecretTransport() async {
+        struct StrictCancellation: CancellationHandle { func cancel() {} }
+        final class StrictContractTransport: CoreTransport {
+            struct Recorded {
+                let method: String
+                let sdkAPI: String
+                let path: String
+                let body: JSONValue
+            }
+            let recorded = Mutex<[Recorded]>([])
+            private let handler: @Sendable (CoreRequest) throws -> JSONValue
+            init(_ handler: @escaping @Sendable (CoreRequest) throws -> JSONValue) { self.handler = handler }
+            func newCancellation() throws -> any CancellationHandle { StrictCancellation() }
+            private func validate(_ request: CoreRequest, path: String) throws -> SDKOperation {
+                guard let op = SDKOperation(rawValue: request.method) else { throw BridgeError.invalidInput }
+                #expect(request.sdkAPI == op.capability, "sdkAPI mismatch for \(request.method): got \(request.sdkAPI), expected \(op.capability)")
+                recorded.withLock { $0.append(Recorded(method: request.method, sdkAPI: request.sdkAPI, path: path, body: request.body)) }
+                return op
+            }
+            func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue {
+                let op = try validate(request, path: "plain")
+                guard !op.requiresSecureInput, !op.requiresSecureOutput else { throw BridgeError.invalidInput }
+                return .object(["ok": .bool(true), "body": try handler(request)])
+            }
+            func executeSecret(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> JSONValue {
+                let op = try validate(request.request, path: "secret_in")
+                guard !op.requiresSecureOutput else { throw BridgeError.invalidInput }
+                return .object(["ok": .bool(true), "body": try handler(request.request)])
+            }
+            func executeSecretResponse(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> SecretBytes {
+                let op = try validate(request, path: "secret_out")
+                guard !op.requiresSecureInput else { throw BridgeError.invalidInput }
+                let frame: JSONValue = .object(["ok": .bool(true), "body": try handler(request)])
+                let bytes = try JSONEncoder().encode(JSONValue.object(["code": .number(0), "response": frame]))
+                return try bytes.withUnsafeBytes { try SecretBytes(copying: $0) }
+            }
+            func executeSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> SecretBytes {
+                let op = try validate(request.request, path: "secret_io")
+                guard op.requiresSecureInput, op.requiresSecureOutput else { throw BridgeError.invalidInput }
+                let frame: JSONValue = .object(["ok": .bool(true), "body": try handler(request.request)])
+                let bytes = try JSONEncoder().encode(JSONValue.object(["code": .number(0), "response": frame]))
+                return try bytes.withUnsafeBytes { try SecretBytes(copying: $0) }
+            }
+            func start() throws {}
+            func close() throws {}
+            func resume() throws {}
+            func resetEvents() throws {}
+            func suspend() throws -> JSONValue { .object(["data_root_lock_released": .bool(true)]) }
+            func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { throw BridgeError.invalidInput }
+        }
+
+        // Every call.*, call.media.*, call.settings.*, call.transport.* operation in SDKOperation routes under capability "call".
+        let callOperations = SDKOperation.allCases.filter { $0.rawValue.hasPrefix("call.") }
+        #expect(callOperations.contains(.callMediaSetVideo))
+        #expect(callOperations.allSatisfy { $0.capability == "call" })
+
         let rowJSON: JSONValue = .object([
             "call_id": .string("c-vid"),
             "conversation_id": .string("conv-1"),
@@ -149,6 +204,18 @@ struct CallVideoTests {
             "video_negotiated": .bool(true),
             "local_video_enabled": .bool(true),
         ])
+        let endedJSON: JSONValue = .object([
+            "call_id": .string("c-vid"),
+            "conversation_id": .string("conv-1"),
+            "peer_id": .string("peer-1"),
+            "direction": .string("incoming"),
+            "state": .string("ended"),
+            "seq": .unsigned(4),
+            "media_generation": .unsigned(1),
+            "created_at": .number(1_800_000_000),
+            "answered_at": .number(1_800_000_002),
+            "ended_at": .number(1_800_000_010),
+        ])
         let invitedJSON: JSONValue = .object([
             "call_id": .string("c-out"),
             "conversation_id": .string("conv-1"),
@@ -161,19 +228,25 @@ struct CallVideoTests {
             "video_negotiated": .bool(true),
         ])
 
-        let transport = ProxyTransport { request in
+        let currentListRow = Mutex<JSONValue>(rowJSON)
+        let transport = StrictContractTransport { request in
             switch request.method {
             case "call.invite":
                 #expect(request.body == .object(["conversation_id": .string("conv-1"), "video": .bool(true)]))
                 return invitedJSON
             case "call.list":
-                return .object(["calls": .array([rowJSON])])
+                return .object(["calls": .array([currentListRow.withLock { $0 }])])
             case "call.answer":
                 #expect(request.body == .object(["call_id": .string("c-vid"), "video": .bool(true)]))
                 return answeredJSON
+            case "call.hangup":
+                #expect(request.body == .object(["call_id": .string("c-vid")]))
+                return endedJSON
+            case "call.reject":
+                #expect(request.body == .object(["call_id": .string("c-vid")]))
+                return endedJSON
             case "call.media.set_video":
-                #expect(request.body == .object(["call_id": .string("c-vid"), "enabled": .bool(true)]))
-                throw CoreFailure(code: CoreErrorCode.unsupportedVersion.rawValue, effect: .none, reasonCode: "method_not_found")
+                return answeredJSON
             default:
                 return .object([:])
             }
@@ -216,9 +289,50 @@ struct CallVideoTests {
         }
         #expect(answered.phase == .active && answered.localVideoEnabled)
 
-        // Tolerates unsupported / method_not_found cleanly until Core VIDEO-1TO1-02 pin bump.
-        if case .failure(let failure) = await repo.setVideo(account: "acc", callID: "c-vid", enabled: true) {
-            Issue.record("setVideo should tolerate method_not_found, got \(failure)")
+        guard case .success = await repo.setVideo(account: "acc", callID: "c-vid", enabled: true) else {
+            Issue.record("setVideo(enabled: true) failed"); return
+        }
+        guard case .success = await repo.setVideo(account: "acc", callID: "c-vid", enabled: false) else {
+            Issue.record("setVideo(enabled: false) failed"); return
+        }
+
+        currentListRow.withLock { $0 = answeredJSON }
+        guard case .success(let hungUp) = await repo.signal(account: "acc", attempt: CallSignalAttempt(expected: answered, signal: .hangup, operationID: "op-end")) else {
+            Issue.record("Hangup failed"); return
+        }
+        #expect(hungUp.phase == .ended)
+
+        currentListRow.withLock { $0 = rowJSON }
+        guard case .success(let declined) = await repo.signal(account: "acc", attempt: CallSignalAttempt(expected: incoming, signal: .decline, operationID: "op-dec")) else {
+            Issue.record("Decline failed"); return
+        }
+        #expect(declined.phase == .ended)
+
+        let setVideoCalls = transport.recorded.withLock { $0.filter { $0.method == "call.media.set_video" } }
+        #expect(setVideoCalls.count == 2)
+        #expect(setVideoCalls[0].sdkAPI == "call")
+        #expect(setVideoCalls[0].path == "secret_io")
+        #expect(setVideoCalls[0].body == .object(["call_id": .string("c-vid"), "enabled": .bool(true)]))
+        #expect(setVideoCalls[1].sdkAPI == "call")
+        #expect(setVideoCalls[1].path == "secret_io")
+        #expect(setVideoCalls[1].body == .object(["call_id": .string("c-vid"), "enabled": .bool(false)]))
+        #expect(transport.recorded.withLock { $0.allSatisfy { $0.sdkAPI == "call" } })
+
+        // Verify setVideo surfaces transport/core failures instead of swallowing BridgeError.invalidInput.
+        let invalidInputTransport = StrictContractTransport { _ in throw BridgeError.invalidInput }
+        let invalidInputClient = RamfluxClient(transport: invalidInputTransport)
+        let invalidInputRepo = NativeCallsRepository(client: invalidInputClient, updates: NativeUpdateSource(client: invalidInputClient), engine: FakeCallMediaEngine())
+        if case .success = await invalidInputRepo.setVideo(account: "acc", callID: "c-vid", enabled: true) {
+            Issue.record("setVideo must not swallow BridgeError.invalidInput")
+        }
+
+        let coreErrorTransport = StrictContractTransport { _ in
+            throw CoreFailure(code: CoreErrorCode.invalidArgument.rawValue, effect: .none, reasonCode: "call_not_live")
+        }
+        let coreErrorClient = RamfluxClient(transport: coreErrorTransport)
+        let coreErrorRepo = NativeCallsRepository(client: coreErrorClient, updates: NativeUpdateSource(client: coreErrorClient), engine: FakeCallMediaEngine())
+        if case .success = await coreErrorRepo.setVideo(account: "acc", callID: "c-vid", enabled: true) {
+            Issue.record("setVideo must propagate CoreFailure instead of returning success")
         }
     }
 
