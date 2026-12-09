@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+
+- Core pin bump to `4728d3b38a1b` (iOS):
+  - Pinned Core to `4728d3b38a1b1494e2d49b13825954c0047f0402` in `docs/sdk-contract.json`, updated `docs/sdk-method-policy.json` and `Tests/CABIFixture/include/generated_methods.h`, and synced `card-fixtures/MANIFEST.json`, picking up Core regenerated `contact.verify` CAS descriptor pin, graceful-stop MLS Welcome flush, newly paired device first DM and contacts delivery, DM group peer device addressing with kept-manifest refetch, dropped first-commit resume and Welcome-wait holding, kept gateway request pooling, and selected candidate pair types in `call.transport.status`.
+
 - Fix `call.media.set_video` routing and secret-transport dispatch in `NativeCallsRepository` (iOS):
   - Routed `NativeCallsRepository.setVideo(account:callID:enabled:)` through `ProxyGateway.call(.callMediaSetVideo, ...)` so `call.media.set_video` uses the contract capability `sdk_api: "call"` and the secret request/response transport instead of a raw plain `CoreRequest` with `sdk_api: "call.media"`.
   - Removed the `BridgeError.invalidInput` / `unsupportedVersion` swallowing catch blocks so transport and core errors are propagated cleanly instead of silently failing to enable outgoing 1:1 video.
