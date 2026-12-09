@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Core pin bump to `a1d86bc3acff` (iOS):
+  - Pinned Core to `a1d86bc3acff730197756f3359d660e21a6b6c05` in `docs/sdk-contract.json` and synced `card-fixtures/MANIFEST.json`, picking up Core TURN-over-TLS (`turns:`) with shared-provider TLS config and bounded connect retry, per-account keying of the in-process video handle, persistent TCP-TLS gateway request connections, and disabled Nagle (`TCP_NODELAY`) on gateway TCP-TLS connections.
+
 - Core pin bump to `4728d3b38a1b` (iOS):
   - Pinned Core to `4728d3b38a1b1494e2d49b13825954c0047f0402` in `docs/sdk-contract.json`, updated `docs/sdk-method-policy.json` and `Tests/CABIFixture/include/generated_methods.h`, and synced `card-fixtures/MANIFEST.json`, picking up Core regenerated `contact.verify` CAS descriptor pin, graceful-stop MLS Welcome flush, newly paired device first DM and contacts delivery, DM group peer device addressing with kept-manifest refetch, dropped first-commit resume and Welcome-wait holding, kept gateway request pooling, and selected candidate pair types in `call.transport.status`.
 
