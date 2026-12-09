@@ -88,6 +88,12 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     public var deleteMessage: String?
     /// How a delete for everyone that did not finish ended; nil while it is still running.
     public var deleteOutcome: DeleteOutcome?
+    /// The SDK returned `delivery_state: "pending"` and will settle this send asynchronously
+    /// via `conversation.send.changed` or `conversation.send.status`.
+    public var admittedPending: Bool
+    /// The SDK's `client_message_id` returned with `delivery_state: "pending"`, used to correlate
+    /// `conversation.send.changed` alongside `operationID`.
+    public var clientMessageID: String?
     /// The person cancelled this send but the cancelled mark could not be stored: the staged files
     /// were erased instead (a copy restored later is dropped as inert), so the row shows "Cancelled"
     /// without "Send again". Its Delete stores the removal again. Memory only, never sealed.
@@ -100,10 +106,11 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
         case notDone
     }
     public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil, paused: Bool = false, prepareIDs: [String] = [],
-                prepareGenerations: [UInt64] = [], reprepared: Bool = false, fencedProof: Bool = false, deleting: Bool = false, deleteMessage: String? = nil, deleteOutcome: DeleteOutcome? = nil) {
+                prepareGenerations: [UInt64] = [], reprepared: Bool = false, fencedProof: Bool = false, deleting: Bool = false, deleteMessage: String? = nil, deleteOutcome: DeleteOutcome? = nil,
+                admittedPending: Bool = false, clientMessageID: String? = nil) {
         self.operationID = operationID; self.text = text; self.created = created; self.state = state; self.groupID = groupID; self.media = media; self.progress = progress
         self.paused = paused; self.prepareIDs = prepareIDs; self.prepareGenerations = prepareGenerations; self.sendBody = nil; self.reprepared = reprepared; self.fencedProof = fencedProof; self.deleting = deleting
-        self.deleteMessage = deleteMessage; self.deleteOutcome = deleteOutcome
+        self.deleteMessage = deleteMessage; self.deleteOutcome = deleteOutcome; self.admittedPending = admittedPending; self.clientMessageID = clientMessageID
     }
     /// A media send the user may still cancel on this phone alone: waiting in the queue, or in flight
     /// while its bytes are being prepared, and only until its request may have been sent. After that
@@ -294,6 +301,19 @@ actor ChatOutbox {
     /// K0-3). The durable mark is the new entry itself. Bounded; memory only, never logged.
     private var minted: [String: String] = [:]
     private var mintedOrder: [String] = []
+    /// Terminal `conversation.send.changed` events that arrived before `conversation.send` returned
+    /// (for example when correlated only by `client_message_id`). Bounded; memory only, never logged.
+    private struct BufferedSendEvent: Sendable {
+        let account: String
+        let event: SendChangedEvent
+    }
+    private var bufferedSendEvents: [BufferedSendEvent] = []
+    enum SendChangedAction: Equatable, Sendable {
+        case none
+        case settled(operationID: String, outcome: SendOutcome)
+        case failed(operationID: String)
+        case triggerDeletes
+    }
     private let lock: EntryLock
     init(vault: ChatVault? = nil, draftPause: Duration = .milliseconds(400), lock: EntryLock = .none) { self.vault = vault; self.draftPause = draftPause; self.lock = lock }
 
@@ -390,7 +410,153 @@ actor ChatOutbox {
               !entry.deleting else { return nil }
         do { try await persist(account) { $0.queues[conversation]?.removeAll { $0.operationID == operationID } } } catch { return nil }
         rememberAdmitted(account, operationID: operationID, message: messageID)
+        dropBufferedSendEvents(account, operationID: operationID, clientMessageID: entry.clientMessageID)
+        if !hasQueuedEntries(account, conversation) {
+            retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
+        }
         return entry
+    }
+
+    /// Reconciles an outbox entry that `conversation.send.status` confirmed failed (`phase: "failed"`).
+    func reconcileFailed(_ account: String, _ conversation: String, operationID: String, failure: AppFailure) async -> Bool {
+        guard let entry = await self.account(account)?.queues[conversation]?.first(where: { $0.operationID == operationID }),
+              !entry.deleting else { return false }
+        do {
+            try await persist(account, Self.entry(conversation, operationID) {
+                $0.state = .failed(failure)
+                $0.admittedPending = false
+            })
+        } catch { return false }
+        dropBufferedSendEvents(account, operationID: operationID, clientMessageID: entry.clientMessageID)
+        if !hasQueuedEntries(account, conversation) {
+            retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
+        }
+        return true
+    }
+
+    /// Marks an entry as actively running in Core's async send pipeline (`.sending`) after unlock
+    /// reconciliation confirmed it is still in flight.
+    func markAdmittedPending(_ account: String, _ conversation: String, operationID: String, clientMessageID: String?) async {
+        guard let entry = await self.account(account)?.queues[conversation]?.first(where: { $0.operationID == operationID }),
+              !entry.deleting, entry.state == .queued || entry.state == .sending else { return }
+        await update(account) { state in
+            guard let index = state.queues[conversation]?.firstIndex(where: { $0.operationID == operationID }) else { return }
+            state.queues[conversation]?[index].state = .sending
+            state.queues[conversation]?[index].admittedPending = true
+            if let clientMessageID { state.queues[conversation]?[index].clientMessageID = clientMessageID }
+        }
+    }
+
+    /// Applies one `conversation.send.changed` event, correlating by
+    /// `operationID` or `clientMessageID`. Handles both normal order and event-before-response races.
+    func applySendChanged(_ account: String, event: SendChangedEvent) async -> SendChangedAction {
+        if accounts[account] == nil {
+            if sealed.contains(account) {
+                if event.deliveryState == .submitted, let messageID = event.messageID, let opID = event.operationID {
+                    deferred[account + "\u{0}" + opID] = messageID
+                }
+                return .none
+            }
+            if event.deliveryState != .pending { bufferSendEvent(account, event) }
+            return .none
+        }
+        let conversation = event.conversationID
+        let position: Int? = {
+            guard let entries = accounts[account]?.queues[conversation] else { return nil }
+            if let opID = event.operationID, let idx = entries.firstIndex(where: { $0.operationID == opID }) { return idx }
+            if let cmid = event.clientMessageID, let idx = entries.firstIndex(where: { $0.clientMessageID == cmid }) { return idx }
+            return nil
+        }()
+        guard let position, let entry = accounts[account]?.queues[conversation]?[position] else {
+            if event.deliveryState != .pending { bufferSendEvent(account, event) }
+            return .none
+        }
+        if entry.deleting {
+            if event.deliveryState == .submitted, let messageID = event.messageID {
+                accounts[account]?.queues[conversation]?[position].deleteMessage = messageID
+                if entry.deleteOutcome == .undecided {
+                    accounts[account]?.queues[conversation]?[position].deleteOutcome = nil
+                    accounts[account]?.queues[conversation]?[position].state = .queued
+                }
+                await write(account)
+                return .triggerDeletes
+            }
+            return .none
+        }
+        switch event.deliveryState {
+        case .pending:
+            if entry.state == .sending || entry.state == .queued {
+                accounts[account]?.queues[conversation]?[position].state = .sending
+                accounts[account]?.queues[conversation]?[position].admittedPending = true
+                if let cmid = event.clientMessageID {
+                    accounts[account]?.queues[conversation]?[position].clientMessageID = cmid
+                }
+            }
+            return .none
+        case .submitted:
+            guard let messageID = event.messageID, !messageID.isEmpty else { return .none }
+            accounts[account]?.queues[conversation]?.remove(at: position)
+            for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
+            rememberAdmitted(account, operationID: entry.operationID, message: messageID)
+            dropBufferedSendEvents(account, operationID: entry.operationID, clientMessageID: event.clientMessageID ?? entry.clientMessageID)
+            await write(account)
+            if !hasQueuedEntries(account, conversation) {
+                retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
+            }
+            let outcome = SendOutcome(
+                messageID: messageID,
+                state: .submitted,
+                clientMessageID: event.clientMessageID ?? entry.clientMessageID,
+                reason: event.reason,
+                errorCode: event.errorCode
+            )
+            return .settled(operationID: entry.operationID, outcome: outcome)
+        case .failed:
+            let failure = SendChangedEvent.failure(for: event.errorCode)
+            accounts[account]?.queues[conversation]?[position].state = .failed(failure)
+            accounts[account]?.queues[conversation]?[position].admittedPending = false
+            dropBufferedSendEvents(account, operationID: entry.operationID, clientMessageID: event.clientMessageID ?? entry.clientMessageID)
+            await write(account)
+            if !hasQueuedEntries(account, conversation) {
+                retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
+            }
+            return .failed(operationID: entry.operationID)
+        }
+    }
+
+    private func bufferSendEvent(_ account: String, _ event: SendChangedEvent) {
+        bufferedSendEvents.removeAll { existing in
+            guard existing.account == account, existing.event.conversationID == event.conversationID else { return false }
+            let sameOp = event.operationID != nil && existing.event.operationID == event.operationID
+            let sameClient = event.clientMessageID != nil && existing.event.clientMessageID == event.clientMessageID
+            return sameOp || sameClient
+        }
+        bufferedSendEvents.append(BufferedSendEvent(account: account, event: event))
+        while bufferedSendEvents.count > 64 { bufferedSendEvents.removeFirst() }
+    }
+
+    private func consumeBufferedSendEvent(_ account: String, _ conversation: String, operationID: String, clientMessageID: String?) -> SendChangedEvent? {
+        var matched: SendChangedEvent?
+        bufferedSendEvents.removeAll { existing in
+            guard existing.account == account, existing.event.conversationID == conversation else { return false }
+            let sameOp = existing.event.operationID == operationID
+            let sameClient = clientMessageID != nil && existing.event.clientMessageID == clientMessageID
+            if sameOp || sameClient {
+                matched = existing.event
+                return true
+            }
+            return false
+        }
+        return matched
+    }
+
+    private func dropBufferedSendEvents(_ account: String, operationID: String, clientMessageID: String?) {
+        bufferedSendEvents.removeAll { existing in
+            guard existing.account == account else { return false }
+            let sameOp = existing.event.operationID == operationID
+            let sameClient = clientMessageID != nil && existing.event.clientMessageID == clientMessageID
+            return sameOp || sameClient
+        }
     }
 
     /// Prunes text-only outbox entries whose message has already landed as a committed own server row in
@@ -674,7 +840,12 @@ actor ChatOutbox {
         // A failed delete for everyone is retried as a delete, never sent; a stopped send is not sent again.
         case .failed where entry.deleting || entry.stopped: return
         case .failed(let failure) where failure != .localStorage:
-            await update(account) { $0.queues[conversation]?[index].state = .queued }
+            dropBufferedSendEvents(account, operationID: entry.operationID, clientMessageID: entry.clientMessageID)
+            await update(account) {
+                $0.queues[conversation]?[index].state = .queued
+                $0.queues[conversation]?[index].admittedPending = false
+                $0.queues[conversation]?[index].clientMessageID = nil
+            }
         default: return
         }
     }
@@ -872,8 +1043,8 @@ actor ChatOutbox {
         // Only a message core returned is kept (the delete uses it, and one that stopped as undecided
         // runs again with it); a failure of the call proves nothing and changes nothing.
         if let entry = accounts[account]?.queues[conversation]?[position], entry.deleting {
-            if case .success(let outcome) = result {
-                accounts[account]?.queues[conversation]?[position].deleteMessage = outcome.messageID
+            if case .success(let outcome) = result, let messageID = outcome.messageID, !messageID.isEmpty {
+                accounts[account]?.queues[conversation]?[position].deleteMessage = messageID
                 if entry.deleteOutcome == .undecided { accounts[account]?.queues[conversation]?[position].deleteOutcome = nil }
             }
             if accounts[account]?.queues[conversation]?[position].deleteOutcome == nil { accounts[account]?.queues[conversation]?[position].state = .queued }
@@ -922,16 +1093,64 @@ actor ChatOutbox {
             }
             return (nil, false)
         case .success(let outcome) where outcome.state == .submitted:
+            guard let messageID = outcome.messageID, !messageID.isEmpty else {
+                accounts[account]?.queues[conversation]?[position].state = .queued
+                return (nil, true)
+            }
             // The staged files go only now: a result that lands while the account is sealed is
             // dropped, and the sealed copy resent after unlock still finds its files (the SDK answers
             // the same key with the message it already sent).
             accounts[account]?.queues[conversation]?.remove(at: position)
             for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
-            rememberAdmitted(account, operationID: entry.operationID, message: outcome.messageID)
+            rememberAdmitted(account, operationID: entry.operationID, message: messageID)
+            dropBufferedSendEvents(account, operationID: entry.operationID, clientMessageID: outcome.clientMessageID)
             await write(account)
             return (outcome, false)
-        case .success:
-            accounts[account]?.queues[conversation]?[position].state = .failed(.unavailableResource("chat.send.deliveryFailed"))
+        case .success(let outcome) where outcome.state == .pending:
+            // Event-before-response race: if a terminal `conversation.send.changed` arrived while
+            // `conversation.send` was in flight (correlated by `operation_id` or `client_message_id`),
+            // apply it immediately instead of parking the entry in `.sending`.
+            if let buffered = consumeBufferedSendEvent(account, conversation, operationID: entry.operationID, clientMessageID: outcome.clientMessageID) {
+                switch buffered.deliveryState {
+                case .submitted:
+                    if let messageID = buffered.messageID, !messageID.isEmpty {
+                        accounts[account]?.queues[conversation]?.remove(at: position)
+                        for item in entry.media { try? FileManager.default.removeItem(at: item.file) }
+                        rememberAdmitted(account, operationID: entry.operationID, message: messageID)
+                        await write(account)
+                        let settled = SendOutcome(
+                            messageID: messageID,
+                            state: .submitted,
+                            clientMessageID: buffered.clientMessageID ?? outcome.clientMessageID,
+                            reason: buffered.reason,
+                            errorCode: buffered.errorCode
+                        )
+                        return (settled, false)
+                    }
+                case .failed:
+                    accounts[account]?.queues[conversation]?[position].state = .failed(SendChangedEvent.failure(for: buffered.errorCode))
+                    accounts[account]?.queues[conversation]?[position].admittedPending = false
+                    await write(account)
+                    return (nil, false)
+                case .pending:
+                    break
+                }
+            }
+            // If an async terminal event already transitioned this entry out of `.sending`/`.queued`
+            // before `conversation.send` returned, preserve that terminal state.
+            if let currentState = accounts[account]?.queues[conversation]?[position].state,
+               currentState == .sending || currentState == .queued {
+                accounts[account]?.queues[conversation]?[position].state = .sending
+                accounts[account]?.queues[conversation]?[position].admittedPending = true
+                if let cmid = outcome.clientMessageID {
+                    accounts[account]?.queues[conversation]?[position].clientMessageID = cmid
+                }
+                await write(account)
+            }
+            return (nil, false)
+        case .success(let outcome):
+            accounts[account]?.queues[conversation]?[position].state = .failed(SendChangedEvent.failure(for: outcome.errorCode))
+            accounts[account]?.queues[conversation]?[position].admittedPending = false
         // Not a refusal of this message: the network, an unknown outcome, or the account or SDK
         // closing under the send (lock, background). The entry stays queued for the next flush.
         case .failure(let error) where error == .offline || error == .outcomeUnknown || error == .busy || error == .locked || error == .sdkUnavailable:
@@ -983,6 +1202,7 @@ actor ChatOutbox {
         for scope in flushing.keys where scope.hasPrefix(account + "\u{0}") { flushing[scope] = nil }
         for scope in Array(retryTasks.keys) where scope.hasPrefix(account + "\u{0}") { retryTasks.removeValue(forKey: scope)?.cancel() }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
+        bufferedSendEvents.removeAll { $0.account == account }
     }
 
     /// The explicit open of the unlock pass: the account may be read and written again.
@@ -1019,6 +1239,7 @@ actor ChatOutbox {
         for key in deferred.keys where key.hasPrefix(account + "\u{0}") { deferred[key] = nil }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
         mintedOrder.removeAll { $0.hasPrefix(account + "\u{0}") }; minted = minted.filter { !$0.key.hasPrefix(account + "\u{0}") }
+        bufferedSendEvents.removeAll { $0.account == account }
         await vault?.erase(account)
         return entries
     }

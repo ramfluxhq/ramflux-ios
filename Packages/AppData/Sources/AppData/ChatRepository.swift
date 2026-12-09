@@ -5,10 +5,19 @@ import RamfluxCore
 public enum ChatCapability: Sendable { case attachmentTransfer, calls, details }
 public enum MessageDeleteScope: String, Sendable, Equatable { case local, everyone }
 public struct SendOutcome: Equatable, Sendable {
-    public enum State: String, Sendable { case submitted, failed }
-    public let messageID: String
+    public enum State: String, Sendable { case pending, submitted, failed }
+    public let messageID: String?
     public let state: State
-    public init(messageID: String, state: State) { self.messageID = messageID; self.state = state }
+    public let clientMessageID: String?
+    public let reason: String?
+    public let errorCode: String?
+    public init(messageID: String? = nil, state: State, clientMessageID: String? = nil, reason: String? = nil, errorCode: String? = nil) {
+        self.messageID = messageID
+        self.state = state
+        self.clientMessageID = clientMessageID
+        self.reason = reason
+        self.errorCode = errorCode
+    }
 }
 public struct ChatMutationKey: Equatable, Sendable {
     public enum Kind: String, Equatable, Sendable { case edit, reply, react, deletion }
@@ -213,6 +222,7 @@ public struct NativeChatRepository: ChatRepository {
     }
     private let gateway: ProxyGateway
     private let updates: NativeUpdateSource
+    private let sendFeed = SendChangedFeed()
     public init(client: RamfluxClient, updates: NativeUpdateSource, transients: (any ChatTransientSource)? = nil) { self.init(client: client, updates: updates, mediaRoot: nil, vaultKeys: KeychainChatVaultKeys(), transients: transients) }
     /// Without `vaultKeys` unsent state stays in process memory (tests).
     init(client: RamfluxClient, updates: NativeUpdateSource, mediaRoot: URL?, vaultRoot: URL? = nil, vaultKeys: (any ChatVaultKeys)? = nil, background: any MediaBackgroundAssertion = MediaBackgroundTransfer.system, transients: (any ChatTransientSource)? = nil,
@@ -248,6 +258,7 @@ public struct NativeChatRepository: ChatRepository {
     }
     public func send(account: String, conversation: String, text: String, operationID: String) async -> RepositoryResult<SendOutcome> {
         guard Self.usableText(text), Self.identity(conversation), Self.identity(operationID) else { return .failure(.invalidInput) }
+        await ensureSendChangedFeed()
         return await sends.run(scope: Self.scope(account, conversation), arguments: text, operationID: operationID) { [gateway] in
         do {
             let body = try await gateway.call(.conversationSend, account: account, body: .object(["conversation_id": .string(conversation), "text": .string(text)]), operationID: operationID)
@@ -265,12 +276,14 @@ public struct NativeChatRepository: ChatRepository {
     }
     public func enqueue(account: String, conversation: String, text: String, operationID: String) async -> RepositoryResult<[SendOutcome]> {
         guard Self.usableText(text), Self.identity(conversation), Self.identity(operationID) else { return .failure(.invalidInput) }
+        await ensureSendChangedFeed()
         await queue.enqueue(account, conversation, entry: OutboxEntry(operationID: operationID, text: text, created: Int64(Date().timeIntervalSince1970), state: .queued))
         return .success(await flushOutbox(account: account, conversation: conversation))
     }
     public func enqueueMedia(account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String) async -> RepositoryResult<[SendOutcome]> {
         guard Self.identity(conversation), Self.identity(operationID), caption.utf8.count <= 65_536, groupID.map(Self.identity) ?? true,
               (1...MessagePage.maxAttachments).contains(items.count) else { return .failure(.invalidInput) }
+        await ensureSendChangedFeed()
         let outbox = media.store.outbox(account).standardizedFileURL.path
         guard items.allSatisfy({ $0.file.standardizedFileURL.deletingLastPathComponent().path == outbox && FileManager.default.fileExists(atPath: $0.file.path)
             && (1...256).contains($0.fileName.utf8.count) && (1...256).contains($0.mime.utf8.count) }) else { return .failure(.invalidInput) }
@@ -283,6 +296,7 @@ public struct NativeChatRepository: ChatRepository {
     public func flushOutbox(account: String, conversation: String) async -> [SendOutcome] {
         // Not open (never unlocked here, or locked since): the sealed outbox is not opened; the unlock flushes.
         guard let epoch = await media.openEpoch(account) else { return [] }
+        await ensureSendChangedFeed()
         await retryRevokes(account, epoch: epoch)
         let admitted = await queue.flush(account, conversation) { [media, background, queue] entry in
             guard !entry.media.isEmpty else { return await send(account: account, conversation: conversation, text: entry.text, operationID: entry.operationID) }
@@ -408,11 +422,39 @@ public struct NativeChatRepository: ChatRepository {
         }
     }
     public func sendProgress(account: String, conversation: String) async -> AsyncStream<MediaSendProgress> {
+        await ensureSendChangedFeed()
         await media.follow { [updates] in await updates.transferEvents() }
         return await media.progressUpdates(account: account, conversation: conversation)
     }
     /// Applies one `attachment.transfer.changed` body, as the subscription feed does.
     func transferChanged(_ body: JSONValue) async { await media.transferChanged(body) }
+    /// Applies one `conversation.send.changed` event, as the subscription feed does.
+    func sendChanged(account: String, event: SendChangedEvent) async {
+        await Self.applySendChanged(account: account, event: event, queue: queue, media: media)
+    }
+    /// Starts reading `conversation.send.changed` events from the shared update hub once per repository.
+    private func ensureSendChangedFeed() async {
+        await sendFeed.start { [updates, queue, media] in
+            for await update in await updates.sendChangedUpdates() {
+                guard !Task.isCancelled else { break }
+                guard let account = update.account else { continue }
+                await Self.applySendChanged(account: account, event: update.event, queue: queue, media: media)
+            }
+        }
+    }
+    private static func applySendChanged(account: String, event: SendChangedEvent, queue: ChatOutbox, media: ChatMediaEngine) async {
+        await media.sendChanged(account: account, event: event)
+        switch await queue.applySendChanged(account, event: event) {
+        case .none:
+            break
+        case .settled(let operationID, let outcome):
+            await media.publishEnd(account, event.conversationID, operationID, admitted: outcome)
+        case .failed(let operationID):
+            await media.publishEnd(account, event.conversationID, operationID, admitted: nil)
+        case .triggerDeletes:
+            await finishDeletes(account: account, conversation: event.conversationID, queue: queue, media: media)
+        }
+    }
     public func setOutboxPaused(account: String, conversation: String, operationID: String, paused: Bool) async -> OutboxEntry? {
         guard let entry = await queue.setPaused(account, conversation, operationID: operationID, paused: paused) else { return nil }
         let inFlight = await media.setPaused(account, operationID: operationID, paused: paused)
@@ -500,14 +542,17 @@ public struct NativeChatRepository: ChatRepository {
     /// Runs the conversation's deletes for everyone that are not running; the chat showing the
     /// conversation hears each end and reads its outbox again.
     private func finishDeletes(account: String, conversation: String) async {
+        await Self.finishDeletes(account: account, conversation: conversation, queue: queue, media: media)
+    }
+    private static func finishDeletes(account: String, conversation: String, queue: ChatOutbox, media: ChatMediaEngine) async {
         for entry in await queue.claimDeletions(account, conversation) {
-            await finishDelete(account: account, conversation: conversation, entry: entry)
+            await finishDelete(account: account, conversation: conversation, entry: entry, queue: queue, media: media)
             await media.publishEnd(account, conversation, entry.operationID, admitted: nil)
         }
     }
     /// One run of the delete for everyone of an unfinished send (`ChatMediaEngine.resolveDelete`).
     /// Nothing runs while the account is not open; the delete then goes on at the next unlock.
-    private func finishDelete(account: String, conversation: String, entry: OutboxEntry) async {
+    private static func finishDelete(account: String, conversation: String, entry: OutboxEntry, queue: ChatOutbox, media: ChatMediaEngine) async {
         guard let epoch = await media.openEpoch(account) else {
             return await queue.finishDeletion(account, conversation, operationID: entry.operationID, result: .waiting)
         }
@@ -516,7 +561,10 @@ public struct NativeChatRepository: ChatRepository {
         let result = await media.resolveDelete(request, epoch: epoch) { [queue] message in
             await queue.recordDeleteMessage(account, conversation, operationID: entry.operationID, message: message)
         }
-        await recordGenerations(account: account, conversation: conversation, entry: entry, epoch: epoch)
+        let generations = await media.reportedGenerations(entry.prepareIDs)
+        if !generations.isEmpty, await media.isOpen(account, epoch) {
+            try? await queue.updateGenerations(account, conversation, operationID: entry.operationID, generations)
+        }
         if case .deleted(let message, revokePending: true) = result, await media.openEpoch(account) == epoch { await queue.addRevoke(account, message: message) }
         if result != .waiting { await media.forgetDelete(account, operationID: entry.operationID) }
         await queue.finishDeletion(account, conversation, operationID: entry.operationID, result: result)
@@ -543,6 +591,7 @@ public struct NativeChatRepository: ChatRepository {
     public func continueUnlock(account: String, epoch: UInt64) async -> [SendOutcome] {
         var admitted: [SendOutcome] = []
         guard await media.isOpen(account, epoch) else { return [] }
+        await ensureSendChangedFeed()
         guard await media.claimUnlockPass(account, epoch) else {
             await runPendingNewKeys(account: account, epoch: epoch)
             for conversation in await queue.pendingConversations(account) where await media.isOpen(account, epoch) { admitted += await flushOutbox(account: account, conversation: conversation) }
@@ -557,14 +606,24 @@ public struct NativeChatRepository: ChatRepository {
         let livePendingOps = Set(pendingSends.filter(\.live).map(\.operationID))
         let pausedPendingPrepares = Set(pendingSends.filter(\.drainPaused).flatMap(\.prepareIDs))
         let allEntries = await queue.allEntriesByConversation(account)
-        for (conversation, entry) in allEntries where !entry.deleting && entry.mayHaveBeenIssued && !livePendingOps.contains(entry.operationID) {
+        for (conversation, entry) in allEntries where !entry.deleting && (entry.mayHaveBeenIssued || entry.admittedPending) && !livePendingOps.contains(entry.operationID) {
             guard await media.isOpen(account, epoch) else { return admitted }
-            if case .delivered(let messageID) = await media.sendStatus(account: account, operationID: entry.operationID, epoch: epoch),
-               let removed = await queue.reconcileAdmitted(account, conversation, operationID: entry.operationID, messageID: messageID) {
-                for item in removed.media { try? FileManager.default.removeItem(at: item.file) }
-                let outcome = SendOutcome(messageID: messageID, state: .submitted)
-                admitted.append(outcome)
-                await media.publishEnd(account, conversation, entry.operationID, admitted: outcome)
+            switch await media.sendStatus(account: account, operationID: entry.operationID, epoch: epoch) {
+            case .delivered(let messageID):
+                if let removed = await queue.reconcileAdmitted(account, conversation, operationID: entry.operationID, messageID: messageID) {
+                    for item in removed.media { try? FileManager.default.removeItem(at: item.file) }
+                    let outcome = SendOutcome(messageID: messageID, state: .submitted)
+                    admitted.append(outcome)
+                    await media.publishEnd(account, conversation, entry.operationID, admitted: outcome)
+                }
+            case .failed(let errorCode):
+                if await queue.reconcileFailed(account, conversation, operationID: entry.operationID, failure: SendChangedEvent.failure(for: errorCode)) {
+                    await media.publishEnd(account, conversation, entry.operationID, admitted: nil)
+                }
+            case .pending(let phase) where entry.admittedPending && phase != "uncommitted":
+                await queue.markAdmittedPending(account, conversation, operationID: entry.operationID, clientMessageID: entry.clientMessageID)
+            case .pending, .unavailable:
+                break
             }
         }
         let automaticSet = Set(await queue.allEntries(account).filter { !$0.media.isEmpty && !$0.paused && !$0.deleting }.flatMap(\.prepareIDs))
@@ -833,7 +892,10 @@ public struct NativeChatRepository: ChatRepository {
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func notifyHistoryErased() async { await HistoryErasedNotification.post() }
-    public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
+    public func observe(account: String) async -> RepositoryObservation {
+        await ensureSendChangedFeed()
+        return await updates.observe(account: account)
+    }
     public func typing(account: String, conversation: String) async -> AsyncStream<TypingEvent> {
         guard let transients else { return AsyncStream { $0.finish() } }
         let frames = await transients.transients(account: account)
@@ -872,9 +934,36 @@ public struct NativeChatRepository: ChatRepository {
     static let directoryPages = 100
     private static func scope(_ account: String, _ conversation: String) -> String { account + "\u{0}" + conversation }
     static func outcome(_ body: JSONValue, conversation: String) throws -> SendOutcome {
-        guard body["conversation_id"] == .string(conversation), let state = body["delivery_state"]?.string.flatMap(SendOutcome.State.init(rawValue:)) else { throw AppFailure.outcomeUnknown }
-        guard let message = body["message_id"]?.string, !message.isEmpty, message.utf8.count <= 65_536 else { throw AppFailure.outcomeUnknown }
-        return SendOutcome(messageID: message, state: state)
+        guard body["conversation_id"] == .string(conversation),
+              let state = body["delivery_state"]?.string.flatMap(SendOutcome.State.init(rawValue:)) else {
+            throw AppFailure.outcomeUnknown
+        }
+        let message = optionalToken(body["message_id"], maxBytes: 65_536)
+        let clientMessageID = optionalToken(body["client_message_id"], maxBytes: 256)
+        let reason = optionalToken(body["reason"], maxBytes: 256)
+        let errorCode = errorCode(from: body)
+        switch state {
+        case .submitted:
+            guard let message else { throw AppFailure.outcomeUnknown }
+            return SendOutcome(messageID: message, state: .submitted, clientMessageID: clientMessageID, reason: reason, errorCode: errorCode)
+        case .pending:
+            return SendOutcome(messageID: message, state: .pending, clientMessageID: clientMessageID, reason: reason, errorCode: errorCode)
+        case .failed:
+            return SendOutcome(messageID: message, state: .failed, clientMessageID: clientMessageID, reason: reason, errorCode: errorCode)
+        }
+    }
+    static func optionalToken(_ value: JSONValue?, maxBytes: Int) -> String? {
+        guard let text = value?.string, !text.isEmpty, text.utf8.count <= maxBytes else { return nil }
+        return text
+    }
+    static func errorCode(from body: JSONValue) -> String? {
+        if let top = optionalToken(body["error_code"], maxBytes: 256) { return top }
+        if case .array(let deliveries) = body["deliveries"] {
+            for row in deliveries.prefix(256) {
+                if let code = optionalToken(row["error_code"], maxBytes: 256) { return code }
+            }
+        }
+        return nil
     }
     private static func mutationScope(_ account: String, _ conversation: String) -> String { account + "\u{0}" + conversation + "\u{0}" + "mutation" }
     private static func kind(_ operation: SDKOperation) -> ChatMutationKey.Kind {
@@ -962,4 +1051,13 @@ actor OwnDeviceCache {
         if let device = devices[account] { return device }
         let device = try await read(); devices[account] = device; return device
     }
+}
+/// Owns the single `conversation.send.changed` consumer task per `NativeChatRepository` without a retain cycle.
+private actor SendChangedFeed {
+    private var task: Task<Void, Never>?
+    func start(_ run: @escaping @Sendable () async -> Void) {
+        guard task == nil else { return }
+        task = Task { await run() }
+    }
+    deinit { task?.cancel() }
 }

@@ -180,6 +180,14 @@ actor ChatMediaEngine {
     private var deferredHides: [String: [(conversation: String, message: String, operationID: String)]] = [:]
     /// Test seam: when false, pauses the SDK made on its own are never resumed by this client.
     private var systemResumes = true
+    /// Recent terminal `conversation.send.changed` events for async `storedResult` / delete correlation.
+    /// Bounded; memory only, never logged.
+    private struct RecordedSendEvent: Sendable {
+        let account: String
+        let event: SendChangedEvent
+    }
+    private var recentSendEvents: [RecordedSendEvent] = []
+    private var sendWaiters: [UUID: (account: String, operationID: String, clientMessageID: String?, continuation: CheckedContinuation<SendChangedEvent?, Never>)] = [:]
     static let mediaSendLane = 16
     /// Waits (ms) after a replay starts before each check for a pause the SDK carried over.
     static let replayChecks = [1_000, 3_000, 8_000, 20_000]
@@ -258,6 +266,9 @@ actor ChatMediaEngine {
         let prefix = account + "\u{0}"
         for key in nudges.keys where key.hasPrefix(prefix) { nudges.removeValue(forKey: key)?.cancel() }
         listedPaused[account] = nil; listed[account] = nil
+        recentSendEvents.removeAll { $0.account == account }
+        let accountWaiters = sendWaiters.filter { $0.value.account == account }.map(\.key)
+        for id in accountWaiters { finishSendWaiter(id, event: nil) }
         dropLaneWaiters(account)
     }
 
@@ -747,7 +758,7 @@ actor ChatMediaEngine {
             let outcome = try NativeChatRepository.outcome(result, conversation: conversation)
             if deleteRequested.contains(key) {
                 // Admitted while the delete ran: the delete uses this message, which the SDK stored.
-                learned[key] = outcome.messageID
+                if let messageID = outcome.messageID, !messageID.isEmpty { learned[key] = messageID }
                 return .failure(.typedRefusal(OutboxEntry.userDeleted))
             }
             return .success(outcome)
@@ -951,9 +962,62 @@ actor ChatMediaEngine {
     /// Read-only status of one `conversation.send` operation (`conversation.send.status`).
     enum SendStatus: Equatable, Sendable {
         case delivered(String)
-        case neverDelivered
+        case failed(errorCode: String?)
         case pending(phase: String)
         case unavailable
+    }
+
+    /// Records a `conversation.send.changed` event for in-flight delete
+    /// correlation and wakes any `storedResult` waiter matching its `operationID` or `clientMessageID`.
+    func sendChanged(account: String, event: SendChangedEvent) {
+        if event.deliveryState == .submitted, let messageID = event.messageID, !messageID.isEmpty, let opID = event.operationID {
+            let key = account + "\u{0}" + opID
+            if deleteRequested.contains(key) { learned[key] = messageID }
+        }
+        guard event.deliveryState != .pending else { return }
+        recentSendEvents.removeAll { existing in
+            guard existing.account == account, existing.event.conversationID == event.conversationID else { return false }
+            let sameOp = event.operationID != nil && existing.event.operationID == event.operationID
+            let sameClient = event.clientMessageID != nil && existing.event.clientMessageID == event.clientMessageID
+            return sameOp || sameClient
+        }
+        recentSendEvents.append(RecordedSendEvent(account: account, event: event))
+        while recentSendEvents.count > 64 { recentSendEvents.removeFirst() }
+        let matchedWaiters = sendWaiters.compactMap { id, waiter -> UUID? in
+            guard waiter.account == account else { return nil }
+            let sameOp = event.operationID != nil && waiter.operationID == event.operationID
+            let sameClient = event.clientMessageID != nil && waiter.clientMessageID == event.clientMessageID
+            return (sameOp || sameClient) ? id : nil
+        }
+        for id in matchedWaiters { finishSendWaiter(id, event: event) }
+    }
+
+    private func terminalSendChanged(account: String, operationID: String, clientMessageID: String?) -> SendChangedEvent? {
+        recentSendEvents.last { existing in
+            guard existing.account == account, existing.event.deliveryState != .pending else { return false }
+            let sameOp = existing.event.operationID == operationID
+            let sameClient = clientMessageID != nil && existing.event.clientMessageID == clientMessageID
+            return sameOp || sameClient
+        }?.event
+    }
+
+    private func waitForSendChanged(account: String, operationID: String, clientMessageID: String?, milliseconds: Int) async -> SendChangedEvent? {
+        if let existing = terminalSendChanged(account: account, operationID: operationID, clientMessageID: clientMessageID) {
+            return existing
+        }
+        let id = UUID()
+        let pause = self.pause
+        return await withCheckedContinuation { continuation in
+            sendWaiters[id] = (account, operationID, clientMessageID, continuation)
+            Task { [weak self] in
+                try? await pause(milliseconds)
+                await self?.finishSendWaiter(id, event: nil)
+            }
+        }
+    }
+
+    private func finishSendWaiter(_ id: UUID, event: SendChangedEvent?) {
+        sendWaiters.removeValue(forKey: id)?.continuation.resume(returning: event)
     }
     /// Lists unfinished prepare sends from the SDK (`conversation.send.pending`).
     func pendingSends(_ account: String, epoch: UInt64) async -> [PendingSend] {
@@ -994,11 +1058,11 @@ actor ChatMediaEngine {
             let reply = try await call(.conversationSendStatus, account, epoch, body: .object(["operation_id": .string(operationID)]))
             let phase = reply["phase"]?.string ?? ""
             let delivered = reply["delivered"]?.bool
-            if delivered == true, let messageID = reply["message_id"]?.string, !messageID.isEmpty, messageID.utf8.count <= 256 {
+            if delivered == true, let messageID = reply["message_id"]?.string, !messageID.isEmpty, messageID.utf8.count <= 65_536 {
                 return .delivered(messageID)
             }
-            if delivered == false && phase == "failed" {
-                return .neverDelivered
+            if phase == "failed" && delivered != true {
+                return .failed(errorCode: NativeChatRepository.errorCode(from: reply))
             }
             return phase.isEmpty ? .unavailable : .pending(phase: phase)
         } catch {
@@ -1039,12 +1103,13 @@ actor ChatMediaEngine {
                 guard after.allSatisfy({ $0 == .state("cleaning") }) else { return .undecided }
                 switch await sendStatus(account: request.account, operationID: request.operationID, epoch: epoch) {
                 case .delivered(let stored): message = stored
-                case .neverDelivered: return .neverDelivered
+                case .failed: return .neverDelivered
                 case .pending, .unavailable:
                     // Without the exact request object nothing is sent again: undecided, never "never sent".
                     guard request.body != nil else { return .undecided }
                     switch await storedResult(request, epoch: epoch) {
                     case .message(let stored): message = stored
+                    case .neverDelivered: return .neverDelivered
                     case .waiting: guard let known = learned[key] else { return .waiting }; message = known
                     case .undecided: guard let known = learned[key] else { return .undecided }; message = known
                     }
@@ -1085,22 +1150,60 @@ actor ChatMediaEngine {
         return .unknown
     }
 
-    private enum StoredResult { case message(String), waiting, undecided }
+    private enum StoredResult { case message(String), neverDelivered, waiting, undecided }
 
     /// Sends the same `conversation.send` again with the send's key and exact body, only after every
     /// prepare reads `cleaning`: core answers with the stored result of a completed send, or refuses.
-    /// A copy of the send still admitted is waited for (2, 4 and 8 s) before it counts as undecided.
+    /// A copy of the send still admitted (live twin or async `delivery_state: "pending"`)
+    /// is resolved via `conversation.send.status` / `conversation.send.changed` (bounded by 2, 4 and
+    /// 8 s) before it counts as undecided.
     private func storedResult(_ request: DeleteRequest, epoch: UInt64) async -> StoredResult {
         guard let body = request.body else { return .undecided }
+        let key = request.account + "\u{0}" + request.operationID
         var waits = [2_000, 4_000, 8_000]
+        var pendingClientMessageID: String?
+        var awaitingPending = false
         while true {
             guard isOpen(request.account, epoch) else { return .waiting }
+            if let known = learned[key] { return .message(known) }
+            if let terminal = terminalSendChanged(account: request.account, operationID: request.operationID, clientMessageID: pendingClientMessageID) {
+                switch terminal.deliveryState {
+                case .submitted:
+                    if let messageID = terminal.messageID, !messageID.isEmpty { return .message(messageID) }
+                case .failed:
+                    return .neverDelivered
+                case .pending:
+                    break
+                }
+            }
+            if awaitingPending {
+                switch await sendStatus(account: request.account, operationID: request.operationID, epoch: epoch) {
+                case .delivered(let messageID): return .message(messageID)
+                case .failed: return .neverDelivered
+                case .pending, .unavailable:
+                    guard !waits.isEmpty else { return .undecided }
+                    _ = await waitForSendChanged(account: request.account, operationID: request.operationID, clientMessageID: pendingClientMessageID, milliseconds: waits.removeFirst())
+                    continue
+                }
+            }
             do {
                 let result = try await gateway.call(.conversationSend, account: request.account, body: body, operationID: request.operationID,
                                                     deadline: ProxyGateway.mediaSendDeadlineMilliseconds, long: true)
                 guard result["conversation_id"] == .string(request.conversation) else { return .undecided }
-                guard let message = result["message_id"]?.string, !message.isEmpty, message.utf8.count <= 256 else { return .undecided }
-                return .message(message)
+                if let message = NativeChatRepository.optionalToken(result["message_id"], maxBytes: 65_536) {
+                    return .message(message)
+                }
+                let deliveryState = result["delivery_state"]?.string.flatMap(SendOutcome.State.init(rawValue:))
+                switch deliveryState {
+                case .pending?:
+                    pendingClientMessageID = NativeChatRepository.optionalToken(result["client_message_id"], maxBytes: 256)
+                    awaitingPending = true
+                    continue
+                case .failed?:
+                    return .neverDelivered
+                case .submitted?, nil:
+                    return .undecided
+                }
             } catch {
                 if Self.liveTwin(error) {
                     guard !waits.isEmpty else { return .undecided }

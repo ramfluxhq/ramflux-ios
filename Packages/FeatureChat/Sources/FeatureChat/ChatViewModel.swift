@@ -296,8 +296,9 @@ import FeatureCards
             return entry
         }
         state.offline = isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
-        for outcome in admitted { emit(.messageSubmitted(outcome.messageID)) }
-        if !admitted.isEmpty { refresh() }
+        let submitted = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
+        for messageID in submitted { emit(.messageSubmitted(messageID)) }
+        if !submitted.isEmpty { refresh() }
     }
     private func retryHeld() {
         guard !state.sending, let held = state.held else { return }
@@ -395,14 +396,15 @@ import FeatureCards
                 self.state.failure = .outcomeUnknown
             }
             self.applyOutbox(entries)
-            for outcome in admitted { self.emit(.messageSubmitted(outcome.messageID)) }
+            let submitted = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
+            for messageID in submitted { self.emit(.messageSubmitted(messageID)) }
             switch result {
             case .success(let page):
                 // A read that works again ends the locked state an earlier refused read left (the app lock was released).
                 if self.state.failure == .locked { self.state.failure = nil }
                 var next = TimelineWindow(capacity: capacity); next.reset(page)
                 self.publish(next)
-                if !admitted.isEmpty || self.pendingRefresh { self.pendingRefresh = false; self.refresh() }
+                if !submitted.isEmpty || self.pendingRefresh { self.pendingRefresh = false; self.refresh() }
             case .failure(let error):
                 self.state.failure = error
                 if error == .locked { self.window = TimelineWindow(capacity: capacity); self.state.messages = [] }
@@ -442,18 +444,24 @@ import FeatureCards
             guard !Task.isCancelled, let self, self.readID == current else { return }
             self.reading = false
             self.applyOutbox(entries)
-            for outcome in admitted { self.emit(.messageSubmitted(outcome.messageID)) }
+            let submitted = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
+            for messageID in submitted { self.emit(.messageSubmitted(messageID)) }
             switch failure {
             case .resyncRequired?, .typedRefusal("resync_required")?, .invalidData?: self.reload(); return
             case .some(let error): self.state.failure = error
             case nil: self.publish(working)
             }
             if working.needsReload { self.reload(); return }
-            if self.pendingRefresh || !admitted.isEmpty { self.pendingRefresh = false; self.refresh() }
+            if self.pendingRefresh || !submitted.isEmpty { self.pendingRefresh = false; self.refresh() }
         }
     }
     private func applyOutbox(_ entries: [OutboxEntry]) {
-        state.outbox = entries
+        let progress = Dictionary(state.outbox.compactMap { entry in entry.progress.map { (entry.operationID, $0) } }, uniquingKeysWith: { first, _ in first })
+        state.outbox = entries.map { entry in
+            var entry = entry
+            if entry.state == .sending, let known = progress[entry.operationID] ?? entry.progress { entry.progress = known } else if entry.state == .sending { entry.progress = nil }
+            return entry
+        }
         let activeIDs = Set(entries.map(\.operationID))
         baselineBeforeOutbox = baselineBeforeOutbox.filter { activeIDs.contains($0.key) }
         state.offline = isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }

@@ -338,7 +338,9 @@ extension ChatViewModel {
             self.mediaTasks["forward:" + operationID] = nil
             switch result {
             case .success(let admitted):
-                for outcome in admitted { self.emit(.messageSubmitted(outcome.messageID)) }
+                for outcome in admitted where outcome.state == .submitted {
+                    if let messageID = outcome.messageID, !messageID.isEmpty { self.emit(.messageSubmitted(messageID)) }
+                }
                 if target == self.conversation { await self.mirrorOutbox([]) }
             case .failure(let error): self.state.failure = error
             }

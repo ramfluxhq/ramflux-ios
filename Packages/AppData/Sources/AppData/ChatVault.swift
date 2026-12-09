@@ -33,6 +33,9 @@ struct ChatVaultSnapshot: Codable, Equatable, Sendable {
         var deleteMessage: String? = nil
         /// How a delete for everyone that stopped ended (`undecided`, `notDone`); nil while it runs.
         var deleteOutcome: String? = nil
+        /// True when `conversation.send` returned `delivery_state: "pending"`.
+        var admittedPending: Bool? = nil
+        var clientMessageID: String? = nil
     }
     var outbox: [String: [Entry]] = [:]
     var drafts: [String: String] = [:]
@@ -136,6 +139,7 @@ struct ChatVault: Sendable {
         case .cancelled: "c"
         case .failed(.typedRefusal(let name)): "t:" + name
         case .failed(.unavailableResource(let key)): "u:" + key
+        case .failed(.sdkReason(let reason)): "r:" + reason
         case .failed(.offline): nil
         case .failed: "f"
         }
@@ -145,7 +149,9 @@ struct ChatVault: Sendable {
                                        prepareGenerations: entry.prepareGenerations.isEmpty ? nil : entry.prepareGenerations, sendBody: entry.sendBody, reprepared: entry.reprepared ? true : nil,
                                        fencedProof: entry.fencedProof ? true : nil, deleting: entry.deleting ? true : nil,
                                        deleteMessage: entry.deleting || entry.stopped ? entry.deleteMessage : nil,
-                                       deleteOutcome: entry.deleting ? entry.deleteOutcome?.rawValue : nil)
+                                       deleteOutcome: entry.deleting ? entry.deleteOutcome?.rawValue : nil,
+                                       admittedPending: entry.admittedPending ? true : nil,
+                                       clientMessageID: entry.clientMessageID)
     }
 
     /// A media entry whose staged files are gone cannot be sent again: it comes back failed. A send
@@ -159,6 +165,7 @@ struct ChatVault: Sendable {
         case "c"?: .cancelled
         case let value? where value.hasPrefix("t:"): .failed(.typedRefusal(String(value.dropFirst(2))))
         case let value? where value.hasPrefix("u:"): .failed(.unavailableResource(String(value.dropFirst(2))))
+        case let value? where value.hasPrefix("r:"): .failed(.sdkReason(String(value.dropFirst(2))))
         default: .failed(.failed)
         }
         let deleting = entry.deleting == true && !entry.media.isEmpty
@@ -171,10 +178,12 @@ struct ChatVault: Sendable {
         let outcome = deleting ? entry.deleteOutcome.flatMap(OutboxEntry.DeleteOutcome.init(rawValue:)) : nil
         // A delete still running when it was sealed goes on after unlock.
         if deleting, outcome == nil { state = .queued }
+        let clientMessageID = entry.clientMessageID.flatMap { !$0.isEmpty && $0.utf8.count <= 256 ? $0 : nil }
         var restored = OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media,
                            paused: entry.paused == true && state == .queued && !deleting, prepareIDs: Array(prepares),
                            prepareGenerations: generations.count == prepares.count ? Array(generations) : [], reprepared: entry.reprepared == true,
-                           fencedProof: entry.fencedProof == true, deleting: deleting, deleteMessage: deleting || stopped ? message : nil, deleteOutcome: outcome)
+                           fencedProof: entry.fencedProof == true, deleting: deleting, deleteMessage: deleting || stopped ? message : nil, deleteOutcome: outcome,
+                           admittedPending: entry.admittedPending == true && state == .queued && !deleting, clientMessageID: clientMessageID)
         restored.sendBody = entry.sendBody
         return restored
     }

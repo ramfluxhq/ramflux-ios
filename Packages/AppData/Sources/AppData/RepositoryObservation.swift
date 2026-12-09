@@ -19,6 +19,60 @@ public struct EventFrame: Equatable, Sendable {
     public let body: Data
     public init(topic: String, body: Data) { self.topic = topic; self.body = body }
 }
+/// Typed body of a `conversation.send.changed` event for asynchronous sends.
+/// Never logged: carries conversation, operation, client message, and message identifiers.
+public struct SendChangedEvent: Equatable, Sendable {
+    public let operationID: String?
+    public let clientMessageID: String?
+    public let conversationID: String
+    public let deliveryState: SendOutcome.State
+    public let messageID: String?
+    public let reason: String?
+    public let errorCode: String?
+    public init(operationID: String? = nil, clientMessageID: String? = nil, conversationID: String,
+                deliveryState: SendOutcome.State, messageID: String? = nil, reason: String? = nil, errorCode: String? = nil) {
+        self.operationID = operationID
+        self.clientMessageID = clientMessageID
+        self.conversationID = conversationID
+        self.deliveryState = deliveryState
+        self.messageID = messageID
+        self.reason = reason
+        self.errorCode = errorCode
+    }
+    public static func parse(_ body: JSONValue) -> SendChangedEvent? {
+        guard let conversationID = NativeChatRepository.optionalToken(body["conversation_id"], maxBytes: 256),
+              let deliveryState = body["delivery_state"]?.string.flatMap(SendOutcome.State.init(rawValue:)) else {
+            return nil
+        }
+        let operationID = NativeChatRepository.optionalToken(body["operation_id"], maxBytes: 256)
+        let clientMessageID = NativeChatRepository.optionalToken(body["client_message_id"], maxBytes: 256)
+        guard operationID != nil || clientMessageID != nil else { return nil }
+        let messageID = NativeChatRepository.optionalToken(body["message_id"], maxBytes: 65_536)
+        if deliveryState == .submitted, messageID == nil { return nil }
+        let reason = NativeChatRepository.optionalToken(body["reason"], maxBytes: 256)
+        let errorCode = NativeChatRepository.errorCode(from: body)
+        return SendChangedEvent(
+            operationID: operationID,
+            clientMessageID: clientMessageID,
+            conversationID: conversationID,
+            deliveryState: deliveryState,
+            messageID: messageID,
+            reason: reason,
+            errorCode: errorCode
+        )
+    }
+    /// Maps an async failure `error_code` into a terminal, user-retryable `AppFailure` without
+    /// triggering automatic retry backoff storms.
+    public static func failure(for errorCode: String?) -> AppFailure {
+        guard let code = errorCode, !code.isEmpty else {
+            return .unavailableResource("chat.send.deliveryFailed")
+        }
+        if code == "expired" || code == "not_connected" || code == "home_unpinned" || MediaRefusal.known.contains(code) {
+            return .typedRefusal(code)
+        }
+        return .sdkReason(code)
+    }
+}
 /// One logical observer of account invalidations. Any number may be live at once; `stop()` is idempotent
 /// and returns after the shared native subscription has stopped if this was its last observer.
 public final class RepositoryObservation: Sendable {
@@ -61,7 +115,9 @@ public actor NativeUpdateSource {
     /// `message.received` is what the SDK journal emits for an inbound row (`bus/journal/project.rs`); without it a new
     /// message reached an open chat only through `conversation.changed`. Every MLS group change is one `group.event`
     /// (posts, post states, membership, settings, read marks); the SDK delivers it on the account journal even unasked.
-    static let topics = ["conversation.changed", "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", callMediaChangedTopic, "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", profileAvatarChangedTopic, "account.state", transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic, welcomeStateTopic]
+    static let topics = ["conversation.changed", sendChangedTopic, "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", callMediaChangedTopic, "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", profileAvatarChangedTopic, "account.state", transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic, welcomeStateTopic]
+    /// Async `conversation.send` delivery state transitions. Never logged.
+    static let sendChangedTopic = "conversation.send.changed"
     /// Whole `M` row updates for an in-process voice call (`call.media.changed`). Routed to the media engine only; never logged.
     static let callMediaChangedTopic = "call.media.changed"
     /// Own profile avatar updates (`profile.avatar.changed`). Routed to avatar cache invalidators and invalidates read models.
@@ -107,6 +163,8 @@ public actor NativeUpdateSource {
     private var callMediaReaders: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
     /// Readers of `profile.avatar.changed` events. Never logged; do not keep the subscription open.
     private var avatarReaders: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
+    /// Readers of `conversation.send.changed` events. Never logged; do not keep the subscription open.
+    private var sendChangedReaders: [UUID: AsyncStream<(account: String?, event: SendChangedEvent)>.Continuation] = [:]
     private var subscription: EventSubscription?
     private var pump: Task<Void, Never>?
     private var epoch: UInt64 = 0
@@ -210,6 +268,27 @@ public actor NativeUpdateSource {
         return pair.stream
     }
     private func dropAvatarReader(_ id: UUID) { avatarReaders[id] = nil }
+    /// Typed `conversation.send.changed` events of whichever account is observed, while a
+    /// subscription is open. Reading does not open one; the stream ends when the caller stops.
+    public func sendChangedEvents() -> AsyncStream<SendChangedEvent> {
+        let updates = sendChangedUpdates()
+        return AsyncStream(bufferingPolicy: .bufferingNewest(64)) { continuation in
+            let task = Task {
+                for await update in updates { continuation.yield(update.event) }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+    /// Account-scoped `conversation.send.changed` events for the repository outbox and media engine.
+    func sendChangedUpdates() -> AsyncStream<(account: String?, event: SendChangedEvent)> {
+        let id = UUID()
+        let pair = AsyncStream<(account: String?, event: SendChangedEvent)>.makeStream(bufferingPolicy: .bufferingNewest(64))
+        pair.continuation.onTermination = { [weak self] _ in Task { await self?.dropSendChangedReader(id) } }
+        sendChangedReaders[id] = pair.continuation
+        return pair.stream
+    }
+    private func dropSendChangedReader(_ id: UUID) { sendChangedReaders[id] = nil }
     /// Number of live observers; for tests and diagnostics.
     public var observerCount: Int { observers.count }
     /// Whether the core closed the current or last scope's subscription for good; for tests and diagnostics.
@@ -312,6 +391,14 @@ public actor NativeUpdateSource {
         }
         if topic == Self.callMediaChangedTopic {
             if let body = frame["body"], case .object = body { for continuation in callMediaReaders.values { continuation.yield(body) } }
+            return
+        }
+        if topic == Self.sendChangedTopic {
+            if let body = frame["body"], case .object = body, let event = SendChangedEvent.parse(body) {
+                let account = frame["account_id"]?.string ?? scope?.accountID
+                for continuation in sendChangedReaders.values { continuation.yield((account, event)) }
+                if event.deliveryState == .submitted { broadcast(.invalidated) }
+            }
             return
         }
         if topic == Self.profileAvatarChangedTopic {

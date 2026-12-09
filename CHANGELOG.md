@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Support dual synchronous and asynchronous `conversation.send` delivery (`conversation.send.changed`) (iOS):
+  - Subscribed to `conversation.send.changed` in `NativeUpdateSource.topics` and added typed `SendChangedEvent` parsing and fan-out alongside existing live updates.
+  - Extended `SendOutcome` and `NativeChatRepository.outcome(_:conversation:)` to accept `delivery_state: "pending"` with nullable `message_id`, optional `reason`, and `client_message_id`, as well as `delivery_state: "failed"` with optional `error_code`, while preserving synchronous `delivery_state: "submitted"` responses.
+  - Updated `ChatOutbox`, `ChatVault`, and `NativeChatRepository` so pending async sends remain cleanly in `.sending` without triggering automatic retry backoff loops, settle via `conversation.send.changed` (correlated by `operation_id` or `client_message_id`, including event-before-response ordering and intermediate parked `pending` states) or `conversation.send.status` reconciliation on unlock (including `phase: "failed"`).
+  - Updated `ChatMediaEngine` media send admission and `storedResult` delete-for-everyone replay to resolve async `pending` replies via `conversation.send.status` and `conversation.send.changed`, and updated `ChatViewModel` so outgoing bubbles stay in `Sending` while pending, promote cleanly on `submitted`, and transition to failed tap-to-retry on async failure.
+  - Added unit tests in `AsyncSendTests` (`AppData`) and `ChatAsyncSendTests` (`FeatureChat`).
+
 - Core pin bump to `a1d86bc3acff` (iOS):
   - Pinned Core to `a1d86bc3acff730197756f3359d660e21a6b6c05` in `docs/sdk-contract.json` and synced `card-fixtures/MANIFEST.json`, picking up Core TURN-over-TLS (`turns:`) with shared-provider TLS config and bounded connect retry, per-account keying of the in-process video handle, persistent TCP-TLS gateway request connections, and disabled Nagle (`TCP_NODELAY`) on gateway TCP-TLS connections.
 
