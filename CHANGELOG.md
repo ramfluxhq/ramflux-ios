@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Core pin bump to `eec09917e04e` (iOS):
+  - Pinned Core to `eec09917e04eefa5825396d885565e29b3667229` in `docs/sdk-contract.json` and synced `card-fixtures/MANIFEST.json`, picking up merged single-commit local SQLite landing for `conversation.send` with terminal `landing_failed` error reporting, expanded write-connection SQLite statement cache (while keeping notification-extension wake-fetch cache bounded), and the `ecdsa` `0.17.1` security update.
+
 - Core pin bump to `7a81b28f6f9c` (iOS):
   - Pinned Core to `7a81b28f6f9c6c3ec485e047f140dc8b67bb3d80` in `docs/sdk-contract.json` and synced `card-fixtures/MANIFEST.json`, picking up Core asynchronous durable `conversation.send` intent acceptance, off-actor sealing and sibling submission, per-conversation send ordering and expiry, merged outbox page journaling and writer commits, and restored one-second account writer slicing.
 
