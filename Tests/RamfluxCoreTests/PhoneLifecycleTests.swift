@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 Sylvode LLC
+import Foundation
+import Synchronization
+import Testing
+@testable import RamfluxCore
+
+/// A transport whose suspend answers `AccountBusy` a set number of times before it succeeds.
+private final class BusySuspendTransport: CoreTransport {
+    private struct Handle: CancellationHandle { func cancel() {} }
+    let busy: Mutex<Int>
+    let suspends = Mutex(0)
+    init(busy: Int) { self.busy = Mutex(busy) }
+    func newCancellation() throws -> any CancellationHandle { Handle() }
+    func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue { .object([:]) }
+    func executeSecret(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> JSONValue { .object([:]) }
+    func executeSecretResponse(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> SecretBytes { throw BridgeError.invalidInput }
+    func executeSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> SecretBytes { throw BridgeError.invalidInput }
+    func resetEvents() throws {}
+    func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { throw BridgeError.invalidInput }
+    func start() throws {}
+    func resume() throws {}
+    func close() throws {}
+    func suspend() throws -> JSONValue {
+        suspends.withLock { $0 += 1 }
+        let refuse = busy.withLock { left -> Bool in guard left > 0 else { return false }; left -= 1; return true }
+        if refuse { throw CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none) }
+        return .object(["data_root_lock_released": .bool(true)])
+    }
+}
+
+struct PhoneLifecycleTests {
+    @Test func suspendBusyIsRetriedWithBackoff() async throws {
+        let transport = BusySuspendTransport(busy: 2)
+        let waits = Mutex<[Int]>([])
+        let lifecycle = PhoneLifecycle(client: RamfluxClient(transport: transport), dataRoot: URL(fileURLWithPath: "/unused-fixture-root")) { wait in waits.withLock { $0.append(wait) } }
+        try await lifecycle.foreground()
+        // `AccountBusy` twice: no error; the suspend is tried again after growing waits and then succeeds.
+        try await lifecycle.background()
+        #expect(transport.suspends.withLock { $0 } == 3)
+        #expect(waits.withLock { $0 } == [250, 500])
+        #expect(await lifecycle.state == .suspended)
+    }
+
+    @Test func suspendStillBusyAfterTheLastTryStaysRunningWithoutAnError() async throws {
+        let transport = BusySuspendTransport(busy: 10)
+        let waits = Mutex<[Int]>([])
+        let lifecycle = PhoneLifecycle(client: RamfluxClient(transport: transport), dataRoot: URL(fileURLWithPath: "/unused-fixture-root")) { wait in waits.withLock { $0.append(wait) } }
+        try await lifecycle.foreground()
+        try await lifecycle.background()
+        #expect(transport.suspends.withLock { $0 } == 5)
+        #expect(waits.withLock { $0 } == [250, 500, 1_000, 2_000])
+        #expect(await lifecycle.state == .running)
+    }
+}

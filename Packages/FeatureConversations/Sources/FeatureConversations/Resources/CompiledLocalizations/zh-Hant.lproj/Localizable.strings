@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.tab.contacts</key>
+	<string>聯絡人</string>
+	<key>common.tab.messages</key>
+	<string>聊天</string>
+	<key>contacts.strangers.title</key>
+	<string>陌生人</string>
+	<key>conversations.account.subtitle</key>
+	<string>%@ · 目前帳號</string>
+	<key>conversations.action.more</key>
+	<string>更多</string>
+	<key>conversations.action.new</key>
+	<string>新聊天</string>
+	<key>conversations.empty.action</key>
+	<string>新增聯絡人</string>
+	<key>conversations.empty.message</key>
+	<string>新增聯絡人即可開始聊天。對方接受後，聊天會顯示在這裡。</string>
+	<key>conversations.empty.title</key>
+	<string>尚無聊天</string>
+	<key>conversations.failure.retry</key>
+	<string>重新載入</string>
+	<key>conversations.forward.empty</key>
+	<string>尚無其他聊天</string>
+	<key>conversations.forward.title</key>
+	<string>轉傳給</string>
+	<key>conversations.group.syncing</key>
+	<string>正在加入 / 同步…</string>
+	<key>conversations.loading</key>
+	<string>正在載入聊天</string>
+	<key>conversations.loadingMore</key>
+	<string>正在載入更多聊天</string>
+	<key>conversations.order.note</key>
+	<string>依最近活動排序（僅限已載入的聊天）。</string>
+	<key>conversations.search.empty</key>
+	<string>沒有符合的聊天。</string>
+	<key>conversations.search.placeholder</key>
+	<string>搜尋聊天</string>
+	<key>conversations.time.yesterday</key>
+	<string>昨天</string>
+	<key>identity.state.changed</key>
+	<string>身分已變更</string>
+</dict>
+</plist>

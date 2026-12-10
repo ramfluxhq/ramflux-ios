@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
+import Foundation
 import Testing
 import RamfluxCore
 @testable import AppData
@@ -12,7 +13,7 @@ import RamfluxCore
         for page in pages {
             let transport = ProxyTransport { _ in page }
             let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)))
-            guard case .failure(.invalidData) = await repo.messages(account: "a", conversation: "c") else { Issue.record("A page without the pinned schema must refuse"); return }
+            guard case .failure(.invalidData) = await repo.messages(account: "a", conversation: "c", before: nil) else { Issue.record("A page without the pinned schema must refuse"); return }
         }
     }
     @Test func malformedCommittedSendProjectionKeepsOriginalAttemptUnknown() async {
@@ -35,11 +36,11 @@ import RamfluxCore
         let transport = ProxyTransport { request in
             #expect(request.method == "message.read")
             #expect(request.body["read_model"] == .bool(true))
-            #expect(request.body["limit"] == .number(100))
+            #expect(request.body["limit"] == .number(50))
             return .object(["messages": .array([.object(["message_id": .string("m"), "conversation_id": .string("c"), "body_utf8": .string("Legacy")])])])
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)))
-        guard case .failure(.invalidData) = await repo.messages(account: "a", conversation: "c") else { Issue.record("Legacy page must refuse"); return }
+        guard case .failure(.invalidData) = await repo.messages(account: "a", conversation: "c", before: nil) else { Issue.record("Legacy page must refuse"); return }
     }
     @Test func readModelFoldsEditsReactionsAndRepliesWithoutMutationBubbles() async {
         let target = "AQID"
@@ -56,7 +57,8 @@ import RamfluxCore
             ])
         ]) }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)))
-        guard case .success(let rows) = await repo.messages(account: "a", conversation: "c") else { Issue.record("Read model must load"); return }
+        guard case .success(let page) = await repo.messages(account: "a", conversation: "c", before: nil) else { Issue.record("Read model must load"); return }
+        let rows = page.records
         #expect(rows.map(\.id) == [target, "reply", "gone"])
         #expect(rows[0].kind == .text("Updated")); #expect(rows[0].edited); #expect(rows[0].reactions == [MessageReaction(token: "👍", count: 2)])
         #expect(rows[0].timestamp == 1_700_000_000)
@@ -72,7 +74,8 @@ import RamfluxCore
             ]),
         ]) }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)))
-        guard case .success(let rows) = await repo.messages(account: "a", conversation: "c") else { Issue.record("Read model must load"); return }
+        guard case .success(let page) = await repo.messages(account: "a", conversation: "c", before: nil) else { Issue.record("Read model must load"); return }
+        let rows = page.records
         #expect(rows.count == 1)
         #expect(rows[0].timestamp == nil)
     }
@@ -80,7 +83,8 @@ import RamfluxCore
         let transport = ProxyTransport { request in
             switch request.method {
             case "conversation.edit":
-                #expect(request.body == .object(["conversation_id": .string("c"), "message_id": .string("m"), "text": .string("Next")]))
+                // The SDK refuses an edit without the revision the caller saw (bus/dispatch/conversation_mutation.rs).
+                #expect(request.body == .object(["conversation_id": .string("c"), "message_id": .string("m"), "text": .string("Next"), "expected_revision": .number(2)]))
             case "conversation.reply":
                 #expect(request.body == .object(["conversation_id": .string("c"), "message_id": .string("m"), "text": .string("Back")]))
             case "conversation.react":
@@ -97,7 +101,7 @@ import RamfluxCore
         }
         let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)))
         func accepted(_ result: RepositoryResult<Void>) -> Bool { if case .success = result { return true }; return false }
-        #expect(accepted(await repo.edit(account: "a", conversation: "c", message: "m", text: "Next", operationID: "op")))
+        #expect(accepted(await repo.edit(account: "a", conversation: "c", message: "m", text: "Next", expectedRevision: 2, operationID: "op")))
         #expect(accepted(await repo.reply(account: "a", conversation: "c", message: "m", text: "Back", operationID: "op")))
         #expect(accepted(await repo.react(account: "a", conversation: "c", message: "m", token: "👍", remove: false, operationID: "op")))
         #expect(accepted(await repo.react(account: "a", conversation: "c", message: "m", token: "👍", remove: true, operationID: "op")))
@@ -134,5 +138,74 @@ import RamfluxCore
         let done = NativeChatRepository(client: RamfluxClient(transport: terminal), updates: NativeUpdateSource(client: RamfluxClient(transport: terminal)))
         #expect(refused(await done.reply(account: "a", conversation: "c", message: "m", text: "Back", operationID: key)) == .failed)
         #expect(await done.mutationState(account: "a", conversation: "c")?.unresolved == false)
+    }
+
+    @Test func callSummaryRowWithEpochZeroHlcUsesSummaryTimestampAndOutcome() throws {
+        let body: JSONValue = .object([
+            "schema": .string(MessagePage.readModel),
+            "conversation_id": .string("dm:peer"),
+            "snapshot_sequence": .unsigned(42),
+            "messages": .array([
+                .object([
+                    "id": .string("m-text"),
+                    "conversation_id": .string("dm:peer"),
+                    "kind": .string("message"),
+                    "state": .string("content"),
+                    "is_own": .bool(true),
+                    "hlc_ms": .number(1_765_179_000_000),
+                    "text": .string("earlier text"),
+                ]),
+                .object([
+                    "id": .string("m-call"),
+                    "conversation_id": .string("dm:peer"),
+                    "kind": .string("call"),
+                    "state": .string("content"),
+                    "is_own": .bool(true),
+                    "hlc_ms": .number(0),
+                    "content": .object([
+                        "call": .object([
+                            "summary": .object([
+                                "outcome": .string("CALL_SUMMARY_OUTCOME_CANCELLED"),
+                                "createdAt": .string("1765179300"),
+                                "endedAt": .string("1765179308"),
+                            ]),
+                        ]),
+                    ]),
+                ]),
+            ]),
+        ])
+        let page = try MessagePage.page(body: body, conversation: "dm:peer")
+        // Call happened at 1765179300 (after text at 1765179000), so newest-first puts call first instead of 1970.
+        #expect(page.records.map(\.id) == ["m-call", "m-text"])
+        let call = page.records[0]
+        #expect(call.kind == .callHistory)
+        #expect(call.timestamp == 1_765_179_300)
+        #expect(call.callSummary == CallSummaryInfo(outcome: .cancelled, durationSeconds: nil, isVideo: false))
+    }
+
+    @Test func detailsResolvesPeerDisplayNameFromDirectoryAndContactsWithoutPeerAnchor() async {
+        let own = CanonicalJSON.base64URL(Data(repeating: 1, count: 32))
+        let peerRoot = CanonicalJSON.base64URL(Data(repeating: 2, count: 32))
+        guard let dm = DirectConversationID.derive(own, peerRoot) else { Issue.record("DM derivation failed"); return }
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "conversation.directory":
+                return .object(["conversations": .array([])])
+            case "contact.list":
+                return .object(["contacts": .array([
+                    .object(["principal_id": .string("peer-b"), "root_commitment": .string(peerRoot), "display_name": .string("E2E Peer B")]),
+                ])])
+            case "account.status":
+                return .object(["principal_commitment": .string(own)])
+            default:
+                return .object([:])
+            }
+        }
+        let repo = NativeChatRepository(client: RamfluxClient(transport: transport), updates: NativeUpdateSource(client: RamfluxClient(transport: transport)))
+        guard case .success(let details) = await repo.details(account: "a", conversation: dm, peerAnchor: nil) else {
+            Issue.record("details failed"); return
+        }
+        #expect(details.peerPrincipal == "peer-b")
+        #expect(details.peerName == "E2E Peer B")
     }
 }

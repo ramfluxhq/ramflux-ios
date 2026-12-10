@@ -39,6 +39,7 @@ private final class CeremonyTransport: CoreTransport {
     func suspend() throws -> JSONValue { .object(["data_root_lock_released": .bool(true)]) }
     func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { throw BridgeError.invalidInput }
 }
+extension WorkerHoldingSuites {
 @Suite(.timeLimit(.minutes(1))) struct OnboardingRepositoryTests {
     @Test func cancelledWaiterAndSuccessfulCleanupDoNotClearConfirmationFence() async {
         let transport = CeremonyTransport(blockConfirmation: true)
@@ -68,4 +69,5 @@ private final class CeremonyTransport: CoreTransport {
         #expect(transport.requests.withLock { $0.allSatisfy { $0.operationID == nil } })
         #expect(transport.requests.withLock { $0.map(\.method) } == ["account.create.begin","account.create.show_once","account.create.hidden_challenge","account.create.confirm"])
     }
+}
 }

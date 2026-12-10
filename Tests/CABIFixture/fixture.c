@@ -15,6 +15,9 @@
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static char request[CAP+1], terminal[CAP+1], event[CAP+1], methods[65536], policy[65536];
 static char open_config[8192];
+/* Requests of this method stay pending until the holds are released. */
+static char hold_method[128];
+static int holds_released, held;
 static size_t request_len, open_config_len;
 static int pending, close_code, open_code, event_status, submitted, cancellations, releases, buffers;
 static int opens, closes, resets, subscription_cancels, subscription_releases, secret_terminal;
@@ -28,7 +31,7 @@ static void wait_io(int *blocked) {
 }
 void rf_fixture_unblock_io(void) { pthread_mutex_lock(&lock);block_open=block_close=0;pthread_cond_broadcast(&io_changed);pthread_mutex_unlock(&lock); }
 static uint64_t client_serial, live_client, subscription, generation;
-struct operation { int cancelled, released, is_subscription, is_close; };
+struct operation { int cancelled, released, is_subscription, is_close, held; };
 static struct operation operations[MAX_OPS];
 static void test_zero(void *p,size_t n) { volatile unsigned char *b=p;while(n--)*b++=0; }
 static struct RamfluxBuffer *output(const char *s) {
@@ -51,6 +54,7 @@ void rf_fixture_reset(void) {
     opens=closes=resets=subscription_cancels=subscription_releases=secret_terminal=0;
     release_busy=ack_pending=ack_polls=client_releases=block_open=block_close=io_entered=io_waiting=0;
     live_client=subscription=generation=0;
+    test_zero(hold_method,sizeof hold_method);holds_released=held=0;
     pthread_mutex_unlock(&lock);
 }
 #define SETTER(name,field) void name(int v) { pthread_mutex_lock(&lock);field=v;pthread_mutex_unlock(&lock); }
@@ -76,6 +80,9 @@ static void remember_open_config(const uint8_t *config,size_t len) {
 }
 #define GETTER(name,value) int name(void) { pthread_mutex_lock(&lock);int v=value;pthread_mutex_unlock(&lock);return v; }
 GETTER(rf_fixture_ack_polls,ack_polls)
+GETTER(rf_fixture_held,held)
+void rf_fixture_set_hold(const char *method) { pthread_mutex_lock(&lock);snprintf(hold_method,sizeof hold_method,"\"method\":\"%s\"",method);holds_released=0;pthread_mutex_unlock(&lock); }
+void rf_fixture_release_holds(void) { pthread_mutex_lock(&lock);holds_released=1;pthread_mutex_unlock(&lock); }
 GETTER(rf_fixture_io_entered,io_entered)
 GETTER(rf_fixture_io_waiting,io_waiting)
 GETTER(rf_fixture_client_releases,client_releases)
@@ -110,6 +117,12 @@ int32_t ramflux_v2_client_close(uint64_t h) {
     if(!code && live_client==h) { live_client=0;subscription=0; }
     pthread_mutex_unlock(&lock);return code;
 }
+int32_t ramflux_v2_client_suspend(uint64_t h) {
+    pthread_mutex_lock(&lock);int code=(h==live_client && h)?0:26;if(!code)subscription=0;pthread_mutex_unlock(&lock);return code;
+}
+int32_t ramflux_v2_client_resume(uint64_t h) {
+    pthread_mutex_lock(&lock);int code=(h==live_client && h)?0:26;pthread_mutex_unlock(&lock);return code;
+}
 int32_t ramflux_v2_client_release(uint64_t h) {
     pthread_mutex_lock(&lock);
     client_releases++;
@@ -124,7 +137,9 @@ int32_t ramflux_v2_execute(uint64_t h,const uint8_t *input,size_t len,uint64_t *
     memcpy(request,input,len);request[len]=0;request_len=len;
     int is_sub=strstr(request,"\"method\":\"subscription.open\"")!=NULL || strstr(request,"\"method\":\"bus.subscribe\"")!=NULL;
     if(is_sub && subscription) { pthread_mutex_unlock(&lock);return 15; }
-    submitted++;operations[submitted]=(struct operation){0,0,is_sub,strstr(request,"\"method\":\"subscription.close\"")!=NULL};*out=(uint64_t)submitted;
+    int is_held=hold_method[0] && strstr(request,hold_method)!=NULL;
+    submitted++;operations[submitted]=(struct operation){0,0,is_sub,strstr(request,"\"method\":\"subscription.close\"")!=NULL,is_held};*out=(uint64_t)submitted;
+    if(is_held)held++;
     if(is_sub) { subscription=*out;generation++; }
     pthread_mutex_unlock(&lock);return 0;
 }
@@ -134,6 +149,7 @@ int32_t ramflux_v2_operation_poll(uint64_t h,uint64_t op,struct RamfluxBuffer **
     int code=0;
     if(operations[op].cancelled)*out=output("{\"code\":25,\"effects\":\"unknown\"}");
     else if(pending && !operations[op].is_subscription)code=24;
+    else if(operations[op].held && !holds_released)code=24;
     else if(operations[op].is_close && (++ack_polls,ack_pending))code=24;
     else if(operations[op].is_close) { subscription=0;*out=output("{\"code\":0,\"response\":{}}"); }
     else if(operations[op].is_subscription && strstr(terminal,"\"code\":0")) { char tagged[256];snprintf(tagged,sizeof tagged,"{\"code\":0,\"response\":{\"subscription_generation\":\"%llu\",\"body\":{}}}",(unsigned long long)generation);*out=output(tagged); }
@@ -164,7 +180,7 @@ int32_t ramflux_v2_event_poll(uint64_t h,struct RamfluxBuffer **out) {
     *out=NULL;pthread_mutex_lock(&lock);int code=event_status;
     if(code==27) { char tagged[256];snprintf(tagged,sizeof tagged,"{\"subscription_generation\":\"%llu\",\"account_id\":\"account\",\"method\":\"stream.lagged\"}",(unsigned long long)generation);*out=output(tagged); }
     if(!h || h!=live_client || !subscription)code=26;
-    else if(!code && event[0]) { if(strstr(event,"subscription_generation"))*out=output(event);
+    else if(!code && event[0]) { if(strstr(event,"subscription_generation") || strstr(event,"\"account.session.changed\""))*out=output(event);
         else { char *tagged=malloc(CAP+256);if(!tagged)abort();snprintf(tagged,CAP+256,"{\"subscription_generation\":\"%llu\",\"account_id\":\"account\",%s",(unsigned long long)generation,event+1);*out=output(tagged);free(tagged); }
         test_zero(event,sizeof event); }
     else if(!code)code=24;

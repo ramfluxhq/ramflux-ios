@@ -18,17 +18,26 @@ public protocol OnboardingRepository: Sendable {
     func confirmRecovery(anchor: String, submission: SensitiveSubmission) async -> RepositoryResult<AccountRecord>
     func unlock(accountID: String, submission: SensitiveSubmission) async -> RepositoryResult<AccountRecord>
     func cancel() async -> RepositoryResult<Void>
+    /// The account's networking state as the SDK reports it now (`account.status`).
+    func networking(accountID: String) async -> RepositoryResult<AccountNetworking>
+}
+public extension OnboardingRepository {
+    func networking(accountID: String) async -> RepositoryResult<AccountNetworking> { .failure(.unsupported) }
 }
 public actor NativeOnboardingRepository: OnboardingRepository {
     private let proxy: SDKProxy
     private let gateway: ProxyGateway
     private var ceremony: AccountCeremony?
     private var recovery = false
+    /// The account a recovery ceremony targets; it goes in the envelope of begin, confirm and cancel.
+    private var recoveryAccountID: String?
     private var unresolvedConfirmation = false
     private var confirmation: Task<RepositoryResult<AccountRecord>, Never>?
     public func confirmationUnresolved() async -> Bool { unresolvedConfirmation }
     private var display: RecoveryDisplay?
-    public init(client: RamfluxClient) { proxy = SDKProxy(client: client); gateway = ProxyGateway(proxy: SDKProxy(client: client)) }
+    public init(client: RamfluxClient) {
+        proxy = SDKProxy(client: client); gateway = ProxyGateway(proxy: SDKProxy(client: client))
+    }
     public func begin(name: String, nodeID: String?) async -> RepositoryResult<CeremonyMetadata> {
         guard !unresolvedConfirmation else { return .failure(.outcomeUnknown) }
         guard ceremony == nil else { return .failure(.busy) }
@@ -63,49 +72,99 @@ public actor NativeOnboardingRepository: OnboardingRepository {
     public func confirm(_ submission: SensitiveSubmission) async -> RepositoryResult<AccountRecord> {
         defer { submission.erase() }
         guard let ceremony, !recovery, let fields = submission.take(), fields["words"] != nil, fields["passphrase"] != nil else { return .failure(.invalidInput) }
-        return await dispatchConfirmation(ceremony: ceremony, operation: .accountCreateConfirm, body: .object([:]), fields: fields)
+        return await dispatchConfirmation(ceremony: ceremony, operation: .accountCreateConfirm, account: nil, body: .object([:]), fields: fields)
     }
 
     public func beginRecovery(accountID: String) async -> RepositoryResult<CeremonyMetadata> {
         guard !unresolvedConfirmation else { return .failure(.outcomeUnknown) }
+        // A recovery that was abandoned (background, back, close) is ended first, awaited, before another one starts.
+        if ceremony != nil, recovery { _ = await cancel() }
         guard ceremony == nil else { return .failure(.busy) }
-        let ceremony = AccountCeremony(proxy: proxy, kind: .recovery); self.ceremony = ceremony; recovery = true
-        do { return .success(try Self.metadata(ProxyGateway.body(await ceremony.begin(context: gateway.context(.accountRecoverBegin), body: .object(["account_id": .string(accountID)]))))) }
-        catch { return .failure(Self.failure(error)) }
+        let first = await startRecovery(accountID: accountID)
+        // A begin refused as busy right after a cancel (the SDK writer is still being released) is tried once more.
+        if case .failure(.busy) = first {
+            try? await Task.sleep(for: .milliseconds(600))
+            guard ceremony == nil else { return first }
+            return await startRecovery(accountID: accountID)
+        }
+        return first
+    }
+    private func startRecovery(accountID: String) async -> RepositoryResult<CeremonyMetadata> {
+        let ceremony = AccountCeremony(proxy: proxy, kind: .recovery); self.ceremony = ceremony; recovery = true; recoveryAccountID = accountID
+        // The envelope names the same account as the body: the SDK's app-lock fence admits recovery of a locked account only then.
+        do { return .success(try Self.metadata(ProxyGateway.body(await ceremony.begin(context: gateway.context(.accountRecoverBegin, account: accountID), body: .object(["account_id": .string(accountID)]))))) }
+        catch {
+            // A refused begin leaves no ceremony in the SDK; the next attempt starts again.
+            self.ceremony = nil; recoveryAccountID = nil
+            return .failure(AppFailure.recoveryRefusal(error) ?? Self.failure(error))
+        }
     }
     public func confirmRecovery(anchor: String, submission: SensitiveSubmission) async -> RepositoryResult<AccountRecord> {
         defer { submission.erase() }
         guard let ceremony, recovery, let fields = submission.take(), fields["phrase"] != nil, fields["passphrase"] != nil else { return .failure(.invalidInput) }
-        return await dispatchConfirmation(ceremony: ceremony, operation: .accountRecoverConfirm, body: .object(["confirmed_anchor": .string(anchor)]), fields: fields)
+        return await dispatchConfirmation(ceremony: ceremony, operation: .accountRecoverConfirm, account: recoveryAccountID, body: .object(["confirmed_anchor": .string(anchor)]), fields: fields)
     }
-    private func dispatchConfirmation(ceremony: AccountCeremony, operation: SDKOperation, body: JSONValue, fields: [String: SecretField]) async -> RepositoryResult<AccountRecord> {
+    private func dispatchConfirmation(ceremony: AccountCeremony, operation: SDKOperation, account: String?, body: JSONValue, fields: [String: SecretField]) async -> RepositoryResult<AccountRecord> {
         guard !unresolvedConfirmation else { return .failure(.outcomeUnknown) }
         unresolvedConfirmation = true
+        let recovering = recovery
         let task = Task { [gateway] () -> RepositoryResult<AccountRecord> in
             do {
-                let result = try await ceremony.confirm(context: gateway.context(operation), body: body, fields: fields)
+                let result = try await ceremony.confirm(context: gateway.context(operation, account: account), body: body, fields: fields)
                 guard case .sealed(let frame) = result else { return .failure(.outcomeUnknown) }
                 return .success(try Self.account(ProxyGateway.body(frame)))
-            } catch { return .failure(.outcomeUnknown) }
+            } catch {
+                // A recovery refusal the SDK named is definite: it consumed the ceremony, so the next attempt starts at `begin`.
+                if recovering, let refusal = AppFailure.recoveryRefusal(error) { return .failure(refusal) }
+                return .failure(.outcomeUnknown)
+            }
         }
         confirmation = task
         let result = await task.value
-        if case .success = result { unresolvedConfirmation = false; self.ceremony = nil }
+        switch result {
+        case .success: unresolvedConfirmation = false; self.ceremony = nil
+        case .failure(let failure):
+            if failure != .outcomeUnknown { unresolvedConfirmation = false; self.ceremony = nil; if recovering { recoveryAccountID = nil } }
+        }
         return result
     }
 
     public func unlock(accountID: String, submission: SensitiveSubmission) async -> RepositoryResult<AccountRecord> {
         defer { submission.erase() }
         guard let fields = submission.take(), fields["passphrase"] != nil else { return .failure(.invalidInput) }
-        do { return .success(try Self.account(await gateway.call(.accountUnlock, account: accountID, secrets: fields))) }
-        catch { return .failure(Self.failure(error)) }
+        do {
+            return .success(try Self.account(await gateway.call(.accountUnlock, account: accountID, secrets: fields)))
+        } catch {
+            let failure = AppFailure.mapUnlock(error)
+            return .failure(failure == .failed || failure == .invalidData ? .onboardingProtocol : failure)
+        }
+    }
+    public func networking(accountID: String) async -> RepositoryResult<AccountNetworking> {
+        do {
+            let status = try await gateway.call(.accountStatus, account: accountID)
+            guard let value = status["networking"]?.string else { throw AppFailure.invalidData }
+            return .success(value == AccountNetworking.live.rawValue ? .live : .networkingPending)
+        } catch { return .failure(AppFailure.map(error)) }
     }
     public func cancel() async -> RepositoryResult<Void> {
         display?.erase(); display = nil
         if let confirmation { _ = await confirmation.value }
         guard let ceremony else { return .success(()) }
-        do { try await ceremony.cancel(context: gateway.context(recovery ? .accountRecoverCancel : .accountCreateCancel)); self.ceremony = nil; return .success(()) }
-        catch { return .failure(Self.failure(error)) }
+        let recovering = recovery, account = recoveryAccountID, gateway = gateway
+        // The cancel runs in its own task: a caller that is cancelled (a form closed twice, the scene leaving) must not abort the
+        // request that ends the SDK ceremony.
+        let ended = await Task { () -> Result<Void, any Error> in
+            do { try await ceremony.cancel(context: gateway.context(recovering ? .accountRecoverCancel : .accountCreateCancel, account: recovering ? account : nil)); return .success(()) } catch { return .failure(error) }
+        }.value
+        switch ended {
+        // Clear only the ceremony this call ended: a begin may have replaced it while the cancel was in flight.
+        case .success: if self.ceremony === ceremony { self.ceremony = nil; if recovering { recoveryAccountID = nil } }; return .success(())
+        case .failure(let error):
+            // The SDK drops a recovery ceremony at its next begin and with the connection, so a failed cancel must not keep
+            // this side busy for good; a creation ceremony stays held for the retry.
+            if recovering, self.ceremony === ceremony { self.ceremony = nil; recoveryAccountID = nil }
+            return .failure(Self.failure(error))
+        }
     }
     private static func failure(_ error: any Error) -> AppFailure {
         let failure = AppFailure.map(error)

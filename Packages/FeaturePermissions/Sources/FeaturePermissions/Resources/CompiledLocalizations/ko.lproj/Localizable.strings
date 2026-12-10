@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>background</key>
+	<string>백그라운드 전달</string>
+	<key>background.detail</key>
+	<string>원격 알림이 유일한 백그라운드 모드입니다. 이 항목은 시스템의 백그라운드 새로 고침 제한을 반영합니다.</string>
+	<key>camera</key>
+	<string>카메라</string>
+	<key>camera.detail</key>
+	<string>1:1 영상 통화, 사진 촬영 또는 QR 코드 스캔 시에만 요청합니다.</string>
+	<key>camera.needed</key>
+	<string>카메라 접근이 필요함</string>
+	<key>camera.scope</key>
+	<string>카메라는 카메라나 스캐너가 열려 있는 동안에만 작동합니다.</string>
+	<key>camera.title</key>
+	<string>카메라 접근을 허용할까요?</string>
+	<key>camera.why</key>
+	<string>카메라로 사진을 찍거나 QR 코드를 스캔합니다.</string>
+	<key>camera.without</key>
+	<string>해당 기능을 사용할 수 있을 때 페어링 코드를 직접 입력하거나 시스템 선택기로 사진을 고를 수 있습니다.</string>
+	<key>cancel</key>
+	<string>취소</string>
+	<key>continue</key>
+	<string>계속</string>
+	<key>denied</key>
+	<string>이 권한은 사용할 수 없거나 꺼져 있습니다. Ramflux는 자동으로 다시 요청하지 않습니다. 설정이 기본 페이지로 열리면 설정 › 앱 › Ramflux로 이동하여 변경할 권한을 선택하세요.</string>
+	<key>files</key>
+	<string>파일과 저장 공간</string>
+	<key>files.detail</key>
+	<string>시스템 문서 선택기와 내보내기는 저장 공간 권한이 필요하지 않습니다. 광범위한 저장 공간 접근은 요청하지 않습니다.</string>
+	<key>incomingCalls</key>
+	<string>수신 통화 화면</string>
+	<key>incomingCalls.detail</key>
+	<string>1:1 음성 및 영상 수신 통화는 시스템 통화 화면을 사용하며 권한이 필요하지 않습니다.</string>
+	<key>intro</key>
+	<string>권한 상태는 이 기기에만 보관됩니다. 동기화되거나 노드로 전송되지 않습니다. Ramflux로 돌아오면 새로 고쳐집니다.</string>
+	<key>loading</key>
+	<string>시스템 권한을 읽는 중</string>
+	<key>microphone</key>
+	<string>마이크</string>
+	<key>microphone.detail</key>
+	<string>1:1 음성 및 영상 통화 중에 사용됩니다. 마이크 권한은 통화를 걸거나 받을 때만 요청합니다.</string>
+	<key>microphone.needed</key>
+	<string>마이크 접근이 필요함</string>
+	<key>microphone.scope</key>
+	<string>통화 중에만 사용되며 통화가 끝나면 중지됩니다.</string>
+	<key>microphone.title</key>
+	<string>마이크 접근을 허용할까요?</string>
+	<key>microphone.why</key>
+	<string>마이크를 사용하면 음성 통화에서 상대방이 내 목소리를 들을 수 있습니다.</string>
+	<key>microphone.without</key>
+	<string>마이크 접근 없이도 메시지와 통화 기록은 계속 사용할 수 있습니다.</string>
+	<key>notNow</key>
+	<string>나중에</string>
+	<key>notifications</key>
+	<string>알림</string>
+	<key>notifications.detail</key>
+	<string>일반 알림만 표시됩니다. 보낸 사람이나 메시지 내용은 포함되지 않습니다. 제한됨은 조용한 전달 또는 임시 허용을 뜻합니다.</string>
+	<key>notifications.needed</key>
+	<string>알림이 꺼져 있음</string>
+	<key>notifications.off</key>
+	<string>알림이 꺼져 있습니다. 새 메시지 알림을 받지 않습니다.</string>
+	<key>notifications.scope</key>
+	<string>알림에는 보낸 사람이나 메시지 내용 없이 “새 메시지”만 표시됩니다.</string>
+	<key>notifications.title</key>
+	<string>알림을 켤까요?</string>
+	<key>notifications.why</key>
+	<string>알림으로 새 메시지와 통화를 알려 받을 수 있습니다.</string>
+	<key>notifications.without</key>
+	<string>알림을 끄면 Ramflux가 열려 있을 때 메시지는 계속 도착하지만 알림은 표시되지 않습니다.</string>
+	<key>openSettings</key>
+	<string>설정 열기</string>
+	<key>photoAdd</key>
+	<string>사진에 저장</string>
+	<key>photoAdd.detail</key>
+	<string>추가 전용 접근입니다. 사진을 고르는 데는 보관함 접근이 필요하지 않습니다.</string>
+	<key>photoAdd.needed</key>
+	<string>사진에 저장할 수 없음</string>
+	<key>photoAdd.scope</key>
+	<string>추가만 가능: Ramflux는 사진 보관함을 볼 수 없습니다.</string>
+	<key>photoAdd.title</key>
+	<string>이미지를 사진에 저장할까요?</string>
+	<key>photoAdd.why</key>
+	<string>선택한 이미지를 사진 보관함에 추가합니다.</string>
+	<key>photoAdd.without</key>
+	<string>이미지는 채팅에 그대로 남습니다. 공유가 가능하면 파일 앱에도 저장할 수 있습니다.</string>
+	<key>photoPicker</key>
+	<string>사진 선택</string>
+	<key>photoPicker.detail</key>
+	<string>시스템 사진 선택기는 선택한 항목에만 접근을 허용하며 보관함 전체 권한은 필요하지 않습니다.</string>
+	<key>promptBoundary</key>
+	<string>계속을 누르면 시스템 권한 요청이 열립니다. 나중에를 누르면 권한을 요청하지 않습니다.</string>
+	<key>status.allowed</key>
+	<string>허용됨</string>
+	<key>status.denied</key>
+	<string>거부됨</string>
+	<key>status.limited</key>
+	<string>제한됨</string>
+	<key>status.notAsked</key>
+	<string>아직 요청하지 않음</string>
+	<key>status.notRequired</key>
+	<string>권한이 필요하지 않음</string>
+	<key>status.restricted</key>
+	<string>시스템에 의해 제한됨</string>
+	<key>status.unavailable</key>
+	<string>사용할 수 없음</string>
+	<key>title</key>
+	<string>권한</string>
+</dict>
+</plist>

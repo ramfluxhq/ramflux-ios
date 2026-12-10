@@ -38,3 +38,7 @@ void rf_fixture_unblock_io(void);
 int rf_fixture_client_releases(void);
 int rf_fixture_io_waiting(void);
 void rf_fixture_set_release_busy(int value);
+/* Requests of `method` stay pending (a long upload) until the holds are released. */
+void rf_fixture_set_hold(const char *method);
+void rf_fixture_release_holds(void);
+int rf_fixture_held(void);

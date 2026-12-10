@@ -6,13 +6,19 @@ import AppData
     public let secureSlot = SecureRecoverySlot()
     private let repository: any OnboardingRepository
     private let nodes: any NodeRepository
+    private let pairing: any PairingRepository
     private let completion: (AccountRecord?) -> Void
     private let created: (AccountRecord) -> Void
-    @ObservationIgnored public lazy var viewModel = OnboardingViewModel(repository: repository, nodes: nodes) { [weak self] event in
-        switch event { case .accountCreated(let account): self?.completion(account); self?.created(account); case .completed(let account): self?.completion(account); case .dismissed: self?.completion(nil); case .presentRecovery(let id, let display): self?.secureSlot.install(id: id, display: display); case .revokeRecovery: self?.secureSlot.revoke() }
+    private let restoreBackup: () -> Void
+    private let initialState: OnboardingState
+    private let forget: (String) -> Void
+    private let lockRecoveryEnded: (AppFailure) -> Void
+    @ObservationIgnored public lazy var viewModel = OnboardingViewModel(repository: repository, nodes: nodes, pairing: pairing, state: initialState) { [weak self] event in
+        switch event { case .accountCreated(let account): self?.completion(account); self?.created(account); case .completed(let account): self?.completion(account); case .dismissed: self?.completion(nil); case .presentRecovery(let id, let display): self?.secureSlot.install(id: id, display: display); case .revokeRecovery: self?.secureSlot.revoke(); case .restoreBackup: self?.restoreBackup(); case .forgetAccount(let id): self?.forget(id); case .lockRecoveryEnded(let failure): self?.lockRecoveryEnded(failure) }
     }
-    public init(repository: any OnboardingRepository, nodes: any NodeRepository, created: @escaping (AccountRecord) -> Void = { _ in }, completion: @escaping (AccountRecord?) -> Void) {
-        self.repository = repository; self.nodes = nodes; self.created = created; self.completion = completion
+    public init(repository: any OnboardingRepository, nodes: any NodeRepository, pairing: any PairingRepository = UnavailablePairingRepository(), initialState: OnboardingState = OnboardingState(), created: @escaping (AccountRecord) -> Void = { _ in }, restoreBackup: @escaping () -> Void = {},
+                forget: @escaping (String) -> Void = { _ in }, lockRecoveryEnded: @escaping (AppFailure) -> Void = { _ in }, completion: @escaping (AccountRecord?) -> Void) {
+        self.repository = repository; self.nodes = nodes; self.pairing = pairing; self.initialState = initialState; self.created = created; self.restoreBackup = restoreBackup; self.forget = forget; self.lockRecoveryEnded = lockRecoveryEnded; self.completion = completion
     }
     public func send(_ action: OnboardingAction) { viewModel.send(action) }
 }

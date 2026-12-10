@@ -8,62 +8,178 @@
 	<string>Unable to connect</string>
 	<key>common.secureInput.hostRequired</key>
 	<string>Complete secure input in the iOS app.</string>
-	<key>node.confirmFingerprint.summary</key>
-	<string>Confirm fingerprint and pin node · %1$@ · %2$@</string>
-	<key>node.confirmOperator</key>
-	<string>Confirm operator key and save node</string>
+	<key>node.details</key>
+	<string>Details</string>
+	<key>node.details.collapsed</key>
+	<string>Collapsed</string>
+	<key>node.details.expanded</key>
+	<string>Expanded</string>
 	<key>node.editOperatorKey</key>
-	<string>Edit operator key</string>
-	<key>node.fingerprintInstructions</key>
-	<string>The independent operator key matches. Check this node fingerprint, then explicitly confirm the pin.</string>
+	<string>Enter operator key</string>
+	<key>node.fingerprint</key>
+	<string>Key fingerprint</string>
+	<key>node.keyChanged.body</key>
+	<string>Don't continue unless you expected this change.</string>
+	<key>node.keyChanged.listed</key>
+	<string>%@. Don't continue unless you expected this change. Enter the operator key to use this node again.</string>
+	<key>node.keyChanged.row</key>
+	<string>Key changed</string>
+	<key>node.keyChanged.title</key>
+	<string>This node's key has changed</string>
 	<key>node.operatorInstructions</key>
-	<string>Enter the node public key obtained independently from the operator. The discovered key is never offered for copying.</string>
+	<string>If your node operator gave you the node's public key, enter it here.</string>
 	<key>node.operatorKey</key>
-	<string>Operator public key</string>
-	<key>node.reviewFingerprint</key>
-	<string>Review fingerprint</string>
+	<string>Operator key</string>
+	<key>node.status.confirmed</key>
+	<string>Key confirmed by your invite.</string>
+	<key>node.status.first</key>
+	<string>First connection. Ramflux will warn you if this node's key ever changes.</string>
+	<key>node.status.trusted</key>
+	<string>You already trust this node.</string>
+	<key>node.trust</key>
+	<string>Trust this node</string>
+	<key>node.trust.summary</key>
+	<string>Trust this node · %@</string>
+	<key>node.trustNewKey</key>
+	<string>Trust new key</string>
+	<key>onboarding.a01.changeNode.detail</key>
+	<string>Does not change the account's node or authorisation</string>
+	<key>onboarding.a01.header</key>
+	<string>Continue with existing identity</string>
+	<key>onboarding.a01.heading</key>
+	<string>Connection and account are confirmed separately</string>
+	<key>onboarding.a01.local</key>
+	<string>Accounts on this phone</string>
+	<key>onboarding.a01.noAccount</key>
+	<string>No account? Create one on this phone, or recover with a recovery phrase.</string>
+	<key>onboarding.a01.unauthorized</key>
+	<string>Device not yet authorised</string>
+	<key>onboarding.a01.unauthorized.detail</key>
+	<string>See the ways to join that are available now</string>
+	<key>onboarding.a02.forget</key>
+	<string>Remove from this phone</string>
+	<key>onboarding.a02.forget.confirm</key>
+	<string>Remove</string>
+	<key>onboarding.a02.forget.fact</key>
+	<string>This erases the account's messages, keys and settings on this phone. Your other devices and the account itself are not affected. To use it here again you need the recovery phrase or a backup.</string>
+	<key>onboarding.a02.forget.keep</key>
+	<string>Keep the account</string>
+	<key>onboarding.a02.info</key>
+	<string>View device unlock info</string>
+	<key>onboarding.a02.knownAccount</key>
+	<string>Account on this phone</string>
+	<key>onboarding.a02.localOnly</key>
+	<string>Unlock on this phone</string>
+	<key>onboarding.a07.code</key>
+	<string>Unlock with your account code</string>
+	<key>onboarding.a07.code.detail</key>
+	<string>Enter the six-digit code you set when you created or recovered the account</string>
+	<key>onboarding.a07.forgot</key>
+	<string>Forgot your account code</string>
+	<key>onboarding.a07.forgot.detail</key>
+	<string>Recover the account on this phone with your recovery phrase</string>
+	<key>onboarding.a07.header</key>
+	<string>Device unlock info</string>
+	<key>onboarding.a07.intro</key>
+	<string>Unlocking happens on this phone only. Your six-digit account code is never sent to the node or to your other devices.</string>
+	<key>onboarding.a07.local</key>
+	<string>Checked on this phone</string>
+	<key>onboarding.a07.local.detail</key>
+	<string>Wrong attempts are limited. Unlocking never widens what this device may do.</string>
+	<key>onboarding.a07.unlock</key>
+	<string>Unlock with account code</string>
+	<key>onboarding.accountCode.existing</key>
+	<string>Account code</string>
+	<key>onboarding.accountCode.helper</key>
+	<string>6 digits. Checked on this device only; never sent to your node.</string>
+	<key>onboarding.accountCode.mismatch</key>
+	<string>The codes do not match.</string>
+	<key>onboarding.accountCode.new</key>
+	<string>Account code</string>
+	<key>onboarding.accountCode.repeat</key>
+	<string>Repeat account code</string>
 	<key>onboarding.address.check</key>
-	<string>Check address</string>
+	<string>Continue</string>
 	<key>onboarding.address.connect</key>
-	<string>Connect to this origin</string>
+	<string>Continue</string>
 	<key>onboarding.address.entered</key>
 	<string>Entered</string>
+	<key>onboarding.address.example</key>
+	<string>For example node.example.org</string>
 	<key>onboarding.address.field</key>
 	<string>Node address</string>
+	<key>onboarding.address.instructions</key>
+	<string>Enter the address your node operator gave you.</string>
 	<key>onboarding.address.normalized</key>
 	<string>Connect to</string>
-	<key>onboarding.address.originOnly</key>
-	<string>Only the HTTPS origin will be used. Paths and invitations are not sent.</string>
+	<key>onboarding.address.placeholder</key>
+	<string>node.example.org</string>
+	<key>onboarding.brand.letter</key>
+	<string>R</string>
 	<key>onboarding.busy</key>
 	<string>Please wait</string>
-	<key>onboarding.cancel</key>
-	<string>Cancel setup</string>
 	<key>onboarding.complete.connected</key>
 	<string>Connected</string>
+	<key>onboarding.complete.connecting</key>
+	<string>Local account is ready. Connecting to the network…</string>
 	<key>onboarding.complete.continue</key>
 	<string>Continue</string>
 	<key>onboarding.complete.notConnected</key>
 	<string>Local account is ready. Network connection has not been confirmed.</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>Next, enter the words at these positions in order:</string>
+	<key>onboarding.confirmWords.singleTry</key>
+	<string>You have one try. If a word does not match, this setup ends and you have to start again.</string>
 	<key>onboarding.connection.editAddress</key>
 	<string>Edit node address</string>
 	<key>onboarding.connection.preserved</key>
 	<string>Your last confirmed connection is preserved.</string>
+	<key>onboarding.continue</key>
+	<string>Continue</string>
+	<key>onboarding.create.submit</key>
+	<string>Create account</string>
 	<key>onboarding.create.title</key>
 	<string>Create an account</string>
+	<key>onboarding.link.accountCode.instructions</key>
+	<string>Set a six-digit account code to protect this account on this phone.</string>
+	<key>onboarding.link.cancel</key>
+	<string>Cancel linking</string>
+	<key>onboarding.link.codeField</key>
+	<string>Pairing code or QR data</string>
+	<key>onboarding.link.codeNote</key>
+	<string>Starts with ramflux-pair-v2: or an invitation JSON object.</string>
+	<key>onboarding.link.compare.instructions</key>
+	<string>Compare these seven symbols and numbers with your other device. Confirm only if all seven match in order.</string>
+	<key>onboarding.link.compare.match</key>
+	<string>Symbols match</string>
+	<key>onboarding.link.compare.mismatch</key>
+	<string>They do not match</string>
+	<key>onboarding.link.deviceName</key>
+	<string>Device name</string>
+	<key>onboarding.link.installing</key>
+	<string>Finishing device setup…</string>
+	<key>onboarding.link.instructions</key>
+	<string>On your existing device, open Settings, choose Linked devices, and copy the pairing code or QR payload. Paste it below to link this phone.</string>
+	<key>onboarding.link.joinAction</key>
+	<string>Link device</string>
+	<key>onboarding.link.joining</key>
+	<string>Connecting to your other device…</string>
+	<key>onboarding.link.paste</key>
+	<string>Paste pairing code</string>
+	<key>onboarding.link.restart</key>
+	<string>Use a different pairing code</string>
 	<key>onboarding.link.title</key>
 	<string>Link an existing account</string>
+	<key>onboarding.link.tryAgain</key>
+	<string>Try again</string>
 	<key>onboarding.link.unavailable</key>
-	<string>Linking needs a registered phone pairing coordinator. This build does not create a QR code or pairing code.</string>
+	<string>Linking this phone to an account on another device is not available yet: joining needs the new device to hand its new account code to the account securely, which this version of the app cannot do. You can create an account, recover with your recovery phrase or restore a backup. If this phone is your primary device, you can link other devices from Settings › Devices.</string>
+	<key>onboarding.link.waitingApproval</key>
+	<string>Waiting for approval on your other device…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>Local account ID</string>
-	<key>onboarding.localUnlock.instructions</key>
-	<string>Choose a local passphrase, then enter the three requested recovery words. Confirmation is a single attempt.</string>
-	<key>onboarding.localUnlock.passphrase</key>
-	<string>Local passphrase</string>
 	<key>onboarding.n01.create</key>
-	<string>Create the account</string>
+	<string>Create account</string>
 	<key>onboarding.n01.header</key>
 	<string>Create an account</string>
 	<key>onboarding.n01.name</key>
@@ -80,12 +196,14 @@
 	<string>The recovery phrase is created on this phone and shown only once. Have pen and paper ready.</string>
 	<key>onboarding.node.choose</key>
 	<string>Choose a node</string>
+	<key>onboarding.node.httpsRequired</key>
+	<string>Use an https address.</string>
 	<key>onboarding.node.noneConfirmed</key>
 	<string>No confirmed node is available. Add and confirm a node before preparing your account.</string>
 	<key>onboarding.node.other</key>
 	<string>Other node</string>
 	<key>onboarding.node.saved.message</key>
-	<string>The account service saved this node's identity.</string>
+	<string>This node is saved on this device.</string>
 	<key>onboarding.node.useAsDefault</key>
 	<string>Use as default node</string>
 	<key>onboarding.phrase.accessibility</key>
@@ -97,23 +215,43 @@
 	<key>onboarding.phrase.hostRequired</key>
 	<string>Open this secure phrase display in the iOS app.</string>
 	<key>onboarding.phrase.keepPrivate</key>
-	<string>Keep these words private and save them offline. They cannot be shown again in this ceremony.</string>
+	<string>Keep these words private and save them offline. They cannot be shown again in this setup.</string>
 	<key>onboarding.phrase.showOnce</key>
 	<string>Show recovery phrase once</string>
 	<key>onboarding.recover.accountID</key>
 	<string>Existing local account ID</string>
-	<key>onboarding.recover.existingPassphrase</key>
-	<string>Existing local passphrase</string>
-	<key>onboarding.recover.fingerprintChecked</key>
-	<string>I checked this account fingerprint</string>
+	<key>onboarding.recover.action</key>
+	<string>Recover</string>
+	<key>onboarding.recover.details</key>
+	<string>Technical details</string>
+	<key>onboarding.recover.fingerprintLabel</key>
+	<string>Account fingerprint</string>
+	<key>onboarding.recover.instructions</key>
+	<string>To recover this account you need its recovery phrase and its account code. After recovery, the account's other devices are removed.</string>
+	<key>onboarding.recover.locked</key>
+	<string>Locked</string>
+	<key>onboarding.recover.newInstall</key>
+	<string>On a new install, restore the account from a backup archive first.</string>
 	<key>onboarding.recover.phrase</key>
 	<string>Recovery phrase</string>
-	<key>onboarding.recover.readFingerprint</key>
-	<string>Read account fingerprint</string>
 	<key>onboarding.recover.scope</key>
 	<string>Recovery resumes an account already stored on this phone.</string>
-	<key>onboarding.recover.warning</key>
-	<string>Confirm this account fingerprint through a trusted channel. Recovery revokes all other devices. Enter your phrase only for recovery you started yourself.</string>
+	<key>onboarding.s01.starting</key>
+	<string>Starting</string>
+	<key>onboarding.s02.changeNode</key>
+	<string>Change node</string>
+	<key>onboarding.s02.changeNode.detail</key>
+	<string>You can also use your own node</string>
+	<key>onboarding.s02.official</key>
+	<string>Official node</string>
+	<key>onboarding.s02.official.detail</key>
+	<string>Default connection</string>
+	<key>onboarding.s02.purpose</key>
+	<string>Create an account, or continue with an existing one.</string>
+	<key>onboarding.s18.existing</key>
+	<string>Continue with an existing account</string>
+	<key>onboarding.s18.recover</key>
+	<string>Recover with recovery phrase</string>
 	<key>onboarding.stage.checkingAddress</key>
 	<string>Check the node address</string>
 	<key>onboarding.stage.complete</key>
@@ -125,13 +263,13 @@
 	<key>onboarding.stage.customNode</key>
 	<string>Custom node</string>
 	<key>onboarding.stage.identity</key>
-	<string>Check the node identity</string>
+	<string>Trust this node?</string>
 	<key>onboarding.stage.localUnlock</key>
-	<string>Set up local unlock</string>
+	<string>Set account code</string>
 	<key>onboarding.stage.offline</key>
 	<string>You are offline</string>
 	<key>onboarding.stage.recover</key>
-	<string>Recover your account</string>
+	<string>Recover this account</string>
 	<key>onboarding.stage.restoring</key>
 	<string>Restoring your connection</string>
 	<key>onboarding.stage.saveFailed</key>
@@ -146,14 +284,22 @@
 	<string>Node verification failed</string>
 	<key>onboarding.stage.verifying</key>
 	<string>Verifying the node</string>
+	<key>onboarding.unlock.action</key>
+	<string>Unlock</string>
+	<key>onboarding.welcome.headline.first</key>
+	<string>Keep chats</string>
+	<key>onboarding.welcome.headline.second</key>
+	<string>and collaboration connected</string>
 	<key>onboarding.welcome.primaryDevice</key>
 	<string>This phone can be your primary device.</string>
 	<key>onboarding.welcome.recover</key>
 	<string>Recover an account</string>
+	<key>onboarding.welcome.restoreBackup</key>
+	<string>Restore from a backup</string>
 	<key>onboarding.welcome.title</key>
-	<string>Keep your conversations connected</string>
+	<string>Keep chats and collaboration connected</string>
 	<key>onboarding.welcome.unlockSaved</key>
-	<string>Unlock saved account</string>
+	<string>Unlock existing account</string>
 	<key>recovery.word.position</key>
 	<string>Word %@</string>
 </dict>

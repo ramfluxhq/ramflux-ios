@@ -3,9 +3,30 @@
 import AppData
 public enum OnboardingAction: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible {
     case appeared, disappeared, conceal, cancel, expired
-    case create, recover, link, customNode, nameChanged(String), addressChanged(String), recoveryAccountChanged(String), nodeSelected(String), expectedNodeKeyChanged(String)
-    case checkAddress, inspectOrigin, reviewNodeKey, saveNode, setDefault, beginCreation, showPhrase, hidePhrase, beginRecovery, checkAnchor(Bool)
+    case create, recover, restoreBackup, link, customNode, nameChanged(String), addressChanged(String), recoveryAccountChanged(String), nodeSelected(String), expectedNodeKeyChanged(String)
+    case checkAddress, inspectOrigin, reviewNodeKey, saveNode, trustNode, continueTrusted, setDefault, beginCreation, showPhrase, hidePhrase, beginRecovery
     case unlockExisting, continueUnlock, submit(SensitiveSubmission), done
-    public var description: String { switch self { case .submit: "submit"; default: "OnboardingAction" } }
+    /// Get started (MOB-S02) continues to the account choice (MOB-S18).
+    case getStarted
+    /// Continue with an existing identity on this phone (MOB-A01).
+    case existingAccount
+    /// Shows or hides the device unlock information (MOB-A07).
+    case unlockInfo(Bool)
+    /// Asks to remove the account being unlocked from this phone; `confirmForget` confirms or cancels.
+    case forgetKnownAccount, confirmForget(Bool)
+    /// The way on for a listed node whose key changed: the address step for that node, prefilled with its
+    /// address, which leads to the trust step where only a matching operator key moves on. The node is never selected.
+    case enterOperatorKey(nodeID: String)
+    /// A node from the build's built-in list: its address and operator key are filled in and its identity is checked.
+    case builtinNode(String)
+    /// Joining an existing account (`device.pair.join`): device name, pasted invitation code, SAS confirmation, cancel, restart.
+    case linkDeviceNameChanged(String), linkInvitationChanged(String), linkContinueInvitation, linkSymbolsMatch(Bool), linkCancel, linkRestart
+    public var description: String {
+        switch self {
+        case .submit: "submit"
+        case .linkInvitationChanged: "linkInvitationChanged"
+        default: "OnboardingAction"
+        }
+    }
     public var debugDescription: String { description }
 }

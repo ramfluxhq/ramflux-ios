@@ -2,16 +2,108 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>backup.jobSummary</key>
-	<string>%@ · %@</string>
-	<key>calls.title</key>
-	<string>Calls</string>
-	<key>cards.title</key>
-	<string>Interactive cards</string>
-	<key>common.action.refresh</key>
-	<string>Refresh</string>
 	<key>common.appName</key>
 	<string>Ramflux</string>
+	<key>pairing.approve.confirm.action</key>
+	<string>Approve device</string>
+	<key>pairing.approve.confirm.summary</key>
+	<string>Add %1$@ (%2$@) to this account?</string>
+	<key>pairing.approve.confirm.title</key>
+	<string>Confirm approval</string>
+	<key>pairing.cancel</key>
+	<string>Cancel linking</string>
+	<key>pairing.compare.body</key>
+	<string>Check that the new device shows the same seven symbols in the same order. If anything differs, someone else may be trying to join.</string>
+	<key>pairing.compare.match</key>
+	<string>They match</string>
+	<key>pairing.compare.mismatch</key>
+	<string>They don't match</string>
+	<key>pairing.compare.title</key>
+	<string>Compare the symbols</string>
+	<key>pairing.done</key>
+	<string>Done</string>
+	<key>pairing.facts.device</key>
+	<string>Device ID</string>
+	<key>pairing.facts.lease</key>
+	<string>Valid until %@</string>
+	<key>pairing.facts.name</key>
+	<string>Name on that device</string>
+	<key>pairing.facts.rights</key>
+	<string>Rights</string>
+	<key>pairing.failure.SasMismatch.body</key>
+	<string>The symbols did not match, so linking was stopped on both devices. If you did not expect this, someone else may have tried to join.</string>
+	<key>pairing.finished.cancelled</key>
+	<string>Linking cancelled</string>
+	<key>pairing.finished.cancelled.body</key>
+	<string>No device was added. The invitation can no longer be used.</string>
+	<key>pairing.finished.completed</key>
+	<string>Device linked</string>
+	<key>pairing.finished.completed.body</key>
+	<string>The new device is in your device list. You can revoke it there.</string>
+	<key>pairing.finished.expired</key>
+	<string>Invitation expired</string>
+	<key>pairing.finished.expired.body</key>
+	<string>The invitation was not used in time. Start again to create a new one.</string>
+	<key>pairing.finished.rejected</key>
+	<string>Device declined</string>
+	<key>pairing.finished.rejected.body</key>
+	<string>The device was not added to your account.</string>
+	<key>pairing.invitation.body</key>
+	<string>On the new device, choose to link to an existing account and scan this code. Keep this screen open until the devices are linked.</string>
+	<key>pairing.invitation.covered</key>
+	<string>The invitation is hidden while Ramflux is not in use.</string>
+	<key>pairing.invitation.expires</key>
+	<string>Expires in %@</string>
+	<key>pairing.invitation.qrLabel</key>
+	<string>Invitation QR code for the new device</string>
+	<key>pairing.invitation.secret</key>
+	<string>Anyone who scans this code before the new device can try to join. Show it only to your new device.</string>
+	<key>pairing.name.body</key>
+	<string>This phone is the account's primary device. Name the new device, then show the invitation to it. The new device joins with Ramflux on that device.</string>
+	<key>pairing.name.create</key>
+	<string>Create invitation</string>
+	<key>pairing.name.label</key>
+	<string>Device name</string>
+	<key>pairing.name.note</key>
+	<string>Shown in your device list.</string>
+	<key>pairing.name.placeholder</key>
+	<string>For example: Office laptop</string>
+	<key>pairing.restart</key>
+	<string>Start again</string>
+	<key>pairing.review.approve</key>
+	<string>Approve</string>
+	<key>pairing.review.body</key>
+	<string>The device below asks to join your account. Approving gives it the rights listed until the date shown; you can revoke it at any time in Devices.</string>
+	<key>pairing.review.decline</key>
+	<string>Decline</string>
+	<key>pairing.review.title</key>
+	<string>Approve this device?</string>
+	<key>pairing.review.warning.body</key>
+	<string>A linked device can send and read messages for this account.</string>
+	<key>pairing.review.warning.title</key>
+	<string>Approve only your own device</string>
+	<key>pairing.right.call</key>
+	<string>Calls</string>
+	<key>pairing.right.group</key>
+	<string>Groups</string>
+	<key>pairing.right.message</key>
+	<string>Messages</string>
+	<key>pairing.right.other</key>
+	<string>Other right</string>
+	<key>pairing.right.register</key>
+	<string>Register with the node</string>
+	<key>pairing.right.sync</key>
+	<string>Sync with your devices</string>
+	<key>pairing.title</key>
+	<string>Link new device</string>
+	<key>pairing.waiting.install</key>
+	<string>Adding the device to your account…</string>
+	<key>pairing.waiting.joiner</key>
+	<string>Waiting for the new device…</string>
+	<key>pairing.waiting.peerConfirm</key>
+	<string>Waiting for the other device to confirm the symbols…</string>
+	<key>pairing.waiting.proposal</key>
+	<string>Waiting for the new device's request…</string>
 	<key>privacy.requestApproval</key>
 	<string>Request approval: %@</string>
 	<key>settings.about.exportDiagnostics</key>
@@ -22,26 +114,284 @@
 	<string>Notifications contain a generic alert. No message preview is sent through push.</string>
 	<key>settings.about.title</key>
 	<string>About and diagnostics</string>
-	<key>settings.account.lock</key>
-	<string>Lock account</string>
+	<key>settings.account.changeCode</key>
+	<string>Change account code</string>
+	<key>settings.account.changeCode.body</key>
+	<string>Enter the current code, then the new six-digit code twice. The new code unlocks this account on this phone.</string>
+	<key>settings.account.changeCode.cancel</key>
+	<string>Cancel</string>
+	<key>settings.account.changeCode.current</key>
+	<string>Current account code</string>
+	<key>settings.account.changeCode.detail</key>
+	<string>The six-digit code that unlocks this account</string>
+	<key>settings.account.changeCode.done</key>
+	<string>The account code was changed.</string>
+	<key>settings.account.changeCode.new</key>
+	<string>New account code</string>
+	<key>settings.account.changeCode.repeat</key>
+	<string>Repeat new account code</string>
 	<key>settings.account.networkLive</key>
 	<string>Network connection is live</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>Network connection has not been confirmed</string>
+	<key>settings.account.networking</key>
+	<string>Networking</string>
 	<key>settings.account.openOrCreate</key>
 	<string>Open or create an account</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>Recover networking</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>Reconnect this restored account to its node with your recovery phrase.</string>
+	<key>settings.account.removeLocal</key>
+	<string>Remove from this device</string>
+	<key>settings.account.removeLocal.ack</key>
+	<string>I understand</string>
+	<key>settings.account.removeLocal.confirm</key>
+	<string>Remove</string>
+	<key>settings.account.removeLocal.detail</key>
+	<string>Erase this account's data and keys on this device</string>
+	<key>settings.account.removeLocal.fact</key>
+	<string>Local history that is not in a backup is lost. This cannot be undone. You can restore the account later from a backup and its recovery phrase.</string>
+	<key>settings.account.removeLocal.summary</key>
+	<string>Remove from this device · %@</string>
+	<key>settings.account.removeLocal.title</key>
+	<string>Remove this account from this device?</string>
+	<key>settings.account.security</key>
+	<string>Security</string>
+	<key>settings.account.signOut</key>
+	<string>Sign out</string>
+	<key>settings.account.signOut.confirm.fact</key>
+	<string>The account stays on this device. You need the account code to open it again.</string>
+	<key>settings.account.signOut.confirm.title</key>
+	<string>Sign out of this account?</string>
+	<key>settings.account.signOut.detail</key>
+	<string>Close the account here; your account code opens it again</string>
+	<key>settings.account.thisPhone</key>
+	<string>On this device</string>
 	<key>settings.account.title</key>
 	<string>Account and security</string>
-	<key>settings.appearance.languageNote</key>
-	<string>Language follows the per-app language in system settings.</string>
+	<key>settings.appLock.biometric</key>
+	<string>Unlock with Face ID</string>
+	<key>settings.appLock.biometric.detail</key>
+	<string>Not available yet</string>
+	<key>settings.appLock.biometric.section</key>
+	<string>Biometric unlock</string>
+	<key>settings.appLock.code.exhausted</key>
+	<string>Too many wrong account codes. Restore the account with its recovery phrase.</string>
+	<key>settings.appLock.code.field</key>
+	<string>Account code</string>
+	<key>settings.appLock.code.longer</key>
+	<string>Enter your account code to lock less often.</string>
+	<key>settings.appLock.code.restore</key>
+	<string>Restore with recovery phrase</string>
+	<key>settings.appLock.code.submit.change</key>
+	<string>Continue</string>
+	<key>settings.appLock.code.submit.turnOff</key>
+	<string>Turn off app lock</string>
+	<key>settings.appLock.code.title</key>
+	<string>Confirm with your account code</string>
+	<key>settings.appLock.code.turnOff</key>
+	<string>Enter your account code to turn off app lock.</string>
+	<key>settings.appLock.code.wait</key>
+	<string>Too many wrong account codes. Try again in %@.</string>
+	<key>settings.appLock.explanation</key>
+	<string>When on, Ramflux asks for your account code after the chosen time away.</string>
+	<key>settings.appLock.lockNow</key>
+	<string>Lock now</string>
+	<key>settings.appLock.lockNow.detail</key>
+	<string>Ask for the account code before the next use</string>
+	<key>settings.appLock.lockNow.off</key>
+	<string>Turn on app lock to use this.</string>
+	<key>settings.appLock.lockNow.section</key>
+	<string>Lock</string>
+	<key>settings.appLock.noAccount</key>
+	<string>Open an account to set up the app lock.</string>
+	<key>settings.appLock.off</key>
+	<string>Off</string>
+	<key>settings.appLock.on</key>
+	<string>On</string>
+	<key>settings.appLock.section</key>
+	<string>App lock</string>
+	<key>settings.appLock.timeout</key>
+	<string>Lock after</string>
+	<key>settings.appLock.timeout.fifteenMinutes</key>
+	<string>15 minutes</string>
+	<key>settings.appLock.timeout.fiveMinutes</key>
+	<string>5 minutes</string>
+	<key>settings.appLock.timeout.immediately</key>
+	<string>Immediately</string>
+	<key>settings.appLock.timeout.oneHour</key>
+	<string>1 hour</string>
+	<key>settings.appLock.timeout.oneMinute</key>
+	<string>1 minute</string>
+	<key>settings.appLock.title</key>
+	<string>App lock</string>
+	<key>settings.appLock.toggle</key>
+	<string>App lock</string>
+	<key>settings.appLock.unavailable</key>
+	<string>App lock is unavailable on this device</string>
 	<key>settings.appearance.system</key>
 	<string>System</string>
 	<key>settings.appearance.theme</key>
 	<string>Appearance</string>
 	<key>settings.appearance.title</key>
 	<string>Appearance and language</string>
+	<key>settings.avatar.change</key>
+	<string>Change photo</string>
+	<key>settings.avatar.remove</key>
+	<string>Remove photo</string>
+	<key>settings.avatar.remove.confirm.action</key>
+	<string>Remove</string>
+	<key>settings.avatar.remove.confirm.cancel</key>
+	<string>Cancel</string>
+	<key>settings.avatar.remove.confirm.message</key>
+	<string>Your contacts will see your initials instead of a photo.</string>
+	<key>settings.avatar.remove.confirm.title</key>
+	<string>Remove profile photo?</string>
+	<key>settings.avatar.retry</key>
+	<string>Try again</string>
+	<key>settings.backup.action.allowMissing</key>
+	<string>Back up without missing attachments</string>
+	<key>settings.backup.action.cancel</key>
+	<string>Cancel job</string>
+	<key>settings.backup.action.delete</key>
+	<string>Delete from this phone</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>Discard and check again</string>
+	<key>settings.backup.action.install</key>
+	<string>Restore</string>
+	<key>settings.backup.action.save</key>
+	<string>Save to Files</string>
+	<key>settings.backup.action.wait</key>
+	<string>Wait</string>
+	<key>settings.backup.archive.created</key>
+	<string>Written %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>Restores as a new account on this device. Nothing is merged into an existing account.</string>
+	<key>settings.backup.connecting</key>
+	<string>Connecting. Backup jobs can start once this screen is connected.</string>
+	<key>settings.backup.counts.archive</key>
+	<string>In this backup</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>Attachments</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@ (%2$@)</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>Contacts</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>Conversations</string>
+	<key>settings.backup.counts.groups</key>
+	<string>Groups</string>
+	<key>settings.backup.counts.kept</key>
+	<string>Newer on this phone, kept</string>
+	<key>settings.backup.counts.messages</key>
+	<string>Messages</string>
+	<key>settings.backup.counts.restored</key>
+	<string>Restored</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>Tasks</string>
+	<key>settings.backup.create.action</key>
+	<string>Create backup</string>
+	<key>settings.backup.create.body</key>
+	<string>The backup is encrypted with a backup passphrase you choose. You need it to restore the backup, and nobody can recover it for you.</string>
+	<key>settings.backup.create.title</key>
+	<string>Back up this account</string>
+	<key>settings.backup.delete.confirm.message</key>
+	<string>This removes the local backup file from this phone. Make sure you have saved a copy elsewhere if you still need it.</string>
+	<key>settings.backup.delete.confirm.title</key>
+	<string>Delete backup from this phone?</string>
+	<key>settings.backup.install.code.action</key>
+	<string>Restore account</string>
+	<key>settings.backup.install.code.body</key>
+	<string>The backup becomes an account on this device. Choose the new account code that unlocks it.</string>
+	<key>settings.backup.install.code.help</key>
+	<string>This account code works only on this device. It is not your backup passphrase or your recovery phrase.</string>
+	<key>settings.backup.install.code.new</key>
+	<string>New account code</string>
+	<key>settings.backup.install.code.repeat</key>
+	<string>Repeat new account code</string>
+	<key>settings.backup.install.code.title</key>
+	<string>Set a new account code</string>
+	<key>settings.backup.install.merge.fact</key>
+	<string>Messages, contacts and settings from the backup are merged into this account. Newer data on this device is kept.</string>
+	<key>settings.backup.install.merge.summary</key>
+	<string>Restore the backup into account %@</string>
+	<key>settings.backup.install.merge.title</key>
+	<string>Restore into this account?</string>
+	<key>settings.backup.job.title</key>
+	<string>%1$@: %2$@</string>
+	<key>settings.backup.jobs.empty</key>
+	<string>No backup or restore jobs yet.</string>
+	<key>settings.backup.jobs.title</key>
+	<string>Jobs</string>
+	<key>settings.backup.kind.backup</key>
+	<string>Backup</string>
+	<key>settings.backup.kind.restore</key>
+	<string>Restore</string>
+	<key>settings.backup.passphrase.existing</key>
+	<string>Backup passphrase</string>
+	<key>settings.backup.passphrase.new</key>
+	<string>Backup passphrase</string>
+	<key>settings.backup.passphrase.repeat</key>
+	<string>Repeat backup passphrase</string>
+	<key>settings.backup.passphrase.rule</key>
+	<string>Use at least 15 characters. A short sentence is easy to remember.</string>
+	<key>settings.backup.passphrase.title</key>
+	<string>Set the backup passphrase</string>
+	<key>settings.backup.progress.bytes</key>
+	<string>%1$@ of %2$@</string>
+	<key>settings.backup.progress.partial</key>
+	<string>%@ so far</string>
+	<key>settings.backup.restore.action</key>
+	<string>Choose backup file</string>
+	<key>settings.backup.restore.body</key>
+	<string>Choose a backup file from Files. It is copied into this app's private storage and checked before anything changes.</string>
+	<key>settings.backup.restore.limit</key>
+	<string>Backups up to 256 MiB can be imported on this device.</string>
+	<key>settings.backup.restore.newInstall</key>
+	<string>Choose a backup file from Files. After it is checked with its backup passphrase, it becomes an account on this device.</string>
+	<key>settings.backup.restore.title</key>
+	<string>Restore from a backup</string>
+	<key>settings.backup.restored.action</key>
+	<string>Unlock with new code</string>
+	<key>settings.backup.restored.body</key>
+	<string>Networking pending. Unlock with the new account code, then recover networking with your recovery phrase.</string>
+	<key>settings.backup.restored.bodyClosed</key>
+	<string>The account stays closed until you unlock it with the new account code.</string>
+	<key>settings.backup.restored.done</key>
+	<string>Done</string>
+	<key>settings.backup.restored.merged</key>
+	<string>The backup was merged into this account. Newer data on this device was kept.</string>
+	<key>settings.backup.restored.networking</key>
+	<string>Networking pending</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>Recover networking</string>
+	<key>settings.backup.restored.title</key>
+	<string>Content restored</string>
+	<key>settings.backup.state.cancelled</key>
+	<string>Cancelled</string>
+	<key>settings.backup.state.done</key>
+	<string>Done</string>
+	<key>settings.backup.state.failed</key>
+	<string>Failed</string>
+	<key>settings.backup.state.installing</key>
+	<string>Restoring</string>
+	<key>settings.backup.state.preparing</key>
+	<string>Preparing</string>
+	<key>settings.backup.state.verified</key>
+	<string>Ready to restore</string>
+	<key>settings.backup.state.verifying</key>
+	<string>Checking</string>
+	<key>settings.backup.state.writing</key>
+	<string>Writing</string>
 	<key>settings.backup.title</key>
 	<string>Backup and recovery</string>
+	<key>settings.backup.verify.action</key>
+	<string>Check backup</string>
+	<key>settings.backup.verify.body</key>
+	<string>Enter the backup passphrase the backup was written with. It is checked on this device before anything is restored.</string>
+	<key>settings.backup.verify.title</key>
+	<string>Open the backup</string>
 	<key>settings.busy</key>
 	<string>Applying operation</string>
 	<key>settings.connectedServices.explanation</key>
@@ -50,14 +400,30 @@
 	<string>Manage services</string>
 	<key>settings.connectedServices.title</key>
 	<string>Connected services</string>
+	<key>settings.delivery</key>
+	<string>Message delivery</string>
+	<key>settings.details.accountId</key>
+	<string>Account ID</string>
+	<key>settings.details.copied</key>
+	<string>Copied</string>
+	<key>settings.details.copy</key>
+	<string>Copy</string>
+	<key>settings.details.deviceId</key>
+	<string>Device ID</string>
+	<key>settings.details.section</key>
+	<string>More</string>
+	<key>settings.details.title</key>
+	<string>Details</string>
 	<key>settings.devices.link</key>
-	<string>Link new device</string>
+	<string>Link a device</string>
 	<key>settings.devices.linked</key>
 	<string>Linked device</string>
 	<key>settings.devices.missing</key>
 	<string>This device record is unavailable. Refresh before continuing.</string>
 	<key>settings.devices.noAccount</key>
 	<string>Open an account to read its devices.</string>
+	<key>settings.devices.otherDevice</key>
+	<string>Other device</string>
 	<key>settings.devices.revoke</key>
 	<string>Revoke device</string>
 	<key>settings.devices.revoke.fact</key>
@@ -72,8 +438,40 @@
 	<string>My devices</string>
 	<key>settings.devices.webOriginWarning</key>
 	<string>The origin's operator can read plaintext on this web device.</string>
+	<key>settings.index.about.detail</key>
+	<string>Version, licence and diagnostics</string>
+	<key>settings.index.account.detail</key>
+	<string>Lock, account code and privacy</string>
+	<key>settings.index.appearance.detail</key>
+	<string>Theme and language</string>
+	<key>settings.index.backup.detail</key>
+	<string>Encrypted backups on this device</string>
+	<key>settings.index.connectedServices.detail</key>
+	<string>Servers, tools and read-only state</string>
+	<key>settings.index.devices.detail</key>
+	<string>Linked devices and revocation</string>
+	<key>settings.index.nodes.detail</key>
+	<string>Working node and default</string>
+	<key>settings.index.privacy.detail</key>
+	<string>Contact requests and open account</string>
+	<key>settings.index.storage.detail</key>
+	<string>Media and file storage</string>
+	<key>settings.language.change</key>
+	<string>Open iOS Settings</string>
+	<key>settings.language.note</key>
+	<string>Change the app language in iOS Settings.</string>
+	<key>settings.language.pending</key>
+	<string>Translation in progress</string>
+	<key>settings.language.title</key>
+	<string>Language</string>
+	<key>settings.language.translated</key>
+	<string>Translated</string>
 	<key>settings.loading</key>
 	<string>Loading settings</string>
+	<key>settings.networkingRecovery.confirm.fact</key>
+	<string>Recovery reconnects this account to its node with your recovery phrase. It may sign out this account's other devices.</string>
+	<key>settings.networkingRecovery.confirm.title</key>
+	<string>Recover networking?</string>
 	<key>settings.nodes.add</key>
 	<string>Add node</string>
 	<key>settings.nodes.default</key>
@@ -84,16 +482,54 @@
 	<string>No saved nodes were returned.</string>
 	<key>settings.nodes.enabled</key>
 	<string>Enabled</string>
+	<key>settings.nodes.keyChanged.body</key>
+	<string>Don't continue unless you expected this change.</string>
+	<key>settings.nodes.keyChanged.row</key>
+	<string>Key changed</string>
+	<key>settings.nodes.keyChanged.title</key>
+	<string>This node's key has changed</string>
 	<key>settings.nodes.title</key>
 	<string>Nodes</string>
 	<key>settings.nodes.useAsDefault</key>
 	<string>Use as default</string>
+	<key>settings.nodes.useAsDefault.disabled</key>
+	<string>This node is disabled.</string>
+	<key>settings.nodes.useAsDefault.keyChanged</key>
+	<string>This node's key has changed. To use it again, choose Add node on the Nodes page and enter this address and the operator key.</string>
+	<key>settings.nodes.withheld.title</key>
+	<string>Nodes are hidden</string>
+	<key>settings.nodes.withheldByAppLock</key>
+	<string>Nodes can't be shown while another account on this device is locked. Unlock that account to see or add nodes.</string>
 	<key>settings.pending</key>
 	<string>An earlier Settings action is unresolved.</string>
+	<key>settings.privacy.alwaysRelay</key>
+	<string>Always relay calls</string>
+	<key>settings.privacy.alwaysRelay.description</key>
+	<string>Route voice and video calls through your node's relay server to hide your IP address and help on VPNs or restrictive networks. Applies to the next call.</string>
+	<key>settings.privacy.alwaysRelay.failed</key>
+	<string>Could not update call relay setting. Review your setting and try again.</string>
+	<key>settings.privacy.autoAccept</key>
+	<string>Accept contact requests automatically</string>
+	<key>settings.privacy.autoAccept.off</key>
+	<string>You review each request.</string>
+	<key>settings.privacy.autoAccept.on</key>
+	<string>Anyone who has your contact card becomes a contact without asking you.</string>
+	<key>settings.privacy.calls.section</key>
+	<string>Calls</string>
 	<key>settings.privacy.openAccount</key>
 	<string>Open account and username reachability</string>
-	<key>settings.privacy.requireApproval</key>
-	<string>Require manual approval</string>
+	<key>settings.privacy.openAccount.section</key>
+	<string>Open account</string>
+	<key>settings.privacy.openReach</key>
+	<string>Allow messages from anyone with my username</string>
+	<key>settings.privacy.openReach.failed</key>
+	<string>Could not update messaging setting. Review your setting and try again.</string>
+	<key>settings.privacy.openReach.off</key>
+	<string>Only accepted contacts can start a conversation with you.</string>
+	<key>settings.privacy.openReach.on</key>
+	<string>Anyone who knows your username can send you a message request.</string>
+	<key>settings.privacy.requests</key>
+	<string>Contact requests</string>
 	<key>settings.privacy.retention.label</key>
 	<string>Retention for newly sent messages</string>
 	<key>settings.privacy.retention.note</key>
@@ -108,12 +544,58 @@
 	<string>7 days</string>
 	<key>settings.privacy.title</key>
 	<string>Privacy</string>
+	<key>settings.privacy.username</key>
+	<string>Find people by @username</string>
 	<key>settings.reconcile</key>
-	<string>Reconcile original action</string>
+	<string>Check pending action</string>
+	<key>settings.section.accountDevices</key>
+	<string>Account and devices</string>
+	<key>settings.section.app</key>
+	<string>App</string>
+	<key>settings.section.connectionData</key>
+	<string>Connection and data</string>
+	<key>settings.state.notAvailable</key>
+	<string>Not available yet.</string>
+	<key>settings.storage.title</key>
+	<string>Storage</string>
 	<key>settings.systemPermissions</key>
 	<string>System permissions</string>
 	<key>settings.title</key>
 	<string>Settings</string>
+	<key>settings.username.aborted</key>
+	<string>The last change was not published.</string>
+	<key>settings.username.change</key>
+	<string>Change username</string>
+	<key>settings.username.claim</key>
+	<string>Claim a username</string>
+	<key>settings.username.claim.continue</key>
+	<string>Continue</string>
+	<key>settings.username.claim.name</key>
+	<string>Username</string>
+	<key>settings.username.claim.phrase</key>
+	<string>Confirm with your recovery phrase</string>
+	<key>settings.username.claim.phraseField</key>
+	<string>Recovery phrase</string>
+	<key>settings.username.claim.phraseNote</key>
+	<string>Your recovery phrase authorizes this change. It is not stored.</string>
+	<key>settings.username.claim.submit</key>
+	<string>Claim username</string>
+	<key>settings.username.claim.title</key>
+	<string>Claim a username</string>
+	<key>settings.username.committed</key>
+	<string>Others can add you by this name.</string>
+	<key>settings.username.noAccount</key>
+	<string>Open or create an account to claim a username.</string>
+	<key>settings.username.none</key>
+	<string>No username</string>
+	<key>settings.username.note</key>
+	<string>Changing your username needs your recovery phrase. Messages are not affected.</string>
+	<key>settings.username.pending</key>
+	<string>Still publishing. Check back in a moment.</string>
+	<key>settings.username.refresh</key>
+	<string>Refresh</string>
+	<key>settings.username.title</key>
+	<string>Username</string>
 	<key>settings.version</key>
 	<string>Version %1$@ (build %2$@)</string>
 	<key>tasks.title</key>

@@ -113,7 +113,8 @@ public struct KitPageHeader: View {
                         weight: large ? .bold : .semibold,
                         color: theme.text,
                         line: large ? KitMetrics.lineTight : KitMetrics.lineTitle,
-                        role: latin ? .latin : .ui
+                        role: latin ? .latin : .ui,
+                        lines: 2
                     )
                 }
                 if large, let subtitle, !subtitle.isEmpty {
@@ -141,7 +142,7 @@ public struct KitPageHeader: View {
         .frame(maxWidth: .infinity, minHeight: KitMetrics.header)
         .background(theme.bg)
         .kitHairline(theme.line)
-        .kitTag(tag)
+        .kitContainerTag(tag)
     }
 }
 
@@ -150,7 +151,11 @@ public struct KitChatHeader<Avatar: View>: View {
     var subtitle: String?
     var onBack: () -> Void
     var onCall: (() -> Void)?
+    var onVideoCall: (() -> Void)?
     var onMore: (() -> Void)?
+    var moreLabel: String?
+    var moreTag: String?
+    var aiMarker: Bool
     var tag: String?
     var avatar: Avatar
     @Environment(\.rfTheme) private var theme
@@ -160,15 +165,23 @@ public struct KitChatHeader<Avatar: View>: View {
         subtitle: String?,
         onBack: @escaping () -> Void,
         onCall: (() -> Void)? = nil,
+        onVideoCall: (() -> Void)? = nil,
         onMore: (() -> Void)? = nil,
+        moreLabel: String? = nil,
+        moreTag: String? = nil,
+        aiMarker: Bool = false,
         tag: String? = nil,
         @ViewBuilder avatar: () -> Avatar
     ) {
+        self.aiMarker = aiMarker
         self.title = title
         self.subtitle = subtitle
         self.onBack = onBack
         self.onCall = onCall
+        self.onVideoCall = onVideoCall
         self.onMore = onMore
+        self.moreLabel = moreLabel
+        self.moreTag = moreTag
         self.tag = tag
         self.avatar = avatar()
     }
@@ -178,21 +191,29 @@ public struct KitChatHeader<Avatar: View>: View {
             KitIconHit(icon: "chevron-left", size: KitMetrics.iconBack, tint: theme.text, label: RFDesignStrings.text("kit.back"), tag: tag.map { $0 + "-back" }, action: onBack)
             avatar
             VStack(alignment: .leading, spacing: 0) {
-                KitLabel(RFUntrustedText(title, kind: .identity).text, size: theme.size_mobile_body, weight: .semibold, color: theme.text, line: KitMetrics.lineTitle)
+                if aiMarker {
+                    HStack(spacing: KitMetrics.bubbleGap) {
+                        KitLabel(RFUntrustedText(title, kind: .identity).text, size: theme.size_mobile_body, weight: .semibold, color: theme.text, line: KitMetrics.lineTitle)
+                        KitAIMarker(tag: tag.map { $0 + "-ai" })
+                    }
+                } else {
+                    KitLabel(RFUntrustedText(title, kind: .identity).text, size: theme.size_mobile_body, weight: .semibold, color: theme.text, line: KitMetrics.lineTitle)
+                }
                 if let subtitle, !subtitle.isEmpty {
                     KitLabel(subtitle, size: theme.size_meta, weight: .regular, color: theme.secondary, line: KitMetrics.lineTitle)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let onCall { KitIconHit(icon: "phone", size: KitMetrics.iconBack, tint: theme.text, label: RFDesignStrings.text("kit.call"), action: onCall) }
-            if let onMore { KitIconHit(icon: "ellipsis", size: KitMetrics.iconBack, tint: theme.text, label: RFDesignStrings.text("kit.more"), action: onMore) }
+            if let onVideoCall { KitIconHit(icon: "video", size: KitMetrics.iconBack, tint: theme.text, label: RFDesignStrings.text("kit.videoCall"), tag: tag.map { $0 + "-video-call" }, action: onVideoCall) }
+            if let onMore { KitIconHit(icon: "ellipsis", size: KitMetrics.iconBack, tint: theme.text, label: moreLabel ?? RFDesignStrings.text("kit.more"), tag: moreTag, action: onMore) }
         }
         .padding(.horizontal, KitMetrics.gutter)
         .padding(.vertical, KitMetrics.headerPadV)
         .frame(maxWidth: .infinity, minHeight: KitMetrics.header)
         .background(theme.bg)
         .kitHairline(theme.line)
-        .kitTag(tag)
+        .kitContainerTag(tag)
     }
 }
 
@@ -249,6 +270,6 @@ public struct KitTabBar: View {
         .frame(maxWidth: .infinity, minHeight: KitMetrics.tabBar, alignment: .top)
         .background(theme.bg)
         .kitHairline(theme.line, top: true)
-        .kitTag(tag)
+        .kitContainerTag(tag)
     }
 }

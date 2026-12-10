@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>group.agent.reset.body</key>
+	<string>모든 구성원을 대상으로 %@의 공유 그룹 대화 기록이 지워집니다.</string>
+	<key>group.agent.reset.button</key>
+	<string>대화 초기화</string>
+	<key>group.agent.reset.confirm</key>
+	<string>대화 초기화</string>
+	<key>group.agent.reset.title</key>
+	<string>에이전트 대화를 초기화할까요?</string>
+	<key>group.avatar.change</key>
+	<string>사진 변경</string>
+	<key>group.avatar.remove</key>
+	<string>사진 삭제</string>
+	<key>group.bans.empty</key>
+	<string>차단된 구성원이 없습니다.</string>
+	<key>group.bans.title</key>
+	<string>차단된 구성원</string>
+	<key>group.bans.unban</key>
+	<string>차단 해제</string>
+	<key>group.bans.unbanConfirm.body</key>
+	<string>다시 참여를 요청할 수 있게 되지만 자동으로 추가되지는 않습니다.</string>
+	<key>group.bans.unbanConfirm.title</key>
+	<string>구성원 차단을 해제할까요?</string>
+	<key>group.common.cancel</key>
+	<string>취소</string>
+	<key>group.common.close</key>
+	<string>닫기</string>
+	<key>group.create.approval</key>
+	<string>새 구성원 참여 시 승인 필요</string>
+	<key>group.create.approvalOffHelp</key>
+	<string>링크가 있는 사람은 누구나 참여할 수 있습니다. 참여는 구성원의 기기나 에이전트가 온라인일 때만 완료됩니다.</string>
+	<key>group.create.approvalOnHelp</key>
+	<string>누군가 참여하기 전에 관리자가 각 요청을 승인합니다.</string>
+	<key>group.create.creating</key>
+	<string>만드는 중…</string>
+	<key>group.create.name</key>
+	<string>그룹 이름</string>
+	<key>group.create.nameRequired</key>
+	<string>그룹 이름을 입력하세요.</string>
+	<key>group.create.nameTooLong</key>
+	<string>최대 64자까지 입력하세요.</string>
+	<key>group.create.size</key>
+	<string>최대 1,000명의 구성원</string>
+	<key>group.create.submit</key>
+	<string>만들기</string>
+	<key>group.create.title</key>
+	<string>새 그룹</string>
+	<key>group.dissolve.body</key>
+	<string>모두에게 그룹이 종료됩니다. 이전 기록은 계속 읽을 수 있지만 아무도 메시지를 보낼 수 없습니다.</string>
+	<key>group.dissolve.confirm</key>
+	<string>그룹 해산</string>
+	<key>group.dissolve.placeholder</key>
+	<string>그룹 이름</string>
+	<key>group.dissolve.title</key>
+	<string>그룹 해산</string>
+	<key>group.dissolve.typePrompt</key>
+	<string>확인하려면 %@을(를) 입력하세요.</string>
+	<key>group.info.admission</key>
+	<string>참여 방식</string>
+	<key>group.info.approvalOff</key>
+	<string>링크가 있는 누구나 참여 가능</string>
+	<key>group.info.approvalOn</key>
+	<string>새 구성원 참여 시 승인 필요</string>
+	<key>group.info.invitesEntry</key>
+	<string>초대 링크</string>
+	<key>group.info.leave</key>
+	<string>그룹 나가기</string>
+	<key>group.info.membersEntry</key>
+	<string>구성원</string>
+	<key>group.info.push</key>
+	<string>알림</string>
+	<key>group.info.refresh</key>
+	<string>새로 고침</string>
+	<key>group.info.requestsEntry</key>
+	<string>참여 요청</string>
+	<key>group.info.settingsEntry</key>
+	<string>그룹 설정</string>
+	<key>group.info.title</key>
+	<string>그룹 정보</string>
+	<key>group.info.warnings</key>
+	<string>알림</string>
+	<key>group.invite.contactsButton</key>
+	<string>연락처 초대</string>
+	<key>group.invite.contactsSend</key>
+	<string>초대 보내기</string>
+	<key>group.invite.contactsSent</key>
+	<string>초대 %d개를 보냈습니다.</string>
+	<key>group.invite.contactsTitle</key>
+	<string>연락처 초대</string>
+	<key>group.invite.copied</key>
+	<string>링크가 복사됨</string>
+	<key>group.invite.copy</key>
+	<string>링크 복사</string>
+	<key>group.invite.duration</key>
+	<string>유효 기간</string>
+	<key>group.invite.expired</key>
+	<string>만료됨</string>
+	<key>group.invite.expires</key>
+	<string>%1$@ 만료</string>
+	<key>group.invite.list</key>
+	<string>초대 링크</string>
+	<key>group.invite.new</key>
+	<string>새 링크</string>
+	<key>group.invite.qr</key>
+	<string>QR 코드</string>
+	<key>group.invite.revoke</key>
+	<string>철회</string>
+	<key>group.invite.revokeConfirm.body</key>
+	<string>아직 참여하지 않은 사람은 더 이상 이 링크를 사용할 수 없습니다.</string>
+	<key>group.invite.revokeConfirm.title</key>
+	<string>이 링크를 철회할까요?</string>
+	<key>group.invite.revoked</key>
+	<string>철회됨</string>
+	<key>group.invite.secretNote</key>
+	<string>이 링크가 있는 사람은 누구나 참여를 요청할 수 있습니다. 신뢰할 수 있는 사람에게만 공유하세요.</string>
+	<key>group.invite.secretNoteOpen</key>
+	<string>이 링크가 있는 사람은 누구나 승인 없이 참여할 수 있습니다. 신뢰할 수 있는 사람에게만 공유하세요.</string>
+	<key>group.invite.share</key>
+	<string>공유</string>
+	<key>group.invite.title</key>
+	<string>초대 링크</string>
+	<key>group.invite.uses</key>
+	<string>사용 횟수</string>
+	<key>group.invite.usesLeft</key>
+	<string>%2$lld회 중 %1$lld회 남음</string>
+	<key>group.join.cancelConfirm.action</key>
+	<string>요청 취소</string>
+	<key>group.join.cancelConfirm.body</key>
+	<string>이 그룹에 참여하려는 대기 중인 요청이 취소됩니다.</string>
+	<key>group.join.cancelConfirm.title</key>
+	<string>참여 요청을 취소할까요?</string>
+	<key>group.join.field</key>
+	<string>초대 링크</string>
+	<key>group.join.joined</key>
+	<string>%1$@에 참여했습니다.</string>
+	<key>group.join.joinedUnnamed</key>
+	<string>그룹에 참여했습니다.</string>
+	<key>group.join.joining</key>
+	<string>참여 중…</string>
+	<key>group.join.open</key>
+	<string>그룹 열기</string>
+	<key>group.join.paste</key>
+	<string>붙여넣기</string>
+	<key>group.join.pending.admin</key>
+	<string>요청을 보냈습니다. %1$@까지 관리자의 승인이 필요합니다.</string>
+	<key>group.join.pending.online</key>
+	<string>구성원이 온라인 상태가 되기를 기다리는 중입니다. 최대 %1$@까지 걸릴 수 있습니다.</string>
+	<key>group.join.pending.onlineNote</key>
+	<string>이 그룹은 구성원의 기기나 에이전트가 온라인일 때만 새 구성원을 받습니다.</string>
+	<key>group.join.pending.row</key>
+	<string>그룹 참여 대기 중</string>
+	<key>group.join.refused.alreadyMember</key>
+	<string>이미 이 그룹의 구성원입니다.</string>
+	<key>group.join.refused.generic</key>
+	<string>이 초대는 사용할 수 없습니다.</string>
+	<key>group.join.refused.groupFull</key>
+	<string>이 그룹이 가득 찼습니다.</string>
+	<key>group.join.refused.inviteExpired</key>
+	<string>이 초대는 %1$@에 만료되었습니다.</string>
+	<key>group.join.refused.inviteInvalid</key>
+	<string>이 초대는 사용할 수 없습니다. 만료되었거나, 사용 횟수를 모두 소진했거나, 철회되었을 수 있습니다.</string>
+	<key>group.join.refused.linkInvalid</key>
+	<string>이 링크는 올바른 그룹 초대가 아닙니다.</string>
+	<key>group.join.refused.queueFull</key>
+	<string>참여를 기다리는 사람이 너무 많습니다. 나중에 다시 시도하세요.</string>
+	<key>group.join.refused.rateLimited</key>
+	<string>시도 횟수가 너무 많습니다. %1$@ 후에 다시 시도하세요.</string>
+	<key>group.join.refused.requestExpired</key>
+	<string>요청이 시간 내에 수락되지 않았습니다. 새 초대를 요청하세요.</string>
+	<key>group.join.submit</key>
+	<string>참여</string>
+	<key>group.join.title</key>
+	<string>그룹 참여</string>
+	<key>group.leave</key>
+	<string>`{group_id}` → `{state: committed, log_seq}`</string>
+	<key>group.leave.body</key>
+	<string>이 그룹의 메시지를 더 이상 받지 않게 됩니다. 다시 참여하려면 새 초대가 필요합니다.</string>
+	<key>group.leave.confirm</key>
+	<string>나가기</string>
+	<key>group.leave.done</key>
+	<string>이 그룹에서 나갔습니다.</string>
+	<key>group.leave.owner</key>
+	<string>소유자는 그룹을 나갈 수 없습니다.</string>
+	<key>group.leave.ownerTitle</key>
+	<string>이전 또는 해산</string>
+	<key>group.leave.title</key>
+	<string>이 그룹에서 나갈까요?</string>
+	<key>group.leave.transferFirst</key>
+	<string>먼저 소유권 이전</string>
+	<key>group.list.create</key>
+	<string>새 그룹</string>
+	<key>group.list.empty</key>
+	<string>아직 그룹이 없습니다</string>
+	<key>group.list.error</key>
+	<string>그룹을 불러오지 못했습니다.</string>
+	<key>group.list.join</key>
+	<string>링크로 참여</string>
+	<key>group.list.lastPostAttachment</key>
+	<string>첨부 파일</string>
+	<key>group.list.loading</key>
+	<string>그룹 불러오는 중…</string>
+	<key>group.list.offline</key>
+	<string>오프라인 상태입니다. 다시 연결되면 그룹이 업데이트됩니다.</string>
+	<key>group.list.retry</key>
+	<string>다시 시도</string>
+	<key>group.list.title</key>
+	<string>그룹</string>
+	<key>group.member.action.ban</key>
+	<string>그룹에서 차단</string>
+	<key>group.member.action.busy</key>
+	<string>다른 변경 사항이 진행 중입니다. 완료된 후 다시 시도하세요.</string>
+	<key>group.member.action.makeAdmin</key>
+	<string>관리자로 지정</string>
+	<key>group.member.action.makeMember</key>
+	<string>일반 구성원으로 변경</string>
+	<key>group.member.action.remove</key>
+	<string>그룹에서 제외</string>
+	<key>group.member.action.updating</key>
+	<string>업데이트 중…</string>
+	<key>group.member.adminConfirm.body</key>
+	<string>관리자는 요청 승인, 구성원 제외 및 차단, 그룹 설정 변경, 가장 최근 변경 실행 취소를 할 수 있습니다.</string>
+	<key>group.member.adminConfirm.confirm</key>
+	<string>관리자로 지정</string>
+	<key>group.member.adminConfirm.title</key>
+	<string>%1$@ 님을 %2$@의 관리자로 지정할까요?</string>
+	<key>group.member.agentNote</key>
+	<string>이 구성원은 에이전트입니다.</string>
+	<key>group.member.banConfirm.body</key>
+	<string>제외되며 초대가 있더라도 다시 참여할 수 없습니다.</string>
+	<key>group.member.banConfirm.confirm</key>
+	<string>차단</string>
+	<key>group.member.banConfirm.title</key>
+	<string>%1$@ 님을 %2$@에서 차단할까요?</string>
+	<key>group.member.demoteConfirm.body</key>
+	<string>이 그룹의 관리자 권한을 잃게 됩니다.</string>
+	<key>group.member.demoteConfirm.confirm</key>
+	<string>일반 구성원으로 변경</string>
+	<key>group.member.demoteConfirm.title</key>
+	<string>%1$@ 님을 %2$@의 일반 구성원으로 변경할까요?</string>
+	<key>group.member.menu</key>
+	<string>구성원 작업</string>
+	<key>group.member.removeConfirm.body</key>
+	<string>새 초대를 받아야만 다시 들어올 수 있습니다.</string>
+	<key>group.member.removeConfirm.confirm</key>
+	<string>제외</string>
+	<key>group.member.removeConfirm.title</key>
+	<string>%1$@ 님을 %2$@에서 제외할까요?</string>
+	<key>group.member.this</key>
+	<string>이 구성원</string>
+	<key>group.members.loadingAll</key>
+	<string>모든 구성원 불러오는 중… %1$lld / %2$lld</string>
+	<key>group.members.noResults</key>
+	<string>구성원을 찾을 수 없음</string>
+	<key>group.members.pageError</key>
+	<string>구성원을 더 불러오지 못했습니다.</string>
+	<key>group.members.search</key>
+	<string>구성원 검색</string>
+	<key>group.members.section.admins</key>
+	<string>관리자</string>
+	<key>group.members.section.members</key>
+	<string>구성원</string>
+	<key>group.members.section.owner</key>
+	<string>소유자</string>
+	<key>group.members.title</key>
+	<string>구성원</string>
+	<key>group.message.delete</key>
+	<string>`{group_id, post_id}` → `{state: committed, log_seq}` (assumed, Q10)</string>
+	<key>group.notice.hostIp.body</key>
+	<string>그룹 노드(%1$@)는 내 네트워크 주소를 볼 수 있습니다. 메시지는 계속 종단 간 암호화됩니다.</string>
+	<key>group.notice.hostIp.ok</key>
+	<string>확인</string>
+	<key>group.notice.hostIp.title</key>
+	<string>이 그룹의 노드 정보</string>
+	<key>group.push.all</key>
+	<string>모든 메시지</string>
+	<key>group.push.failed</key>
+	<string>알림 설정을 변경하지 못했습니다. 다시 시도하세요.</string>
+	<key>group.push.help</key>
+	<string>이 설정은 이 기기에만 적용됩니다.</string>
+	<key>group.push.mentionsReplies</key>
+	<string>멘션 및 답장</string>
+	<key>group.push.none</key>
+	<string>없음</string>
+	<key>group.push.saving</key>
+	<string>저장 중…</string>
+	<key>group.push.title</key>
+	<string>이 기기에서의 알림</string>
+	<key>group.readiness.syncing</key>
+	<string>참여 / 동기화 중…</string>
+	<key>group.requests.adding</key>
+	<string>그룹에 추가 중…</string>
+	<key>group.requests.approvalOff</key>
+	<string>승인이 꺼져 있습니다. 링크가 있는 사람은 요청 없이 바로 참여합니다.</string>
+	<key>group.requests.approve</key>
+	<string>승인</string>
+	<key>group.requests.approveConfirm.body</key>
+	<string>새 메시지를 읽고 구성원 목록을 볼 수 있게 됩니다.</string>
+	<key>group.requests.approveConfirm.confirm</key>
+	<string>승인</string>
+	<key>group.requests.approveConfirm.title</key>
+	<string>%1$@ 님의 %2$@ 참여를 승인할까요?</string>
+	<key>group.requests.approving</key>
+	<string>승인 중…</string>
+	<key>group.requests.decline</key>
+	<string>거절</string>
+	<key>group.requests.declineConfirm.body</key>
+	<string>상대방에게는 알림이 가지 않습니다. 요청은 나에게 숨겨지며 %@에 만료됩니다.</string>
+	<key>group.requests.declineConfirm.confirm</key>
+	<string>거절</string>
+	<key>group.requests.declineConfirm.title</key>
+	<string>%@ 님의 요청을 거절할까요?</string>
+	<key>group.requests.declining</key>
+	<string>거절 중…</string>
+	<key>group.requests.empty</key>
+	<string>대기 중인 요청 없음</string>
+	<key>group.requests.entryMore</key>
+	<string>참여 요청 %lld개 초과</string>
+	<key>group.requests.expired</key>
+	<string>만료됨</string>
+	<key>group.requests.expires</key>
+	<string>%@ 만료</string>
+	<key>group.requests.loadError</key>
+	<string>요청을 불러오지 못했습니다.</string>
+	<key>group.requests.pageError</key>
+	<string>요청을 더 불러오지 못했습니다.</string>
+	<key>group.requests.requested</key>
+	<string>%@ 요청함</string>
+	<key>group.requests.retry</key>
+	<string>다시 시도</string>
+	<key>group.requests.title</key>
+	<string>참여 요청</string>
+	<key>group.restore.connecting</key>
+	<string>연결 중…</string>
+	<key>group.restore.contentRestored</key>
+	<string>콘텐츠 복원됨 — 이 기기를 승인하세요</string>
+	<key>group.restore.joined</key>
+	<string>참여함</string>
+	<key>group.restore.joining</key>
+	<string>승인 대기 중 / 참여 중…</string>
+	<key>group.restore.needNewInvite</key>
+	<string>계정 온라인 — 그룹에 새 초대가 필요합니다</string>
+	<key>group.restore.ownerUnavailable</key>
+	<string>소유자 권한을 사용할 수 없음 — 그룹을 다시 만드세요</string>
+	<key>group.settings.approval</key>
+	<string>새 구성원 참여 시 승인 필요</string>
+	<key>group.settings.approvalOffConfirm.body</key>
+	<string>초대 링크가 있는 사람은 누구나 관리자 승인 없이 참여할 수 있게 됩니다. 참여는 구성원의 기기나 에이전트가 온라인일 때만 완료됩니다.</string>
+	<key>group.settings.approvalOffConfirm.confirm</key>
+	<string>끄기</string>
+	<key>group.settings.approvalOffConfirm.title</key>
+	<string>승인을 끌까요?</string>
+	<key>group.settings.name</key>
+	<string>그룹 이름</string>
+	<key>group.settings.save</key>
+	<string>저장</string>
+	<key>group.settings.saving</key>
+	<string>저장 중…</string>
+	<key>group.settings.title</key>
+	<string>그룹 설정</string>
+	<key>group.transfer.confirm.action</key>
+	<string>소유권 이전</string>
+	<key>group.transfer.confirm.body</key>
+	<string>나는 관리자가 됩니다. %@ 님이 소유자가 되며 그룹을 해산할 수 있습니다.</string>
+	<key>group.transfer.confirm.title</key>
+	<string>소유권을 이전할까요?</string>
+	<key>group.transfer.empty</key>
+	<string>소유권을 이전할 수 있는 구성원이 없습니다.</string>
+	<key>group.transfer.retry</key>
+	<string>계속 진행 중 — 탭하여 다시 시도</string>
+	<key>group.transfer.subtitle</key>
+	<string>새 그룹 소유자가 될 활성 구성원을 선택하세요.</string>
+	<key>group.transfer.title</key>
+	<string>소유권 이전</string>
+	<key>group.warning.hostIpVisible</key>
+	<string>그룹 노드(%1$@)는 내 네트워크 주소를 볼 수 있습니다.</string>
+</dict>
+</plist>

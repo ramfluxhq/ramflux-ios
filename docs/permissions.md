@@ -25,9 +25,12 @@ acceptance, not which Settings page was displayed.
 Foreground refresh reads changes made there. The settings list includes unavailable
 incoming-call support, current microphone status, picker/file access that needs no
 permission, and system background refresh restrictions. Microphone requests remain
-unavailable until voice media exists. Attachment transfer and pairing are currently
-unavailable, so those features do not request camera, photo-library or file access;
-the local intent APIs are ready for their future integration. No broad photo-library,
+unavailable until voice media exists (request R28). The chat requests the camera through
+this flow only when the user takes a photo for a message, and add-only Photos access only
+when the user saves an image; the system photo and file pickers need no permission. Linking
+a device from this phone shows a code and never scans one (joining is request R32), so
+pairing requests nothing. Incoming calls use CallKit, which needs no permission; the
+integration stays inert while the call media engine refuses. No broad photo-library,
 storage, contacts, location, Bluetooth, calendar, tracking or local-network grant exists.
 
 The app declares only camera, microphone and add-only Photos usage descriptions,
@@ -61,3 +64,43 @@ On fresh simulators the public Settings routes can open the Settings root instea
 of the app page. The denied screen provides the manual Settings > Apps > Ramflux
 path in English and Simplified Chinese and scrolls for larger text. Cold navigation
 to the app and notification pages still requires physical-device verification.
+
+## Message notifications (beta flow 11)
+
+`MessageNotifier` (AppData) posts local notifications for messages that arrive while the app is not
+active and the process and core are alive. It is one more observer on the shared event source: on every
+invalidation it reads the first `conversation.directory` page (100 rows) and compares unread counts with
+its previous read. The first read after following an account is only a baseline; muted conversations
+neither notify nor count. The app follows the active unlocked account (a locked session stops it; the
+privacy shield of an inactive scene does not) and tells it whether the scene is active.
+
+- Content is the catalog's generic "New message" (`notification.message.title`), with no message text, no
+  sender, no conversation title and no conversation id. There is one notification per account: its request
+  id is the fixed slot `ramflux.message.local.<n>` (`AccountSlots` numbers the accounts on this phone), so a
+  later message replaces the earlier notification, and its category is `RF_MESSAGE`. The slot id in
+  `userInfo` is mapped back to the account in memory; after the process ends a tap opens the app only. A
+  pushed message notification (see `docs/push.md`) removes the local slot before it is shown.
+- A tap sends `AppShellAction.openWhenReady(nil, account:)`: the shell shows that account's chat list
+  once that account is active and unlocked and the privacy shield is down, so a locked or concealed
+  session shows unlock first, and another account becoming active drops the route.
+- Notifications are not presented while the app is active; becoming active removes delivered ones.
+- The badge is the unread total of the loaded rows (the first directory page, without muted rows).
+  Limitation: the directory is ordered by conversation id, not activity, and the SDK has no account-wide
+  unread total, so detection and the badge cover only those rows.
+- Authorisation stays with the existing permission flow. `NativeMessageNotificationCenter` never
+  requests it; it posts only when alerts are allowed and sets the badge only when badges are allowed.
+- Limitation: entering the background shuts the core down to release the database writer
+  (`PhoneLifecycle`), so nothing is observed there. In practice local notifications cover the inactive
+  scene (Notification Centre or Control Centre over the app, the app switcher, an incoming system
+  alert); delivery to a backgrounded or terminated app needs the push work below.
+
+### Background delivery
+
+The node sends an APNs alert push with `mutable-content` and a generic localization key when a delivery is
+queued for an offline device (payload contract: `docs/push.md`). A notification service extension
+(`RamfluxNotificationService`) shows the fixed generic text of the wake's class; it shares the SDK data root (App
+Group container) and the Keychain access group with the app, as `docs/bridge.md` describes. The core's wake-fetch
+entry point can fetch the named deliveries from the extension without decrypting them; showing, suppressing and
+clearing by decrypted state, the call wake path (PushKit and CallKit) and the token and route registration are
+later tasks of the push work and are not part of the app yet. Until then `registerForRemoteNotifications` runs
+after authorisation and nothing registers the token with the node.

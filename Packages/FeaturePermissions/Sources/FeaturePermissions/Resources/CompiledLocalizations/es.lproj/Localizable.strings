@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>background</key>
+	<string>Entrega en segundo plano</string>
+	<key>background.detail</key>
+	<string>Las notificaciones remotas son el único modo en segundo plano. Esta fila refleja las restricciones de actualización en segundo plano del sistema.</string>
+	<key>camera</key>
+	<string>Cámara</string>
+	<key>camera.detail</key>
+	<string>Se pide solo al hacer una videollamada 1 a 1, tomar una foto o escanear un código QR.</string>
+	<key>camera.needed</key>
+	<string>Hace falta acceso a la cámara</string>
+	<key>camera.scope</key>
+	<string>La cámara solo funciona mientras la cámara o el escáner están abiertos.</string>
+	<key>camera.title</key>
+	<string>¿Permitir el acceso a la cámara?</string>
+	<key>camera.why</key>
+	<string>Usa la cámara para hacer una foto o escanear un código QR.</string>
+	<key>camera.without</key>
+	<string>Cuando esas funciones estén disponibles, puedes escribir un código de vinculación a mano o elegir una foto con el selector del sistema.</string>
+	<key>cancel</key>
+	<string>Cancelar</string>
+	<key>continue</key>
+	<string>Continuar</string>
+	<key>denied</key>
+	<string>Este permiso no está disponible o está desactivado. Ramflux no volverá a pedirlo automáticamente. Si Ajustes se abre en su página principal, ve a Ajustes › Apps › Ramflux y selecciona el permiso que quieres cambiar.</string>
+	<key>files</key>
+	<string>Archivos y almacenamiento</string>
+	<key>files.detail</key>
+	<string>Los selectores y exportadores de documentos del sistema no necesitan permiso de almacenamiento. No se pide acceso amplio al almacenamiento.</string>
+	<key>incomingCalls</key>
+	<string>Pantalla de llamadas entrantes</string>
+	<key>incomingCalls.detail</key>
+	<string>Las llamadas entrantes de voz y vídeo 1 a 1 usan la pantalla de llamada del sistema, que no necesita permisos.</string>
+	<key>intro</key>
+	<string>El estado de los permisos se queda en este dispositivo. Nunca se sincroniza ni se envía al nodo. Se actualiza al volver a Ramflux.</string>
+	<key>loading</key>
+	<string>Leyendo los permisos del sistema</string>
+	<key>microphone</key>
+	<string>Micrófono</string>
+	<key>microphone.detail</key>
+	<string>Se usa en llamadas de voz y vídeo 1 a 1. El permiso del micrófono se pide solo al iniciar o responder una llamada.</string>
+	<key>microphone.needed</key>
+	<string>Hace falta acceso al micrófono</string>
+	<key>microphone.scope</key>
+	<string>Solo se usa durante una llamada y se detiene al terminarla.</string>
+	<key>microphone.title</key>
+	<string>¿Permitir el acceso al micrófono?</string>
+	<key>microphone.why</key>
+	<string>El micrófono permite que la otra persona te oiga en una llamada de voz.</string>
+	<key>microphone.without</key>
+	<string>La mensajería y el historial de llamadas siguen funcionando sin acceso al micrófono.</string>
+	<key>notNow</key>
+	<string>Ahora no</string>
+	<key>notifications</key>
+	<string>Notificaciones</string>
+	<key>notifications.detail</key>
+	<string>Solo alertas genéricas: sin remitente ni contenido del mensaje. Limitado significa entrega provisional o silenciosa.</string>
+	<key>notifications.needed</key>
+	<string>Las notificaciones están desactivadas</string>
+	<key>notifications.off</key>
+	<string>Las notificaciones están desactivadas. No recibirás avisos de mensajes nuevos.</string>
+	<key>notifications.scope</key>
+	<string>Una alerta solo dice «Mensaje nuevo», sin remitente ni contenido.</string>
+	<key>notifications.title</key>
+	<string>¿Activar notificaciones?</string>
+	<key>notifications.why</key>
+	<string>Las notificaciones te avisan de mensajes nuevos y llamadas.</string>
+	<key>notifications.without</key>
+	<string>Sin notificaciones, los mensajes llegan mientras Ramflux está abierto, pero sin alerta.</string>
+	<key>openSettings</key>
+	<string>Abrir Ajustes</string>
+	<key>photoAdd</key>
+	<string>Guardar en Fotos</string>
+	<key>photoAdd.detail</key>
+	<string>Acceso solo para añadir. Elegir una foto no requiere acceso a la fototeca.</string>
+	<key>photoAdd.needed</key>
+	<string>No se puede guardar en Fotos</string>
+	<key>photoAdd.scope</key>
+	<string>Solo añadir: Ramflux no puede ver tu fototeca.</string>
+	<key>photoAdd.title</key>
+	<string>¿Guardar la imagen en Fotos?</string>
+	<key>photoAdd.why</key>
+	<string>Añade la imagen que elegiste a tu fototeca.</string>
+	<key>photoAdd.without</key>
+	<string>La imagen se queda en el chat. Cuando compartir esté disponible, también puedes guardarla en Archivos.</string>
+	<key>photoPicker</key>
+	<string>Elegir una foto</string>
+	<key>photoPicker.detail</key>
+	<string>El selector de fotos del sistema da acceso solo a los elementos que seleccionas, sin permiso para toda la fototeca.</string>
+	<key>promptBoundary</key>
+	<string>Continuar abre la solicitud de permiso del sistema. Ahora no no pide ningún permiso.</string>
+	<key>status.allowed</key>
+	<string>Permitido</string>
+	<key>status.denied</key>
+	<string>Denegado</string>
+	<key>status.limited</key>
+	<string>Limitado</string>
+	<key>status.notAsked</key>
+	<string>No solicitado</string>
+	<key>status.notRequired</key>
+	<string>No se necesita permiso</string>
+	<key>status.restricted</key>
+	<string>Limitado por el sistema</string>
+	<key>status.unavailable</key>
+	<string>No disponible</string>
+	<key>title</key>
+	<string>Permisos</string>
+</dict>
+</plist>

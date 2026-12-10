@@ -2,28 +2,108 @@
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
 import AppData
+
+/// State for the `device.pair.join` ("Link to existing account") onboarding step.
+/// Raw invitation secrets and account codes are never stored here once parsed/submitted.
+public struct LinkJoinState: Equatable, Sendable {
+    public enum Step: Equatable, Sendable {
+        case enterInvitation
+        case setAccountCode
+        case joining
+        case compare(PairingProgress)
+        case waiting(PairingProgress)
+        case failed(PairingProgress?)
+    }
+    public var step: Step = .enterInvitation
+    public var deviceName: String = NativePairingRepository.defaultDeviceLabel()
+    public var invitationCode = ""
+    public init() {}
+    public var operation: PairingOperation? {
+        switch step {
+        case .compare(let progress), .waiting(let progress): progress.operation
+        default: nil
+        }
+    }
+}
+
 public struct OnboardingState: Equatable, Sendable {
-    public var stage: OnboardingStage = .welcome
+    public var stage: OnboardingStage = .connection
+    public var link = LinkJoinState()
     public var name = ""
     public var address = ""
     public var recoveryAccount = ""
     public var normalized: NodeAddress?
     public var nodes: [NodeRecord] = []
+    /// The node list has been read at least once; until then no "no node" card is drawn.
+    public var nodesLoaded = false
     public var selectedNodeID: String?
     public var expectedNodeKey = ""
+    /// The nodes this build offers (`builtin-nodes.json`) that are not on the device yet.
+    public var builtinNodes: [BuiltinNode] = BuiltinNodes.bundled
+    /// The operator key of the built-in node being checked; it becomes the expected key when its identity arrives.
+    public var builtinPin: String?
+    public var offeredBuiltinNodes: [BuiltinNode] { builtinNodes.filter { node in !nodes.contains { $0.origin == node.address } } }
     public var candidate: NodeRecord?
     public var visibleNodeFingerprint: String? { reviewedNode == candidate && canReviewFingerprint ? candidate?.fingerprint : nil }
     public var reviewedNode: NodeRecord?
     public var canReviewFingerprint: Bool { candidate?.publicKey != nil && !expectedNodeKey.isEmpty && expectedNodeKey == candidate?.publicKey }
+    /// The node this device already pinned under the candidate's id, when the key is the one just discovered.
+    public var pinnedCandidate: NodeRecord? {
+        guard let candidate else { return nil }
+        return nodes.first { $0.id == candidate.id && $0.isConfirmed && !$0.keyChanged && $0.publicKey != nil && $0.publicKey == candidate.publicKey }
+    }
+    /// The node was pinned with another key (the SDK's warning on the discovery or on the listed node, or the stored pin
+    /// differs): only an operator key moves on.
+    public var candidateKeyChanged: Bool {
+        guard let candidate else { return false }
+        if candidate.keyChanged || nodes.contains(where: { $0.id == candidate.id && $0.keyChanged }) { return true }
+        return nodes.contains { $0.id == candidate.id && $0.isConfirmed && $0.publicKey != nil && $0.publicKey != candidate.publicKey }
+    }
+    /// An equal or stronger pin with the same key already exists: nothing to trust again.
+    public var candidateAlreadyTrusted: Bool { !candidateKeyChanged && pinnedCandidate != nil }
     public var busy = false
     public var failure: AppFailure?
     public var metadata: CeremonyMetadata?
     public var displayID: UUID?
     public var positions: [Int] = []
-    public var anchorChecked = false
     public var unlockingSavedAccount = false
     public var creatingAccount = false
     public var confirmationConsumed = false
     public var completedAccount: AccountRecord?
-    public init(stage: OnboardingStage = .welcome) { self.stage = stage }
+    /// The completion step is following the SDK's networking state until it reports live.
+    public var watchingNetwork = false
+    /// The device unlock information (MOB-A07) is shown over the current step.
+    public var showingUnlockInfo = false
+    /// The display name of an account held on this phone being unlocked (from `account.list`); the unlock step
+    /// then shows this name instead of the account id field.
+    public var knownAccountName: String?
+    /// The confirmation for removing that account from this phone (`account.remove_local`) is shown.
+    public var confirmingForget = false
+    /// The recovery of the locked account is shown inside the app lock cover: `recoveryAccount` is that account and
+    /// cannot change, and the flow offers no other onboarding entry (no backup restore, no account picker).
+    public var recoversLockedAccount = false
+    /// The recovery of an account restored from a backup on this phone whose networking is pending: `recoveryAccount` is that
+    /// account and cannot change, as in the lock cover, but it is an ordinary page outside the cover.
+    public var recoversRestoredAccount = false
+    /// The account being recovered is fixed by the host: no id field and no other onboarding entry.
+    public var recoveryAccountFixed: Bool { recoversLockedAccount || recoversRestoredAccount }
+    public init(stage: OnboardingStage = .connection) { self.stage = stage }
+    /// The unlock step for an account this device knows: it asks only for the account code.
+    public static func unlockKnown(account: String, name: String) -> OnboardingState {
+        var state = OnboardingState(stage: .localUnlock)
+        state.unlockingSavedAccount = true; state.recoveryAccount = account; state.knownAccountName = name
+        return state
+    }
+    /// The recovery step for the locked account `account`, bound to that account only.
+    public static func recoverLockedAccount(_ account: String, name: String = "") -> OnboardingState {
+        var state = OnboardingState(stage: .recover)
+        state.recoveryAccount = account; state.recoversLockedAccount = true; state.knownAccountName = name
+        return state
+    }
+    /// The recovery step for `account`, restored from a backup on this phone and waiting for its node, bound to that account only.
+    public static func recoverRestoredAccount(_ account: String, name: String = "") -> OnboardingState {
+        var state = OnboardingState(stage: .recover)
+        state.recoveryAccount = account; state.recoversRestoredAccount = true; state.knownAccountName = name
+        return state
+    }
 }

@@ -10,10 +10,34 @@
             "value": "Calls"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamadas"
           }
         }
       }
@@ -26,10 +50,34 @@
             "value": "Call history"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話履歴"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話記錄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 기록"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial de llamadas"
           }
         }
       }
@@ -42,10 +90,34 @@
             "value": "No call records"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話記録はありません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂无通话记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有通話記錄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 기록이 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay registros de llamadas"
           }
         }
       }
@@ -58,10 +130,34 @@
             "value": "Call records from this account will appear here."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントの通話記録がここに表示されます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此账户的通话记录将在这里显示。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳號的通話記錄會顯示在這裡。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정의 통화 기록이 여기에 표시됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí aparecerán los registros de llamadas de esta cuenta."
           }
         }
       }
@@ -74,10 +170,34 @@
             "value": "Loading calls"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を読み込み中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在加载通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화를 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando llamadas"
           }
         }
       }
@@ -90,10 +210,34 @@
             "value": "Refresh"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로 고침"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar"
           }
         }
       }
@@ -106,10 +250,34 @@
             "value": "Filter call history"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話履歴を絞り込む"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "筛选通话记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "篩選通話記錄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 기록 필터링"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrar historial de llamadas"
           }
         }
       }
@@ -123,10 +291,34 @@
             "value": "Outgoing call · ringing"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発信中・呼び出し中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在呼叫 · 响铃中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撥出 · 響鈴中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "발신 통화 · 신호 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada saliente · sonando"
           }
         }
       }
@@ -139,10 +331,34 @@
             "value": "Incoming call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "着信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來電"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수신 통화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada entrante"
           }
         }
       }
@@ -156,10 +372,34 @@
             "value": "Signaling is connecting"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリングに接続中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在建立信令连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在建立訊令連線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신호 연결 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando la señalización"
           }
         }
       }
@@ -173,10 +413,34 @@
             "value": "Signaling is active"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリングは有効です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "信令连接已建立"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊令連線已建立"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신호 활성"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Señalización activa"
           }
         }
       }
@@ -189,10 +453,34 @@
             "value": "Call ended"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話終了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话已结束"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話已結束"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 종료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada terminada"
           }
         }
       }
@@ -205,10 +493,34 @@
             "value": "Call status unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話の状態を取得できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话状态不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得通話狀態"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 상태를 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de la llamada no disponible"
           }
         }
       }
@@ -222,10 +534,34 @@
             "value": "Incoming"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "着信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "呼入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來電"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수신"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrante"
           }
         }
       }
@@ -239,10 +575,34 @@
             "value": "Outgoing"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "呼出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撥出"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "발신"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saliente"
           }
         }
       }
@@ -255,10 +615,34 @@
             "value": "Start voice call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声通話を開始"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "发起语音通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撥打語音通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 통화 시작"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar llamada de voz"
           }
         }
       }
@@ -271,10 +655,116 @@
             "value": "Answer"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応答"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接聽"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응답"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder"
+          }
+        }
+      }
+    },
+    "calls.answer.audioOnly": {
+      "comment": "Button that accepts an incoming video call with audio only.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept audio only"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声のみで応答"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅语音接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅語音接聽"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성으로만 응답"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar solo audio"
+          }
+        }
+      }
+    },
+    "calls.answer.video": {
+      "comment": "Button that accepts an incoming video call with local video enabled.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept with video"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオで応答"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視訊接聽"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상으로 응답"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar con video"
           }
         }
       }
@@ -288,10 +778,34 @@
             "value": "Decline call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "拒绝来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒接來電"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 거절"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar llamada"
           }
         }
       }
@@ -304,10 +818,34 @@
             "value": "End call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を終了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "结束通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 종료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalizar llamada"
           }
         }
       }
@@ -320,10 +858,34 @@
             "value": "Microphone access"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクへのアクセス"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "麦克风权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 접근"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso al micrófono"
           }
         }
       }
@@ -337,10 +899,34 @@
             "value": "Not requested"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未リクエスト"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "尚未请求"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未要求"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청하지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No solicitado"
           }
         }
       }
@@ -354,10 +940,34 @@
             "value": "Allowed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已允许"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允許"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitido"
           }
         }
       }
@@ -371,10 +981,34 @@
             "value": "Denied"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거부됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denegado"
           }
         }
       }
@@ -387,10 +1021,34 @@
             "value": "Permission status unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "権限の状態を取得できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "权限状态不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得權限狀態"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "권한 상태를 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado del permiso no disponible"
           }
         }
       }
@@ -403,10 +1061,34 @@
             "value": "System permissions"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムの権限"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "系统权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 권한"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permisos del sistema"
           }
         }
       }
@@ -419,10 +1101,34 @@
             "value": "Open iOS Settings"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS の設定を開く"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "打开 iOS 设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 iOS 設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 설정 열기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes de iOS"
           }
         }
       }
@@ -435,10 +1141,34 @@
             "value": "Microphone access is managed in iOS Settings. This screen reads the current permission without requesting access."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクへのアクセスは iOS の設定で管理します。この画面では、アクセスを要求せずに現在の権限を表示します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "麦克风权限由 iOS 设置管理。此页面仅查看当前权限，不会请求访问。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風權限由 iOS 設定管理。此頁面僅讀取目前的權限狀態，不會要求存取權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 접근은 iOS 설정에서 관리합니다. 이 화면은 접근을 요청하지 않고 현재 권한만 읽습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acceso al micrófono se gestiona en Ajustes de iOS. Esta pantalla lee el permiso actual sin pedir acceso."
           }
         }
       }
@@ -451,10 +1181,34 @@
             "value": "Mute microphone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクをミュート"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "麦克风静音"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風靜音"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 끄기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenciar micrófono"
           }
         }
       }
@@ -468,10 +1222,34 @@
             "value": "Speaker"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スピーカー"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "扬声器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喇叭"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스피커"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altavoz"
           }
         }
       }
@@ -485,10 +1263,34 @@
             "value": "Share screen"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面を共有"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "共享屏幕"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享螢幕"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 공유"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir pantalla"
           }
         }
       }
@@ -502,10 +1304,34 @@
             "value": "Peer account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手のアカウント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "对方账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對方帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상대 계정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta del otro"
           }
         }
       }
@@ -519,10 +1345,34 @@
             "value": "Call ID"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話 ID"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通话 ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話 ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID de llamada"
           }
         }
       }
@@ -536,10 +1386,34 @@
             "value": "Started"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "开始时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciada"
           }
         }
       }
@@ -553,10 +1427,34 @@
             "value": "Answered"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応答済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "接听时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接聽時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응답함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondida"
           }
         }
       }
@@ -570,10 +1468,34 @@
             "value": "Ended"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "结束时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종료됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalizada"
           }
         }
       }
@@ -587,10 +1509,34 @@
             "value": "End reason"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了の理由"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "结束原因"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束原因"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종료 사유"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motivo de finalización"
           }
         }
       }
@@ -604,10 +1550,34 @@
             "value": "This device’s failure"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスでの障害"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备上的故障"
+            "value": "本设备上的故障"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置發生故障"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기의 오류"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error en este dispositivo"
           }
         }
       }
@@ -621,10 +1591,34 @@
             "value": "Peer-reported failure"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手側が報告した障害"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "对方报告的故障"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對方回報故障"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상대방이 보고한 오류"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error notificado por el otro extremo"
           }
         }
       }
@@ -638,10 +1632,34 @@
             "value": "Declined"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazada"
           }
         }
       }
@@ -655,10 +1673,34 @@
             "value": "Completed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completada"
           }
         }
       }
@@ -672,10 +1714,34 @@
             "value": "Cancelled"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "발신자가 취소함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelada"
           }
         }
       }
@@ -689,10 +1755,34 @@
             "value": "Missed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不在着信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未接"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부재중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perdida"
           }
         }
       }
@@ -706,10 +1796,34 @@
             "value": "Busy"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話し中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "忙线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忙線中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocupado"
           }
         }
       }
@@ -723,10 +1837,34 @@
             "value": "No answer"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応答なし"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无人接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無人接聽"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응답 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin respuesta"
           }
         }
       }
@@ -740,10 +1878,34 @@
             "value": "Failed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실패"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fallida"
           }
         }
       }
@@ -757,10 +1919,34 @@
             "value": "Answered on another device"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のデバイスで応答済み"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已在其他设备接听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在其他裝置接聽"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 기기에서 응답함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respondida en otro dispositivo"
           }
         }
       }
@@ -774,10 +1960,34 @@
             "value": "Reason unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "理由を取得できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "原因不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得原因"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사유를 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motivo no disponible"
           }
         }
       }
@@ -791,10 +2001,34 @@
             "value": "Current identity authority is unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の ID 認証機関を利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "当前身份授权不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前的身分授權機構無法使用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 신원 기관을 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La autoridad de identidad actual no está disponible"
           }
         }
       }
@@ -808,27 +2042,75 @@
             "value": "Identity authority refused the call"
           }
         },
-        "zh-CN": {
+        "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "身份授权拒绝了通话"
-          }
-        }
-      }
-    },
-    "calls.relay_unavailable": {
-      "comment": "Call end reason: the voice relay server was unavailable.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voice relay unavailable"
+            "value": "ID 認証機関が通話を拒否しました"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "语音中继不可用"
+            "value": "身份授权拒绝了通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身分授權機構拒絕了通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신원 기관이 통화를 거부함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La autoridad de identidad rechazó la llamada"
+          }
+        }
+      }
+    },
+    "calls.relay_unavailable": {
+      "comment": "Call failure reason: the call relay server was unavailable.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not connect through the call relay. Check your network or try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar a través del relé de llamadas. Comprueba tu red o vuelve a intentarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話リレーに接続できませんでした。ネットワークを確認して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 중계 서버에 연결할 수 없습니다. 네트워크를 확인하거나 다시 시도하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法通过通话中继连接。请检查网络后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法透過通話中繼連線。請檢查網路後重試。"
           }
         }
       }
@@ -842,27 +2124,75 @@
             "value": "Media authorization expired"
           }
         },
-        "zh-CN": {
+        "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "媒体授权已到期"
-          }
-        }
-      }
-    },
-    "calls.daemon_restarted": {
-      "comment": "Call end reason: the account service restarted.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The account service restarted"
+            "value": "メディアの認可の有効期限が切れました"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "账户服务已重启"
+            "value": "媒体授权已到期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "媒體授權已過期"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미디어 승인이 만료됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La autorización de medios ha caducado"
+          }
+        }
+      }
+    },
+    "calls.daemon_restarted": {
+      "comment": "Reason shown for a call that ended because the account restarted.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題が発生しました。もう一度お試しください。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出了点问题，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生問題，請再試一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 발생했습니다. 다시 시도하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo salió mal. Inténtalo de nuevo."
           }
         }
       }
@@ -876,10 +2206,34 @@
             "value": "Signaling unavailable"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリングを利用できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "信令不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訊令無法使用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신호 서비스를 사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Señalización no disponible"
           }
         }
       }
@@ -892,10 +2246,34 @@
             "value": "Last confirmed call status. Refresh before applying an action."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後に確認された通話の状態です。操作を行う前に更新してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "这是上次已确认的通话状态。执行操作前请刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是上次確認的通話狀態。執行操作前請先重新整理。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막으로 확인된 통화 상태입니다. 동작을 적용하기 전에 새로 고치세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último estado de llamada confirmado. Actualiza antes de aplicar una acción."
           }
         }
       }
@@ -909,30 +2287,78 @@
             "value": "A signaling action is unresolved"
           }
         },
-        "zh-CN": {
+        "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "信令操作的结果尚未确认"
-          }
-        }
-      }
-    },
-    "calls.reconcile": {
-      "comment": "Button that checks the result of a call action whose outcome is unknown.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reconcile original signaling action"
+            "value": "未解決のシグナリング操作があります"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "核实原始信令操作"
+            "value": "信令操作的结果尚未确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有訊令操作的結果尚未確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "해결되지 않은 신호 동작이 있습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una acción de señalización sin resolver"
           }
         }
       }
+    },
+    "calls.reconcile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check pending action"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留中の操作を確認"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查待处理操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢查待處理操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중인 작업 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar acción pendiente"
+          }
+        }
+      },
+      "comment": "Button that checks the result of a call action whose outcome is unknown."
     },
     "calls.review": {
       "comment": "Title of the confirmation for a call action.",
@@ -943,10 +2369,34 @@
             "value": "Review signaling action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリング操作を確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "审核信令操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核訊令操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신호 동작 검토"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar acción de señalización"
           }
         }
       }
@@ -960,10 +2410,34 @@
             "value": "Account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "账户"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta"
           }
         }
       }
@@ -977,10 +2451,34 @@
             "value": "Observed call version"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認した通話バージョン"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已观察到的通话版本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已觀察到的通話版本"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인한 통화 버전"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión de llamada observada"
           }
         }
       }
@@ -993,10 +2491,34 @@
             "value": "Confirm this call action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この通話操作を確定"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "确认此通话操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認此通話操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 통화 동작 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar esta acción de llamada"
           }
         }
       }
@@ -1010,10 +2532,34 @@
             "value": "Cancel"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
           }
         }
       }
@@ -1027,10 +2573,34 @@
             "value": "Applying signaling action"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シグナリング操作を適用中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在执行信令操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在執行訊令操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신호 동작 적용 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicando la acción de señalización"
           }
         }
       }
@@ -1043,10 +2613,34 @@
             "value": "Audio controls are unavailable on this phone. No microphone or speaker state is implied by signaling status."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンでは音声コントロールを利用できません。シグナリングの状態から、マイクやスピーカーの状態は分かりません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此手机上的音频控制不可用。信令状态不表示麦克风或扬声器已启用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機上的音訊控制無法使用。訊令狀態並不表示麥克風或喇叭已啟用。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서는 오디오 제어를 사용할 수 없습니다. 신호 상태로는 마이크나 스피커 상태를 알 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los controles de audio no están disponibles en este teléfono. El estado de señalización no indica el estado del micrófono ni del altavoz."
           }
         }
       }
@@ -1060,10 +2654,34 @@
             "value": "Voice call"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声通話"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "语音通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 통화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada de voz"
           }
         }
       }
@@ -1074,13 +2692,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conversation"
+            "value": "Chat"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャット"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "会话"
+            "value": "聊天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
           }
         }
       }
@@ -1094,10 +2736,34 @@
             "value": "Duration"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話時間"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "时长"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時長"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "길이"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración"
           }
         }
       }
@@ -1123,6 +2789,18 @@
             }
           }
         },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 秒"
+                }
+              }
+            }
+          }
+        },
         "zh-CN": {
           "variations": {
             "plural": {
@@ -1130,6 +2808,54 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld 秒"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 秒"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld초"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld segundo"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld segundos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld segundos"
                 }
               }
             }
@@ -1146,10 +2872,1510 @@
             "value": "%1$@ · %2$@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "calls.connectionLost.message": {
+      "comment": "Explains what happens while the call's connection is lost.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trying to reconnect. The call ends if the connection does not come back."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再接続しています。接続が戻らない場合、通話は終了します。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在尝试重新连接。如果连接无法恢复，通话将结束。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在嘗試重新連線。若連線無法恢復，通話將會結束。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 연결하는 중입니다. 연결이 돌아오지 않으면 통화가 종료됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intentando reconectar. La llamada terminará si la conexión no vuelve."
+          }
+        }
+      }
+    },
+    "calls.connectionLost.title": {
+      "comment": "Title of the notice shown while the call's connection is lost.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection lost"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続が切れました"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接已中断"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線中斷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 끊김"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión perdida"
+          }
+        }
+      }
+    },
+    "calls.control.camera": {
+      "comment": "Call control that turns the camera on.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラ"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摄像头"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相機"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara"
+          }
+        }
+      }
+    },
+    "calls.control.cameraOff": {
+      "comment": "Call control that turns the camera off.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera off"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラをオフ"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭摄像头"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉相機"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 끄기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara desactivada"
+          }
+        }
+      }
+    },
+    "calls.control.mute": {
+      "comment": "Call control that mutes the microphone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mute"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュート"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静音"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靜音"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음소거"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenciar"
+          }
+        }
+      }
+    },
+    "calls.control.speaker": {
+      "comment": "Call control that switches audio to the loudspeaker.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaker"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スピーカー"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扬声器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喇叭"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스피커"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altavoz"
+          }
+        }
+      }
+    },
+    "calls.control.switchCamera": {
+      "comment": "Call control that switches between the front and back camera.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flip"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切り替え"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻转"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻轉"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전환"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar"
+          }
+        }
+      }
+    },
+    "calls.control.unmute": {
+      "comment": "Call control that unmutes the microphone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unmute"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュート解除"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消静音"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消靜音"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음소거 해제"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar micrófono"
+          }
+        }
+      }
+    },
+    "calls.control.unsupported": {
+      "comment": "Accessibility hint on a call control this phone does not support.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not supported on this phone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンでは対応していません。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手机不支持。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機不支援。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서는 지원되지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No compatible en este teléfono."
+          }
+        }
+      }
+    },
+    "calls.failed.message": {
+      "comment": "Shown when a call failed and no reason is known.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The call could not be completed."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を完了できませんでした。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法完成此次通话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法完成此次通話。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화를 완료하지 못했습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La llamada no se pudo completar."
+          }
+        }
+      }
+    },
+    "calls.failed.title": {
+      "comment": "Title of the notice shown when a call failed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call failed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話に失敗しました"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通话失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 실패"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada fallida"
+          }
+        }
+      }
+    },
+    "calls.incoming.cannotAnswer": {
+      "comment": "Explains on an incoming call that this phone build cannot answer, but can decline.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This phone cannot answer calls in this build. You can decline the call or answer it on another device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドでは、このスマートフォンで通話に応答できません。通話を拒否するか、別のデバイスで応答してください。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手机版本无法接听通话。你可以拒绝来电，或在其他设备上接听。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機版本無法接聽通話。你可以拒接來電，或在其他裝置上接聽。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 빌드에서는 이 휴대폰으로 통화에 응답할 수 없습니다. 통화를 거절하거나 다른 기기에서 응답할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versión no puede responder llamadas en este teléfono. Puedes rechazar la llamada o responderla en otro dispositivo."
+          }
+        }
+      }
+    },
+    "calls.offline.message": {
+      "comment": "Explains that calls need a connection to the node.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calls need a connection to your node. Try again when you are back online."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話にはノードへの接続が必要です。オンラインに戻ってからもう一度お試しください。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通话需要连接到你的节点。恢复联网后请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話需要連線到你的節點。恢復連線後請再試一次。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화하려면 노드에 연결되어 있어야 합니다. 온라인 상태가 되면 다시 시도하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llamadas necesitan conexión con tu nodo. Inténtalo de nuevo cuando estés en línea."
+          }
+        }
+      }
+    },
+    "calls.offline.title": {
+      "comment": "Title shown when a call cannot be started because the phone is offline.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are offline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフラインです"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已离线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你目前離線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오프라인 상태입니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión"
+          }
+        }
+      }
+    },
+    "calls.permission.camera.message": {
+      "comment": "Explains why camera access is needed and where to allow it.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow camera access in Settings to share your video in calls."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話で映像を共有するには、設定でカメラへのアクセスを許可してください。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在设置中允许访问摄像头，以便在通话中共享视频。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在設定中允許存取相機，以便在通話中分享你的影像。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화에서 영상을 공유하려면 설정에서 카메라 접근을 허용하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite el acceso a la cámara en Ajustes para compartir tu vídeo en las llamadas."
+          }
+        }
+      }
+    },
+    "calls.permission.camera.title": {
+      "comment": "Title shown when camera access is needed for video in a call.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera access needed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラへのアクセスが必要です"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要摄像头权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要相機權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 접근이 필요함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace falta acceso a la cámara"
+          }
+        }
+      }
+    },
+    "calls.permission.microphone.message": {
+      "comment": "Explains why microphone access is needed and where to allow it.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow microphone access in Settings so the other person can hear you."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手に声が届くように、設定でマイクへのアクセスを許可してください。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在设置中允许访问麦克风，以便对方能听到你。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在設定中允許存取麥克風，對方才能聽到你的聲音。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상대방이 내 목소리를 들을 수 있도록 설정에서 마이크 접근을 허용하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite el acceso al micrófono en Ajustes para que la otra persona te oiga."
+          }
+        }
+      }
+    },
+    "calls.permission.microphone.title": {
+      "comment": "Title shown when microphone access is needed for a call.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone access needed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクへのアクセスが必要です"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要麦克风权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要麥克風權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 접근이 필요함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace falta acceso al micrófono"
+          }
+        }
+      }
+    },
+    "calls.permission.notNow": {
+      "comment": "Button that dismisses the permission notice without opening Settings.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今はしない"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時不要"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
+          }
+        }
+      }
+    },
+    "calls.row.detail": {
+      "comment": "Subtitle of a call history row. %1$@ is the direction (Incoming or Outgoing), %2$@ the outcome (for example Missed), %3$@ the duration or the start time. Keep or change the separators as natural for the language.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@・%3$@"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "calls.stage.connecting": {
+      "comment": "Call screen status after the call was answered, while it connects.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続中…"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在连接…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在連線…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando…"
+          }
+        }
+      }
+    },
+    "calls.stage.connectionLost": {
+      "comment": "Call screen status while the call's audio connection is lost.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnecting…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再接続中…"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重新连接…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重新連線…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 연결하는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconectando…"
+          }
+        }
+      }
+    },
+    "calls.stage.ended": {
+      "comment": "Call screen status after the call ended.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call ended"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話終了"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通话已结束"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話已結束"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 종료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada terminada"
+          }
+        }
+      }
+    },
+    "calls.stage.failed": {
+      "comment": "Call screen status after the call failed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call failed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話に失敗しました"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通话失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 실패"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada fallida"
+          }
+        }
+      }
+    },
+    "calls.stage.inCall": {
+      "comment": "Call screen status during a connected call when no duration is known.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In call"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話中"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通话中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En llamada"
+          }
+        }
+      }
+    },
+    "calls.stage.incoming": {
+      "comment": "Call screen title and status for a ringing incoming voice call.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incoming voice call"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声通話の着信"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音來電"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수신 음성 통화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada de voz entrante"
+          }
+        }
+      }
+    },
+    "calls.stage.outgoing": {
+      "comment": "Call screen status while the other person's phone is ringing.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calling…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "呼び出し中…"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在呼叫…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在撥號…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamando…"
+          }
+        }
+      }
+    },
+    "calls.start.video": {
+      "comment": "Button that would start a video call; shown disabled while video calls cannot be started.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video call"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオ通話"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視訊通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상 통화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videollamada"
+          }
+        }
+      }
+    },
+    "calls.start.voice": {
+      "comment": "Button that starts a voice call with the person in this conversation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice call"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声通話"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 통화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada de voz"
+          }
+        }
+      }
+    },
+    "calls.unavailable.message": {
+      "comment": "Explains that voice and video calls cannot be started or answered in this build, and what still works.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice and video calls are not available in this build. You can see your call history and decline or end calls."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドでは、音声通話とビデオ通話は利用できません。通話履歴の確認と、通話の拒否や終了は可能です。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本暂不支持语音和视频通话。你可以查看通话记录，并拒绝或结束通话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本尚不支援語音和視訊通話。你可以查看通話記錄，並拒接或結束通話。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 빌드에서는 음성 및 영상 통화를 사용할 수 없습니다. 통화 기록을 보고 통화를 거절하거나 종료할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llamadas de voz y vídeo no están disponibles en esta versión. Puedes ver tu historial de llamadas y rechazar o finalizar llamadas."
+          }
+        }
+      }
+    },
+    "calls.unavailable.title": {
+      "comment": "Title of the notice shown when this phone build cannot carry call audio or video.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calls are not available"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話は利用できません"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不支持通话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚不支援通話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화를 사용할 수 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llamadas no están disponibles"
+          }
+        }
+      }
+    },
+    "calls.video.unavailable": {
+      "comment": "Shown when a video call cannot be started.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video calls are not available yet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオ通話はまだ利用できません。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不支持视频通话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚不支援視訊通話。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상 통화는 아직 사용할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las videollamadas todavía no están disponibles."
+          }
+        }
+      }
+    },
+    "calls.wake.caller": {
+      "comment": "Caller name the system call screen shows for an incoming call before the app knows who is calling. It names no person; keep it generic.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux call"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux の通話"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 來電"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 통화"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada de Ramflux"
+          }
+        }
+      }
+    },
+    "calls.stage.incoming.video": {
+      "comment": "Stage label and header title for an incoming video call.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incoming video call"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videollamada entrante"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオ着信"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상 통화 수신"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频来电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視訊來電"
+          }
+        }
+      }
+    },
+    "calls.callAgain": {
+      "comment": "Primary action button to start a new call with the same contact after a call ends or fails.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamar de nuevo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度かける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 걸기"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新呼叫"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新呼叫"
+          }
+        }
+      }
+    },
+    "calls.done": {
+      "comment": "Secondary action button to return to call history after a call ends or fails.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
           }
         }
       }

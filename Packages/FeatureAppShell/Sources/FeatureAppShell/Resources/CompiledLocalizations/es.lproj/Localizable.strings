@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>account.add</key>
+	<string>Añadir cuenta</string>
+	<key>account.addAnother</key>
+	<string>Añadir otra cuenta</string>
+	<key>banner.accessibility.dismiss</key>
+	<string>Descartar</string>
+	<key>banner.accessibility.from</key>
+	<string>Mensaje nuevo de %@</string>
+	<key>banner.call</key>
+	<string>Llamada</string>
+	<key>banner.generic</key>
+	<string>Mensaje nuevo</string>
+	<key>banner.other</key>
+	<string>Mensaje nuevo</string>
+	<key>common.appName</key>
+	<string>Ramflux</string>
+	<key>common.nav.contacts</key>
+	<string>Contactos</string>
+	<key>common.nav.settings</key>
+	<string>Ajustes</string>
+	<key>common.nav.tasks</key>
+	<string>Tareas</string>
+	<key>common.perm.title</key>
+	<string>Permisos y acceso</string>
+	<key>common.tab.contacts</key>
+	<string>Contactos</string>
+	<key>settings.devices.title</key>
+	<string>Mis dispositivos</string>
+	<key>settings.more.hub.access.preview</key>
+	<string>Este dispositivo, los roles de grupo y esta acción</string>
+	<key>settings.more.hub.contacts.preview</key>
+	<string>Personas que has añadido</string>
+	<key>settings.more.hub.settings.preview</key>
+	<string>Cuenta, servicios y preferencias del dispositivo</string>
+	<key>settings.more.hub.tasks.preview</key>
+	<string>Ver tareas y elementos pendientes</string>
+	<key>settings.title</key>
+	<string>Ajustes</string>
+	<key>shell.accounts.backToAccounts</key>
+	<string>Volver a las cuentas</string>
+	<key>shell.accounts.current</key>
+	<string>Actual</string>
+	<key>shell.accounts.empty.message</key>
+	<string>Añade una cuenta para empezar.</string>
+	<key>shell.accounts.empty.title</key>
+	<string>No hay cuentas abiertas</string>
+	<key>shell.accounts.locked</key>
+	<string>Bloqueada</string>
+	<key>shell.accounts.preview</key>
+	<string>Cambiar la cuenta de este teléfono</string>
+	<key>shell.accounts.title</key>
+	<string>Cuentas</string>
+	<key>shell.accounts.yours</key>
+	<string>Tus cuentas</string>
+	<key>shell.appLock.code</key>
+	<string>Código de cuenta</string>
+	<key>shell.appLock.dismiss</key>
+	<string>Descartar</string>
+	<key>shell.appLock.exhausted.body</key>
+	<string>Esta cuenta está bloqueada en este dispositivo. Recupérala con su frase de recuperación y código de cuenta, o elimínala de este dispositivo.</string>
+	<key>shell.appLock.exhausted.title</key>
+	<string>Demasiados códigos de cuenta incorrectos</string>
+	<key>shell.appLock.helper</key>
+	<string>6 dígitos. Se comprueba solo en este dispositivo y nunca se envía a tu nodo.</string>
+	<key>shell.appLock.instructions</key>
+	<string>Introduce el código de esta cuenta.</string>
+	<key>shell.appLock.locked</key>
+	<string>Bloqueada</string>
+	<key>shell.appLock.phraseAccepted</key>
+	<string>Frase de recuperación aceptada. Podrás introducir el código de cuenta en %@.</string>
+	<key>shell.appLock.remove</key>
+	<string>Eliminar de este dispositivo</string>
+	<key>shell.appLock.remove.ack</key>
+	<string>Lo entiendo</string>
+	<key>shell.appLock.remove.body</key>
+	<string>Se perderá el historial local que no esté en una copia de seguridad. Esta acción no se puede deshacer. Más tarde puedes restaurar la cuenta desde una copia de seguridad y su frase de recuperación.</string>
+	<key>shell.appLock.remove.confirm</key>
+	<string>Eliminar</string>
+	<key>shell.appLock.remove.title</key>
+	<string>¿Eliminar esta cuenta de este dispositivo?</string>
+	<key>shell.appLock.restore</key>
+	<string>Recuperar con la frase de recuperación</string>
+	<key>shell.appLock.unlock</key>
+	<string>Desbloquear</string>
+	<key>shell.appLock.wait</key>
+	<string>Demasiados intentos. Vuelve a intentarlo en %@.</string>
+	<key>shell.appLock.wrongCode</key>
+	<string>El código de cuenta no es correcto.</string>
+	<key>shell.conversation.title</key>
+	<string>Chat</string>
+	<key>shell.loading.accountServices</key>
+	<string>Abriendo los servicios de cuenta</string>
+	<key>shell.locked.accessibility</key>
+	<string>Ramflux está bloqueada</string>
+	<key>shell.more.calls</key>
+	<string>Llamadas</string>
+	<key>shell.more.calls.preview</key>
+	<string>Historial de llamadas, llamadas de voz y videollamadas</string>
+	<key>shell.more.navigation</key>
+	<string>Editar navegación</string>
+	<key>shell.more.navigation.detail</key>
+	<string>Organizar accesos directos</string>
+	<key>shell.nav.add</key>
+	<string>Añadir acceso directo</string>
+	<key>shell.nav.core</key>
+	<string>Chats, Grupos y Agentes se pueden reordenar, pero no eliminar.</string>
+	<key>shell.nav.done</key>
+	<string>Listo</string>
+	<key>shell.nav.down</key>
+	<string>Bajar</string>
+	<key>shell.nav.lock</key>
+	<string>Bloqueado</string>
+	<key>shell.nav.note</key>
+	<string>Los cambios se aplican al momento · Cierra al terminar</string>
+	<key>shell.nav.remove</key>
+	<string>Quitar</string>
+	<key>shell.nav.restore</key>
+	<string>Restaurar valores predeterminados</string>
+	<key>shell.nav.title</key>
+	<string>Editar navegación móvil</string>
+	<key>shell.nav.up</key>
+	<string>Subir</string>
+	<key>shell.noAccount.title</key>
+	<string>Elige una cuenta o configura este teléfono cuando el proceso de incorporación esté disponible.</string>
+	<key>shell.notices.preview</key>
+	<string>Licencias de fuentes incluidas en esta app</string>
+	<key>shell.notices.title</key>
+	<string>Avisos de código abierto</string>
+	<key>shell.session.account</key>
+	<string>Cuenta</string>
+	<key>shell.stopped.title</key>
+	<string>Los servicios de cuenta están detenidos</string>
+	<key>shell.unavailable.title</key>
+	<string>Servicios de cuenta no disponibles</string>
+</dict>
+</plist>

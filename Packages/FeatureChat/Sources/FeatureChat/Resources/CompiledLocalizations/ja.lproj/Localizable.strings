@@ -1,0 +1,542 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>chat.agent.stop</key>
+	<string>停止</string>
+	<key>chat.attach.camera</key>
+	<string>カメラ</string>
+	<key>chat.attach.file</key>
+	<string>ファイル</string>
+	<key>chat.attach.photos</key>
+	<string>写真</string>
+	<key>chat.attach.title</key>
+	<string>添付</string>
+	<key>chat.attachment.typeSize</key>
+	<string>%1$@・%2$@</string>
+	<key>chat.call.answeredElsewhere</key>
+	<string>別のデバイスで応答済み</string>
+	<key>chat.call.cancelled</key>
+	<string>キャンセル済み</string>
+	<key>chat.call.completed</key>
+	<string>完了</string>
+	<key>chat.call.declined</key>
+	<string>拒否済み</string>
+	<key>chat.call.failed</key>
+	<string>失敗</string>
+	<key>chat.call.incoming</key>
+	<string>着信</string>
+	<key>chat.call.missed</key>
+	<string>不在着信</string>
+	<key>chat.call.outgoing</key>
+	<string>発信</string>
+	<key>chat.call.separator</key>
+	<string>・</string>
+	<key>chat.common.close</key>
+	<string>閉じる</string>
+	<key>chat.composer.cancel</key>
+	<string>キャンセル</string>
+	<key>chat.composer.placeholder</key>
+	<string>メッセージ</string>
+	<key>chat.delete.everyone</key>
+	<string>全員から削除</string>
+	<key>chat.delete.everyone.fact</key>
+	<string>チャットの全員からこのメッセージが削除されます。</string>
+	<key>chat.delete.everyone.summary</key>
+	<string>全員から削除</string>
+	<key>chat.delete.mine.fact</key>
+	<string>他の人のデバイスにあるコピーは消去されません。</string>
+	<key>chat.delete.mine.summary</key>
+	<string>メッセージを削除</string>
+	<key>chat.delete.mine.title</key>
+	<string>自分のデバイスから削除しますか？</string>
+	<key>chat.details.close</key>
+	<string>完了</string>
+	<key>chat.details.conversationID</key>
+	<string>チャット ID</string>
+	<key>chat.details.groupMembers</key>
+	<string>メンバーと役割を管理するには、グループを開いてください。</string>
+	<key>chat.details.members</key>
+	<string>メンバー</string>
+	<key>chat.details.mute</key>
+	<string>通知をミュート</string>
+	<key>chat.details.muteUnknown</key>
+	<string>このチャットのミュート状態はまだ利用できません。</string>
+	<key>chat.details.title</key>
+	<string>チャットの詳細</string>
+	<key>chat.details.you</key>
+	<string>あなた</string>
+	<key>chat.draft.caption</key>
+	<string>キャプションを追加</string>
+	<key>chat.draft.remove</key>
+	<string>削除</string>
+	<key>chat.draft.send</key>
+	<string>送信</string>
+	<key>chat.edit.banner</key>
+	<string>編集中</string>
+	<key>chat.edited</key>
+	<string>編集済み</string>
+	<key>chat.empty.message</key>
+	<string>このチャットのメッセージがここに表示されます。</string>
+	<key>chat.empty.title</key>
+	<string>メッセージはまだありません</string>
+	<key>chat.erase.completed</key>
+	<string>消去しました。</string>
+	<key>chat.erase.failed</key>
+	<string>エージェントの履歴を消去できませんでした。</string>
+	<key>chat.erase.inProgress</key>
+	<string>消去しています… 完了したらお知らせします。</string>
+	<key>chat.erase.retry</key>
+	<string>再試行</string>
+	<key>chat.gallery.empty</key>
+	<string>まだ何もありません</string>
+	<key>chat.gallery.files</key>
+	<string>ファイル</string>
+	<key>chat.gallery.media</key>
+	<string>メディア</string>
+	<key>chat.gallery.more</key>
+	<string>古い項目を読み込む</string>
+	<key>chat.gallery.newest</key>
+	<string>最新に戻る</string>
+	<key>chat.gallery.title</key>
+	<string>メディアとファイル</string>
+	<key>chat.groupInvite.body</key>
+	<string>タップして招待リンクからこのグループに参加します。</string>
+	<key>chat.groupInvite.join</key>
+	<string>グループに参加</string>
+	<key>chat.groupInvite.title</key>
+	<string>グループ招待</string>
+	<key>chat.loading</key>
+	<string>メッセージを読み込み中</string>
+	<key>chat.media.accessibility</key>
+	<string>%1$@、%2$@</string>
+	<key>chat.media.cancelDownload</key>
+	<string>ダウンロードをキャンセル</string>
+	<key>chat.media.deleteMayHaveReached</key>
+	<string>チャットの他のメンバーに届いている可能性があります。</string>
+	<key>chat.media.deleteNotDone</key>
+	<string>全員からは削除されませんでした。</string>
+	<key>chat.media.deviceFull</key>
+	<string>このデバイスのストレージに空きがありません。</string>
+	<key>chat.media.download</key>
+	<string>ダウンロード</string>
+	<key>chat.media.downloading</key>
+	<string>ダウンロード中</string>
+	<key>chat.media.expired</key>
+	<string>利用できなくなりました</string>
+	<key>chat.media.failed</key>
+	<string>ダウンロードに失敗しました。タップして再試行</string>
+	<key>chat.media.integrityFailed</key>
+	<string>ファイルを検証できませんでした。もう一度お試しください。</string>
+	<key>chat.media.notAvailable</key>
+	<string>このデバイスでは利用できません</string>
+	<key>chat.media.notEnabled</key>
+	<string>このアカウントではまだメディアを利用できません。</string>
+	<key>chat.media.open</key>
+	<string>タップして開く</string>
+	<key>chat.media.openFile</key>
+	<string>開く</string>
+	<key>chat.media.peerUpgrade</key>
+	<string>添付ファイルを受信するには、相手が Ramflux をアップデートする必要があります。</string>
+	<key>chat.media.peerUpgradeNamed</key>
+	<string>%@ は Ramflux を更新すると、メディアを受信できます。</string>
+	<key>chat.media.photo</key>
+	<string>写真</string>
+	<key>chat.media.preparing</key>
+	<string>添付ファイルを準備中…</string>
+	<key>chat.media.recipientLimit</key>
+	<string>メディアを送信できるデバイス数の上限（%@）を超えています。</string>
+	<key>chat.media.removed</key>
+	<string>送信者が削除しました</string>
+	<key>chat.media.save</key>
+	<string>写真に保存</string>
+	<key>chat.media.saveFailed</key>
+	<string>写真に保存できませんでした</string>
+	<key>chat.media.saved</key>
+	<string>写真に保存しました</string>
+	<key>chat.media.sendFailed</key>
+	<string>送信できませんでした。</string>
+	<key>chat.media.sendStopped</key>
+	<string>送信が中止されました。</string>
+	<key>chat.media.serverFull</key>
+	<string>サーバー上のストレージがいっぱいです。</string>
+	<key>chat.media.share</key>
+	<string>共有</string>
+	<key>chat.media.show</key>
+	<string>表示</string>
+	<key>chat.media.tapToDownload</key>
+	<string>タップしてダウンロード（%@）</string>
+	<key>chat.media.tooLarge</key>
+	<string>このファイルは大きすぎて送信できません。</string>
+	<key>chat.media.tooManyItems</key>
+	<string>一度に送信するには項目が多すぎます。数回に分けて送信してください。</string>
+	<key>chat.media.untrusted</key>
+	<string>連絡先にない相手からです</string>
+	<key>chat.media.video</key>
+	<string>動画</string>
+	<key>chat.message.actions</key>
+	<string>メッセージの操作</string>
+	<key>chat.message.callHistory</key>
+	<string>通話履歴</string>
+	<key>chat.message.copied</key>
+	<string>コピーしました</string>
+	<key>chat.message.copy</key>
+	<string>テキストをコピー</string>
+	<key>chat.message.deleteMine</key>
+	<string>自分のデバイスから削除</string>
+	<key>chat.message.deleted</key>
+	<string>このメッセージは削除されました</string>
+	<key>chat.message.deletedOwn</key>
+	<string>このメッセージを削除しました</string>
+	<key>chat.message.edit</key>
+	<string>編集</string>
+	<key>chat.message.forward</key>
+	<string>転送</string>
+	<key>chat.message.react</key>
+	<string>リアクション</string>
+	<key>chat.message.selectText</key>
+	<string>テキストを選択</string>
+	<key>chat.message.selectText.done</key>
+	<string>完了</string>
+	<key>chat.offline.banner</key>
+	<string>オフライン・接続が戻るとメッセージが送信されます</string>
+	<key>chat.outbox.cancel</key>
+	<string>キャンセル</string>
+	<key>chat.outbox.cancelled</key>
+	<string>キャンセルしました</string>
+	<key>chat.outbox.deleteSending.fact</key>
+	<string>アップロードは停止し、チャット内の全員からメッセージが削除されます。</string>
+	<key>chat.outbox.deleteSending.keep</key>
+	<string>送信を続ける</string>
+	<key>chat.outbox.deleteSending.title</key>
+	<string>全員から削除しますか？</string>
+	<key>chat.outbox.deleting</key>
+	<string>全員からの削除中</string>
+	<key>chat.outbox.details</key>
+	<string>送信の詳細</string>
+	<key>chat.outbox.discard</key>
+	<string>未送信メッセージを削除</string>
+	<key>chat.outbox.failed</key>
+	<string>未送信</string>
+	<key>chat.outbox.pause</key>
+	<string>一時停止</string>
+	<key>chat.outbox.paused</key>
+	<string>一時停止中</string>
+	<key>chat.outbox.pausedPercent</key>
+	<string>%@ で一時停止中</string>
+	<key>chat.outbox.pending</key>
+	<string>保留中</string>
+	<key>chat.outbox.preparingPercent</key>
+	<string>準備中 %@</string>
+	<key>chat.outbox.removeLocal</key>
+	<string>このデバイスから削除</string>
+	<key>chat.outbox.removeLocal.confirm</key>
+	<string>削除</string>
+	<key>chat.outbox.removeLocal.fact</key>
+	<string>すでに受け取った人は引き続き保持します。</string>
+	<key>chat.outbox.removeLocal.title</key>
+	<string>このデバイスから削除しますか？</string>
+	<key>chat.outbox.resume</key>
+	<string>再開</string>
+	<key>chat.outbox.retry</key>
+	<string>再試行</string>
+	<key>chat.outbox.sendAgain</key>
+	<string>再送信</string>
+	<key>chat.outbox.sending</key>
+	<string>送信中</string>
+	<key>chat.outbox.sendingPercent</key>
+	<string>送信中 %@</string>
+	<key>chat.outbox.tapToRetry</key>
+	<string>送信失敗 · タップして再送</string>
+	<key>chat.reaction.add</key>
+	<string>リアクションを追加</string>
+	<key>chat.reaction.remove</key>
+	<string>リアクションを削除</string>
+	<key>chat.reaction.title</key>
+	<string>リアクション</string>
+	<key>chat.reply.banner</key>
+	<string>返信中</string>
+	<key>chat.reply.quote</key>
+	<string>返信</string>
+	<key>chat.send.retry</key>
+	<string>もう一度送信</string>
+	<key>chat.storage.clear</key>
+	<string>ダウンロード済みメディアを消去</string>
+	<key>chat.storage.clearAll</key>
+	<string>ダウンロード済みメディアをすべて消去</string>
+	<key>chat.storage.clearFact</key>
+	<string>ダウンロード済みの写真、動画、ファイルがこのデバイスから削除されます。1日以上前の項目は、再度ダウンロードできない場合があります。送信待ちのメッセージは保持されます。</string>
+	<key>chat.storage.conversation</key>
+	<string>このデバイス上のメディア</string>
+	<key>chat.storage.downloaded</key>
+	<string>ダウンロード済みメディア</string>
+	<key>chat.storage.policy</key>
+	<string>ダウンロード済みのメディアは、あなたまたは送信者が削除するか、ここで消去するまで、このデバイスに残ります。自動的に削除されることはありません。</string>
+	<key>chat.storage.title</key>
+	<string>メディアストレージ</string>
+	<key>chat.storage.waiting</key>
+	<string>送信待ち</string>
+	<key>chat.timeline.jumpToLatest</key>
+	<string>最新へ移動</string>
+	<key>chat.timeline.loadingOlder</key>
+	<string>以前のメッセージを読み込み中</string>
+	<key>chat.timeline.unreadDivider</key>
+	<string>以下に未読メッセージ</string>
+	<key>chat.typing</key>
+	<string>入力中…</string>
+	<key>common.action.reply</key>
+	<string>返信</string>
+	<key>group.catchup.rejoining</key>
+	<string>グループに再参加しています。メンバーのデバイスまたはエージェントがオンラインである必要があります。</string>
+	<key>group.catchup.running</key>
+	<string>メッセージを同期中… %1$lld / %2$lld</string>
+	<key>group.catchup.runningIndeterminate</key>
+	<string>メッセージを同期中…</string>
+	<key>group.catchup.skip</key>
+	<string>スキップ</string>
+	<key>group.delete.action</key>
+	<string>全員から削除</string>
+	<key>group.delete.confirm</key>
+	<string>削除</string>
+	<key>group.delete.deleting</key>
+	<string>削除中…</string>
+	<key>group.delete.title</key>
+	<string>このメッセージを全員から削除しますか？</string>
+	<key>group.error.generic</key>
+	<string>問題が発生しました。もう一度お試しください。</string>
+	<key>group.error.groupFull</key>
+	<string>このグループは満員です。</string>
+	<key>group.error.hostUnreachable</key>
+	<string>グループのノードに接続できません。</string>
+	<key>group.error.messageNotFound</key>
+	<string>このメッセージはもう存在しません。</string>
+	<key>group.error.notAdmin</key>
+	<string>管理者のみがこの操作を行えます。</string>
+	<key>group.error.notAuthor</key>
+	<string>削除できるのは自分のメッセージのみです。</string>
+	<key>group.error.notMember</key>
+	<string>あなたはこのグループのメンバーではありません。</string>
+	<key>group.error.notOwner</key>
+	<string>オーナーのみがこの操作を行えます。</string>
+	<key>group.error.ownerProtected</key>
+	<string>グループオーナーに対してこの操作はできません。</string>
+	<key>group.error.paced</key>
+	<string>%1$@ まで待ってからもう一度お試しください。</string>
+	<key>group.error.rateLimited</key>
+	<string>上限に達しました。後でもう一度お試しください。</string>
+	<key>group.error.rejoinNeeded</key>
+	<string>このデバイスはグループに再参加する必要があります。</string>
+	<key>group.error.requestNotFound</key>
+	<string>このリクエストは保留中ではなくなりました。</string>
+	<key>group.error.tierUnavailable</key>
+	<string>このグループサイズは利用できません。</string>
+	<key>group.error.tooLarge</key>
+	<string>サイズが大きすぎます。上限は %1$@ です。</string>
+	<key>group.error.unavailable</key>
+	<string>このバージョンではグループ機能はまだ利用できません。</string>
+	<key>group.error.unknownInvite</key>
+	<string>この招待は存在しません。</string>
+	<key>group.error.voidNotHead</key>
+	<string>取り消せるのは直前の変更のみです。</string>
+	<key>group.hint.agent.invite</key>
+	<string>招待リンクを取得</string>
+	<key>group.hint.agent.mobile</key>
+	<string>デスクトップからエージェントを追加すると、いつでもグループに参加できる状態を保てます。</string>
+	<key>group.info.entry</key>
+	<string>グループ情報</string>
+	<key>group.leave.done</key>
+	<string>このグループから退出しました。</string>
+	<key>group.member.unnamed</key>
+	<string>メンバー</string>
+	<key>group.members.you</key>
+	<string>あなた</string>
+	<key>group.mention.action</key>
+	<string>メンション</string>
+	<key>group.mention.title</key>
+	<string>メンバーをメンション</string>
+	<key>group.message.attachment</key>
+	<string>添付ファイル</string>
+	<key>group.notice.mutationRefused</key>
+	<string>変更を適用できませんでした。</string>
+	<key>group.notice.mutationRefused.editConflict</key>
+	<string>編集が適用される前にメッセージが変更されました。</string>
+	<key>group.notice.mutationRefused.reactionCapacity</key>
+	<string>このメッセージのリアクション上限に達しました。</string>
+	<key>group.privacyDelay.eta</key>
+	<string>今送信したメッセージは %@ ごろに送信されます。</string>
+	<key>group.privacyDelay.info</key>
+	<string>プライバシー保護のため、メッセージは短いランダムな遅延の後に送信されます。</string>
+	<key>group.quota.commit</key>
+	<string>このデバイスでの本日の残りグループ変更回数: %1$lld / %2$lld 回</string>
+	<key>group.quota.post</key>
+	<string>本日の残りメッセージ数: %1$lld / %2$lld 件</string>
+	<key>group.quota.postFirstDay</key>
+	<string>初日: 残り %1$lld / %2$lld 件</string>
+	<key>group.quota.resets</key>
+	<string>%@ にリセット</string>
+	<key>group.readiness.syncing</key>
+	<string>参加・同期中…</string>
+	<key>group.send.delayed</key>
+	<string>プライバシー保護のため %1$@ ごろに送信されます</string>
+	<key>group.send.failed</key>
+	<string>未送信</string>
+	<key>group.send.queued.catchingUp</key>
+	<string>このデバイスの同期完了を待機中</string>
+	<key>group.send.queued.fetchingTokens</key>
+	<string>送信を準備中</string>
+	<key>group.send.queued.generic</key>
+	<string>送信待機中</string>
+	<key>group.send.queued.hostUnreachable</key>
+	<string>グループのノードを待機中</string>
+	<key>group.send.rateLimited</key>
+	<string>1 日の上限に達しました。%1$@ に再び送信できます。</string>
+	<key>group.send.rateLimited.noReset</key>
+	<string>1 日の上限に達しました。後でもう一度お試しください。</string>
+	<key>group.send.retry</key>
+	<string>再試行</string>
+	<key>group.send.sending</key>
+	<string>送信中…</string>
+	<key>group.skip.body</key>
+	<string>スキップした範囲のメッセージは、このデバイスでは二度と読むことができません。</string>
+	<key>group.skip.bodyMore</key>
+	<string>すでに読んだメッセージは残ります。他のデバイスにある内容はそのまま保持されます。</string>
+	<key>group.skip.cancel</key>
+	<string>同期を続ける</string>
+	<key>group.skip.confirm</key>
+	<string>スキップ</string>
+	<key>group.skip.skipping</key>
+	<string>スキップ中…</string>
+	<key>group.skip.title</key>
+	<string>同期をスキップしますか？</string>
+	<key>group.state.banned</key>
+	<string>このグループから追放されました。</string>
+	<key>group.state.dissolved</key>
+	<string>グループは閉鎖されました</string>
+	<key>group.state.dissolvedBy</key>
+	<string>%@ さんがグループを閉鎖しました</string>
+	<key>group.state.removed</key>
+	<string>このグループから削除されました。</string>
+	<key>group.timeline.approvalOff</key>
+	<string>%1$@ さんが新規メンバーの承認制をオフにしました</string>
+	<key>group.timeline.approvalOn</key>
+	<string>%1$@ さんが新規メンバーの承認制をオンにしました</string>
+	<key>group.timeline.banned</key>
+	<string>%1$@ さんが %2$@ さんを追放しました</string>
+	<key>group.timeline.bannedPassive</key>
+	<string>%1$@ さんが追放されました</string>
+	<key>group.timeline.bannedYou</key>
+	<string>%1$@ さんがあなたを追放しました</string>
+	<key>group.timeline.deleted</key>
+	<string>メッセージが削除されました</string>
+	<key>group.timeline.floor</key>
+	<string>これ以前のメッセージはこのデバイスでは利用できません</string>
+	<key>group.timeline.joined</key>
+	<string>%1$@ さんが参加しました</string>
+	<key>group.timeline.left</key>
+	<string>%1$@ さんが退出しました</string>
+	<key>group.timeline.name</key>
+	<string>%1$@ さんがグループ名を「%2$@」に変更しました</string>
+	<key>group.timeline.removed</key>
+	<string>%1$@ さんが %2$@ さんを削除しました</string>
+	<key>group.timeline.removedPassive</key>
+	<string>%1$@ さんが削除されました</string>
+	<key>group.timeline.removedYou</key>
+	<string>%1$@ さんがあなたを削除しました</string>
+	<key>group.timeline.roleAdmin</key>
+	<string>%1$@ さんが %2$@ さんを管理者に設定しました</string>
+	<key>group.timeline.roleAdminYou</key>
+	<string>%1$@ さんがあなたを管理者に設定しました</string>
+	<key>group.timeline.roleMember</key>
+	<string>%1$@ さんが %2$@ さんを一般メンバーに変更しました</string>
+	<key>group.timeline.roleMemberYou</key>
+	<string>%1$@ さんがあなたを一般メンバーに変更しました</string>
+	<key>group.timeline.updated</key>
+	<string>グループが更新されました</string>
+	<key>group.timeline.void</key>
+	<string>変更が取り消されました</string>
+	<key>group.timeline.voidBy</key>
+	<string>%@ さんが変更を取り消しました</string>
+	<key>group.void.action</key>
+	<string>この変更を取り消す</string>
+	<key>group.void.body</key>
+	<string>グループはこの変更前の状態に戻ります。すでにこの変更を適用したメンバーのデバイスは、グループへの再参加が必要です。これは自動的に行われますが、少し時間がかかる場合があります。</string>
+	<key>group.void.confirm</key>
+	<string>取り消す</string>
+	<key>group.void.title</key>
+	<string>この変更を取り消しますか？</string>
+	<key>group.void.undoing</key>
+	<string>取り消し中…</string>
+	<key>group.void.undone</key>
+	<string>取り消しました</string>
+	<key>group.warning.admissionNeedsOnline</key>
+	<string>新しいメンバーは、既存メンバーのデバイスまたはエージェントがオンラインのときにのみ参加できます。</string>
+	<key>group.warning.forkAlarm</key>
+	<string>このグループの履歴が分岐しました。全員にメッセージが届かない可能性があります。管理者に伝えてください。</string>
+	<key>group.warning.generic</key>
+	<string>このグループで問題が報告されました。</string>
+	<key>group.warning.headCommitRejected</key>
+	<string>メンバーのデバイスが最新のグループ変更を拒否しました。取り消すまでグループを変更できません。</string>
+	<key>group.warning.headCommitRejected.action</key>
+	<string>変更を取り消す</string>
+	<key>group.warning.hide</key>
+	<string>非表示</string>
+	<key>group.warning.hostUnusual</key>
+	<string>グループのノードの動作が不安定です。メッセージが遅れる場合があります。</string>
+	<key>group.warning.rejoinNeeded.applyFailed</key>
+	<string>このデバイスでグループの変更を適用できませんでした。グループに再参加しています。</string>
+	<key>group.warning.rejoinNeeded.gateRejected</key>
+	<string>このデバイスからの変更が拒否されました。グループに再参加しています。</string>
+	<key>group.warning.rejoinNeeded.generic</key>
+	<string>新しいメッセージを読むには、このデバイスをグループに再参加させる必要があります。</string>
+	<key>group.warning.rejoinNeeded.pruned</key>
+	<string>このデバイスは長期間オフラインだったため、グループに再参加しています。その期間のメッセージはここでは読めません。</string>
+	<key>group.warning.rejoinNeeded.stateLost</key>
+	<string>このデバイスはこのグループの鍵を失いました。別のデバイスでグループを開くか、メンバーに新しい招待を依頼してください。</string>
+	<key>group.warning.rejoinNeeded.welcomeExpired</key>
+	<string>このデバイスのグループへの招待が期限切れになりました。グループに再参加しています。</string>
+	<key>group.warning.undecryptable.show</key>
+	<string>表示</string>
+	<key>identity.accept.again</key>
+	<string>ID が再び変更されました。もう一度確認してください。</string>
+	<key>identity.accept.already</key>
+	<string>この変更はすでに処理されました。</string>
+	<key>identity.accept.failed</key>
+	<string>新しい ID を承認できませんでした。もう一度お試しください。</string>
+	<key>identity.changed.banner</key>
+	<string>%@ さんの ID が変更されました。続ける前に確認してください。</string>
+	<key>identity.changed.review</key>
+	<string>確認</string>
+	<key>identity.send.blocked</key>
+	<string>メッセージは送信されませんでした。%@ さんの ID が変更されています。送信する前に確認してください。</string>
+	<key>identity.sheet.accept</key>
+	<string>新しい ID を承認</string>
+	<key>identity.sheet.body</key>
+	<string>%@ さんは現在新しい ID を使用しています。再インストール、復元、または新しいデバイスへの移行時に発生しますが、他の誰かがアカウントを乗っ取ろうとしている可能性もあります。この変更に心当たりがある場合、または別の方法で本人に確認した場合にのみ承認してください。</string>
+	<key>identity.sheet.later</key>
+	<string>今はしない</string>
+	<key>identity.sheet.title</key>
+	<string>%@ さんの新しい ID</string>
+	<key>identity.sheet.waiting</key>
+	<string>新しい ID を待機中…</string>
+	<key>identity.state.changed</key>
+	<string>ID が変更されました</string>
+	<key>identity.state.tofu</key>
+	<string>このデバイスで最初に確認された ID</string>
+	<key>identity.state.verified</key>
+	<string>検証済み</string>
+	<key>identity.timeline.accepted</key>
+	<string>%@ さんの新しい ID を承認しました</string>
+	<key>identity.timeline.changed</key>
+	<string>%@ さんの ID が変更されました</string>
+	<key>security.section.title</key>
+	<string>暗号化</string>
+	<key>security.state.ok</key>
+	<string>エンドツーエンドで暗号化</string>
+	<key>security.state.pending</key>
+	<string>暗号化を設定中…</string>
+	<key>security.state.re_established</key>
+	<string>暗号化が再確立されました</string>
+	<key>security.warning.fork_recovered</key>
+	<string>暗号化が再確立されました。一部のメッセージが届いていない可能性があります。</string>
+</dict>
+</plist>

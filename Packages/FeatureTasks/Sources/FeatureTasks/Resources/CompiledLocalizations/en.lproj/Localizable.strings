@@ -8,6 +8,22 @@
 	<string>Account</string>
 	<key>tasks.approval</key>
 	<string>Approval request</string>
+	<key>tasks.approval.appSignature</key>
+	<string>Approving this request needs an app signature this phone cannot make yet. You can still deny it.</string>
+	<key>tasks.approval.approve</key>
+	<string>Approve</string>
+	<key>tasks.approval.approve.summary</key>
+	<string>Approve %1$@ from %2$@</string>
+	<key>tasks.approval.approve.title</key>
+	<string>Approve this request?</string>
+	<key>tasks.approval.deny</key>
+	<string>Deny</string>
+	<key>tasks.approval.deny.summary</key>
+	<string>Deny %1$@ from %2$@</string>
+	<key>tasks.approval.deny.title</key>
+	<string>Deny this request?</string>
+	<key>tasks.approval.scope</key>
+	<string>Scope</string>
 	<key>tasks.assignee</key>
 	<string>Assignee</string>
 	<key>tasks.cancel</key>
@@ -21,11 +37,11 @@
 	<key>tasks.confirm.summary</key>
 	<string>%1$@ · %2$@ · %3$@</string>
 	<key>tasks.context</key>
-	<string>Tasks belong to a conversation. Select its actual local history.</string>
+	<string>Tasks belong to a chat. Select its actual local history.</string>
 	<key>tasks.conversation</key>
-	<string>Conversation</string>
+	<string>Chat</string>
 	<key>tasks.conversations</key>
-	<string>Choose a conversation</string>
+	<string>Choose a chat</string>
 	<key>tasks.create</key>
 	<string>Start a new Agent task</string>
 	<key>tasks.decision</key>
@@ -52,12 +68,10 @@
 	<string>Review intervention on a trusted client</string>
 	<key>tasks.loading</key>
 	<string>Loading</string>
-	<key>tasks.more</key>
-	<string>Load next page</string>
 	<key>tasks.needs_me</key>
 	<string>Needs your input</string>
 	<key>tasks.noAuthority</key>
-	<string>These are SDK records, not a device-role authority claim. No mobile approval is issued here.</string>
+	<string>No approval can be given on this phone.</string>
 	<key>tasks.notRevoked</key>
 	<string>Not marked revoked</string>
 	<key>tasks.operationBoundary</key>
@@ -79,7 +93,7 @@
 	<key>tasks.permission.rejected</key>
 	<string>Rejected</string>
 	<key>tasks.permission.submitted</key>
-	<string>Submitted</string>
+	<string>Sent</string>
 	<key>tasks.permissions</key>
 	<string>Permissions and approvals</string>
 	<key>tasks.proposed</key>
@@ -97,7 +111,7 @@
 	<key>tasks.receipt</key>
 	<string>Decision receipt</string>
 	<key>tasks.reconcile</key>
-	<string>Reconcile original action</string>
+	<string>Check pending action</string>
 	<key>tasks.refresh</key>
 	<string>Refresh</string>
 	<key>tasks.requester</key>
@@ -106,8 +120,6 @@
 	<string>Result summary</string>
 	<key>tasks.review</key>
 	<string>Review this task action</string>
-	<key>tasks.reviewPermission</key>
-	<string>Review approval availability</string>
 	<key>tasks.revoked</key>
 	<string>Revoked</string>
 	<key>tasks.running</key>
@@ -127,7 +139,7 @@
 	<key>tasks.step</key>
 	<string>Task step</string>
 	<key>tasks.submitted</key>
-	<string>Task action submitted; delivery is not confirmed</string>
+	<string>Task action sent; delivery is not confirmed</string>
 	<key>tasks.task</key>
 	<string>Task</string>
 	<key>tasks.title</key>

@@ -9,7 +9,7 @@
 	<key>camera</key>
 	<string>相机</string>
 	<key>camera.detail</key>
-	<string>仅在拍照或扫码时询问；功能尚不可用时不会申请权限。</string>
+	<string>仅在进行一对一视频通话、拍照或扫码时询问。</string>
 	<key>camera.needed</key>
 	<string>需要相机权限</string>
 	<key>camera.scope</key>
@@ -33,15 +33,15 @@
 	<key>incomingCalls</key>
 	<string>来电界面</string>
 	<key>incomingCalls.detail</key>
-	<string>CallKit 尚未接入；语音通话暂不可用，不会申请来电权限。</string>
+	<string>一对一语音和视频来电使用系统通话界面，无需权限。</string>
 	<key>intro</key>
-	<string>权限状态仅保存在此设备上，不会同步或发送给节点。返回 Ramflux 时会重新读取。</string>
+	<string>权限状态仅保存在本设备上，不会同步或发送给节点。返回 Ramflux 时会重新读取。</string>
 	<key>loading</key>
 	<string>正在读取系统权限</string>
 	<key>microphone</key>
 	<string>麦克风</string>
 	<key>microphone.detail</key>
-	<string>此版本暂不提供语音媒体；支持语音通话后，仅在使用通话时申请麦克风权限。</string>
+	<string>用于一对一语音和视频通话。仅在你发起或接听通话时申请麦克风权限。</string>
 	<key>microphone.needed</key>
 	<string>需要麦克风权限</string>
 	<key>microphone.scope</key>
@@ -52,6 +52,8 @@
 	<string>麦克风让对方在语音通话中听到你的声音。</string>
 	<key>microphone.without</key>
 	<string>不允许麦克风也可以继续收发消息和查看通话记录。</string>
+	<key>notNow</key>
+	<string>以后再说</string>
 	<key>notifications</key>
 	<string>通知</string>
 	<key>notifications.detail</key>
@@ -87,9 +89,9 @@
 	<key>photoPicker</key>
 	<string>选择照片</string>
 	<key>photoPicker.detail</key>
-	<string>系统照片选择器仅授权所选项目，无需整个图库权限。附件传输暂不可用。</string>
+	<string>系统照片选择器仅授权你所选的项目，无需整个图库权限。</string>
 	<key>promptBoundary</key>
-	<string>轻点继续后由系统询问；轻点取消则不会询问。</string>
+	<string>轻点“继续”后由系统询问；轻点“以后再说”则不会询问。</string>
 	<key>status.allowed</key>
 	<string>已允许</string>
 	<key>status.denied</key>

@@ -2,24 +2,122 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>agents.unavailable</key>
-	<string>Agent directory and configuration are unavailable in this SDK. Bot installation does not create an Agent.</string>
-	<key>backup.import.tooLarge</key>
-	<string>This archive exceeds the 256 MiB mobile import limit.</string>
+	<key>account.unnamed</key>
+	<string>Account</string>
+	<key>accountCode.failure.attemptsExhausted</key>
+	<string>Too many wrong account codes. Restore the account with its recovery phrase.</string>
+	<key>accountCode.failure.deviceUnlockUnavailable</key>
+	<string>This phone no longer holds the key that unlocks this account. Restore the account with its recovery phrase.</string>
+	<key>accountCode.failure.mismatch</key>
+	<string>The two account codes do not match. Enter them again.</string>
+	<key>accountCode.failure.notSixDigits</key>
+	<string>The account code must be exactly 6 digits (0–9).</string>
+	<key>accountCode.failure.reauthRequired</key>
+	<string>App lock was not changed. The change needs your account code.</string>
+	<key>accountCode.failure.required</key>
+	<string>This account is locked. Enter its account code.</string>
+	<key>accountCode.failure.retryLater</key>
+	<string>Too many wrong account codes. Wait a while before the next try.</string>
+	<key>accountCode.failure.title</key>
+	<string>Account code</string>
+	<key>accountCode.failure.trivial</key>
+	<string>This code is too easy to guess (repeated digits or a straight run). Choose another.</string>
+	<key>accountCode.failure.wait</key>
+	<string>Too many wrong account codes. Try again in %@.</string>
+	<key>accountCode.failure.wrong</key>
+	<string>That account code is not right.</string>
+	<key>agents.unavailable.access</key>
+	<string>Changing who can reach this agent is not available on this phone yet.</string>
+	<key>agents.unavailable.chat</key>
+	<string>A chat with this agent cannot be opened from this phone.</string>
+	<key>agents.unavailable.creationDecision</key>
+	<string>Approving or declining this agent creation is not available on this phone yet. Decide on the desktop that started it.</string>
+	<key>agents.unavailable.goal</key>
+	<string>Goal settings are not available yet.</string>
+	<key>agents.unavailable.hide</key>
+	<string>Hiding an agent is not available yet.</string>
+	<key>agents.unavailable.pause</key>
+	<string>Pausing an agent is not available yet.</string>
+	<key>avatar.error.conflict</key>
+	<string>Your profile photo was updated elsewhere. The latest version has been loaded; try again.</string>
+	<key>avatar.error.invalidImage</key>
+	<string>This image could not be used as a profile photo.</string>
+	<key>avatar.error.notVisible</key>
+	<string>This contact's photo is not available.</string>
+	<key>avatar.error.rateLimited</key>
+	<string>You changed your profile photo too recently. Wait a minute and try again.</string>
+	<key>avatar.error.tooLarge</key>
+	<string>This photo is too complex to fit within the 40 KB avatar limit. Choose another image.</string>
+	<key>avatar.error.writerUnavailable</key>
+	<string>Profile photo changes are not available on this device right now.</string>
+	<key>backup.failure.accountLocked</key>
+	<string>Unlock the account first.</string>
+	<key>backup.failure.attachmentsUnavailable</key>
+	<string>Some attachments are not on this phone.</string>
+	<key>backup.failure.attendanceRequired</key>
+	<string>Keep this screen open and try again once it is connected.</string>
+	<key>backup.failure.authorizationRejected</key>
+	<string>The account did not authorise this restore.</string>
+	<key>backup.failure.conflict</key>
+	<string>The backup conflicts with account data on this device.</string>
+	<key>backup.failure.damaged</key>
+	<string>The backup is damaged or was changed after it was written.</string>
+	<key>backup.failure.importTooLarge</key>
+	<string>This backup exceeds the 256 MiB import limit of this device.</string>
+	<key>backup.failure.installOutcomeUnknown</key>
+	<string>We don't know yet whether the restore started. Wait, or discard it and check the backup again.</string>
+	<key>backup.failure.insufficientSpace</key>
+	<string>There is not enough free storage on this phone.</string>
+	<key>backup.failure.interrupted</key>
+	<string>The job stopped before it finished. Start it again.</string>
+	<key>backup.failure.networkingPending</key>
+	<string>The account is still waiting for its node. Try again when it is connected.</string>
+	<key>backup.failure.notWritable</key>
+	<string>The backup could not be written.</string>
+	<key>backup.failure.other</key>
+	<string>The job could not finish.</string>
+	<key>backup.failure.otherAccountLocked</key>
+	<string>Unlock your other accounts first, then restore from backup.</string>
+	<key>backup.failure.passphraseEmpty</key>
+	<string>Enter the backup passphrase.</string>
+	<key>backup.failure.passphraseMismatch</key>
+	<string>The two backup passphrases do not match.</string>
+	<key>backup.failure.passphraseTooCommon</key>
+	<string>This backup passphrase is too common. Choose a less predictable one.</string>
+	<key>backup.failure.passphraseTooShort</key>
+	<string>Use at least 15 characters for the backup passphrase.</string>
+	<key>backup.failure.restoreSetupRequired</key>
+	<string>Choose a new account code for this device to finish the restore.</string>
+	<key>backup.failure.title</key>
+	<string>Backup or restore did not go ahead</string>
+	<key>backup.failure.unknownInstallsFull</key>
+	<string>Too many restores are still waiting for an answer. Wait for them to finish, or discard them, before you start another.</string>
+	<key>backup.failure.unreadable</key>
+	<string>The backup could not be read.</string>
+	<key>backup.failure.unsupportedVersion</key>
+	<string>This backup needs a newer version of the app.</string>
+	<key>backup.failure.wrongPassphrase</key>
+	<string>This backup passphrase does not open the backup.</string>
 	<key>calls.audioUnavailable</key>
 	<string>Voice audio is unavailable in this build. Starting or answering a call is not supported. You can review call history and end an existing call.</string>
+	<key>cards.approval.changed</key>
+	<string>This request changed. Review it again.</string>
 	<key>cards.unavailable</key>
 	<string>Interactive cards are not available on this device yet. You can continue using messages and your account.</string>
+	<key>chat.media.deleteFailed</key>
+	<string>Not deleted for everyone. Try again.</string>
+	<key>chat.media.metadataNotRemoved</key>
+	<string>This image was not sent. Its location and other details could not be removed.</string>
 	<key>chat.message.unsupported</key>
-	<string>This message has no displayable text projection.</string>
+	<string>This message can't be shown.</string>
 	<key>chat.send.deliveryFailed</key>
-	<string>The account service reported delivery failed. The original operation is retained.</string>
+	<string>Not sent. Try again.</string>
 	<key>chat.unavailable.attachmentTransfer</key>
 	<string>Attachment transfer requires the phone file-storage integration. No file has been downloaded.</string>
 	<key>chat.unavailable.calls</key>
-	<string>Calling is not available in this phone build.</string>
+	<string>Group calls are not available. Calls are one to one.</string>
 	<key>chat.unavailable.details</key>
-	<string>Conversation details are not available in this phone build.</string>
+	<string>Not available yet.</string>
 	<key>common.connection.failed</key>
 	<string>Unable to connect</string>
 	<key>common.tab.agents</key>
@@ -27,29 +125,29 @@
 	<key>common.tab.groups</key>
 	<string>Groups</string>
 	<key>common.tab.messages</key>
-	<string>Messages</string>
+	<string>Chats</string>
 	<key>common.tab.more</key>
 	<string>More</string>
-	<key>contacts.unavailable.atomicVerification</key>
-	<string>The verification operation is not bound to the exact fingerprint shown here. No new verification has been recorded.</string>
 	<key>contacts.unavailable.batch</key>
 	<string>Batch decisions are not available yet. Review each request separately.</string>
+	<key>contacts.unavailable.contactGone</key>
+	<string>This contact no longer exists.</string>
 	<key>contacts.unavailable.identityCommitment</key>
-	<string>The current contact identity commitment is unavailable.</string>
+	<string>Not available yet.</string>
 	<key>contacts.unavailable.replyWithoutAcceptance</key>
-	<string>The service does not expose this request's reply conversation yet. No contact has been accepted.</string>
+	<string>Not available yet. No contact has been accepted.</string>
 	<key>contacts.unavailable.reporting</key>
-	<string>Stranger reporting is not available in the account service yet. Decline or block remains available.</string>
+	<string>Reporting is not available yet. You can still decline or block.</string>
+	<key>conversations.preview.attachment</key>
+	<string>Attachment</string>
 	<key>conversations.unavailable.search</key>
 	<string>Local message search is not available yet.</string>
-	<key>conversations.unavailable.searchService</key>
-	<string>Local message search is not available in the account service yet.</string>
 	<key>failure.busy.message</key>
-	<string>Another operation or account writer is still active.</string>
+	<string>Another operation is still running. Try again in a moment.</string>
 	<key>failure.busy.title</key>
 	<string>Please try again shortly</string>
 	<key>failure.invalidData.message</key>
-	<string>The service returned information this app cannot display.</string>
+	<string>Something went wrong. Try again.</string>
 	<key>failure.invalidData.title</key>
 	<string>Unable to read this information</string>
 	<key>failure.invalidInput.message</key>
@@ -67,47 +165,51 @@
 	<key>failure.outcomeUnknown.title</key>
 	<string>Outcome not confirmed</string>
 	<key>failure.resyncRequired.message</key>
-	<string>An update gap occurred. Refresh to load current records and reopen updates.</string>
+	<string>Some updates were missed. Reopen this screen to load the latest.</string>
 	<key>failure.resyncRequired.title</key>
 	<string>Refresh your local records</string>
 	<key>failure.sdkUnavailable.message</key>
-	<string>This build cannot open the account service. Your saved data has not been changed.</string>
+	<string>Try again. Your saved data has not been changed.</string>
 	<key>failure.sdkUnavailable.title</key>
-	<string>Account services are unavailable</string>
+	<string>Something went wrong</string>
 	<key>failure.unavailable.title</key>
 	<string>Not available yet</string>
 	<key>failure.unsupported.message</key>
-	<string>This action is not supported by the account service.</string>
+	<string>Not available yet.</string>
 	<key>failure.upgradeRequired.message</key>
 	<string>Update Ramflux before continuing with this account.</string>
 	<key>failure.upgradeRequired.title</key>
 	<string>An update is required</string>
 	<key>groups.unavailable.archive</key>
-	<string>Group archive is not available in the current SDK.</string>
+	<string>Archiving groups is not available yet.</string>
+	<key>groups.unavailable.build</key>
+	<string>This feature is not available yet.</string>
 	<key>groups.unavailable.history</key>
-	<string>Changing new-member history policy is not available in the current SDK.</string>
-	<key>groups.unavailable.leave</key>
-	<string>A dedicated leave-group flow is not available. Removing a device is not a substitute for leaving the account’s group.</string>
+	<string>Changing message history visibility for new members is not available yet.</string>
 	<key>groups.unavailable.permission</key>
-	<string>This device has no current root-qualified permission to manage this group. No management change has been submitted.</string>
+	<string>This device does not have permission to manage this group. No changes were made.</string>
 	<key>groups.unavailable.threads</key>
-	<string>Group threads and forum posts are not available in this phone build.</string>
+	<string>Group threads and forum posts are not available yet.</string>
 	<key>groups.unavailable.transfer</key>
-	<string>Ownership transfer requires the new owner’s authenticated acceptance and certificate. This phone integration does not provide that flow yet.</string>
+	<string>Transferring group ownership is not available on this device yet.</string>
+	<key>notification.historyErased.title</key>
+	<string>Agent history erased</string>
+	<key>notification.message.title</key>
+	<string>New message</string>
 	<key>onboarding.failure.pairingUnavailable</key>
-	<string>This SDK has no registered phone pairing coordinator. No pairing code has been created.</string>
+	<string>Linking a new device is not available yet.</string>
 	<key>onboarding.failure.setupExpired</key>
-	<string>Setup expired. Start a new account ceremony.</string>
+	<string>Setup expired. Start again.</string>
 	<key>onboarding.nodeKeyMismatch</key>
-	<string>The operator key must match the discovered node key. Check it with the operator before confirming.</string>
+	<string>The operator key does not match this node.</string>
 	<key>onboarding.nodeRequired</key>
 	<string>Select a confirmed node before preparing your account.</string>
 	<key>onboarding.protocol</key>
-	<string>The account setup response did not match the supported SDK contract. Update the app before retrying.</string>
+	<string>Something went wrong. Try again.</string>
 	<key>onboarding.refusal.title</key>
 	<string>Account setup needs attention</string>
 	<key>onboarding.sdkRefusal</key>
-	<string>The SDK refused this request (code %@). Keep the current state and check the node or app configuration.</string>
+	<string>Something went wrong. Try again.</string>
 	<key>onboarding.vaultBusy</key>
 	<string>The private Keychain is busy. Finish the current account operation and try again.</string>
 	<key>onboarding.vaultCorrupt</key>
@@ -117,11 +219,67 @@
 	<key>onboarding.vaultMissing</key>
 	<string>Required account credentials are missing from the private Keychain. Recover the account before continuing.</string>
 	<key>onboarding.vaultPermission</key>
-	<string>This app cannot access its private Keychain. Install a correctly signed build with the app’s Keychain entitlement.</string>
+	<string>Ramflux cannot access secure storage on this device. Reinstall the app or restart your device and try again.</string>
 	<key>onboarding.vaultUnavailable</key>
-	<string>The private Keychain provider is unavailable on this device.</string>
-	<key>receipt.deviceState</key>
-	<string>%1$@: %2$@</string>
+	<string>Secure storage is currently unavailable on this device. Try again in a moment.</string>
+	<key>pairing.failure.Busy</key>
+	<string>Another linking step is still running. Try again in a moment.</string>
+	<key>pairing.failure.Expired</key>
+	<string>The invitation expired. Start again to create a new one.</string>
+	<key>pairing.failure.HeadChanged</key>
+	<string>The account's device list changed while linking. Start again.</string>
+	<key>pairing.failure.InvalidInput</key>
+	<string>The linking request was not valid. Start again.</string>
+	<key>pairing.failure.NotFound</key>
+	<string>Linking is not available on this node, or this linking session no longer exists.</string>
+	<key>pairing.failure.PrimaryRequired</key>
+	<string>Only the account's primary device can link new devices.</string>
+	<key>pairing.failure.PublicationPending</key>
+	<string>The change is still being published to the node. Check again in a moment.</string>
+	<key>pairing.failure.Replay</key>
+	<string>A repeated message was detected, so linking stopped for safety. Start again.</string>
+	<key>pairing.failure.Retired</key>
+	<string>This linking session was closed. Start again.</string>
+	<key>pairing.failure.SasMismatch</key>
+	<string>The symbols did not match, so linking was stopped on both devices.</string>
+	<key>pairing.failure.TransferCapacity</key>
+	<string>There is not enough capacity to move the account data.</string>
+	<key>pairing.failure.TransferFloorsTooLarge</key>
+	<string>The account data to move is too large.</string>
+	<key>pairing.failure.UpdateRequired</key>
+	<string>The node or the other device needs an update before linking.</string>
+	<key>pairing.failure.VaultUnavailable</key>
+	<string>This phone's protected key storage is not available right now.</string>
+	<key>pairing.failure.WrongContext</key>
+	<string>The other device does not belong to this account or node.</string>
+	<key>pairing.failure.WrongRole</key>
+	<string>This device cannot do this step of linking.</string>
+	<key>pairing.failure.comparisonChanged</key>
+	<string>The symbols changed. Compare them again before confirming.</string>
+	<key>pairing.failure.credential_input_refused</key>
+	<string>Input was cancelled or refused; try again.</string>
+	<key>pairing.failure.deviceName</key>
+	<string>Enter a valid device name.</string>
+	<key>pairing.failure.invitationTooLarge</key>
+	<string>The invitation is too large to show as a QR code, so linking was cancelled.</string>
+	<key>pairing.failure.other</key>
+	<string>Linking stopped for a reason this app does not recognise.</string>
+	<key>pairing.failure.title</key>
+	<string>Linking did not complete</string>
+	<key>recovery.failure.expired</key>
+	<string>The recovery took too long. Start again.</string>
+	<key>recovery.failure.phraseMismatch</key>
+	<string>The recovery phrase does not match this account.</string>
+	<key>recovery.failure.title</key>
+	<string>Recover this account</string>
+	<key>refusal.already_contact</key>
+	<string>This account is already one of your contacts. Its card was not applied.</string>
+	<key>refusal.already_contact.title</key>
+	<string>Already a contact</string>
+	<key>refusal.card_limit_exceeded</key>
+	<string>Too many cards are active. Try again in a moment.</string>
+	<key>refusal.card_limit_exceeded.title</key>
+	<string>Cards</string>
 	<key>refusal.crypto_failure</key>
 	<string>This message could not be protected.</string>
 	<key>refusal.crypto_failure.title</key>
@@ -134,6 +292,14 @@
 	<string>Disappearing messages are not available here.</string>
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>Not available</string>
+	<key>refusal.home_unpinned</key>
+	<string>This contact has no pinned home node yet. Add their contact card first, then try sending again.</string>
+	<key>refusal.home_unpinned.title</key>
+	<string>Contact node not pinned</string>
+	<key>refusal.identity_change_pending</key>
+	<string>Message not sent. Review the new identity before sending.</string>
+	<key>refusal.identity_change_pending.title</key>
+	<string>Identity changed</string>
 	<key>refusal.internal</key>
 	<string>Something went wrong. Try again.</string>
 	<key>refusal.internal.title</key>
@@ -162,18 +328,30 @@
 	<string>The other side needs a newer app before this can continue.</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>Update required</string>
+	<key>refusal.prx_field_invalid</key>
+	<string>PRX rejected one of the values.</string>
+	<key>refusal.prx_field_invalid_avatar</key>
+	<string>Avatar was not accepted.</string>
+	<key>refusal.prx_field_invalid_description</key>
+	<string>Responsibility was not accepted.</string>
+	<key>refusal.prx_field_invalid_name</key>
+	<string>Name was not accepted.</string>
+	<key>refusal.prx_field_invalid_system_prompt</key>
+	<string>Instructions were not accepted.</string>
 	<key>refusal.rate_limited</key>
 	<string>Too many attempts. Wait and try again.</string>
 	<key>refusal.rate_limited.title</key>
 	<string>Too many attempts</string>
 	<key>refusal.resync_required</key>
-	<string>This conversation needs to sync again.</string>
+	<string>This chat needs to sync again.</string>
 	<key>refusal.resync_required.title</key>
 	<string>Sync required</string>
 	<key>refusal.schema_reset_required</key>
-	<string>This conversation needs a reset before it can continue.</string>
+	<string>This chat needs a reset before it can continue.</string>
 	<key>refusal.schema_reset_required.title</key>
 	<string>Reset required</string>
+	<key>refusal.sdkReason</key>
+	<string>Something went wrong. Try again. Nothing was changed.</string>
 	<key>refusal.storage_capacity</key>
 	<string>There is not enough room to save this.</string>
 	<key>refusal.storage_capacity.title</key>
@@ -197,17 +375,15 @@
 	<key>session.unavailable.featureNotInstalled</key>
 	<string>This feature module is not installed yet.</string>
 	<key>session.unavailable.nativeCore</key>
-	<string>Account services are unavailable in this build. Saved data has not been changed.</string>
-	<key>settings.mobileBackup</key>
-	<string>Backup and restore are available on the desktop client. No backup task can be started from this phone.</string>
+	<string>Something went wrong. Try again. Saved data has not been changed.</string>
 	<key>settings.unavailable.connectedServices</key>
 	<string>Advanced connected-service configuration is managed on your desktop.</string>
 	<key>settings.unavailable.diagnosticExport</key>
 	<string>Sanitized diagnostic export is not available in this build. No private account data has been shared.</string>
 	<key>settings.unavailable.openAccount</key>
-	<string>Open-account and username reachability are not available in the account service yet. They are separate from automatically accepting requests.</string>
+	<string>Not available yet.</string>
 	<key>settings.unavailable.pairing</key>
-	<string>The phone pairing coordinator is not registered. No device code or authorization has been created.</string>
+	<string>Linking a new device is not available yet.</string>
 	<key>status.accept</key>
 	<string>Accept</string>
 	<key>status.accepted</key>
@@ -254,7 +430,25 @@
 	<string>Verifying</string>
 	<key>status.writing</key>
 	<string>Writing</string>
+	<key>tasks.approval.appSignature</key>
+	<string>Approving this request needs an app signature this phone cannot make yet. You can still deny it.</string>
 	<key>tasks.unavailable</key>
 	<string>Agent task creation and mobile approval/intervention decisions require additional verified context. Review these actions on a trusted client; no permission has been granted.</string>
+	<key>username.claim.invalid</key>
+	<string>That username is not valid</string>
+	<key>username.claim.phraseMismatch</key>
+	<string>Recovery phrase does not match this account</string>
+	<key>username.claim.taken</key>
+	<string>That username is already taken</string>
+	<key>username.retryIn</key>
+	<string>Try again in %@ s</string>
+	<key>username.unavailable.directory</key>
+	<string>Usernames are not available on this node right now.</string>
+	<key>username.unavailable.notConfigured</key>
+	<string>Not available yet.</string>
+	<key>username.unavailable.notFound</key>
+	<string>No one with that username</string>
+	<key>username.unavailable.retry</key>
+	<string>Usernames are not available on this node right now. Try again later.</string>
 </dict>
 </plist>

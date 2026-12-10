@@ -5,6 +5,6 @@ import UniformTypeIdentifiers
 import AppData
 import RFDesign
 enum SettingsModal: Identifiable {
-    case revoke(DeviceRecord), backup(BackupIntent), share(URL)
-    var id: String { switch self { case .revoke(let device): "revoke:" + device.id; case .backup(let intent): intent.id; case .share(let url): "share:" + url.lastPathComponent } }
+    case revoke(DeviceRecord), changeCode, removeLocal(String), signOut, claimUsername, appLockCode, recoverNetworking
+    var id: String { switch self { case .revoke(let device): "revoke:" + device.id; case .changeCode: "changeCode"; case .removeLocal(let account): "removeLocal:" + account; case .signOut: "signOut"; case .claimUsername: "claimUsername"; case .appLockCode: "appLockCode"; case .recoverNetworking: "recoverNetworking" } }
 }

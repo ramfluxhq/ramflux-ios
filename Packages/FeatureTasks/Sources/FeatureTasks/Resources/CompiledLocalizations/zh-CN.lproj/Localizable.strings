@@ -8,6 +8,22 @@
 	<string>账户</string>
 	<key>tasks.approval</key>
 	<string>审批请求</string>
+	<key>tasks.approval.appSignature</key>
+	<string>批准此请求需要本机暂时无法生成的应用签名。你仍可拒绝。</string>
+	<key>tasks.approval.approve</key>
+	<string>批准</string>
+	<key>tasks.approval.approve.summary</key>
+	<string>批准来自 %2$@ 的 %1$@</string>
+	<key>tasks.approval.approve.title</key>
+	<string>批准此请求？</string>
+	<key>tasks.approval.deny</key>
+	<string>拒绝</string>
+	<key>tasks.approval.deny.summary</key>
+	<string>拒绝来自 %2$@ 的 %1$@</string>
+	<key>tasks.approval.deny.title</key>
+	<string>拒绝此请求？</string>
+	<key>tasks.approval.scope</key>
+	<string>范围</string>
 	<key>tasks.assignee</key>
 	<string>执行者</string>
 	<key>tasks.cancel</key>
@@ -21,11 +37,11 @@
 	<key>tasks.confirm.summary</key>
 	<string>%1$@ · %2$@ · %3$@</string>
 	<key>tasks.context</key>
-	<string>任务属于特定会话。请选择其本地记录。</string>
+	<string>任务属于特定聊天。请选择其本地记录。</string>
 	<key>tasks.conversation</key>
-	<string>会话</string>
+	<string>聊天</string>
 	<key>tasks.conversations</key>
-	<string>选择会话</string>
+	<string>选择聊天</string>
 	<key>tasks.create</key>
 	<string>启动新的智能体任务</string>
 	<key>tasks.decision</key>
@@ -52,12 +68,10 @@
 	<string>请在受信任客户端审核干预</string>
 	<key>tasks.loading</key>
 	<string>正在加载</string>
-	<key>tasks.more</key>
-	<string>加载下一页</string>
 	<key>tasks.needs_me</key>
-	<string>需要您的输入</string>
+	<string>需要你的输入</string>
 	<key>tasks.noAuthority</key>
-	<string>这些是 SDK 记录，不代表设备角色具有授权权限。此处不会发出移动端审批。</string>
+	<string>此手机上无法进行审批。</string>
 	<key>tasks.notRevoked</key>
 	<string>未标记撤销</string>
 	<key>tasks.operationBoundary</key>
@@ -79,7 +93,7 @@
 	<key>tasks.permission.rejected</key>
 	<string>已拒收</string>
 	<key>tasks.permission.submitted</key>
-	<string>已提交</string>
+	<string>已发送</string>
 	<key>tasks.permissions</key>
 	<string>权限与审批</string>
 	<key>tasks.proposed</key>
@@ -97,7 +111,7 @@
 	<key>tasks.receipt</key>
 	<string>决策回执</string>
 	<key>tasks.reconcile</key>
-	<string>核对原始操作</string>
+	<string>检查待处理操作</string>
 	<key>tasks.refresh</key>
 	<string>刷新</string>
 	<key>tasks.requester</key>
@@ -106,8 +120,6 @@
 	<string>结果摘要</string>
 	<key>tasks.review</key>
 	<string>审核此任务操作</string>
-	<key>tasks.reviewPermission</key>
-	<string>检查审批功能</string>
 	<key>tasks.revoked</key>
 	<string>已撤销</string>
 	<key>tasks.running</key>
@@ -127,7 +139,7 @@
 	<key>tasks.step</key>
 	<string>任务步骤</string>
 	<key>tasks.submitted</key>
-	<string>任务操作已提交；尚未确认送达</string>
+	<string>任务操作已发送；尚未确认送达</string>
 	<key>tasks.task</key>
 	<string>任务</string>
 	<key>tasks.title</key>

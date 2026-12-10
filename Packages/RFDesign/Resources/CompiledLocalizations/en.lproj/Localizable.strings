@@ -8,6 +8,12 @@
 	<string>Cancel</string>
 	<key>confirmation.confirm</key>
 	<string>Confirm</string>
+	<key>kit.ai.marker</key>
+	<string>AI</string>
+	<key>kit.ai.marker.accessibility</key>
+	<string>AI agent</string>
+	<key>kit.attach</key>
+	<string>Attach</string>
 	<key>kit.back</key>
 	<string>Back</string>
 	<key>kit.call</key>
@@ -16,6 +22,8 @@
 	<string>Clear</string>
 	<key>kit.close</key>
 	<string>Close</string>
+	<key>kit.copied</key>
+	<string>Copied</string>
 	<key>kit.copy</key>
 	<string>Copy</string>
 	<key>kit.info</key>
@@ -26,14 +34,28 @@
 	<string>Reading your local records</string>
 	<key>kit.load.retry</key>
 	<string>Try again</string>
+	<key>kit.markdown.code</key>
+	<string>Code</string>
 	<key>kit.more</key>
 	<string>More</string>
+	<key>kit.receipt.delivered</key>
+	<string>Delivered</string>
+	<key>kit.receipt.pending</key>
+	<string>Sending</string>
+	<key>kit.receipt.read</key>
+	<string>Read</string>
+	<key>kit.receipt.sent</key>
+	<string>Sent</string>
 	<key>kit.search</key>
 	<string>Search</string>
-	<key>kit.secret.confirmOnce</key>
-	<string>Confirm once</string>
+	<key>kit.secret.hide</key>
+	<string>Hide</string>
+	<key>kit.secret.show</key>
+	<string>Show</string>
 	<key>kit.send</key>
 	<string>Send</string>
+	<key>kit.videoCall</key>
+	<string>Video call</string>
 	<key>theme.dark</key>
 	<string>Dark</string>
 	<key>theme.light</key>

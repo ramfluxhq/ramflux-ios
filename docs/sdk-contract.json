@@ -1,6 +1,12 @@
 {
-  "sourceCommit": "540ad51c3c50a4ed57fa2d733217a2341a7755a4",
-  "headerSHA256": "feb7798012657c0874fbacbffbf6bfd7a4ce39aefd75775aa2cb030782aad1f2",
-  "methodPolicySHA256": "e5e5af2cb1fe7dafd32c6fbcddd4cc981e6e8be16f0f6dea03b851819f89cf79",
-  "operationCount": 207
+  "sourceCommit": "eec09917e04eefa5825396d885565e29b3667229",
+  "headerSHA256": "4fc3711793b2fd45da4916569f2afe96b3d771850758a2da1ad2247f2adace17",
+  "cardHeaderSHA256": "e53d6bcebb5eb959646acb29d1cc15428e06447774f23e2fc79b4f94d5511003",
+  "cardRuntime": {
+    "abiMajor": 5,
+    "catalogSHA256": "3aea60db3411681cf9381f19d1e85c5030847d322b0e29b896efe1ea703913a0",
+    "trustManifestBLAKE3": "97cc7b21ff390a7f0f3f42d82e407bd769a9f6ff78681c7a0ff3b029eaf03ccd"
+  },
+  "methodPolicySHA256": "b1e6c29cc6c1217d1d275e935aabe8c2230e5d7abec259335ecb30515c2030cf",
+  "operationCount": 306
 }

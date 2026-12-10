@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>group.agent.reset.body</key>
+	<string>El historial compartido del grupo para %@ se borrará para todos los miembros.</string>
+	<key>group.agent.reset.button</key>
+	<string>Restablecer chat</string>
+	<key>group.agent.reset.confirm</key>
+	<string>Restablecer chat</string>
+	<key>group.agent.reset.title</key>
+	<string>¿Restablecer el chat del agente?</string>
+	<key>group.avatar.change</key>
+	<string>Cambiar foto</string>
+	<key>group.avatar.remove</key>
+	<string>Eliminar foto</string>
+	<key>group.bans.empty</key>
+	<string>No hay miembros vetados.</string>
+	<key>group.bans.title</key>
+	<string>Miembros vetados</string>
+	<key>group.bans.unban</key>
+	<string>Quitar veto</string>
+	<key>group.bans.unbanConfirm.body</key>
+	<string>Podrá volver a solicitar unirse; no se le añadirá automáticamente.</string>
+	<key>group.bans.unbanConfirm.title</key>
+	<string>¿Quitar veto al miembro?</string>
+	<key>group.common.cancel</key>
+	<string>Cancelar</string>
+	<key>group.common.close</key>
+	<string>Cerrar</string>
+	<key>group.create.approval</key>
+	<string>Los nuevos miembros necesitan aprobación</string>
+	<key>group.create.approvalOffHelp</key>
+	<string>Cualquiera con el enlace puede unirse. La unión solo se completa mientras el dispositivo de un miembro o un agente esté en línea.</string>
+	<key>group.create.approvalOnHelp</key>
+	<string>Un administrador aprueba cada solicitud antes de que alguien se una.</string>
+	<key>group.create.creating</key>
+	<string>Creando…</string>
+	<key>group.create.name</key>
+	<string>Nombre del grupo</string>
+	<key>group.create.nameRequired</key>
+	<string>Introduce un nombre para el grupo.</string>
+	<key>group.create.nameTooLong</key>
+	<string>Usa como máximo 64 caracteres.</string>
+	<key>group.create.size</key>
+	<string>Hasta 1,000 miembros</string>
+	<key>group.create.submit</key>
+	<string>Crear</string>
+	<key>group.create.title</key>
+	<string>Nuevo grupo</string>
+	<key>group.dissolve.body</key>
+	<string>El grupo se cerrará para todos. El historial seguirá siendo legible, pero nadie podrá enviar mensajes.</string>
+	<key>group.dissolve.confirm</key>
+	<string>Disolver grupo</string>
+	<key>group.dissolve.placeholder</key>
+	<string>Nombre del grupo</string>
+	<key>group.dissolve.title</key>
+	<string>Disolver grupo</string>
+	<key>group.dissolve.typePrompt</key>
+	<string>Escribe %@ para confirmar.</string>
+	<key>group.info.admission</key>
+	<string>Admisión</string>
+	<key>group.info.approvalOff</key>
+	<string>Cualquiera con el enlace puede unirse</string>
+	<key>group.info.approvalOn</key>
+	<string>Los nuevos miembros necesitan aprobación</string>
+	<key>group.info.invitesEntry</key>
+	<string>Enlaces de invitación</string>
+	<key>group.info.leave</key>
+	<string>Salir del grupo</string>
+	<key>group.info.membersEntry</key>
+	<string>Miembros</string>
+	<key>group.info.push</key>
+	<string>Notificaciones</string>
+	<key>group.info.refresh</key>
+	<string>Actualizar</string>
+	<key>group.info.requestsEntry</key>
+	<string>Solicitudes de unión</string>
+	<key>group.info.settingsEntry</key>
+	<string>Ajustes del grupo</string>
+	<key>group.info.title</key>
+	<string>Información del grupo</string>
+	<key>group.info.warnings</key>
+	<string>Alertas</string>
+	<key>group.invite.contactsButton</key>
+	<string>Invitar contactos</string>
+	<key>group.invite.contactsSend</key>
+	<string>Enviar invitaciones</string>
+	<key>group.invite.contactsSent</key>
+	<string>Se enviaron %d invitaciones.</string>
+	<key>group.invite.contactsTitle</key>
+	<string>Invitar contactos</string>
+	<key>group.invite.copied</key>
+	<string>Enlace copiado</string>
+	<key>group.invite.copy</key>
+	<string>Copiar enlace</string>
+	<key>group.invite.duration</key>
+	<string>Válido durante</string>
+	<key>group.invite.expired</key>
+	<string>Caducado</string>
+	<key>group.invite.expires</key>
+	<string>Caduca %1$@</string>
+	<key>group.invite.list</key>
+	<string>Enlaces de invitación</string>
+	<key>group.invite.new</key>
+	<string>Nuevo enlace</string>
+	<key>group.invite.qr</key>
+	<string>Código QR</string>
+	<key>group.invite.revoke</key>
+	<string>Revocar</string>
+	<key>group.invite.revokeConfirm.body</key>
+	<string>Las personas que aún no se hayan unido ya no podrán usarlo.</string>
+	<key>group.invite.revokeConfirm.title</key>
+	<string>¿Revocar este enlace?</string>
+	<key>group.invite.revoked</key>
+	<string>Revocado</string>
+	<key>group.invite.secretNote</key>
+	<string>Cualquiera con este enlace puede pedir unirse. Compártelo solo con personas de confianza.</string>
+	<key>group.invite.secretNoteOpen</key>
+	<string>Cualquiera con este enlace puede unirse sin aprobación. Compártelo solo con personas de confianza.</string>
+	<key>group.invite.share</key>
+	<string>Compartir</string>
+	<key>group.invite.title</key>
+	<string>Enlace de invitación</string>
+	<key>group.invite.uses</key>
+	<string>Usos</string>
+	<key>group.invite.usesLeft</key>
+	<string>Quedan %1$lld de %2$lld usos</string>
+	<key>group.join.cancelConfirm.action</key>
+	<string>Cancelar solicitud</string>
+	<key>group.join.cancelConfirm.body</key>
+	<string>Se cancelará tu solicitud pendiente para unirte a este grupo.</string>
+	<key>group.join.cancelConfirm.title</key>
+	<string>¿Cancelar solicitud de unión?</string>
+	<key>group.join.field</key>
+	<string>Enlace de invitación</string>
+	<key>group.join.joined</key>
+	<string>Te uniste a %1$@.</string>
+	<key>group.join.joinedUnnamed</key>
+	<string>Te uniste al grupo.</string>
+	<key>group.join.joining</key>
+	<string>Uniéndose…</string>
+	<key>group.join.open</key>
+	<string>Abrir grupo</string>
+	<key>group.join.paste</key>
+	<string>Pegar</string>
+	<key>group.join.pending.admin</key>
+	<string>Solicitud enviada. Un administrador debe aprobarla antes de %1$@.</string>
+	<key>group.join.pending.online</key>
+	<string>Esperando a que un miembro se conecte. Esto puede tardar hasta %1$@.</string>
+	<key>group.join.pending.onlineNote</key>
+	<string>Este grupo solo admite nuevos miembros mientras el dispositivo de un miembro o un agente esté en línea.</string>
+	<key>group.join.pending.row</key>
+	<string>Esperando para unirse a un grupo</string>
+	<key>group.join.refused.alreadyMember</key>
+	<string>Ya formas parte de este grupo.</string>
+	<key>group.join.refused.generic</key>
+	<string>Esta invitación no se puede usar.</string>
+	<key>group.join.refused.groupFull</key>
+	<string>Este grupo está lleno.</string>
+	<key>group.join.refused.inviteExpired</key>
+	<string>Esta invitación caducó el %1$@.</string>
+	<key>group.join.refused.inviteInvalid</key>
+	<string>Esta invitación no se puede usar. Puede haber caducado, haberse agotado o haber sido revocada.</string>
+	<key>group.join.refused.linkInvalid</key>
+	<string>Este enlace no es una invitación de grupo válida.</string>
+	<key>group.join.refused.queueFull</key>
+	<string>Hay demasiadas personas esperando para unirse. Inténtalo más tarde.</string>
+	<key>group.join.refused.rateLimited</key>
+	<string>Demasiados intentos. Inténtalo de nuevo en %1$@.</string>
+	<key>group.join.refused.requestExpired</key>
+	<string>Tu solicitud no se aceptó a tiempo. Pide una nueva invitación.</string>
+	<key>group.join.submit</key>
+	<string>Unirse</string>
+	<key>group.join.title</key>
+	<string>Unirse a un grupo</string>
+	<key>group.leave</key>
+	<string>`{group_id}` → `{state: committed, log_seq}`</string>
+	<key>group.leave.body</key>
+	<string>Dejarás de recibir mensajes de este grupo. Necesitarás una nueva invitación para volver a unirte.</string>
+	<key>group.leave.confirm</key>
+	<string>Salir</string>
+	<key>group.leave.done</key>
+	<string>Saliste de este grupo.</string>
+	<key>group.leave.owner</key>
+	<string>El propietario no puede salir del grupo.</string>
+	<key>group.leave.ownerTitle</key>
+	<string>Transferir o disolver</string>
+	<key>group.leave.title</key>
+	<string>¿Salir de este grupo?</string>
+	<key>group.leave.transferFirst</key>
+	<string>Transferir propiedad primero</string>
+	<key>group.list.create</key>
+	<string>Nuevo grupo</string>
+	<key>group.list.empty</key>
+	<string>Aún no hay grupos</string>
+	<key>group.list.error</key>
+	<string>No se pudieron cargar los grupos.</string>
+	<key>group.list.join</key>
+	<string>Unirse con un enlace</string>
+	<key>group.list.lastPostAttachment</key>
+	<string>Archivo adjunto</string>
+	<key>group.list.loading</key>
+	<string>Cargando grupos…</string>
+	<key>group.list.offline</key>
+	<string>Estás sin conexión. Los grupos se actualizarán al reconectar.</string>
+	<key>group.list.retry</key>
+	<string>Inténtalo de nuevo</string>
+	<key>group.list.title</key>
+	<string>Grupos</string>
+	<key>group.member.action.ban</key>
+	<string>Vetar del grupo</string>
+	<key>group.member.action.busy</key>
+	<string>Hay otro cambio en curso. Inténtalo de nuevo cuando termine.</string>
+	<key>group.member.action.makeAdmin</key>
+	<string>Hacer administrador</string>
+	<key>group.member.action.makeMember</key>
+	<string>Hacer miembro normal</string>
+	<key>group.member.action.remove</key>
+	<string>Eliminar del grupo</string>
+	<key>group.member.action.updating</key>
+	<string>Actualizando…</string>
+	<key>group.member.adminConfirm.body</key>
+	<string>Los administradores pueden aprobar solicitudes, eliminar y vetar miembros, cambiar ajustes del grupo y deshacer el último cambio.</string>
+	<key>group.member.adminConfirm.confirm</key>
+	<string>Hacer administrador</string>
+	<key>group.member.adminConfirm.title</key>
+	<string>¿Hacer a %1$@ administrador de %2$@?</string>
+	<key>group.member.agentNote</key>
+	<string>Este miembro es un agente.</string>
+	<key>group.member.banConfirm.body</key>
+	<string>Se le eliminará y no podrá volver a unirse, ni siquiera con una invitación.</string>
+	<key>group.member.banConfirm.confirm</key>
+	<string>Vetar</string>
+	<key>group.member.banConfirm.title</key>
+	<string>¿Vetar a %1$@ de %2$@?</string>
+	<key>group.member.demoteConfirm.body</key>
+	<string>Perderá sus permisos de administrador en este grupo.</string>
+	<key>group.member.demoteConfirm.confirm</key>
+	<string>Hacer miembro</string>
+	<key>group.member.demoteConfirm.title</key>
+	<string>¿Hacer a %1$@ miembro normal de %2$@?</string>
+	<key>group.member.menu</key>
+	<string>Acciones del miembro</string>
+	<key>group.member.removeConfirm.body</key>
+	<string>Solo podrá volver con una nueva invitación.</string>
+	<key>group.member.removeConfirm.confirm</key>
+	<string>Eliminar</string>
+	<key>group.member.removeConfirm.title</key>
+	<string>¿Eliminar a %1$@ de %2$@?</string>
+	<key>group.member.this</key>
+	<string>este miembro</string>
+	<key>group.members.loadingAll</key>
+	<string>Cargando todos los miembros… %1$lld de %2$lld</string>
+	<key>group.members.noResults</key>
+	<string>No se encontraron miembros</string>
+	<key>group.members.pageError</key>
+	<string>No se pudieron cargar más miembros.</string>
+	<key>group.members.search</key>
+	<string>Buscar miembros</string>
+	<key>group.members.section.admins</key>
+	<string>Administradores</string>
+	<key>group.members.section.members</key>
+	<string>Miembros</string>
+	<key>group.members.section.owner</key>
+	<string>Propietario</string>
+	<key>group.members.title</key>
+	<string>Miembros</string>
+	<key>group.message.delete</key>
+	<string>`{group_id, post_id}` → `{state: committed, log_seq}` (assumed, Q10)</string>
+	<key>group.notice.hostIp.body</key>
+	<string>El nodo del grupo (%1$@) puede ver tu dirección de red. Los mensajes siguen cifrados de extremo a extremo.</string>
+	<key>group.notice.hostIp.ok</key>
+	<string>Aceptar</string>
+	<key>group.notice.hostIp.title</key>
+	<string>Acerca del nodo de este grupo</string>
+	<key>group.push.all</key>
+	<string>Todos los mensajes</string>
+	<key>group.push.failed</key>
+	<string>No se pudieron cambiar las notificaciones. Inténtalo de nuevo.</string>
+	<key>group.push.help</key>
+	<string>Esto solo se aplica a este dispositivo.</string>
+	<key>group.push.mentionsReplies</key>
+	<string>Menciones y respuestas</string>
+	<key>group.push.none</key>
+	<string>Ninguno</string>
+	<key>group.push.saving</key>
+	<string>Guardando…</string>
+	<key>group.push.title</key>
+	<string>Notificaciones en este dispositivo</string>
+	<key>group.readiness.syncing</key>
+	<string>Uniéndose / Sincronizando…</string>
+	<key>group.requests.adding</key>
+	<string>Añadiendo al grupo…</string>
+	<key>group.requests.approvalOff</key>
+	<string>La aprobación está desactivada. Quienes tengan un enlace se unen sin solicitud.</string>
+	<key>group.requests.approve</key>
+	<string>Aprobar</string>
+	<key>group.requests.approveConfirm.body</key>
+	<string>Podrá leer los mensajes nuevos y ver la lista de miembros.</string>
+	<key>group.requests.approveConfirm.confirm</key>
+	<string>Aprobar</string>
+	<key>group.requests.approveConfirm.title</key>
+	<string>¿Permitir que %1$@ se una a %2$@?</string>
+	<key>group.requests.approving</key>
+	<string>Aprobando…</string>
+	<key>group.requests.decline</key>
+	<string>Rechazar</string>
+	<key>group.requests.declineConfirm.body</key>
+	<string>No se le notificará. La solicitud quedará oculta para ti y caducará %@.</string>
+	<key>group.requests.declineConfirm.confirm</key>
+	<string>Rechazar</string>
+	<key>group.requests.declineConfirm.title</key>
+	<string>¿Rechazar la solicitud de %@?</string>
+	<key>group.requests.declining</key>
+	<string>Rechazando…</string>
+	<key>group.requests.empty</key>
+	<string>No hay solicitudes pendientes</string>
+	<key>group.requests.entryMore</key>
+	<string>Más de %lld solicitudes de unión</string>
+	<key>group.requests.expired</key>
+	<string>Caducado</string>
+	<key>group.requests.expires</key>
+	<string>Caduca %@</string>
+	<key>group.requests.loadError</key>
+	<string>No se pudieron cargar las solicitudes.</string>
+	<key>group.requests.pageError</key>
+	<string>No se pudieron cargar más solicitudes.</string>
+	<key>group.requests.requested</key>
+	<string>Solicitado %@</string>
+	<key>group.requests.retry</key>
+	<string>Inténtalo de nuevo</string>
+	<key>group.requests.title</key>
+	<string>Solicitudes de unión</string>
+	<key>group.restore.connecting</key>
+	<string>Conectando…</string>
+	<key>group.restore.contentRestored</key>
+	<string>Contenido restaurado — autoriza este dispositivo</string>
+	<key>group.restore.joined</key>
+	<string>Unido</string>
+	<key>group.restore.joining</key>
+	<string>Esperando aprobación / Uniéndose…</string>
+	<key>group.restore.needNewInvite</key>
+	<string>Cuenta en línea — los grupos necesitan una nueva invitación</string>
+	<key>group.restore.ownerUnavailable</key>
+	<string>Autoridad del propietario no disponible — vuelve a crear el grupo</string>
+	<key>group.settings.approval</key>
+	<string>Los nuevos miembros necesitan aprobación</string>
+	<key>group.settings.approvalOffConfirm.body</key>
+	<string>Cualquiera con un enlace de invitación podrá unirse sin la aprobación de un administrador. La unión solo se completa mientras el dispositivo de un miembro o un agente esté en línea.</string>
+	<key>group.settings.approvalOffConfirm.confirm</key>
+	<string>Desactivar</string>
+	<key>group.settings.approvalOffConfirm.title</key>
+	<string>¿Desactivar la aprobación?</string>
+	<key>group.settings.name</key>
+	<string>Nombre del grupo</string>
+	<key>group.settings.save</key>
+	<string>Guardar</string>
+	<key>group.settings.saving</key>
+	<string>Guardando…</string>
+	<key>group.settings.title</key>
+	<string>Ajustes del grupo</string>
+	<key>group.transfer.confirm.action</key>
+	<string>Transferir propiedad</string>
+	<key>group.transfer.confirm.body</key>
+	<string>Pasarás a ser administrador. %@ será el propietario y podrá disolver el grupo.</string>
+	<key>group.transfer.confirm.title</key>
+	<string>¿Transferir propiedad?</string>
+	<key>group.transfer.empty</key>
+	<string>No hay miembros aptos para transferir la propiedad.</string>
+	<key>group.transfer.retry</key>
+	<string>Aún en curso — toca para reintentar</string>
+	<key>group.transfer.subtitle</key>
+	<string>Elige a un miembro activo para que sea el nuevo propietario del grupo.</string>
+	<key>group.transfer.title</key>
+	<string>Transferir propiedad</string>
+	<key>group.warning.hostIpVisible</key>
+	<string>El nodo del grupo (%1$@) puede ver tu dirección de red.</string>
+</dict>
+</plist>

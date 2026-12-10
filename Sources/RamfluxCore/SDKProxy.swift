@@ -24,6 +24,20 @@ public extension SDKProxyProtocol {
         let request = try makeRequest(operation, context: context, body: body)
         return try await client.executeSecret(SecretRequest(request: request, fields: secrets))
     }
+    /// Only `account.app_lock.configure` may run attended; every other operation keeps the plain path.
+    func performAttended(_ operation: SDKOperation, context: RequestContext, body: JSONValue = .object([:]),
+                         credentials: @escaping CredentialAsk) async throws -> JSONValue {
+        guard operation == .accountAppLockConfigure else { throw BridgeError.invalidInput }
+        return try await client.executeAttended(makeRequest(operation, context: context, body: body), credentials: credentials)
+    }
+    /// Only `device.pair.join` runs attended with both a secret input and sealed output.
+    func performAttendedSecretRequestResponse(_ operation: SDKOperation, context: RequestContext, body: JSONValue = .object([:]),
+                                              secrets: [String: SecretField], credentials: @escaping CredentialAsk) async throws -> SecretBytes {
+        defer { secrets.values.forEach { $0.erase() } }
+        guard operation == .devicePairJoin else { throw BridgeError.invalidInput }
+        let request = try makeRequest(operation, context: context, body: body)
+        return try await client.executeAttendedSecretRequestResponse(SecretRequest(request: request, fields: secrets), credentials: credentials)
+    }
     func performSecretResponse(_ operation: SDKOperation, context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await client.executeSecretResponse(makeRequest(operation, context: context, body: body))
     }
@@ -32,6 +46,14 @@ public extension SDKProxyProtocol {
         defer { secrets.values.forEach { $0.erase() } }
         let request = try makeRequest(operation, context: context, body: body)
         return try await client.executeSecretRequestResponse(SecretRequest(request: request, fields: secrets))
+    }
+    /// A secret request that may stay pending for hours; see `RamfluxClient.executeLongSecretRequestResponse`.
+    func performLongSecretRequestResponse(_ operation: SDKOperation, context: RequestContext, body: JSONValue = .object([:]),
+                                          secrets: [String: SecretField]) async throws -> SecretBytes {
+        defer { secrets.values.forEach { $0.erase() } }
+        guard operation.requiresSecureInput, operation.requiresSecureOutput else { throw BridgeError.invalidInput }
+        let request = try makeRequest(operation, context: context, body: body)
+        return try await client.executeLongSecretRequestResponse(SecretRequest(request: request, fields: secrets))
     }
     private func makeRequest(_ operation: SDKOperation, context: RequestContext, body: JSONValue) throws -> CoreRequest {
         guard !operation.requiresOperationID || context.operationID != nil else { throw BridgeError.invalidInput }
@@ -42,7 +64,7 @@ public extension SDKProxyProtocol {
 }
 
 public struct SDKProxy: AccountProxy, NodeProxy, ConversationProxy, MessageProxy, ContactProxy,
-    GroupProxy, CallProxy, BotProxy, DeviceProxy, ObjectProxy, SurfaceProxy, GrantProxy, TaskProxy,
+    GroupProxy, CallProxy, BotProxy, DeviceProxy, ObjectProxy, SurfaceProxy, CardProxy, GrantProxy, TaskProxy,
     AgentProxy, AttachmentProxy, DiagProxy, MCPProxy, A2IProxy, SyncProxy, StreamProxy, IdentityProxy, BusProxy, DaemonProxy, SubscriptionProxy {
     public let client: RamfluxClient
     public init(client: RamfluxClient) { self.client = client }

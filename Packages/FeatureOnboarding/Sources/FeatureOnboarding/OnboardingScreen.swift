@@ -1,68 +1,390 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 import AppData
 import RFDesign
 import RFLocalization
+
+/// Onboarding and unlock, drawn to boards MOB-S01 (splash), S02 (get started, 2026-11-16 revision), S18
+/// (welcome), N01 (create account), A01 (continue with an existing identity), A02 (unlock an existing
+/// account) and A07 (device unlock information). Steps without a board (node address and identity, the
+/// recovery phrase, the six-digit code, recovery, completion) use the same page frame from the Kit.
 public struct OnboardingScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var detailsOpen = false
+    @State private var operatorKeyOpen = false
+    /// Bumped when the typed operator key turns into a match and when Return is pressed in the operator-key field: the trust
+    /// actions are scrolled into view once per bump. Reset on every stage change, so a request never reaches another page.
+    @State private var trustActionsRequest = 0
     public let securePresentation: AnyView?
     public let state: OnboardingState
     public let onAction: (OnboardingAction) -> Void
-    public init(state: OnboardingState, onAction: @escaping (OnboardingAction) -> Void, securePresentation: AnyView? = nil) { self.state = state; self.onAction = onAction; self.securePresentation = securePresentation }
+    public let canDismiss: Bool
+    public init(state: OnboardingState, onAction: @escaping (OnboardingAction) -> Void, securePresentation: AnyView? = nil, canDismiss: Bool = false) { self.state = state; self.onAction = onAction; self.securePresentation = securePresentation; self.canDismiss = canDismiss }
     public var body: some View {
         Group {
-            if state.stage == .create { createAccount } else { catalog }
-        }
-        .privacySensitive()
-        .accessibilityIdentifier(state.stage.board)
-    }
-    private var catalog: some View {
-        RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-            Text(FeatureOnboardingStrings.text("common.appName", locale: locale)).rfFont(.caption)
-            Text(state.stage.title(locale: locale)).rfFont(.page).accessibilityAddTraits(.isHeader)
-            content
-            if state.busy { ProgressView(FeatureOnboardingStrings.text("onboarding.busy", locale: locale)) }
-            if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-            Button(FeatureOnboardingStrings.text("onboarding.cancel", locale: locale)) { onAction(.cancel) }
-        }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) } }
-    }
-    private var createAccount: some View {
-        let ready = !state.busy && !state.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedNode?.canCreateAccount == true
-        return VStack(spacing: 0) {
-            KitPageHeader(copy("onboarding.n01.header"), onBack: { onAction(.cancel) }, tag: "n01-header")
-            ScrollView {
-                VStack(alignment: .leading, spacing: theme.gap) {
-                    KitTextField(
-                        value: Binding(get: { state.name }, set: { onAction(.nameChanged($0)) }),
-                        label: copy("onboarding.n01.name"),
-                        note: copy("onboarding.n01.name.note"),
-                        enabled: !state.busy,
-                        tag: "n01-name"
-                    )
-                    Text(copy("onboarding.n01.node"))
-                        .rfFont(.size(theme.size_secondary), weight: .semibold)
-                        .foregroundStyle(theme.secondary)
-                    nodeCard
-                    KitTipBar(copy("onboarding.n01.phrase"), icon: "pencil-line", tag: "n01-phrase")
-                    if state.busy { ProgressView(FeatureOnboardingStrings.text("onboarding.busy", locale: locale)) }
-                    if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+            if state.showingUnlockInfo { unlockInfo }
+            else {
+                switch state.stage {
+                case .launch: splash
+                case .connection: getStarted
+                case .welcome: welcome
+                case .start: existingIdentity
+                case .create: createAccount
+                case .localUnlock where state.unlockingSavedAccount: unlockExisting
+                default: page(title: state.stage.title(locale: locale)) { content } footer: { footer }
                 }
-                .padding(.horizontal, theme.gap)
-                .padding(.top, 16)
-                .padding(.bottom, theme.gap)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            KitButton(copy("onboarding.n01.create"), action: { onAction(.beginCreation) }, enabled: ready, tag: "n01-create")
-                .padding(.horizontal, theme.gap)
-                .padding(.bottom, 8)
         }
         .rfFont(.body)
         .foregroundStyle(theme.text)
         .tint(theme.primary)
+        .privacySensitive()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(state.stage.board)
+        #if os(iOS)
+        // Steps with a Kit header carry their own back control; the system one would be a second.
+        .navigationBarBackButtonHidden(Self.drawsOwnBack(state, canDismiss: canDismiss))
+        #endif
+    }
+
+    /// Whether the current step draws a Kit page header with a back control (every step but the
+    /// splash, get started and welcome boards, unless an existing account allows cancelling back).
+    static func drawsOwnBack(_ state: OnboardingState, canDismiss: Bool = false) -> Bool {
+        state.showingUnlockInfo || (canDismiss && [.connection, .welcome].contains(state.stage)) || ![.launch, .connection, .welcome].contains(state.stage)
+    }
+
+    // MARK: Board pages
+
+    /// MOB-S01: the app mark, the wordmark, the signature and the starting status, above the centre.
+    private var splash: some View {
+        VStack(spacing: OnboardingMetrics.splashGap) {
+            BrandMark(letter: copy("onboarding.brand.letter"))
+            BrandWordmark(text: copy("common.appName"), size: OnboardingMetrics.splashWordmark)
+            BrandSignature().frame(width: OnboardingMetrics.signatureWidth * 0.75, alignment: .leading)
+            HStack(spacing: KitMetrics.headerGap) {
+                KitIcon(name: "loader-circle", size: KitMetrics.iconInfo, tint: theme.secondary)
+                Text(copy("onboarding.s01.starting")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .padding(.bottom, OnboardingMetrics.splashLift)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.bg.ignoresSafeArea())
+    }
+
+    /// MOB-S02: the brand, the purpose, the selected node and "change node", then Continue.
+    private var getStarted: some View {
+        start(top: OnboardingMetrics.startTop, signature: 30, purpose: copy("onboarding.s02.purpose")) {
+            selectedNodeCard
+            KitRow(copy("onboarding.s02.changeNode"), action: { onAction(.customNode) }, icon: "network", value: copy("onboarding.s02.changeNode.detail"), enabled: !state.busy, tag: "s02-change-node")
+                .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_card))
+                .clipShape(RoundedRectangle(cornerRadius: theme.radius_card))
+        } footer: {
+            KitButton(copy("onboarding.complete.continue"), action: { onAction(.getStarted) }, enabled: !state.busy, tag: "s02-continue")
+        }
+    }
+
+    /// MOB-S18: the brand and the three account choices; restoring a backup stays one tap away.
+    private var welcome: some View {
+        start(top: OnboardingMetrics.welcomeTop, signature: 40, purpose: copy("onboarding.welcome.primaryDevice"), footerBottom: OnboardingMetrics.welcomeFooterBottom) {
+            // Not on the board, which has no backup entry; kept in the board's empty middle so the choices stay in place.
+            KitButton(copy("onboarding.welcome.restoreBackup"), action: { onAction(.restoreBackup) }, kind: .text, size: .compact, enabled: !state.busy, tag: "s18-restore-backup")
+        } footer: {
+            VStack(spacing: KitMetrics.headerGap) {
+                KitButton(copy("onboarding.create.title"), action: { onAction(.create) }, enabled: !state.busy, tag: "s18-create")
+                KitButton(copy("onboarding.link.title"), action: { onAction(.link) }, kind: .secondary, enabled: !state.busy, tag: "s18-link")
+                KitButton(copy("onboarding.s18.existing"), action: { onAction(.existingAccount) }, kind: .secondary, enabled: !state.busy, tag: "s18-existing")
+                KitButton(copy("onboarding.s18.recover"), action: { onAction(.recover) }, kind: .text, enabled: !state.busy, tag: "s18-recover")
+            }
+        }
+    }
+
+    /// MOB-A01: node and account are confirmed separately; unlock an account stored on this phone.
+    private var existingIdentity: some View {
+        page(title: copy("onboarding.a01.header"), heading: copy("onboarding.a01.heading")) {
+            card {
+                VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                    Text(copy("onboarding.n01.node.selected")).rfFont(.size(theme.size_mobile_body))
+                    if let node = selectedNode { Text(untrusted: node.origin).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary).lineLimit(2) }
+                    else { noNodeLine }
+                }
+                .padding(.horizontal, KitMetrics.gutter).padding(.vertical, KitMetrics.headerGap)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .kitHairlineDivider(theme.line)
+                KitRow(copy("onboarding.s02.changeNode"), action: { onAction(.customNode) }, icon: "network", value: copy("onboarding.a01.changeNode.detail"), enabled: !state.busy, tag: "a01-change-node")
+            }
+            infoLine(copy("onboarding.a01.local"), info: { onAction(.unlockInfo(true)) }, tag: "a01-info")
+            Text(copy("onboarding.a01.noAccount")).rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
+        } footer: {
+            KitButton(copy("onboarding.welcome.unlockSaved"), action: { onAction(.unlockExisting) }, enabled: !state.busy, tag: "a01-unlock")
+        }
+    }
+
+    /// MOB-A02: unlock an account stored on this phone with its six-digit code, on this phone only.
+    private var unlockExisting: some View {
+        page(title: copy("onboarding.welcome.unlockSaved"), heading: nil) {
+            if let name = state.knownAccountName {
+                VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                    Text(copy("onboarding.a02.knownAccount")).rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
+                    Text(untrusted: name).rfFont(.size(theme.size_mobile_body), weight: .semibold).foregroundStyle(theme.text).lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("a02-known-account")
+            } else {
+                KitTextField(value: Binding(get: { state.recoveryAccount }, set: { onAction(.recoveryAccountChanged($0)) }), label: copy("onboarding.localUnlock.accountID"), enabled: !state.busy, tag: "a02-account")
+            }
+            infoLine(copy("onboarding.a02.localOnly"), info: { onAction(.unlockInfo(true)) }, tag: "a02-info")
+            VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                #if os(iOS)
+                SecureOnboardingForm(steps: unlockSteps, accountCode: .existing, enabled: !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
+                #else
+                Text(copy("common.secureInput.hostRequired"))
+                #endif
+            }
+            .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_card))
+            if state.failure == .accountCode(.attemptsExhausted) || state.failure == .accountCode(.deviceUnlockUnavailable) {
+                KitButton(copy("onboarding.stage.recover"), action: { onAction(.recover) }, kind: .secondary, enabled: !state.busy, tag: "a02-recover")
+            }
+            // The SDK refused this account for a reason other than the code: offer to remove it from this phone.
+            if state.confirmingForget {
+                Text(copy("onboarding.a02.forget.fact")).rfFont(.size(theme.size_body)).foregroundStyle(theme.text)
+                KitButton(copy("onboarding.a02.forget.confirm"), action: { onAction(.confirmForget(true)) }, kind: .destructive, enabled: !state.busy, tag: "a02-forget-confirm")
+                KitButton(copy("onboarding.a02.forget.keep"), action: { onAction(.confirmForget(false)) }, kind: .text, enabled: !state.busy, tag: "a02-forget-keep")
+            } else if state.knownAccountName != nil, let failure = state.failure, !failure.isAccountCodeEntry {
+                KitButton(copy("onboarding.a02.forget"), action: { onAction(.forgetKnownAccount) }, kind: .secondary, enabled: !state.busy, tag: "a02-forget")
+            }
+        } footer: {
+            KitButton(copy("onboarding.a02.info"), action: { onAction(.unlockInfo(true)) }, kind: .secondary, enabled: !state.busy, tag: "a02-unlock-info")
+        }
+    }
+
+    /// MOB-A07: how unlocking works on this phone (the six-digit account code).
+    private var unlockInfo: some View {
+        page(title: copy("onboarding.a07.header"), heading: nil, back: { onAction(.unlockInfo(false)) }) {
+            Text(copy("onboarding.a07.intro")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+            card {
+                infoRow("lock-keyhole", "onboarding.a07.code", "onboarding.a07.code.detail")
+                infoRow("smartphone", "onboarding.a07.local", "onboarding.a07.local.detail")
+                infoRow("history", "onboarding.a07.forgot", "onboarding.a07.forgot.detail")
+            }
+        } footer: {
+            KitButton(copy("onboarding.a07.unlock"), action: { onAction(.unlockExisting) }, enabled: !state.busy, tag: "a07-unlock")
+        }
+    }
+
+    /// MOB-N01: the display name, the selected node and the one-time phrase notice.
+    private var createAccount: some View {
+        let ready = !state.busy && !state.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedNode?.canCreateAccount == true
+        return page(title: copy("onboarding.n01.header"), heading: nil, contentTop: OnboardingMetrics.sectionGap, spacing: theme.gap, footerBottom: OnboardingMetrics.createFooterBottom) {
+            KitTextField(
+                value: Binding(get: { state.name }, set: { onAction(.nameChanged($0)) }),
+                label: copy("onboarding.n01.name"),
+                note: copy("onboarding.n01.name.note"),
+                enabled: !state.busy,
+                tag: "n01-name"
+            )
+            Text(copy("onboarding.n01.node")).rfFont(.size(theme.size_secondary), weight: .semibold).foregroundStyle(theme.secondary)
+            nodeCard
+            KitTipBar(copy("onboarding.n01.phrase"), icon: "pencil-line", tag: "n01-phrase")
+        } footer: {
+            KitButton(copy("onboarding.n01.create"), action: { onAction(.beginCreation) }, enabled: ready, tag: "n01-create")
+        }
+    }
+
+    // MARK: Frames
+
+    /// The start boards (S02, S18): wordmark, signature, headline and purpose on the light page. At
+    /// accessibility text sizes the actions scroll with the content instead of covering it.
+    private func start(top: CGFloat, signature: CGFloat, purpose: String, footerBottom: CGFloat = OnboardingMetrics.footerBottom,
+                       @ViewBuilder content: () -> some View, @ViewBuilder footer: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            if canDismiss {
+                KitPageHeader("", onBack: { onAction(.cancel) }, actionLabel: copy("onboarding.link.cancel"), onAction: { onAction(.cancel) }, tag: "onboarding-exit-header")
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: OnboardingMetrics.sectionGap) {
+                    BrandWordmark(text: copy("common.appName"), size: OnboardingMetrics.wordmark)
+                    BrandSignature(height: signature)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(copy("onboarding.welcome.headline.first"))
+                        Text(copy("onboarding.welcome.headline.second"))
+                    }
+                    .rfFont(.size(theme.size_title), weight: .semibold).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+                    Text(purpose).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary).fixedSize(horizontal: false, vertical: true)
+                    content()
+                    status
+                    if typeSize.isAccessibilitySize { footer() }
+                }
+                .padding(.horizontal, KitMetrics.gutter).padding(.top, top).padding(.bottom, KitMetrics.gutter)
+                .frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity)
+            }
+            if !typeSize.isAccessibilitySize { footer().padding(.horizontal, KitMetrics.gutter).padding(.bottom, footerBottom).frame(maxWidth: theme.column_max) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.bg.ignoresSafeArea())
+    }
+
+    /// A page with the Kit header (back cancels setup unless `back` is given), an optional heading, the
+    /// content, and actions pinned above the home indicator (A01, A02, A07, N01 and the steps without a board);
+    /// at accessibility text sizes the actions scroll with the content.
+    private func page(title: String, heading: String? = nil, contentTop: CGFloat = OnboardingMetrics.contentTop, spacing: CGFloat = KitMetrics.headerGap,
+                      footerBottom: CGFloat = OnboardingMetrics.footerBottom, back: (() -> Void)? = nil,
+                      @ViewBuilder _ content: () -> some View, @ViewBuilder footer: () -> some View) -> some View {
+        // Built once here: the scroll reader below takes an escaping closure.
+        let pageContent = content(), pageFooter = footer()
+        let pinned = Self.pinsFooter(state.stage, accessibilitySize: typeSize.isAccessibilitySize)
+        return VStack(spacing: 0) {
+            // "Account is ready" has no back: the account exists, and going back into the code or word steps means nothing.
+            KitPageHeader(title, onBack: state.stage == .complete ? nil : back ?? { onAction(.cancel) }, tag: "onboarding-header")
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: spacing) {
+                        if let heading { Text(heading).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader).fixedSize(horizontal: false, vertical: true) }
+                        pageContent
+                        status
+                        if !pinned { pageFooter.id(Self.actionsAnchor) }
+                    }
+                    .padding(.horizontal, KitMetrics.gutter).padding(.top, contentTop).padding(.bottom, KitMetrics.gutter)
+                    .frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity)
+                }
+                // The form scrolls with the keyboard: the helper line and the button stay reachable.
+                .scrollDismissesKeyboard(.interactively)
+                .scrollBounceBehavior(.always, axes: .vertical)
+                #if os(iOS)
+                // The scroll area ends above the pinned actions and the keyboard (the safe area), so the operator-key field is
+                // scrolled into that area whenever the keyboard comes up or the field appears: it is never under the buttons.
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in revealOperatorKey(proxy) }
+                #endif
+                .onChange(of: operatorKeyOpen) { _, open in if open { revealOperatorKey(proxy) } }
+                .onChange(of: detailsOpen) { _, open in if open { revealOperatorKey(proxy) } }
+                // At accessibility text sizes the trust actions scroll with the content, below the operator-key field: when the
+                // typed key turns into a match (not on every later keystroke) and when Return is pressed, they are scrolled above
+                // the keyboard. The stage is part of the task's id, so leaving the step cancels a scroll still pending.
+                .onChange(of: state.canReviewFingerprint) { _, matches in if matches { trustActionsRequest += 1 } }
+                .onChange(of: state.stage) { _, _ in trustActionsRequest = 0 }
+                .task(id: "\(state.stage)-\(trustActionsRequest)") {
+                    if trustActionsRequest > 0 { await revealTrustActions(proxy, pinned: pinned) }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if pinned { pageFooter.padding(.horizontal, KitMetrics.gutter).padding(.bottom, footerBottom).frame(maxWidth: theme.column_max) }
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.nav.ignoresSafeArea())
+    }
+    /// Whether the page's actions are pinned under the scroll area (they then rise with the keyboard) rather than scrolled with
+    /// the content. At accessibility text sizes they scroll, except on the node address step: its field brings up the keyboard,
+    /// and its primary action must stay above the keyboard at every text size.
+    static func pinsFooter(_ stage: OnboardingStage, accessibilitySize: Bool) -> Bool {
+        !accessibilitySize || stage == .address || stage == .defaultNode
+    }
+    /// The scroll anchor of the operator-key field on the trust step.
+    static let operatorKeyAnchor = "onboarding-operator-key-anchor"
+    /// The scroll anchor of the page's actions when they scroll with the content.
+    static let actionsAnchor = "onboarding-actions-anchor"
+    /// Scrolls the unpinned trust actions to the bottom of the visible area (above the keyboard). The match lands on the last
+    /// typed character, while the text field still keeps its caret in view; that scroll can come after the first one and undo
+    /// it, so the scroll is repeated while the field settles (seen at the largest text size on the simulator).
+    private func revealTrustActions(_ proxy: ScrollViewProxy, pinned: Bool) async {
+        guard state.stage == .identity, !pinned else { return }
+        for pause in [0, 250, 600] {
+            try? await Task.sleep(for: .milliseconds(pause))
+            if Task.isCancelled { return }
+            proxy.scrollTo(Self.actionsAnchor, anchor: .bottom)
+        }
+    }
+    /// The trust step needs the operator-key field (the key-changed variant, or the field opened under Details): it is scrolled
+    /// to the bottom of the visible area, after the layout that inserts it.
+    private func revealOperatorKey(_ proxy: ScrollViewProxy) {
+        guard state.stage == .identity, state.candidateKeyChanged || (detailsOpen && operatorKeyOpen && !state.candidateAlreadyTrusted) else { return }
+        DispatchQueue.main.async { withAnimation { proxy.scrollTo(Self.operatorKeyAnchor, anchor: .bottom) } }
+    }
+    @ViewBuilder private var status: some View {
+        if state.busy { ProgressView(copy("onboarding.busy")) }
+        if let failure = state.failure {
+            // The recovery stage shows a refusal as a status line under the phrase form, not as a headed block (it is drawn there
+            // already when the form is on screen).
+            if state.stage != .recover { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+            else if state.metadata == nil { recoveryRefusal(failure.message(locale: locale)) }
+        }
+    }
+    /// A recovery refusal: one status line in the error colour with a leading icon and no heading, announced as an error.
+    private func recoveryRefusal(_ message: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: KitMetrics.headerGap) {
+            KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).accessibilityHidden(true)
+            Text(message).rfFont(.size(theme.size_body)).foregroundStyle(theme.danger).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(message)
+        .accessibilityIdentifier("onboarding-recover-failure")
+        .onAppear { AccessibilityNotification.Announcement(message).post() }
+    }
+    private func card(@ViewBuilder _ rows: () -> some View) -> some View {
+        VStack(spacing: 0) { rows() }
+            .frame(maxWidth: .infinity)
+            .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
+            .clipShape(RoundedRectangle(cornerRadius: theme.radius_card))
+    }
+    /// A section line with an information button (A01, A02).
+    private func infoLine(_ title: String, info: @escaping () -> Void, tag: String) -> some View {
+        HStack(spacing: 0) {
+            Text(title).rfFont(.size(theme.size_body), weight: .semibold).frame(maxWidth: .infinity, alignment: .leading)
+            KitInfoButton(label: copy("onboarding.a02.info"), tag: tag, action: info)
+        }
+        .frame(minHeight: OnboardingMetrics.infoLine)
+    }
+    /// An information row of A07: icon tile, title and detail, 76 pt high, not a control.
+    private func infoRow(_ icon: String, _ title: String, _ detail: String) -> some View {
+        HStack(spacing: KitMetrics.rowGap) {
+            KitIconTile(icon: icon)
+            VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                Text(copy(title)).rfFont(.size(theme.size_mobile_body))
+                Text(copy(detail)).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, KitMetrics.gutter).padding(.vertical, OnboardingMetrics.infoRowPad)
+        .frame(maxWidth: .infinity, minHeight: OnboardingMetrics.infoRow)
+        .kitHairlineDivider(theme.line)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("a07-" + icon)
+    }
+    /// The selected node on S02: the official node or the confirmed origin, with its check mark.
+    @ViewBuilder private var selectedNodeCard: some View {
+        HStack(spacing: KitMetrics.rowGap) {
+            VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                if let node = selectedNode {
+                    if node.isDefault { Text(copy("onboarding.s02.official")).rfFont(.size(theme.size_mobile_body), weight: .semibold) }
+                    else { Text(untrusted: node.origin).rfFont(.size(theme.size_mobile_body), weight: .semibold).lineLimit(2) }
+                    Text(copy(node.isDefault ? "onboarding.s02.official.detail" : "onboarding.n01.node.selected")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                } else {
+                    noNodeLine
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if selectedNode != nil { KitIcon(name: "circle-check", size: KitMetrics.iconAction, tint: theme.text) }
+        }
+        .padding(.horizontal, KitMetrics.gutter)
+        .frame(maxWidth: .infinity, minHeight: OnboardingMetrics.selectedCard)
+        .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
+        .overlay { RoundedRectangle(cornerRadius: theme.radius_card).strokeBorder(theme.text, lineWidth: KitMetrics.stroke) }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("s02-node")
+    }
+    /// Nothing is said about a missing node until the list has been read; then a confirmed node is asked for.
+    @ViewBuilder private var noNodeLine: some View {
+        if state.nodesLoaded { Text(copy("onboarding.node.noneConfirmed")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary) }
+        else { ProgressView().controlSize(.small) }
     }
     private var selectedNode: NodeRecord? { state.nodes.first { $0.id == state.selectedNodeID } }
     @ViewBuilder private var nodeCard: some View {
@@ -73,17 +395,18 @@ public struct OnboardingScreen: View {
                     Text(node.isDefault ? copy("onboarding.n01.node.official") : node.origin)
                         .rfFont(.size(theme.size_mobile_body))
                         .foregroundStyle(theme.text)
+                        .lineLimit(3)
                     Text(copy("onboarding.n01.node.selected"))
                         .rfFont(.size(theme.size_secondary))
                         .foregroundStyle(theme.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                KitIcon(name: "chevron-right", size: KitMetrics.chevron, tint: theme.control)
-                    .opacity(KitMetrics.disabledAlpha)
             }
             .padding(.horizontal, KitMetrics.gutter)
+            // The row height is a minimum: at the largest text sizes the address and its line grow the card instead of spilling over the note.
+            .padding(.vertical, KitMetrics.summaryGap)
             .frame(maxWidth: .infinity)
-            .frame(height: KitMetrics.row)
+            .frame(minHeight: KitMetrics.row)
             .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
             .accessibilityIdentifier("n01-node")
         } else {
@@ -91,101 +414,401 @@ public struct OnboardingScreen: View {
         }
     }
     private func copy(_ key: String) -> String { FeatureOnboardingStrings.text(key, locale: locale) }
+
+    // MARK: Steps without a board
+
     @ViewBuilder private var content: some View {
         switch state.stage {
-        case .welcome, .launch, .start:
-            Text(FeatureOnboardingStrings.text("onboarding.welcome.primaryDevice", locale: locale))
-            action(FeatureOnboardingStrings.text("onboarding.welcome.unlockSaved", locale: locale), .unlockExisting); action(FeatureOnboardingStrings.text("onboarding.create.title", locale: locale), .create); action(FeatureOnboardingStrings.text("onboarding.welcome.recover", locale: locale), .recover)
-            action(FeatureOnboardingStrings.text("onboarding.link.title", locale: locale), .link); action(FeatureOnboardingStrings.text("onboarding.node.choose", locale: locale), .customNode)
-        case .create:
+        case .welcome, .launch, .start, .connection, .create:
             EmptyView()
-        case .address, .connection, .defaultNode:
-            TextField(FeatureOnboardingStrings.text("onboarding.address.field", locale: locale), text: Binding(get: { state.address }, set: { onAction(.addressChanged($0)) }))
-                .textFieldStyle(.roundedBorder).rfAddressInput()
-            action(FeatureOnboardingStrings.text("onboarding.address.check", locale: locale), .checkAddress)
+        case .address, .defaultNode:
+            builtinChoices
+            Text(copy("onboarding.address.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+            KitTextField(value: Binding(get: { state.address }, set: { onAction(.addressChanged($0)) }), label: copy("onboarding.address.field"), note: copy("onboarding.address.example"), enabled: !state.busy, tag: "onboarding-address")
+                .rfAddressInput()
+                // Return checks the address, like the pinned button.
+                .submitLabel(.continue)
+                .onSubmit { if !state.busy { onAction(.checkAddress) } }
         case .normalizedAddress, .checkingAddress:
             if let normalized = state.normalized {
-                LabeledContent(FeatureOnboardingStrings.text("onboarding.address.entered", locale: locale), value: normalized.entered)
-                LabeledContent(FeatureOnboardingStrings.text("onboarding.address.normalized", locale: locale), value: normalized.origin).textSelection(.enabled)
-                if normalized.changed { Text(FeatureOnboardingStrings.text("onboarding.address.originOnly", locale: locale)) }
-                action(FeatureOnboardingStrings.text("onboarding.address.connect", locale: locale), .inspectOrigin)
-            }
-        case .identity:
-            if let candidate = state.candidate {
-                Text(untrusted: candidate.origin).textSelection(.enabled)
-                if let fingerprint = state.visibleNodeFingerprint {
-                    Text(FeatureOnboardingStrings.text("node.fingerprintInstructions", locale: locale))
-                    KitIdentifierText(fingerprint, tag: "onboarding-node-fingerprint").textSelection(.enabled)
-                    RFHostConfirmationActions(summary: FeatureOnboardingStrings.sentence("node.confirmFingerprint.summary", [.untrusted(candidate.origin), .identifier(fingerprint)], locale: locale), enabled: !state.busy, cancelEnabled: !state.busy, confirm: { onAction(.saveNode) }, cancel: { onAction(.expectedNodeKeyChanged("")) }).id(fingerprint)
-                    action(FeatureOnboardingStrings.text("node.editOperatorKey", locale: locale), .expectedNodeKeyChanged(""))
-                } else {
-                    Text(FeatureOnboardingStrings.text("node.operatorInstructions", locale: locale))
-                    TextField(FeatureOnboardingStrings.text("node.operatorKey", locale: locale), text: Binding(get: { state.expectedNodeKey }, set: { onAction(.expectedNodeKeyChanged($0)) }))
-                        .textFieldStyle(.roundedBorder).rfAddressInput()
-                    action(FeatureOnboardingStrings.text("node.reviewFingerprint", locale: locale), .reviewNodeKey)
+                card {
+                    LabeledContent(copy("onboarding.address.entered"), value: normalized.entered).padding(KitMetrics.gutter).kitHairlineDivider(theme.line)
+                    LabeledContent(copy("onboarding.address.normalized"), value: normalized.origin).textSelection(.enabled).padding(KitMetrics.gutter)
                 }
             }
+        case .identity:
+            if let candidate = state.candidate { identity(candidate) }
         case .saved:
-            Text(FeatureOnboardingStrings.text("onboarding.node.saved.message", locale: locale))
-            action(FeatureOnboardingStrings.text("onboarding.node.useAsDefault", locale: locale), .setDefault); action(FeatureOnboardingStrings.text("onboarding.create.title", locale: locale), .create)
+            KitTipBar(copy("onboarding.node.saved.message"), icon: "circle-check", tag: "onboarding-node-saved")
         case .savePhrase:
-            Text(FeatureOnboardingStrings.text("onboarding.phrase.keepPrivate", locale: locale))
+            KitSecurityWarning(copy("onboarding.stage.savePhrase"), body: copy("onboarding.phrase.keepPrivate"), tone: .warning, icon: "shield-alert", tag: "onboarding-phrase-warning")
             if state.displayID != nil {
                 #if os(iOS)
                 securePresentation
+                    .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
                 #else
-                Text(FeatureOnboardingStrings.text("onboarding.phrase.hostRequired", locale: locale))
+                Text(copy("onboarding.phrase.hostRequired"))
                 #endif
-                action(FeatureOnboardingStrings.text("onboarding.phrase.hideAndContinue", locale: locale), .hidePhrase)
-            } else { action(FeatureOnboardingStrings.text("onboarding.phrase.showOnce", locale: locale), .showPhrase) }
+            }
         case .confirmPhrase:
-            Text(FeatureOnboardingStrings.text("onboarding.confirmPhrase.instructions", locale: locale))
-            ForEach(state.positions, id: \.self) { Text(FeatureOnboardingStrings.format("recovery.word.position", $0.formatted(.number.locale(locale)), locale: locale)) }
-            Text(FeatureOnboardingStrings.text("onboarding.phrase.erased", locale: locale))
-            action(FeatureOnboardingStrings.text("onboarding.stage.localUnlock", locale: locale), .continueUnlock)
+            Text(copy("onboarding.confirmPhrase.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+            card {
+                // A plain list of the positions asked for, in body text: these are not fields, so nothing invites typing here.
+                ForEach(state.positions, id: \.self) { position in
+                    Text(FeatureOnboardingStrings.format("recovery.word.position", position.formatted(.number.locale(locale)), locale: locale))
+                        .rfFont(.size(theme.size_mobile_body)).foregroundStyle(theme.text)
+                        .padding(.horizontal, KitMetrics.gutter).frame(maxWidth: .infinity, minHeight: KitMetrics.row, alignment: .leading)
+                        .kitHairlineDivider(theme.line)
+                        .accessibilityIdentifier("onboarding-word-\(position)")
+                }
+            }
+            KitTipBar(copy("onboarding.phrase.erased"), icon: "eye", tag: "onboarding-phrase-erased")
         case .localUnlock:
-            if state.unlockingSavedAccount {
-                TextField(FeatureOnboardingStrings.text("onboarding.localUnlock.accountID", locale: locale), text: Binding(get: { state.recoveryAccount }, set: { onAction(.recoveryAccountChanged($0)) })).textFieldStyle(.roundedBorder)
-            } else { Text(FeatureOnboardingStrings.text("onboarding.localUnlock.instructions", locale: locale)) }
             #if os(iOS)
-            SecureOnboardingForm(labels: (state.unlockingSavedAccount ? [] : state.positions.enumerated().map { ("word\($0.offset + 1)", FeatureOnboardingStrings.format("recovery.word.position", $0.element.formatted(.number.locale(locale)), locale: locale)) }) + [("passphrase", FeatureOnboardingStrings.text("onboarding.localUnlock.passphrase", locale: locale))], enabled: !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
-                .frame(minHeight: theme.composer_min * (state.unlockingSavedAccount ? 3 : 6))
+            SecureOnboardingForm(steps: unlockSteps, accountCode: state.unlockingSavedAccount ? .existing : .new, enabled: !state.busy && !state.confirmationConsumed,
+                                 mismatchMessage: copy("onboarding.accountCode.mismatch")) { onAction(.submit($0)) }
+            if state.failure == .accountCode(.attemptsExhausted) || state.failure == .accountCode(.deviceUnlockUnavailable) {
+                KitButton(copy("onboarding.stage.recover"), action: { onAction(.recover) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-recover")
+            }
             #else
-            Text(FeatureOnboardingStrings.text("common.secureInput.hostRequired", locale: locale))
+            Text(copy("common.secureInput.hostRequired"))
             #endif
         case .recover:
-            if let metadata = state.metadata, let anchor = metadata.anchor {
-                KitIdentifierText(anchor, tag: "onboarding-recover-fingerprint").textSelection(.enabled)
-                Text(FeatureOnboardingStrings.text("onboarding.recover.warning", locale: locale))
-                Toggle(FeatureOnboardingStrings.text("onboarding.recover.fingerprintChecked", locale: locale), isOn: Binding(get: { state.anchorChecked }, set: { onAction(.checkAnchor($0)) }))
+            // No fingerprint ceremony. Every step names the account (name or "Account", and the short id); the first
+            // step is a neutral instruction with Continue; the fingerprint is only inside the collapsed technical details.
+            if state.recoveryAccountFixed || state.metadata != nil { recoveryAccountRow }
+            if let metadata = state.metadata {
                 #if os(iOS)
-                SecureOnboardingForm(labels: [("phrase", FeatureOnboardingStrings.text("onboarding.recover.phrase", locale: locale)), ("passphrase", FeatureOnboardingStrings.text("onboarding.recover.existingPassphrase", locale: locale))], enabled: state.anchorChecked && !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }.frame(minHeight: theme.composer_min * 4)
+                SecureOnboardingForm(fields: [RFSecureEntryField(id: "phrase", label: copy("onboarding.recover.phrase")), RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.existing"), kind: .accountCode)],
+                                     submitLabel: copy("onboarding.recover.action"), helper: copy("onboarding.accountCode.helper"), accountCode: .existing, enabled: !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
                 #endif
+                if let failure = state.failure { recoveryRefusal(failure.message(locale: locale)) }
+                if let anchor = metadata.anchor { recoveryDetails(anchor) }
             } else {
-                TextField(FeatureOnboardingStrings.text("onboarding.recover.accountID", locale: locale), text: Binding(get: { state.recoveryAccount }, set: { onAction(.recoveryAccountChanged($0)) })).textFieldStyle(.roundedBorder)
-                Text(FeatureOnboardingStrings.text("onboarding.recover.scope", locale: locale))
-                action(FeatureOnboardingStrings.text("onboarding.recover.readFingerprint", locale: locale), .beginRecovery)
+                Text(copy("onboarding.recover.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("onboarding-recover-instructions")
+                if state.recoveryAccountFixed {
+                    // Inside the lock cover, or for a restored account, the account is the one named in the row above: not
+                    // editable, and no other entry.
+                    EmptyView()
+                } else {
+                    Text(copy("onboarding.recover.scope")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                    KitTextField(value: Binding(get: { state.recoveryAccount }, set: { onAction(.recoveryAccountChanged($0)) }), label: copy("onboarding.recover.accountID"), enabled: !state.busy, tag: "onboarding-recover-account")
+                    card {
+                        KitRow(copy("onboarding.welcome.restoreBackup"), action: { onAction(.restoreBackup) }, icon: "database-backup", value: copy("onboarding.recover.newInstall"), enabled: !state.busy, tag: "onboarding-restore-backup")
+                    }
+                }
             }
         case .complete:
-            if let account = state.completedAccount { Text(untrusted: account.displayName); KitIdentifierText(account.id, color: theme.secondary); Text(account.networking == .live ? FeatureOnboardingStrings.text("onboarding.complete.connected", locale: locale) : FeatureOnboardingStrings.text("onboarding.complete.notConnected", locale: locale)) }
-            action(FeatureOnboardingStrings.text("onboarding.complete.continue", locale: locale), .done)
+            if let account = state.completedAccount {
+                card {
+                    VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                        Text(untrusted: account.displayName).rfFont(.page, weight: .semibold)
+                        Text(copy(account.networking == .live ? "onboarding.complete.connected" : state.watchingNetwork ? "onboarding.complete.connecting" : "onboarding.complete.notConnected"))
+                            .rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                            .accessibilityIdentifier("onboarding-complete-network")
+                    }
+                    .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         case .link:
-            Text(FeatureOnboardingStrings.text("onboarding.link.unavailable", locale: locale))
+            linkContent
         case .verifying, .restoring, .saving: ProgressView(state.stage.title(locale: locale))
         case .connectionFailed, .verificationFailed, .saveFailed, .configuration, .offline:
-            Text(FeatureOnboardingStrings.text("onboarding.connection.preserved", locale: locale))
-            action(FeatureOnboardingStrings.text("onboarding.connection.editAddress", locale: locale), .customNode)
+            KitTipBar(copy("onboarding.connection.preserved"), icon: "info", tag: "onboarding-connection-preserved")
+        }
+    }
+    /// The pinned action of each step without a board; the same action the step offered before.
+    @ViewBuilder private var footer: some View {
+        switch state.stage {
+        // Both actions read "Continue", the label the address field's Return key also carries (`.submitLabel(.continue)`): in
+        // some languages the keyboard's key has exactly the same accessibility label, so these two carry fixed identifiers.
+        case .address, .defaultNode: primary(copy("onboarding.address.check"), .checkAddress, tag: "onboarding-address-check")
+        case .normalizedAddress, .checkingAddress: if state.normalized != nil { primary(copy("onboarding.address.connect"), .inspectOrigin, tag: "onboarding-address-connect") }
+        case .identity:
+            if let candidate = state.candidate {
+                if state.candidateKeyChanged {
+                    // No first-use trust: only the operator key the user typed (and that matches) moves on, styled as the danger it is.
+                    RFHostConfirmationActions(summary: copy("node.keyChanged.title"), confirmLabel: copy("node.trustNewKey"),
+                                              enabled: !state.busy && state.canReviewFingerprint, cancelEnabled: !state.busy, destructive: true,
+                                              confirm: { onAction(.trustNode) }, cancel: { onAction(.customNode) }).id(candidate.id + "-changed")
+                } else if state.candidateAlreadyTrusted {
+                    primary(copy("onboarding.continue"), .continueTrusted)
+                } else {
+                    RFHostConfirmationActions(summary: FeatureOnboardingStrings.sentence("node.trust.summary", [.untrusted(candidate.origin)], locale: locale), confirmLabel: copy("node.trust"),
+                                              enabled: !state.busy, cancelEnabled: !state.busy, confirm: { onAction(.trustNode) }, cancel: { onAction(.customNode) }).id(candidate.id)
+                }
+            }
+        case .saved:
+            VStack(spacing: KitMetrics.headerGap) { primary(copy("onboarding.create.title"), .create); secondary(copy("onboarding.node.useAsDefault"), .setDefault) }
+        case .savePhrase:
+            if state.displayID != nil { primary(copy("onboarding.phrase.hideAndContinue"), .hidePhrase) } else { primary(copy("onboarding.phrase.showOnce"), .showPhrase) }
+        case .confirmPhrase: primary(copy("onboarding.stage.localUnlock"), .continueUnlock)
+        case .recover: if state.metadata == nil { KitButton(copy("onboarding.continue"), action: { onAction(.beginRecovery) }, enabled: !state.busy, tag: "onboarding-recover-continue") }
+        case .complete: primary(copy("onboarding.complete.continue"), .done)
+        case .link: linkFooter
+        case .connectionFailed, .verificationFailed, .saveFailed, .configuration, .offline: primary(copy("onboarding.connection.editAddress"), .customNode)
+        default: EmptyView()
+        }
+    }
+    #if os(iOS)
+    /// The account-code form. Unlocking a saved account asks for its code only. Creating one is two steps: the code and its
+    /// repeat, then the recovery words asked for. Every field is labelled; the words are masked with a Show toggle each.
+    private var unlockSteps: [RFSecureEntryStep] {
+        if state.unlockingSavedAccount {
+            return [RFSecureEntryStep(fields: [RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.existing"), kind: .accountCode)],
+                                      helper: copy("onboarding.accountCode.helper"), actionLabel: copy("onboarding.unlock.action"))]
+        }
+        let words = state.positions.enumerated().map { RFSecureEntryField(id: "word\($0.offset + 1)", label: FeatureOnboardingStrings.format("recovery.word.position", $0.element.formatted(.number.locale(locale)), locale: locale)) }
+        return [
+            RFSecureEntryStep(title: copy("onboarding.stage.localUnlock"),
+                              fields: [RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.new"), kind: .accountCode),
+                                       RFSecureEntryField(id: "passphraseRepeat", label: copy("onboarding.accountCode.repeat"), kind: .accountCode, repeats: "passphrase")],
+                              helper: copy("onboarding.accountCode.helper"), actionLabel: copy("onboarding.continue")),
+            RFSecureEntryStep(title: copy("onboarding.stage.confirmPhrase"), fields: words, notice: copy("onboarding.confirmWords.singleTry"), actionLabel: copy("onboarding.create.submit")),
+        ]
+    }
+    #endif
+    /// The account being recovered, on every recovery step: initial, name (or "Account") and the short id line, with "Locked"
+    /// for the locked account inside the lock cover.
+    private var recoveryAccountRow: some View {
+        let record = AccountRecord(id: state.recoveryAccount, displayName: state.knownAccountName ?? "", isLocked: true)
+        return KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), status: state.recoversLockedAccount ? copy("onboarding.recover.locked") : nil,
+                             shortID: state.recoveryAccount.isEmpty ? nil : record.shortID, tag: "onboarding-recover-locked-account")
+    }
+    /// The account fingerprint, for support only: behind a collapsed "Technical details" disclosure, never something to compare.
+    @ViewBuilder private func recoveryDetails(_ anchor: String) -> some View {
+        Button { withAnimation { detailsOpen.toggle() } } label: {
+            HStack(spacing: KitMetrics.headerGap) {
+                Text(copy("onboarding.recover.details")).rfFont(.size(theme.size_body), weight: .medium).foregroundStyle(theme.text)
+                KitIcon(name: "chevron-right", size: KitMetrics.chevron, tint: theme.control).rotationEffect(.degrees(detailsOpen ? 90 : 0))
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: KitMetrics.buttonCompact).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(copy(detailsOpen ? "node.details.expanded" : "node.details.collapsed"))
+        .accessibilityIdentifier("onboarding-recover-details")
+        if detailsOpen {
+            card {
+                VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                    Text(copy("onboarding.recover.fingerprintLabel")).rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
+                    KitIdentifierText(anchor, tag: "onboarding-recover-fingerprint").textSelection(.enabled)
+                }
+                .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+    /// The node trust step: name and address, one neutral status line, and the technical details behind a disclosure.
+    @ViewBuilder private func identity(_ candidate: NodeRecord) -> some View {
+        let host = URLComponents(string: candidate.origin)?.host ?? candidate.origin
+        card {
+            VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                Text(untrusted: candidate.isDefault ? copy("onboarding.s02.official") : host).rfFont(.page, weight: .semibold).lineLimit(2)
+                Text(untrusted: candidate.origin).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary).lineLimit(1).textSelection(.enabled)
+            }
+            .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("onboarding-node-summary")
+        }
+        if state.candidateKeyChanged {
+            KitSecurityWarning(copy("node.keyChanged.title"), body: copy("node.keyChanged.body"), tone: .danger, icon: "shield-alert", tag: "onboarding-node-key-changed")
+            Text(copy("node.operatorInstructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+            KitTextField(value: Binding(get: { state.expectedNodeKey }, set: { onAction(.expectedNodeKeyChanged($0)) }), label: copy("node.operatorKey"), enabled: !state.busy, tag: "onboarding-operator-key")
+                .rfAddressInput()
+                .onSubmit { trustActionsRequest += 1 }
+                .id(Self.operatorKeyAnchor)
+        } else {
+            Text(copy(state.candidateAlreadyTrusted ? "node.status.trusted" : state.canReviewFingerprint ? "node.status.confirmed" : "node.status.first")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                .accessibilityIdentifier("onboarding-node-status")
+        }
+        // A disclosure row: the chevron turns when the details open.
+        Button { withAnimation { detailsOpen.toggle() } } label: {
+            HStack(spacing: KitMetrics.headerGap) {
+                Text(copy("node.details")).rfFont(.size(theme.size_body), weight: .medium).foregroundStyle(theme.text)
+                KitIcon(name: "chevron-right", size: KitMetrics.chevron, tint: theme.control).rotationEffect(.degrees(detailsOpen ? 90 : 0))
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: KitMetrics.buttonCompact).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(copy(detailsOpen ? "node.details.expanded" : "node.details.collapsed"))
+        .accessibilityIdentifier("onboarding-node-details")
+        if detailsOpen {
+            card {
+                VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                    if let fingerprint = candidate.fingerprint {
+                        Text(copy("node.fingerprint")).rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
+                        KitIdentifierText(fingerprint, tag: "onboarding-node-fingerprint").textSelection(.enabled)
+                    }
+                    if !state.candidateKeyChanged && !state.candidateAlreadyTrusted { KitButton(copy("node.editOperatorKey"), action: { operatorKeyOpen.toggle() }, kind: .text, size: .compact, tag: "onboarding-operator-key-action") }
+                    if operatorKeyOpen && !state.candidateKeyChanged && !state.candidateAlreadyTrusted {
+                        Text(copy("node.operatorInstructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                        KitTextField(value: Binding(get: { state.expectedNodeKey }, set: { onAction(.expectedNodeKeyChanged($0)) }), label: copy("node.operatorKey"), enabled: !state.busy, tag: "onboarding-operator-key")
+                            .rfAddressInput()
+                            .onSubmit { trustActionsRequest += 1 }
+                            .id(Self.operatorKeyAnchor)
+                    }
+                }
+                .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+    /// The build's built-in nodes not yet on the device; choosing one checks its identity against the listed operator key.
+    @ViewBuilder private var builtinChoices: some View {
+        if !state.offeredBuiltinNodes.isEmpty {
+            card {
+                ForEach(state.offeredBuiltinNodes) { node in
+                    KitRow(RFUntrustedText.clean(node.label), action: { onAction(.builtinNode(node.address)) }, icon: "server", value: node.address, enabled: !state.busy, tag: "onboarding-builtin-node")
+                }
+            }
         }
     }
     @ViewBuilder private var nodeChoices: some View {
-        if state.nodes.isEmpty { Text(FeatureOnboardingStrings.text("onboarding.node.noneConfirmed", locale: locale)) }
-        ForEach(state.nodes) { node in
-            Button { onAction(.nodeSelected(node.id)) } label: { Label(RFUntrustedText.clean(node.origin), systemImage: state.selectedNodeID == node.id ? "checkmark.circle.fill" : "circle") }
-                .disabled(!node.canCreateAccount || state.busy)
+        if state.nodes.isEmpty { noNodeLine }
+        // A listed node whose key changed is never offered for a new account: its row is disabled and says "Key changed". The
+        // warning below names that node, and its one way on is "Enter operator key": the address step for that node,
+        // prefilled, then the trust step where only a matching operator key moves on.
+        card {
+            ForEach(state.nodes) { node in
+                KitRow(RFUntrustedText.clean(node.origin), action: { onAction(.nodeSelected(node.id)) }, icon: node.keyChanged ? "shield-alert" : "server",
+                       value: node.keyChanged ? copy("node.keyChanged.row") : nil, trailing: state.selectedNodeID == node.id ? .check : .none,
+                       enabled: node.canCreateAccount && !state.busy, tag: "onboarding-node-" + node.id)
+            }
+            ForEach(state.offeredBuiltinNodes) { node in
+                KitRow(RFUntrustedText.clean(node.label), action: { onAction(.builtinNode(node.address)) }, icon: "server", value: node.address, enabled: !state.busy, tag: "onboarding-builtin-node")
+            }
+            KitRow(copy("onboarding.node.other"), action: { onAction(.customNode) }, icon: "network", enabled: !state.busy, tag: "onboarding-node-other")
         }
-        action(FeatureOnboardingStrings.text("onboarding.node.other", locale: locale), .customNode)
+        ForEach(state.nodes.filter(\.keyChanged)) { node in
+            VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                KitSecurityWarning(copy("node.keyChanged.title"), body: FeatureOnboardingStrings.sentence("node.keyChanged.listed", [.untrusted(node.origin)], locale: locale),
+                                   tone: .danger, icon: "shield-alert", tag: "onboarding-listed-node-key-changed")
+                KitButton(copy("node.editOperatorKey"), action: { onAction(.enterOperatorKey(nodeID: node.id)) }, kind: .secondary, enabled: !state.busy,
+                          tag: "onboarding-listed-node-operator-key")
+            }
+        }
     }
-    private func action(_ title: String, _ action: OnboardingAction) -> some View {
-        KitButton(title, action: { onAction(action) }, kind: .primary, enabled: !state.busy, tag: title)
+    private func primary(_ title: String, _ action: OnboardingAction, tag: String? = nil) -> some View {
+        KitButton(title, action: { onAction(action) }, enabled: !state.busy, tag: tag ?? title)
     }
+    private func secondary(_ title: String, _ action: OnboardingAction) -> some View {
+        KitButton(title, action: { onAction(action) }, kind: .secondary, enabled: !state.busy, tag: title)
+    }
+
+    // MARK: Link existing account (`device.pair.join`)
+
+    @ViewBuilder private var linkContent: some View {
+        switch state.link.step {
+        case .enterInvitation:
+            Text(copy("onboarding.link.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            KitTextField(
+                value: Binding(get: { state.link.deviceName }, set: { onAction(.linkDeviceNameChanged($0)) }),
+                label: copy("onboarding.link.deviceName"),
+                enabled: !state.busy,
+                tag: "onboarding-link-device-name"
+            )
+            KitTextField(
+                value: Binding(get: { state.link.invitationCode }, set: { onAction(.linkInvitationChanged($0)) }),
+                label: copy("onboarding.link.codeField"),
+                note: copy("onboarding.link.codeNote"),
+                enabled: !state.busy,
+                tag: "onboarding-link-code"
+            )
+            .rfAddressInput()
+            #if os(iOS)
+            KitButton(copy("onboarding.link.paste"), action: {
+                if let pasted = UIPasteboard.general.string { onAction(.linkInvitationChanged(pasted)) }
+            }, kind: .secondary, size: .compact, enabled: !state.busy, tag: "onboarding-link-paste")
+            #endif
+        case .setAccountCode:
+            Text(copy("onboarding.link.accountCode.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            #if os(iOS)
+            SecureOnboardingForm(
+                steps: [
+                    RFSecureEntryStep(
+                        title: copy("onboarding.stage.localUnlock"),
+                        fields: [
+                            RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.new"), kind: .accountCode),
+                            RFSecureEntryField(id: "passphraseRepeat", label: copy("onboarding.accountCode.repeat"), kind: .accountCode, repeats: "passphrase"),
+                        ],
+                        helper: copy("onboarding.accountCode.helper"),
+                        actionLabel: copy("onboarding.link.joinAction")
+                    ),
+                ],
+                accountCode: .new,
+                enabled: !state.busy,
+                mismatchMessage: copy("onboarding.accountCode.mismatch")
+            ) { onAction(.submit($0)) }
+            #else
+            Text(copy("common.secureInput.hostRequired"))
+            #endif
+        case .joining:
+            ProgressView(copy("onboarding.link.joining"))
+        case .compare(let progress):
+            Text(copy("onboarding.link.compare.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let indices = progress.emoji {
+                linkSymbolsGrid(indices)
+            }
+        case .waiting(let progress):
+            ProgressView(copy(progress.isFinalizing ? "onboarding.link.installing" : "onboarding.link.waitingApproval"))
+        case .failed:
+            KitStatusHero(icon: "link", tag: "onboarding-link-failed")
+        }
+    }
+
+    @ViewBuilder private var linkFooter: some View {
+        switch state.link.step {
+        case .enterInvitation:
+            let ready = !state.busy
+                && !state.link.invitationCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && !state.link.deviceName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            KitButton(copy("onboarding.continue"), action: { onAction(.linkContinueInvitation) }, enabled: ready, tag: "onboarding-link-continue")
+        case .setAccountCode:
+            KitButton(copy("onboarding.link.restart"), action: { onAction(.linkRestart) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-restart")
+        case .joining:
+            EmptyView()
+        case .compare:
+            VStack(spacing: KitMetrics.headerGap) {
+                KitButton(copy("onboarding.link.compare.match"), action: { onAction(.linkSymbolsMatch(true)) }, enabled: !state.busy, loading: state.busy, tag: "onboarding-link-match")
+                KitButton(copy("onboarding.link.compare.mismatch"), action: { onAction(.linkSymbolsMatch(false)) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-mismatch")
+            }
+        case .waiting(let progress):
+            if !progress.isFinalizing {
+                KitButton(copy("onboarding.link.cancel"), action: { onAction(.linkCancel) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-cancel")
+            }
+        case .failed:
+            KitButton(copy("onboarding.link.tryAgain"), action: { onAction(.linkRestart) }, enabled: !state.busy, tag: "onboarding-link-retry")
+        }
+    }
+
+    private func linkSymbolsGrid(_ indices: [Int]) -> some View {
+        let entries = indices.compactMap { PairingSymbols.entry($0) }
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 8)], spacing: 10) {
+            ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
+                VStack(spacing: 4) {
+                    Text(verbatim: entry.glyph).font(.title2)
+                    Text(verbatim: entry.numberText).rfFont(.caption).monospacedDigit().foregroundStyle(theme.secondary)
+                }
+                .frame(minWidth: 44, minHeight: 52)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: entry.accessibilityLabel))
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .padding(theme.gap)
+        .frame(maxWidth: .infinity)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_md))
+        .accessibilityIdentifier("onboarding-link-symbols")
+    }
+}
+
+private extension View {
+    /// The divider between two parts of one card.
+    func kitHairlineDivider(_ color: Color) -> some View { overlay(alignment: .bottom) { Rectangle().fill(color).frame(height: KitMetrics.hairline) } }
 }

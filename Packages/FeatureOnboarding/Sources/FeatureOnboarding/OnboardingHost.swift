@@ -7,7 +7,8 @@ public struct OnboardingHost: View {
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var phase
     public let coordinator: OnboardingCoordinator
-    public init(coordinator: OnboardingCoordinator) { self.coordinator = coordinator }
+    public let canDismiss: Bool
+    public init(coordinator: OnboardingCoordinator, canDismiss: Bool = false) { self.coordinator = coordinator; self.canDismiss = canDismiss }
     private var securePresentation: AnyView? {
         #if os(iOS)
         if let id = coordinator.viewModel.state.displayID, let display = coordinator.secureSlot.presentation(for: id) { return AnyView(RecoveryPhraseView(display: display)) }
@@ -15,7 +16,7 @@ public struct OnboardingHost: View {
         return nil
     }
     public var body: some View {
-        OnboardingScreen(state: coordinator.viewModel.state, onAction: coordinator.send, securePresentation: securePresentation)
+        OnboardingScreen(state: coordinator.viewModel.state, onAction: coordinator.send, securePresentation: securePresentation, canDismiss: canDismiss)
             .onAppear { coordinator.send(.appeared) }.onDisappear { coordinator.send(.disappeared) }
             .onChange(of: phase) { _, phase in if phase != .active { coordinator.send(.conceal) } }
     }

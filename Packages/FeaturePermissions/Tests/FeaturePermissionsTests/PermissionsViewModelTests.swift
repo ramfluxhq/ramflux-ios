@@ -83,6 +83,12 @@ import AppData
         #expect(repo.requests == [.camera]); #expect(events == [.ready(.camera)])
         vm.send(.explanationDismissed); vm.send(.confirmExplanation); await vm.settle(); #expect(repo.requests == [.camera])
     }
+    @Test func cancellingTheExplanationReportsTheRequestDeclined() async {
+        let repo = PermissionsFake(); var events: [PermissionsEvent] = []
+        let vm = PermissionsViewModel(repository: repo, emit: { events.append($0) })
+        vm.send(.need(.camera)); await vm.settle(); #expect(vm.state.explanation == .camera)
+        vm.send(.cancelExplanation); #expect(events == [.declined(.camera)]); #expect(repo.requests.isEmpty)
+    }
     @Test func denialNeedsSettingsAndRevocationOrGrantRefreshesOnForeground() async {
         let repo = PermissionsFake(); repo.next = .denied
         let vm = PermissionsViewModel(repository: repo)
@@ -100,10 +106,15 @@ import AppData
         let vm = PermissionsViewModel(repository: repo, emit: { events.append($0) })
         vm.send(.need(.photoAdd)); await vm.settle(); vm.send(.confirmExplanation); vm.send(.explanationDismissed); await vm.settle()
         #expect(events == [.ready(.photoAdd)]); #expect(vm.state.snapshot[.photoAdd] == .limited)
-        for permission: DevicePermission in [.microphone, .incomingCalls, .files, .photoPicker] {
+        for permission: DevicePermission in [.incomingCalls, .files, .photoPicker] {
             vm.send(.need(permission)); await vm.settle(); #expect(vm.state.failure == .unsupported)
         }
         #expect(repo.requests == [.photoAdd])
+        repo.next = .allowed
+        vm.send(.need(.microphone)); await vm.settle(); #expect(vm.state.explanation == .microphone)
+        vm.send(.confirmExplanation); vm.send(.explanationDismissed); await vm.settle()
+        #expect(events == [.ready(.photoAdd), .ready(.microphone)])
+        #expect(repo.requests == [.photoAdd, .microphone])
     }
     @Test func systemRestrictedSensorsAreNeverTreatedAsUsableOrPromptedAgain() async {
         let repo = PermissionsFake(); repo.value.values[.camera] = .restricted; repo.value.values[.photoAdd] = .restricted

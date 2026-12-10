@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>chat.album.more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Mostrar %lld elementos más</string>
+			<key>one</key>
+			<string>Mostrar %lld elemento más</string>
+			<key>other</key>
+			<string>Mostrar %lld elementos más</string>
+		</dict>
+	</dict>
+	<key>chat.album.title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld elementos</string>
+			<key>one</key>
+			<string>%lld elemento</string>
+			<key>other</key>
+			<string>%lld elementos</string>
+		</dict>
+	</dict>
+	<key>chat.draft.title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Enviar %lld elementos</string>
+			<key>one</key>
+			<string>Enviar %lld elemento</string>
+			<key>other</key>
+			<string>Enviar %lld elementos</string>
+		</dict>
+	</dict>
+	<key>chat.outbox.media</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Mensaje no enviado con %lld archivos adjuntos</string>
+			<key>one</key>
+			<string>Mensaje no enviado con %lld archivo adjunto</string>
+			<key>other</key>
+			<string>Mensaje no enviado con %lld archivos adjuntos</string>
+		</dict>
+	</dict>
+	<key>group.send.rateLimited.firstDay</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Los nuevos miembros pueden enviar %lld mensajes en su primer día.</string>
+			<key>one</key>
+			<string>Los nuevos miembros pueden enviar %lld mensaje en su primer día.</string>
+			<key>other</key>
+			<string>Los nuevos miembros pueden enviar %lld mensajes en su primer día.</string>
+		</dict>
+	</dict>
+	<key>group.timeline.joinedMany</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%1$@ y %2$lld más se unieron</string>
+			<key>one</key>
+			<string>%1$@ y %2$lld más se unieron</string>
+			<key>other</key>
+			<string>%1$@ y %2$lld más se unieron</string>
+		</dict>
+	</dict>
+	<key>group.timeline.leftMany</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%1$@ y %2$lld más salieron</string>
+			<key>one</key>
+			<string>%1$@ y %2$lld más salieron</string>
+			<key>other</key>
+			<string>%1$@ y %2$lld más salieron</string>
+		</dict>
+	</dict>
+	<key>group.timeline.undecryptable</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld mensajes no pueden leerse en este dispositivo</string>
+			<key>one</key>
+			<string>%lld mensaje no puede leerse en este dispositivo</string>
+			<key>other</key>
+			<string>%lld mensajes no pueden leerse en este dispositivo</string>
+		</dict>
+	</dict>
+	<key>group.warning.more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld alertas más</string>
+			<key>one</key>
+			<string>%lld alerta más</string>
+			<key>other</key>
+			<string>%lld alertas más</string>
+		</dict>
+	</dict>
+	<key>group.warning.undecryptable</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld mensajes no pueden leerse en este dispositivo.</string>
+			<key>one</key>
+			<string>%lld mensaje no puede leerse en este dispositivo.</string>
+			<key>other</key>
+			<string>%lld mensajes no pueden leerse en este dispositivo.</string>
+		</dict>
+	</dict>
+	<key>security.devices</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld dispositivos</string>
+			<key>one</key>
+			<string>%lld dispositivo</string>
+			<key>other</key>
+			<string>%lld dispositivos</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

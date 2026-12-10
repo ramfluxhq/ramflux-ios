@@ -48,7 +48,8 @@ struct BridgeTests {
             case 1: rows[0]["secret_output"] = !(rows[0]["secret_output"] as? Bool ?? false)
             case 2: rows[0]["show_once"] = !(rows[0]["show_once"] as? Bool ?? false)
             case 3: rows[0]["capability"] = "wrong"
-            case 4: rows.removeLast()
+            // Drop a callable row; the bridge compares the callable inventory, and the pinned policy ends with a denied one.
+            case 4: if let last = rows.lastIndex(where: { $0["bridge_allowed"] as? Bool == true }) { rows.remove(at: last) }
             case 5: rows.append(original[0])
             case 6: rows[0].removeValue(forKey: "secret_output")
             case 7: rows[0]["key_export"] = !(rows[0]["key_export"] as? Bool ?? false)
@@ -190,6 +191,33 @@ struct BridgeTests {
         #expect(rf_fixture_releases() == 1)
         try await client.close()
     }
+    @Test func longSecretRequestsStayPendingWithoutHoldingAWorker() async throws {
+        rf_fixture_reset(); rf_fixture_set_hold("conversation.send")
+        let (_, client) = try await open()
+        let proxy = SDKProxy(client: client)
+        func send(_ index: Int) throws -> Task<SecretBytes, any Error> {
+            let context = RequestContext(accountID: "account", operationID: try OperationID("upload-\(index)"),
+                                         deadlineUnixMilliseconds: UInt64(Date().timeIntervalSince1970 * 1000) + 30_000)
+            return Task { try await proxy.performLongSecretRequestResponse(.conversationSend, context: context, body: .object(["conversation_id": .string("c")]), secrets: [:]) }
+        }
+        // Twice as many pending uploads (paused or slow) as the bridge has workers.
+        let uploads = try (0..<8).map(send)
+        try await awaitFixture { rf_fixture_held() == 8 }
+        // Every ordinary call is answered while all of them are still pending.
+        for _ in 0..<12 { #expect(try frame(await proxy.accountList(context: context()))["kind"] == .string("response")) }
+        #expect(rf_fixture_submissions() == 20)
+        #expect(rf_fixture_releases() == 12)
+        // A cancelled upload ends with an unknown effect and gives its operation back.
+        uploads[0].cancel()
+        do { _ = try await uploads[0].value; Issue.record("Cancelled upload unexpectedly succeeded") }
+        catch let failure as CoreFailure { #expect(failure.rawCode == 25); #expect(failure.effect == .unknown); #expect(failure.operationID == "upload-0") }
+        #expect(rf_fixture_cancellations() >= 1)
+        rf_fixture_release_holds()
+        for upload in uploads.dropFirst() { #expect(try frame(await upload.value)["kind"] == .string("response")) }
+        #expect(rf_fixture_releases() == 20)
+        #expect(rf_fixture_live_buffers() == 0)
+        try await client.close()
+    }
     @Test func preCancelledHandleProvesNoSubmission() async throws {
         rf_fixture_reset(); let (core, client) = try await open()
         let cancellation = try core.newCancellation(); cancellation.cancel()
@@ -250,16 +278,6 @@ struct BridgeTests {
         _ = try await SDKProxy(client: client).accountList(context: context())
         await subscription.stop(); try await client.close()
     }
-    @Test func failedSuspendDoesNotAuthorizeReplacementWriter() async throws {
-        rf_fixture_reset(); let (_, client) = try await open()
-        let lifecycle = PhoneLifecycle(client: client, dataRoot: URL(fileURLWithPath: "/unused-fixture-root"))
-        try await lifecycle.foreground(); rf_fixture_set_close_code(10)
-        await #expect(throws: BridgeError.lockStillHeld) { try await lifecycle.background() }
-        #expect(await lifecycle.state == .failed)
-        await #expect(throws: BridgeError.lockStillHeld) { try await lifecycle.foreground() }
-        rf_fixture_set_close_code(0)
-        try await lifecycle.close()
-    }
     @Test func ceremonyRequiresHideAndAllowsOneConfirmationAttempt() async throws {
         rf_fixture_reset(); let (_, client) = try await open()
         let ceremony = AccountCeremony(proxy: SDKProxy(client: client), kind: .creation)
@@ -290,11 +308,11 @@ struct BridgeTests {
         let temp = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: temp) }
-        let root = try AppStorage.prepare(applicationSupport: temp)
+        let root = try AppStorage.prepare(groupContainer: temp, appGroup: nil)
         #expect(try root.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
         let link = temp.appendingPathComponent("link")
         try FileManager.default.createSymbolicLink(at: link, withDestinationURL: temp)
-        #expect(throws: BridgeError.unsafeStoragePath) { try AppStorage.prepare(applicationSupport: link) }
+        #expect(throws: BridgeError.unsafeStoragePath) { try AppStorage.prepare(groupContainer: link, appGroup: nil) }
     }
     @Test func exactJournalCursorAndParserLimits() throws {
         let filter = try SubscriptionFilter(topics: ["message"], afterSequence: "18446744073709551615")
@@ -440,17 +458,13 @@ struct BridgeTests {
         #expect(await lifecycle.state == .stopped)
         try await lifecycle.foreground()
         #expect(rf_fixture_opens() == 2)
-        rf_fixture_set_close_code(10)
-        await #expect(throws: BridgeError.lockStillHeld) { try await lifecycle.background() }
-        #expect(throws: BridgeError.closed) { try core.start() }
-        #expect(rf_fixture_opens() == 2)
         rf_fixture_set_close_code(24)
         await #expect(throws: BridgeError.lockStillHeld) { try await lifecycle.close() }
         #expect(throws: BridgeError.closed) { try core.start() }
         #expect(rf_fixture_opens() == 2)
         rf_fixture_set_close_code(0)
         try await lifecycle.close()
-        #expect(rf_fixture_closes() == 3)
+        #expect(rf_fixture_closes() == 2)
         try await lifecycle.foreground()
         #expect(rf_fixture_opens() == 3)
         try await lifecycle.close()
@@ -534,14 +548,8 @@ struct BridgeTests {
         try await client.close()
     }
     @Test func nestedStorageFilesAreProtectedAndSymlinksRefused() throws {
-        #if os(iOS)
-        let support = try #require(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
-        let root = try AppStorage.prepare(applicationSupport: support)
-        let owned = root.appendingPathComponent(UUID().uuidString)
-        #else
         let root = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent(UUID().uuidString)
         let owned = root
-        #endif
         let nested = owned.appendingPathComponent("account/nested")
         try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: owned) }
@@ -638,10 +646,20 @@ struct EventGenerationTests {
             #expect(throws: BridgeError.invalidResponse) { try EventIdentity(snapshot: .object(["subscription_generation": value]), accountID: nil) }
         }
     }
+    @Test func connectionFramesIgnoreGenerationAndSubscriptionEventsDoNot() throws {
+        let identity = try EventIdentity(snapshot: .object(["subscription_generation": .string("7")]), accountID: "account")
+        for generation in ["0", "6", "7"] {
+            #expect(identity.accepts(.object(["method": .string("account.app_lock.changed"), "subscription_generation": .string(generation), "account_id": .string("account")])))
+        }
+        #expect(identity.accepts(.object(["method": .string("account.app_lock.changed"), "subscription_generation": .string("0"), "account_id": .string("other")])))
+        #expect(identity.accepts(.object(["method": .string("account.session.changed"), "body": .object(["local_account_id": .string("other")])])))
+        #expect(!identity.accepts(.object(["method": .string("message.received"), "subscription_generation": .string("6"), "account_id": .string("account")])))
+        #expect(!identity.accepts(.object(["method": .string("message.received"), "subscription_generation": .string("0"), "account_id": .string("account")])))
+    }
 }
 
 extension BridgeTests {
-    @Test func nativeQueueDropsStaleGenerationAndWrongAccount() async throws {
+    @Test func nativeQueueDropsStaleSubscriptionEventsButKeepsConnectionFrames() async throws {
         rf_fixture_reset(); let (core, client) = try await open()
         let filter = try SubscriptionFilter(accountID: "account", topics: ["message"])
         let first = try core.subscribe(filter)
@@ -657,6 +675,20 @@ extension BridgeTests {
         #expect(try next.poll().isEmpty)
         rf_fixture_set_event("{\"subscription_generation\":\"2\",\"account_id\":\"account\",\"body\":{\"value\":\"new-open\"}}")
         #expect(try next.poll().first?["body"]?["value"] == .string("new-open"))
+        // Control and session frames are connection-wide: an older or zero generation does not drop them.
+        rf_fixture_set_event("{\"kind\":\"event\",\"method\":\"account.app_lock.changed\",\"subscription_generation\":\"1\",\"account_id\":\"account\",\"body\":{\"engaged\":true}}")
+        #expect(try next.poll().first?["body"]?["engaged"] == .bool(true))
+        rf_fixture_set_event("{\"kind\":\"event\",\"method\":\"account.app_lock.changed\",\"subscription_generation\":\"0\",\"account_id\":\"account\",\"body\":{\"engaged\":false}}")
+        #expect(try next.poll().first?["body"]?["engaged"] == .bool(false))
+        rf_fixture_set_event("{\"kind\":\"event\",\"method\":\"account.session.changed\",\"account_id\":\"account\",\"body\":{\"local_account_id\":\"account\",\"state\":\"locked\",\"reason\":\"app_lock\",\"generation\":3}}")
+        let session = try next.poll().first
+        #expect(session?["method"] == .string("account.session.changed"))
+        #expect(session?["body"]?["local_account_id"] == .string("account"))
+        #expect(session?["body"]?["state"] == .string("locked"))
+        #expect(session?["body"]?["reason"] == .string("app_lock"))
+        #expect(session?["body"]?["generation"] != nil)
+        rf_fixture_set_event("{\"kind\":\"event\",\"method\":\"message.received\",\"subscription_generation\":\"1\",\"account_id\":\"account\",\"body\":{\"value\":\"old-generation\"}}")
+        #expect(try next.poll().isEmpty)
         try next.finish(); try await client.close()
         #expect(rf_fixture_live_buffers() == 0)
     }

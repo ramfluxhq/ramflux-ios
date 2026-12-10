@@ -3,6 +3,8 @@
 import Foundation
 
 /// Serializes transitions even across actor reentrancy. Failed shutdown never permits reopen.
+/// Background suspends the SDK (files released, unlocked accounts kept in memory) and foreground
+/// resumes it without the account code; only the first foreground opens the client.
 public actor PhoneLifecycle {
     public enum State: Sendable { case stopped, running, suspended, failed }
     private enum Event: Sendable { case foreground, background, close }
@@ -10,7 +12,12 @@ public actor PhoneLifecycle {
     private let client: RamfluxClient
     private let dataRoot: URL
     private var transition: Task<Void, any Error>?
-    public init(client: RamfluxClient, dataRoot: URL) { self.client = client; self.dataRoot = dataRoot }
+    private let pause: @Sendable (Int) async -> Void
+    /// Waits (ms) before each new suspend after the SDK answered `AccountBusy` (18).
+    public static let busySuspendRetries = [250, 500, 1_000, 2_000]
+    public init(client: RamfluxClient, dataRoot: URL, pause: @escaping @Sendable (Int) async -> Void = { try? await Task.sleep(for: .milliseconds($0)) }) {
+        self.client = client; self.dataRoot = dataRoot; self.pause = pause
+    }
     public func foreground() async throws { try await enqueue(.foreground) }
     public func background() async throws { try await enqueue(.background) }
     public func close() async throws { try await enqueue(.close) }
@@ -36,7 +43,14 @@ public actor PhoneLifecycle {
             case .background:
                 guard state != .failed else { throw BridgeError.lockStillHeld }
                 guard state == .running else { return }
-                try await client.suspend(); state = .suspended
+                // `AccountBusy` means a call is unfinished (or the suspend raced a resume): the account is
+                // not suspended. The suspend is tried again a few times; it is never shown as an error, and
+                // after the last try the client simply stays running.
+                for wait in [0] + Self.busySuspendRetries {
+                    if wait > 0 { await pause(wait) }
+                    do { try await client.suspend(); state = .suspended; return }
+                    catch let failure as CoreFailure where failure.code == .accountBusy { continue }
+                }
             case .close:
                 try await client.close(); state = .stopped
             }

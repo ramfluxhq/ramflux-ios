@@ -2,16 +2,108 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>backup.jobSummary</key>
-	<string>%@ · %@</string>
-	<key>calls.title</key>
-	<string>通话</string>
-	<key>cards.title</key>
-	<string>交互卡片</string>
-	<key>common.action.refresh</key>
-	<string>刷新</string>
 	<key>common.appName</key>
 	<string>Ramflux</string>
+	<key>pairing.approve.confirm.action</key>
+	<string>批准设备</string>
+	<key>pairing.approve.confirm.summary</key>
+	<string>将 %1$@（%2$@）添加到此账户？</string>
+	<key>pairing.approve.confirm.title</key>
+	<string>确认批准</string>
+	<key>pairing.cancel</key>
+	<string>取消关联</string>
+	<key>pairing.compare.body</key>
+	<string>确认新设备按相同顺序显示同样的七个符号。如有任何不同，可能有其他人在尝试加入。</string>
+	<key>pairing.compare.match</key>
+	<string>符号一致</string>
+	<key>pairing.compare.mismatch</key>
+	<string>符号不一致</string>
+	<key>pairing.compare.title</key>
+	<string>比对符号</string>
+	<key>pairing.done</key>
+	<string>完成</string>
+	<key>pairing.facts.device</key>
+	<string>设备 ID</string>
+	<key>pairing.facts.lease</key>
+	<string>有效期至 %@</string>
+	<key>pairing.facts.name</key>
+	<string>该设备上的名称</string>
+	<key>pairing.facts.rights</key>
+	<string>权限</string>
+	<key>pairing.failure.SasMismatch.body</key>
+	<string>符号不一致，两台设备上的关联均已停止。如果这不在你的预期之中，可能有其他人尝试加入。</string>
+	<key>pairing.finished.cancelled</key>
+	<string>已取消关联</string>
+	<key>pairing.finished.cancelled.body</key>
+	<string>没有添加任何设备，该邀请已无法使用。</string>
+	<key>pairing.finished.completed</key>
+	<string>设备已关联</string>
+	<key>pairing.finished.completed.body</key>
+	<string>新设备已出现在你的设备列表中，你可以在那里撤销它。</string>
+	<key>pairing.finished.expired</key>
+	<string>邀请已过期</string>
+	<key>pairing.finished.expired.body</key>
+	<string>邀请未在有效时间内使用。请重新开始以生成新邀请。</string>
+	<key>pairing.finished.rejected</key>
+	<string>已拒绝设备</string>
+	<key>pairing.finished.rejected.body</key>
+	<string>该设备未被添加到你的账户。</string>
+	<key>pairing.invitation.body</key>
+	<string>在新设备上选择关联已有账户并扫描此二维码。在设备完成关联前请保持此页面打开。</string>
+	<key>pairing.invitation.covered</key>
+	<string>Ramflux 未在使用时，邀请会被隐藏。</string>
+	<key>pairing.invitation.expires</key>
+	<string>%@ 后过期</string>
+	<key>pairing.invitation.qrLabel</key>
+	<string>供新设备扫描的邀请二维码</string>
+	<key>pairing.invitation.secret</key>
+	<string>在新设备之前扫描此二维码的人都可以尝试加入。只向你的新设备出示。</string>
+	<key>pairing.name.body</key>
+	<string>这部手机是账户的主设备。为新设备命名，然后向它出示邀请。新设备在其上的 Ramflux 中加入。</string>
+	<key>pairing.name.create</key>
+	<string>生成邀请</string>
+	<key>pairing.name.label</key>
+	<string>设备名称</string>
+	<key>pairing.name.note</key>
+	<string>显示在你的设备列表中。</string>
+	<key>pairing.name.placeholder</key>
+	<string>例如：办公室笔记本</string>
+	<key>pairing.restart</key>
+	<string>重新开始</string>
+	<key>pairing.review.approve</key>
+	<string>批准</string>
+	<key>pairing.review.body</key>
+	<string>下面的设备请求加入你的账户。批准后，它将在显示的日期前拥有所列权限；你可以随时在设备中撤销。</string>
+	<key>pairing.review.decline</key>
+	<string>拒绝</string>
+	<key>pairing.review.title</key>
+	<string>批准此设备？</string>
+	<key>pairing.review.warning.body</key>
+	<string>已关联的设备可以为此账户收发消息。</string>
+	<key>pairing.review.warning.title</key>
+	<string>只批准你自己的设备</string>
+	<key>pairing.right.call</key>
+	<string>通话</string>
+	<key>pairing.right.group</key>
+	<string>群组</string>
+	<key>pairing.right.message</key>
+	<string>消息</string>
+	<key>pairing.right.other</key>
+	<string>其他权限</string>
+	<key>pairing.right.register</key>
+	<string>向节点注册</string>
+	<key>pairing.right.sync</key>
+	<string>与你的设备同步</string>
+	<key>pairing.title</key>
+	<string>关联新设备</string>
+	<key>pairing.waiting.install</key>
+	<string>正在将设备添加到你的账户…</string>
+	<key>pairing.waiting.joiner</key>
+	<string>正在等待新设备…</string>
+	<key>pairing.waiting.peerConfirm</key>
+	<string>正在等待另一台设备确认符号…</string>
+	<key>pairing.waiting.proposal</key>
+	<string>正在等待新设备的请求…</string>
 	<key>privacy.requestApproval</key>
 	<string>请求批准方式：%@</string>
 	<key>settings.about.exportDiagnostics</key>
@@ -22,26 +114,284 @@
 	<string>通知仅包含通用提醒，不通过推送发送消息预览。</string>
 	<key>settings.about.title</key>
 	<string>关于与诊断</string>
-	<key>settings.account.lock</key>
-	<string>锁定账户</string>
+	<key>settings.account.changeCode</key>
+	<string>更改账户码</string>
+	<key>settings.account.changeCode.body</key>
+	<string>先输入当前账户码，再输入两次新的六位数账户码。新账户码用于在本机解锁此账户。</string>
+	<key>settings.account.changeCode.cancel</key>
+	<string>取消</string>
+	<key>settings.account.changeCode.current</key>
+	<string>当前账户码</string>
+	<key>settings.account.changeCode.detail</key>
+	<string>用于解锁此账户的六位数账户码</string>
+	<key>settings.account.changeCode.done</key>
+	<string>账户码已更改。</string>
+	<key>settings.account.changeCode.new</key>
+	<string>新账户码</string>
+	<key>settings.account.changeCode.repeat</key>
+	<string>再次输入新账户码</string>
 	<key>settings.account.networkLive</key>
 	<string>网络已连接</string>
 	<key>settings.account.networkUnconfirmed</key>
 	<string>网络连接尚未确认</string>
+	<key>settings.account.networking</key>
+	<string>网络连接</string>
 	<key>settings.account.openOrCreate</key>
 	<string>打开或创建账户</string>
+	<key>settings.account.recoverNetworking</key>
+	<string>恢复网络连接</string>
+	<key>settings.account.recoverNetworking.detail</key>
+	<string>使用恢复短语将此已恢复的账户重新连接到其节点。</string>
+	<key>settings.account.removeLocal</key>
+	<string>从本设备移除</string>
+	<key>settings.account.removeLocal.ack</key>
+	<string>我已了解</string>
+	<key>settings.account.removeLocal.confirm</key>
+	<string>移除</string>
+	<key>settings.account.removeLocal.detail</key>
+	<string>清除本设备上该账户的数据和密钥</string>
+	<key>settings.account.removeLocal.fact</key>
+	<string>未备份的本地记录将丢失，且无法撤销。之后可以用备份和恢复短语恢复此账户。</string>
+	<key>settings.account.removeLocal.summary</key>
+	<string>从本设备移除 · %@</string>
+	<key>settings.account.removeLocal.title</key>
+	<string>要从本设备移除此账户吗？</string>
+	<key>settings.account.security</key>
+	<string>安全</string>
+	<key>settings.account.signOut</key>
+	<string>退出登录</string>
+	<key>settings.account.signOut.confirm.fact</key>
+	<string>账户仍保留在本设备上，再次打开需要输入账户码。</string>
+	<key>settings.account.signOut.confirm.title</key>
+	<string>要退出此账户吗？</string>
+	<key>settings.account.signOut.detail</key>
+	<string>在此关闭账户；输入账户码即可再次打开</string>
+	<key>settings.account.thisPhone</key>
+	<string>在此设备上</string>
 	<key>settings.account.title</key>
 	<string>账户与安全</string>
-	<key>settings.appearance.languageNote</key>
-	<string>语言跟随系统设置中为此应用选择的语言。</string>
+	<key>settings.appLock.biometric</key>
+	<string>使用面容 ID 解锁</string>
+	<key>settings.appLock.biometric.detail</key>
+	<string>暂不可用</string>
+	<key>settings.appLock.biometric.section</key>
+	<string>生物识别解锁</string>
+	<key>settings.appLock.code.exhausted</key>
+	<string>错误的账户码次数过多。请用恢复短语恢复此账户。</string>
+	<key>settings.appLock.code.field</key>
+	<string>账户码</string>
+	<key>settings.appLock.code.longer</key>
+	<string>输入账户码以延长锁定时间。</string>
+	<key>settings.appLock.code.restore</key>
+	<string>用恢复短语恢复</string>
+	<key>settings.appLock.code.submit.change</key>
+	<string>继续</string>
+	<key>settings.appLock.code.submit.turnOff</key>
+	<string>关闭应用锁</string>
+	<key>settings.appLock.code.title</key>
+	<string>用账户码确认</string>
+	<key>settings.appLock.code.turnOff</key>
+	<string>输入账户码以关闭应用锁。</string>
+	<key>settings.appLock.code.wait</key>
+	<string>错误的账户码次数过多。请在 %@ 后再试。</string>
+	<key>settings.appLock.explanation</key>
+	<string>开启后，离开应用超过所选时间时，Ramflux 会要求输入账户码。</string>
+	<key>settings.appLock.lockNow</key>
+	<string>立即锁定</string>
+	<key>settings.appLock.lockNow.detail</key>
+	<string>下次使用前要求输入账户码</string>
+	<key>settings.appLock.lockNow.off</key>
+	<string>开启应用锁后才能使用。</string>
+	<key>settings.appLock.lockNow.section</key>
+	<string>锁定</string>
+	<key>settings.appLock.noAccount</key>
+	<string>打开账户后即可设置应用锁。</string>
+	<key>settings.appLock.off</key>
+	<string>关闭</string>
+	<key>settings.appLock.on</key>
+	<string>开启</string>
+	<key>settings.appLock.section</key>
+	<string>应用锁</string>
+	<key>settings.appLock.timeout</key>
+	<string>离开多久后锁定</string>
+	<key>settings.appLock.timeout.fifteenMinutes</key>
+	<string>15 分钟</string>
+	<key>settings.appLock.timeout.fiveMinutes</key>
+	<string>5 分钟</string>
+	<key>settings.appLock.timeout.immediately</key>
+	<string>立即</string>
+	<key>settings.appLock.timeout.oneHour</key>
+	<string>1 小时</string>
+	<key>settings.appLock.timeout.oneMinute</key>
+	<string>1 分钟</string>
+	<key>settings.appLock.title</key>
+	<string>应用锁</string>
+	<key>settings.appLock.toggle</key>
+	<string>应用锁</string>
+	<key>settings.appLock.unavailable</key>
+	<string>本设备无法使用应用锁</string>
 	<key>settings.appearance.system</key>
 	<string>跟随系统</string>
 	<key>settings.appearance.theme</key>
 	<string>外观</string>
 	<key>settings.appearance.title</key>
 	<string>外观与语言</string>
+	<key>settings.avatar.change</key>
+	<string>更换头像</string>
+	<key>settings.avatar.remove</key>
+	<string>移除头像</string>
+	<key>settings.avatar.remove.confirm.action</key>
+	<string>移除</string>
+	<key>settings.avatar.remove.confirm.cancel</key>
+	<string>取消</string>
+	<key>settings.avatar.remove.confirm.message</key>
+	<string>移除后，你的联系人将看到你的默认首字母头像。</string>
+	<key>settings.avatar.remove.confirm.title</key>
+	<string>移除头像？</string>
+	<key>settings.avatar.retry</key>
+	<string>重试</string>
+	<key>settings.backup.action.allowMissing</key>
+	<string>不含缺失附件进行备份</string>
+	<key>settings.backup.action.cancel</key>
+	<string>取消任务</string>
+	<key>settings.backup.action.delete</key>
+	<string>从本机删除</string>
+	<key>settings.backup.action.discardVerify</key>
+	<string>放弃并重新检查</string>
+	<key>settings.backup.action.install</key>
+	<string>恢复</string>
+	<key>settings.backup.action.save</key>
+	<string>存储到“文件”</string>
+	<key>settings.backup.action.wait</key>
+	<string>稍候</string>
+	<key>settings.backup.archive.created</key>
+	<string>写入于 %@</string>
+	<key>settings.backup.archive.newAccount</key>
+	<string>将作为本设备上的新账户恢复，不会合并到现有账户。</string>
+	<key>settings.backup.connecting</key>
+	<string>正在连接。连接后才能开始备份任务。</string>
+	<key>settings.backup.counts.archive</key>
+	<string>备份内容</string>
+	<key>settings.backup.counts.attachments</key>
+	<string>附件</string>
+	<key>settings.backup.counts.attachmentsValue</key>
+	<string>%1$@（%2$@）</string>
+	<key>settings.backup.counts.contacts</key>
+	<string>联系人</string>
+	<key>settings.backup.counts.conversations</key>
+	<string>会话</string>
+	<key>settings.backup.counts.groups</key>
+	<string>群组</string>
+	<key>settings.backup.counts.kept</key>
+	<string>本机较新数据（已保留）</string>
+	<key>settings.backup.counts.messages</key>
+	<string>消息</string>
+	<key>settings.backup.counts.restored</key>
+	<string>已恢复</string>
+	<key>settings.backup.counts.tasks</key>
+	<string>任务</string>
+	<key>settings.backup.create.action</key>
+	<string>创建备份</string>
+	<key>settings.backup.create.body</key>
+	<string>备份使用你设置的备份口令加密。恢复备份时需要这个备份口令，任何人都无法帮你找回。</string>
+	<key>settings.backup.create.title</key>
+	<string>备份此账户</string>
+	<key>settings.backup.delete.confirm.message</key>
+	<string>这会从此手机移除本地备份文件。如果还需要它，请确认已在其他位置保存副本。</string>
+	<key>settings.backup.delete.confirm.title</key>
+	<string>要从此手机删除备份吗？</string>
+	<key>settings.backup.install.code.action</key>
+	<string>恢复账户</string>
+	<key>settings.backup.install.code.body</key>
+	<string>这个备份将成为本设备上的账户。请设置用于解锁的新的账户码。</string>
+	<key>settings.backup.install.code.help</key>
+	<string>这个账户码只在本设备上使用，它不是备份口令，也不是恢复短语。</string>
+	<key>settings.backup.install.code.new</key>
+	<string>新的账户码</string>
+	<key>settings.backup.install.code.repeat</key>
+	<string>再次输入新的账户码</string>
+	<key>settings.backup.install.code.title</key>
+	<string>设置新的账户码</string>
+	<key>settings.backup.install.merge.fact</key>
+	<string>备份中的消息、联系人和设置将合并到此账户。本设备上较新的数据会保留。</string>
+	<key>settings.backup.install.merge.summary</key>
+	<string>将备份恢复到账户 %@</string>
+	<key>settings.backup.install.merge.title</key>
+	<string>恢复到此账户？</string>
+	<key>settings.backup.job.title</key>
+	<string>%1$@：%2$@</string>
+	<key>settings.backup.jobs.empty</key>
+	<string>暂无备份或恢复任务。</string>
+	<key>settings.backup.jobs.title</key>
+	<string>任务</string>
+	<key>settings.backup.kind.backup</key>
+	<string>备份</string>
+	<key>settings.backup.kind.restore</key>
+	<string>恢复</string>
+	<key>settings.backup.passphrase.existing</key>
+	<string>备份口令</string>
+	<key>settings.backup.passphrase.new</key>
+	<string>备份口令</string>
+	<key>settings.backup.passphrase.repeat</key>
+	<string>再次输入备份口令</string>
+	<key>settings.backup.passphrase.rule</key>
+	<string>至少 15 个字符。一句短句更容易记住。</string>
+	<key>settings.backup.passphrase.title</key>
+	<string>设置备份口令</string>
+	<key>settings.backup.progress.bytes</key>
+	<string>%1$@ / %2$@</string>
+	<key>settings.backup.progress.partial</key>
+	<string>已处理 %@</string>
+	<key>settings.backup.restore.action</key>
+	<string>选择备份文件</string>
+	<key>settings.backup.restore.body</key>
+	<string>从“文件”中选择备份文件。备份文件会复制到本应用的私有存储，并在任何更改前先行校验。</string>
+	<key>settings.backup.restore.limit</key>
+	<string>本设备可导入不超过 256 MiB 的备份。</string>
+	<key>settings.backup.restore.newInstall</key>
+	<string>从“文件”中选择备份文件。用备份口令校验后，它将成为本设备上的一个账户。</string>
+	<key>settings.backup.restore.title</key>
+	<string>从备份恢复</string>
+	<key>settings.backup.restored.action</key>
+	<string>用新的账户码解锁</string>
+	<key>settings.backup.restored.body</key>
+	<string>网络连接待恢复。请先用新的账户码解锁，再用恢复短语恢复网络连接。</string>
+	<key>settings.backup.restored.bodyClosed</key>
+	<string>在用新的账户码解锁之前，该账户保持关闭。</string>
+	<key>settings.backup.restored.done</key>
+	<string>完成</string>
+	<key>settings.backup.restored.merged</key>
+	<string>备份已合并到此账户，本设备上较新的数据已保留。</string>
+	<key>settings.backup.restored.networking</key>
+	<string>网络连接待恢复</string>
+	<key>settings.backup.restored.recoverNetworking</key>
+	<string>恢复网络连接</string>
+	<key>settings.backup.restored.title</key>
+	<string>内容已恢复</string>
+	<key>settings.backup.state.cancelled</key>
+	<string>已取消</string>
+	<key>settings.backup.state.done</key>
+	<string>已完成</string>
+	<key>settings.backup.state.failed</key>
+	<string>失败</string>
+	<key>settings.backup.state.installing</key>
+	<string>恢复中</string>
+	<key>settings.backup.state.preparing</key>
+	<string>准备中</string>
+	<key>settings.backup.state.verified</key>
+	<string>可以恢复</string>
+	<key>settings.backup.state.verifying</key>
+	<string>校验中</string>
+	<key>settings.backup.state.writing</key>
+	<string>写入中</string>
 	<key>settings.backup.title</key>
 	<string>备份与恢复</string>
+	<key>settings.backup.verify.action</key>
+	<string>校验备份</string>
+	<key>settings.backup.verify.body</key>
+	<string>输入写入备份时使用的备份口令。恢复前会先在本设备上校验。</string>
+	<key>settings.backup.verify.title</key>
+	<string>打开备份</string>
 	<key>settings.busy</key>
 	<string>正在执行操作</string>
 	<key>settings.connectedServices.explanation</key>
@@ -50,14 +400,30 @@
 	<string>管理服务</string>
 	<key>settings.connectedServices.title</key>
 	<string>已连接的服务</string>
+	<key>settings.delivery</key>
+	<string>消息送达</string>
+	<key>settings.details.accountId</key>
+	<string>账户 ID</string>
+	<key>settings.details.copied</key>
+	<string>已复制</string>
+	<key>settings.details.copy</key>
+	<string>复制</string>
+	<key>settings.details.deviceId</key>
+	<string>设备 ID</string>
+	<key>settings.details.section</key>
+	<string>更多</string>
+	<key>settings.details.title</key>
+	<string>详细信息</string>
 	<key>settings.devices.link</key>
-	<string>关联新设备</string>
+	<string>关联设备</string>
 	<key>settings.devices.linked</key>
 	<string>已关联的设备</string>
 	<key>settings.devices.missing</key>
 	<string>此设备记录不可用。请刷新后再继续。</string>
 	<key>settings.devices.noAccount</key>
 	<string>打开账户以查看其设备。</string>
+	<key>settings.devices.otherDevice</key>
+	<string>其他设备</string>
 	<key>settings.devices.revoke</key>
 	<string>撤销设备</string>
 	<key>settings.devices.revoke.fact</key>
@@ -67,13 +433,45 @@
 	<key>settings.devices.revoke.title</key>
 	<string>要撤销此设备吗？</string>
 	<key>settings.devices.thisDevice</key>
-	<string>此设备</string>
+	<string>本设备</string>
 	<key>settings.devices.title</key>
 	<string>我的设备</string>
 	<key>settings.devices.webOriginWarning</key>
 	<string>此源地址的运营方能够读取该网页设备上的明文。</string>
+	<key>settings.index.about.detail</key>
+	<string>版本、许可与诊断</string>
+	<key>settings.index.account.detail</key>
+	<string>锁定、账户码与隐私</string>
+	<key>settings.index.appearance.detail</key>
+	<string>主题与语言</string>
+	<key>settings.index.backup.detail</key>
+	<string>本设备上的加密备份</string>
+	<key>settings.index.connectedServices.detail</key>
+	<string>服务器、工具与只读状态</string>
+	<key>settings.index.devices.detail</key>
+	<string>已关联设备与撤销</string>
+	<key>settings.index.nodes.detail</key>
+	<string>工作节点与默认节点</string>
+	<key>settings.index.privacy.detail</key>
+	<string>联系人请求与开放账户</string>
+	<key>settings.index.storage.detail</key>
+	<string>媒体与文件存储</string>
+	<key>settings.language.change</key>
+	<string>打开 iOS 设置</string>
+	<key>settings.language.note</key>
+	<string>请在 iOS 设置中更改应用语言。</string>
+	<key>settings.language.pending</key>
+	<string>翻译进行中</string>
+	<key>settings.language.title</key>
+	<string>语言</string>
+	<key>settings.language.translated</key>
+	<string>已翻译</string>
 	<key>settings.loading</key>
 	<string>正在加载设置</string>
+	<key>settings.networkingRecovery.confirm.fact</key>
+	<string>恢复会用恢复短语把此账户重新连接到其节点，可能会使此账户的其他设备退出登录。</string>
+	<key>settings.networkingRecovery.confirm.title</key>
+	<string>恢复网络连接？</string>
 	<key>settings.nodes.add</key>
 	<string>添加节点</string>
 	<key>settings.nodes.default</key>
@@ -84,16 +482,54 @@
 	<string>未返回已保存的节点。</string>
 	<key>settings.nodes.enabled</key>
 	<string>已启用</string>
+	<key>settings.nodes.keyChanged.body</key>
+	<string>除非你预期此变化，否则请勿继续。</string>
+	<key>settings.nodes.keyChanged.row</key>
+	<string>密钥已更改</string>
+	<key>settings.nodes.keyChanged.title</key>
+	<string>此节点的密钥已更改</string>
 	<key>settings.nodes.title</key>
 	<string>节点</string>
 	<key>settings.nodes.useAsDefault</key>
 	<string>设为默认</string>
+	<key>settings.nodes.useAsDefault.disabled</key>
+	<string>此节点已停用。</string>
+	<key>settings.nodes.useAsDefault.keyChanged</key>
+	<string>此节点的密钥已更改。要再次使用，请在“节点”页面选择“添加节点”，然后输入此地址和运营者密钥。</string>
+	<key>settings.nodes.withheld.title</key>
+	<string>节点已隐藏</string>
+	<key>settings.nodes.withheldByAppLock</key>
+	<string>此设备上的另一个账户已锁定，暂时无法显示节点。解锁该账户后即可查看或添加节点。</string>
 	<key>settings.pending</key>
 	<string>之前的设置操作结果尚未确定。</string>
+	<key>settings.privacy.alwaysRelay</key>
+	<string>始终通过中继通话</string>
+	<key>settings.privacy.alwaysRelay.description</key>
+	<string>通过节点的中继服务器路由语音和视频通话，隐藏你的 IP 地址，并帮助在 VPN 或受限网络下建立连接。将在下一次通话生效。</string>
+	<key>settings.privacy.alwaysRelay.failed</key>
+	<string>无法更新通话中继设置，请检查后重试。</string>
+	<key>settings.privacy.autoAccept</key>
+	<string>自动接受联系人请求</string>
+	<key>settings.privacy.autoAccept.off</key>
+	<string>逐个审核每个请求。</string>
+	<key>settings.privacy.autoAccept.on</key>
+	<string>任何拥有你联系人名片的人都会直接成为联系人，无需你同意。</string>
+	<key>settings.privacy.calls.section</key>
+	<string>通话</string>
 	<key>settings.privacy.openAccount</key>
 	<string>公开账户与用户名查找</string>
-	<key>settings.privacy.requireApproval</key>
-	<string>要求手动批准</string>
+	<key>settings.privacy.openAccount.section</key>
+	<string>开放账户</string>
+	<key>settings.privacy.openReach</key>
+	<string>允许知道我用户名的人发消息</string>
+	<key>settings.privacy.openReach.failed</key>
+	<string>无法更新消息设置，请检查后重试。</string>
+	<key>settings.privacy.openReach.off</key>
+	<string>仅已接受的联系人可以向你发起对话。</string>
+	<key>settings.privacy.openReach.on</key>
+	<string>任何知道你用户名的人都可以向你发送消息请求。</string>
+	<key>settings.privacy.requests</key>
+	<string>联系人请求</string>
 	<key>settings.privacy.retention.label</key>
 	<string>新发送消息的保留时间</string>
 	<key>settings.privacy.retention.note</key>
@@ -108,12 +544,58 @@
 	<string>7 天</string>
 	<key>settings.privacy.title</key>
 	<string>隐私</string>
+	<key>settings.privacy.username</key>
+	<string>通过 @用户名查找</string>
 	<key>settings.reconcile</key>
-	<string>核对原始操作</string>
+	<string>检查待处理操作</string>
+	<key>settings.section.accountDevices</key>
+	<string>账户与设备</string>
+	<key>settings.section.app</key>
+	<string>应用</string>
+	<key>settings.section.connectionData</key>
+	<string>连接与数据</string>
+	<key>settings.state.notAvailable</key>
+	<string>暂不可用。</string>
+	<key>settings.storage.title</key>
+	<string>存储空间</string>
 	<key>settings.systemPermissions</key>
 	<string>系统权限</string>
 	<key>settings.title</key>
 	<string>设置</string>
+	<key>settings.username.aborted</key>
+	<string>上次更改未发布。</string>
+	<key>settings.username.change</key>
+	<string>更改用户名</string>
+	<key>settings.username.claim</key>
+	<string>设置用户名</string>
+	<key>settings.username.claim.continue</key>
+	<string>继续</string>
+	<key>settings.username.claim.name</key>
+	<string>用户名</string>
+	<key>settings.username.claim.phrase</key>
+	<string>用恢复短语确认</string>
+	<key>settings.username.claim.phraseField</key>
+	<string>恢复短语</string>
+	<key>settings.username.claim.phraseNote</key>
+	<string>恢复短语用于授权此次更改，不会被保存。</string>
+	<key>settings.username.claim.submit</key>
+	<string>设置用户名</string>
+	<key>settings.username.claim.title</key>
+	<string>设置用户名</string>
+	<key>settings.username.committed</key>
+	<string>其他人可以通过此用户名添加你。</string>
+	<key>settings.username.noAccount</key>
+	<string>打开或创建账户后即可设置用户名。</string>
+	<key>settings.username.none</key>
+	<string>尚未设置用户名</string>
+	<key>settings.username.note</key>
+	<string>更改用户名需要恢复短语。消息不受影响。</string>
+	<key>settings.username.pending</key>
+	<string>仍在发布，请稍后再查看。</string>
+	<key>settings.username.refresh</key>
+	<string>刷新</string>
+	<key>settings.username.title</key>
+	<string>用户名</string>
 	<key>settings.version</key>
 	<string>版本 %1$@（构建 %2$@）</string>
 	<key>tasks.title</key>

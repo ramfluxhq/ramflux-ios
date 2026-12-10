@@ -10,42 +10,34 @@
             "value": "Agents"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェント"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "智能体"
           }
-        }
-      }
-    },
-    "agents.directory": {
-      "localizations": {
-        "en": {
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agent directory"
+            "value": "智慧代理"
           }
         },
-        "zh-CN": {
+        "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "智能体列表"
-          }
-        }
-      }
-    },
-    "agents.create": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create Agent"
+            "value": "에이전트"
           }
         },
-        "zh-CN": {
+        "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "创建智能体"
+            "value": "Agentes"
           }
         }
       }
@@ -58,43 +50,34 @@
             "value": "Agent profile"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントのプロフィール"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "智能体资料"
           }
-        }
-      }
-    },
-    "agents.advanced": {
-      "comment": "Section title: advanced agent settings that can only be viewed on the phone. Keep the separator style natural for the language.",
-      "localizations": {
-        "en": {
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Advanced configuration · read only"
+            "value": "智慧代理檔案"
           }
         },
-        "zh-CN": {
+        "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "高级配置 · 只读"
-          }
-        }
-      }
-    },
-    "agents.chat": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agent conversation"
+            "value": "에이전트 프로필"
           }
         },
-        "zh-CN": {
+        "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "智能体会话"
+            "value": "Perfil del agente"
           }
         }
       }
@@ -108,43 +91,34 @@
             "value": "Responsibility"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "役割"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "职责"
           }
-        }
-      }
-    },
-    "agents.manage": {
-      "localizations": {
-        "en": {
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manage Agent"
+            "value": "職責"
           }
         },
-        "zh-CN": {
+        "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "管理智能体"
-          }
-        }
-      }
-    },
-    "agents.collaboration": {
-      "comment": "Section title: how agents work together.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collaboration"
+            "value": "역할"
           }
         },
-        "zh-CN": {
+        "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "协作"
+            "value": "Responsabilidad"
           }
         }
       }
@@ -157,10 +131,34 @@
             "value": "Edit basics"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基本情報を編集"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "编辑基本信息"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯基本資料"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 정보 편집"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar datos básicos"
           }
         }
       }
@@ -173,44 +171,34 @@
             "value": "Remove Agent"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントを削除"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "移除智能体"
           }
-        }
-      }
-    },
-    "agents.pause": {
-      "comment": "Action that pauses an agent.",
-      "localizations": {
-        "en": {
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pause Agent"
+            "value": "移除智慧代理"
           }
         },
-        "zh-CN": {
+        "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "暂停智能体"
-          }
-        }
-      }
-    },
-    "agents.hide": {
-      "comment": "Action that hides an agent from the list without removing it.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hide Agent"
+            "value": "에이전트 삭제"
           }
         },
-        "zh-CN": {
+        "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "隐藏智能体"
+            "value": "Eliminar agente"
           }
         }
       }
@@ -224,26 +212,75 @@
             "value": "Name"
           }
         },
-        "zh-CN": {
+        "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "名称"
-          }
-        }
-      }
-    },
-    "agents.loading": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking Agent availability"
+            "value": "名前"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在检查智能体功能"
+            "value": "名称"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名稱"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        }
+      }
+    },
+    "agents.loading": {
+      "comment": "Progress label while the agent list loads.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading agents"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントを読み込み中"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加载智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트를 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando agentes"
           }
         }
       }
@@ -257,92 +294,34 @@
             "value": "Retry"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試行"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "重试"
           }
-        }
-      }
-    },
-    "agents.explanation": {
-      "localizations": {
-        "en": {
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agent configuration requires the Agent SDK contract. No Agent has been created or changed. Advanced configuration belongs to the desktop client."
+            "value": "重試"
           }
         },
-        "zh-CN": {
+        "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "智能体配置需要专用 SDK 接口。尚未创建或更改智能体。高级配置由桌面客户端管理。"
-          }
-        }
-      }
-    },
-    "agents.nameRequired": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a name."
+            "value": "다시 시도"
           }
         },
-        "zh-CN": {
+        "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "请输入名称。"
-          }
-        }
-      }
-    },
-    "agents.nameLimit": {
-      "comment": "Validation message. Keep \"Unicode scalars\" and \"UTF-8 bytes\" as technical limits.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use at most 40 Unicode scalars and 256 UTF-8 bytes."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "名称最多 40 个 Unicode 标量且不超过 256 个 UTF-8 字节。"
-          }
-        }
-      }
-    },
-    "agents.goalRequired": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a responsibility."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请输入职责。"
-          }
-        }
-      }
-    },
-    "agents.goalLimit": {
-      "comment": "Validation message. Keep \"256 UTF-8 bytes\" as a technical limit.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Responsibility must be at most 256 UTF-8 bytes."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "职责不得超过 256 个 UTF-8 字节。"
+            "value": "Reintentar"
           }
         }
       }
@@ -355,10 +334,34 @@
             "value": "Create agents on your desktop"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デスクトップでエージェントを作成"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "在桌面端创建智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在桌面版建立智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데스크톱에서 에이전트를 만드세요"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea agentes en tu escritorio"
           }
         }
       }
@@ -371,10 +374,34 @@
             "value": "No agents found"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが見つかりません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有找到 Agent"
+            "value": "没有找到智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트를 찾을 수 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han encontrado agentes"
           }
         }
       }
@@ -387,10 +414,34 @@
             "value": "Try another name or keyword."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の名前やキーワードをお試しください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "试试其他姓名或关键词。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試試其他名稱或關鍵字。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 이름이나 키워드로 검색해 보세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba con otro nombre o palabra clave."
           }
         }
       }
@@ -403,10 +454,75 @@
             "value": "Search by name…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前で検索…"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "按名称搜索…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依名稱搜尋…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름으로 검색…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar por nombre…"
+          }
+        }
+      }
+    },
+    "agents.message": {
+      "comment": "Action that opens the direct conversation with this agent.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发消息"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳訊息"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje"
           }
         }
       }
@@ -420,10 +536,34 @@
             "value": "Start a multi-agent chat"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複数エージェントのチャットを開始"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "发起多 Agent 会话"
+            "value": "发起多智能体聊天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發起多智慧代理聊天"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여러 에이전트와 채팅 시작"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar un chat con varios agentes"
           }
         }
       }
@@ -436,10 +576,772 @@
             "value": "Collaboration settings and task status are shown separately."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コラボレーション設定とタスクの状況は別々に表示されます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "协作设置与任务状态分别显示。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "協作設定與任務狀態會分開顯示。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "협업 설정과 작업 상태는 따로 표시됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ajustes de colaboración y el estado de las tareas se muestran por separado."
+          }
+        }
+      }
+    },
+    "agents.loadingMore": {
+      "comment": "Progress label at the end of the agent list while the next page loads.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading more agents"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "さらにエージェントを読み込み中"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加载更多智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入更多智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트를 더 불러오는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando más agentes"
+          }
+        }
+      }
+    },
+    "agents.none.title": {
+      "comment": "Title of the agent directory when the account has no agents.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No agents yet"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントはまだありません"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 에이전트가 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay agentes"
+          }
+        }
+      }
+    },
+    "agents.none.message": {
+      "comment": "Explains that agents are created on the desktop and then appear on the phone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an agent on your desktop. It appears here once it is ready."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デスクトップでエージェントを作成してください。準備ができるとここに表示されます。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在桌面端创建智能体，创建完成后会显示在这里。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在桌面版建立智慧代理，準備好後會顯示在這裡。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데스크톱에서 에이전트를 만드세요. 준비되면 여기에 표시됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un agente en tu escritorio. Aparecerá aquí cuando esté listo."
+          }
+        }
+      }
+    },
+    "agents.save": {
+      "comment": "Button that saves the edited agent profile.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        }
+      }
+    },
+    "agents.edit.confirm": {
+      "comment": "Confirmation text before saving a changed agent profile.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save these profile changes? Everyone who can reach this agent sees the new name and responsibility."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプロフィールの変更を保存しますか？このエージェントに連絡できるすべての人に、新しい名前と役割が表示されます。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存这些资料修改？所有可以联系此智能体的人都会看到新的名称和职责。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要儲存這些檔案變更嗎？所有可以聯絡此智慧代理的人都會看到新的名稱和職責。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 프로필 변경 사항을 저장할까요? 이 에이전트에 연락할 수 있는 모든 사람에게 새 이름과 역할이 표시됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Guardar estos cambios de perfil? Todas las personas que puedan contactar con este agente verán el nuevo nombre y la nueva responsabilidad."
+          }
+        }
+      }
+    },
+    "agents.remove.confirm": {
+      "comment": "Confirmation text before deleting an agent.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this agent? Its keys on this account are erased and it can no longer be reached. This cannot be undone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このエージェントを削除しますか？このアカウント上のキーは消去され、連絡できなくなります。この操作は取り消せません。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除此智能体？它在此账户上的密钥将被清除，之后无法再联系它。此操作无法撤销。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除此智慧代理嗎？它在此帳號上的金鑰將被清除，之後無法再聯絡它。此操作無法復原。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 에이전트를 삭제할까요? 이 계정의 키가 지워지며 더 이상 연락할 수 없습니다. 이 작업은 되돌릴 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este agente? Sus claves en esta cuenta se borrarán y ya no podrá recibir contactos. Esta acción no se puede deshacer."
+          }
+        }
+      }
+    },
+    "agents.cancel": {
+      "comment": "Button that closes a confirmation without changing anything.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "agents.access": {
+      "comment": "Section title on the agent profile: who may reach the agent.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who can reach this agent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このエージェントに連絡できる相手"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "谁可以联系此智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誰可以聯絡此智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 에이전트에 연락할 수 있는 사람"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién puede contactar con este agente"
+          }
+        }
+      }
+    },
+    "agents.access.dm": {
+      "comment": "Label of the direct-message access policy of an agent.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct messages"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダイレクトメッセージ"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私信"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私訊"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다이렉트 메시지"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensajes directos"
+          }
+        }
+      }
+    },
+    "agents.access.groups": {
+      "comment": "Label of the group-invitation access policy of an agent.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group invitations"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループへの招待"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群组邀请"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組邀請"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 초대"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitaciones a grupos"
+          }
+        }
+      }
+    },
+    "agents.access.change": {
+      "comment": "Button that would change who may reach an agent.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change access"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセスを変更"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改访问权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "變更存取權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접근 권한 변경"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar acceso"
+          }
+        }
+      }
+    },
+    "agents.creation.title": {
+      "comment": "Title of the card for an agent creation started on the desktop that waits for this phone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent creation waiting for you"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントの作成が待機中です"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有智能体创建等待你处理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有智慧代理建立等待你處理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 생성 대기 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creación de agente pendiente de tu respuesta"
+          }
+        }
+      }
+    },
+    "agents.creation.message": {
+      "comment": "Explains the pending agent creation card.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your desktop asked to create an agent with this account. Review the request before it expires."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デスクトップが、このアカウントでのエージェント作成をリクエストしました。期限が切れる前にリクエストを確認してください。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的桌面端请求使用此账户创建智能体。请在请求过期前处理。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的桌面版請求使用此帳號建立智慧代理。請在請求過期前處理。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데스크톱에서 이 계정으로 에이전트 생성을 요청했습니다. 만료되기 전에 요청을 검토하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu escritorio ha pedido crear un agente con esta cuenta. Revisa la solicitud antes de que caduque."
+          }
+        }
+      }
+    },
+    "agents.creation.expires": {
+      "comment": "Label before the expiry time of a pending agent creation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expires"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効期限"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "过期时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caduca"
+          }
+        }
+      }
+    },
+    "agents.creation.approve": {
+      "comment": "Button that approves a desktop-started agent creation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "批准"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核准"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "승인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobar"
+          }
+        }
+      }
+    },
+    "agents.creation.decline": {
+      "comment": "Button that declines a desktop-started agent creation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒絕"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar"
+          }
+        }
+      }
+    },
+    "agents.creation.confirm.summary": {
+      "comment": "Accessibility summary for approving a desktop-started agent creation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve agent creation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントの作成を承認"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "批准创建智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核准建立智慧代理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 생성 승인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobar la creación del agente"
+          }
+        }
+      }
+    },
+    "agents.creation.submitting": {
+      "comment": "Progress text shown while sending an agent creation decision.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending decision…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "決定を送信しています…"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在发送决定…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在傳送決定…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결정을 전송하는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando decisión…"
           }
         }
       }

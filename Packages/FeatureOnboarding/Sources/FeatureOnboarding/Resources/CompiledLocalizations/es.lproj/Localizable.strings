@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.appName</key>
+	<string>Ramflux</string>
+	<key>common.connection.failed</key>
+	<string>No se puede conectar</string>
+	<key>common.secureInput.hostRequired</key>
+	<string>Completa la entrada segura en la app de iOS.</string>
+	<key>node.details</key>
+	<string>Detalles</string>
+	<key>node.details.collapsed</key>
+	<string>Plegado</string>
+	<key>node.details.expanded</key>
+	<string>Desplegado</string>
+	<key>node.editOperatorKey</key>
+	<string>Introducir clave del operador</string>
+	<key>node.fingerprint</key>
+	<string>Huella de la clave</string>
+	<key>node.keyChanged.body</key>
+	<string>No continúes a menos que esperabas este cambio.</string>
+	<key>node.keyChanged.listed</key>
+	<string>%@. No continúes a menos que esperabas este cambio. Introduce la clave del operador para volver a usar este nodo.</string>
+	<key>node.keyChanged.row</key>
+	<string>Clave cambiada</string>
+	<key>node.keyChanged.title</key>
+	<string>La clave de este nodo ha cambiado</string>
+	<key>node.operatorInstructions</key>
+	<string>Si el operador del nodo te dio la clave pública del nodo, introdúcela aquí.</string>
+	<key>node.operatorKey</key>
+	<string>Clave del operador</string>
+	<key>node.status.confirmed</key>
+	<string>Clave confirmada por tu invitación.</string>
+	<key>node.status.first</key>
+	<string>Primera conexión. Ramflux te avisará si la clave de este nodo cambia.</string>
+	<key>node.status.trusted</key>
+	<string>Este dispositivo ya confía en este nodo.</string>
+	<key>node.trust</key>
+	<string>Confiar en este nodo</string>
+	<key>node.trust.summary</key>
+	<string>Confiar en este nodo · %@</string>
+	<key>node.trustNewKey</key>
+	<string>Confiar en la nueva clave</string>
+	<key>onboarding.a01.changeNode.detail</key>
+	<string>Cambiar el nodo aquí no cambia el nodo ni la autorización de la cuenta</string>
+	<key>onboarding.a01.header</key>
+	<string>Continuar con una identidad existente</string>
+	<key>onboarding.a01.heading</key>
+	<string>La conexión y la cuenta se confirman por separado</string>
+	<key>onboarding.a01.local</key>
+	<string>Cuentas en este teléfono</string>
+	<key>onboarding.a01.noAccount</key>
+	<string>¿No tienes cuenta? Crea una en este teléfono o recupérala con una frase de recuperación.</string>
+	<key>onboarding.a01.unauthorized</key>
+	<string>Dispositivo aún no autorizado</string>
+	<key>onboarding.a01.unauthorized.detail</key>
+	<string>Ver las formas de unirse disponibles ahora</string>
+	<key>onboarding.a02.forget</key>
+	<string>Quitar de este teléfono</string>
+	<key>onboarding.a02.forget.confirm</key>
+	<string>Eliminar</string>
+	<key>onboarding.a02.forget.fact</key>
+	<string>Esto borra los mensajes, las claves y los ajustes de la cuenta en este teléfono. Tus otros dispositivos y la propia cuenta no se ven afectados. Para volver a usarla aquí necesitarás la frase de recuperación o una copia de seguridad.</string>
+	<key>onboarding.a02.forget.keep</key>
+	<string>Mantener la cuenta</string>
+	<key>onboarding.a02.info</key>
+	<string>Ver información de desbloqueo del dispositivo</string>
+	<key>onboarding.a02.knownAccount</key>
+	<string>Cuenta de este teléfono</string>
+	<key>onboarding.a02.localOnly</key>
+	<string>Desbloquear en este teléfono</string>
+	<key>onboarding.a07.code</key>
+	<string>Desbloquear con tu código de cuenta</string>
+	<key>onboarding.a07.code.detail</key>
+	<string>Introduce el código de 6 dígitos que definiste al crear o recuperar la cuenta</string>
+	<key>onboarding.a07.forgot</key>
+	<string>Olvidaste tu código de cuenta</string>
+	<key>onboarding.a07.forgot.detail</key>
+	<string>Recupera la cuenta en este teléfono con tu frase de recuperación</string>
+	<key>onboarding.a07.header</key>
+	<string>Información de desbloqueo del dispositivo</string>
+	<key>onboarding.a07.intro</key>
+	<string>El desbloqueo se hace solo en este teléfono. Tu código de cuenta de 6 dígitos nunca se envía al nodo ni a tus otros dispositivos.</string>
+	<key>onboarding.a07.local</key>
+	<string>Se comprueba en este teléfono</string>
+	<key>onboarding.a07.local.detail</key>
+	<string>Los intentos fallidos están limitados. El desbloqueo nunca amplía lo que puede hacer este dispositivo.</string>
+	<key>onboarding.a07.unlock</key>
+	<string>Desbloquear con código de cuenta</string>
+	<key>onboarding.accountCode.existing</key>
+	<string>Código de cuenta</string>
+	<key>onboarding.accountCode.helper</key>
+	<string>6 dígitos. Se comprueba solo en este dispositivo y nunca se envía a tu nodo.</string>
+	<key>onboarding.accountCode.mismatch</key>
+	<string>Los códigos no coinciden.</string>
+	<key>onboarding.accountCode.new</key>
+	<string>Código de cuenta</string>
+	<key>onboarding.accountCode.repeat</key>
+	<string>Repetir código de cuenta</string>
+	<key>onboarding.address.check</key>
+	<string>Continuar</string>
+	<key>onboarding.address.connect</key>
+	<string>Continuar</string>
+	<key>onboarding.address.entered</key>
+	<string>Introducida</string>
+	<key>onboarding.address.example</key>
+	<string>Por ejemplo, node.example.org</string>
+	<key>onboarding.address.field</key>
+	<string>Dirección del nodo</string>
+	<key>onboarding.address.instructions</key>
+	<string>Introduce la dirección que te dio el operador del nodo.</string>
+	<key>onboarding.address.normalized</key>
+	<string>Conectar a</string>
+	<key>onboarding.address.placeholder</key>
+	<string>node.example.org</string>
+	<key>onboarding.brand.letter</key>
+	<string>R</string>
+	<key>onboarding.busy</key>
+	<string>Espera un momento</string>
+	<key>onboarding.complete.connected</key>
+	<string>Conectada</string>
+	<key>onboarding.complete.connecting</key>
+	<string>La cuenta local está lista. Conectando a la red…</string>
+	<key>onboarding.complete.continue</key>
+	<string>Continuar</string>
+	<key>onboarding.complete.notConnected</key>
+	<string>La cuenta local está lista. La conexión de red aún no se ha confirmado.</string>
+	<key>onboarding.confirmPhrase.instructions</key>
+	<string>Ahora introduce las palabras de estas posiciones, en orden:</string>
+	<key>onboarding.confirmWords.singleTry</key>
+	<string>Tienes una sola oportunidad. Si una palabra no coincide, la configuración termina y tendrás que empezar de nuevo.</string>
+	<key>onboarding.connection.editAddress</key>
+	<string>Editar la dirección del nodo</string>
+	<key>onboarding.connection.preserved</key>
+	<string>Tu última conexión confirmada se conserva.</string>
+	<key>onboarding.continue</key>
+	<string>Continuar</string>
+	<key>onboarding.create.submit</key>
+	<string>Crear cuenta</string>
+	<key>onboarding.create.title</key>
+	<string>Crear cuenta</string>
+	<key>onboarding.link.accountCode.instructions</key>
+	<string>Establece un código de cuenta de seis dígitos para proteger esta cuenta en este teléfono.</string>
+	<key>onboarding.link.cancel</key>
+	<string>Cancelar vinculación</string>
+	<key>onboarding.link.codeField</key>
+	<string>Código de vinculación o datos QR</string>
+	<key>onboarding.link.codeNote</key>
+	<string>Empieza por ramflux-pair-v2: o es un objeto JSON de invitación.</string>
+	<key>onboarding.link.compare.instructions</key>
+	<string>Compara estos siete símbolos y números con tu otro dispositivo. Confirma solo si los siete coinciden en orden.</string>
+	<key>onboarding.link.compare.match</key>
+	<string>Los símbolos coinciden</string>
+	<key>onboarding.link.compare.mismatch</key>
+	<string>No coinciden</string>
+	<key>onboarding.link.deviceName</key>
+	<string>Nombre del dispositivo</string>
+	<key>onboarding.link.installing</key>
+	<string>Finalizando la configuración del dispositivo…</string>
+	<key>onboarding.link.instructions</key>
+	<string>En tu dispositivo actual, abre Ajustes, elige Dispositivos vinculados y copia el código de vinculación o el contenido del QR. Pégalo abajo para vincular este teléfono.</string>
+	<key>onboarding.link.joinAction</key>
+	<string>Vincular dispositivo</string>
+	<key>onboarding.link.joining</key>
+	<string>Conectando con tu otro dispositivo…</string>
+	<key>onboarding.link.paste</key>
+	<string>Pegar código de vinculación</string>
+	<key>onboarding.link.restart</key>
+	<string>Usar otro código de vinculación</string>
+	<key>onboarding.link.title</key>
+	<string>Vincular una cuenta existente</string>
+	<key>onboarding.link.tryAgain</key>
+	<string>Intentar de nuevo</string>
+	<key>onboarding.link.unavailable</key>
+	<string>Vincular este teléfono a una cuenta de otro dispositivo aún no está disponible: unirse requiere que el dispositivo nuevo entregue su nuevo código de cuenta a la cuenta de forma segura, y esta versión de la app no puede hacerlo. Puedes crear una cuenta, recuperarla con tu frase de recuperación o restaurar una copia de seguridad. Si este teléfono es tu dispositivo principal, puedes vincular otros dispositivos desde Ajustes › Dispositivos.</string>
+	<key>onboarding.link.waitingApproval</key>
+	<string>Esperando la aprobación en tu otro dispositivo…</string>
+	<key>onboarding.localUnlock.accountID</key>
+	<string>ID de cuenta local</string>
+	<key>onboarding.n01.create</key>
+	<string>Crear cuenta</string>
+	<key>onboarding.n01.header</key>
+	<string>Crear cuenta</string>
+	<key>onboarding.n01.name</key>
+	<string>Nombre visible</string>
+	<key>onboarding.n01.name.note</key>
+	<string>Este nombre se mostrará en la nueva cuenta. Puedes cambiarlo más tarde.</string>
+	<key>onboarding.n01.node</key>
+	<string>Nodo</string>
+	<key>onboarding.n01.node.official</key>
+	<string>Nodo oficial de Ramflux</string>
+	<key>onboarding.n01.node.selected</key>
+	<string>Nodo seleccionado</string>
+	<key>onboarding.n01.phrase</key>
+	<string>La frase de recuperación se crea en este teléfono y solo se muestra una vez. Ten a mano papel y bolígrafo.</string>
+	<key>onboarding.node.choose</key>
+	<string>Elegir un nodo</string>
+	<key>onboarding.node.httpsRequired</key>
+	<string>Usa una dirección https.</string>
+	<key>onboarding.node.noneConfirmed</key>
+	<string>No hay ningún nodo confirmado. Añade y confirma un nodo antes de preparar tu cuenta.</string>
+	<key>onboarding.node.other</key>
+	<string>Otro nodo</string>
+	<key>onboarding.node.saved.message</key>
+	<string>Este nodo se ha guardado en este dispositivo.</string>
+	<key>onboarding.node.useAsDefault</key>
+	<string>Usar como nodo predeterminado</string>
+	<key>onboarding.phrase.accessibility</key>
+	<string>Vista privada de la frase de recuperación</string>
+	<key>onboarding.phrase.erased</key>
+	<string>La frase completa se ha ocultado y su almacenamiento de visualización se ha borrado.</string>
+	<key>onboarding.phrase.hideAndContinue</key>
+	<string>Ya lo he guardado. Ocultar y continuar</string>
+	<key>onboarding.phrase.hostRequired</key>
+	<string>Abre esta vista segura de la frase en la app de iOS.</string>
+	<key>onboarding.phrase.keepPrivate</key>
+	<string>Guarda estas palabras en privado y sin conexión. No se volverán a mostrar en esta configuración.</string>
+	<key>onboarding.phrase.showOnce</key>
+	<string>Mostrar la frase de recuperación una vez</string>
+	<key>onboarding.recover.accountID</key>
+	<string>ID de cuenta local existente</string>
+	<key>onboarding.recover.action</key>
+	<string>Recuperar</string>
+	<key>onboarding.recover.details</key>
+	<string>Detalles técnicos</string>
+	<key>onboarding.recover.fingerprintLabel</key>
+	<string>Huella de la cuenta</string>
+	<key>onboarding.recover.instructions</key>
+	<string>Para recuperar esta cuenta necesitas su frase de recuperación y su código de cuenta. Tras la recuperación, se eliminarán los demás dispositivos de la cuenta.</string>
+	<key>onboarding.recover.locked</key>
+	<string>Bloqueada</string>
+	<key>onboarding.recover.newInstall</key>
+	<string>En una instalación nueva, restaura primero la cuenta desde un archivo de copia de seguridad.</string>
+	<key>onboarding.recover.phrase</key>
+	<string>Frase de recuperación</string>
+	<key>onboarding.recover.scope</key>
+	<string>La recuperación solo reanuda una cuenta que ya está guardada en este teléfono.</string>
+	<key>onboarding.s01.starting</key>
+	<string>Iniciando</string>
+	<key>onboarding.s02.changeNode</key>
+	<string>Cambiar nodo</string>
+	<key>onboarding.s02.changeNode.detail</key>
+	<string>También puedes usar tu propio nodo</string>
+	<key>onboarding.s02.official</key>
+	<string>Nodo oficial</string>
+	<key>onboarding.s02.official.detail</key>
+	<string>Conexión predeterminada</string>
+	<key>onboarding.s02.purpose</key>
+	<string>Crea una cuenta o continúa con una existente.</string>
+	<key>onboarding.s18.existing</key>
+	<string>Continuar con una cuenta existente</string>
+	<key>onboarding.s18.recover</key>
+	<string>Recuperar con la frase de recuperación</string>
+	<key>onboarding.stage.checkingAddress</key>
+	<string>Comprobar la dirección del nodo</string>
+	<key>onboarding.stage.complete</key>
+	<string>La cuenta está lista</string>
+	<key>onboarding.stage.configuration</key>
+	<string>Revisar tu conexión</string>
+	<key>onboarding.stage.confirmPhrase</key>
+	<string>Confirma tu frase de recuperación</string>
+	<key>onboarding.stage.customNode</key>
+	<string>Nodo personalizado</string>
+	<key>onboarding.stage.identity</key>
+	<string>¿Confiar en este nodo?</string>
+	<key>onboarding.stage.localUnlock</key>
+	<string>Definir código de cuenta</string>
+	<key>onboarding.stage.offline</key>
+	<string>Sin conexión</string>
+	<key>onboarding.stage.recover</key>
+	<string>Recuperar esta cuenta</string>
+	<key>onboarding.stage.restoring</key>
+	<string>Restaurando tu conexión</string>
+	<key>onboarding.stage.saveFailed</key>
+	<string>No se pudo guardar este nodo</string>
+	<key>onboarding.stage.savePhrase</key>
+	<string>Guarda tu frase de recuperación</string>
+	<key>onboarding.stage.saved</key>
+	<string>Nodo guardado</string>
+	<key>onboarding.stage.saving</key>
+	<string>Guardando tu nodo</string>
+	<key>onboarding.stage.verificationFailed</key>
+	<string>Falló la verificación del nodo</string>
+	<key>onboarding.stage.verifying</key>
+	<string>Verificando el nodo</string>
+	<key>onboarding.unlock.action</key>
+	<string>Desbloquear</string>
+	<key>onboarding.welcome.headline.first</key>
+	<string>Mantén tus chats</string>
+	<key>onboarding.welcome.headline.second</key>
+	<string>y tu colaboración conectados</string>
+	<key>onboarding.welcome.primaryDevice</key>
+	<string>Este teléfono puede ser tu dispositivo principal.</string>
+	<key>onboarding.welcome.recover</key>
+	<string>Recuperar una cuenta</string>
+	<key>onboarding.welcome.restoreBackup</key>
+	<string>Restaurar desde una copia de seguridad</string>
+	<key>onboarding.welcome.title</key>
+	<string>Mantén tus chats y tu colaboración conectados</string>
+	<key>onboarding.welcome.unlockSaved</key>
+	<string>Desbloquear cuenta existente</string>
+	<key>recovery.word.position</key>
+	<string>Palabra %@</string>
+</dict>
+</plist>

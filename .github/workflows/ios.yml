@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (c) 2026 Sylvode LLC
 name: iOS
+# Runs on pushes and pull requests to main and next.
 on:
   pull_request:
+    branches: [main, next]
   push:
-    branches: [main, feat/ios-ui]
+    branches: [main, next]
 permissions:
   contents: read
 concurrency:
@@ -13,7 +15,7 @@ concurrency:
 jobs:
   compile-and-test:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       CAPTURE_DEVICE: iPhone 17 Pro
@@ -49,12 +51,15 @@ jobs:
           swift test --package-path Packages/FeatureChat
           swift test --package-path Packages/FeatureContacts
           swift test --package-path Packages/FeatureSettings
-          swift test --package-path Packages/FeatureGroups
+          swift test --package-path Packages/FeatureMlsGroups
           swift test --package-path Packages/FeatureCalls
           swift test --package-path Packages/FeatureAgents
           swift test --package-path Packages/FeatureTasks
           swift test --package-path Packages/FeaturePermissions
+          swift test --package-path Packages/FeatureDelivery
+          swift test --package-path Packages/Push
           swift test --package-path Packages/FeatureCards
+          swift test --package-path Packages/RFMedia
       - name: Build iOS Simulator application
         run: xcodebuild -project Ramflux.xcodeproj -scheme Ramflux -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
       - name: Design token tests

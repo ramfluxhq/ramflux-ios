@@ -7,10 +7,10 @@ import AppData
 
 @Suite(.timeLimit(.minutes(1)))
 struct ShellHubTests {
-    @Test func moreHubKeepsTheDesignedRowsThenAccountsAndNotices() {
+    @Test func moreHubKeepsTheDesignedRowsThenCallsAccountsAndNotices() {
         #expect(MoreHub.items() == [
             .route(.contacts), .route(.tasks), .route(.permissions), .route(.settings),
-            .navigation, .accounts, .route(.notices),
+            .navigation, .route(.calls(nil)), .accounts, .route(.notices),
         ])
         for item in MoreHub.items() {
             let english = FeatureAppShellStrings.text(item.titleKey, locale: Locale(identifier: "en"))
@@ -24,7 +24,7 @@ struct ShellHubTests {
         #expect(FeatureAppShellStrings.text("shell.nav.title", locale: Locale(identifier: "en")) == "Edit mobile navigation")
         #expect(FeatureAppShellStrings.text("shell.nav.title", locale: Locale(identifier: "zh-CN")) == "编辑移动导航")
         #expect(FeatureAppShellStrings.text("shell.more.navigation", locale: Locale(identifier: "zh-CN")) == "编辑导航")
-        #expect(AppTab.agents.title(locale: Locale(identifier: "zh-CN")) == "Agents")
+        #expect(AppTab.agents.title(locale: Locale(identifier: "zh-CN")) == "智能体")
     }
 
     @Test func shortcutsMatchTheAndroidEditorRules() {

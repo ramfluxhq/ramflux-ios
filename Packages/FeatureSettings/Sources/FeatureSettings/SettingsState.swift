@@ -5,7 +5,6 @@ import AppData
 public struct SettingsState: Equatable, Sendable {
     public var route: AppRoute
     public var snapshot = SettingsSnapshot()
-    public var jobs: [BackupRecord] = []
     public var appearance: AppearanceMode = .system
     public var retentionSeconds: Int64 = 604800
     public var loading = false
@@ -15,9 +14,56 @@ public struct SettingsState: Equatable, Sendable {
     public var pendingMutation: PendingSettingsMutation?
     public var unknownMutation = false
     public var pendingRevoke: DeviceRecord?
-    public var backupIntent: BackupIntent?
-    public var restoreHeld = false
-    public var importSelecting = false
-    public var shareURL: URL?
+    /// The confirmation for signing out of the account on this phone is open.
+    public var confirmingSignOut = false
+    /// The confirmation before the networking recovery of a restored account starts is open.
+    public var confirmingNetworkingRecovery = false
+    /// The confirmation for removing the account from this phone is open.
+    public var confirmingRemoval = false
+    /// The "I understand" switch of that confirmation; the red Remove stays disabled until it is on.
+    public var removalAcknowledged = false
+    /// The change-code sheet is open; `codeChanged` confirms a finished change.
+    public var changingCode = false
+    public var codeChanged = false
+    /// This account's username status as the username directory reports it; nil until it has been read.
+    public var username: UsernameStatus?
+    /// The username status is being read.
+    public var usernameLoading = false
+    /// The claim sheet of the Username page; nil while it is closed.
+    public var claim: UsernameClaim?
+    /// The account's app lock as the SDK reports it; nil until the App lock page has read it.
+    public var appLock: AppLockRecord?
+    /// Core asked for the account code of a weakening change: the code sheet is open.
+    public var codePrompt = false
+    /// The moment the next account-code check is allowed (core's `code_retry_after_secs`, read on a monotonic clock); nil when no wait applies.
+    public var codeRetryDeadline: ContinuousClock.Instant?
+    /// The change that opened or is waiting for the code turns the lock off (otherwise it only lengthens the timeout).
+    public var appLockTurningOff = false
+    /// An account is open for this page (the view model was given one). Not the snapshot: a snapshot is empty until it is read.
+    public var accountOpen = false
+    /// The open account as `account.list` names it: its display name and short id appear on the removal confirmation.
+    public var account: AccountRecord?
+    /// Own profile avatar loaded from `profile.avatar.get`; nil until loaded.
+    public var ownAvatar: OwnAvatarRecord?
+    /// An avatar upload or removal is currently in flight.
+    public var avatarBusy = false
+    /// Inline failure for an avatar mutation (never replaces the whole settings page).
+    public var avatarFailure: AppFailure?
+    /// True when the last avatar mutation hit `avatar_conflict` and reloaded the current revision for retry.
+    public var avatarConflict = false
+    /// True while the confirmation dialog for removing the own avatar is open.
+    public var confirmingRemoveAvatar = false
+    /// Open-account messaging reach state (`account.reach.get` / `set`); nil when unavailable or not yet loaded.
+    public var accountReach: AccountReachState?
+    /// True while an `account.reach.set` update is in flight.
+    public var accountReachBusy = false
+    /// Inline failure for an open-account reach update.
+    public var accountReachFailure: AppFailure?
+    /// Relay-only call transport setting (`call.settings.get` / `set`); nil when unavailable or not yet loaded.
+    public var callAlwaysRelay: Bool?
+    /// True while a `call.settings.set` update is in flight.
+    public var callAlwaysRelayBusy = false
+    /// Inline failure for a call relay setting update.
+    public var callAlwaysRelayFailure: AppFailure?
     public init(route: AppRoute = .settings) { self.route = route }
 }

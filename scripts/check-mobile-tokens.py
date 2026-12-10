@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DESIGN_SHA256 = "20493443ec546b65fb7d283f2b35a6fec258c14a004201886e5c620c0d10b6c5"
+DESIGN_SHA256 = "64b286d19d99c1e15c14aed1e360e1a4998879f0eef72030bb2b516c10b10c0f"
 SOURCE = ROOT / "Packages/RFDesign/Generated/RFTokens.swift"
 THEMES = ROOT / "Packages/RFDesign/Resources/Themes"
 COLOR = re.compile(

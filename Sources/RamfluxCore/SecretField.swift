@@ -3,7 +3,8 @@
 public enum SecretField: Sendable, CustomStringConvertible, CustomDebugStringConvertible {
     case text(SecretBytes)
     case words([SecretBytes])
-    public var description: String { switch self { case .text: "text"; case .words: "words" } }
+    case rawJSON(SecretBytes)
+    public var description: String { switch self { case .text: "text"; case .words: "words"; case .rawJSON: "rawJSON" } }
     public var debugDescription: String { description }
-    func erase() { switch self { case .text(let secret): secret.erase(); case .words(let words): words.forEach { $0.erase() } } }
+    func erase() { switch self { case .text(let secret), .rawJSON(let secret): secret.erase(); case .words(let words): words.forEach { $0.erase() } } }
 }

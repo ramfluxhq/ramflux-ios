@@ -11,10 +11,34 @@
             "value": "Permissions"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "権限"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "系统权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "권한"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permisos"
           }
         }
       }
@@ -27,10 +51,34 @@
             "value": "Permission status stays on this device. It is never synced or sent to the node. It refreshes when you return to Ramflux."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "権限の状態はこのデバイスにのみ保存されます。同期されたり、ノードに送信されたりすることはありません。Ramflux に戻ると更新されます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "权限状态仅保存在此设备上，不会同步或发送给节点。返回 Ramflux 时会重新读取。"
+            "value": "权限状态仅保存在本设备上，不会同步或发送给节点。返回 Ramflux 时会重新读取。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "權限狀態僅保存在此裝置上，不會同步或傳送給節點。返回 Ramflux 時會重新讀取。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "권한 상태는 이 기기에만 보관됩니다. 동기화되거나 노드로 전송되지 않습니다. Ramflux로 돌아오면 새로 고쳐집니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El estado de los permisos se queda en este dispositivo. Nunca se sincroniza ni se envía al nodo. Se actualiza al volver a Ramflux."
           }
         }
       }
@@ -43,10 +91,34 @@
             "value": "Open Settings"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を開く"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "打开系统设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 열기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
           }
         }
       }
@@ -60,10 +132,34 @@
             "value": "Cancel"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
           }
         }
       }
@@ -77,10 +173,34 @@
             "value": "Continue"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
           }
         }
       }
@@ -94,10 +214,34 @@
             "value": "Reading system permissions"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムの権限を読み取り中"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "正在读取系统权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在讀取系統權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 권한을 읽는 중"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo los permisos del sistema"
           }
         }
       }
@@ -107,16 +251,41 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continue opens the system prompt. Cancel does not ask for permission."
+            "value": "Continue opens the system prompt. Not now does not ask for permission."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「続ける」を選ぶとシステムの確認画面が開きます。「今はしない」を選ぶと、権限は要求されません。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点继续后由系统询问；轻点取消则不会询问。"
+            "value": "轻点“继续”后由系统询问；轻点“以后再说”则不会询问。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下「繼續」會開啟系統提示；點一下「稍後再說」則不會要求權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속을 누르면 시스템 권한 요청이 열립니다. 나중에를 누르면 권한을 요청하지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar abre la solicitud de permiso del sistema. Ahora no no pide ningún permiso."
           }
         }
-      }
+      },
+      "comment": "Explains what the two actions on a permission explanation do."
     },
     "denied": {
       "localizations": {
@@ -126,10 +295,34 @@
             "value": "This permission is unavailable or turned off. Ramflux will not ask again automatically. If Settings opens at its main page, go to Settings › Apps › Ramflux and select the permission you want to change."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この権限は利用できないか、オフになっています。Ramflux が自動的に再度要求することはありません。設定アプリでトップページが開いた場合は、設定 › アプリ › Ramflux に進み、変更したい権限を選択してください。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "此权限不可用或已关闭，Ramflux 不会自动重复询问。若系统设置停留在首页，请前往“设置 › App › Ramflux”，再选择需要更改的权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此權限無法使用或已關閉，Ramflux 不會自動再次詢問。如果「設定」開啟在首頁，請前往「設定 › App › Ramflux」，再選擇要變更的權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 권한은 사용할 수 없거나 꺼져 있습니다. Ramflux는 자동으로 다시 요청하지 않습니다. 설정이 기본 페이지로 열리면 설정 › 앱 › Ramflux로 이동하여 변경할 권한을 선택하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este permiso no está disponible o está desactivado. Ramflux no volverá a pedirlo automáticamente. Si Ajustes se abre en su página principal, ve a Ajustes › Apps › Ramflux y selecciona el permiso que quieres cambiar."
           }
         }
       },
@@ -144,10 +337,34 @@
             "value": "Allowed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已允许"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允許"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitido"
           }
         }
       }
@@ -161,10 +378,34 @@
             "value": "Limited"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "限定"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "受限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제한됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limitado"
           }
         }
       }
@@ -178,10 +419,34 @@
             "value": "Denied"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "已拒绝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거부됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denegado"
           }
         }
       }
@@ -195,10 +460,34 @@
             "value": "Not asked"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未確認"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "未询问"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未詢問"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 요청하지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No solicitado"
           }
         }
       }
@@ -212,10 +501,34 @@
             "value": "No permission needed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "権限は不要"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无需权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不需要權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "권한이 필요하지 않음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se necesita permiso"
           }
         }
       }
@@ -229,10 +542,34 @@
             "value": "Not available"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用不可"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "暂不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible"
           }
         }
       }
@@ -246,10 +583,34 @@
             "value": "Notifications"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通知"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones"
           }
         }
       }
@@ -262,10 +623,34 @@
             "value": "Generic alerts only: no sender or message content. Limited means provisional or quiet delivery."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汎用の通知のみで、送信者やメッセージの内容は含まれません。「限定」は、仮配信またはサイレント配信を意味します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "仅显示通用提醒，不含发送者或消息内容。受限表示临时授权或静默送达。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅顯示通用提醒，不含傳送者或訊息內容。「受限」表示暫時授權或靜音送達。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일반 알림만 표시됩니다. 보낸 사람이나 메시지 내용은 포함되지 않습니다. 제한됨은 조용한 전달 또는 임시 허용을 뜻합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo alertas genéricas: sin remitente ni contenido del mensaje. Limitado significa entrega provisional o silenciosa."
           }
         }
       }
@@ -278,10 +663,34 @@
             "value": "Turn on notifications?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知をオンにしますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "开启通知？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要開啟通知嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림을 켤까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Activar notificaciones?"
           }
         }
       }
@@ -294,10 +703,34 @@
             "value": "Notifications alert you to new messages and calls."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知で、新しいメッセージや着信をお知らせします。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通知可以提醒你有新消息或来电。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知會提醒你有新訊息和來電。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림으로 새 메시지와 통화를 알려 받을 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones te avisan de mensajes nuevos y llamadas."
           }
         }
       }
@@ -310,10 +743,34 @@
             "value": "An alert says only “New message”, without the sender or message content."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知には「新着メッセージ」とだけ表示され、送信者やメッセージの内容は表示されません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "提醒只显示“新消息”，不包含发送者或消息内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒只會顯示「新訊息」，不含傳送者或訊息內容。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림에는 보낸 사람이나 메시지 내용 없이 “새 메시지”만 표시됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una alerta solo dice «Mensaje nuevo», sin remitente ni contenido."
           }
         }
       }
@@ -326,10 +783,34 @@
             "value": "Without notifications, messages still arrive while Ramflux is open, with no alert."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知がなくても、Ramflux を開いている間はメッセージが届きますが、お知らせはありません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "不开启通知，打开 Ramflux 时仍可接收消息，只是没有提醒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若不開啟通知，開啟 Ramflux 時仍會收到訊息，只是不會有提醒。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림을 끄면 Ramflux가 열려 있을 때 메시지는 계속 도착하지만 알림은 표시되지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin notificaciones, los mensajes llegan mientras Ramflux está abierto, pero sin alerta."
           }
         }
       }
@@ -343,10 +824,34 @@
             "value": "Notifications are off"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知はオフです"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通知已关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知已關閉"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림이 꺼져 있음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones están desactivadas"
           }
         }
       }
@@ -359,10 +864,34 @@
             "value": "Notifications are off. You will not be alerted to new messages."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知はオフです。新しいメッセージのお知らせは届きません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "通知已关闭，你将无法收到新消息提醒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知已關閉。你將不會收到新訊息的提醒。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림이 꺼져 있습니다. 새 메시지 알림을 받지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones están desactivadas. No recibirás avisos de mensajes nuevos."
           }
         }
       }
@@ -376,10 +905,34 @@
             "value": "Microphone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイク"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "麦克风"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono"
           }
         }
       }
@@ -389,13 +942,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voice media is unavailable in this version. Microphone permission will be requested only when voice calls are supported."
+            "value": "Used during 1:1 voice and video calls. Microphone permission is requested only when you start or answer a call."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1対1の音声通話およびビデオ通話で使用します。マイクの権限は、通話を開始または応答するときにのみ要求されます。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "此版本暂不提供语音媒体；支持语音通话后，仅在使用通话时申请麦克风权限。"
+            "value": "用于一对一语音和视频通话。仅在你发起或接听通话时申请麦克风权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於一對一語音和視訊通話。僅在你發起或接聽通話時要求麥克風權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1:1 음성 및 영상 통화 중에 사용됩니다. 마이크 권한은 통화를 걸거나 받을 때만 요청합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa en llamadas de voz y vídeo 1 a 1. El permiso del micrófono se pide solo al iniciar o responder una llamada."
           }
         }
       }
@@ -408,10 +985,34 @@
             "value": "Allow microphone access?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクへのアクセスを許可しますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "允许使用麦克风？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要允許存取麥克風嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 접근을 허용할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Permitir el acceso al micrófono?"
           }
         }
       }
@@ -424,10 +1025,34 @@
             "value": "The microphone lets the other person hear you on a voice call."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクを使うと、音声通話で相手に声が届きます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "麦克风让对方在语音通话中听到你的声音。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風讓對方在語音通話中聽到你的聲音。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크를 사용하면 음성 통화에서 상대방이 내 목소리를 들을 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El micrófono permite que la otra persona te oiga en una llamada de voz."
           }
         }
       }
@@ -440,10 +1065,34 @@
             "value": "It is used only during a call and stops when the call ends."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話中のみ使用され、通話が終わると停止します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "仅在通话时使用，挂断后停止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅在通話期間使用，通話結束後即停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 중에만 사용되며 통화가 끝나면 중지됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se usa durante una llamada y se detiene al terminarla."
           }
         }
       }
@@ -456,10 +1105,34 @@
             "value": "Messaging and call history still work without microphone access."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクへのアクセスがなくても、メッセージと通話履歴は利用できます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "不允许麦克风也可以继续收发消息和查看通话记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使不允許存取麥克風，仍可收發訊息和查看通話記錄。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 접근 없이도 메시지와 통화 기록은 계속 사용할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mensajería y el historial de llamadas siguen funcionando sin acceso al micrófono."
           }
         }
       }
@@ -473,10 +1146,34 @@
             "value": "Microphone access needed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクへのアクセスが必要です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "需要麦克风权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要麥克風權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 접근이 필요함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace falta acceso al micrófono"
           }
         }
       }
@@ -490,10 +1187,34 @@
             "value": "Camera"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "相机"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相機"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara"
           }
         }
       }
@@ -503,13 +1224,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asked only when taking a photo or scanning a QR code. No request is made for an unavailable feature."
+            "value": "Asked only when making a 1:1 video call, taking a photo, or scanning a QR code."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1対1のビデオ通話、写真の撮影、または QR コードのスキャン時にのみ確認します。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅在拍照或扫码时询问；功能尚不可用时不会申请权限。"
+            "value": "仅在进行一对一视频通话、拍照或扫码时询问。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅在進行一對一視訊通話、拍照或掃描 QR Code 時詢問。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1:1 영상 통화, 사진 촬영 또는 QR 코드 스캔 시에만 요청합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se pide solo al hacer una videollamada 1 a 1, tomar una foto o escanear un código QR."
           }
         }
       }
@@ -522,10 +1267,34 @@
             "value": "Allow camera access?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラへのアクセスを許可しますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "允许使用相机？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要允許存取相機嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 접근을 허용할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Permitir el acceso a la cámara?"
           }
         }
       }
@@ -538,10 +1307,34 @@
             "value": "Use the camera to take a photo or scan a QR code."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラを使って、写真を撮影したり QR コードをスキャンしたりします。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "使用相机拍照或扫描二维码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用相機拍照或掃描 QR Code。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라로 사진을 찍거나 QR 코드를 스캔합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa la cámara para hacer una foto o escanear un código QR."
           }
         }
       }
@@ -554,10 +1347,34 @@
             "value": "The camera runs only while the camera or scanner is open."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラは、カメラまたはスキャナを開いている間のみ動作します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "仅在拍照或扫码界面打开时使用相机。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅在相機或掃描器開啟時使用相機。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라는 카메라나 스캐너가 열려 있는 동안에만 작동합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara solo funciona mientras la cámara o el escáner están abiertos."
           }
         }
       }
@@ -570,10 +1387,34 @@
             "value": "You can enter a pairing code by hand or choose a photo using the system picker when those features are available."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらの機能が利用できる場合は、ペアリングコードを手入力するか、システムのピッカーで写真を選べます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "相关功能可用时，你仍可手动输入配对码，或通过系统选择器选取照片。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相關功能可用時，你仍可手動輸入配對碼，或透過系統選擇器選取照片。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "해당 기능을 사용할 수 있을 때 페어링 코드를 직접 입력하거나 시스템 선택기로 사진을 고를 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando esas funciones estén disponibles, puedes escribir un código de vinculación a mano o elegir una foto con el selector del sistema."
           }
         }
       }
@@ -587,10 +1428,34 @@
             "value": "Camera access needed"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラへのアクセスが必要です"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "需要相机权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要相機權限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 접근이 필요함"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace falta acceso a la cámara"
           }
         }
       }
@@ -604,10 +1469,34 @@
             "value": "Save to Photos"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真に保存"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "保存到相册"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存到「照片」"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진에 저장"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar en Fotos"
           }
         }
       }
@@ -620,10 +1509,34 @@
             "value": "Add-only access. Picking a photo does not require library access."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加のみのアクセスです。写真を選ぶのに、ライブラリへのアクセスは必要ありません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "仅添加权限；选择照片不需要读取整个图库的权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅限新增權限。選取照片不需要存取整個照片圖庫。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가 전용 접근입니다. 사진을 고르는 데는 보관함 접근이 필요하지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso solo para añadir. Elegir una foto no requiere acceso a la fototeca."
           }
         }
       }
@@ -636,10 +1549,34 @@
             "value": "Save image to Photos?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像を写真に保存しますか？"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "将图片保存到相册？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要將圖片儲存到「照片」嗎？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지를 사진에 저장할까요?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Guardar la imagen en Fotos?"
           }
         }
       }
@@ -652,10 +1589,34 @@
             "value": "Add the image you chose to your photo library."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択した画像を写真ライブラリに追加します。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "将你选择的图片添加到相册。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將你選擇的圖片新增到照片圖庫。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 이미지를 사진 보관함에 추가합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade la imagen que elegiste a tu fototeca."
           }
         }
       }
@@ -668,10 +1629,34 @@
             "value": "Add only: Ramflux cannot view your photo library."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加のみ: Ramflux が写真ライブラリを見ることはできません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "仅添加：Ramflux 无法查看你的图库。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅限新增：Ramflux 無法查看你的照片圖庫。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가만 가능: Ramflux는 사진 보관함을 볼 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo añadir: Ramflux no puede ver tu fototeca."
           }
         }
       }
@@ -684,10 +1669,34 @@
             "value": "The image stays in the chat. When sharing is available, you can also save it to Files."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像はチャットに残ります。共有が利用できる場合は、ファイルにも保存できます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "图片仍保留在聊天中；分享功能可用时，也可以将其保存到文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圖片仍會保留在聊天中。分享功能可用時，你也可以將其儲存到「檔案」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지는 채팅에 그대로 남습니다. 공유가 가능하면 파일 앱에도 저장할 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La imagen se queda en el chat. Cuando compartir esté disponible, también puedes guardarla en Archivos."
           }
         }
       }
@@ -701,10 +1710,34 @@
             "value": "Cannot save to Photos"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真に保存できません"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "无法保存到相册"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存到「照片」"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진에 저장할 수 없음"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede guardar en Fotos"
           }
         }
       }
@@ -718,10 +1751,34 @@
             "value": "Incoming-call UI"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "着信画面"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "来电界面"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來電介面"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수신 통화 화면"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla de llamadas entrantes"
           }
         }
       }
@@ -731,13 +1788,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CallKit is not connected yet. Voice calls remain unavailable; no incoming-call permission is requested."
+            "value": "Incoming 1:1 voice and video calls use the system call screen, which needs no permission."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1対1の音声・ビデオ着信にはシステムの通話画面が使われ、権限は不要です。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "CallKit 尚未接入；语音通话暂不可用，不会申请来电权限。"
+            "value": "一对一语音和视频来电使用系统通话界面，无需权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一對一語音和視訊來電會使用系統通話畫面，不需要權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1:1 음성 및 영상 수신 통화는 시스템 통화 화면을 사용하며 권한이 필요하지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llamadas entrantes de voz y vídeo 1 a 1 usan la pantalla de llamada del sistema, que no necesita permisos."
           }
         }
       }
@@ -751,10 +1832,34 @@
             "value": "Pick a photo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真を選択"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "选择照片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇照片"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 선택"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir una foto"
           }
         }
       }
@@ -764,13 +1869,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The system photo picker grants access only to selected items, without library-wide permission. Attachment transfer is not available yet."
+            "value": "The system photo picker grants access only to the items you select, without library-wide permission."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムの写真ピッカーは、ライブラリ全体の権限なしで、選択した項目にのみアクセスを許可します。"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "系统照片选择器仅授权所选项目，无需整个图库权限。附件传输暂不可用。"
+            "value": "系统照片选择器仅授权你所选的项目，无需整个图库权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統照片選擇器只會授權你所選取的項目，不需要整個照片圖庫的權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 사진 선택기는 선택한 항목에만 접근을 허용하며 보관함 전체 권한은 필요하지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El selector de fotos del sistema da acceso solo a los elementos que seleccionas, sin permiso para toda la fototeca."
           }
         }
       }
@@ -784,10 +1913,34 @@
             "value": "Files and storage"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルとストレージ"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "文件与存储"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案與儲存空間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일과 저장 공간"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos y almacenamiento"
           }
         }
       }
@@ -800,10 +1953,34 @@
             "value": "System document pickers and exporters need no storage permission. No broad storage access is requested."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムの書類ピッカーとエクスポート機能にストレージの権限は不要です。広範なストレージへのアクセスは要求しません。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "系统文档选择器和导出器无需存储权限；不会申请整个存储空间的访问权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統的文件選擇器和匯出功能不需要儲存空間權限。不會要求廣泛的儲存空間存取權限。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 문서 선택기와 내보내기는 저장 공간 권한이 필요하지 않습니다. 광범위한 저장 공간 접근은 요청하지 않습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los selectores y exportadores de documentos del sistema no necesitan permiso de almacenamiento. No se pide acceso amplio al almacenamiento."
           }
         }
       }
@@ -817,10 +1994,34 @@
             "value": "Background delivery"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンド配信"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "后台投递"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景傳送"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백그라운드 전달"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega en segundo plano"
           }
         }
       }
@@ -833,10 +2034,34 @@
             "value": "Remote notifications are the only background mode. This row reflects system background refresh restrictions."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモート通知が唯一のバックグラウンドモードです。この項目には、システムのバックグラウンド更新の制限が反映されます。"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "远程通知是唯一的后台模式；此行显示系统后台刷新限制。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遠端通知是唯一的背景模式。此列反映系統的背景重新整理限制。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 알림이 유일한 백그라운드 모드입니다. 이 항목은 시스템의 백그라운드 새로 고침 제한을 반영합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones remotas son el único modo en segundo plano. Esta fila refleja las restricciones de actualización en segundo plano del sistema."
           }
         }
       }
@@ -850,10 +2075,75 @@
             "value": "Limited by system"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムにより制限"
+          }
+        },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
             "value": "受系统限制"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受系統限制"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템에 의해 제한됨"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limitado por el sistema"
+          }
+        }
+      }
+    },
+    "notNow": {
+      "comment": "Quiet dismiss action under Continue on a permission explanation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今はしない"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以后再说"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍後再說"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
           }
         }
       }

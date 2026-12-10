@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
 import SwiftUI
+import UIKit
 import FeatureAppShell
 import AppData
 import FeatureOnboarding
@@ -9,55 +10,68 @@ import FeatureChat
 import FeatureContacts
 import FeatureSettings
 import FeaturePermissions
-import FeatureCards
+import FeatureDelivery
 import FeatureTasks
 import FeatureAgents
 import FeatureCalls
-import FeatureGroups
+import FeatureMlsGroups
 import RFDesign
 
 @main struct RamfluxApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var phase
     @State private var runtime = AppLifecycleCoordinator()
     @State private var composition = AppComposition()
+    @State private var captured = false
     private var coordinator: AppShellCoordinator { composition.shell }
     private var appearance: AppearanceMode { composition.appearance }
+    private var coverWanted: Bool { coordinator.viewModel.state.privacyShield || coordinator.viewModel.state.appLocked }
     var body: some Scene {
         WindowGroup {
-            RFThemeScope(selection: appearance.rawValue) { AppShellHost(coordinator: coordinator, tabContent: { tab, account in
-                if tab == .messages, let account { return AnyView(VStack(spacing: 0) { NotificationPermissionBanner(state: composition.permissions.viewModel.state, onAction: composition.permissions.send); ConversationsHost(coordinator: composition.conversations(account: account)) }) }
-                if tab == .groups, let account { return AnyView(GroupsHost(coordinator: composition.groups(account: account))) }
-                if tab == .agents, let account { return AnyView(AgentsHost(coordinator: composition.agents(account: account))) }
-                if tab == .more {
-                    return AnyView(MoreHubScreen(
-                        order: Binding(get: { coordinator.shortcutOrder }, set: { coordinator.shortcutOrder = $0 }),
-                        hidden: Binding(get: { coordinator.shortcutHidden }, set: { coordinator.shortcutHidden = $0 }),
-                        onAction: { coordinator.send($0) }
-                    ))
-                }
-                return nil
-            }) { route in
+            #if RAMFLUX_MLS_GALLERY
+            // Debug only: `-RamfluxMlsGallery 1` shows the MLS gallery as the root, so a source-only simulator build reaches it.
+            if MlsGalleryLaunch.enabled { MlsGalleryRoot(appearance: appearance) } else { appRoot.environment(\.mlsGalleryDestination, { AnyView(MlsGalleryView()) }) }
+            #else
+            appRoot
+            #endif
+        }
+    }
+    @ViewBuilder private var appRoot: some View {
+            RFThemeScope(selection: appearance.rawValue) { AppShellHost(coordinator: coordinator, tabContent: { tab, account in composition.tabContent(tab, account: account) }, lockPage: { account in composition.lockPage(for: account, pushed: false) }, tabUnreadCounts: { account in composition.tabUnreadCounts(account: account) }) { route in
                 switch route {
                 case .systemPermissions: return AnyView(PermissionsHost(coordinator: composition.permissions))
-                case .cards: return AnyView(CardsHost(coordinator: composition.cards))
+                case .delivery: return AnyView(DeliveryHost(coordinator: composition.delivery))
                 case .tasks, .permissions:
                     if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(TasksHost(coordinator: composition.tasks(account: account, permissions: route == .permissions))) }
-                    else { return AnyView(RFUnavailableView(title: RamfluxAppStrings.text("app.locked.title"), message: RamfluxAppStrings.text("app.locked.conversationMessage"))) }
+                    else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
                 case .calls(let conversation):
                     if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(CallsHost(coordinator: composition.calls(account: account, conversation: conversation))) }
-                    else { return AnyView(RFUnavailableView(title: RamfluxAppStrings.text("app.locked.title"), message: RamfluxAppStrings.text("app.locked.conversationMessage"))) }
-                case .groupConversation(let id, let title):
-                    if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(ChatHost(coordinator: composition.chat(account: account, conversation: id, isGroup: true, title: title))) }
-                    else { return AnyView(RFUnavailableView(title: RamfluxAppStrings.text("app.locked.title"), message: RamfluxAppStrings.text("app.locked.conversationMessage"))) }
+                    else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+                case .videoCall(let conversation):
+                    if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(CallsHost(coordinator: composition.calls(account: account, conversation: conversation, video: true))) }
+                    else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+                case .groupConversation(_, let group, _):
+                    if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MlsGroupShellHost(coordinator: composition.mlsGroups(account: account), groupID: group)) }
+                    else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+                case .groupJoin(let link):
+                    if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MlsJoinSheet(model: composition.mlsGroups(account: account), initialLink: link)) }
+                    else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
                 case .conversation(let id):
                     if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(ChatHost(coordinator: composition.chat(account: account, conversation: id))) }
-                    else { return AnyView(RFUnavailableView(title: RamfluxAppStrings.text("app.locked.title"), message: RamfluxAppStrings.text("app.locked.conversationMessage"))) }
-                case .contacts, .strangers, .contact, .safetyNumber:
+                    else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+                case .mediaStorage:
+                    if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MediaStorageHost(repository: composition.repositories.chat, account: account)) }
+                    else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+                case .contacts, .strangers, .contact:
                     if let account = coordinator.viewModel.state.session.activeAccountID {
-                        let mode: ContactsMode = switch route { case .strangers: .strangers; case .contact(let id): .profile(id); case .safetyNumber(let id): .safety(id); default: .contacts }
+                        let mode: ContactsMode = switch route { case .strangers: .strangers; case .contact(let id): .profile(id); default: .contacts }
                         return AnyView(ContactsHost(coordinator: composition.contacts(account: account, mode: mode)))
-                    } else { return AnyView(RFUnavailableView(title: RamfluxAppStrings.text("app.locked.title"), message: RamfluxAppStrings.text("app.locked.contactsMessage"))) }
-                case .onboarding, .recoverAccount, .linkDevice: return AnyView(OnboardingHost(coordinator: composition.onboarding))
+                    } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.contactsMessage")) }
+                case .onboarding, .recoverAccount, .linkDevice: return AnyView(OnboardingHost(coordinator: composition.onboarding, canDismiss: !coordinator.viewModel.state.session.accounts.isEmpty))
+                case .recoverNetworking(let account): return AnyView(OnboardingHost(coordinator: composition.networkingRecovery(account: account)))
+                case .unlockAccount(let account):
+                    if let record = coordinator.viewModel.state.session.accounts.first(where: { $0.id == account }) { return composition.lockPage(for: record, pushed: true) }
+                    return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage"))
                 case .notices: return AnyView(NoticesScreen())
                 case .shellNavigation:
                     return AnyView(NavigationEditorScreen(
@@ -65,22 +79,79 @@ import RFDesign
                         hidden: Binding(get: { coordinator.shortcutHidden }, set: { coordinator.shortcutHidden = $0 }),
                         onBack: { if !coordinator.path.isEmpty { coordinator.path.removeLast() } }
                     ))
-                default: return AnyView(SettingsHost(coordinator: composition.settings(account: coordinator.viewModel.state.session.activeAccountID, route: route)))
+                default:
+                    // A replaced coordinator is a new view: its identity makes SwiftUI run `appeared`, which reads the account again.
+                    let settings = composition.settings(account: coordinator.viewModel.state.session.activeAccountID, route: route)
+                    return AnyView(SettingsHost(coordinator: settings,
+                                                onHostAppear: { composition.settingsDidAppear(route: route) },
+                                                onHostDisappear: { composition.settingsDidDisappear(route: route, coordinator: settings) }).id(ObjectIdentifier(settings)))
                 }
             }
+                .overlay { InAppBannerOverlay(banner: composition.banner, captured: captured, locked: coordinator.viewModel.state.privacyShield,
+                                              onOpen: { composition.openBanner($0) }, onDismiss: { composition.dismissBanner($0) }) }
             }
+                .overlay(alignment: .top) {
+                    // Shown once after an account was removed from this device, in the top safe area so it never covers a button below.
+                    if let notice = composition.removedNotice {
+                        Text(notice)
+                            .padding(KitMetrics.gutter)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                            .padding(.horizontal, KitMetrics.gutter)
+                            .padding(.top, KitMetrics.headerGap)
+                            .accessibilityIdentifier("app-removed-notice")
+                            .transition(.opacity)
+                    }
+                }
+                .background(CaptureStateProbe(captured: $captured).frame(width: 0, height: 0).allowsHitTesting(false))
                 .background(PermissionsPresentationHost(coordinator: composition.permissions))
+                .sheet(item: Binding(get: { composition.forwarding }, set: { if $0 == nil { composition.forwardChosen(nil) } })) { request in
+                    ForwardTargetsScreen(repository: composition.repositories.conversations, account: request.account, excluding: request.conversation,
+                                         onPick: { composition.forwardChosen($0) }, onCancel: { composition.forwardChosen(nil) })
+                }
                 .onAppear { composition.permissions.send(phase == .active ? .foreground : .sceneInactive); composition.startPreferences(); coordinator.send(phase == .active ? .appeared : .sceneInactive) }
                 .onDisappear { coordinator.send(.disappeared) }
                 .onOpenURL { coordinator.send(.deepLink($0)) }
+                // The device locked: the app-lock lifecycle `device_locked` (background and foreground follow the scene phase below).
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)) { _ in composition.deviceLocked() }
+                // The lock and privacy cover lives in the window, above every sheet and pushed screen; sheets are dismissed as it rises.
+                .onChange(of: coverWanted, initial: true) { _, wanted in
+                    if wanted { composition.dismissPresentedSheets() }
+                    PrivacyCover.setStateCover(visible: wanted, appearance: appearance.rawValue) { AnyView(StateCoverContent(coordinator: coordinator, composition: composition)) }
+                }
+                .onChange(of: coordinator.viewModel.state.session) { _, session in composition.sessionChanged(session) }
+                .onChange(of: coordinator.path) { _, path in composition.pathChanged(path) }
+                // The activation answered (the lock was read): the cover held for the app lock may go.
+                .onChange(of: coordinator.viewModel.state.busy) { _, busy in if !busy { PrivacyCover.releaseAppLockHold() } }
                 .onChange(of: phase) { _, phase in
                     switch phase {
-                    case .active: composition.permissions.send(.foreground); composition.startPreferences(); coordinator.send(.sceneActive)
-                    case .inactive: composition.permissions.send(.sceneInactive); coordinator.send(.sceneInactive)
-                    case .background: composition.permissions.send(.sceneInactive); runtime.enterBackground(coordinator)
-                    @unknown default: composition.permissions.send(.sceneInactive); coordinator.send(.sceneInactive)
+                    case .active: composition.notifier.setActive(true); composition.permissions.send(.foreground); composition.startPreferences(); coordinator.send(.sceneActive); composition.returnedToForeground()
+                    case .inactive: composition.notifier.setActive(false); composition.permissions.send(.sceneInactive); coordinator.send(.sceneInactive)
+                    case .background: composition.notifier.setActive(false); composition.permissions.send(.sceneInactive); composition.clearLockRecovery(); runtime.enterBackground(coordinator)
+                    @unknown default: composition.notifier.setActive(false); composition.permissions.send(.sceneInactive); coordinator.send(.sceneInactive)
                     }
                 }
+    }
+}
+
+/// The content of the window-level cover: the app name with the failure and retry, or the account-code field of the app lock.
+private struct StateCoverContent: View {
+    let coordinator: AppShellCoordinator
+    let composition: AppComposition
+    var body: some View {
+        let state = coordinator.viewModel.state
+        // Restore on an exhausted lock opens the recovery flow inside this cover, in place of the lock form.
+        if state.appLocked, let account = state.session.activeAccountID, let recovery = composition.lockRecovery(for: account) {
+            // The recovery keeps the cover's quiet way out under its own steps.
+            OnboardingHost(coordinator: recovery)
+                .safeAreaInset(edge: .bottom) {
+                    AppLockCoverExitButton(exit: AppLockCoverExit(accountCount: state.session.accounts.count), enabled: !state.busy) { composition.leaveLockCover($0) }
+                        .padding(.horizontal, KitMetrics.gutter)
+                }
+        } else {
+            AppShellCover(state: state, onRetry: { coordinator.send(.retry) },
+                          lock: state.appLocked ? state.session.activeAccountID.map { composition.appLock(account: $0) } : nil,
+                          onExit: { composition.leaveLockCover($0) })
         }
     }
 }

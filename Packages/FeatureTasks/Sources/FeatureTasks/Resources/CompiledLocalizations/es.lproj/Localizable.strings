@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>tasks.accept</key>
+	<string>Aceptar tarea</string>
+	<key>tasks.account</key>
+	<string>Cuenta</string>
+	<key>tasks.approval</key>
+	<string>Solicitud de aprobación</string>
+	<key>tasks.approval.appSignature</key>
+	<string>Aprobar esta solicitud requiere una firma de la app que este teléfono aún no puede generar. Aún puedes denegarla.</string>
+	<key>tasks.approval.approve</key>
+	<string>Aprobar</string>
+	<key>tasks.approval.approve.summary</key>
+	<string>Aprobar %1$@ de %2$@</string>
+	<key>tasks.approval.approve.title</key>
+	<string>¿Aprobar esta solicitud?</string>
+	<key>tasks.approval.deny</key>
+	<string>Denegar</string>
+	<key>tasks.approval.deny.summary</key>
+	<string>Denegar %1$@ de %2$@</string>
+	<key>tasks.approval.deny.title</key>
+	<string>¿Denegar esta solicitud?</string>
+	<key>tasks.approval.scope</key>
+	<string>Alcance</string>
+	<key>tasks.assignee</key>
+	<string>Asignado a</string>
+	<key>tasks.cancel</key>
+	<string>Cancelar tarea</string>
+	<key>tasks.cancelled</key>
+	<string>Cancelada</string>
+	<key>tasks.capability</key>
+	<string>Capacidad</string>
+	<key>tasks.confirm</key>
+	<string>Confirmar</string>
+	<key>tasks.confirm.summary</key>
+	<string>%1$@ · %2$@ · %3$@</string>
+	<key>tasks.context</key>
+	<string>Las tareas pertenecen a un chat. Selecciona su historial local real.</string>
+	<key>tasks.conversation</key>
+	<string>Chat</string>
+	<key>tasks.conversations</key>
+	<string>Elige un chat</string>
+	<key>tasks.create</key>
+	<string>Iniciar una nueva tarea de agente</string>
+	<key>tasks.decision</key>
+	<string>Decisión</string>
+	<key>tasks.decline</key>
+	<string>Rechazar tarea</string>
+	<key>tasks.delivery</key>
+	<string>Entrega de la decisión</string>
+	<key>tasks.dismiss</key>
+	<string>Descartar</string>
+	<key>tasks.done</key>
+	<string>Hecha</string>
+	<key>tasks.empty</key>
+	<string>No hay registros en este contexto</string>
+	<key>tasks.expiry</key>
+	<string>Caduca</string>
+	<key>tasks.failed</key>
+	<string>Fallida</string>
+	<key>tasks.grant</key>
+	<string>Permiso existente</string>
+	<key>tasks.hash</key>
+	<string>Hash de argumentos</string>
+	<key>tasks.intervention</key>
+	<string>Revisar la intervención en un cliente de confianza</string>
+	<key>tasks.loading</key>
+	<string>Cargando</string>
+	<key>tasks.needs_me</key>
+	<string>Necesita tu respuesta</string>
+	<key>tasks.noAuthority</key>
+	<string>No se pueden dar aprobaciones en este teléfono.</string>
+	<key>tasks.notRevoked</key>
+	<string>No marcado como revocado</string>
+	<key>tasks.operationBoundary</key>
+	<string>Permitir un paso no significa que la tarea completa haya terminado.</string>
+	<key>tasks.pending</key>
+	<string>Acción de tarea sin resolver</string>
+	<key>tasks.pendingItems</key>
+	<string>Ver elementos pendientes</string>
+	<key>tasks.permission.applied</key>
+	<string>Aplicado</string>
+	<key>tasks.permission.approved</key>
+	<string>Aprobado</string>
+	<key>tasks.permission.denied</key>
+	<string>Denegado</string>
+	<key>tasks.permission.failed</key>
+	<string>Fallido</string>
+	<key>tasks.permission.pending</key>
+	<string>Pendiente</string>
+	<key>tasks.permission.rejected</key>
+	<string>Rechazado</string>
+	<key>tasks.permission.submitted</key>
+	<string>Enviada</string>
+	<key>tasks.permissions</key>
+	<string>Permisos y aprobaciones</string>
+	<key>tasks.proposed</key>
+	<string>Propuesta</string>
+	<key>tasks.reason.intervention_closed</key>
+	<string>Intervención cerrada</string>
+	<key>tasks.reason.invalid_decision</key>
+	<string>Decisión no válida</string>
+	<key>tasks.reason.retry_exhausted</key>
+	<string>Se agotaron los reintentos de entrega de la decisión</string>
+	<key>tasks.reason.submit_conflict</key>
+	<string>Conflicto al enviar la decisión</string>
+	<key>tasks.reason.transport_unavailable</key>
+	<string>Transporte no disponible</string>
+	<key>tasks.receipt</key>
+	<string>Recibo de la decisión</string>
+	<key>tasks.reconcile</key>
+	<string>Comprobar acción pendiente</string>
+	<key>tasks.refresh</key>
+	<string>Actualizar</string>
+	<key>tasks.requester</key>
+	<string>Solicitante</string>
+	<key>tasks.result</key>
+	<string>Resumen del resultado</string>
+	<key>tasks.review</key>
+	<string>Revisar esta acción de tarea</string>
+	<key>tasks.revoked</key>
+	<string>Revocado</string>
+	<key>tasks.running</key>
+	<string>En curso</string>
+	<key>tasks.scope</key>
+	<string>Alcance de la herramienta</string>
+	<key>tasks.server</key>
+	<string>Servicio</string>
+	<key>tasks.stale</key>
+	<string>Últimos datos confirmados; actualiza antes de actuar</string>
+	<key>tasks.stalled</key>
+	<string>Progreso detenido por el asignado</string>
+	<key>tasks.startProposed</key>
+	<string>Iniciar tarea</string>
+	<key>tasks.status</key>
+	<string>Estado</string>
+	<key>tasks.step</key>
+	<string>Paso de la tarea</string>
+	<key>tasks.submitted</key>
+	<string>Acción de tarea enviada; la entrega no está confirmada</string>
+	<key>tasks.task</key>
+	<string>Tarea</string>
+	<key>tasks.title</key>
+	<string>Tareas y permisos</string>
+	<key>tasks.tool</key>
+	<string>Herramienta</string>
+	<key>tasks.unknown</key>
+	<string>Estado desconocido</string>
+	<key>tasks.version</key>
+	<string>Revisión observada</string>
+	<key>tasks.waiting</key>
+	<string>Decisión de tarea pendiente de confirmación</string>
+</dict>
+</plist>

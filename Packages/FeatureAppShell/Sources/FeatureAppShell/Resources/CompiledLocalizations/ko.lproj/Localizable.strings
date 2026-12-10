@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>account.add</key>
+	<string>계정 추가</string>
+	<key>account.addAnother</key>
+	<string>다른 계정 추가</string>
+	<key>banner.accessibility.dismiss</key>
+	<string>닫기</string>
+	<key>banner.accessibility.from</key>
+	<string>%@님의 새 메시지</string>
+	<key>banner.call</key>
+	<string>통화</string>
+	<key>banner.generic</key>
+	<string>새 메시지</string>
+	<key>banner.other</key>
+	<string>새 메시지</string>
+	<key>common.appName</key>
+	<string>Ramflux</string>
+	<key>common.nav.contacts</key>
+	<string>연락처</string>
+	<key>common.nav.settings</key>
+	<string>설정</string>
+	<key>common.nav.tasks</key>
+	<string>작업</string>
+	<key>common.perm.title</key>
+	<string>권한 및 접근</string>
+	<key>common.tab.contacts</key>
+	<string>연락처</string>
+	<key>settings.devices.title</key>
+	<string>내 기기</string>
+	<key>settings.more.hub.access.preview</key>
+	<string>이 기기, 그룹 역할 및 이 동작</string>
+	<key>settings.more.hub.contacts.preview</key>
+	<string>추가한 사람들</string>
+	<key>settings.more.hub.settings.preview</key>
+	<string>계정, 서비스 및 기기 설정</string>
+	<key>settings.more.hub.tasks.preview</key>
+	<string>작업과 대기 중인 항목 보기</string>
+	<key>settings.title</key>
+	<string>설정</string>
+	<key>shell.accounts.backToAccounts</key>
+	<string>계정 목록으로</string>
+	<key>shell.accounts.current</key>
+	<string>현재</string>
+	<key>shell.accounts.empty.message</key>
+	<string>계정을 추가하여 시작하세요.</string>
+	<key>shell.accounts.empty.title</key>
+	<string>열린 계정이 없습니다</string>
+	<key>shell.accounts.locked</key>
+	<string>잠김</string>
+	<key>shell.accounts.preview</key>
+	<string>이 휴대폰의 계정 전환</string>
+	<key>shell.accounts.title</key>
+	<string>계정</string>
+	<key>shell.accounts.yours</key>
+	<string>내 계정</string>
+	<key>shell.appLock.code</key>
+	<string>계정 코드</string>
+	<key>shell.appLock.dismiss</key>
+	<string>닫기</string>
+	<key>shell.appLock.exhausted.body</key>
+	<string>이 계정은 이 기기에서 잠겨 있습니다. 복구 구문과 계정 코드로 복구하거나 이 기기에서 삭제하세요.</string>
+	<key>shell.appLock.exhausted.title</key>
+	<string>잘못된 계정 코드가 너무 많음</string>
+	<key>shell.appLock.helper</key>
+	<string>6자리 숫자. 이 기기에서만 확인되며 노드로 전송되지 않습니다.</string>
+	<key>shell.appLock.instructions</key>
+	<string>이 계정의 계정 코드를 입력하세요.</string>
+	<key>shell.appLock.locked</key>
+	<string>잠김</string>
+	<key>shell.appLock.phraseAccepted</key>
+	<string>복구 구문이 확인되었습니다. %@ 후에 계정 코드를 입력할 수 있습니다.</string>
+	<key>shell.appLock.remove</key>
+	<string>이 기기에서 제거</string>
+	<key>shell.appLock.remove.ack</key>
+	<string>이해했습니다</string>
+	<key>shell.appLock.remove.body</key>
+	<string>백업에 없는 로컬 기록은 잃게 됩니다. 이 작업은 되돌릴 수 없습니다. 나중에 백업과 복구 구문으로 계정을 복원할 수 있습니다.</string>
+	<key>shell.appLock.remove.confirm</key>
+	<string>삭제</string>
+	<key>shell.appLock.remove.title</key>
+	<string>이 기기에서 이 계정을 삭제할까요?</string>
+	<key>shell.appLock.restore</key>
+	<string>복구 구문으로 복구</string>
+	<key>shell.appLock.unlock</key>
+	<string>잠금 해제</string>
+	<key>shell.appLock.wait</key>
+	<string>시도 횟수가 너무 많습니다. %@ 후에 다시 시도하세요.</string>
+	<key>shell.appLock.wrongCode</key>
+	<string>계정 코드가 올바르지 않습니다.</string>
+	<key>shell.conversation.title</key>
+	<string>채팅</string>
+	<key>shell.loading.accountServices</key>
+	<string>계정 서비스를 여는 중</string>
+	<key>shell.locked.accessibility</key>
+	<string>Ramflux가 잠겨 있음</string>
+	<key>shell.more.calls</key>
+	<string>통화</string>
+	<key>shell.more.calls.preview</key>
+	<string>통화 기록, 음성 및 영상 통화</string>
+	<key>shell.more.navigation</key>
+	<string>탐색 편집</string>
+	<key>shell.more.navigation.detail</key>
+	<string>바로가기 정렬</string>
+	<key>shell.nav.add</key>
+	<string>바로가기 추가</string>
+	<key>shell.nav.core</key>
+	<string>채팅, 그룹, 에이전트는 순서를 바꿀 수 있지만 제거할 수는 없습니다.</string>
+	<key>shell.nav.done</key>
+	<string>완료</string>
+	<key>shell.nav.down</key>
+	<string>아래로 이동</string>
+	<key>shell.nav.lock</key>
+	<string>잠김</string>
+	<key>shell.nav.note</key>
+	<string>변경 사항은 즉시 적용됩니다 · 완료되면 닫으세요</string>
+	<key>shell.nav.remove</key>
+	<string>제거</string>
+	<key>shell.nav.restore</key>
+	<string>기본값 복원</string>
+	<key>shell.nav.title</key>
+	<string>모바일 탐색 편집</string>
+	<key>shell.nav.up</key>
+	<string>위로 이동</string>
+	<key>shell.noAccount.title</key>
+	<string>계정을 선택하거나, 온보딩을 사용할 수 있게 되면 이 휴대폰을 설정하세요.</string>
+	<key>shell.notices.preview</key>
+	<string>이 앱에 포함된 글꼴 라이선스</string>
+	<key>shell.notices.title</key>
+	<string>오픈 소스 고지</string>
+	<key>shell.session.account</key>
+	<string>계정</string>
+	<key>shell.stopped.title</key>
+	<string>계정 서비스가 중지됨</string>
+	<key>shell.unavailable.title</key>
+	<string>계정 서비스를 사용할 수 없음</string>
+</dict>
+</plist>

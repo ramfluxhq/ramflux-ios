@@ -4,6 +4,7 @@
 import UIKit
 import SwiftUI
 import AppData
+import FeatureCards
 import RFDesign
 
 public struct ChatTimeline: UIViewControllerRepresentable {
@@ -12,9 +13,33 @@ public struct ChatTimeline: UIViewControllerRepresentable {
     public let isGroup: Bool
     public let onAction: (ChatAction) -> Void
     public let messages: [MessageRecord]
+    public let outbox: [OutboxEntry]
     public let unreadAnchorID: String?
-    public init(messages: [MessageRecord], isGroup: Bool = false, unreadAnchorID: String? = nil, onAction: @escaping (ChatAction) -> Void = { _ in }) { self.isGroup = isGroup; self.messages = messages; self.unreadAnchorID = unreadAnchorID; self.onAction = onAction }
+    public let olderAvailable: Bool
+    public let loadingOlder: Bool
+    public let media: [String: MediaTransferState]
+    public let revealed: Set<String>
+    let cards: [String: CardMessageState]
+    let agentAuthors: Set<String>
+    let service: [ServiceLine]
+    let mls: [MlsTimelineEntry]?
+    /// M3: "Show" on the undecryptable banner scrolls to the placeholder row (the serial changes, the id is the row's).
+    let mlsScroll: (serial: Int, id: String)?
+    let scrollToBottomSerial: Int
+    let onScrolledAwayChanged: ((Bool) -> Void)?
+    public init(messages: [MessageRecord], outbox: [OutboxEntry] = [], isGroup: Bool = false, unreadAnchorID: String? = nil, olderAvailable: Bool = false, loadingOlder: Bool = false, media: [String: MediaTransferState] = [:], revealed: Set<String> = [], cards: [String: CardMessageState] = [:], agentAuthors: Set<String> = [], service: [ServiceLine] = [], mls: [MlsTimelineEntry]? = nil, mlsScroll: (serial: Int, id: String)? = nil, scrollToBottomSerial: Int = 0, onScrolledAwayChanged: ((Bool) -> Void)? = nil, onAction: @escaping (ChatAction) -> Void = { _ in }) {
+        self.agentAuthors = agentAuthors; self.service = service; self.mls = mls; self.mlsScroll = mlsScroll
+        self.scrollToBottomSerial = scrollToBottomSerial; self.onScrolledAwayChanged = onScrolledAwayChanged
+        self.media = media; self.revealed = revealed; self.cards = cards
+        self.isGroup = isGroup; self.messages = messages; self.outbox = outbox; self.unreadAnchorID = unreadAnchorID; self.olderAvailable = olderAvailable; self.loadingOlder = loadingOlder; self.onAction = onAction
+    }
     public func makeUIViewController(context: Context) -> TimelineController { TimelineController() }
-    public func updateUIViewController(_ controller: TimelineController, context: Context) { controller.onAction = onAction; controller.update(messages, theme: theme, locale: locale, isGroup: isGroup, unreadAnchorID: unreadAnchorID) }
+    public func updateUIViewController(_ controller: TimelineController, context: Context) {
+        controller.onAction = onAction
+        controller.onScrolledAwayChanged = onScrolledAwayChanged
+        controller.update(messages, outbox: outbox, theme: theme, locale: locale, isGroup: isGroup, unreadAnchorID: unreadAnchorID, olderAvailable: olderAvailable, loadingOlder: loadingOlder, media: media, revealed: revealed, cards: cards, agentAuthors: agentAuthors, service: service, mls: mls)
+        if let mlsScroll { controller.scroll(toSerial: mlsScroll.serial, id: mlsScroll.id) }
+        controller.scrollToBottom(serial: scrollToBottomSerial)
+    }
 }
 #endif

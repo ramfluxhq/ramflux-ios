@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>group.agent.reset.body</key>
+	<string>%@ 在此群組中的共享對話記錄將為所有成員清除。</string>
+	<key>group.agent.reset.button</key>
+	<string>重設對話</string>
+	<key>group.agent.reset.confirm</key>
+	<string>重設對話</string>
+	<key>group.agent.reset.title</key>
+	<string>要重設智慧代理對話嗎？</string>
+	<key>group.avatar.change</key>
+	<string>更換群組頭像</string>
+	<key>group.avatar.remove</key>
+	<string>移除群組頭像</string>
+	<key>group.bans.empty</key>
+	<string>沒有已封鎖成員。</string>
+	<key>group.bans.title</key>
+	<string>已封鎖成員</string>
+	<key>group.bans.unban</key>
+	<string>解除封鎖</string>
+	<key>group.bans.unbanConfirm.body</key>
+	<string>對方將可重新申請加入，但不會自動加回群組。</string>
+	<key>group.bans.unbanConfirm.title</key>
+	<string>要解除封鎖此成員嗎？</string>
+	<key>group.common.cancel</key>
+	<string>取消</string>
+	<key>group.common.close</key>
+	<string>關閉</string>
+	<key>group.create.approval</key>
+	<string>新成員需要審核</string>
+	<key>group.create.approvalOffHelp</key>
+	<string>任何持有連結的人都可以加入。只有在某位成員的裝置或智慧代理在線時，加入才能完成。</string>
+	<key>group.create.approvalOnHelp</key>
+	<string>每筆加入申請都需要管理員核准後才能加入。</string>
+	<key>group.create.creating</key>
+	<string>正在建立…</string>
+	<key>group.create.name</key>
+	<string>群組名稱</string>
+	<key>group.create.nameRequired</key>
+	<string>請輸入群組名稱。</string>
+	<key>group.create.nameTooLong</key>
+	<string>最多 64 個字元。</string>
+	<key>group.create.size</key>
+	<string>最多 1,000 位成員</string>
+	<key>group.create.submit</key>
+	<string>建立</string>
+	<key>group.create.title</key>
+	<string>新增群組</string>
+	<key>group.dissolve.body</key>
+	<string>群組將對所有人關閉。歷史記錄仍可閱讀，但任何人都無法再傳送訊息。</string>
+	<key>group.dissolve.confirm</key>
+	<string>解散群組</string>
+	<key>group.dissolve.placeholder</key>
+	<string>群組名稱</string>
+	<key>group.dissolve.title</key>
+	<string>解散群組</string>
+	<key>group.dissolve.typePrompt</key>
+	<string>請輸入 %@ 以確認。</string>
+	<key>group.info.admission</key>
+	<string>加入方式</string>
+	<key>group.info.approvalOff</key>
+	<string>任何持有連結的人都可以加入</string>
+	<key>group.info.approvalOn</key>
+	<string>新成員需要審核</string>
+	<key>group.info.invitesEntry</key>
+	<string>邀請連結</string>
+	<key>group.info.leave</key>
+	<string>退出群組</string>
+	<key>group.info.membersEntry</key>
+	<string>成員</string>
+	<key>group.info.push</key>
+	<string>通知</string>
+	<key>group.info.refresh</key>
+	<string>重新整理</string>
+	<key>group.info.requestsEntry</key>
+	<string>加入申請</string>
+	<key>group.info.settingsEntry</key>
+	<string>群組設定</string>
+	<key>group.info.title</key>
+	<string>群組資訊</string>
+	<key>group.info.warnings</key>
+	<string>提醒</string>
+	<key>group.invite.contactsButton</key>
+	<string>邀請聯絡人</string>
+	<key>group.invite.contactsSend</key>
+	<string>傳送邀請</string>
+	<key>group.invite.contactsSent</key>
+	<string>已傳送 %d 則邀請。</string>
+	<key>group.invite.contactsTitle</key>
+	<string>邀請聯絡人</string>
+	<key>group.invite.copied</key>
+	<string>已拷貝連結</string>
+	<key>group.invite.copy</key>
+	<string>拷貝連結</string>
+	<key>group.invite.duration</key>
+	<string>有效期限</string>
+	<key>group.invite.expired</key>
+	<string>已過期</string>
+	<key>group.invite.expires</key>
+	<string>於 %1$@ 過期</string>
+	<key>group.invite.list</key>
+	<string>邀請連結</string>
+	<key>group.invite.new</key>
+	<string>建立連結</string>
+	<key>group.invite.qr</key>
+	<string>QR Code</string>
+	<key>group.invite.revoke</key>
+	<string>撤銷</string>
+	<key>group.invite.revokeConfirm.body</key>
+	<string>尚未加入的人將無法再使用此連結。</string>
+	<key>group.invite.revokeConfirm.title</key>
+	<string>要撤銷此連結嗎？</string>
+	<key>group.invite.revoked</key>
+	<string>已撤銷</string>
+	<key>group.invite.secretNote</key>
+	<string>任何持有此連結的人都可以申請加入。請只分享給你信任的人。</string>
+	<key>group.invite.secretNoteOpen</key>
+	<string>任何持有此連結的人都可以直接加入，無需審核。請只分享給你信任的人。</string>
+	<key>group.invite.share</key>
+	<string>分享</string>
+	<key>group.invite.title</key>
+	<string>邀請連結</string>
+	<key>group.invite.uses</key>
+	<string>使用次數</string>
+	<key>group.invite.usesLeft</key>
+	<string>剩餘 %1$lld 次，共 %2$lld 次</string>
+	<key>group.join.cancelConfirm.action</key>
+	<string>取消申請</string>
+	<key>group.join.cancelConfirm.body</key>
+	<string>你加入此群組的待處理申請將被取消。</string>
+	<key>group.join.cancelConfirm.title</key>
+	<string>要取消加入申請嗎？</string>
+	<key>group.join.field</key>
+	<string>邀請連結</string>
+	<key>group.join.joined</key>
+	<string>你已加入 %1$@。</string>
+	<key>group.join.joinedUnnamed</key>
+	<string>你已加入群組。</string>
+	<key>group.join.joining</key>
+	<string>正在加入…</string>
+	<key>group.join.open</key>
+	<string>開啟群組</string>
+	<key>group.join.paste</key>
+	<string>貼上</string>
+	<key>group.join.pending.admin</key>
+	<string>申請已送出。需要管理員在 %1$@ 前核准。</string>
+	<key>group.join.pending.online</key>
+	<string>正在等待成員上線。最晚可能需要等到 %1$@。</string>
+	<key>group.join.pending.onlineNote</key>
+	<string>此群組僅在某位成員的裝置或智慧代理在線時接納新成員。</string>
+	<key>group.join.pending.row</key>
+	<string>正在等待加入群組</string>
+	<key>group.join.refused.alreadyMember</key>
+	<string>你已在此群組中。</string>
+	<key>group.join.refused.generic</key>
+	<string>無法使用此邀請。</string>
+	<key>group.join.refused.groupFull</key>
+	<string>此群組已滿。</string>
+	<key>group.join.refused.inviteExpired</key>
+	<string>此邀請已於 %1$@ 過期。</string>
+	<key>group.join.refused.inviteInvalid</key>
+	<string>無法使用此邀請。它可能已過期、用完或已被撤銷。</string>
+	<key>group.join.refused.linkInvalid</key>
+	<string>此連結不是有效的群組邀請。</string>
+	<key>group.join.refused.queueFull</key>
+	<string>等待加入的人數過多。請稍後再試。</string>
+	<key>group.join.refused.rateLimited</key>
+	<string>嘗試次數過多。請在 %1$@ 後重試。</string>
+	<key>group.join.refused.requestExpired</key>
+	<string>你的申請未能在時間內獲准。請索取新的邀請。</string>
+	<key>group.join.submit</key>
+	<string>加入</string>
+	<key>group.join.title</key>
+	<string>加入群組</string>
+	<key>group.leave</key>
+	<string>`{group_id}` → `{state: committed, log_seq}`</string>
+	<key>group.leave.body</key>
+	<string>你將不再收到此群組的訊息。需要新的邀請才能再次加入。</string>
+	<key>group.leave.confirm</key>
+	<string>退出</string>
+	<key>group.leave.done</key>
+	<string>你已退出此群組。</string>
+	<key>group.leave.owner</key>
+	<string>群主無法退出群組。</string>
+	<key>group.leave.ownerTitle</key>
+	<string>轉讓或解散群組</string>
+	<key>group.leave.title</key>
+	<string>要退出此群組嗎？</string>
+	<key>group.leave.transferFirst</key>
+	<string>先轉讓群主</string>
+	<key>group.list.create</key>
+	<string>新增群組</string>
+	<key>group.list.empty</key>
+	<string>尚無群組</string>
+	<key>group.list.error</key>
+	<string>無法載入群組。</string>
+	<key>group.list.join</key>
+	<string>透過連結加入</string>
+	<key>group.list.lastPostAttachment</key>
+	<string>附件</string>
+	<key>group.list.loading</key>
+	<string>正在載入群組…</string>
+	<key>group.list.offline</key>
+	<string>你目前已離線。重新連線後群組將會更新。</string>
+	<key>group.list.retry</key>
+	<string>重試</string>
+	<key>group.list.title</key>
+	<string>群組</string>
+	<key>group.member.action.ban</key>
+	<string>從群組封鎖</string>
+	<key>group.member.action.busy</key>
+	<string>另一項變更正在進行中，請在完成後再試。</string>
+	<key>group.member.action.makeAdmin</key>
+	<string>設為管理員</string>
+	<key>group.member.action.makeMember</key>
+	<string>設為一般成員</string>
+	<key>group.member.action.remove</key>
+	<string>移出群組</string>
+	<key>group.member.action.updating</key>
+	<string>正在更新…</string>
+	<key>group.member.adminConfirm.body</key>
+	<string>管理員可以核准申請、移出與封鎖成員、變更群組設定，以及復原最近一次變更。</string>
+	<key>group.member.adminConfirm.confirm</key>
+	<string>設為管理員</string>
+	<key>group.member.adminConfirm.title</key>
+	<string>要將 %1$@ 設為 %2$@ 的管理員嗎？</string>
+	<key>group.member.agentNote</key>
+	<string>此成員是智慧代理。</string>
+	<key>group.member.banConfirm.body</key>
+	<string>對方將被移出，且即使持有邀請也無法再次加入。</string>
+	<key>group.member.banConfirm.confirm</key>
+	<string>封鎖</string>
+	<key>group.member.banConfirm.title</key>
+	<string>要在 %2$@ 中封鎖 %1$@ 嗎？</string>
+	<key>group.member.demoteConfirm.body</key>
+	<string>對方將失去此群組的管理員權限。</string>
+	<key>group.member.demoteConfirm.confirm</key>
+	<string>設為一般成員</string>
+	<key>group.member.demoteConfirm.title</key>
+	<string>要將 %1$@ 設為 %2$@ 的一般成員嗎？</string>
+	<key>group.member.menu</key>
+	<string>成員操作</string>
+	<key>group.member.removeConfirm.body</key>
+	<string>對方只能透過新的邀請重新加入。</string>
+	<key>group.member.removeConfirm.confirm</key>
+	<string>移出</string>
+	<key>group.member.removeConfirm.title</key>
+	<string>要將 %1$@ 移出 %2$@ 嗎？</string>
+	<key>group.member.this</key>
+	<string>此成員</string>
+	<key>group.members.loadingAll</key>
+	<string>正在載入所有成員… %1$lld / %2$lld</string>
+	<key>group.members.noResults</key>
+	<string>找不到成員</string>
+	<key>group.members.pageError</key>
+	<string>無法載入更多成員。</string>
+	<key>group.members.search</key>
+	<string>搜尋成員</string>
+	<key>group.members.section.admins</key>
+	<string>管理員</string>
+	<key>group.members.section.members</key>
+	<string>成員</string>
+	<key>group.members.section.owner</key>
+	<string>群主</string>
+	<key>group.members.title</key>
+	<string>成員</string>
+	<key>group.message.delete</key>
+	<string>`{group_id, post_id}` → `{state: committed, log_seq}` (assumed, Q10)</string>
+	<key>group.notice.hostIp.body</key>
+	<string>群組節點（%1$@）可以看到你的網路位址。訊息仍保持端對端加密。</string>
+	<key>group.notice.hostIp.ok</key>
+	<string>知道了</string>
+	<key>group.notice.hostIp.title</key>
+	<string>關於此群組的節點</string>
+	<key>group.push.all</key>
+	<string>所有訊息</string>
+	<key>group.push.failed</key>
+	<string>無法變更通知設定。請重試。</string>
+	<key>group.push.help</key>
+	<string>此設定僅套用於此裝置。</string>
+	<key>group.push.mentionsReplies</key>
+	<string>提及與回覆</string>
+	<key>group.push.none</key>
+	<string>無</string>
+	<key>group.push.saving</key>
+	<string>正在儲存…</string>
+	<key>group.push.title</key>
+	<string>此裝置上的通知</string>
+	<key>group.readiness.syncing</key>
+	<string>正在加入 / 同步…</string>
+	<key>group.requests.adding</key>
+	<string>正在加入群組…</string>
+	<key>group.requests.approvalOff</key>
+	<string>審核已關閉。持有連結的人無需申請即可加入。</string>
+	<key>group.requests.approve</key>
+	<string>核准</string>
+	<key>group.requests.approveConfirm.body</key>
+	<string>對方將能閱讀新訊息並查看成員列表。</string>
+	<key>group.requests.approveConfirm.confirm</key>
+	<string>核准</string>
+	<key>group.requests.approveConfirm.title</key>
+	<string>要允許 %1$@ 加入 %2$@ 嗎？</string>
+	<key>group.requests.approving</key>
+	<string>正在核准…</string>
+	<key>group.requests.decline</key>
+	<string>拒絕</string>
+	<key>group.requests.declineConfirm.body</key>
+	<string>對方不會收到通知。此申請將對你隱藏，並於 %@ 過期。</string>
+	<key>group.requests.declineConfirm.confirm</key>
+	<string>拒絕</string>
+	<key>group.requests.declineConfirm.title</key>
+	<string>要拒絕 %@ 的申請嗎？</string>
+	<key>group.requests.declining</key>
+	<string>正在拒絕…</string>
+	<key>group.requests.empty</key>
+	<string>沒有待處理的申請</string>
+	<key>group.requests.entryMore</key>
+	<string>超過 %lld 筆加入申請</string>
+	<key>group.requests.expired</key>
+	<string>已過期</string>
+	<key>group.requests.expires</key>
+	<string>於 %@ 過期</string>
+	<key>group.requests.loadError</key>
+	<string>無法載入申請。</string>
+	<key>group.requests.pageError</key>
+	<string>無法載入更多申請。</string>
+	<key>group.requests.requested</key>
+	<string>於 %@ 申請</string>
+	<key>group.requests.retry</key>
+	<string>重試</string>
+	<key>group.requests.title</key>
+	<string>加入申請</string>
+	<key>group.restore.connecting</key>
+	<string>正在連線…</string>
+	<key>group.restore.contentRestored</key>
+	<string>內容已還原 — 請授權此裝置</string>
+	<key>group.restore.joined</key>
+	<string>已加入</string>
+	<key>group.restore.joining</key>
+	<string>等待核准 / 正在加入…</string>
+	<key>group.restore.needNewInvite</key>
+	<string>帳號已上線 — 群組需要新的邀請</string>
+	<key>group.restore.ownerUnavailable</key>
+	<string>群主權限無法使用 — 請重新建立群組</string>
+	<key>group.settings.approval</key>
+	<string>新成員需要審核</string>
+	<key>group.settings.approvalOffConfirm.body</key>
+	<string>任何持有邀請連結的人都將無需管理員核准即可加入。只有在某位成員的裝置或智慧代理在線時，加入才能完成。</string>
+	<key>group.settings.approvalOffConfirm.confirm</key>
+	<string>關閉</string>
+	<key>group.settings.approvalOffConfirm.title</key>
+	<string>要關閉審核嗎？</string>
+	<key>group.settings.name</key>
+	<string>群組名稱</string>
+	<key>group.settings.save</key>
+	<string>儲存</string>
+	<key>group.settings.saving</key>
+	<string>正在儲存…</string>
+	<key>group.settings.title</key>
+	<string>群組設定</string>
+	<key>group.transfer.confirm.action</key>
+	<string>轉讓群主</string>
+	<key>group.transfer.confirm.body</key>
+	<string>你將變為管理員。%@ 將成為群主並可解散此群組。</string>
+	<key>group.transfer.confirm.title</key>
+	<string>確定要轉讓群主嗎？</string>
+	<key>group.transfer.empty</key>
+	<string>沒有符合資格可轉讓群主的成員。</string>
+	<key>group.transfer.retry</key>
+	<string>仍在處理中 — 點按重試</string>
+	<key>group.transfer.subtitle</key>
+	<string>選擇一位活躍成員成為新群主。</string>
+	<key>group.transfer.title</key>
+	<string>轉讓群主</string>
+	<key>group.warning.hostIpVisible</key>
+	<string>群組節點（%1$@）可以看到你的網路位址。</string>
+</dict>
+</plist>

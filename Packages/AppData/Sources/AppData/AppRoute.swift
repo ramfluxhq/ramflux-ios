@@ -9,16 +9,33 @@ public enum AppTab: String, CaseIterable, Identifiable, Sendable {
     public var symbol: String { switch self { case .messages: "bubble.left.and.bubble.right"; case .groups: "person.3"; case .agents: "sparkles"; case .more: "ellipsis" } }
 }
 public enum AppRoute: Hashable, Sendable {
-    case conversation(String), groupConversation(String, title: String?), contacts, strangers, contact(String), safetyNumber(String)
-    case settings, devices, device(String), nodes, node(String), appearance, privacy, backup, account, about
+    /// A group's conversation: the conversation id, the SDK `group_id` (they can differ) and the title to show.
+    case conversation(String), groupConversation(String, group: String, title: String?), groupJoin(link: String), contacts, strangers, contact(String)
+    case settings, devices, device(String), deviceDetails(String), accountDetails, nodes, node(String), appearance, privacy, appLock, backup, restoreBackup, account, about
     case systemPermissions
-    case cards
+    /// The Username page: the account's directory status and the claim or change of the name.
+    case username
+    /// The Settings page that shows how messages reach this phone.
+    case delivery
     case calls(String?)
-    case permissions, tasks, linkDevice, recoverAccount, onboarding, notices, shellNavigation
+    case videoCall(String)
+    /// Media storage of the active account on this device.
+    case mediaStorage
+    case permissions, tasks, linkDevice, pairDevice, recoverAccount, onboarding, notices, shellNavigation
+    /// Unlock of an account this device knows (created or restored here) that the SDK has not opened.
+    case unlockAccount(String)
+    /// The recovery ceremony for an account restored from a backup on this device whose networking is pending, bound to it.
+    case recoverNetworking(String)
     public static func parse(_ url: URL) -> Self? {
-        guard url.scheme == "ramflux", url.user == nil, url.password == nil,
-              url.query == nil, url.fragment == nil else { return nil }
+        guard url.scheme == "ramflux", url.user == nil, url.password == nil, url.fragment == nil else { return nil }
         let parts = url.pathComponents.filter { $0 != "/" }
+        if url.host == "group", parts == ["join"],
+           let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+           let linkParam = components.queryItems?.first(where: { $0.name == "l" })?.value,
+           !linkParam.isEmpty, url.absoluteString.utf8.count <= 512 {
+            return .groupJoin(link: url.absoluteString)
+        }
+        guard url.query == nil else { return nil }
         if url.host == "conversation", let id = parts.first, parts.count == 1,
            !id.isEmpty, id.utf8.count <= 256 { return .conversation(id) }
         if url.host == "settings", parts.isEmpty { return .settings }

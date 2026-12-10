@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.appName</key>
+	<string>Ramflux</string>
+	<key>common.connection.failed</key>
+	<string>연결할 수 없음</string>
+	<key>common.secureInput.hostRequired</key>
+	<string>iOS 앱에서 보안 입력을 완료하세요.</string>
+	<key>node.details</key>
+	<string>세부 정보</string>
+	<key>node.details.collapsed</key>
+	<string>접힘</string>
+	<key>node.details.expanded</key>
+	<string>펼쳐짐</string>
+	<key>node.editOperatorKey</key>
+	<string>운영자 키 입력</string>
+	<key>node.fingerprint</key>
+	<string>키 지문</string>
+	<key>node.keyChanged.body</key>
+	<string>예상한 변경이 아니라면 계속하지 마세요.</string>
+	<key>node.keyChanged.listed</key>
+	<string>%@. 예상한 변경이 아니라면 계속하지 마세요. 이 노드를 다시 사용하려면 운영자 키를 입력하세요.</string>
+	<key>node.keyChanged.row</key>
+	<string>키 변경됨</string>
+	<key>node.keyChanged.title</key>
+	<string>이 노드의 키가 바뀌었습니다</string>
+	<key>node.operatorInstructions</key>
+	<string>노드 운영자가 노드 공개 키를 주었다면 여기에 입력하세요.</string>
+	<key>node.operatorKey</key>
+	<string>운영자 키</string>
+	<key>node.status.confirmed</key>
+	<string>초대로 키가 확인되었습니다.</string>
+	<key>node.status.first</key>
+	<string>첫 연결입니다. 이 노드의 키가 바뀌면 Ramflux가 경고합니다.</string>
+	<key>node.status.trusted</key>
+	<string>이 기기는 이미 이 노드를 신뢰합니다.</string>
+	<key>node.trust</key>
+	<string>이 노드 신뢰</string>
+	<key>node.trust.summary</key>
+	<string>이 노드 신뢰 · %@</string>
+	<key>node.trustNewKey</key>
+	<string>새 키 신뢰</string>
+	<key>onboarding.a01.changeNode.detail</key>
+	<string>여기서 노드를 바꿔도 계정의 노드나 승인 상태는 바뀌지 않습니다</string>
+	<key>onboarding.a01.header</key>
+	<string>기존 신원으로 계속</string>
+	<key>onboarding.a01.heading</key>
+	<string>연결과 계정은 따로 확인됩니다</string>
+	<key>onboarding.a01.local</key>
+	<string>이 휴대폰의 계정</string>
+	<key>onboarding.a01.noAccount</key>
+	<string>계정이 없나요? 이 휴대폰에서 만들거나 복구 구문으로 복구하세요.</string>
+	<key>onboarding.a01.unauthorized</key>
+	<string>기기가 아직 승인되지 않음</string>
+	<key>onboarding.a01.unauthorized.detail</key>
+	<string>지금 사용할 수 있는 참여 방법 보기</string>
+	<key>onboarding.a02.forget</key>
+	<string>이 휴대폰에서 제거</string>
+	<key>onboarding.a02.forget.confirm</key>
+	<string>제거</string>
+	<key>onboarding.a02.forget.fact</key>
+	<string>이 휴대폰에서 계정의 메시지, 키, 설정이 지워집니다. 다른 기기와 계정 자체는 영향을 받지 않습니다. 이 휴대폰에서 다시 사용하려면 복구 구문이나 백업이 필요합니다.</string>
+	<key>onboarding.a02.forget.keep</key>
+	<string>계정 유지</string>
+	<key>onboarding.a02.info</key>
+	<string>기기 잠금 해제 정보 보기</string>
+	<key>onboarding.a02.knownAccount</key>
+	<string>이 휴대폰의 계정</string>
+	<key>onboarding.a02.localOnly</key>
+	<string>이 휴대폰에서 잠금 해제</string>
+	<key>onboarding.a07.code</key>
+	<string>계정 코드로 잠금 해제</string>
+	<key>onboarding.a07.code.detail</key>
+	<string>계정을 만들거나 복구할 때 설정한 6자리 코드를 입력하세요</string>
+	<key>onboarding.a07.forgot</key>
+	<string>계정 코드를 잊었습니다</string>
+	<key>onboarding.a07.forgot.detail</key>
+	<string>복구 구문으로 이 휴대폰에서 계정을 복구하세요</string>
+	<key>onboarding.a07.header</key>
+	<string>기기 잠금 해제 정보</string>
+	<key>onboarding.a07.intro</key>
+	<string>잠금 해제는 이 휴대폰에서만 이루어집니다. 6자리 계정 코드는 노드나 다른 기기로 절대 전송되지 않습니다.</string>
+	<key>onboarding.a07.local</key>
+	<string>이 휴대폰에서 확인</string>
+	<key>onboarding.a07.local.detail</key>
+	<string>잘못된 시도 횟수는 제한됩니다. 잠금 해제는 이 기기가 할 수 있는 일을 늘리지 않습니다.</string>
+	<key>onboarding.a07.unlock</key>
+	<string>계정 코드로 잠금 해제</string>
+	<key>onboarding.accountCode.existing</key>
+	<string>계정 코드</string>
+	<key>onboarding.accountCode.helper</key>
+	<string>6자리 숫자. 이 기기에서만 확인되며 노드로 전송되지 않습니다.</string>
+	<key>onboarding.accountCode.mismatch</key>
+	<string>코드가 일치하지 않습니다.</string>
+	<key>onboarding.accountCode.new</key>
+	<string>계정 코드</string>
+	<key>onboarding.accountCode.repeat</key>
+	<string>계정 코드 다시 입력</string>
+	<key>onboarding.address.check</key>
+	<string>계속</string>
+	<key>onboarding.address.connect</key>
+	<string>계속</string>
+	<key>onboarding.address.entered</key>
+	<string>입력한 주소</string>
+	<key>onboarding.address.example</key>
+	<string>예: node.example.org</string>
+	<key>onboarding.address.field</key>
+	<string>노드 주소</string>
+	<key>onboarding.address.instructions</key>
+	<string>노드 운영자가 알려준 주소를 입력하세요.</string>
+	<key>onboarding.address.normalized</key>
+	<string>연결 대상</string>
+	<key>onboarding.address.placeholder</key>
+	<string>node.example.org</string>
+	<key>onboarding.brand.letter</key>
+	<string>R</string>
+	<key>onboarding.busy</key>
+	<string>잠시 기다리세요</string>
+	<key>onboarding.complete.connected</key>
+	<string>연결됨</string>
+	<key>onboarding.complete.connecting</key>
+	<string>로컬 계정이 준비되었습니다. 네트워크에 연결하는 중…</string>
+	<key>onboarding.complete.continue</key>
+	<string>계속</string>
+	<key>onboarding.complete.notConnected</key>
+	<string>로컬 계정이 준비되었습니다. 네트워크 연결은 아직 확인되지 않았습니다.</string>
+	<key>onboarding.confirmPhrase.instructions</key>
+	<string>다음으로 이 위치의 단어를 순서대로 입력하세요:</string>
+	<key>onboarding.confirmWords.singleTry</key>
+	<string>기회는 한 번뿐입니다. 단어가 맞지 않으면 설정이 끝나고 처음부터 다시 시작해야 합니다.</string>
+	<key>onboarding.connection.editAddress</key>
+	<string>노드 주소 수정</string>
+	<key>onboarding.connection.preserved</key>
+	<string>마지막으로 확인된 연결은 유지됩니다.</string>
+	<key>onboarding.continue</key>
+	<string>계속</string>
+	<key>onboarding.create.submit</key>
+	<string>계정 만들기</string>
+	<key>onboarding.create.title</key>
+	<string>계정 만들기</string>
+	<key>onboarding.link.accountCode.instructions</key>
+	<string>이 기기에서 계정을 보호할 6자리 계정 코드를 설정하세요.</string>
+	<key>onboarding.link.cancel</key>
+	<string>연결 취소</string>
+	<key>onboarding.link.codeField</key>
+	<string>페어링 코드 또는 QR 데이터</string>
+	<key>onboarding.link.codeNote</key>
+	<string>ramflux-pair-v2: 로 시작하거나 초대 JSON 형식이어야 합니다.</string>
+	<key>onboarding.link.compare.instructions</key>
+	<string>아래 7개의 기호와 번호를 다른 기기와 비교하고 순서대로 모두 일치할 때만 확인하세요.</string>
+	<key>onboarding.link.compare.match</key>
+	<string>기호가 일치함</string>
+	<key>onboarding.link.compare.mismatch</key>
+	<string>일치하지 않음</string>
+	<key>onboarding.link.deviceName</key>
+	<string>기기 이름</string>
+	<key>onboarding.link.installing</key>
+	<string>기기 설정을 완료하는 중…</string>
+	<key>onboarding.link.instructions</key>
+	<string>기존 기기에서 설정의 연결된 기기를 열고 페어링 코드 또는 QR 데이터를 복사하여 아래에 붙여 넣으세요.</string>
+	<key>onboarding.link.joinAction</key>
+	<string>기기 연결</string>
+	<key>onboarding.link.joining</key>
+	<string>다른 기기에 연결하는 중…</string>
+	<key>onboarding.link.paste</key>
+	<string>페어링 코드 붙여넣기</string>
+	<key>onboarding.link.restart</key>
+	<string>다른 페어링 코드 사용</string>
+	<key>onboarding.link.title</key>
+	<string>기존 계정 연결</string>
+	<key>onboarding.link.tryAgain</key>
+	<string>다시 시도</string>
+	<key>onboarding.link.unavailable</key>
+	<string>이 휴대폰을 다른 기기의 계정에 연결하는 기능은 아직 사용할 수 없습니다. 참여하려면 새 기기가 새 계정 코드를 계정에 안전하게 전달해야 하는데, 이 버전의 앱은 그렇게 할 수 없습니다. 계정을 만들거나, 복구 구문으로 복구하거나, 백업을 복원할 수 있습니다. 이 휴대폰이 기본 기기라면 설정 › 기기에서 다른 기기를 연결할 수 있습니다.</string>
+	<key>onboarding.link.waitingApproval</key>
+	<string>다른 기기의 승인을 기다리는 중…</string>
+	<key>onboarding.localUnlock.accountID</key>
+	<string>로컬 계정 ID</string>
+	<key>onboarding.n01.create</key>
+	<string>계정 만들기</string>
+	<key>onboarding.n01.header</key>
+	<string>계정 만들기</string>
+	<key>onboarding.n01.name</key>
+	<string>표시 이름</string>
+	<key>onboarding.n01.name.note</key>
+	<string>이 이름은 새 계정에 표시됩니다. 나중에 바꿀 수 있습니다.</string>
+	<key>onboarding.n01.node</key>
+	<string>노드</string>
+	<key>onboarding.n01.node.official</key>
+	<string>Ramflux 공식 노드</string>
+	<key>onboarding.n01.node.selected</key>
+	<string>선택된 노드</string>
+	<key>onboarding.n01.phrase</key>
+	<string>복구 구문은 이 휴대폰에서 만들어지며 한 번만 표시됩니다. 펜과 종이를 준비하세요.</string>
+	<key>onboarding.node.choose</key>
+	<string>노드 선택</string>
+	<key>onboarding.node.httpsRequired</key>
+	<string>https 주소를 사용하세요.</string>
+	<key>onboarding.node.noneConfirmed</key>
+	<string>확인된 노드가 없습니다. 계정을 준비하기 전에 노드를 추가하고 확인하세요.</string>
+	<key>onboarding.node.other</key>
+	<string>다른 노드</string>
+	<key>onboarding.node.saved.message</key>
+	<string>이 노드는 이 기기에 저장되었습니다.</string>
+	<key>onboarding.node.useAsDefault</key>
+	<string>기본 노드로 사용</string>
+	<key>onboarding.phrase.accessibility</key>
+	<string>비공개 복구 구문 표시</string>
+	<key>onboarding.phrase.erased</key>
+	<string>전체 구문이 가려졌고 표시 저장소가 지워졌습니다.</string>
+	<key>onboarding.phrase.hideAndContinue</key>
+	<string>저장했습니다. 숨기고 계속</string>
+	<key>onboarding.phrase.hostRequired</key>
+	<string>앱에서 이 보안 구문 화면을 여세요.</string>
+	<key>onboarding.phrase.keepPrivate</key>
+	<string>이 단어들은 비공개로 보관하고 오프라인에 저장하세요. 이 설정에서는 다시 표시할 수 없습니다.</string>
+	<key>onboarding.phrase.showOnce</key>
+	<string>복구 구문 한 번 보기</string>
+	<key>onboarding.recover.accountID</key>
+	<string>기존 로컬 계정 ID</string>
+	<key>onboarding.recover.action</key>
+	<string>복구</string>
+	<key>onboarding.recover.details</key>
+	<string>기술 세부 정보</string>
+	<key>onboarding.recover.fingerprintLabel</key>
+	<string>계정 지문</string>
+	<key>onboarding.recover.instructions</key>
+	<string>이 계정을 복구하려면 복구 구문과 계정 코드가 필요합니다. 복구 후에는 계정의 다른 기기가 제거됩니다.</string>
+	<key>onboarding.recover.locked</key>
+	<string>잠김</string>
+	<key>onboarding.recover.newInstall</key>
+	<string>새로 설치한 경우 먼저 백업 보관 파일에서 계정을 복원하세요.</string>
+	<key>onboarding.recover.phrase</key>
+	<string>복구 구문</string>
+	<key>onboarding.recover.scope</key>
+	<string>복구는 이 휴대폰에 이미 저장된 계정을 다시 이어서 사용합니다.</string>
+	<key>onboarding.s01.starting</key>
+	<string>시작 중</string>
+	<key>onboarding.s02.changeNode</key>
+	<string>노드 변경</string>
+	<key>onboarding.s02.changeNode.detail</key>
+	<string>자체 노드를 사용할 수도 있습니다</string>
+	<key>onboarding.s02.official</key>
+	<string>공식 노드</string>
+	<key>onboarding.s02.official.detail</key>
+	<string>기본 연결</string>
+	<key>onboarding.s02.purpose</key>
+	<string>계정을 만들거나 기존 계정으로 계속하세요.</string>
+	<key>onboarding.s18.existing</key>
+	<string>기존 계정으로 계속</string>
+	<key>onboarding.s18.recover</key>
+	<string>복구 구문으로 복구</string>
+	<key>onboarding.stage.checkingAddress</key>
+	<string>노드 주소 확인</string>
+	<key>onboarding.stage.complete</key>
+	<string>계정이 준비되었습니다</string>
+	<key>onboarding.stage.configuration</key>
+	<string>연결 설정 검토</string>
+	<key>onboarding.stage.confirmPhrase</key>
+	<string>복구 구문 확인</string>
+	<key>onboarding.stage.customNode</key>
+	<string>사용자 지정 노드</string>
+	<key>onboarding.stage.identity</key>
+	<string>이 노드를 신뢰할까요?</string>
+	<key>onboarding.stage.localUnlock</key>
+	<string>계정 코드 설정</string>
+	<key>onboarding.stage.offline</key>
+	<string>오프라인 상태입니다</string>
+	<key>onboarding.stage.recover</key>
+	<string>이 계정 복구</string>
+	<key>onboarding.stage.restoring</key>
+	<string>연결을 복원하는 중</string>
+	<key>onboarding.stage.saveFailed</key>
+	<string>노드를 저장할 수 없음</string>
+	<key>onboarding.stage.savePhrase</key>
+	<string>복구 구문 저장</string>
+	<key>onboarding.stage.saved</key>
+	<string>노드가 저장됨</string>
+	<key>onboarding.stage.saving</key>
+	<string>노드를 저장하는 중</string>
+	<key>onboarding.stage.verificationFailed</key>
+	<string>노드 확인 실패</string>
+	<key>onboarding.stage.verifying</key>
+	<string>노드를 확인하는 중</string>
+	<key>onboarding.unlock.action</key>
+	<string>잠금 해제</string>
+	<key>onboarding.welcome.headline.first</key>
+	<string>채팅과</string>
+	<key>onboarding.welcome.headline.second</key>
+	<string>협업을 연결된 상태로 유지하세요</string>
+	<key>onboarding.welcome.primaryDevice</key>
+	<string>이 휴대폰을 기본 기기로 사용할 수 있습니다.</string>
+	<key>onboarding.welcome.recover</key>
+	<string>계정 복구</string>
+	<key>onboarding.welcome.restoreBackup</key>
+	<string>백업에서 복원</string>
+	<key>onboarding.welcome.title</key>
+	<string>채팅과 협업을 연결된 상태로 유지하세요</string>
+	<key>onboarding.welcome.unlockSaved</key>
+	<string>기존 계정 잠금 해제</string>
+	<key>recovery.word.position</key>
+	<string>단어 %@</string>
+</dict>
+</plist>

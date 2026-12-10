@@ -15,7 +15,14 @@ private actor SessionFake: SessionRepository {
     private(set) var suspensions = 0
     init(delay: Bool = false) { self.delay = delay }
     func snapshots() -> AsyncStream<SessionSnapshot> { pair.stream }
+    /// After a background close the SDK reopens with every account locked.
+    private var lockedOnActivate = false
+    func lockOnNextActivation() { lockedOnActivate = true }
+    /// The unlock step finished: the session reports the account active (no activation of its own).
+    func unlockFromElsewhere() { lockedOnActivate = false; pair.continuation.yield(Self.ready) }
+    static var locked: SessionSnapshot { SessionSnapshot(phase: .ready, accounts: [AccountRecord(id: "a", displayName: "Account", isLocked: true)], activeAccountID: nil) }
     func activate() async -> RepositoryResult<SessionSnapshot> {
+        if lockedOnActivate { pair.continuation.yield(Self.locked); return .success(Self.locked) }
         if delay {
             return await withCheckedContinuation { blocked = $0; activated = true; entered?.resume(); entered = nil }
         }
@@ -42,21 +49,6 @@ private actor SessionFake: SessionRepository {
         #expect(!model.state.privacyShield)
         model.send(.disappeared); await model.settle()
     }
-    @Test func inactiveImmediatelyConcealsRecordsAndFencesLateCompletion() async {
-        let repository = SessionFake(delay: true)
-        var events: [AppShellEvent] = []
-        let model = AppShellViewModel(repository: repository, emit: { events.append($0) })
-        model.send(.appeared)
-        await repository.waitForActivation()
-        model.send(.sceneInactive)
-        await repository.releaseActivation(); await model.settle()
-        #expect(model.state.privacyShield)
-        #expect(model.state.session.accounts.isEmpty)
-        #expect(events == [.dismissPrivateNavigation])
-        model.send(.sceneBackground); await model.settle()
-        #expect(await repository.suspensions == 1)
-        model.send(.disappeared); await model.settle()
-    }
     @Test func navigationEventsAreOneShotAndLinksCannotApprove() async throws {
         var events: [AppShellEvent] = []
         let model = AppShellViewModel(repository: SessionFake(), emit: { events.append($0) })
@@ -65,9 +57,20 @@ private actor SessionFake: SessionRepository {
         model.send(.deepLink(try #require(URL(string: "ramflux://settings?approve=true"))))
         #expect(events == [.navigate(.conversation("thread"))])
         #expect(model.state.session.activeAccountID == "a")
+        model.send(.disappeared); await model.settle()
+    }
+    @Test func notificationRouteWaitsForTheUnlockedAccountAndIsOneShot() async {
+        var events: [AppShellEvent] = []
+        let model = AppShellViewModel(repository: SessionFake(), emit: { events.append($0) })
         model.send(.sceneInactive)
-        model.send(.deepLink(try #require(URL(string: "ramflux://conversation/other"))))
-        #expect(events.last == .dismissPrivateNavigation)
+        model.send(.openWhenReady(.conversation("c1"), account: "a"))
+        #expect(!events.contains(.navigate(.conversation("c1"))), "opened behind the privacy shield")
+        model.send(.sceneActive); await model.settle()
+        #expect(events.filter { $0 == .navigate(.conversation("c1")) }.count == 1)
+        model.send(.sceneActive); await model.settle()
+        #expect(events.filter { $0 == .navigate(.conversation("c1")) }.count == 1)
+        model.send(.openWhenReady(.conversation("c2"), account: "other"))
+        #expect(!events.contains(.navigate(.conversation("c2"))), "opened in another account")
         model.send(.disappeared); await model.settle()
     }
     @Test func unknownAccountCannotReachRepository() async {
@@ -80,14 +83,28 @@ private actor SessionFake: SessionRepository {
         #expect(await repository.selected == ["a"])
         model.send(.disappeared); await model.settle()
     }
-    @Test func coordinatorOwnsNavigationAndClearsItOnBackground() async {
-        let coordinator = AppShellCoordinator(repository: SessionFake())
-        coordinator.send(.appeared); await coordinator.viewModel.settle()
-        coordinator.send(.open(.settings)); coordinator.send(.openAccounts)
-        #expect(coordinator.path == [.settings]); #expect(coordinator.sheet == .accounts)
-        coordinator.send(.sceneInactive)
-        #expect(coordinator.path.isEmpty); #expect(coordinator.sheet == nil)
-        coordinator.send(.disappeared); await coordinator.viewModel.settle()
+    @Test func lockedKnownAccountOpensItsUnlockAndOpenAccountsDoNot() async {
+        let locked = SessionSnapshot(phase: .ready, accounts: [AccountRecord(id: "a", displayName: "Account", isLocked: false), AccountRecord(id: "b", displayName: "Bo", isLocked: true)], activeAccountID: nil)
+        var events: [AppShellEvent] = []
+        let model = AppShellViewModel(repository: SessionFake(), state: AppShellState(session: locked, privacyShield: false), emit: { events.append($0) })
+        model.send(.unlockAccount("a")); model.send(.unlockAccount("unknown"))
+        #expect(events.isEmpty)
+        model.send(.unlockAccount("b"))
+        #expect(events == [.navigate(.unlockAccount("b"))])
+    }
+    /// P1-1: the lock page names its account with the short id line, so two locked accounts that both read "Account" (no name
+    /// known) differ; the full id is never the name.
+    @Test func lockPageRecordFallsBackToAccountWithTheShortID() {
+        let english = Locale(identifier: "en")
+        let first = AppLockModel(repository: UnavailableOnboardingRepository(), settings: UnavailableSettingsRepository(), account: "account-abcd1234efgh", onUnlocked: {}, onRestore: {})
+        let second = AppLockModel(repository: UnavailableOnboardingRepository(), settings: UnavailableSettingsRepository(), account: "account-wxyz9876qrst", onUnlocked: {}, onRestore: {})
+        #expect(first.record.title(locale: english) == "Account"); #expect(second.record.title(locale: english) == "Account")
+        #expect(first.record.shortID == "abcd 1234"); #expect(second.record.shortID == "wxyz 9876")
+        #expect(first.record.shortID != second.record.shortID)
+        #expect(!first.record.title(locale: english).contains("abcd"))
+        let named = AppLockModel(repository: UnavailableOnboardingRepository(), settings: UnavailableSettingsRepository(), account: "account-abcd1234efgh",
+                                 record: AccountRecord(id: "account-abcd1234efgh", displayName: "Lena", isLocked: true), onUnlocked: {}, onRestore: {})
+        #expect(named.record.title(locale: english) == "Lena"); #expect(named.record.shortID == "abcd 1234")
     }
     @Test func addAccountDismissesPickerBeforeOpeningOnboarding() async {
         let coordinator = AppShellCoordinator(repository: SessionFake())
@@ -102,5 +119,14 @@ private actor SessionFake: SessionRepository {
         let before = AppShellState()
         var after = before; after.tab = .agents
         #expect(before.tab == .messages); #expect(before != after)
+    }
+    @Test func tabBadgeFormatsCountsAndHidesZero() {
+        let english = Locale(identifier: "en")
+        #expect(AppShellState().messagesUnread == 0)
+        #expect(AppShellState().groupsUnread == 0)
+        #expect(AppShellScreen.tabBadge(0, locale: english) == nil)
+        #expect(AppShellScreen.tabBadge(1, locale: english) == "1")
+        #expect(AppShellScreen.tabBadge(99, locale: english) == "99")
+        #expect(AppShellScreen.tabBadge(100, locale: english) == "99+")
     }
 }

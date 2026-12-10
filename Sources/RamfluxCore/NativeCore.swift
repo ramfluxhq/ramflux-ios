@@ -9,27 +9,35 @@ import Darwin
 public final class NativeCore: CoreTransport {
     private struct State { var handle: UInt64 = 0; var closing = false; var opening = false; var lifecycleBusy = false; var streamOpened = false; var generation: UInt64 = 0 }
     private let state = Mutex(State())
+    /// One attended call at a time: a second `executeAttended` while one is armed is refused as busy.
+    private let attendedInFlight = Mutex(false)
     private let configuration: Data
     private let dataRoot: URL
     private let custody: HostCustodyProvider?
     public let methods: Set<String>
     public let descriptorFingerprint: String
-    public init(dataRoot: URL, builtinNodes: [JSONValue] = [], expectedDescriptorFingerprint: String? = nil, custody: HostCustodyProvider? = nil) throws {
+    public init(dataRoot: URL, builtinNodes: [JSONValue] = [], expectedDescriptorFingerprint: String? = nil, custody: HostCustodyProvider? = nil,
+                usernameDirectory: UsernameDirectoryPin? = nil, diagnostics: DiagnosticSettings? = nil) throws {
         guard dataRoot.isFileURL, builtinNodes.count <= 64 else { throw BridgeError.invalidInput }
         #if os(iOS)
-        guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
-              dataRoot.standardizedFileURL == support.appendingPathComponent("ramflux", isDirectory: true).standardizedFileURL else {
+        guard let group = SharedGroups.appGroup(), let shared = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
+              dataRoot.standardizedFileURL == shared.appendingPathComponent("ramflux", isDirectory: true).standardizedFileURL else {
             throw BridgeError.unsafeStoragePath
         }
         #endif
         self.dataRoot = dataRoot; self.custody = custody
         // Show-once is a key-export method. The C ABI admits it only when the host opts in.
         // Raw message submit stays disabled.
-        configuration = try JSONValue.object([
+        var open: [String: JSONValue] = [
             "data_root": .string(dataRoot.path),
             "builtin_nodes": .array(builtinNodes),
             "allow_secret_exports": .bool(true),
-        ]).encoded()
+        ]
+        // Both are optional open-config fields: an omitted directory pin makes username calls refuse with a typed
+        // `directory_unavailable`, and an omitted `diag` object keeps the SDK's defaults.
+        if let usernameDirectory { open["username_directory"] = usernameDirectory.json }
+        if let diagnostics { open["diag"] = diagnostics.json }
+        configuration = try JSONValue.object(open).encoded()
         var pointer: UnsafeMutablePointer<RamfluxBuffer>?
         let code = ramflux_v2_negotiate(2, 0, &pointer)
         guard code == 0 else { if let pointer { rf_buffer_wipe_free(pointer) }; throw CoreFailure(code: code, effect: .none) }
@@ -77,6 +85,14 @@ public final class NativeCore: CoreTransport {
             return $0.handle
         }
     }
+    public func mediaPCMHandle() -> MediaPCMHandle? {
+        guard let handle = try? currentHandle() else { return nil }
+        return MediaPCMHandle(nativeClient: handle)
+    }
+    public func videoBridgeHandle() -> VideoBridgeHandle? {
+        guard let handle = try? currentHandle() else { return nil }
+        return VideoBridgeHandle(nativeClient: handle)
+    }
     public func newCancellation() throws -> any CancellationHandle { NativeCancellation() }
     public func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue {
         guard let policy = SDKOperation(rawValue: request.method), !policy.requiresSecureInput, !policy.requiresSecureOutput else { throw BridgeError.invalidInput }
@@ -105,6 +121,52 @@ public final class NativeCore: CoreTransport {
             try requestResult($0, request: request.request, cancellation: cancellation) { try self.sealedCompletion($0, request: request.request) }.response
         }
     }
+    /// `account.app_lock.configure` only. The provider is registered for this one call and cleared once it is terminal,
+    /// so `account.unlock` and the other calls never prompt through it. Core asks for the code only when it needs one.
+    public func executeAttended(_ request: CoreRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> JSONValue {
+        guard request.method == SDKOperation.accountAppLockConfigure.rawValue else { throw BridgeError.invalidInput }
+        let claimed = attendedInFlight.withLock { inFlight -> Bool in
+            guard !inFlight else { return false }
+            inFlight = true; return true
+        }
+        guard claimed else { throw CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none, operationID: request.operationID?.rawValue, reasonCode: "attended_busy") }
+        defer { attendedInFlight.withLock { $0 = false } }
+        var data = try request.envelope().encodedRequest()
+        defer { data.resetBytes(in: 0..<data.count) }
+        let client = try currentHandle()
+        // The prompt must name the account this configure was issued for; any other account is refused by the callback.
+        let exchange = Unmanaged.passRetained(CredentialExchange(accountID: request.accountID, ask: credentials))
+        defer { exchange.release() }
+        guard ramflux_v2_set_credential_provider(client, credentialProviderCallback, exchange.toOpaque()) == 0 else {
+            throw CoreFailure(code: 16, effect: .none, operationID: request.operationID?.rawValue)
+        }
+        // Registered only for the call above: clearing waits for an active callback, which is bounded by its own wait.
+        defer { _ = ramflux_v2_set_credential_provider(client, nil, nil) }
+        return try data.withUnsafeBytes {
+            try requestResult($0, request: request, cancellation: cancellation) { try self.jsonCompletion($0, request: request) }.response
+        }
+    }
+    /// `device.pair.join` only. Registers the attended credential provider (for account-code `setup` / `unlock`)
+    /// for this single call and clears it once terminal.
+    public func executeAttendedSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> SecretBytes {
+        guard request.request.method == SDKOperation.devicePairJoin.rawValue else { throw BridgeError.invalidInput }
+        let claimed = attendedInFlight.withLock { inFlight -> Bool in
+            guard !inFlight else { return false }
+            inFlight = true; return true
+        }
+        guard claimed else { throw CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none, operationID: request.request.operationID?.rawValue, reasonCode: "attended_busy") }
+        defer { attendedInFlight.withLock { $0 = false } }
+        let client = try currentHandle()
+        let exchange = Unmanaged.passRetained(CredentialExchange(accountID: request.request.accountID, ask: credentials))
+        defer { exchange.release() }
+        guard ramflux_v2_set_credential_provider(client, credentialProviderCallback, exchange.toOpaque()) == 0 else {
+            throw CoreFailure(code: 16, effect: .none, operationID: request.request.operationID?.rawValue)
+        }
+        defer { _ = ramflux_v2_set_credential_provider(client, nil, nil) }
+        return try request.json.consume {
+            try requestResult($0, request: request.request, cancellation: cancellation) { try self.sealedCompletion($0, request: request.request) }.response
+        }
+    }
     private func sealedCompletion(_ buffer: UnsafeMutablePointer<RamfluxBuffer>, request: CoreRequest) throws -> SecretBytes {
         var code: Int32 = 0
         guard rf_completion_code(buffer, &code) == 1 else {
@@ -114,7 +176,7 @@ public final class NativeCore: CoreTransport {
         let secret = try SecretBytes(copying: UnsafeRawBufferPointer(start: value.ptr, count: value.len), maximumBytes: CoreLimits.frameBytes)
         guard code == 0 else {
             let reason = rf_completion_refusal_reason(buffer).map { String(cString: $0) }
-            throw CoreFailure(code: code, effect: .unknown, operationID: request.operationID?.rawValue, reasonCode: reason, typedName: typedName(buffer), sealedResponse: secret)
+            throw CoreFailure(code: code, effect: .unknown, operationID: request.operationID?.rawValue, reasonCode: reason, typedName: typedName(buffer), reason: rf_completion_directory_reason(buffer).map { String(cString: $0) }, sealedResponse: secret)
         }
         return secret
     }
@@ -131,14 +193,14 @@ public final class NativeCore: CoreTransport {
         if status != 0 {
             let effect = terminal["effects"]?.string.flatMap(CoreFailure.Effect.init(rawValue:)) ?? .unknown
             throw CoreFailure(code: status, effect: effect, operationID: request.operationID?.rawValue,
-                reasonCode: terminal["response"]?["error"]?["reason_code"]?.string, typedName: typedName(buffer), response: terminal["response"])
+                reasonCode: terminal["reason_code"]?.string ?? terminal["response"]?["error"]?["reason_code"]?.string, typedName: typedName(buffer),
+                statusName: CoreFailure.token(terminal["name"]), reason: CoreFailure.token(terminal["reason"]), response: terminal["response"])
         }
         guard let frame = terminal["response"] else { throw CoreFailure(code: 16, effect: .unknown, operationID: request.operationID?.rawValue, reasonCode: "missing_response") }
         return frame
     }
-    private func requestResult<T: Sendable>(_ bytes: UnsafeRawBufferPointer, request: CoreRequest,
-        cancellation: any CancellationHandle, keepOperation: Bool = false,
-        parse: (UnsafeMutablePointer<RamfluxBuffer>) throws -> T) throws -> (response: T, operation: NativeOperation?) {
+    /// Admits one request: the checks before submission, `ramflux_v2_execute`, and the cancellation hook.
+    private func submit(_ bytes: UnsafeRawBufferPointer, request: CoreRequest, cancellation: any CancellationHandle) throws -> (cancellation: NativeCancellation, owner: NativeOperation) {
         guard let cancellation = cancellation as? NativeCancellation else { throw BridgeError.invalidInput }
         guard methods.contains(request.method) else { throw CoreFailure(code: 3, effect: .none, operationID: request.operationID?.rawValue) }
         if cancellation.isCancelled { throw CoreFailure(code: 25, effect: .none, operationID: request.operationID?.rawValue) }
@@ -150,29 +212,49 @@ public final class NativeCore: CoreTransport {
         let status = ramflux_v2_execute(client, bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &operation)
         guard status == 0, operation != 0 else { throw CoreFailure(code: status == 0 ? 16 : status, effect: .none, operationID: request.operationID?.rawValue) }
         cancellation.attach(client: client, operation: operation)
-        let owner = NativeOperation(client: client, id: operation)
+        return (cancellation, NativeOperation(client: client, id: operation))
+    }
+    /// One non-blocking poll of an admitted request: the parsed completion, or nil while it is pending.
+    /// A cancelled waiter or a passed deadline ends the wait with an unknown effect.
+    static func poll<T>(_ owner: NativeOperation, request: CoreRequest, cancellation: NativeCancellation,
+                        parse: (UnsafeMutablePointer<RamfluxBuffer>) throws -> T) throws -> T? {
+        var response: UnsafeMutablePointer<RamfluxBuffer>?
+        let code = ramflux_v2_operation_poll(owner.client, owner.id, &response)
+        if code == 0 {
+            guard let response else { throw CoreFailure(code: 16, effect: .unknown, operationID: request.operationID?.rawValue) }
+            defer { rf_buffer_wipe_free(response) }
+            return try parse(response)
+        }
+        if let response { rf_buffer_wipe_free(response) }
+        guard code == 24 else { throw CoreFailure(code: code, effect: .unknown, operationID: request.operationID?.rawValue) }
+        if cancellation.isCancelled { throw CoreFailure(code: 25, effect: .unknown, operationID: request.operationID?.rawValue) }
+        if Date().timeIntervalSince1970 * 1_000 >= Double(request.deadlineUnixMilliseconds) {
+            cancellation.cancel()
+            throw CoreFailure(code: 10, effect: .unknown, operationID: request.operationID?.rawValue)
+        }
+        return nil
+    }
+    private func requestResult<T: Sendable>(_ bytes: UnsafeRawBufferPointer, request: CoreRequest,
+        cancellation: any CancellationHandle, keepOperation: Bool = false,
+        parse: (UnsafeMutablePointer<RamfluxBuffer>) throws -> T) throws -> (response: T, operation: NativeOperation?) {
+        let (cancellation, owner) = try submit(bytes, request: request, cancellation: cancellation)
         var transferred = false
         defer { cancellation.detach(); if !transferred { owner.finish() } }
         while true {
-            var response: UnsafeMutablePointer<RamfluxBuffer>?
-            let code = ramflux_v2_operation_poll(client, operation, &response)
-            if code == 0 {
-                guard let response else { throw CoreFailure(code: 16, effect: .unknown, operationID: request.operationID?.rawValue) }
-                defer { rf_buffer_wipe_free(response) }
-                let value = try parse(response)
+            if let value = try Self.poll(owner, request: request, cancellation: cancellation, parse: parse) {
                 transferred = keepOperation
                 return (value, keepOperation ? owner : nil)
-            }
-            if let response { rf_buffer_wipe_free(response) }
-            guard code == 24 else { throw CoreFailure(code: code, effect: .unknown, operationID: request.operationID?.rawValue) }
-            if cancellation.isCancelled { throw CoreFailure(code: 25, effect: .unknown, operationID: request.operationID?.rawValue) }
-            if Date().timeIntervalSince1970 * 1_000 >= Double(request.deadlineUnixMilliseconds) {
-                cancellation.cancel()
-                throw CoreFailure(code: 10, effect: .unknown, operationID: request.operationID?.rawValue)
             }
             usleep(10_000)
         }
     }
+    /// Submits a secret request and hands back its completion to be polled; the caller's worker is free at once.
+    public func submitSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> any PendingCall {
+        guard let policy = SDKOperation(rawValue: request.request.method), policy.requiresSecureInput, policy.requiresSecureOutput else { throw BridgeError.invalidInput }
+        let (cancellation, owner) = try request.json.consume { try submit($0, request: request.request, cancellation: cancellation) }
+        return NativePendingCall(core: self, request: request.request, cancellation: cancellation, owner: owner)
+    }
+    fileprivate func sealed(_ buffer: UnsafeMutablePointer<RamfluxBuffer>, request: CoreRequest) throws -> SecretBytes { try sealedCompletion(buffer, request: request) }
     public func start() throws {
         let shouldOpen = try state.withLock { state in
             guard !state.closing, !state.opening, !state.lifecycleBusy else { throw BridgeError.closed }
@@ -185,7 +267,7 @@ public final class NativeCore: CoreTransport {
         var code: Int32 = 0
         do {
             #if os(iOS)
-            _ = try AppStorage.prepare(applicationSupport: dataRoot.deletingLastPathComponent())
+            _ = try AppStorage.prepare(groupContainer: dataRoot.deletingLastPathComponent())
             #endif
             code = configuration.withUnsafeBytes { bytes in
                 if let custody { var table = custody.table(); return ramflux_v2_client_open_with_custody(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &table, &handle) }
@@ -208,10 +290,31 @@ public final class NativeCore: CoreTransport {
         }
         guard code == 0, handle != 0 else { throw CoreFailure(code: code == 0 ? 16 : code, effect: .none) }
     }
-    public func resume() throws { try start() }
+    /// Reopens files and reconnects a suspended client without asking for the account code
+    /// (`ramflux_v2_client_resume`). A client that was never opened starts instead.
+    public func resume() throws {
+        guard let handle = try lifecycleHandle() else { try start(); return }
+        let code = ramflux_v2_client_resume(handle)
+        state.withLock { $0.lifecycleBusy = false }
+        guard code == 0 else { throw CoreFailure(code: code, effect: .none) }
+    }
+    /// Stops networking, flushes databases and closes file descriptors while the unlocked accounts stay
+    /// in memory (`ramflux_v2_client_suspend`). Pending operations complete as suspended (30).
     public func suspend() throws -> JSONValue {
-        try close()
+        guard let handle = try lifecycleHandle() else { return .object(["data_root_lock_released": .bool(true)]) }
+        let code = ramflux_v2_client_suspend(handle)
+        state.withLock { $0.lifecycleBusy = false; if code == 0 { $0.streamOpened = false } }
+        guard code == 0 else { throw CoreFailure(code: code, effect: .unknown) }
         return .object(["data_root_lock_released": .bool(true)])
+    }
+    /// The open handle, marked busy for one suspend or resume; nil when no client is open.
+    private func lifecycleHandle() throws -> UInt64? {
+        try state.withLock { state in
+            guard !state.closing, !state.opening, !state.lifecycleBusy else { throw BridgeError.lockStillHeld }
+            guard state.handle != 0 else { return nil }
+            state.lifecycleBusy = true
+            return state.handle
+        }
     }
     public func close() throws {
         let handle = try state.withLock { state in
@@ -257,7 +360,12 @@ public final class NativeCore: CoreTransport {
         }
         var transferred = false
         defer { if !transferred { try? finishSubscription(client: handle) } }
-        let request = try CoreRequest(method: "subscription.open", sdkAPI: "subscription", accountID: filter.accountID,
+        // An account's read-model changes (message.received, conversation.changed, ...) come from its journal,
+        // which only `bus.subscribe` tails (bus/subscription.rs); `subscription.open` registers topics for
+        // daemon pushes and never delivers journal events. Both honour attended_frontend. Without an account
+        // the SDK opens the daemon-scoped backup job stream, which keeps `subscription.open`.
+        let journal = filter.accountID != nil
+        let request = try CoreRequest(method: journal ? "bus.subscribe" : "subscription.open", sdkAPI: journal ? "bus" : "subscription", accountID: filter.accountID,
             body: filter.body, deadlineUnixMilliseconds: UInt64(Date().timeIntervalSince1970 * 1000) + 5_000)
         let body = try request.envelope().encodedRequest()
         let result = try body.withUnsafeBytes {
@@ -274,6 +382,38 @@ public final class NativeCore: CoreTransport {
     func subscriptionEnded(client: UInt64) {
         state.withLock { if $0.handle == client { $0.streamOpened = false } }
     }
+    public func prepareUsername(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> (response: JSONValue, operation: UsernameDraftOperation) {
+        guard request.method == SDKOperation.usernameMutate.rawValue else { throw BridgeError.invalidInput }
+        let secret = try SecretRequest(request: request, fields: [:])
+        return try secret.json.consume {
+            let result = try requestResult($0, request: request, cancellation: cancellation, keepOperation: true) { try self.jsonCompletion($0, request: request) }
+            guard let operation = result.operation else { throw BridgeError.invalidResponse }
+            return (result.response, UsernameDraftOperation(native: operation))
+        }
+    }
+    /// `ramflux_v2_username_authorize` for a prepared draft. The phrase is borrowed for the call and erased by the caller;
+    /// the signed change is returned as JSON, and a refusal carries the core's `reason_code` (for example `authentication_required`).
+    public func authorizeUsername(_ draft: UsernameDraftOperation, publicRequest: JSONValue, phrase: SecretBytes) throws -> JSONValue {
+        let client = try currentHandle()
+        guard client == draft.native.client else { throw BridgeError.closed }
+        var signed: UnsafeMutablePointer<RamfluxBuffer>?
+        var refusal: UnsafeMutablePointer<RamfluxBuffer>?
+        defer { if let refusal { rf_buffer_wipe_free(refusal) } }
+        var publicBytes = try publicRequest.encoded()
+        defer { publicBytes.resetBytes(in: 0..<publicBytes.count) }
+        let code = try publicBytes.withUnsafeBytes { request in
+            try phrase.consume { bytes in
+                ramflux_v2_username_authorize(client, request.bindMemory(to: UInt8.self).baseAddress, request.count,
+                                              bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &signed, &refusal)
+            }
+        }
+        guard code == 0, signed != nil else {
+            let failure = refusal.flatMap { try? JSONValue.decode(NativeBuffers.copy($0)) }
+            let reason = failure?["reason_code"]?.string ?? failure?["reason"]?.string
+            throw CoreFailure(code: code == 0 ? 16 : code, effect: .none, operationID: nil, reasonCode: reason, reason: reason)
+        }
+        return try JSONValue.decode(NativeBuffers.take(signed))
+    }
     public func resetEvents() throws {
         try state.withLock { state in
             guard !state.closing, state.handle != 0, !state.streamOpened else { throw BridgeError.invalidInput }
@@ -289,4 +429,22 @@ public final class NativeCore: CoreTransport {
             if code != 0 && code != 26 { _ = ramflux_v2_client_release(handle) }
         } }
     }
+}
+
+/// A request admitted by `NativeCore.submitSecretRequestResponse`, read with non-blocking polls.
+/// Release (explicit, or when the last reference goes) detaches the cancellation hook and gives
+/// the native operation back, which cancels it when it is still pending.
+final class NativePendingCall: PendingCall {
+    private let core: NativeCore
+    private let request: CoreRequest
+    private let cancellation: NativeCancellation
+    private let owner: NativeOperation
+    init(core: NativeCore, request: CoreRequest, cancellation: NativeCancellation, owner: NativeOperation) {
+        self.core = core; self.request = request; self.cancellation = cancellation; self.owner = owner
+    }
+    func poll() throws -> SecretBytes? {
+        try NativeCore.poll(owner, request: request, cancellation: cancellation) { try core.sealed($0, request: request) }
+    }
+    func release() { cancellation.detach(); owner.finish() }
+    deinit { release() }
 }

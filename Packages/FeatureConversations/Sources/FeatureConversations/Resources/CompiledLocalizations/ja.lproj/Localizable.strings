@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>common.tab.contacts</key>
+	<string>連絡先</string>
+	<key>common.tab.messages</key>
+	<string>チャット</string>
+	<key>contacts.strangers.title</key>
+	<string>知らない相手</string>
+	<key>conversations.account.subtitle</key>
+	<string>%@・現在のアカウント</string>
+	<key>conversations.action.more</key>
+	<string>その他</string>
+	<key>conversations.action.new</key>
+	<string>新規チャット</string>
+	<key>conversations.empty.action</key>
+	<string>連絡先を追加</string>
+	<key>conversations.empty.message</key>
+	<string>連絡先を追加するとチャットを始められます。相手が承認すると、チャットがここに表示されます。</string>
+	<key>conversations.empty.title</key>
+	<string>チャットはまだありません</string>
+	<key>conversations.failure.retry</key>
+	<string>再試行</string>
+	<key>conversations.forward.empty</key>
+	<string>他のチャットはまだありません</string>
+	<key>conversations.forward.title</key>
+	<string>転送先</string>
+	<key>conversations.group.syncing</key>
+	<string>参加・同期中…</string>
+	<key>conversations.loading</key>
+	<string>チャットを読み込み中</string>
+	<key>conversations.loadingMore</key>
+	<string>さらにチャットを読み込み中</string>
+	<key>conversations.order.note</key>
+	<string>これまでに読み込んだチャットを、最近のアクティビティ順に並べています。</string>
+	<key>conversations.search.empty</key>
+	<string>一致するチャットはありません。</string>
+	<key>conversations.search.placeholder</key>
+	<string>チャットを検索</string>
+	<key>conversations.time.yesterday</key>
+	<string>昨日</string>
+	<key>identity.state.changed</key>
+	<string>ID が変更されました</string>
+</dict>
+</plist>
