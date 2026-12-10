@@ -127,6 +127,7 @@ targets:
           CODE_SIGN_STYLE: Automatic
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(RAMFLUX_APP_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Ramflux
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Brand & app icons (iOS `App/Assets.xcassets/AppIcon.appiconset`, `project.yml`):
+  - Added universal 1024×1024 opaque RGB iOS App Icons (Light, Dark, and Tinted appearances) built from the new Ramflux vector logo and wired `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` into `Ramflux.xcodeproj`.
+
 - Xcode automatic signing fix (iOS `project.yml`):
   - Changed Release `CODE_SIGN_IDENTITY[sdk=iphoneos*]` on `Ramflux` and `RamfluxNotificationService` from `Apple Distribution` to `Apple Development` so `CODE_SIGN_STYLE: Automatic` no longer fails with conflicting provisioning settings in Xcode (Xcode selects `Apple Distribution` automatically during Archive/Export).
 
