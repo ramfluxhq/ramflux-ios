@@ -48,16 +48,23 @@ import Photos
             }
         }
     }
-    func testSnapshotReadsRealOSStatusesAndNeverAsksForMicrophone() async {
+    func testSnapshotReadsRealOSStatusesAndRefusesUnavailablePermission() async {
         let repository = NativeDevicePermissionsRepository()
         let snapshot = await repository.snapshot()
         let notificationSettings = await UNUserNotificationCenter.current().notificationSettings()
+        let expectedMicrophone: DevicePermissionStatus = switch AVAudioApplication.shared.recordPermission {
+        case .undetermined: .notAsked
+        case .denied: .denied
+        case .granted: .allowed
+        @unknown default: .unavailable
+        }
         XCTAssertEqual(snapshot[.notifications], NativeDevicePermissionsRepository.notificationStatus(notificationSettings.authorizationStatus))
+        XCTAssertEqual(snapshot[.microphone], expectedMicrophone)
         XCTAssertEqual(snapshot[.camera], NativeDevicePermissionsRepository.cameraStatus(AVCaptureDevice.authorizationStatus(for: .video)))
         XCTAssertEqual(snapshot[.photoAdd], NativeDevicePermissionsRepository.photoStatus(PHPhotoLibrary.authorizationStatus(for: .addOnly)))
         XCTAssertEqual(snapshot[.photoPicker], .notRequired); XCTAssertEqual(snapshot[.files], .notRequired)
         XCTAssertEqual(snapshot[.incomingCalls], .unavailable)
-        let result = await repository.request(.microphone)
-        guard case .failure(.unsupported) = result else { XCTFail("Unavailable media must not request microphone access"); return }
+        let result = await repository.request(.incomingCalls)
+        guard case .failure(.unsupported) = result else { XCTFail("Unavailable permission must return unsupported without prompting"); return }
     }
 }

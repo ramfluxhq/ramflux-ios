@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- CI fix (iOS `DevicePermissionPlatformTests`):
+  - Updated `DevicePermissionPlatformTests` so snapshot verification checks real `AVAudioApplication.shared.recordPermission` status and tests `.unsupported` refusal on `.incomingCalls` instead of invoking `request(.microphone)` (which triggered a blocking OS microphone prompt on fresh CI simulators after microphone permission was enabled for 1:1 calls).
+
 - Fix Xcode 26.6 concurrency error in `PairingRepositoryTests` and update reviewed board deviations for `MOB-G01` and `MOB-S18` (iOS):
   - Wrapped `capturedCode` in `PairingRepositoryTests.joinSendsCanonicalBodyAndSuppliesSetupAccountCode()` inside a `Sendable` reference box (`CapturedCode`) so capturing its `Mutex<String?>` across nested `Task.detached` compiles cleanly under Swift 6.2 (Xcode 26.6) as well as Xcode 27.2 without `#SendingClosureRisksDataRace`.
   - Updated `shell-previews/expected-deviations.json` for `MOB-G01-zh-CN-light` (wider `通话记录与音视频通话` subtitle from video calls copy update) and `MOB-S18-zh-CN-light` (added secondary `关联现有账户` `device.pair.join` button shifting the primary button up 60 pt) with reviewed reasons.
