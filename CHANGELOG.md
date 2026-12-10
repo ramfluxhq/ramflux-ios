@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Fix Xcode 26.6 concurrency error in `PairingRepositoryTests` and update reviewed board deviations for `MOB-G01` and `MOB-S18` (iOS):
+  - Wrapped `capturedCode` in `PairingRepositoryTests.joinSendsCanonicalBodyAndSuppliesSetupAccountCode()` inside a `Sendable` reference box (`CapturedCode`) so capturing its `Mutex<String?>` across nested `Task.detached` compiles cleanly under Swift 6.2 (Xcode 26.6) as well as Xcode 27.2 without `#SendingClosureRisksDataRace`.
+  - Updated `shell-previews/expected-deviations.json` for `MOB-G01-zh-CN-light` (wider `通话记录与音视频通话` subtitle from video calls copy update) and `MOB-S18-zh-CN-light` (added secondary `关联现有账户` `device.pair.join` button shifting the primary button up 60 pt) with reviewed reasons.
+
 - Core pin bump to `eec09917e04e` (iOS):
   - Pinned Core to `eec09917e04eefa5825396d885565e29b3667229` in `docs/sdk-contract.json` and synced `card-fixtures/MANIFEST.json`, picking up merged single-commit local SQLite landing for `conversation.send` with terminal `landing_failed` error reporting, expanded write-connection SQLite statement cache (while keeping notification-extension wake-fetch cache bounded), and the `ecdsa` `0.17.1` security update.
 

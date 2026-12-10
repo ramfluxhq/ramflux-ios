@@ -6,6 +6,8 @@ import Testing
 import RamfluxCore
 @testable import AppData
 
+private final class CapturedCode: Sendable { let value = Mutex<String?>(nil) }
+
 @Suite(.timeLimit(.minutes(1))) struct PairingRepositoryTests {
     static let operation = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
     static let token: JSONValue = .object([
@@ -145,7 +147,7 @@ import RamfluxCore
     @Test func joinSendsCanonicalBodyAndSuppliesSetupAccountCode() async throws {
         let canonical = #"{"invitation":{"body":{"capabilities":["message","sync"],"expires_at":1900000300,"node_key":"nk","request_id":"\#(Self.operation)"},"signature":"sig"},"recipient_token":"rt","schema":"ramflux.pairing.InviteToken.v2","version":2}"#
         guard case .success(let invitation) = PairingJoinInput.parse(canonical, now: Date(timeIntervalSince1970: 1_900_000_000)) else { Issue.record("parse failed"); return }
-        let capturedCode = Mutex<String?>(nil)
+        let capturedCode = CapturedCode()
         let transport = ProxyTransport(onAttendedSecret: { request, credentials in
             #expect(request.request.method == "device.pair.join")
             #expect(request.request.accountID == "acct-join-test")
@@ -156,7 +158,7 @@ import RamfluxCore
             Task.detached {
                 if let secret = await credentials(.setup) {
                     let value = try? secret.consume { String(decoding: $0, as: UTF8.self) }
-                    capturedCode.withLock { $0 = value }
+                    capturedCode.value.withLock { $0 = value }
                 }
                 sema.signal()
             }
@@ -169,7 +171,7 @@ import RamfluxCore
             Issue.record("join failed"); return
         }
         #expect(progress.phase == .sasPending && progress.canCompare)
-        #expect(capturedCode.withLock { $0 } == "482915")
+        #expect(capturedCode.value.withLock { $0 } == "482915")
         #expect(invitation.takeToken() == nil)
         #expect(submission.takeAccountCode() == nil)
     }

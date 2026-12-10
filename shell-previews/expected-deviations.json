@@ -2981,7 +2981,7 @@
     },
     "MOB-G01-zh-CN-light": {
       "status": "deviates",
-      "reason": "The app lists three rows the board does not have (通话, 账户, 开源声明); 通话 (call history) was added in the beta integration (2026-11-23), moving the other two down one row. The design header has an ellipsis action. The permissions icon is shield-check in the design and shield in the app; settings subtitle copy '账号' vs '账户'. The design's messages-tab badge '1' has no shell state field. Status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator differ from the design status bar. Re-reviewed after stacking the chat foundations (2026-11-23): the Agents tab label is drawn in the UI face (Noto Sans SC) instead of the design's Hanken Grotesk, because feature screens no longer force the Latin face on translatable text (audit 7.4 rule 8); the label is wider. Keeping a Latin face for this word needs a design or owner decision. The zh '更多' tab label sits about 1 pt higher than the design after the scalable Kit tab-label metrics; the shift is the same with or without the Latin face (checked with a capture that restored it).",
+      "reason": "The app lists three rows the board does not have (通话, 账户, 开源声明); 通话 (call history) was added in the beta integration (2026-11-23), moving the other two down one row. The design header has an ellipsis action. The permissions icon is shield-check in the design and shield in the app; settings subtitle copy '账号' vs '账户'. The design's messages-tab badge '1' has no shell state field. Status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator differ from the design status bar. Re-reviewed after stacking the chat foundations (2026-11-23): the Agents tab label is drawn in the UI face (Noto Sans SC) instead of the design's Hanken Grotesk, because feature screens no longer force the Latin face on translatable text (audit 7.4 rule 8); the label is wider. Keeping a Latin face for this word needs a design or owner decision. The zh '更多' tab label sits about 1 pt higher than the design after the scalable Kit tab-label metrics; the shift is the same with or without the Latin face (checked with a capture that restored it). Video calls update (2026-12-08): the calls row subtitle was extended to '通话记录与音视频通话', widening its text region by 14 pt.",
       "regions": [
         {
           "rect": [
@@ -3131,7 +3131,7 @@
           "rect": [
             70,
             563,
-            140,
+            154,
             44
           ]
         },
@@ -4207,7 +4207,7 @@
     },
     "MOB-S18-zh-CN-light": {
       "status": "deviates",
-      "reason": "Wave 2 pass 4: redrawn to the welcome board (wordmark, signature, two-line headline, 'this phone can be your primary device', pinned create / continue with an existing account / recover with recovery phrase). Residuals: 'Restore from a backup' (the new-install restore entry, not on the board) is a text button in the board's empty middle at y 403; the headline line spacing moves the explanation 3 pt down; the three footer buttons are within 1-3 pt. Common to every board: the status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator are the capture frame's, not the design's; the Kit button label face and size (shared with every other board) differ slightly from the design's 17 pt Noto Sans SC, so the pinned button region is listed.",
+      "reason": "Wave 2 pass 4: redrawn to the welcome board (wordmark, signature, two-line headline, 'this phone can be your primary device', pinned create / continue with an existing account / recover with recovery phrase). Residuals: 'Restore from a backup' (the new-install restore entry, not on the board) is a text button in the board's empty middle at y 403; the headline line spacing moves the explanation 3 pt down; the three footer buttons are within 1-3 pt. Common to every board: the status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator are the capture frame's, not the design's; the Kit button label face and size (shared with every other board) differ slightly from the design's 17 pt Noto Sans SC, so the pinned button region is listed. Device linking update (2026-12-07): added the secondary '关联现有账户' (device.pair.join) button above '关联已有账户', shifting the primary '创建账户' button up 60 pt into [13, 575, 367, 178].",
       "regions": [
         {
           "rect": [
@@ -4284,9 +4284,9 @@
         {
           "rect": [
             13,
-            635,
+            575,
             367,
-            118
+            178
           ]
         },
         {
