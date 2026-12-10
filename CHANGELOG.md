@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Xcode automatic signing fix (iOS `project.yml`):
+  - Changed Release `CODE_SIGN_IDENTITY[sdk=iphoneos*]` on `Ramflux` and `RamfluxNotificationService` from `Apple Distribution` to `Apple Development` so `CODE_SIGN_STYLE: Automatic` no longer fails with conflicting provisioning settings in Xcode (Xcode selects `Apple Distribution` automatically during Archive/Export).
+
 - CI fix (iOS `DevicePermissionPlatformTests`):
   - Updated `DevicePermissionPlatformTests` so snapshot verification checks real `AVAudioApplication.shared.recordPermission` status and tests `.unsupported` refusal on `.incomingCalls` instead of invoking `request(.microphone)` (which triggered a blocking OS microphone prompt on fresh CI simulators after microphone permission was enabled for 1:1 calls).
 
