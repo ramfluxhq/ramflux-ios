@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Live Public Beta endpoints (iOS `Packages/AppData`, `project.yml`):
+  - Updated `Packages/AppData/Sources/AppData/Resources/builtin-nodes.json` and `RepinB651Tests` to `https://node.ramflux.org` (`"Ramflux official node"`, operator pin `x_AtpDTRzkXMiGpcy7qdUQzFf_A1hDdSaatA4HTBwlc`).
+  - Updated `RAMFLUX_USERNAME_DIRECTORY_{URL,ID,PUBLIC_KEY,GENERATION}` defaults in `project.yml` (and regenerated `Ramflux.xcodeproj`) to `https://central.ramflux.org:59484` (`central.ramflux.org`, public key `sEP574F1CJ8KhfWo15eXFah7tOPxP3wU9Bx5mWzq4RI`, generation `1`).
+
 - Brand & app icons (iOS `App/Assets.xcassets/AppIcon.appiconset`, `project.yml`):
   - Added universal 1024×1024 opaque RGB iOS App Icons (Light, Dark, and Tinted appearances) built from the new Ramflux vector logo and wired `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` into `Ramflux.xcodeproj`.
 

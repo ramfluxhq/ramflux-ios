@@ -56,8 +56,8 @@ import RamfluxCore
         #expect(!unknown.message(locale: en).contains("tools"))
     }
     @Test func builtinNodesComeFromTheCheckedInFile() {
-        #expect(BuiltinNodes.bundled == [BuiltinNode(address: "https://vd2-rf.sylvode.org:8443", operatorPin: "MyS7G13m4mteXpSg4ch0F4Cf7vxTv2UgXOSL8NBdMHY", label: "Ramflux test node")])
-        let malformed = Data(#"{"version":1,"nodes":[{"address":"http://plain.example","operator_pin":"MyS7G13m4mteXpSg4ch0F4Cf7vxTv2UgXOSL8NBdMHY","label":"x"},{"address":"https://ok.example","operator_pin":"short","label":"y"}]}"#.utf8)
+        #expect(BuiltinNodes.bundled == [BuiltinNode(address: "https://node.ramflux.org", operatorPin: "x_AtpDTRzkXMiGpcy7qdUQzFf_A1hDdSaatA4HTBwlc", label: "Ramflux official node")])
+        let malformed = Data(#"{"version":1,"nodes":[{"address":"http://plain.example","operator_pin":"x_AtpDTRzkXMiGpcy7qdUQzFf_A1hDdSaatA4HTBwlc","label":"x"},{"address":"https://ok.example","operator_pin":"short","label":"y"}]}"#.utf8)
         #expect(BuiltinNodes.parse(malformed).isEmpty)
         #expect(BuiltinNodes.parse(Data(#"{"version":2,"nodes":[]}"#.utf8)).isEmpty)
     }
