@@ -134,8 +134,8 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         TARGETED_DEVICE_FAMILY: '1,2'
-        MARKETING_VERSION: '0.2.6'
-        CURRENT_PROJECT_VERSION: '8'
+        MARKETING_VERSION: '0.2.7'
+        CURRENT_PROJECT_VERSION: '9'
         # The username directory trust pin (public configuration; defaults to the public beta directory, overridable per build).
         RAMFLUX_USERNAME_DIRECTORY_URL: 'https://central.ramflux.org:59484'
         RAMFLUX_USERNAME_DIRECTORY_ID: 'central.ramflux.org'
@@ -194,8 +194,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Ramflux
         TARGETED_DEVICE_FAMILY: '1,2'
-        MARKETING_VERSION: '0.2.6'
-        CURRENT_PROJECT_VERSION: '8'
+        MARKETING_VERSION: '0.2.7'
+        CURRENT_PROJECT_VERSION: '9'
     info:
       path: build/NotificationService-Info.plist
       properties:

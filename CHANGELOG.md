@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Release `0.2.7` (build `9`) — Core pin bump to `f63c577c56cd` (`cas-pin/f63c577c56cd`) (iOS):
+  - Bumped `MARKETING_VERSION` to `0.2.7` and `CURRENT_PROJECT_VERSION` to `9` in `project.yml` (`Ramflux` and `RamfluxNotificationService`), pinned Core to `f63c577c56cd36dd152c29a6b0c08d021807cd1d` in `docs/sdk-contract.json`, and synced `card-fixtures/MANIFEST.json`.
+  - Fixed offline 1:1 DM message loss when the sender re-signs their device record more than 300 seconds after sending (such as pairing a new device or the ~12-hour automatic device record re-sign) before the recipient comes online.
+  - Release notes: Messages already lost on earlier versions cannot be recovered and must be resent by the sender. Upgrade all devices on the same account before pairing new devices or syncing history, as older devices syncing history will permanently skip affected messages.
+
 - Live Public Beta endpoints (iOS `Packages/AppData`, `project.yml`):
   - Updated `Packages/AppData/Sources/AppData/Resources/builtin-nodes.json` and `RepinB651Tests` to `https://node.ramflux.org` (`"Ramflux official node"`, operator pin `x_AtpDTRzkXMiGpcy7qdUQzFf_A1hDdSaatA4HTBwlc`).
   - Updated `RAMFLUX_USERNAME_DIRECTORY_{URL,ID,PUBLIC_KEY,GENERATION}` defaults in `project.yml` (and regenerated `Ramflux.xcodeproj`) to `https://central.ramflux.org:59484` (`central.ramflux.org`, public key `sEP574F1CJ8KhfWo15eXFah7tOPxP3wU9Bx5mWzq4RI`, generation `1`).
