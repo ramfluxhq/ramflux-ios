@@ -114,6 +114,30 @@
 	<string>Conectar a</string>
 	<key>onboarding.address.placeholder</key>
 	<string>node.example.org</string>
+	<key>onboarding.biometric.body</key>
+	<string>Ramflux genera un código de desbloqueo exclusivo de este dispositivo y lo guarda en el llavero por hardware.</string>
+	<key>onboarding.biometric.protectFaceID</key>
+	<string>Proteger con Face ID</string>
+	<key>onboarding.biometric.protectPrompt</key>
+	<string>Confirma para proteger tu cuenta de Ramflux en este dispositivo</string>
+	<key>onboarding.biometric.protectTouchID</key>
+	<string>Proteger con Touch ID</string>
+	<key>onboarding.biometric.titleFaceID</key>
+	<string>Proteger con Face ID</string>
+	<key>onboarding.biometric.titleTouchID</key>
+	<string>Proteger con Touch ID</string>
+	<key>onboarding.biometric.unlockFaceID</key>
+	<string>Desbloquear con Face ID</string>
+	<key>onboarding.biometric.unlockPrompt</key>
+	<string>Desbloquea tu cuenta de Ramflux</string>
+	<key>onboarding.biometric.unlockTouchID</key>
+	<string>Desbloquear con Touch ID</string>
+	<key>onboarding.biometric.useCode</key>
+	<string>Usar código de cuenta de 6 dígitos</string>
+	<key>onboarding.biometric.useFaceIDInstead</key>
+	<string>Usar Face ID en su lugar</string>
+	<key>onboarding.biometric.useTouchIDInstead</key>
+	<string>Usar Touch ID en su lugar</string>
 	<key>onboarding.brand.letter</key>
 	<string>R</string>
 	<key>onboarding.busy</key>
@@ -126,8 +150,18 @@
 	<string>Continuar</string>
 	<key>onboarding.complete.notConnected</key>
 	<string>La cuenta local está lista. La conexión de red aún no se ha confirmado.</string>
+	<key>onboarding.confirmPhrase.chipAccessibility</key>
+	<string>Opción de palabra %@</string>
+	<key>onboarding.confirmPhrase.chipsInstructions</key>
+	<string>Selecciona las palabras que corresponden a cada posición para verificar tu copia.</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>Ahora introduce las palabras de estas posiciones, en orden:</string>
+	<key>onboarding.confirmPhrase.mismatch</key>
+	<string>Una o más palabras no coinciden. Toca una casilla resaltada para cambiarla.</string>
+	<key>onboarding.confirmPhrase.slotEmpty</key>
+	<string>Toca una palabra abajo</string>
+	<key>onboarding.confirmPhrase.verify</key>
+	<string>Verificar y continuar</string>
 	<key>onboarding.confirmWords.singleTry</key>
 	<string>Tienes una sola oportunidad. Si una palabra no coincide, la configuración termina y tendrás que empezar de nuevo.</string>
 	<key>onboarding.connection.editAddress</key>
@@ -210,24 +244,48 @@
 	<string>Vista privada de la frase de recuperación</string>
 	<key>onboarding.phrase.erased</key>
 	<string>La frase completa se ha ocultado y su almacenamiento de visualización se ha borrado.</string>
+	<key>onboarding.phrase.gridTitle</key>
+	<string>Frase de recuperación de 24 palabras</string>
+	<key>onboarding.phrase.hide</key>
+	<string>Ocultar</string>
 	<key>onboarding.phrase.hideAndContinue</key>
 	<string>Ya lo he guardado. Ocultar y continuar</string>
 	<key>onboarding.phrase.hostRequired</key>
 	<string>Abre esta vista segura de la frase en la app de iOS.</string>
 	<key>onboarding.phrase.keepPrivate</key>
 	<string>Guarda estas palabras en privado y sin conexión. No se volverán a mostrar en esta configuración.</string>
+	<key>onboarding.phrase.saveICloud</key>
+	<string>Guardar en el llavero de iCloud</string>
+	<key>onboarding.phrase.saveICloud.prompt</key>
+	<string>Confirma para guardar tu frase de recuperación en el llavero de iCloud</string>
+	<key>onboarding.phrase.savedInKeychain</key>
+	<string>Frase de recuperación guardada en el llavero de iCloud.</string>
 	<key>onboarding.phrase.showOnce</key>
 	<string>Mostrar la frase de recuperación una vez</string>
+	<key>onboarding.phrase.tapToReveal</key>
+	<string>Toca para mostrar la frase de recuperación</string>
+	<key>onboarding.phrase.veilNote</key>
+	<string>Asegúrate de que nadie esté mirando tu pantalla.</string>
+	<key>onboarding.phrase.writtenDown</key>
+	<string>Ya la he anotado</string>
 	<key>onboarding.recover.accountID</key>
 	<string>ID de cuenta local existente</string>
 	<key>onboarding.recover.action</key>
 	<string>Recuperar</string>
 	<key>onboarding.recover.details</key>
 	<string>Detalles técnicos</string>
+	<key>onboarding.recover.enterManually</key>
+	<string>Introducir manualmente</string>
+	<key>onboarding.recover.fillICloud</key>
+	<string>Rellenar desde el llavero de iCloud</string>
+	<key>onboarding.recover.fillICloud.prompt</key>
+	<string>Confirma para cargar tu frase de recuperación desde el llavero de iCloud</string>
 	<key>onboarding.recover.fingerprintLabel</key>
 	<string>Huella de la cuenta</string>
 	<key>onboarding.recover.instructions</key>
 	<string>Para recuperar esta cuenta necesitas su frase de recuperación y su código de cuenta. Tras la recuperación, se eliminarán los demás dispositivos de la cuenta.</string>
+	<key>onboarding.recover.keychainLoaded</key>
+	<string>Frase de recuperación cargada desde el llavero de iCloud.</string>
 	<key>onboarding.recover.locked</key>
 	<string>Bloqueada</string>
 	<key>onboarding.recover.newInstall</key>

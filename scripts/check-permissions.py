@@ -5,7 +5,7 @@
 from pathlib import Path
 import plistlib
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED = {'NSMicrophoneUsageDescription', 'NSCameraUsageDescription', 'NSPhotoLibraryAddUsageDescription'}
+EXPECTED = {'NSMicrophoneUsageDescription', 'NSCameraUsageDescription', 'NSPhotoLibraryAddUsageDescription', 'NSFaceIDUsageDescription'}
 info = plistlib.loads((ROOT / 'build/App-Info.plist').read_bytes())
 assert {key for key in info if key.endswith('UsageDescription')} == EXPECTED, 'Unexpected privacy usage declaration'
 assert info.get('UIBackgroundModes') == ['remote-notification'], 'Unexpected background mode'
@@ -22,4 +22,4 @@ for name in ['App/Ramflux.entitlements', 'NotificationService/RamfluxNotificatio
     assert entitlements['keychain-access-groups'] == ['$(RAMFLUX_KEYCHAIN_GROUP)'], name + ': shared Keychain group missing'
     assert 'com.apple.developer.usernotifications.filtering' not in entitlements, name + ': filtering is added only once Apple grants it'
 assert 'NSLocalNetworkUsageDescription' not in info and 'NSBonjourServices' not in info
-print('PERMISSIONS_OK: three localized usage descriptions; add-only Photos; remote-notification only; extension and entitlement groups; no broad or unrelated grants')
+print('PERMISSIONS_OK: four localized usage descriptions; add-only Photos; Face ID; remote-notification only; extension and entitlement groups; no broad or unrelated grants')

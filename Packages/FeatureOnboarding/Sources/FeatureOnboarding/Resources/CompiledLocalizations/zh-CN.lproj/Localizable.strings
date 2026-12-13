@@ -114,6 +114,30 @@
 	<string>连接到</string>
 	<key>onboarding.address.placeholder</key>
 	<string>node.example.org</string>
+	<key>onboarding.biometric.body</key>
+	<string>Ramflux 会生成仅限本设备的随机解锁码并封装在硬件钥匙串中，方便你快捷安全地解锁。</string>
+	<key>onboarding.biometric.protectFaceID</key>
+	<string>使用面容 ID 保护</string>
+	<key>onboarding.biometric.protectPrompt</key>
+	<string>确认在此设备上保护你的 Ramflux 账号</string>
+	<key>onboarding.biometric.protectTouchID</key>
+	<string>使用触控 ID 保护</string>
+	<key>onboarding.biometric.titleFaceID</key>
+	<string>使用面容 ID 保护账号</string>
+	<key>onboarding.biometric.titleTouchID</key>
+	<string>使用触控 ID 保护账号</string>
+	<key>onboarding.biometric.unlockFaceID</key>
+	<string>使用面容 ID 解锁</string>
+	<key>onboarding.biometric.unlockPrompt</key>
+	<string>解锁你的 Ramflux 账号</string>
+	<key>onboarding.biometric.unlockTouchID</key>
+	<string>使用触控 ID 解锁</string>
+	<key>onboarding.biometric.useCode</key>
+	<string>使用 6 位账号密码</string>
+	<key>onboarding.biometric.useFaceIDInstead</key>
+	<string>改用面容 ID</string>
+	<key>onboarding.biometric.useTouchIDInstead</key>
+	<string>改用触控 ID</string>
 	<key>onboarding.brand.letter</key>
 	<string>R</string>
 	<key>onboarding.busy</key>
@@ -126,8 +150,18 @@
 	<string>继续</string>
 	<key>onboarding.complete.notConnected</key>
 	<string>本地账户已就绪。网络连接尚未确认。</string>
+	<key>onboarding.confirmPhrase.chipAccessibility</key>
+	<string>候选词 %@</string>
+	<key>onboarding.confirmPhrase.chipsInstructions</key>
+	<string>请按序号依次点选对应的恢复短语词以验证备份。</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>接下来，请按顺序输入恢复短语中以下位置的词：</string>
+	<key>onboarding.confirmPhrase.mismatch</key>
+	<string>部分词不匹配，请轻点高亮项重新选择。</string>
+	<key>onboarding.confirmPhrase.slotEmpty</key>
+	<string>点击下方词语</string>
+	<key>onboarding.confirmPhrase.verify</key>
+	<string>验证并继续</string>
 	<key>onboarding.confirmWords.singleTry</key>
 	<string>只有一次机会。如有词语不匹配，本次设置将结束，需要重新开始。</string>
 	<key>onboarding.connection.editAddress</key>
@@ -210,24 +244,48 @@
 	<string>私密恢复短语显示区域</string>
 	<key>onboarding.phrase.erased</key>
 	<string>完整恢复短语已隐藏，显示缓冲区已擦除。</string>
+	<key>onboarding.phrase.gridTitle</key>
+	<string>24 个恢复短语词</string>
+	<key>onboarding.phrase.hide</key>
+	<string>隐藏</string>
 	<key>onboarding.phrase.hideAndContinue</key>
 	<string>我已保存，隐藏并继续</string>
 	<key>onboarding.phrase.hostRequired</key>
 	<string>请在 iOS 应用中打开安全恢复短语显示界面。</string>
 	<key>onboarding.phrase.keepPrivate</key>
 	<string>请妥善保密并离线保存这些词。在本次设置中，它们只显示一次。</string>
+	<key>onboarding.phrase.saveICloud</key>
+	<string>保存到 iCloud 钥匙串</string>
+	<key>onboarding.phrase.saveICloud.prompt</key>
+	<string>确认将恢复短语保存到 iCloud 钥匙串</string>
+	<key>onboarding.phrase.savedInKeychain</key>
+	<string>恢复短语已保存到 iCloud 钥匙串。</string>
 	<key>onboarding.phrase.showOnce</key>
 	<string>显示恢复短语（仅一次）</string>
+	<key>onboarding.phrase.tapToReveal</key>
+	<string>轻点显示恢复短语</string>
+	<key>onboarding.phrase.veilNote</key>
+	<string>请确认周围无人注视你的屏幕。</string>
+	<key>onboarding.phrase.writtenDown</key>
+	<string>我已抄写备份</string>
 	<key>onboarding.recover.accountID</key>
 	<string>现有本地账户 ID</string>
 	<key>onboarding.recover.action</key>
 	<string>恢复</string>
 	<key>onboarding.recover.details</key>
 	<string>技术详情</string>
+	<key>onboarding.recover.enterManually</key>
+	<string>手动输入</string>
+	<key>onboarding.recover.fillICloud</key>
+	<string>从 iCloud 钥匙串填充</string>
+	<key>onboarding.recover.fillICloud.prompt</key>
+	<string>确认从 iCloud 钥匙串读取恢复短语</string>
 	<key>onboarding.recover.fingerprintLabel</key>
 	<string>账户指纹</string>
 	<key>onboarding.recover.instructions</key>
 	<string>恢复此账户需要它的恢复短语和账户码。恢复后，此账户的其他设备将被移除。</string>
+	<key>onboarding.recover.keychainLoaded</key>
+	<string>已从 iCloud 钥匙串加载恢复短语。</string>
 	<key>onboarding.recover.locked</key>
 	<string>已锁定</string>
 	<key>onboarding.recover.newInstall</key>

@@ -9247,6 +9247,252 @@
           }
         }
       }
+    },
+    "credential.error.cancelled": {
+      "comment": "Shown if a biometric or Keychain operation was cancelled by the user.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentication was cancelled."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消验证。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消驗證。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証がキャンセルされました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인증이 취소되었습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se canceló la autenticación."
+          }
+        }
+      }
+    },
+    "credential.error.notAvailable": {
+      "comment": "Shown when Face ID, Touch ID, or system credential storage is not available on this device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biometrics or system credential storage is not available on this device."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备不支持生物识别或系统凭据存储。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置不支援生物辨識或系統憑證儲存。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスでは生体認証またはシステム認証情報ストレージを利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서는 생체 인증 또는 시스템 자격 증명 저장소를 사용할 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La biometría o el almacenamiento de credenciales del sistema no están disponibles en este dispositivo."
+          }
+        }
+      }
+    },
+    "credential.error.notFound": {
+      "comment": "Shown when no saved recovery phrase or biometric unlock credential was found in Keychain.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saved credential was found in Keychain."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在钥匙串中找到已保存的凭据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在鑰匙圈中找到已儲存的憑證。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーチェーンに保存された認証情報が見つかりませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키체인에서 저장된 자격 증명을 찾을 수 없습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ninguna credencial guardada en el llavero."
+          }
+        }
+      }
+    },
+    "credential.error.saveFailed": {
+      "comment": "Shown when saving a recovery phrase or biometric unlock credential to Keychain fails.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save to Keychain. Please try again or write down your phrase."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存到钥匙串。请重试或手动抄写恢复短语。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存到鑰匙圈。請重試或手動抄寫恢復短語。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーチェーンに保存できませんでした。もう一度試すか、リカバリーフレーズを書き留めてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키체인에 저장할 수 없습니다. 다시 시도하거나 복구 문구를 직접 적어 두세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar en el llavero. Inténtalo de nuevo o anota tu frase."
+          }
+        }
+      }
+    },
+    "credential.error.loadFailed": {
+      "comment": "Shown when loading a saved recovery phrase or unlock credential from Keychain fails.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read from Keychain. Please enter it manually."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法从钥匙串读取。请手动输入。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法從鑰匙圈讀取。請手動輸入。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーチェーンから読み込めませんでした。手動で入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키체인에서 읽을 수 없습니다. 직접 입력해 주세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer del llavero. Introdúcelo manualmente."
+          }
+        }
+      }
+    },
+    "credential.error.authenticationFailed": {
+      "comment": "Shown when Face ID or Touch ID verification fails.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biometric authentication did not succeed. Please try again."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生物识别验证失败，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生物辨識驗證失敗，請重試。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生体認証に失敗しました。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생체 인증에 실패했습니다. 다시 시도해 주세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La autenticación biométrica no tuvo éxito. Inténtalo de nuevo."
+          }
+        }
+      }
     }
   }
 }

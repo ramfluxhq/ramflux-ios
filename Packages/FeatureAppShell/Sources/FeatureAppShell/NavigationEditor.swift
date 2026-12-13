@@ -126,7 +126,6 @@ public struct NavigationEditorScreen: View {
         case "groups": AppTab.groups.title(locale: locale)
         case "agents": AppTab.agents.title(locale: locale)
         case "contacts": copy("common.nav.contacts")
-        case "tasks": copy("common.nav.tasks")
         default: AppTab.messages.title(locale: locale)
         }
     }

@@ -142,6 +142,18 @@
 	<string>첨부 파일</string>
 	<key>conversations.unavailable.search</key>
 	<string>로컬 메시지 검색은 아직 사용할 수 없습니다.</string>
+	<key>credential.error.authenticationFailed</key>
+	<string>생체 인증에 실패했습니다. 다시 시도해 주세요.</string>
+	<key>credential.error.cancelled</key>
+	<string>인증이 취소되었습니다.</string>
+	<key>credential.error.loadFailed</key>
+	<string>키체인에서 읽을 수 없습니다. 직접 입력해 주세요.</string>
+	<key>credential.error.notAvailable</key>
+	<string>이 기기에서는 생체 인증 또는 시스템 자격 증명 저장소를 사용할 수 없습니다.</string>
+	<key>credential.error.notFound</key>
+	<string>키체인에서 저장된 자격 증명을 찾을 수 없습니다.</string>
+	<key>credential.error.saveFailed</key>
+	<string>키체인에 저장할 수 없습니다. 다시 시도하거나 복구 문구를 직접 적어 두세요.</string>
 	<key>failure.busy.message</key>
 	<string>다른 작업이 아직 실행 중입니다. 잠시 후 다시 시도하세요.</string>
 	<key>failure.busy.title</key>

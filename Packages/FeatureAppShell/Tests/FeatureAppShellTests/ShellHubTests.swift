@@ -9,7 +9,7 @@ import AppData
 struct ShellHubTests {
     @Test func moreHubKeepsTheDesignedRowsThenCallsAccountsAndNotices() {
         #expect(MoreHub.items() == [
-            .route(.contacts), .route(.tasks), .route(.permissions), .route(.settings),
+            .route(.contacts), .route(.settings),
             .navigation, .route(.calls(nil)), .accounts, .route(.notices),
         ])
         for item in MoreHub.items() {
@@ -30,15 +30,16 @@ struct ShellHubTests {
     @Test func shortcutsMatchTheAndroidEditorRules() {
         #expect(ShellShortcuts.hide("", id: "messages") == "")
         #expect(ShellShortcuts.hide("", id: "contacts") == "contacts")
-        #expect(ShellShortcuts.hide("tasks", id: "contacts") == "contacts-tasks")
-        #expect(ShellShortcuts.reveal("contacts-tasks") == "tasks")
+        #expect(ShellShortcuts.reveal("contacts") == "")
         #expect(ShellShortcuts.reveal("") == "")
+        let moved = ShellShortcuts.move(ShellShortcuts.defaultOrder, hidden: "", index: 3, delta: -1)
+        #expect(moved == "messages-groups-contacts-agents")
+        #expect(ShellShortcuts.moreIds(order: moved, hidden: "") == ["contacts"])
         let hidden = ShellShortcuts.hide("", id: "contacts")
-        let moved = ShellShortcuts.move(ShellShortcuts.defaultOrder, hidden: hidden, index: 3, delta: -1)
-        #expect(moved == "messages-groups-tasks-contacts-agents")
-        #expect(ShellShortcuts.moreIds(order: moved, hidden: hidden) == ["tasks"])
+        #expect(ShellShortcuts.moreIds(order: moved, hidden: hidden).isEmpty)
         #expect(ShellShortcuts.move(ShellShortcuts.defaultOrder, hidden: "", index: 0, delta: -1) == ShellShortcuts.defaultOrder)
-        #expect(ShellShortcuts.move(ShellShortcuts.defaultOrder, hidden: "", index: 4, delta: 1) == ShellShortcuts.defaultOrder)
-        #expect(MoreHub.items(order: moved, hidden: hidden).first == .route(.tasks))
+        #expect(ShellShortcuts.move(ShellShortcuts.defaultOrder, hidden: "", index: 3, delta: 1) == ShellShortcuts.defaultOrder)
+        #expect(MoreHub.items(order: moved, hidden: "").first == .route(.contacts))
+        #expect(MoreHub.items(order: moved, hidden: hidden).first == .route(.settings))
     }
 }

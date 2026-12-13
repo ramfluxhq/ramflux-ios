@@ -142,6 +142,18 @@
 	<string>Attachment</string>
 	<key>conversations.unavailable.search</key>
 	<string>Local message search is not available yet.</string>
+	<key>credential.error.authenticationFailed</key>
+	<string>Biometric authentication did not succeed. Please try again.</string>
+	<key>credential.error.cancelled</key>
+	<string>Authentication was cancelled.</string>
+	<key>credential.error.loadFailed</key>
+	<string>Could not read from Keychain. Please enter it manually.</string>
+	<key>credential.error.notAvailable</key>
+	<string>Biometrics or system credential storage is not available on this device.</string>
+	<key>credential.error.notFound</key>
+	<string>No saved credential was found in Keychain.</string>
+	<key>credential.error.saveFailed</key>
+	<string>Could not save to Keychain. Please try again or write down your phrase.</string>
 	<key>failure.busy.message</key>
 	<string>Another operation is still running. Try again in a moment.</string>
 	<key>failure.busy.title</key>

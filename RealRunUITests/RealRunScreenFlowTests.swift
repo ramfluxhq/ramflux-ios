@@ -100,24 +100,6 @@ final class RealRunScreenFlowTests: RealRunTestCase {
         }
     }
 
-    func test13_tasksListEmpty() {
-        flow("09-tasks") {
-            try ensureShell()
-            try openMore()
-            try tap(element("more-tasks"), "Tasks in More")
-            // Tasks are listed per conversation: choose the direct conversation with alice when offered.
-            if text(containing: "Tasks belong to a conversation").waitForExistence(timeout: 10),
-               let conversation = RunSecrets.aliceConversation {
-                // Direct rows are titled with the contact's name now, no longer with the dm id.
-                let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR identifier == %@ OR label CONTAINS %@", conversation, conversation, config.alice.displayName)).firstMatch
-                if row.waitForExistence(timeout: 10) { row.tap() }
-            }
-            guard text(containing: "No records in this context").waitForExistence(timeout: 30) else { throw FlowStop.fail("tasks list did not show its empty state: \(visibleFailure())") }
-            snap("09-tasks")
-            return "Tasks loads and shows the empty state"
-        }
-    }
-
     func test14_callsHonestUnavailable() {
         flow("12-calls") {
             try ensureShell()

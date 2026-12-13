@@ -142,6 +142,18 @@
 	<string>附件</string>
 	<key>conversations.unavailable.search</key>
 	<string>目前尚不支援本機訊息搜尋。</string>
+	<key>credential.error.authenticationFailed</key>
+	<string>生物辨識驗證失敗，請重試。</string>
+	<key>credential.error.cancelled</key>
+	<string>已取消驗證。</string>
+	<key>credential.error.loadFailed</key>
+	<string>無法從鑰匙圈讀取。請手動輸入。</string>
+	<key>credential.error.notAvailable</key>
+	<string>此裝置不支援生物辨識或系統憑證儲存。</string>
+	<key>credential.error.notFound</key>
+	<string>未在鑰匙圈中找到已儲存的憑證。</string>
+	<key>credential.error.saveFailed</key>
+	<string>無法儲存到鑰匙圈。請重試或手動抄寫恢復短語。</string>
 	<key>failure.busy.message</key>
 	<string>另一項操作仍在進行中。請稍後再試。</string>
 	<key>failure.busy.title</key>

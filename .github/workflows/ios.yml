@@ -54,7 +54,6 @@ jobs:
           swift test --package-path Packages/FeatureMlsGroups
           swift test --package-path Packages/FeatureCalls
           swift test --package-path Packages/FeatureAgents
-          swift test --package-path Packages/FeatureTasks
           swift test --package-path Packages/FeaturePermissions
           swift test --package-path Packages/FeatureDelivery
           swift test --package-path Packages/Push

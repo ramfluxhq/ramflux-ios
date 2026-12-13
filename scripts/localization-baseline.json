@@ -141,31 +141,6 @@
     "Packages/FeatureSettings/Sources/FeatureSettings/Resources/Localizable.xcstrings": [
       "settings.pending",
       "settings.systemPermissions"
-    ],
-    "Packages/FeatureTasks/Sources/FeatureTasks/Resources/Localizable.xcstrings": [
-      "tasks.accept",
-      "tasks.cancel",
-      "tasks.context",
-      "tasks.conversations",
-      "tasks.create",
-      "tasks.decline",
-      "tasks.empty",
-      "tasks.intervention",
-      "tasks.noAuthority",
-      "tasks.operationBoundary",
-      "tasks.pendingItems",
-      "tasks.permissions",
-      "tasks.reason.intervention_closed",
-      "tasks.reason.invalid_decision",
-      "tasks.reason.retry_exhausted",
-      "tasks.reason.submit_conflict",
-      "tasks.reason.transport_unavailable",
-      "tasks.refresh",
-      "tasks.review",
-      "tasks.stale",
-      "tasks.submitted",
-      "tasks.title",
-      "tasks.waiting"
     ]
   },
   "assembly": []

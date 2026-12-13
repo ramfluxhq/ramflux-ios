@@ -11,16 +11,67 @@ public struct RecoveryPhraseView: UIViewRepresentable {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     public let display: RecoveryDisplay
+    public init(display: RecoveryDisplay) { self.display = display }
     public func makeUIView(context: Context) -> RecoveryGlyphView { RecoveryGlyphView(display: display) }
-    public func updateUIView(_ view: RecoveryGlyphView, context: Context) { view.present(display: display, label: FeatureOnboardingStrings.text("onboarding.phrase.accessibility", locale: locale), ink: UIColor(theme.text), fontName: DesignFonts.face(for: theme.font_mono), pointSize: UIFontMetrics(forTextStyle: .body).scaledValue(for: theme.size_mobile_body)) }
+    public func updateUIView(_ view: RecoveryGlyphView, context: Context) {
+        let fontName = DesignFonts.face(for: theme.font_mono)
+        let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: theme.size_body)
+        view.present(
+            display: display,
+            label: FeatureOnboardingStrings.text("onboarding.phrase.accessibility", locale: locale),
+            ink: UIColor(theme.text),
+            secondaryInk: UIColor(theme.secondary),
+            cellFill: UIColor(theme.surface),
+            cellBorder: UIColor(theme.line),
+            fontName: fontName,
+            pointSize: size
+        )
+    }
     public func sizeThatFits(_ proposal: ProposedViewSize, uiView: RecoveryGlyphView, context: Context) -> CGSize? {
         let width = proposal.width ?? 320
-        let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: theme.size_mobile_body)
-        let columns = width >= size * 20 ? 2 : 1
-        let font = CTFontCreateWithName(DesignFonts.face(for: theme.font_mono) as CFString, size, nil)
-        let lineHeight = CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font) + size * 0.6
-        return CGSize(width: width, height: CGFloat(24 / columns) * lineHeight + size)
+        let fontName = DesignFonts.face(for: theme.font_mono)
+        let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: theme.size_body)
+        let metrics = RecoveryGlyphView.layoutMetrics(width: width, fontName: fontName, pointSize: size)
+        return CGSize(width: width, height: metrics.totalHeight)
     }
-    public static func dismantleUIView(_ view: RecoveryGlyphView, coordinator: ()) { view.display = nil; view.accessibilityValue = nil; view.setNeedsDisplay() }
+    public static func dismantleUIView(_ view: RecoveryGlyphView, coordinator: ()) {
+        view.display = nil
+        view.accessibilityValue = nil
+        view.setNeedsDisplay()
+    }
+}
+
+/// SwiftUI wrapper for drawing a single shuffled word chip directly from `SecureRecoverySlot`.
+public struct WordChipGlyphView: UIViewRepresentable {
+    @Environment(\.rfTheme) private var theme
+    public let slot: SecureRecoverySlot
+    public let chipIndex: Int
+    public let dimmed: Bool
+    public init(slot: SecureRecoverySlot, chipIndex: Int, dimmed: Bool = false) {
+        self.slot = slot
+        self.chipIndex = chipIndex
+        self.dimmed = dimmed
+    }
+    public func makeUIView(context: Context) -> WordChipGlyphUIView { WordChipGlyphUIView() }
+    public func updateUIView(_ view: WordChipGlyphUIView, context: Context) {
+        let fontName = DesignFonts.face(for: theme.font_mono)
+        let size = UIFontMetrics(forTextStyle: .callout).scaledValue(for: theme.size_body)
+        view.configure(
+            slot: slot,
+            chipIndex: chipIndex,
+            ink: UIColor(dimmed ? theme.secondary : theme.text),
+            fontName: fontName,
+            pointSize: size
+        )
+    }
+    public func sizeThatFits(_ proposal: ProposedViewSize, uiView: WordChipGlyphUIView, context: Context) -> CGSize? {
+        let width = proposal.width ?? 96
+        let size = UIFontMetrics(forTextStyle: .callout).scaledValue(for: theme.size_body)
+        return CGSize(width: width, height: max(24, ceil(size * 1.45)))
+    }
+    public static func dismantleUIView(_ view: WordChipGlyphUIView, coordinator: ()) {
+        view.slot = nil
+        view.setNeedsDisplay()
+    }
 }
 #endif

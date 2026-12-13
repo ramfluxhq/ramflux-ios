@@ -12,8 +12,6 @@ public enum MoreHubItem: Equatable, Sendable {
     public var titleKey: String {
         switch self {
         case .route(.contacts): "common.nav.contacts"
-        case .route(.tasks): "common.nav.tasks"
-        case .route(.permissions): "common.perm.title"
         case .route(.settings): "common.nav.settings"
         case .route(.notices): "shell.notices.title"
         case .route(.calls): "shell.more.calls"
@@ -26,8 +24,6 @@ public enum MoreHubItem: Equatable, Sendable {
     public var previewKey: String {
         switch self {
         case .route(.contacts): "settings.more.hub.contacts.preview"
-        case .route(.tasks): "settings.more.hub.tasks.preview"
-        case .route(.permissions): "settings.more.hub.access.preview"
         case .route(.settings): "settings.more.hub.settings.preview"
         case .route(.notices): "shell.notices.preview"
         case .route(.calls): "shell.more.calls.preview"
@@ -40,8 +36,6 @@ public enum MoreHubItem: Equatable, Sendable {
     var icon: String {
         switch self {
         case .route(.contacts): "contact"
-        case .route(.tasks): "clipboard-list"
-        case .route(.permissions): "shield"
         case .route(.settings): "settings"
         case .route(.notices): "file-text"
         case .route(.calls): "phone"
@@ -65,11 +59,11 @@ public enum MoreHub {
     /// Designed G01 rows, then call history, the account picker and the font notices.
     /// Call history, the account picker and notices have no board yet.
     public static func items(order: String = ShellShortcuts.defaultOrder, hidden: String = "") -> [MoreHubItem] {
-        let shortcuts: [MoreHubItem] = ShellShortcuts.moreIds(order: order, hidden: hidden).map { id in
-            id == "tasks" ? .route(.tasks) : .route(.contacts)
+        let shortcuts: [MoreHubItem] = ShellShortcuts.moreIds(order: order, hidden: hidden).map { _ in
+            .route(.contacts)
         }
         return shortcuts + [
-            .route(.permissions), .route(.settings), .navigation, .route(.calls(nil)), .accounts, .route(.notices),
+            .route(.settings), .navigation, .route(.calls(nil)), .accounts, .route(.notices),
         ]
     }
 }

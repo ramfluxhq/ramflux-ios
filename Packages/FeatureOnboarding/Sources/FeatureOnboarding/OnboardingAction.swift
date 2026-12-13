@@ -5,6 +5,13 @@ public enum OnboardingAction: Equatable, Sendable, CustomStringConvertible, Cust
     case appeared, disappeared, conceal, cancel, expired
     case create, recover, restoreBackup, link, customNode, nameChanged(String), addressChanged(String), recoveryAccountChanged(String), nodeSelected(String), expectedNodeKeyChanged(String)
     case checkAddress, inspectOrigin, reviewNodeKey, saveNode, trustNode, continueTrusted, setDefault, beginCreation, showPhrase, hidePhrase, beginRecovery
+    /// Reveal/hide the privacy veil on `.savePhrase`, or back up to iCloud Keychain (Route B).
+    case revealPhrase, concealPhrase, savePhraseToKeychain(prompt: String)
+    /// Interactive shuffled word-chip verification on `.confirmPhrase` (imToken-style).
+    case selectChip(Int), clearChallengeSlot(Int), verifyPhraseChips
+    /// Hardware biometric local unlock setup/unlock (Route A) and iCloud Keychain recovery fill (Route B).
+    case protectWithBiometrics(prompt: String), chooseManualAccountCode(Bool), unlockSavedWithBiometrics(prompt: String)
+    case loadRecoveryFromKeychain(prompt: String), clearKeychainRecoveryPhrase
     case unlockExisting, continueUnlock, submit(SensitiveSubmission), done
     /// Get started (MOB-S02) continues to the account choice (MOB-S18).
     case getStarted

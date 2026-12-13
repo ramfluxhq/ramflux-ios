@@ -142,6 +142,18 @@
 	<string>添付ファイル</string>
 	<key>conversations.unavailable.search</key>
 	<string>ローカルメッセージ検索はまだ利用できません。</string>
+	<key>credential.error.authenticationFailed</key>
+	<string>生体認証に失敗しました。もう一度お試しください。</string>
+	<key>credential.error.cancelled</key>
+	<string>認証がキャンセルされました。</string>
+	<key>credential.error.loadFailed</key>
+	<string>キーチェーンから読み込めませんでした。手動で入力してください。</string>
+	<key>credential.error.notAvailable</key>
+	<string>このデバイスでは生体認証またはシステム認証情報ストレージを利用できません。</string>
+	<key>credential.error.notFound</key>
+	<string>キーチェーンに保存された認証情報が見つかりませんでした。</string>
+	<key>credential.error.saveFailed</key>
+	<string>キーチェーンに保存できませんでした。もう一度試すか、リカバリーフレーズを書き留めてください。</string>
 	<key>failure.busy.message</key>
 	<string>別の操作が実行中です。しばらくしてからもう一度お試しください。</string>
 	<key>failure.busy.title</key>

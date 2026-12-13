@@ -142,6 +142,18 @@
 	<string>附件</string>
 	<key>conversations.unavailable.search</key>
 	<string>暂不支持本地消息搜索。</string>
+	<key>credential.error.authenticationFailed</key>
+	<string>生物识别验证失败，请重试。</string>
+	<key>credential.error.cancelled</key>
+	<string>已取消验证。</string>
+	<key>credential.error.loadFailed</key>
+	<string>无法从钥匙串读取。请手动输入。</string>
+	<key>credential.error.notAvailable</key>
+	<string>此设备不支持生物识别或系统凭据存储。</string>
+	<key>credential.error.notFound</key>
+	<string>未在钥匙串中找到已保存的凭据。</string>
+	<key>credential.error.saveFailed</key>
+	<string>无法保存到钥匙串。请重试或手动抄写恢复短语。</string>
 	<key>failure.busy.message</key>
 	<string>另一项操作仍在进行。请稍后重试。</string>
 	<key>failure.busy.title</key>

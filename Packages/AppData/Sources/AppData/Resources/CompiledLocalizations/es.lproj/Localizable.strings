@@ -142,6 +142,18 @@
 	<string>Archivo adjunto</string>
 	<key>conversations.unavailable.search</key>
 	<string>La búsqueda local de mensajes todavía no está disponible.</string>
+	<key>credential.error.authenticationFailed</key>
+	<string>La autenticación biométrica no tuvo éxito. Inténtalo de nuevo.</string>
+	<key>credential.error.cancelled</key>
+	<string>Se canceló la autenticación.</string>
+	<key>credential.error.loadFailed</key>
+	<string>No se pudo leer del llavero. Introdúcelo manualmente.</string>
+	<key>credential.error.notAvailable</key>
+	<string>La biometría o el almacenamiento de credenciales del sistema no están disponibles en este dispositivo.</string>
+	<key>credential.error.notFound</key>
+	<string>No se encontró ninguna credencial guardada en el llavero.</string>
+	<key>credential.error.saveFailed</key>
+	<string>No se pudo guardar en el llavero. Inténtalo de nuevo o anota tu frase.</string>
 	<key>failure.busy.message</key>
 	<string>Otra operación sigue en curso. Inténtalo de nuevo en un momento.</string>
 	<key>failure.busy.title</key>

@@ -114,6 +114,30 @@
 	<string>接続先</string>
 	<key>onboarding.address.placeholder</key>
 	<string>node.example.org</string>
+	<key>onboarding.biometric.body</key>
+	<string>Ramflux はこのデバイス専用のロック解除コードを生成し、ハードウェアキーチェーンに安全に保管します。</string>
+	<key>onboarding.biometric.protectFaceID</key>
+	<string>Face ID で保護する</string>
+	<key>onboarding.biometric.protectPrompt</key>
+	<string>このデバイスで Ramflux アカウントを保護するため確認してください</string>
+	<key>onboarding.biometric.protectTouchID</key>
+	<string>Touch ID で保護する</string>
+	<key>onboarding.biometric.titleFaceID</key>
+	<string>Face ID で保護</string>
+	<key>onboarding.biometric.titleTouchID</key>
+	<string>Touch ID で保護</string>
+	<key>onboarding.biometric.unlockFaceID</key>
+	<string>Face ID でロック解除</string>
+	<key>onboarding.biometric.unlockPrompt</key>
+	<string>Ramflux アカウントのロックを解除</string>
+	<key>onboarding.biometric.unlockTouchID</key>
+	<string>Touch ID でロック解除</string>
+	<key>onboarding.biometric.useCode</key>
+	<string>6桁のアカウントコードを使う</string>
+	<key>onboarding.biometric.useFaceIDInstead</key>
+	<string>代わりに Face ID を使う</string>
+	<key>onboarding.biometric.useTouchIDInstead</key>
+	<string>代わりに Touch ID を使う</string>
 	<key>onboarding.brand.letter</key>
 	<string>R</string>
 	<key>onboarding.busy</key>
@@ -126,8 +150,18 @@
 	<string>続ける</string>
 	<key>onboarding.complete.notConnected</key>
 	<string>ローカルアカウントの準備ができました。ネットワーク接続は確認されていません。</string>
+	<key>onboarding.confirmPhrase.chipAccessibility</key>
+	<string>候補ワード %@</string>
+	<key>onboarding.confirmPhrase.chipsInstructions</key>
+	<string>バックアップを確認するため、各番号に一致する単語を選択してください。</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>次に、これらの位置の単語を順番に入力してください:</string>
+	<key>onboarding.confirmPhrase.mismatch</key>
+	<string>一致しない単語があります。強調表示された項目をタップして選び直してください。</string>
+	<key>onboarding.confirmPhrase.slotEmpty</key>
+	<string>下の単語をタップ</string>
+	<key>onboarding.confirmPhrase.verify</key>
+	<string>確認して続ける</string>
 	<key>onboarding.confirmWords.singleTry</key>
 	<string>確認のチャンスは1回だけです。単語が一致しない場合、この設定は終了し、最初からやり直す必要があります。</string>
 	<key>onboarding.connection.editAddress</key>
@@ -210,24 +244,48 @@
 	<string>復旧フレーズの非公開表示</string>
 	<key>onboarding.phrase.erased</key>
 	<string>フレーズ全体を非表示にし、表示用のメモリを消去しました。</string>
+	<key>onboarding.phrase.gridTitle</key>
+	<string>24語のリカバリーフレーズ</string>
+	<key>onboarding.phrase.hide</key>
+	<string>非表示</string>
 	<key>onboarding.phrase.hideAndContinue</key>
 	<string>保存しました。非表示にして続ける</string>
 	<key>onboarding.phrase.hostRequired</key>
 	<string>iOS アプリで、このセキュアなフレーズ表示を開いてください。</string>
 	<key>onboarding.phrase.keepPrivate</key>
 	<string>これらの単語は他の人に見せず、オフラインで保管してください。この設定中は再表示できません。</string>
+	<key>onboarding.phrase.saveICloud</key>
+	<string>iCloud キーチェーンに保存</string>
+	<key>onboarding.phrase.saveICloud.prompt</key>
+	<string>リカバリーフレーズを iCloud キーチェーンに保存するため確認してください</string>
+	<key>onboarding.phrase.savedInKeychain</key>
+	<string>リカバリーフレーズを iCloud キーチェーンに保存しました。</string>
 	<key>onboarding.phrase.showOnce</key>
 	<string>復旧フレーズを一度だけ表示</string>
+	<key>onboarding.phrase.tapToReveal</key>
+	<string>タップしてリカバリーフレーズを表示</string>
+	<key>onboarding.phrase.veilNote</key>
+	<string>画面を覗き見られていないことを確認してください。</string>
+	<key>onboarding.phrase.writtenDown</key>
+	<string>書き留めました</string>
 	<key>onboarding.recover.accountID</key>
 	<string>既存のローカルアカウント ID</string>
 	<key>onboarding.recover.action</key>
 	<string>復旧</string>
 	<key>onboarding.recover.details</key>
 	<string>技術的な詳細</string>
+	<key>onboarding.recover.enterManually</key>
+	<string>手動で入力</string>
+	<key>onboarding.recover.fillICloud</key>
+	<string>iCloud キーチェーンから入力</string>
+	<key>onboarding.recover.fillICloud.prompt</key>
+	<string>iCloud キーチェーンからリカバリーフレーズを読み込むため確認してください</string>
 	<key>onboarding.recover.fingerprintLabel</key>
 	<string>アカウントのフィンガープリント</string>
 	<key>onboarding.recover.instructions</key>
 	<string>このアカウントを復旧するには、復旧フレーズとアカウントコードが必要です。復旧後、このアカウントの他のデバイスは削除されます。</string>
+	<key>onboarding.recover.keychainLoaded</key>
+	<string>iCloud キーチェーンからリカバリーフレーズを読み込みました。</string>
 	<key>onboarding.recover.locked</key>
 	<string>ロック中</string>
 	<key>onboarding.recover.newInstall</key>

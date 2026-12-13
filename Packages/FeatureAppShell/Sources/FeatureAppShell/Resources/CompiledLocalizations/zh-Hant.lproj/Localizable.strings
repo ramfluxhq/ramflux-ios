@@ -56,6 +56,8 @@
 	<string>帳號</string>
 	<key>shell.accounts.yours</key>
 	<string>你的帳號</string>
+	<key>shell.appLock.biometricPrompt</key>
+	<string>解鎖你的 Ramflux 帳號</string>
 	<key>shell.appLock.code</key>
 	<string>帳號代碼</string>
 	<key>shell.appLock.dismiss</key>
@@ -86,6 +88,10 @@
 	<string>使用復原詞組復原</string>
 	<key>shell.appLock.unlock</key>
 	<string>解鎖</string>
+	<key>shell.appLock.unlockFaceID</key>
+	<string>使用 Face ID 解鎖</string>
+	<key>shell.appLock.unlockTouchID</key>
+	<string>使用 Touch ID 解鎖</string>
 	<key>shell.appLock.wait</key>
 	<string>嘗試次數過多。請在 %@ 後再試。</string>
 	<key>shell.appLock.wrongCode</key>

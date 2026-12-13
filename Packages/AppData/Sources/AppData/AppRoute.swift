@@ -21,7 +21,7 @@ public enum AppRoute: Hashable, Sendable {
     case videoCall(String)
     /// Media storage of the active account on this device.
     case mediaStorage
-    case permissions, tasks, linkDevice, pairDevice, recoverAccount, onboarding, notices, shellNavigation
+    case permissions, linkDevice, pairDevice, recoverAccount, onboarding, notices, shellNavigation
     /// Unlock of an account this device knows (created or restored here) that the SDK has not opened.
     case unlockAccount(String)
     /// The recovery ceremony for an account restored from a backup on this device whose networking is pending, bound to it.

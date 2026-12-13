@@ -28,17 +28,22 @@ import RFDesign
     public private(set) var removalAcknowledged = false
     public private(set) var removing = false
     public private(set) var removalFailure: AppFailure?
+    /// True when this device holds a hardware-biometric unlock secret for `accountID`.
+    public private(set) var biometricAvailable = false
     private var waitTimer: Task<Void, Never>?
     private let repository: any OnboardingRepository
     private let settings: any SettingsRepository
+    private let credentials: any SystemCredentialStoring
     let accountID: String
     private let onUnlocked: @MainActor () -> Void
     private let onRestore: @MainActor () -> Void
     private let onRemoved: @MainActor () -> Void
-    public init(repository: any OnboardingRepository, settings: any SettingsRepository, account: String, record: AccountRecord? = nil,
+    public init(repository: any OnboardingRepository, settings: any SettingsRepository, credentials: any SystemCredentialStoring = UnavailableSystemCredentialStore(), account: String, record: AccountRecord? = nil,
                 onUnlocked: @escaping @MainActor () -> Void, onRestore: @escaping @MainActor () -> Void, onRemoved: @escaping @MainActor () -> Void = {}) {
-        self.repository = repository; self.settings = settings; self.accountID = account; self.account = record; self.onUnlocked = onUnlocked; self.onRestore = onRestore; self.onRemoved = onRemoved
+        self.repository = repository; self.settings = settings; self.credentials = credentials; self.accountID = account; self.account = record; self.onUnlocked = onUnlocked; self.onRestore = onRestore; self.onRemoved = onRemoved
+        self.biometricAvailable = credentials.hasBiometricUnlock(accountID: account)
     }
+    public var biometricKind: BiometricKind { credentials.biometricKind }
     public var waiting: Bool { waitUntil != nil }
     /// The account row every state of the page draws: the display name (or "Account" while the core withholds it) and
     /// the short id line, which tells two locked accounts apart. Never the full id.
@@ -61,6 +66,36 @@ import RFDesign
             }
         }
     }
+    /// Unlocks this account using the hardware-biometric sealed code stored in Keychain (`org.ramflux.biometric-unlock`).
+    public func unlockWithBiometrics(prompt: String) {
+        guard !busy, !waiting, !exhausted, biometricAvailable else { return }
+        busy = true; failure = nil
+        Task { [credentials, repository, accountID] in
+            let loaded = await credentials.loadBiometricUnlockCode(accountID: accountID, prompt: prompt)
+            switch loaded {
+            case .success(let code):
+                let submission = SensitiveSubmission(accountCode: code, rule: .existing)
+                let result = await repository.unlock(accountID: accountID, submission: submission)
+                self.busy = false
+                switch result {
+                case .success: self.onUnlocked()
+                case .failure(let error):
+                    self.failure = error
+                    self.apply(error)
+                    if error == .accountCode(.retryLater) || error.isWrongCode { await self.readState() }
+                }
+            case .failure(.cancelled):
+                self.busy = false
+            case .failure(.notFound):
+                self.busy = false
+                self.biometricAvailable = false
+                self.failure = .unavailableResource(SystemCredentialError.notFound.failureKey)
+            case .failure(let error):
+                self.busy = false
+                self.failure = .unavailableResource(error.failureKey)
+            }
+        }
+    }
     public func restore() { guard exhausted, !busy, !removing else { return }; codeNotice = false; onRestore() }
     /// The user started typing: a status that described the last try goes; a running wait stays.
     public func fieldEdited() { if !waiting, failure != nil { failure = nil } }
@@ -70,6 +105,7 @@ import RFDesign
     public func refresh() async {
         // The "attempts left" line describes the last try; a fresh read of the lock state replaces it.
         if case .accountCodeWrong? = failure { failure = nil }
+        biometricAvailable = credentials.hasBiometricUnlock(accountID: accountID)
         await readState()
     }
     /// The recovery in the cover ended with a refusal that moves the lock screen. An accepted phrase leaves one code try
@@ -282,6 +318,11 @@ struct AppLockForm<Trailing: View>: View {
     @ViewBuilder private var codeEntry: some View {
         accountHeader
         Text(FeatureAppShellStrings.text("shell.appLock.instructions", locale: locale)).foregroundStyle(theme.secondary)
+        if model.biometricAvailable && !model.waiting {
+            let biometricKey = model.biometricKind == .touchID ? "shell.appLock.unlockTouchID" : "shell.appLock.unlockFaceID"
+            let prompt = FeatureAppShellStrings.text("shell.appLock.biometricPrompt", locale: locale)
+            KitButton(FeatureAppShellStrings.text(biometricKey, locale: locale), action: { model.unlockWithBiometrics(prompt: prompt) }, kind: .primary, enabled: !model.busy, tag: "app-lock-biometric-unlock")
+        }
         #if os(iOS)
         // Only the countdown ticks; the field is re-enabled by the model when the wait ends.
         TimelineView(.periodic(from: .now, by: 1)) { _ in

@@ -46,6 +46,101 @@ public final class SensitiveSubmission: Sendable, Equatable, CustomStringConvert
         if words.count == 3 { fields["words"] = .words(words); buffers += words }
         self.fields = fields; self.buffers = buffers
     }
+    /// Submission carrying a manual six-digit account code from `values` combined with three
+    /// already-verified recovery words in erasable byte buffers (never converted back to String).
+    public init(values: [String: String], preverifiedWords: [SecretBytes], accountCode: AccountCodeRule? = .new) {
+        var fields: [String: SecretField] = [:], buffers: [SecretBytes] = []
+        accountCodeIssue = accountCode.flatMap { rule in
+            Self.check(values["passphrase"], repeated: values["passphraseRepeat"], rule: rule)
+        }
+        archivePassphraseIssue = nil
+        if let value = values["passphrase"], !value.isEmpty, value.utf8.count <= 4096,
+           let buffer = try? Array(value.utf8).withUnsafeBytes({ try SecretBytes(copying: $0) }) {
+            fields["passphrase"] = .text(buffer); buffers.append(buffer)
+        }
+        if preverifiedWords.count == 3 {
+            fields["words"] = .words(preverifiedWords)
+            buffers += preverifiedWords
+        } else {
+            preverifiedWords.forEach { $0.erase() }
+        }
+        self.fields = fields; self.buffers = buffers
+    }
+    /// Submission built purely from erasable byte buffers (e.g. hardware biometric unlock or
+    /// biometric-generated creation code with pre-verified challenge words). Never creates a String.
+    public init(accountCode: SecretBytes, preverifiedWords: [SecretBytes]? = nil, rule: AccountCodeRule = .existing) {
+        var fields: [String: SecretField] = [:], buffers: [SecretBytes] = []
+        var checkedIssue: AccountCodeIssue? = .notSixDigits
+        let copiedCode: SecretBytes? = try? accountCode.consume { raw in
+            switch rule {
+            case .existing: checkedIssue = AccountCode.isWellFormed(raw) ? nil : .notSixDigits
+            case .new: checkedIssue = AccountCode.issue(forNew: raw)
+            }
+            return try SecretBytes(copying: raw)
+        }
+        accountCodeIssue = checkedIssue
+        archivePassphraseIssue = nil
+        if let copiedCode {
+            fields["passphrase"] = .text(copiedCode)
+            buffers.append(copiedCode)
+        }
+        if let preverifiedWords {
+            if preverifiedWords.count == 3 {
+                fields["words"] = .words(preverifiedWords)
+                buffers += preverifiedWords
+            } else {
+                preverifiedWords.forEach { $0.erase() }
+            }
+        }
+        self.fields = fields; self.buffers = buffers
+    }
+    /// Submission combining a Keychain-loaded recovery phrase (`SecretBytes`, never a String) with
+    /// an entered account code from `values`.
+    public init(phrase: SecretBytes, values: [String: String], accountCode: AccountCodeRule? = .existing) {
+        var fields: [String: SecretField] = [:], buffers: [SecretBytes] = []
+        accountCodeIssue = accountCode.flatMap { rule in
+            Self.check(values["passphrase"], repeated: values["passphraseRepeat"], rule: rule)
+        }
+        archivePassphraseIssue = nil
+        if let value = values["passphrase"], !value.isEmpty, value.utf8.count <= 4096,
+           let buffer = try? Array(value.utf8).withUnsafeBytes({ try SecretBytes(copying: $0) }) {
+            fields["passphrase"] = .text(buffer); buffers.append(buffer)
+        }
+        fields["phrase"] = .text(phrase)
+        buffers.append(phrase)
+        self.fields = fields; self.buffers = buffers
+    }
+    /// Submission combining a Keychain-loaded recovery phrase (`SecretBytes`) with a `SecretBytes` account code.
+    public init(phrase: SecretBytes, accountCode: SecretBytes) {
+        var fields: [String: SecretField] = [:], buffers: [SecretBytes] = []
+        var checkedIssue: AccountCodeIssue? = .notSixDigits
+        let copiedCode: SecretBytes? = try? accountCode.consume { raw in
+            checkedIssue = AccountCode.isWellFormed(raw) ? nil : .notSixDigits
+            return try SecretBytes(copying: raw)
+        }
+        accountCodeIssue = checkedIssue
+        archivePassphraseIssue = nil
+        if let copiedCode {
+            fields["passphrase"] = .text(copiedCode)
+            buffers.append(copiedCode)
+        }
+        fields["phrase"] = .text(phrase)
+        buffers.append(phrase)
+        self.fields = fields; self.buffers = buffers
+    }
+    /// Returns true if this submission already carries all three recovery verification words.
+    public var hasWords: Bool {
+        fields["words"] != nil
+    }
+    /// Returns true if this submission already carries a recovery phrase.
+    public var hasPhrase: Bool {
+        fields["phrase"] != nil
+    }
+    /// Returns a fresh `SecretBytes` copy of the `passphrase` field without erasing it, or nil if absent/taken.
+    /// Used only to attach pre-verified challenge words or a Keychain-loaded phrase before dispatching.
+    public func extractPassphraseCopy() -> SecretBytes? {
+        takeAccountCode()
+    }
     private static func check(_ code: String?, repeated: String?, rule: AccountCodeRule) -> AccountCodeIssue? {
         var entered = Array((code ?? "").utf8), again = Array((repeated ?? "").utf8)
         defer { zero(&entered); zero(&again) }
@@ -89,5 +184,13 @@ public final class RecoveryDisplay: Sendable, Equatable, CustomStringConvertible
     public var debugDescription: String { description }
     public static func == (lhs: RecoveryDisplay, rhs: RecoveryDisplay) -> Bool { lhs === rhs }
     public func withDrawingBytes(_ draw: (UnsafeRawBufferPointer) -> Void) { storage.withBytes(draw) }
+    /// Copies the raw space-separated UTF-8 recovery phrase bytes into an erasable `SecretBytes` buffer.
+    public func copyPhraseBytes() -> SecretBytes? {
+        var copy: SecretBytes?
+        storage.withBytes { raw in
+            copy = try? SecretBytes(copying: raw)
+        }
+        return copy
+    }
     public func erase() { storage.erase() }
 }

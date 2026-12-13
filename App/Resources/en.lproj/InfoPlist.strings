@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Ramflux uses the camera only while taking a photo or scanning a QR code.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Ramflux uses Face ID to unlock your account and save your recovery phrase.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Ramflux uses the microphone only during voice calls.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

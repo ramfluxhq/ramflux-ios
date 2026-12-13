@@ -2,12 +2,16 @@
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
 import Observation
+import RamfluxCore
 import AppData
+
 @Observable @MainActor public final class OnboardingViewModel {
     public private(set) var state: OnboardingState
     private let repository: any OnboardingRepository
     private let nodes: any NodeRepository
     private let pairing: any PairingRepository
+    private let credentials: any SystemCredentialStoring
+    private let secureSlot: SecureRecoverySlot
     private let emit: @MainActor (OnboardingEvent) -> Void
     private let now: @Sendable () -> Date
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -28,11 +32,21 @@ import AppData
     @ObservationIgnored private var generation: UInt64 = 0
     /// The state a cleanup returns to: the plain start, or the unlock step of a known account.
     @ObservationIgnored private let base: OnboardingState
+
     public init(repository: any OnboardingRepository, nodes: any NodeRepository, pairing: any PairingRepository = UnavailablePairingRepository(),
+                credentials: any SystemCredentialStoring = UnavailableSystemCredentialStore(), secureSlot: SecureRecoverySlot = SecureRecoverySlot(),
                 state: OnboardingState = OnboardingState(), now: @escaping @Sendable () -> Date = Date.init,
                 emit: @escaping @MainActor (OnboardingEvent) -> Void) {
-        self.repository = repository; self.nodes = nodes; self.pairing = pairing; self.state = state; self.base = state; self.now = now; self.emit = emit
+        self.repository = repository; self.nodes = nodes; self.pairing = pairing; self.credentials = credentials; self.secureSlot = secureSlot
+        var initial = state
+        initial.biometricKind = credentials.biometricKind
+        if !credentials.biometricKind.isAvailable { initial.useManualAccountCode = true }
+        if initial.unlockingSavedAccount, !initial.recoveryAccount.isEmpty {
+            initial.hasBiometricUnlockForSavedAccount = credentials.hasBiometricUnlock(accountID: initial.recoveryAccount)
+        }
+        self.state = initial; self.base = state; self.now = now; self.emit = emit
     }
+
     public func send(_ action: OnboardingAction) {
         switch action {
         case .disappeared, .conceal, .cancel: cleanup(dismiss: action == .cancel); return
@@ -43,6 +57,7 @@ import AppData
         state.failure = nil
         switch action {
         case .appeared:
+            refreshBiometricState()
             // The recovery inside the lock cover has no node step. The node list is a device-wide read that the SDK refuses while
             // an account's app lock is engaged, so asking for it there only produced an unrelated refusal on the recovery page.
             guard !state.recoversLockedAccount else { return }
@@ -50,18 +65,30 @@ import AppData
         case .nameChanged(let value): state.name = String(value.prefix(256))
         case .expectedNodeKeyChanged(let value): state.expectedNodeKey = value.trimmingCharacters(in: .whitespacesAndNewlines); state.reviewedNode = nil
         case .addressChanged(let value): state.address = String(value.prefix(2048)); state.candidate = nil; state.reviewedNode = nil; state.expectedNodeKey = ""; state.builtinPin = nil
-        case .recoveryAccountChanged(let value): if state.knownAccountName == nil, !state.recoveryAccountFixed { state.recoveryAccount = String(value.prefix(256)) }
+        case .recoveryAccountChanged(let value):
+            if state.knownAccountName == nil, !state.recoveryAccountFixed {
+                state.recoveryAccount = String(value.prefix(256))
+                if state.unlockingSavedAccount {
+                    state.hasBiometricUnlockForSavedAccount = credentials.hasBiometricUnlock(accountID: state.recoveryAccount)
+                }
+            }
         case .forgetKnownAccount: if state.knownAccountName != nil, !state.recoveryAccount.isEmpty { state.confirmingForget = true }
         case .confirmForget(let confirmed):
             state.confirmingForget = false
             if confirmed, state.knownAccountName != nil, !state.recoveryAccount.isEmpty { emit(.forgetAccount(state.recoveryAccount)) }
         case .nodeSelected(let id): if state.nodes.contains(where: { $0.id == id && $0.canCreateAccount }) { state.selectedNodeID = id }
-        case .unlockExisting: state.creatingAccount = false; state.unlockingSavedAccount = true; state.showingUnlockInfo = false; state.stage = .localUnlock
+        case .unlockExisting:
+            state.creatingAccount = false; state.unlockingSavedAccount = true; state.showingUnlockInfo = false
+            state.hasBiometricUnlockForSavedAccount = credentials.hasBiometricUnlock(accountID: state.recoveryAccount)
+            state.stage = .localUnlock
         case .getStarted: if state.stage == .connection { state.stage = .welcome }
         case .existingAccount: state.creatingAccount = false; state.stage = .start
         case .unlockInfo(let visible): state.showingUnlockInfo = visible
         case .create: state.creatingAccount = true; state.unlockingSavedAccount = false; state.stage = .create
-        case .recover: state.creatingAccount = false; state.stage = .recover
+        case .recover:
+            secureSlot.clearRecoveryPhrase()
+            state.recoveryPhraseLoadedFromKeychain = false
+            state.creatingAccount = false; state.stage = .recover
         case .restoreBackup: if !state.recoveryAccountFixed { emit(.restoreBackup) }
         case .link:
             resetLinkState()
@@ -165,16 +192,139 @@ import AppData
             guard let node = state.selectedNodeID, state.nodes.contains(where: { $0.id == node && $0.canCreateAccount }) else { state.failure = .nodeRequired; return }
             let name = state.name
             run { [repository] in .began(await repository.begin(name: name, nodeID: node)) }
-        case .showPhrase: run { [repository] in .display(await repository.showPhrase()) }
+        case .showPhrase:
+            run { [repository] in .display(await repository.showPhrase()) }
+        case .revealPhrase:
+            guard state.stage == .savePhrase else { return }
+            if state.displayID != nil {
+                state.phraseRevealed = true
+            } else {
+                run { [repository] in .display(await repository.showPhrase()) }
+            }
+        case .concealPhrase:
+            if state.stage == .savePhrase { state.phraseRevealed = false }
+        case .savePhraseToKeychain(let prompt):
+            guard state.stage == .savePhrase else { return }
+            let accountName = state.name
+            if state.displayID != nil {
+                _ = secureSlot.snapshotFromDisplay()
+            }
+            let existingPhrase = secureSlot.copyDisplayPhraseBytes()
+            run { [repository, credentials] in
+                if let existingPhrase {
+                    let saved = await credentials.saveRecoveryPhrase(existingPhrase, accountName: accountName, prompt: prompt)
+                    if case .failure(let credErr) = saved { return .keychainSaveRefused(credErr, fetchedDisplay: nil) }
+                    return .keychainSaved(await repository.hideAndChallenge(), phraseSnapshot: nil)
+                }
+                switch await repository.showPhrase() {
+                case .failure(let error):
+                    return .keychainSaveFailed(error)
+                case .success(let display):
+                    guard let forKeychain = display.copyPhraseBytes(), let forVerify = display.copyPhraseBytes() else {
+                        return .keychainSaveRefused(.saveFailed, fetchedDisplay: display)
+                    }
+                    let saved = await credentials.saveRecoveryPhrase(forKeychain, accountName: accountName, prompt: prompt)
+                    if case .failure(let credErr) = saved {
+                        forVerify.erase()
+                        return .keychainSaveRefused(credErr, fetchedDisplay: display)
+                    }
+                    let challenge = await repository.hideAndChallenge()
+                    return .keychainSaved(challenge, phraseSnapshot: forVerify)
+                }
+            }
         case .hidePhrase:
-            emit(.revokeRecovery); state.displayID = nil
+            // Snapshot the 24 words strictly into the erasable volatile buffer before revoking the display and calling Core.
+            let hadSnapshot = secureSlot.snapshotFromDisplay()
+            if hadSnapshot {
+                secureSlot.revokeDisplayOnly()
+            } else {
+                emit(.revokeRecovery)
+            }
+            state.displayID = nil
+            state.phraseRevealed = false
             run { [repository] in .challenge(await repository.hideAndChallenge()) }
+        case .selectChip(let chipIndex):
+            guard state.stage == .confirmPhrase, chipIndex >= 0, chipIndex < state.chipPoolCount else { return }
+            state.chipMismatchError = false
+            if let existing = state.selectedChipSlots.firstIndex(of: chipIndex) {
+                state.selectedChipSlots[existing] = nil
+                state.mismatchedSlots.remove(existing)
+                state.activeChallengeSlot = existing
+                return
+            }
+            let targetSlot: Int
+            if (0..<3).contains(state.activeChallengeSlot), state.selectedChipSlots[state.activeChallengeSlot] == nil {
+                targetSlot = state.activeChallengeSlot
+            } else if let firstEmpty = state.selectedChipSlots.firstIndex(where: { $0 == nil }) {
+                targetSlot = firstEmpty
+            } else {
+                targetSlot = min(max(state.activeChallengeSlot, 0), 2)
+            }
+            state.selectedChipSlots[targetSlot] = chipIndex
+            state.mismatchedSlots.remove(targetSlot)
+            if let nextEmpty = state.selectedChipSlots.firstIndex(where: { $0 == nil }) {
+                state.activeChallengeSlot = nextEmpty
+            }
+        case .clearChallengeSlot(let slot):
+            guard state.stage == .confirmPhrase, (0..<3).contains(slot) else { return }
+            state.selectedChipSlots[slot] = nil
+            state.mismatchedSlots.remove(slot)
+            state.chipMismatchError = false
+            state.activeChallengeSlot = slot
+        case .verifyPhraseChips:
+            guard state.stage == .confirmPhrase, state.positions.count == 3 else { return }
+            let chosen = state.selectedChipSlots.compactMap { $0 }
+            guard chosen.count == 3 else { return }
+            let mismatches = secureSlot.verifySelectedChips(chosen, targetPositions: state.positions)
+            if !mismatches.isEmpty {
+                state.mismatchedSlots = mismatches
+                state.chipMismatchError = true
+                state.activeChallengeSlot = mismatches.min() ?? 0
+                return
+            }
+            state.verifiedWordsReady = true
+            state.chipPoolCount = 0
+            state.selectedChipSlots = [nil, nil, nil]
+            state.mismatchedSlots = []
+            state.chipMismatchError = false
+            refreshBiometricState(resetManualChoice: true)
+            state.stage = .localUnlock
+        case .protectWithBiometrics(let prompt):
+            guard state.stage == .localUnlock, !state.unlockingSavedAccount, !state.confirmationConsumed,
+                  state.positions.count == 3, state.verifiedWordsReady else { return }
+            run { [credentials] in .biometricAuthenticated(await credentials.authenticateBiometrics(prompt: prompt)) }
+        case .chooseManualAccountCode(let manual):
+            guard state.stage == .localUnlock, !state.unlockingSavedAccount else { return }
+            state.useManualAccountCode = manual
+        case .unlockSavedWithBiometrics(let prompt):
+            guard state.stage == .localUnlock, state.unlockingSavedAccount, !state.recoveryAccount.isEmpty else { return }
+            let id = state.recoveryAccount
+            run { [credentials, repository] in
+                switch await credentials.loadBiometricUnlockCode(accountID: id, prompt: prompt) {
+                case .success(let code):
+                    let submission = SensitiveSubmission(accountCode: code, rule: .existing)
+                    return .confirmed(await repository.unlock(accountID: id, submission: submission))
+                case .failure(let error):
+                    return .biometricUnlockRefused(error)
+                }
+            }
+        case .loadRecoveryFromKeychain(let prompt):
+            guard state.stage == .recover, state.metadata != nil else { return }
+            let hint = state.knownAccountName?.isEmpty == false ? state.knownAccountName : (state.recoveryAccount.isEmpty ? nil : state.recoveryAccount)
+            run { [credentials] in .recoveryPhraseLoaded(await credentials.loadRecoveryPhrase(accountHint: hint, prompt: prompt)) }
+        case .clearKeychainRecoveryPhrase:
+            secureSlot.clearRecoveryPhrase()
+            state.recoveryPhraseLoadedFromKeychain = false
         case .beginRecovery:
             guard !unresolvedConfirmation else { state.failure = .outcomeUnknown; return }
             guard !state.recoveryAccount.isEmpty else { state.failure = .invalidInput; return }
             let id = state.recoveryAccount
             run { [repository] in .recovery(await repository.beginRecovery(accountID: id)) }
-        case .continueUnlock: if state.stage == .confirmPhrase { state.stage = .localUnlock }
+        case .continueUnlock:
+            if state.stage == .confirmPhrase {
+                refreshBiometricState(resetManualChoice: true)
+                state.stage = .localUnlock
+            }
         case .submit(let input):
             guard !state.confirmationConsumed else { input.erase(); return }
             // A code the SDK would refuse must not spend the single-attempt confirmation.
@@ -196,20 +346,61 @@ import AppData
             } else if state.stage == .recover {
                 // The anchor is the SDK's own (from `account.recover.begin`): nothing the user ticks or compares gates it.
                 guard let anchor = state.metadata?.anchor else { input.erase(); state.failure = .invalidInput; return }
+                let submission: SensitiveSubmission
+                if !input.hasPhrase, state.recoveryPhraseLoadedFromKeychain, let phrase = secureSlot.takeRecoveryPhrase() {
+                    state.recoveryPhraseLoadedFromKeychain = false
+                    guard let code = input.extractPassphraseCopy() else {
+                        phrase.erase(); input.erase(); state.failure = .invalidInput; return
+                    }
+                    input.erase()
+                    submission = SensitiveSubmission(phrase: phrase, accountCode: code)
+                } else {
+                    secureSlot.clearRecoveryPhrase()
+                    state.recoveryPhraseLoadedFromKeychain = false
+                    submission = input
+                }
                 state.confirmationConsumed = true
-                run { [repository] in .confirmed(await repository.confirmRecovery(anchor: anchor, submission: input)) }
+                run { [repository] in .confirmed(await repository.confirmRecovery(anchor: anchor, submission: submission)) }
             } else {
                 guard state.stage == .localUnlock, state.positions.count == 3 else { input.erase(); return }
+                let submission: SensitiveSubmission
+                if !input.hasWords, state.verifiedWordsReady, let verified = secureSlot.takeVerifiedWords() {
+                    state.verifiedWordsReady = false
+                    guard let code = input.extractPassphraseCopy() else {
+                        verified.forEach { $0.erase() }; input.erase(); state.failure = .invalidInput; return
+                    }
+                    input.erase()
+                    submission = SensitiveSubmission(accountCode: code, preverifiedWords: verified, rule: .new)
+                } else {
+                    submission = input
+                }
                 state.confirmationConsumed = true
-                run { [repository] in .confirmed(await repository.confirm(input)) }
+                run { [repository] in .confirmed(await repository.confirm(submission)) }
             }
         case .done: if let account = state.completedAccount { emit(state.creatingAccount ? .accountCreated(account) : .completed(account)) }
         default: break
         }
     }
+
+    private func refreshBiometricState(resetManualChoice: Bool = false) {
+        state.biometricKind = credentials.biometricKind
+        if resetManualChoice || !state.biometricKind.isAvailable {
+            state.useManualAccountCode = !state.biometricKind.isAvailable
+        }
+        if state.unlockingSavedAccount, !state.recoveryAccount.isEmpty {
+            state.hasBiometricUnlockForSavedAccount = credentials.hasBiometricUnlock(accountID: state.recoveryAccount)
+        }
+    }
+
     private enum Completion: Sendable {
         case nodes(RepositoryResult<[NodeRecord]>), node(RepositoryResult<NodeRecord>), saved(RepositoryResult<Void>, String), defaultSet(RepositoryResult<Void>)
         case began(RepositoryResult<CeremonyMetadata>), display(RepositoryResult<RecoveryDisplay>), challenge(RepositoryResult<[Int]>)
+        case keychainSaveFailed(AppFailure)
+        case keychainSaveRefused(SystemCredentialError, fetchedDisplay: RecoveryDisplay?)
+        case keychainSaved(RepositoryResult<[Int]>, phraseSnapshot: SecretBytes?)
+        case biometricAuthenticated(Result<Void, SystemCredentialError>)
+        case biometricUnlockRefused(SystemCredentialError)
+        case recoveryPhraseLoaded(Result<SecretBytes, SystemCredentialError>)
         case recovery(RepositoryResult<CeremonyMetadata>), confirmed(RepositoryResult<AccountRecord>)
         /// A new recovery ceremony started after a wrong phrase, while the form and its refusal line stay on screen.
         case recoveryRestarted(RepositoryResult<CeremonyMetadata>)
@@ -217,16 +408,25 @@ import AppData
         case linkUpdated(RepositoryResult<PairingProgress>, confirmedTranscript: String?)
         case linkCancelled(RepositoryResult<PairingProgress>)
     }
+
     private func run(_ operation: @escaping @Sendable () async -> Completion) {
         generation &+= 1; let epoch = generation; state.busy = true
         work = Task { [weak self] in
             let result = await operation()
             guard !Task.isCancelled, let self, self.generation == epoch else {
-                if case .display(.success(let display)) = result { display.erase() }; return
+                switch result {
+                case .display(.success(let display)): display.erase()
+                case .keychainSaveRefused(_, let display): display?.erase()
+                case .keychainSaved(_, let snapshot): snapshot?.erase()
+                case .recoveryPhraseLoaded(.success(let secret)): secret.erase()
+                default: break
+                }
+                return
             }
             self.state.busy = false; self.apply(result)
         }
     }
+
     private func apply(_ completion: Completion) {
         if case .confirmed(.failure(.outcomeUnknown)) = completion { unresolvedConfirmation = true }
         switch completion {
@@ -251,10 +451,99 @@ import AppData
             state.stage = .saved
         case .defaultSet(.success): state.selectedNodeID = state.candidate?.id; state.stage = .saved
         case .began(.success(let metadata)):
-            state.metadata = metadata; state.stage = .savePhrase; scheduleExpiry(metadata)
+            state.metadata = metadata
+            state.phraseRevealed = false
+            state.phraseBackedUpInKeychain = false
+            state.chipPoolCount = 0
+            state.selectedChipSlots = [nil, nil, nil]
+            state.activeChallengeSlot = 0
+            state.mismatchedSlots = []
+            state.chipMismatchError = false
+            state.verifiedWordsReady = false
+            state.stage = .savePhrase
+            scheduleExpiry(metadata)
         case .display(.success(let display)):
-            let id = UUID(); state.displayID = id; emit(.presentRecovery(id, display))
-        case .challenge(.success(let positions)): state.positions = positions; state.stage = .confirmPhrase
+            let id = UUID()
+            secureSlot.install(id: id, display: display)
+            state.displayID = id
+            state.phraseRevealed = true
+            emit(.presentRecovery(id, display))
+        case .challenge(.success(let positions)):
+            state.positions = positions
+            state.chipPoolCount = secureSlot.buildChipPool(targetPositions: positions)
+            state.selectedChipSlots = [nil, nil, nil]
+            state.activeChallengeSlot = 0
+            state.mismatchedSlots = []
+            state.chipMismatchError = false
+            state.stage = .confirmPhrase
+        case .keychainSaveFailed(let error):
+            state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
+        case .keychainSaveRefused(let credError, let fetchedDisplay):
+            if let fetchedDisplay {
+                let id = UUID()
+                secureSlot.install(id: id, display: fetchedDisplay)
+                state.displayID = id
+                emit(.presentRecovery(id, fetchedDisplay))
+            }
+            if credError != .cancelled {
+                state.failure = .unavailableResource(credError.failureKey)
+            }
+        case .keychainSaved(.success(let positions), let phraseSnapshot):
+            secureSlot.revokeDisplayOnly()
+            state.displayID = nil
+            state.phraseRevealed = false
+            let extracted: Bool
+            if let phraseSnapshot {
+                extracted = secureSlot.installVerifiedWords(from: phraseSnapshot, targetPositions: positions)
+            } else {
+                extracted = secureSlot.extractVerifiedWordsFromSnapshot(targetPositions: positions)
+            }
+            state.positions = positions
+            state.phraseBackedUpInKeychain = true
+            state.verifiedWordsReady = extracted
+            refreshBiometricState(resetManualChoice: true)
+            state.stage = .localUnlock
+        case .keychainSaved(.failure(let error), let phraseSnapshot):
+            phraseSnapshot?.erase()
+            secureSlot.revoke()
+            state.displayID = nil
+            state.phraseRevealed = false
+            state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
+        case .biometricAuthenticated(.success):
+            guard let words = secureSlot.takeVerifiedWords(),
+                  let (codeForCore, codeForKeychain) = AccountCode.generateRandomCodePair() else {
+                state.failure = .localFailure
+                return
+            }
+            state.verifiedWordsReady = false
+            let submission = SensitiveSubmission(accountCode: codeForCore, preverifiedWords: words, rule: .new)
+            state.confirmationConsumed = true
+            run { [repository, credentials] in
+                defer { codeForKeychain.erase() }
+                let result = await repository.confirm(submission)
+                if case .success(let account) = result {
+                    _ = await credentials.saveBiometricUnlockCode(codeForKeychain, accountID: account.id)
+                }
+                return .confirmed(result)
+            }
+        case .biometricAuthenticated(.failure(let error)):
+            if error != .cancelled {
+                state.failure = .unavailableResource(error.failureKey)
+            }
+        case .biometricUnlockRefused(let error):
+            if error == .notFound {
+                state.hasBiometricUnlockForSavedAccount = false
+            }
+            if error != .cancelled {
+                state.failure = .unavailableResource(error.failureKey)
+            }
+        case .recoveryPhraseLoaded(.success(let secret)):
+            secureSlot.installRecoveryPhrase(secret)
+            state.recoveryPhraseLoadedFromKeychain = true
+        case .recoveryPhraseLoaded(.failure(let error)):
+            if error != .cancelled {
+                state.failure = .unavailableResource(error.failureKey)
+            }
         case .recovery(.success(let metadata)): state.metadata = metadata; scheduleExpiry(metadata)
         case .recoveryRestarted(.success(let metadata)):
             state.metadata = metadata; state.confirmationConsumed = false; scheduleExpiry(metadata)
@@ -263,7 +552,9 @@ import AppData
             state.metadata = nil; state.confirmationConsumed = false
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
         case .confirmed(.success(let account)):
-            expiry?.cancel(); state.completedAccount = account; state.stage = .complete
+            expiry?.cancel(); secureSlot.revoke()
+            state.verifiedWordsReady = false; state.recoveryPhraseLoadedFromKeychain = false
+            state.completedAccount = account; state.stage = .complete
             if account.networking != .live { watchNetwork(account) }
         case .confirmed(.failure(let error)) where state.stage == .recover && error != .outcomeUnknown:
             recoveryRefused(error)
@@ -292,6 +583,7 @@ import AppData
             if state.stage == .saving { state.stage = .saveFailed }
         }
     }
+
     /// A recovery confirmation the SDK refused with a named reason. The ceremony is gone. A wrong phrase changes no counter,
     /// so a new ceremony starts at once and the form stays on screen (its fields erased) with the reason under it; any other
     /// refusal starts again at step 1 with the reason shown. In the lock cover, the refusals that move the lock screen (the
@@ -313,6 +605,7 @@ import AppData
         default: break
         }
     }
+
     private func scheduleExpiry(_ metadata: CeremonyMetadata) {
         expiry?.cancel()
         expiry = Task { [weak self] in
@@ -321,6 +614,7 @@ import AppData
             self?.send(.expired)
         }
     }
+
     /// Follows `account.status` after creation or unlock until the SDK reports networking live, so the
     /// completion step shows the real state instead of the confirmation's snapshot.
     private func watchNetwork(_ account: AccountRecord) {
@@ -339,10 +633,12 @@ import AppData
             self?.state.watchingNetwork = false
         }
     }
+
     /// Test barrier for the networking watch.
     func settleNetwork() async { await network?.value }
     /// Test barrier for the pairing join status poll.
     func settleLinkPoll() async { await linkPoll?.value }
+
     private func applyLinkProgress(_ progress: PairingProgress) {
         guard state.stage == .link else { return }
         if progress.phase == .completed {
@@ -368,6 +664,7 @@ import AppData
         }
         scheduleLinkPoll()
     }
+
     private func failLink(_ failure: AppFailure) {
         state.failure = failure
         if case .joining = state.link.step {
@@ -378,6 +675,7 @@ import AppData
         }
         if state.link.operation != nil { scheduleLinkPoll() }
     }
+
     private func scheduleLinkPoll(immediately: Bool = false) {
         guard state.stage == .link, let accountID = linkAccountID, let operation = state.link.operation else { return }
         linkPoll?.cancel()
@@ -394,7 +692,9 @@ import AppData
             }
         }
     }
+
     private func stopLinkPolling() { linkPoll?.cancel(); linkPoll = nil }
+
     private func resetLinkState() {
         stopLinkPolling()
         pendingInvitation?.erase(); pendingInvitation = nil
@@ -402,6 +702,7 @@ import AppData
         linkFallbackOperation = nil; linkFallbackExpiresAt = nil
         state.link = LinkJoinState()
     }
+
     private func cleanup(dismiss: Bool) {
         network?.cancel(); network = nil
         stopLinkPolling()
@@ -413,9 +714,12 @@ import AppData
         }()
         linkAccountID = nil; linkConfirmedTranscript = nil
         generation &+= 1; let epoch = generation
+        secureSlot.revoke()
         emit(.revokeRecovery); expiry?.cancel(); expiry = nil
         let previous = work; previous?.cancel()
-        state = base; state.busy = true
+        state = base
+        refreshBiometricState(resetManualChoice: true)
+        state.busy = true
         work = Task { [weak self, repository, pairing] in
             await previous?.value
             if let cancelLink {
@@ -432,6 +736,7 @@ import AppData
             if dismiss { self.emit(.dismissed) }
         }
     }
+
     public func settle() async { await work?.value }
     deinit { work?.cancel(); expiry?.cancel(); network?.cancel(); linkPoll?.cancel(); pendingInvitation?.erase() }
 }

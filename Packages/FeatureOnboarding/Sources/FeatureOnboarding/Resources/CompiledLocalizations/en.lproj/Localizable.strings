@@ -114,6 +114,30 @@
 	<string>Connect to</string>
 	<key>onboarding.address.placeholder</key>
 	<string>node.example.org</string>
+	<key>onboarding.biometric.body</key>
+	<string>Ramflux generates a device-only unlock code sealed in your hardware Keychain so you can unlock with one glance or touch.</string>
+	<key>onboarding.biometric.protectFaceID</key>
+	<string>Protect with Face ID</string>
+	<key>onboarding.biometric.protectPrompt</key>
+	<string>Confirm to protect your Ramflux account on this device</string>
+	<key>onboarding.biometric.protectTouchID</key>
+	<string>Protect with Touch ID</string>
+	<key>onboarding.biometric.titleFaceID</key>
+	<string>Protect with Face ID</string>
+	<key>onboarding.biometric.titleTouchID</key>
+	<string>Protect with Touch ID</string>
+	<key>onboarding.biometric.unlockFaceID</key>
+	<string>Unlock with Face ID</string>
+	<key>onboarding.biometric.unlockPrompt</key>
+	<string>Unlock your Ramflux account</string>
+	<key>onboarding.biometric.unlockTouchID</key>
+	<string>Unlock with Touch ID</string>
+	<key>onboarding.biometric.useCode</key>
+	<string>Use 6-digit Account Code</string>
+	<key>onboarding.biometric.useFaceIDInstead</key>
+	<string>Use Face ID instead</string>
+	<key>onboarding.biometric.useTouchIDInstead</key>
+	<string>Use Touch ID instead</string>
 	<key>onboarding.brand.letter</key>
 	<string>R</string>
 	<key>onboarding.busy</key>
@@ -126,8 +150,18 @@
 	<string>Continue</string>
 	<key>onboarding.complete.notConnected</key>
 	<string>Local account is ready. Network connection has not been confirmed.</string>
+	<key>onboarding.confirmPhrase.chipAccessibility</key>
+	<string>Word option %@</string>
+	<key>onboarding.confirmPhrase.chipsInstructions</key>
+	<string>Select the words matching each position to verify your backup.</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>Next, enter the words at these positions in order:</string>
+	<key>onboarding.confirmPhrase.mismatch</key>
+	<string>One or more words do not match. Tap a highlighted slot to change it.</string>
+	<key>onboarding.confirmPhrase.slotEmpty</key>
+	<string>Tap a word below</string>
+	<key>onboarding.confirmPhrase.verify</key>
+	<string>Verify and Continue</string>
 	<key>onboarding.confirmWords.singleTry</key>
 	<string>You have one try. If a word does not match, this setup ends and you have to start again.</string>
 	<key>onboarding.connection.editAddress</key>
@@ -210,24 +244,48 @@
 	<string>Private recovery phrase display</string>
 	<key>onboarding.phrase.erased</key>
 	<string>The full phrase has been hidden and its display storage erased.</string>
+	<key>onboarding.phrase.gridTitle</key>
+	<string>24-word recovery phrase</string>
+	<key>onboarding.phrase.hide</key>
+	<string>Hide</string>
 	<key>onboarding.phrase.hideAndContinue</key>
 	<string>I saved it. Hide and continue</string>
 	<key>onboarding.phrase.hostRequired</key>
 	<string>Open this secure phrase display in the iOS app.</string>
 	<key>onboarding.phrase.keepPrivate</key>
 	<string>Keep these words private and save them offline. They cannot be shown again in this setup.</string>
+	<key>onboarding.phrase.saveICloud</key>
+	<string>Save to iCloud Keychain</string>
+	<key>onboarding.phrase.saveICloud.prompt</key>
+	<string>Confirm to save your recovery phrase to iCloud Keychain</string>
+	<key>onboarding.phrase.savedInKeychain</key>
+	<string>Recovery phrase saved to iCloud Keychain.</string>
 	<key>onboarding.phrase.showOnce</key>
 	<string>Show recovery phrase once</string>
+	<key>onboarding.phrase.tapToReveal</key>
+	<string>Tap to reveal recovery phrase</string>
+	<key>onboarding.phrase.veilNote</key>
+	<string>Make sure nobody is watching your screen.</string>
+	<key>onboarding.phrase.writtenDown</key>
+	<string>I've Written It Down</string>
 	<key>onboarding.recover.accountID</key>
 	<string>Existing local account ID</string>
 	<key>onboarding.recover.action</key>
 	<string>Recover</string>
 	<key>onboarding.recover.details</key>
 	<string>Technical details</string>
+	<key>onboarding.recover.enterManually</key>
+	<string>Enter manually</string>
+	<key>onboarding.recover.fillICloud</key>
+	<string>Fill from iCloud Keychain</string>
+	<key>onboarding.recover.fillICloud.prompt</key>
+	<string>Confirm to load your recovery phrase from iCloud Keychain</string>
 	<key>onboarding.recover.fingerprintLabel</key>
 	<string>Account fingerprint</string>
 	<key>onboarding.recover.instructions</key>
 	<string>To recover this account you need its recovery phrase and its account code. After recovery, the account's other devices are removed.</string>
+	<key>onboarding.recover.keychainLoaded</key>
+	<string>Recovery phrase loaded from iCloud Keychain.</string>
 	<key>onboarding.recover.locked</key>
 	<string>Locked</string>
 	<key>onboarding.recover.newInstall</key>

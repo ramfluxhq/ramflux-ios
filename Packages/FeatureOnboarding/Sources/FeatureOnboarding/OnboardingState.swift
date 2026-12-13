@@ -65,7 +65,31 @@ public struct OnboardingState: Equatable, Sendable {
     public var failure: AppFailure?
     public var metadata: CeremonyMetadata?
     public var displayID: UUID?
+    /// Whether the 24-word recovery phrase is currently unveiled on `.savePhrase` (default veiled on entry).
+    public var phraseRevealed = false
+    /// True after OS confirmed saving the recovery phrase to iCloud Keychain (Route B).
+    public var phraseBackedUpInKeychain = false
     public var positions: [Int] = []
+    /// Number of candidate chips in the shuffled verification pool (12 during imToken-style verification).
+    public var chipPoolCount = 0
+    /// Opaque chip indices (`0..<chipPoolCount`) selected for the 3 target positions. Never holds word strings.
+    public var selectedChipSlots: [Int?] = [nil, nil, nil]
+    /// Index (`0`, `1`, or `2`) of the currently focused target slot on `.confirmPhrase`.
+    public var activeChallengeSlot = 0
+    /// Target slot indices (`0`, `1`, `2`) that failed pre-submit verification.
+    public var mismatchedSlots: Set<Int> = []
+    /// Inline mismatch banner flag on `.confirmPhrase` (pre-submit guard, never consumes Core ceremony).
+    public var chipMismatchError = false
+    /// True once the 3 challenge words are verified and held in `SecureRecoverySlot` awaiting Core `confirm`.
+    public var verifiedWordsReady = false
+    /// Local device biometric capability (Route A).
+    public var biometricKind: BiometricKind = .none
+    /// When true on `.localUnlock` (new account), shows the manual 6-digit account code fallback instead of biometric CTA.
+    public var useManualAccountCode = false
+    /// True when a biometric-sealed unlock credential exists for the saved account on `MOB-A02`.
+    public var hasBiometricUnlockForSavedAccount = false
+    /// True when the recovery phrase on `.recover` has been loaded from iCloud Keychain into `SecureRecoverySlot`.
+    public var recoveryPhraseLoadedFromKeychain = false
     public var unlockingSavedAccount = false
     public var creatingAccount = false
     public var confirmationConsumed = false

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Onboarding UX polish, root launch gate, system credentials (Routes A + B), and dead Tasks removal (iOS):
+  - Replaced push-over-tabs first-launch onboarding with a true root-level launch gate in `RamfluxApp` and `AppComposition`: cold start (`phase == .opening`) renders the branded launch splash (`MOB-S01`), fresh installs with zero accounts mount `OnboardingHost(canDismiss: false)` in a dedicated root `NavigationStack` (supporting `.restoreBackup` without mounting `AppShellScreen` or bottom tabs), and `AppShellHost` mounts only for locked/multi-account roots or active accounts.
+  - Upgraded `.savePhrase` to a 2-column × 12-row numbered (`01`–`24`) CoreText recovery phrase grid (`RecoveryGlyphView`/`RecoveryPhraseView`) with a default-on interactive Reveal/Hide privacy veil and two clear backup paths: primary **Save to iCloud Keychain** (`SystemCredentialStore`, `org.ramflux.recovery`, `kSecAttrSynchronizable = true`) and secondary **I've Written It Down**.
+  - Replaced manual word typing on `.confirmPhrase` with a single-screen shuffled 12-word-chip verification flow (3 target slots + 9 random decoys from the volatile ceremony buffer, pre-submit mismatch highlighting without burning Core's single-try confirmation, immediate `memset_s` zeroization on verify/submit/cancel/conceal/deinit).
+  - Added hardware biometric local unlock (`SystemCredentialStore`, `org.ramflux.biometric-unlock`, `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` + `.biometryCurrentSet`) as the primary creation option on `.localUnlock` alongside a 6-digit account code fallback, biometric unlock on `AccountLockPage` / `AppLockForm` / saved-account unlock, and **Fill from iCloud Keychain** on `.recover`.
+  - Added `NSFaceIDUsageDescription` to `project.yml`, localized `InfoPlist.strings`, and `scripts/check-permissions.py`, plus full translations across all 6 shipped beta locales (`en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, `es`).
+  - Removed the dead standalone Tasks UI (`Packages/FeatureTasks`, `TasksSnapshotTests`, and `.tasks` / old MCP `.permissions` entries from `MoreHub`, `ShellShortcuts`, `NavigationEditor`, `AppRoute`, `RamfluxApp`, `AppComposition`, `project.yml`, and `.github/workflows/ios.yml`), keeping `.systemPermissions` and in-chat card approvals intact.
+
 - Release `0.2.7` (build `9`) — Core pin bump to `f63c577c56cd` (`cas-pin/f63c577c56cd`) (iOS):
   - Bumped `MARKETING_VERSION` to `0.2.7` and `CURRENT_PROJECT_VERSION` to `9` in `project.yml` (`Ramflux` and `RamfluxNotificationService`), pinned Core to `f63c577c56cd36dd152c29a6b0c08d021807cd1d` in `docs/sdk-contract.json`, and synced `card-fixtures/MANIFEST.json`.
   - Fixed offline 1:1 DM message loss when the sender re-signs their device record more than 300 seconds after sending (such as pairing a new device or the ~12-hour automatic device record re-sign) before the recipient comes online.

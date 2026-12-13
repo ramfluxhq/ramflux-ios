@@ -56,6 +56,8 @@
 	<string>アカウント</string>
 	<key>shell.accounts.yours</key>
 	<string>あなたのアカウント</string>
+	<key>shell.appLock.biometricPrompt</key>
+	<string>Ramflux アカウントのロックを解除</string>
 	<key>shell.appLock.code</key>
 	<string>アカウントコード</string>
 	<key>shell.appLock.dismiss</key>
@@ -86,6 +88,10 @@
 	<string>復旧フレーズで復旧</string>
 	<key>shell.appLock.unlock</key>
 	<string>ロック解除</string>
+	<key>shell.appLock.unlockFaceID</key>
+	<string>Face ID でロック解除</string>
+	<key>shell.appLock.unlockTouchID</key>
+	<string>Touch ID でロック解除</string>
 	<key>shell.appLock.wait</key>
 	<string>試行回数が多すぎます。%@ 後にもう一度お試しください。</string>
 	<key>shell.appLock.wrongCode</key>

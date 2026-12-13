@@ -22,10 +22,11 @@ public struct OnboardingScreen: View {
     /// actions are scrolled into view once per bump. Reset on every stage change, so a request never reaches another page.
     @State private var trustActionsRequest = 0
     public let securePresentation: AnyView?
+    public let secureSlot: SecureRecoverySlot?
     public let state: OnboardingState
     public let onAction: (OnboardingAction) -> Void
     public let canDismiss: Bool
-    public init(state: OnboardingState, onAction: @escaping (OnboardingAction) -> Void, securePresentation: AnyView? = nil, canDismiss: Bool = false) { self.state = state; self.onAction = onAction; self.securePresentation = securePresentation; self.canDismiss = canDismiss }
+    public init(state: OnboardingState, onAction: @escaping (OnboardingAction) -> Void, securePresentation: AnyView? = nil, secureSlot: SecureRecoverySlot? = nil, canDismiss: Bool = false) { self.state = state; self.onAction = onAction; self.securePresentation = securePresentation; self.secureSlot = secureSlot; self.canDismiss = canDismiss }
     public var body: some View {
         Group {
             if state.showingUnlockInfo { unlockInfo }
@@ -141,6 +142,10 @@ public struct OnboardingScreen: View {
                 KitTextField(value: Binding(get: { state.recoveryAccount }, set: { onAction(.recoveryAccountChanged($0)) }), label: copy("onboarding.localUnlock.accountID"), enabled: !state.busy, tag: "a02-account")
             }
             infoLine(copy("onboarding.a02.localOnly"), info: { onAction(.unlockInfo(true)) }, tag: "a02-info")
+            if state.hasBiometricUnlockForSavedAccount {
+                let titleKey = state.biometricKind == .touchID ? "onboarding.biometric.unlockTouchID" : "onboarding.biometric.unlockFaceID"
+                KitButton(copy(titleKey), action: { onAction(.unlockSavedWithBiometrics(prompt: copy("onboarding.biometric.unlockPrompt"))) }, kind: .primary, enabled: !state.busy && !state.confirmationConsumed, tag: "a02-biometric-unlock")
+            }
             VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
                 #if os(iOS)
                 SecureOnboardingForm(steps: unlockSteps, accountCode: .existing, enabled: !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
@@ -442,47 +447,41 @@ public struct OnboardingScreen: View {
             KitTipBar(copy("onboarding.node.saved.message"), icon: "circle-check", tag: "onboarding-node-saved")
         case .savePhrase:
             KitSecurityWarning(copy("onboarding.stage.savePhrase"), body: copy("onboarding.phrase.keepPrivate"), tone: .warning, icon: "shield-alert", tag: "onboarding-phrase-warning")
-            if state.displayID != nil {
-                #if os(iOS)
-                securePresentation
-                    .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
-                #else
-                Text(copy("onboarding.phrase.hostRequired"))
-                #endif
-            }
+            savePhraseCard
         case .confirmPhrase:
-            Text(copy("onboarding.confirmPhrase.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
-            card {
-                // A plain list of the positions asked for, in body text: these are not fields, so nothing invites typing here.
-                ForEach(state.positions, id: \.self) { position in
-                    Text(FeatureOnboardingStrings.format("recovery.word.position", position.formatted(.number.locale(locale)), locale: locale))
-                        .rfFont(.size(theme.size_mobile_body)).foregroundStyle(theme.text)
-                        .padding(.horizontal, KitMetrics.gutter).frame(maxWidth: .infinity, minHeight: KitMetrics.row, alignment: .leading)
-                        .kitHairlineDivider(theme.line)
-                        .accessibilityIdentifier("onboarding-word-\(position)")
-                }
-            }
-            KitTipBar(copy("onboarding.phrase.erased"), icon: "eye", tag: "onboarding-phrase-erased")
+            confirmPhraseContent
         case .localUnlock:
-            #if os(iOS)
-            SecureOnboardingForm(steps: unlockSteps, accountCode: state.unlockingSavedAccount ? .existing : .new, enabled: !state.busy && !state.confirmationConsumed,
-                                 mismatchMessage: copy("onboarding.accountCode.mismatch")) { onAction(.submit($0)) }
-            if state.failure == .accountCode(.attemptsExhausted) || state.failure == .accountCode(.deviceUnlockUnavailable) {
-                KitButton(copy("onboarding.stage.recover"), action: { onAction(.recover) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-recover")
-            }
-            #else
-            Text(copy("common.secureInput.hostRequired"))
-            #endif
+            localUnlockContent
         case .recover:
             // No fingerprint ceremony. Every step names the account (name or "Account", and the short id); the first
             // step is a neutral instruction with Continue; the fingerprint is only inside the collapsed technical details.
             if state.recoveryAccountFixed || state.metadata != nil { recoveryAccountRow }
             if let metadata = state.metadata {
-                #if os(iOS)
-                SecureOnboardingForm(fields: [RFSecureEntryField(id: "phrase", label: copy("onboarding.recover.phrase")), RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.existing"), kind: .accountCode)],
-                                     submitLabel: copy("onboarding.recover.action"), helper: copy("onboarding.accountCode.helper"), accountCode: .existing, enabled: !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
-                #endif
+                if state.recoveryPhraseLoadedFromKeychain {
+                    card {
+                        HStack(spacing: KitMetrics.headerGap) {
+                            KitIcon(name: "shield-check", size: KitMetrics.iconAction, tint: theme.primary)
+                            Text(copy("onboarding.recover.keychainLoaded"))
+                                .rfFont(.size(theme.size_body), weight: .medium)
+                                .foregroundStyle(theme.text)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            KitButton(copy("onboarding.recover.enterManually"), action: { onAction(.clearKeychainRecoveryPhrase) }, kind: .text, size: .compact, enabled: !state.busy, tag: "onboarding-recover-clear-keychain")
+                        }
+                        .padding(KitMetrics.gutter)
+                    }
+                    #if os(iOS)
+                    SecureOnboardingForm(fields: [RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.existing"), kind: .accountCode)],
+                                         submitLabel: copy("onboarding.recover.action"), helper: copy("onboarding.accountCode.helper"), accountCode: .existing, enabled: !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
+                        .id("recover-keychain-form")
+                    #endif
+                } else {
+                    KitButton(copy("onboarding.recover.fillICloud"), action: { onAction(.loadRecoveryFromKeychain(prompt: copy("onboarding.recover.fillICloud.prompt"))) }, kind: .secondary, enabled: !state.busy && !state.confirmationConsumed, tag: "onboarding-recover-icloud")
+                    #if os(iOS)
+                    SecureOnboardingForm(fields: [RFSecureEntryField(id: "phrase", label: copy("onboarding.recover.phrase")), RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.existing"), kind: .accountCode)],
+                                         submitLabel: copy("onboarding.recover.action"), helper: copy("onboarding.accountCode.helper"), accountCode: .existing, enabled: !state.busy && !state.confirmationConsumed) { onAction(.submit($0)) }
+                        .id("recover-manual-form")
+                    #endif
+                }
                 if let failure = state.failure { recoveryRefusal(failure.message(locale: locale)) }
                 if let anchor = metadata.anchor { recoveryDetails(anchor) }
             } else {
@@ -544,8 +543,25 @@ public struct OnboardingScreen: View {
         case .saved:
             VStack(spacing: KitMetrics.headerGap) { primary(copy("onboarding.create.title"), .create); secondary(copy("onboarding.node.useAsDefault"), .setDefault) }
         case .savePhrase:
-            if state.displayID != nil { primary(copy("onboarding.phrase.hideAndContinue"), .hidePhrase) } else { primary(copy("onboarding.phrase.showOnce"), .showPhrase) }
-        case .confirmPhrase: primary(copy("onboarding.stage.localUnlock"), .continueUnlock)
+            VStack(spacing: KitMetrics.headerGap) {
+                KitButton(copy("onboarding.phrase.saveICloud"), action: { onAction(.savePhraseToKeychain(prompt: copy("onboarding.phrase.saveICloud.prompt"))) }, kind: .primary, enabled: !state.busy, tag: "onboarding-phrase-icloud")
+                KitButton(copy("onboarding.phrase.writtenDown"), action: { onAction(.hidePhrase) }, kind: .secondary, enabled: !state.busy && state.displayID != nil, tag: "onboarding-phrase-written")
+            }
+        case .confirmPhrase:
+            if state.chipPoolCount > 0 {
+                let ready = state.selectedChipSlots.allSatisfy { $0 != nil }
+                KitButton(copy("onboarding.confirmPhrase.verify"), action: { onAction(.verifyPhraseChips) }, kind: .primary, enabled: !state.busy && ready, tag: "onboarding-confirm-verify")
+            } else {
+                primary(copy("onboarding.stage.localUnlock"), .continueUnlock)
+            }
+        case .localUnlock:
+            if !state.unlockingSavedAccount, state.biometricKind.isAvailable, !state.useManualAccountCode {
+                let protectKey = state.biometricKind == .touchID ? "onboarding.biometric.protectTouchID" : "onboarding.biometric.protectFaceID"
+                VStack(spacing: KitMetrics.headerGap) {
+                    KitButton(copy(protectKey), action: { onAction(.protectWithBiometrics(prompt: copy("onboarding.biometric.protectPrompt"))) }, kind: .primary, enabled: !state.busy && !state.confirmationConsumed, tag: "onboarding-biometric-protect")
+                    KitButton(copy("onboarding.biometric.useCode"), action: { onAction(.chooseManualAccountCode(true)) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-use-manual-code")
+                }
+            }
         case .recover: if state.metadata == nil { KitButton(copy("onboarding.continue"), action: { onAction(.beginRecovery) }, enabled: !state.busy, tag: "onboarding-recover-continue") }
         case .complete: primary(copy("onboarding.complete.continue"), .done)
         case .link: linkFooter
@@ -553,13 +569,248 @@ public struct OnboardingScreen: View {
         default: EmptyView()
         }
     }
+    /// imToken-style 2x12 numbered recovery phrase card with default-on interactive privacy veil.
+    @ViewBuilder private var savePhraseCard: some View {
+        VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+            if state.displayID != nil, state.phraseRevealed {
+                HStack {
+                    Text(copy("onboarding.phrase.gridTitle"))
+                        .rfFont(.size(theme.size_secondary), weight: .semibold)
+                        .foregroundStyle(theme.secondary)
+                    Spacer(minLength: 0)
+                    Button { onAction(.concealPhrase) } label: {
+                        HStack(spacing: 6) {
+                            KitIcon(name: "eye", size: KitMetrics.glyph16, tint: theme.primary)
+                            Text(copy("onboarding.phrase.hide"))
+                                .rfFont(.size(theme.size_secondary), weight: .medium)
+                                .foregroundStyle(theme.primary)
+                        }
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(state.busy)
+                    .accessibilityIdentifier("onboarding-phrase-toggle")
+                }
+                #if os(iOS)
+                securePresentation
+                #else
+                Text(copy("onboarding.phrase.hostRequired"))
+                #endif
+            } else {
+                Button { onAction(.revealPhrase) } label: {
+                    ZStack {
+                        // Masked 2x6 structural hint communicating the 24-word grid behind the privacy veil.
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                            ForEach(0..<12, id: \.self) { _ in
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(theme.surface)
+                                    .frame(height: 36)
+                            }
+                        }
+                        .opacity(0.65)
+                        .blur(radius: 3)
+                        .accessibilityHidden(true)
+
+                        VStack(spacing: KitMetrics.headerGap) {
+                            KitIcon(name: "eye", size: 26, tint: theme.primary)
+                                .frame(width: 52, height: 52)
+                                .background(theme.surface_white, in: Circle())
+                                .overlay { Circle().strokeBorder(theme.line, lineWidth: 1) }
+                            Text(copy("onboarding.phrase.tapToReveal"))
+                                .rfFont(.size(theme.size_mobile_body), weight: .semibold)
+                                .foregroundStyle(theme.text)
+                                .multilineTextAlignment(.center)
+                            Text(copy("onboarding.phrase.veilNote"))
+                                .rfFont(.size(theme.size_secondary))
+                                .foregroundStyle(theme.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                        .padding(KitMetrics.gutter)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 240)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(state.busy)
+                .accessibilityIdentifier("onboarding-phrase-veil")
+            }
+        }
+        .padding(KitMetrics.gutter)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
+    }
+
+    /// imToken-style single-screen shuffled word-chip verification (3 target slots + 3-column candidate grid).
+    @ViewBuilder private var confirmPhraseContent: some View {
+        if state.chipPoolCount > 0 {
+            Text(copy("onboarding.confirmPhrase.chipsInstructions"))
+                .rfFont(.size(theme.size_body))
+                .foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 10) {
+                ForEach(Array(state.positions.enumerated()), id: \.offset) { slot, position in
+                    challengeSlotRow(slot: slot, position: position)
+                }
+            }
+            if state.chipMismatchError {
+                HStack(alignment: .firstTextBaseline, spacing: KitMetrics.headerGap) {
+                    KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger).accessibilityHidden(true)
+                    Text(copy("onboarding.confirmPhrase.mismatch"))
+                        .rfFont(.size(theme.size_body))
+                        .foregroundStyle(theme.danger)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityIdentifier("onboarding-confirm-mismatch")
+            }
+            let chipColumns = typeSize.isAccessibilitySize
+                ? [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+                : [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+            LazyVGrid(columns: chipColumns, spacing: 8) {
+                ForEach(0..<state.chipPoolCount, id: \.self) { chipIndex in
+                    wordChipButton(chipIndex: chipIndex)
+                }
+            }
+            .padding(.top, 4)
+        } else {
+            Text(copy("onboarding.confirmPhrase.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
+            card {
+                ForEach(state.positions, id: \.self) { position in
+                    Text(FeatureOnboardingStrings.format("recovery.word.position", position.formatted(.number.locale(locale)), locale: locale))
+                        .rfFont(.size(theme.size_mobile_body)).foregroundStyle(theme.text)
+                        .padding(.horizontal, KitMetrics.gutter).frame(maxWidth: .infinity, minHeight: KitMetrics.row, alignment: .leading)
+                        .kitHairlineDivider(theme.line)
+                        .accessibilityIdentifier("onboarding-word-\(position)")
+                }
+            }
+            KitTipBar(copy("onboarding.phrase.erased"), icon: "eye", tag: "onboarding-phrase-erased")
+        }
+    }
+
+    private func challengeSlotRow(slot: Int, position: Int) -> some View {
+        let selectedChip = state.selectedChipSlots.indices.contains(slot) ? state.selectedChipSlots[slot] : nil
+        let isMismatched = state.mismatchedSlots.contains(slot)
+        let isActive = state.activeChallengeSlot == slot
+        let borderColor = isMismatched ? theme.danger : (isActive ? theme.primary : theme.line)
+        let borderWidth: CGFloat = (isMismatched || isActive) ? 1.5 : 1
+        return Button { onAction(.clearChallengeSlot(slot)) } label: {
+            HStack(spacing: KitMetrics.headerGap) {
+                Text(FeatureOnboardingStrings.format("recovery.word.position", position.formatted(.number.locale(locale)), locale: locale))
+                    .rfFont(.size(theme.size_secondary), weight: .semibold)
+                    .foregroundStyle(isMismatched ? theme.danger : theme.secondary)
+                    .accessibilityIdentifier("onboarding-word-\(position)")
+                Spacer(minLength: 8)
+                if let chipIndex = selectedChip {
+                    #if os(iOS)
+                    if let slotStore = secureSlot {
+                        WordChipGlyphView(slot: slotStore, chipIndex: chipIndex, dimmed: false)
+                            .frame(minWidth: 72, maxWidth: 140)
+                    }
+                    #endif
+                    KitIcon(name: "x", size: KitMetrics.glyph16, tint: theme.secondary)
+                } else {
+                    Text(copy("onboarding.confirmPhrase.slotEmpty"))
+                        .rfFont(.size(theme.size_secondary))
+                        .foregroundStyle(theme.control)
+                }
+            }
+            .padding(.horizontal, KitMetrics.gutter)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
+            .overlay { RoundedRectangle(cornerRadius: theme.radius_card).strokeBorder(borderColor, lineWidth: borderWidth) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(state.busy)
+        .accessibilityIdentifier("onboarding-challenge-slot-\(slot)")
+    }
+
+    private func wordChipButton(chipIndex: Int) -> some View {
+        let isUsed = state.selectedChipSlots.contains(chipIndex)
+        return Button { onAction(.selectChip(chipIndex)) } label: {
+            ZStack {
+                #if os(iOS)
+                if let slotStore = secureSlot {
+                    WordChipGlyphView(slot: slotStore, chipIndex: chipIndex, dimmed: isUsed)
+                        .padding(.horizontal, 8)
+                }
+                #endif
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(isUsed ? theme.surface : theme.surface_white, in: RoundedRectangle(cornerRadius: 10))
+            .overlay {
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(isUsed ? theme.primary.opacity(0.45) : theme.line, lineWidth: 1)
+            }
+            .opacity(isUsed ? 0.6 : 1.0)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(state.busy)
+        .accessibilityLabel(FeatureOnboardingStrings.format("onboarding.confirmPhrase.chipAccessibility", (chipIndex + 1).formatted(.number.locale(locale)), locale: locale))
+        .accessibilityIdentifier("onboarding-chip-\(chipIndex)")
+        .accessibilityAddTraits(isUsed ? .isSelected : [])
+    }
+
+    /// Account creation local protection step (Route A biometric primary + manual 6-digit code fallback).
+    @ViewBuilder private var localUnlockContent: some View {
+        if !state.unlockingSavedAccount, state.phraseBackedUpInKeychain {
+            KitTipBar(copy("onboarding.phrase.savedInKeychain"), icon: "shield-check", tag: "onboarding-phrase-keychain-saved")
+        }
+        if !state.unlockingSavedAccount, state.biometricKind.isAvailable, !state.useManualAccountCode {
+            let iconName = state.biometricKind == .touchID ? "lock-keyhole" : "scan-face"
+            let titleKey = state.biometricKind == .touchID ? "onboarding.biometric.titleTouchID" : "onboarding.biometric.titleFaceID"
+            card {
+                VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                    KitIcon(name: iconName, size: 32, tint: theme.primary)
+                        .frame(width: 56, height: 56)
+                        .background(theme.surface, in: RoundedRectangle(cornerRadius: 14))
+                    Text(copy(titleKey))
+                        .rfFont(.page, weight: .semibold)
+                        .foregroundStyle(theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(copy("onboarding.biometric.body"))
+                        .rfFont(.size(theme.size_body))
+                        .foregroundStyle(theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(KitMetrics.gutter)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            #if os(iOS)
+            SecureOnboardingForm(steps: unlockSteps, accountCode: state.unlockingSavedAccount ? .existing : .new, enabled: !state.busy && !state.confirmationConsumed,
+                                 mismatchMessage: copy("onboarding.accountCode.mismatch")) { onAction(.submit($0)) }
+            if !state.unlockingSavedAccount, state.biometricKind.isAvailable {
+                let switchKey = state.biometricKind == .touchID ? "onboarding.biometric.useTouchIDInstead" : "onboarding.biometric.useFaceIDInstead"
+                KitButton(copy(switchKey), action: { onAction(.chooseManualAccountCode(false)) }, kind: .text, enabled: !state.busy, tag: "onboarding-use-biometrics")
+            }
+            if state.failure == .accountCode(.attemptsExhausted) || state.failure == .accountCode(.deviceUnlockUnavailable) {
+                KitButton(copy("onboarding.stage.recover"), action: { onAction(.recover) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-recover")
+            }
+            #else
+            Text(copy("common.secureInput.hostRequired"))
+            #endif
+        }
+    }
+
     #if os(iOS)
-    /// The account-code form. Unlocking a saved account asks for its code only. Creating one is two steps: the code and its
-    /// repeat, then the recovery words asked for. Every field is labelled; the words are masked with a Show toggle each.
+    /// The account-code form. Unlocking a saved account asks for its code only. Creating one with already-verified
+    /// challenge words asks only for the new 6-digit code and its repeat; if words were not pre-verified it keeps the word step.
     private var unlockSteps: [RFSecureEntryStep] {
         if state.unlockingSavedAccount {
             return [RFSecureEntryStep(fields: [RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.existing"), kind: .accountCode)],
                                       helper: copy("onboarding.accountCode.helper"), actionLabel: copy("onboarding.unlock.action"))]
+        }
+        if state.verifiedWordsReady {
+            return [
+                RFSecureEntryStep(title: copy("onboarding.stage.localUnlock"),
+                                  fields: [RFSecureEntryField(id: "passphrase", label: copy("onboarding.accountCode.new"), kind: .accountCode),
+                                           RFSecureEntryField(id: "passphraseRepeat", label: copy("onboarding.accountCode.repeat"), kind: .accountCode, repeats: "passphrase")],
+                                  helper: copy("onboarding.accountCode.helper"), actionLabel: copy("onboarding.create.submit")),
+            ]
         }
         let words = state.positions.enumerated().map { RFSecureEntryField(id: "word\($0.offset + 1)", label: FeatureOnboardingStrings.format("recovery.word.position", $0.element.formatted(.number.locale(locale)), locale: locale)) }
         return [

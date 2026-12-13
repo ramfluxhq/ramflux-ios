@@ -16,7 +16,7 @@ public struct OnboardingHost: View {
         return nil
     }
     public var body: some View {
-        OnboardingScreen(state: coordinator.viewModel.state, onAction: coordinator.send, securePresentation: securePresentation, canDismiss: canDismiss)
+        OnboardingScreen(state: coordinator.viewModel.state, onAction: coordinator.send, securePresentation: securePresentation, secureSlot: coordinator.secureSlot, canDismiss: canDismiss)
             .onAppear { coordinator.send(.appeared) }.onDisappear { coordinator.send(.disappeared) }
             .onChange(of: phase) { _, phase in if phase != .active { coordinator.send(.conceal) } }
     }

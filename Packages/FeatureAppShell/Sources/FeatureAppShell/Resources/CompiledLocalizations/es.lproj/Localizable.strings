@@ -56,6 +56,8 @@
 	<string>Cuentas</string>
 	<key>shell.accounts.yours</key>
 	<string>Tus cuentas</string>
+	<key>shell.appLock.biometricPrompt</key>
+	<string>Desbloquea tu cuenta de Ramflux</string>
 	<key>shell.appLock.code</key>
 	<string>Código de cuenta</string>
 	<key>shell.appLock.dismiss</key>
@@ -86,6 +88,10 @@
 	<string>Recuperar con la frase de recuperación</string>
 	<key>shell.appLock.unlock</key>
 	<string>Desbloquear</string>
+	<key>shell.appLock.unlockFaceID</key>
+	<string>Desbloquear con Face ID</string>
+	<key>shell.appLock.unlockTouchID</key>
+	<string>Desbloquear con Touch ID</string>
 	<key>shell.appLock.wait</key>
 	<string>Demasiados intentos. Vuelve a intentarlo en %@.</string>
 	<key>shell.appLock.wrongCode</key>

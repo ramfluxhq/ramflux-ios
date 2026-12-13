@@ -27,8 +27,6 @@ packages:
     path: Packages/FeatureCards
   RamfluxCore:
     path: .
-  FeatureTasks:
-    path: Packages/FeatureTasks
   FeatureAgents:
     path: Packages/FeatureAgents
   FeatureCalls:
@@ -94,7 +92,6 @@ targets:
       - package: FeatureDelivery
       - package: FeaturePermissions
       - package: FeatureCards
-      - package: FeatureTasks
       - package: FeatureAgents
       - package: FeatureCalls
       - package: FeatureMlsGroups
@@ -147,6 +144,7 @@ targets:
         NSMicrophoneUsageDescription: Ramflux uses the microphone only during voice calls.
         NSCameraUsageDescription: Ramflux uses the camera only while taking a photo or scanning a QR code.
         NSPhotoLibraryAddUsageDescription: Ramflux can add images you choose to Photos, without viewing your library.
+        NSFaceIDUsageDescription: Ramflux uses Face ID to unlock your account and save your recovery phrase.
         UIBackgroundModes: [remote-notification]
         RamfluxAppGroup: $(RAMFLUX_APP_GROUP)
         RamfluxKeychainGroup: $(RAMFLUX_KEYCHAIN_GROUP)
@@ -218,7 +216,6 @@ targets:
     dependencies:
       - package: FeaturePermissions
       - package: FeatureCards
-      - package: FeatureTasks
       - package: FeatureAgents
       - package: FeatureCalls
       - package: FeatureMlsGroups

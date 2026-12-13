@@ -13,7 +13,6 @@ import FeatureContacts
 import FeatureSettings
 import FeaturePermissions
 import FeatureDelivery
-import FeatureTasks
 import FeatureAgents
 import FeatureCalls
 import FeatureMlsGroups
@@ -38,8 +37,19 @@ import Push
         let waiters = permissionWaiters.removeValue(forKey: permission) ?? []
         waiters.forEach { $0(granted) }
     }
-    @ObservationIgnored lazy var onboarding = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, pairing: repositories.pairing, created: { [weak self] account in self?.permissions.send(.accountCreated(account.id)) },
-        restoreBackup: { [weak self] in self?.shell.send(.open(.restoreBackup)) }) { [weak self] account in
+    /// Navigation path for the dedicated root onboarding stack (fresh install with zero accounts).
+    var rootOnboardingPath: [AppRoute] = []
+    @ObservationIgnored lazy var onboarding = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, pairing: repositories.pairing, credentials: repositories.credentials, created: { [weak self] account in self?.permissions.send(.accountCreated(account.id)) },
+        restoreBackup: { [weak self] in
+            guard let self else { return }
+            let session = self.shell.viewModel.state.session
+            if session.phase == .ready, session.accounts.isEmpty, session.activeAccountID == nil {
+                self.rootOnboardingPath.append(.restoreBackup)
+            } else {
+                self.shell.send(.open(.restoreBackup))
+            }
+        }) { [weak self] account in
+        self?.rootOnboardingPath = []
         self?.shell.path = []
         if account != nil { self?.shell.send(.retry) }
     }
@@ -73,7 +83,7 @@ import Push
         if let existing = appLockScreens[account] {
             return existing
         }
-        let model = AppLockModel(repository: repositories.onboarding, settings: repositories.settings, account: account, record: record,
+        let model = AppLockModel(repository: repositories.onboarding, settings: repositories.settings, credentials: repositories.credentials, account: account, record: record,
                                  onUnlocked: { [weak self] in
                                     // A lock page opened from the picker is a pushed route: it leaves with the unlock. The app lock never moves the navigation.
                                     if self?.shell.path.contains(.unlockAccount(account)) == true { self?.shell.closeUnlock() }
@@ -104,7 +114,6 @@ import Push
         for module in mlsModules.values { module.stop(); module.reset() }; mlsModules = [:]
         currentCalls?.3.send(.disappeared); currentCalls = nil
         currentAgents?.1.send(.disappeared); currentAgents = nil
-        currentTasks?.2.send(.disappeared); currentTasks = nil
         settingsPages.values.forEach(retireSettings); settingsPages = [:]; visibleSettingsRoutes = []; settingsAccount = nil
         directPeerHints = [:]
     }
@@ -119,23 +128,23 @@ import Push
         let record = appLockScreens[account]?.account ?? shell.viewModel.state.session.accounts.first { $0.id == account }
         let name = (record ?? AccountRecord(id: account, displayName: "", isLocked: true)).title()
         showRemovedNotice(name)
+        repositories.credentials.deleteBiometricUnlockCode(accountID: account)
         clearLockRecovery()
         appLockScreens[account] = nil
         accountLocked()
+        rootOnboardingPath = []
         shell.path = []
         shell.send(.retry)
         landAfterRemoval()
     }
     /// Once the session is re-read after a removal the shell follows one rule: another open account's workspace,
-    /// the root picker, or the remaining account's lock page. With no account left there is no screen of its own for that,
-    /// so onboarding opens instead of leaving the old tab on screen.
+    /// the root picker, the remaining account's lock page, or the root onboarding gate when no account remains.
     private func landAfterRemoval() {
         Task { [weak self] in
             await self?.shell.viewModel.settle()
             guard let self, !self.shell.viewModel.state.privacyShield, self.shell.viewModel.state.session.phase == .ready,
                   self.shell.viewModel.state.session.activeAccountID == nil else { return }
             self.shell.send(.selectTab(.messages))
-            if self.shell.viewModel.state.session.accounts.isEmpty { self.shell.send(.open(.onboarding)) }
         }
     }
     /// An account was removed from the Settings page: the same landing and toast as a removal from the lock page.
@@ -166,7 +175,7 @@ import Push
         guard lockRecovery == nil else { return }
         // A refusal that moves the lock screen closes the recovery; the cover reads the app-lock state again and shows the
         // lock form with the countdown or the exhausted page. A success keeps the cover until the state says unlocked.
-        let coordinator = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, initialState: .recoverLockedAccount(account, name: appLockScreens[account]?.account?.displayName ?? shell.viewModel.state.session.accounts.first { $0.id == account }?.displayName ?? ""),
+        let coordinator = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, credentials: repositories.credentials, initialState: .recoverLockedAccount(account, name: appLockScreens[account]?.account?.displayName ?? shell.viewModel.state.session.accounts.first { $0.id == account }?.displayName ?? ""),
             lockRecoveryEnded: { [weak self] failure in
                 self?.lockRecovery = nil
                 self?.appLockScreens[account]?.recoveryEnded(failure)
@@ -184,9 +193,10 @@ import Push
         if let networkingRecoveries, networkingRecoveries.account == account { return networkingRecoveries.coordinator }
         if let previous = networkingRecoveries?.coordinator { Task { @MainActor in previous.send(.disappeared) } }
         let name = shell.viewModel.state.session.accounts.first { $0.id == account }?.displayName ?? ""
-        let coordinator = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, initialState: .recoverRestoredAccount(account, name: name)) { [weak self] recovered in
+        let coordinator = OnboardingCoordinator(repository: repositories.onboarding, nodes: repositories.nodes, credentials: repositories.credentials, initialState: .recoverRestoredAccount(account, name: name)) { [weak self] recovered in
             guard let self else { return }
             if self.networkingRecoveries?.account == account { self.networkingRecoveries = nil }
+            self.rootOnboardingPath = []
             self.shell.path = []
             if recovered != nil { self.shell.send(.retry) }
         }
@@ -235,10 +245,10 @@ import Push
         }
         return (messages, groups)
     }
-    /// The accounts whose feature coordinators are kept in memory (inbox, chat, contacts, groups, calls, agents, tasks and
+    /// The accounts whose feature coordinators are kept in memory (inbox, chat, contacts, groups, calls, agents and
     /// settings pages).
     var accountsWithScreens: Set<String> {
-        var accounts = Set([inbox?.0, currentChat?.0, currentCalls?.0, currentAgents?.0, currentTasks?.0].compactMap { $0 })
+        var accounts = Set([inbox?.0, currentChat?.0, currentCalls?.0, currentAgents?.0].compactMap { $0 })
         if !contactsPages.isEmpty, let contactsAccount { accounts.insert(contactsAccount) }
         accounts.formUnion(mlsModules.keys)
         if !settingsPages.isEmpty, let settingsAccount { accounts.insert(settingsAccount) }
@@ -387,13 +397,6 @@ import Push
         let coordinator = AgentsCoordinator(repository: repositories.agents, account: account) { [weak self] event in if case .navigate(let route) = event { self?.shell.send(.open(route)) } }
         currentAgents = (account, coordinator); return coordinator
     }
-    @ObservationIgnored private var currentTasks: (String, Bool, TasksCoordinator)?
-    func tasks(account: String, permissions: Bool) -> TasksCoordinator {
-        if let currentTasks, currentTasks.0 == account, currentTasks.1 == permissions { return currentTasks.2 }
-        if let previous = currentTasks?.2 { Task { @MainActor in previous.send(.disappeared) } }
-        let coordinator = TasksCoordinator(repository: repositories.tasks, conversations: repositories.conversations, account: account, mode: permissions ? .permissions : .conversations)
-        currentTasks = (account, permissions, coordinator); return coordinator
-    }
     var appearance: AppearanceMode = .system
     @ObservationIgnored private var preferenceTask: Task<Void, Never>?
     /// One coordinator per Settings page on the navigation path, for one account. Settings pages stack (Settings, Account,
@@ -421,7 +424,13 @@ import Push
         let coordinator = SettingsCoordinator(repository: repositories.settings, backup: repositories.backup, pairing: repositories.pairing, nodes: repositories.nodes,
             preferences: repositories.preferences, avatars: repositories.avatars, account: owner, accountRecord: accountRecord, route: route) { [weak self] event in
             switch event {
-            case .navigate(let route): self?.shell.send(.open(route))
+            case .navigate(let route):
+                guard let self else { return }
+                if !self.rootOnboardingPath.isEmpty, self.shell.viewModel.state.session.activeAccountID == nil {
+                    self.rootOnboardingPath.append(route)
+                } else {
+                    self.shell.send(.open(route))
+                }
             case .locked:
                 self?.settingsPages.values.forEach { self?.retireSettings($0) }
                 self?.settingsPages = [:]
@@ -430,8 +439,15 @@ import Push
                 self?.accountLocked(); self?.shell.path = []; self?.shell.send(.retry)
             case .appearanceChanged(let mode): self?.appearance = mode
             case .appLockChanged(let enabled): Task { [session = self?.repositories.session] in await session?.appLockConfigured(enabled: enabled) }
-            case .restored: self?.shell.path = []; self?.shell.send(.retry)
-            case .recoverNetworking(let account): self?.shell.send(.open(.recoverNetworking(account)))
+            case .restored: self?.rootOnboardingPath = []; self?.shell.path = []; self?.shell.send(.retry)
+            case .recoverNetworking(let account):
+                guard let self else { return }
+                let session = self.shell.viewModel.state.session
+                if !self.rootOnboardingPath.isEmpty || (session.accounts.isEmpty && session.activeAccountID == nil) {
+                    self.rootOnboardingPath.append(.recoverNetworking(account))
+                } else {
+                    self.shell.send(.open(.recoverNetworking(account)))
+                }
             case .removed(let name): self?.accountRemovedFromSettings(name)
             case .openSystemSettings: if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
@@ -443,15 +459,21 @@ import Push
     }
     func settingsDidDisappear(route: AppRoute, coordinator: SettingsCoordinator) {
         visibleSettingsRoutes.remove(route)
-        if !shell.path.contains(route), settingsPages[route] === coordinator {
+        if !shell.path.contains(route), !rootOnboardingPath.contains(route), settingsPages[route] === coordinator {
             settingsPages[route] = nil
             retireSettings(coordinator)
         }
     }
-    /// Retires off-screen settings routes that were popped off `shell.path` (called from `.onChange(of: path)`,
-    /// outside SwiftUI `body`). Routes still animating out stay alive until `settingsDidDisappear`.
+    /// Retires off-screen settings routes that were popped off `shell.path` or `rootOnboardingPath`
+    /// (called from `.onChange`, outside SwiftUI `body`). Routes still animating out stay alive until `settingsDidDisappear`.
     func pathChanged(_ path: [AppRoute]) {
-        let onPath = Set(path)
+        retirePoppedSettingsRoutes()
+    }
+    func rootOnboardingPathChanged(_ path: [AppRoute]) {
+        retirePoppedSettingsRoutes()
+    }
+    private func retirePoppedSettingsRoutes() {
+        let onPath = Set(shell.path).union(rootOnboardingPath)
         for (open, page) in Array(settingsPages) where !onPath.contains(open) && !visibleSettingsRoutes.contains(open) {
             settingsPages[open] = nil
             retireSettings(page)
@@ -490,12 +512,13 @@ import Push
     /// The scene is about to become inactive: no banner may be on screen for the snapshot.
     private func sceneResigning() { banner = nil; bannerFeed.setForeground(false) }
     /// Follows the active unlocked account; a locked session stops notifications, a concealed one keeps them.
-    /// Whether this launch already looked at its first ready session (KI-23).
-    @ObservationIgnored private var firstLaunchChecked = false
     func sessionChanged(_ session: SessionSnapshot) {
         // Sync open settings & app-lock models outside SwiftUI `body`.
         for record in session.accounts {
             if let lock = appLockScreens[record.id], lock.account != record { lock.account = record }
+        }
+        if session.activeAccountID != nil, !rootOnboardingPath.isEmpty {
+            rootOnboardingPath = []
         }
         if let active = session.activeAccountID {
             if let existing = settingsAccount, existing != active {
@@ -510,11 +533,6 @@ import Push
         if let lockRecovery, lockRecovery.account != session.activeAccountID { clearLockRecovery() }
         // Not ready (opening, failed, stopped): nothing of the account is followed for banners or notifications.
         guard session.phase == .ready else { notifier.follow(account: nil); bannerFeed.follow(account: nil); banner = nil; return }
-        // KI-23: the first ready session of a launch with no account on the device opens onboarding, as on Android.
-        if !firstLaunchChecked {
-            firstLaunchChecked = true
-            if session.accounts.isEmpty, session.activeAccountID == nil, shell.path.isEmpty { shell.send(.open(.onboarding)) }
-        }
         // An engaged app lock: nothing of the account runs (notifications, banners, calls, sends) until the code is entered.
         // The delivered notifications go with the lock; while it is on, posts carry only the generic "New message".
         guard !session.appLocked else {
@@ -562,7 +580,6 @@ import Push
         for module in mlsModules.values { module.refresh() }
         currentCalls?.3.send(.refresh)
         currentAgents?.1.send(.retry)
-        currentTasks?.2.send(.refresh)
         for (route, page) in settingsPages where shell.path.contains(route) { page.send(SettingsAction.refresh) }
     }
     /// The account the composition last saw unlocked; calls and the outbox follow it.
@@ -646,6 +663,7 @@ import Push
                 ImagePipeline.shared.purge()
             case .willRemove(let account):
                 await MainActor.run { self?.accountLocked() }
+                self?.repositories.credentials.deleteBiometricUnlockCode(accountID: account)
                 await self?.clearMlsSession(account, forget: true)
                 await chat.purgeAccount(account: account)
                 ImagePipeline.shared.purge()

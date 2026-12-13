@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Sylvode LLC
 
 /// Shortcut order for the More hub and the edit-navigation page.
-/// Core ids stay visible. Contacts and tasks can move or hide.
+/// Core ids stay visible. Contacts can move or hide.
 public enum ShellShortcuts {
-    public static let defaultOrder = "messages-groups-agents-contacts-tasks"
+    public static let defaultOrder = "messages-groups-agents-contacts"
 
     public static func ids(_ raw: String) -> [String] {
         raw.split(separator: "-").map(String.init).filter { !$0.isEmpty }
@@ -16,7 +16,7 @@ public enum ShellShortcuts {
 
     public static func moreIds(order: String, hidden: String) -> [String] {
         let gone = Set(ids(hidden))
-        return ids(order).filter { ($0 == "contacts" || $0 == "tasks") && !gone.contains($0) }
+        return ids(order).filter { $0 == "contacts" && !gone.contains($0) }
     }
 
     public static func move(_ order: String, hidden: String, index: Int, delta: Int) -> String {

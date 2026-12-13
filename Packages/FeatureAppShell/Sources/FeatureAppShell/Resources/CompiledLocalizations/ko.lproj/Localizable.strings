@@ -56,6 +56,8 @@
 	<string>계정</string>
 	<key>shell.accounts.yours</key>
 	<string>내 계정</string>
+	<key>shell.appLock.biometricPrompt</key>
+	<string>Ramflux 계정 잠금 해제</string>
 	<key>shell.appLock.code</key>
 	<string>계정 코드</string>
 	<key>shell.appLock.dismiss</key>
@@ -86,6 +88,10 @@
 	<string>복구 구문으로 복구</string>
 	<key>shell.appLock.unlock</key>
 	<string>잠금 해제</string>
+	<key>shell.appLock.unlockFaceID</key>
+	<string>Face ID로 잠금 해제</string>
+	<key>shell.appLock.unlockTouchID</key>
+	<string>Touch ID로 잠금 해제</string>
 	<key>shell.appLock.wait</key>
 	<string>시도 횟수가 너무 많습니다. %@ 후에 다시 시도하세요.</string>
 	<key>shell.appLock.wrongCode</key>
