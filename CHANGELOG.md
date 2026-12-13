@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Align visual comparison baselines (`Packages/RFDesign/kit-masters.json`, `shell-previews/expected-deviations.json`) with the compact 58 pt floating glass `KitTabBar` and `ramflux.org` Vermilion theme so `kit-evidence` CI stays green.
+
 - Fix MLS group chat permanently stuck on "Loading messages" after send & harden 1:1 chat reload (iOS):
   - Refactored `MlsGroupShellHost` (`Packages/FeatureMlsGroups/Sources/FeatureMlsGroups/MlsGroupsHost.swift`) to hold a single `@State` `MlsGroupChatModel` and `@Observable` `MlsShellSheetState` initialized once in `init` without reading `coordinator.list` in `body`, attached `.id(group)` in `RamfluxApp.swift`, and added `.id(ObjectIdentifier(model))` in `MlsGroupChatHost`, preventing SwiftUI from recreating `MlsGroupChatModel(loading: true)` whenever sending a message updates `coordinator.list`.
   - Added regression test `MlsShellHostRegressionTests` verifying `MlsGroupShellHost.body` has zero observation dependency on `coordinator.list` and sending a group message keeps `state.loading == false`.

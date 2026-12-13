@@ -7,5 +7,11 @@
   "context-menu--restricted": {"w": 240, "h": 177, "note": "the export canvas includes shadow; four rows plus one divider"},
   "reaction-bar--default": {"w": 320, "h": 44, "note": "emoji ink draws outside the 44 pt master"},
   "sheet--default": {"w": 393, "h": 188, "note": "the export canvas includes shadow outside the master"},
-  "sheet--no-close": {"w": 393, "h": 496, "note": "the export canvas includes the sheet shadow; this is the link-approval composition frame"}
+  "sheet--no-close": {"w": 393, "h": 496, "note": "the export canvas includes the sheet shadow; this is the link-approval composition frame"},
+  "tab-bar--agents-selected": {"w": 393, "h": 58, "note": "compact 58 pt floating frosted-glass capsule tab bar replaces legacy 83 pt bar"},
+  "tab-bar--default": {"w": 393, "h": 58, "note": "compact 58 pt floating frosted-glass capsule tab bar replaces legacy 83 pt bar"},
+  "tab-bar--groups-selected": {"w": 393, "h": 58, "note": "compact 58 pt floating frosted-glass capsule tab bar replaces legacy 83 pt bar"},
+  "tab-bar--messages-selected-badge": {"w": 393, "h": 58, "note": "compact 58 pt floating frosted-glass capsule tab bar replaces legacy 83 pt bar"},
+  "tab-bar--messages-selected-no-badge": {"w": 393, "h": 58, "note": "compact 58 pt floating frosted-glass capsule tab bar replaces legacy 83 pt bar"},
+  "tab-bar--more-selected": {"w": 393, "h": 58, "note": "compact 58 pt floating frosted-glass capsule tab bar replaces legacy 83 pt bar"}
 }
