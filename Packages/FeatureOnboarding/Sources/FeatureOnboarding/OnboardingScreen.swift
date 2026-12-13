@@ -314,7 +314,24 @@ public struct OnboardingScreen: View {
         DispatchQueue.main.async { withAnimation { proxy.scrollTo(Self.operatorKeyAnchor, anchor: .bottom) } }
     }
     @ViewBuilder private var status: some View {
-        if state.busy { ProgressView(copy("onboarding.busy")) }
+        if state.busy {
+            if state.confirmingAccountKey {
+                HStack(spacing: KitMetrics.headerGap) {
+                    ProgressView()
+                    Text(copy("onboarding.localUnlock.encryptingKey"))
+                        .rfFont(.size(theme.size_body), weight: .medium)
+                        .foregroundStyle(theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(KitMetrics.gutter)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("onboarding-encrypting-key")
+            } else {
+                ProgressView(copy("onboarding.busy"))
+            }
+        }
         if let failure = state.failure {
             // The recovery stage shows a refusal as a status line under the phrase form, not as a headed block (it is drawn there
             // already when the form is on screen).

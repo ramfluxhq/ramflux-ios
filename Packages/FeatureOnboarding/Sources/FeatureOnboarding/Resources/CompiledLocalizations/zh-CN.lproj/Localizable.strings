@@ -212,6 +212,8 @@
 	<string>正在等待另一台设备批准…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>本地账户 ID</string>
+	<key>onboarding.localUnlock.encryptingKey</key>
+	<string>正在加密生成本地账号密钥…</string>
 	<key>onboarding.n01.create</key>
 	<string>创建账户</string>
 	<key>onboarding.n01.header</key>

@@ -79,6 +79,7 @@ private final class PolishCredentialStore: SystemCredentialStoring {
         var savedPhrases: [String: [UInt8]] = [:]
         var savedBiometricCodes: [String: [UInt8]] = [:]
         var authResult: Result<Void, SystemCredentialError> = .success(())
+        var authCalls = 0
         var savePhraseResult: Result<Void, SystemCredentialError> = .success(())
     }
     let storage: Mutex<StoreState>
@@ -115,8 +116,15 @@ private final class PolishCredentialStore: SystemCredentialStoring {
         storage.withLock { $0.savedBiometricCodes[accountID] != nil }
     }
 
+    var authCalls: Int {
+        storage.withLock { $0.authCalls }
+    }
+
     func authenticateBiometrics(prompt: String) async -> Result<Void, SystemCredentialError> {
-        storage.withLock { $0.authResult }
+        storage.withLock { state in
+            state.authCalls += 1
+            return state.authResult
+        }
     }
 
     func saveBiometricUnlockCode(_ code: SecretBytes, accountID: String) async -> Result<Void, SystemCredentialError> {
@@ -234,21 +242,13 @@ struct OnboardingPolishTests {
         #expect(model.state.biometricKind == .faceID)
         #expect(!model.state.useManualAccountCode)
 
-        // Cancelling Face ID does NOT consume ceremony or verified words!
-        store.setAuthResult(.failure(.cancelled))
+        // Route B already verified the owner via LAContext during iCloud Keychain save:
+        // Protect with Face ID proceeds straight to confirm + Keychain sealing without a second Face ID popup!
         model.send(.protectWithBiometrics(prompt: "Protect"))
+        #expect(model.state.confirmingAccountKey)
         await model.settle()
-        #expect(model.state.stage == .localUnlock)
-        #expect(model.state.failure == nil)
-        #expect(!model.state.confirmationConsumed)
-        #expect(slot.hasVerifiedWords)
-        #expect(await repo.confirmCalls == 0)
-
-        // Succeeding Face ID confirms Core with generated random non-trivial code and seals it in Keychain!
-        store.setAuthResult(.success(()))
-        model.send(.protectWithBiometrics(prompt: "Protect"))
-        await model.settle()
-        await model.settle()
+        #expect(!model.state.confirmingAccountKey)
+        #expect(store.authCalls == 0)
         #expect(model.state.stage == .complete)
         #expect(await repo.confirmCalls == 1)
         #expect(await repo.lastConfirmHadWords)
@@ -268,6 +268,52 @@ struct OnboardingPolishTests {
         #expect(await repo.recoveryConfirmCalls == 1)
         #expect(await repo.lastRecoveryHadPhrase)
         #expect(!recSlot.hasRecoveryPhrase)
+    }
+
+    @Test func manualBackupPathStillPromptsBiometricsBeforeConfirming() async throws {
+        let repo = PolishOnboardingRepo(positions: [4, 12, 19])
+        let slot = SecureRecoverySlot()
+        let store = PolishCredentialStore(kind: .faceID)
+        let model = OnboardingViewModel(repository: repo, nodes: repo, credentials: store, secureSlot: slot, emit: { _ in })
+
+        model.send(.appeared); await model.settle()
+        model.send(.create); model.send(.nameChanged("Ada")); model.send(.beginCreation); await model.settle()
+        model.send(.revealPhrase); await model.settle()
+        model.send(.hidePhrase); await model.settle()
+
+        var chipWords: [Int: String] = [:]
+        for idx in 0..<12 {
+            slot.withChipWordBytes(at: idx) { raw in chipWords[idx] = String(decoding: raw, as: UTF8.self) }
+        }
+        let idx1 = try #require(chipWords.first(where: { $0.value == sampleWords[3] })?.key)
+        let idx2 = try #require(chipWords.first(where: { $0.value == sampleWords[11] })?.key)
+        let idx3 = try #require(chipWords.first(where: { $0.value == sampleWords[18] })?.key)
+        model.send(.selectChip(idx1)); model.send(.selectChip(idx2)); model.send(.selectChip(idx3))
+        model.send(.verifyPhraseChips)
+        #expect(model.state.stage == .localUnlock)
+        #expect(!model.state.phraseBackedUpInKeychain)
+
+        // Cancelling biometrics on the manual path does NOT consume ceremony or verified words.
+        store.setAuthResult(.failure(.cancelled))
+        model.send(.protectWithBiometrics(prompt: "Protect"))
+        await model.settle()
+        #expect(store.authCalls == 1)
+        #expect(model.state.stage == .localUnlock)
+        #expect(model.state.failure == nil)
+        #expect(!model.state.confirmationConsumed)
+        #expect(slot.hasVerifiedWords)
+        #expect(await repo.confirmCalls == 0)
+
+        // Succeeding biometrics confirms Core and seals the hardware Keychain item.
+        store.setAuthResult(.success(()))
+        model.send(.protectWithBiometrics(prompt: "Protect"))
+        await model.settle()
+        await model.settle()
+        #expect(store.authCalls == 2)
+        #expect(!model.state.confirmingAccountKey)
+        #expect(model.state.stage == .complete)
+        #expect(await repo.confirmCalls == 1)
+        #expect(store.hasBiometricUnlock(accountID: "acct-created-1"))
     }
 
     @Test func concealImmediatelyZeroizesVolatileCeremonyBuffers() async {

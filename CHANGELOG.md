@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Onboarding creation UX follow-up (`FeatureOnboarding`):
+  - Skipped the redundant second Face ID / Touch ID prompt on `.localUnlock` when the owner already passed `LAContext` device-owner authentication to save the recovery phrase to iCloud Keychain in the same ceremony (while preserving `.biometryCurrentSet` Keychain sealing and keeping the prompt on the manual phrase path).
+  - Added an explicit localized encryption progress indicator (`onboarding.localUnlock.encryptingKey`, across all 6 shipped beta locales) while Core derives and encrypts the local account key during `account.create.confirm`.
+
 - Onboarding UX polish, root launch gate, system credentials (Routes A + B), and dead Tasks removal (iOS):
   - Replaced push-over-tabs first-launch onboarding with a true root-level launch gate in `RamfluxApp` and `AppComposition`: cold start (`phase == .opening`) renders the branded launch splash (`MOB-S01`), fresh installs with zero accounts mount `OnboardingHost(canDismiss: false)` in a dedicated root `NavigationStack` (supporting `.restoreBackup` without mounting `AppShellScreen` or bottom tabs), and `AppShellHost` mounts only for locked/multi-account roots or active accounts.
   - Upgraded `.savePhrase` to a 2-column × 12-row numbered (`01`–`24`) CoreText recovery phrase grid (`RecoveryGlyphView`/`RecoveryPhraseView`) with a default-on interactive Reveal/Hide privacy veil and two clear backup paths: primary **Save to iCloud Keychain** (`SystemCredentialStore`, `org.ramflux.recovery`, `kSecAttrSynchronizable = true`) and secondary **I've Written It Down**.

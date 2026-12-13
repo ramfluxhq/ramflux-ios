@@ -90,6 +90,8 @@ public struct OnboardingState: Equatable, Sendable {
     public var hasBiometricUnlockForSavedAccount = false
     /// True when the recovery phrase on `.recover` has been loaded from iCloud Keychain into `SecureRecoverySlot`.
     public var recoveryPhraseLoadedFromKeychain = false
+    /// True while Core `account.create.confirm` is deriving and encrypting the local account key.
+    public var confirmingAccountKey = false
     public var unlockingSavedAccount = false
     public var creatingAccount = false
     public var confirmationConsumed = false

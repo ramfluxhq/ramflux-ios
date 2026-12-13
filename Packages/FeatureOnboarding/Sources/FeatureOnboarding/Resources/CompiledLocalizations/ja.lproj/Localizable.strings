@@ -212,6 +212,8 @@
 	<string>もう一方のデバイスでの承認を待っています…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>ローカルアカウント ID</string>
+	<key>onboarding.localUnlock.encryptingKey</key>
+	<string>ローカルアカウント鍵を暗号化しています…</string>
 	<key>onboarding.n01.create</key>
 	<string>アカウントを作成</string>
 	<key>onboarding.n01.header</key>

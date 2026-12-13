@@ -212,6 +212,8 @@
 	<string>Esperando la aprobación en tu otro dispositivo…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>ID de cuenta local</string>
+	<key>onboarding.localUnlock.encryptingKey</key>
+	<string>Cifrando la clave local de la cuenta…</string>
 	<key>onboarding.n01.create</key>
 	<string>Crear cuenta</string>
 	<key>onboarding.n01.header</key>

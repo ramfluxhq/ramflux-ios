@@ -292,7 +292,13 @@ import AppData
         case .protectWithBiometrics(let prompt):
             guard state.stage == .localUnlock, !state.unlockingSavedAccount, !state.confirmationConsumed,
                   state.positions.count == 3, state.verifiedWordsReady else { return }
-            run { [credentials] in .biometricAuthenticated(await credentials.authenticateBiometrics(prompt: prompt)) }
+            if state.phraseBackedUpInKeychain, state.biometricKind.isAvailable {
+                // Route B just verified the device owner via LAContext to save the phrase to iCloud Keychain;
+                // skip a redundant second Face ID / Touch ID popup while still sealing with `.biometryCurrentSet`.
+                confirmWithGeneratedBiometricCode()
+            } else {
+                run { [credentials] in .biometricAuthenticated(await credentials.authenticateBiometrics(prompt: prompt)) }
+            }
         case .chooseManualAccountCode(let manual):
             guard state.stage == .localUnlock, !state.unlockingSavedAccount else { return }
             state.useManualAccountCode = manual
@@ -375,10 +381,31 @@ import AppData
                     submission = input
                 }
                 state.confirmationConsumed = true
+                state.confirmingAccountKey = true
                 run { [repository] in .confirmed(await repository.confirm(submission)) }
             }
         case .done: if let account = state.completedAccount { emit(state.creatingAccount ? .accountCreated(account) : .completed(account)) }
         default: break
+        }
+    }
+
+    private func confirmWithGeneratedBiometricCode() {
+        guard let words = secureSlot.takeVerifiedWords(),
+              let (codeForCore, codeForKeychain) = AccountCode.generateRandomCodePair() else {
+            state.failure = .localFailure
+            return
+        }
+        state.verifiedWordsReady = false
+        let submission = SensitiveSubmission(accountCode: codeForCore, preverifiedWords: words, rule: .new)
+        state.confirmationConsumed = true
+        state.confirmingAccountKey = true
+        run { [repository, credentials] in
+            defer { codeForKeychain.erase() }
+            let result = await repository.confirm(submission)
+            if case .success(let account) = result {
+                _ = await credentials.saveBiometricUnlockCode(codeForKeychain, accountID: account.id)
+            }
+            return .confirmed(result)
         }
     }
 
@@ -460,6 +487,7 @@ import AppData
             state.mismatchedSlots = []
             state.chipMismatchError = false
             state.verifiedWordsReady = false
+            state.confirmingAccountKey = false
             state.stage = .savePhrase
             scheduleExpiry(metadata)
         case .display(.success(let display)):
@@ -510,22 +538,7 @@ import AppData
             state.phraseRevealed = false
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
         case .biometricAuthenticated(.success):
-            guard let words = secureSlot.takeVerifiedWords(),
-                  let (codeForCore, codeForKeychain) = AccountCode.generateRandomCodePair() else {
-                state.failure = .localFailure
-                return
-            }
-            state.verifiedWordsReady = false
-            let submission = SensitiveSubmission(accountCode: codeForCore, preverifiedWords: words, rule: .new)
-            state.confirmationConsumed = true
-            run { [repository, credentials] in
-                defer { codeForKeychain.erase() }
-                let result = await repository.confirm(submission)
-                if case .success(let account) = result {
-                    _ = await credentials.saveBiometricUnlockCode(codeForKeychain, accountID: account.id)
-                }
-                return .confirmed(result)
-            }
+            confirmWithGeneratedBiometricCode()
         case .biometricAuthenticated(.failure(let error)):
             if error != .cancelled {
                 state.failure = .unavailableResource(error.failureKey)
@@ -553,10 +566,12 @@ import AppData
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
         case .confirmed(.success(let account)):
             expiry?.cancel(); secureSlot.revoke()
+            state.confirmingAccountKey = false
             state.verifiedWordsReady = false; state.recoveryPhraseLoadedFromKeychain = false
             state.completedAccount = account; state.stage = .complete
             if account.networking != .live { watchNetwork(account) }
         case .confirmed(.failure(let error)) where state.stage == .recover && error != .outcomeUnknown:
+            state.confirmingAccountKey = false
             recoveryRefused(error)
         case .linkJoined(.success(let progress)):
             applyLinkProgress(progress)
@@ -578,6 +593,7 @@ import AppData
         case .linkCancelled:
             resetLinkState()
         case .nodes(.failure(let error)), .node(.failure(let error)), .saved(.failure(let error), _), .defaultSet(.failure(let error)), .began(.failure(let error)), .display(.failure(let error)), .challenge(.failure(let error)), .recovery(.failure(let error)), .confirmed(.failure(let error)):
+            state.confirmingAccountKey = false
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
             if state.stage == .verifying { state.stage = .connectionFailed }
             if state.stage == .saving { state.stage = .saveFailed }

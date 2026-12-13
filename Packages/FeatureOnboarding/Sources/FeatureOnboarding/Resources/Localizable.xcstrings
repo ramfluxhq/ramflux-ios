@@ -7337,6 +7337,47 @@
           }
         }
       }
+    },
+    "onboarding.localUnlock.encryptingKey": {
+      "comment": "Progress message shown on the local protection step while Core derives and encrypts the local account key.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypting local account key…"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加密生成本地账号密钥…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加密產生本機帳號金鑰…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルアカウント鍵を暗号化しています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 계정 키를 암호화하는 중…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cifrando la clave local de la cuenta…"
+          }
+        }
+      }
     }
   }
 }

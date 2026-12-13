@@ -212,6 +212,8 @@
 	<string>다른 기기의 승인을 기다리는 중…</string>
 	<key>onboarding.localUnlock.accountID</key>
 	<string>로컬 계정 ID</string>
+	<key>onboarding.localUnlock.encryptingKey</key>
+	<string>로컬 계정 키를 암호화하는 중…</string>
 	<key>onboarding.n01.create</key>
 	<string>계정 만들기</string>
 	<key>onboarding.n01.header</key>
