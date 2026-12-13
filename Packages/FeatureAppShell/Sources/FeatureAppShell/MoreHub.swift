@@ -150,7 +150,7 @@ private struct MoreHubRow: View {
             .frame(maxWidth: .infinity, minHeight: 70)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KitRowPressStyle(cornerRadius: theme.radius_card))
         .accessibilityIdentifier(tag)
         .accessibilityLabel(title)
     }

@@ -18,6 +18,12 @@ public struct OnboardingHost: View {
     public var body: some View {
         OnboardingScreen(state: coordinator.viewModel.state, onAction: coordinator.send, securePresentation: securePresentation, secureSlot: coordinator.secureSlot, canDismiss: canDismiss)
             .onAppear { coordinator.send(.appeared) }.onDisappear { coordinator.send(.disappeared) }
-            .onChange(of: phase) { _, phase in if phase != .active { coordinator.send(.conceal) } }
+            .onChange(of: phase) { _, phase in
+                switch phase {
+                case .inactive: coordinator.send(.sceneInactive)
+                case .background: coordinator.send(.conceal)
+                default: break
+                }
+            }
     }
 }

@@ -22,8 +22,9 @@ import AppData
             observe(); activate()
         case .sceneActive:
             observe()
-            // With the app lock on, the records stay covered until the activation has read the lock.
-            if state.session.appLockEnabled != false { state.privacyShield = true }
+            // With an existing account and app lock on (or unknown), keep records covered until activation reads the lock.
+            // Fresh installs with zero accounts never raise the privacy cover over onboarding (e.g. when returning from Face ID).
+            if !state.session.accounts.isEmpty && state.session.appLockEnabled != false { state.privacyShield = true }
             activate()
         case .retry: observe(); activate()
         case .sceneInactive: break

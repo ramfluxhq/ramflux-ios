@@ -83,9 +83,13 @@ private final class PolishCredentialStore: SystemCredentialStoring {
         var savePhraseResult: Result<Void, SystemCredentialError> = .success(())
     }
     let storage: Mutex<StoreState>
+    let saveGate: MutationGate?
+    let authGate: MutationGate?
 
-    init(kind: BiometricKind = .faceID) {
+    init(kind: BiometricKind = .faceID, saveGate: MutationGate? = nil, authGate: MutationGate? = nil) {
         self.biometricKind = kind
+        self.saveGate = saveGate
+        self.authGate = authGate
         self.storage = Mutex(StoreState())
     }
 
@@ -94,6 +98,7 @@ private final class PolishCredentialStore: SystemCredentialStoring {
     }
 
     func saveRecoveryPhrase(_ phrase: SecretBytes, accountName: String, prompt: String) async -> Result<Void, SystemCredentialError> {
+        if let saveGate { await saveGate.wait() }
         let outcome = storage.withLock { $0.savePhraseResult }
         guard case .success = outcome else { phrase.erase(); return outcome }
         guard let bytes = try? phrase.consume({ Array($0) }) else { return .failure(.saveFailed) }
@@ -121,7 +126,8 @@ private final class PolishCredentialStore: SystemCredentialStoring {
     }
 
     func authenticateBiometrics(prompt: String) async -> Result<Void, SystemCredentialError> {
-        storage.withLock { state in
+        if let authGate { await authGate.wait() }
+        return storage.withLock { state in
             state.authCalls += 1
             return state.authResult
         }
@@ -330,5 +336,78 @@ struct OnboardingPolishTests {
         #expect(!slot.hasVolatileSnapshot)
         #expect(!slot.hasVerifiedWords)
         #expect(model.state.chipPoolCount == 0)
+    }
+
+    @Test func sceneInactiveDuringFaceIDAndKeychainAuthDoesNotCancelCeremony() async throws {
+        // 1. Mid-savePhraseToKeychain (Route B): LAContext makes scenePhase `.inactive` (and even transient `.conceal`).
+        let saveGate = MutationGate()
+        defer { saveGate.release() }
+        let repo = PolishOnboardingRepo(positions: [2, 9, 24])
+        let slot = SecureRecoverySlot()
+        let store = PolishCredentialStore(kind: .faceID, saveGate: saveGate)
+        let model = OnboardingViewModel(repository: repo, nodes: repo, credentials: store, secureSlot: slot, emit: { _ in })
+
+        model.send(.appeared); await model.settle()
+        model.send(.create); model.send(.nameChanged("Ada")); model.send(.beginCreation); await model.settle()
+        model.send(.revealPhrase); await model.settle()
+        #expect(model.state.phraseRevealed)
+
+        model.send(.savePhraseToKeychain(prompt: "Save"))
+        var enteredSave = saveGate.entered.stream.makeAsyncIterator()
+        _ = await enteredSave.next()
+        #expect(model.state.awaitingSystemAuth)
+
+        // Simulate Face ID sheet making the scene `.inactive` (and even `.conceal` while awaitingSystemAuth is true).
+        model.send(.sceneInactive)
+        #expect(!model.state.phraseRevealed)
+        #expect(model.state.stage == .savePhrase)
+        model.send(.conceal)
+        #expect(model.state.stage == .savePhrase)
+
+        saveGate.release()
+        await model.settle()
+        #expect(!model.state.awaitingSystemAuth)
+        #expect(model.state.stage == .localUnlock)
+        #expect(model.state.phraseBackedUpInKeychain)
+        #expect(model.state.verifiedWordsReady)
+        #expect(slot.hasVerifiedWords)
+
+        // 2. Mid-protectWithBiometrics (manual path): Face ID makes scenePhase `.inactive` and must NOT cancel ceremony.
+        let authGate = MutationGate()
+        defer { authGate.release() }
+        let manualRepo = PolishOnboardingRepo(positions: [4, 12, 19])
+        let manualSlot = SecureRecoverySlot()
+        let manualStore = PolishCredentialStore(kind: .faceID, authGate: authGate)
+        let manualModel = OnboardingViewModel(repository: manualRepo, nodes: manualRepo, credentials: manualStore, secureSlot: manualSlot, emit: { _ in })
+
+        manualModel.send(.appeared); await manualModel.settle()
+        manualModel.send(.create); manualModel.send(.nameChanged("Ada")); manualModel.send(.beginCreation); await manualModel.settle()
+        manualModel.send(.revealPhrase); await manualModel.settle()
+        manualModel.send(.hidePhrase); await manualModel.settle()
+
+        var chipWords: [Int: String] = [:]
+        for idx in 0..<12 {
+            manualSlot.withChipWordBytes(at: idx) { raw in chipWords[idx] = String(decoding: raw, as: UTF8.self) }
+        }
+        let i1 = try #require(chipWords.first(where: { $0.value == sampleWords[3] })?.key)
+        let i2 = try #require(chipWords.first(where: { $0.value == sampleWords[11] })?.key)
+        let i3 = try #require(chipWords.first(where: { $0.value == sampleWords[18] })?.key)
+        manualModel.send(.selectChip(i1)); manualModel.send(.selectChip(i2)); manualModel.send(.selectChip(i3))
+        manualModel.send(.verifyPhraseChips)
+        #expect(manualModel.state.stage == .localUnlock)
+
+        manualModel.send(.protectWithBiometrics(prompt: "Protect"))
+        var enteredAuth = authGate.entered.stream.makeAsyncIterator()
+        _ = await enteredAuth.next()
+        #expect(manualModel.state.awaitingSystemAuth)
+
+        manualModel.send(.sceneInactive)
+        #expect(manualModel.state.stage == .localUnlock)
+        authGate.release()
+        await manualModel.settle()
+        await manualModel.settle()
+        #expect(manualModel.state.stage == .complete)
+        #expect(await manualRepo.confirmCalls == 1)
+        #expect(manualStore.hasBiometricUnlock(accountID: "acct-created-1"))
     }
 }

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Sylvode LLC
 import AppData
 public enum OnboardingAction: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible {
-    case appeared, disappeared, conceal, cancel, expired
+    case appeared, disappeared, sceneInactive, conceal, cancel, expired
     case create, recover, restoreBackup, link, customNode, nameChanged(String), addressChanged(String), recoveryAccountChanged(String), nodeSelected(String), expectedNodeKeyChanged(String)
     case checkAddress, inspectOrigin, reviewNodeKey, saveNode, trustNode, continueTrusted, setDefault, beginCreation, showPhrase, hidePhrase, beginRecovery
     /// Reveal/hide the privacy veil on `.savePhrase`, or back up to iCloud Keychain (Route B).

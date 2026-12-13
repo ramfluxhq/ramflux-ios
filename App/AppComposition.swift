@@ -707,7 +707,10 @@ import Push
         ApnsTokenSource.shared.onChange { [weak self] in Task { await self?.routeRegistrar.tokenChanged() } }
         PrivacyCover.install(appearance: { [weak self] in self?.appearance.rawValue ?? "system" }, resigning: { [weak self] in self?.sceneResigning() },
                              activated: { [weak self] in self?.bannerFeed.setForeground(true) },
-                             holdsForAppLock: { [weak self] in self?.shell.viewModel.state.session.appLockEnabled != false })
+                             holdsForAppLock: { [weak self] in
+                                 guard let session = self?.shell.viewModel.state.session else { return false }
+                                 return !session.accounts.isEmpty && session.appLockEnabled != false
+                             })
     }
 }
 /// Calls ask for the microphone and camera through the shared explanation flow.

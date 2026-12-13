@@ -70,7 +70,7 @@ struct KitLayoutTests {
         #expect(near(frames["status"], 393, 59))
         #expect(near(frames["header"], nil, 60))
         #expect((frames["header-back"]?.width ?? 0) >= 44)
-        #expect(near(frames["tabs"], nil, 83))
+        #expect(near(frames["tabs"], nil, 58))
         #expect((frames["tabs-0"]?.height ?? 0) >= 44)
         #expect(near(frames["home"], 120, 4))
     }
@@ -343,7 +343,7 @@ struct KitLayoutTests {
                     KitTabBar(tabs: [KitTab(icon: "messages-square", label: "Nachrichten"), KitTab(icon: "ellipsis", label: "Mehr")], selected: 0, onSelect: { _ in }, tag: "tabs")
                 }
             }
-            let minimums: [String: CGFloat] = ["header": 60, "row": 58, "conversation": 72, "button": 52, "search": 36, "segments": 36, "tabs": 83]
+            let minimums: [String: CGFloat] = ["header": 60, "row": 58, "conversation": 72, "button": 52, "search": 36, "segments": 36, "tabs": 58]
             for (tag, minimum) in minimums {
                 let frame = frames[tag] ?? .zero
                 #expect(frame.height >= minimum - 0.5, "\(tag) \(frame.height) < \(minimum) at \(width) \(size) \(direction)")

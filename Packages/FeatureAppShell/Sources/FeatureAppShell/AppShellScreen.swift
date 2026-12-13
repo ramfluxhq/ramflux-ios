@@ -38,15 +38,18 @@ public struct AppShellScreen: View {
             } else if case .picker? = closedRoot {
                 AccountPickerScreen(state: state, onAction: onAction, root: true)
             } else {
-                VStack(spacing: 0) {
+                Group {
                     if let featureContent {
                         featureContent.frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
                         placeholder
                     }
-                    KitTabBar(tabs: AppTab.allCases.map(kitTab), selected: selectedIndex, onSelect: select, tag: "shell-tabs")
                 }
-                .ignoresSafeArea(edges: .bottom)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    KitTabBar(tabs: AppTab.allCases.map(kitTab), selected: selectedIndex, onSelect: select, tag: "shell-tabs")
+                        .padding(.horizontal, KitMetrics.tabInset)
+                        .padding(.bottom, 8)
+                }
             }
         }
         .privacySensitive()

@@ -92,6 +92,8 @@ public struct OnboardingState: Equatable, Sendable {
     public var recoveryPhraseLoadedFromKeychain = false
     /// True while Core `account.create.confirm` is deriving and encrypting the local account key.
     public var confirmingAccountKey = false
+    /// True while an OS biometric or Keychain authentication sheet (`LAContext`) is active.
+    public var awaitingSystemAuth = false
     public var unlockingSavedAccount = false
     public var creatingAccount = false
     public var confirmationConsumed = false

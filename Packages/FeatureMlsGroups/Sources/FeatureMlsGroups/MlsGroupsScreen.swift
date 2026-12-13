@@ -73,7 +73,8 @@ public struct MlsGroupsScreen: View {
                 }.frame(maxWidth: .infinity)
             } else {
                 ForEach(model.list.rows) { row in
-                    Button { model.open(row.groupID) } label: { MlsGroupRow(row: row) }.buttonStyle(.plain)
+                    Button { model.open(row.groupID) } label: { MlsGroupRow(row: row) }
+                        .buttonStyle(KitRowPressStyle(cornerRadius: theme.radius_card))
                         .accessibilityIdentifier("mls-group-row-" + row.groupID)
                         .onAppear { model.rowAppeared(row.groupID) }
                 }
@@ -114,18 +115,26 @@ struct MlsGroupRow: View {
                         }
                     }
                     if let snippet = row.lastPost?.snippet, !snippet.isEmpty {
-                        Text(untrusted: snippet).rfFont(.caption).foregroundStyle(theme.secondary).lineLimit(1)
+                        Text(untrusted: snippet)
+                            .rfFont(.caption, weight: row.unread > 0 ? .medium : .regular)
+                            .foregroundStyle(row.unread > 0 ? theme.text : theme.secondary)
+                            .lineLimit(1)
                     } else if row.lastPost != nil {
-                        Text(FeatureMlsGroupsStrings.text("group.list.lastPostAttachment", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).lineLimit(1)
+                        Text(FeatureMlsGroupsStrings.text("group.list.lastPostAttachment", locale: locale))
+                            .rfFont(.caption, weight: row.unread > 0 ? .medium : .regular)
+                            .foregroundStyle(row.unread > 0 ? theme.text : theme.secondary)
+                            .lineLimit(1)
                     }
                 }
             }
             if row.unread > 0 {
-                Text(row.unread, format: .number.locale(locale)).rfFont(.caption, weight: .semibold).foregroundStyle(theme.surface_white)
+                Text(row.unread, format: .number.locale(locale)).rfFont(.caption, weight: .semibold).foregroundStyle(theme.on_primary)
                     .padding(.horizontal, 7).padding(.vertical, 2).background(theme.primary, in: Capsule())
                     .accessibilityLabel(Text(FeatureMlsGroupsStrings.format("group.list.unread", row.unread, locale: locale)))
             }
         }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }

@@ -49,7 +49,19 @@ import AppData
 
     public func send(_ action: OnboardingAction) {
         switch action {
-        case .disappeared, .conceal, .cancel: cleanup(dismiss: action == .cancel); return
+        case .sceneInactive:
+            // Face ID / Touch ID sheets and Control Center transition scenePhase to `.inactive`.
+            // Mask the visual phrase veil for app-switcher safety, but NEVER cancel in-flight auth or Core ceremonies.
+            state.phraseRevealed = false
+            return
+        case .conceal:
+            if state.awaitingSystemAuth {
+                state.phraseRevealed = false
+                return
+            }
+            cleanup(dismiss: false)
+            return
+        case .disappeared, .cancel: cleanup(dismiss: action == .cancel); return
         case .expired: cleanup(dismiss: false); state.failure = .unavailableResource("onboarding.failure.setupExpired"); return
         default: break
         }
@@ -210,6 +222,7 @@ import AppData
                 _ = secureSlot.snapshotFromDisplay()
             }
             let existingPhrase = secureSlot.copyDisplayPhraseBytes()
+            state.awaitingSystemAuth = true
             run { [repository, credentials] in
                 if let existingPhrase {
                     let saved = await credentials.saveRecoveryPhrase(existingPhrase, accountName: accountName, prompt: prompt)
@@ -297,6 +310,7 @@ import AppData
                 // skip a redundant second Face ID / Touch ID popup while still sealing with `.biometryCurrentSet`.
                 confirmWithGeneratedBiometricCode()
             } else {
+                state.awaitingSystemAuth = true
                 run { [credentials] in .biometricAuthenticated(await credentials.authenticateBiometrics(prompt: prompt)) }
             }
         case .chooseManualAccountCode(let manual):
@@ -305,6 +319,7 @@ import AppData
         case .unlockSavedWithBiometrics(let prompt):
             guard state.stage == .localUnlock, state.unlockingSavedAccount, !state.recoveryAccount.isEmpty else { return }
             let id = state.recoveryAccount
+            state.awaitingSystemAuth = true
             run { [credentials, repository] in
                 switch await credentials.loadBiometricUnlockCode(accountID: id, prompt: prompt) {
                 case .success(let code):
@@ -317,6 +332,7 @@ import AppData
         case .loadRecoveryFromKeychain(let prompt):
             guard state.stage == .recover, state.metadata != nil else { return }
             let hint = state.knownAccountName?.isEmpty == false ? state.knownAccountName : (state.recoveryAccount.isEmpty ? nil : state.recoveryAccount)
+            state.awaitingSystemAuth = true
             run { [credentials] in .recoveryPhraseLoaded(await credentials.loadRecoveryPhrase(accountHint: hint, prompt: prompt)) }
         case .clearKeychainRecoveryPhrase:
             secureSlot.clearRecoveryPhrase()
@@ -505,8 +521,10 @@ import AppData
             state.chipMismatchError = false
             state.stage = .confirmPhrase
         case .keychainSaveFailed(let error):
+            state.awaitingSystemAuth = false
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
         case .keychainSaveRefused(let credError, let fetchedDisplay):
+            state.awaitingSystemAuth = false
             if let fetchedDisplay {
                 let id = UUID()
                 secureSlot.install(id: id, display: fetchedDisplay)
@@ -517,6 +535,7 @@ import AppData
                 state.failure = .unavailableResource(credError.failureKey)
             }
         case .keychainSaved(.success(let positions), let phraseSnapshot):
+            state.awaitingSystemAuth = false
             secureSlot.revokeDisplayOnly()
             state.displayID = nil
             state.phraseRevealed = false
@@ -532,18 +551,22 @@ import AppData
             refreshBiometricState(resetManualChoice: true)
             state.stage = .localUnlock
         case .keychainSaved(.failure(let error), let phraseSnapshot):
+            state.awaitingSystemAuth = false
             phraseSnapshot?.erase()
             secureSlot.revoke()
             state.displayID = nil
             state.phraseRevealed = false
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
         case .biometricAuthenticated(.success):
+            state.awaitingSystemAuth = false
             confirmWithGeneratedBiometricCode()
         case .biometricAuthenticated(.failure(let error)):
+            state.awaitingSystemAuth = false
             if error != .cancelled {
                 state.failure = .unavailableResource(error.failureKey)
             }
         case .biometricUnlockRefused(let error):
+            state.awaitingSystemAuth = false
             if error == .notFound {
                 state.hasBiometricUnlockForSavedAccount = false
             }
@@ -551,9 +574,11 @@ import AppData
                 state.failure = .unavailableResource(error.failureKey)
             }
         case .recoveryPhraseLoaded(.success(let secret)):
+            state.awaitingSystemAuth = false
             secureSlot.installRecoveryPhrase(secret)
             state.recoveryPhraseLoadedFromKeychain = true
         case .recoveryPhraseLoaded(.failure(let error)):
+            state.awaitingSystemAuth = false
             if error != .cancelled {
                 state.failure = .unavailableResource(error.failureKey)
             }
@@ -566,6 +591,7 @@ import AppData
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
         case .confirmed(.success(let account)):
             expiry?.cancel(); secureSlot.revoke()
+            state.awaitingSystemAuth = false
             state.confirmingAccountKey = false
             state.verifiedWordsReady = false; state.recoveryPhraseLoadedFromKeychain = false
             state.completedAccount = account; state.stage = .complete
@@ -593,6 +619,7 @@ import AppData
         case .linkCancelled:
             resetLinkState()
         case .nodes(.failure(let error)), .node(.failure(let error)), .saved(.failure(let error), _), .defaultSet(.failure(let error)), .began(.failure(let error)), .display(.failure(let error)), .challenge(.failure(let error)), .recovery(.failure(let error)), .confirmed(.failure(let error)):
+            state.awaitingSystemAuth = false
             state.confirmingAccountKey = false
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
             if state.stage == .verifying { state.stage = .connectionFailed }

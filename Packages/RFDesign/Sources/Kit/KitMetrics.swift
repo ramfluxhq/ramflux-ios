@@ -35,12 +35,12 @@ public enum KitMetrics {
     public static let rowPadV: CGFloat = 8
     public static let rowPadVWrapped: CGFloat = 16
     public static let conversation: CGFloat = 72
-    public static let tabBar: CGFloat = 83
-    public static let tab: CGFloat = 44
-    public static let tabPadTop: CGFloat = 8
-    public static let tabInset: CGFloat = 31
+    public static let tabBar: CGFloat = 58
+    public static let tab: CGFloat = 48
+    public static let tabPadTop: CGFloat = 5
+    public static let tabInset: CGFloat = 20
     public static let tabGap: CGFloat = 2
-    public static let tabIcon: CGFloat = 24
+    public static let tabIcon: CGFloat = 20
     public static let tabBadge: CGFloat = 18
     public static let tabBadgeMin: CGFloat = 15
     public static let tabBadgePad: CGFloat = 4

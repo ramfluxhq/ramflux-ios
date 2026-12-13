@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Fix Face ID onboarding interruption & modernize floating glass tab bar and row press feedback (iOS):
+  - Split `OnboardingHost` scene lifecycle into `.sceneInactive` (masks the recovery phrase veil only, never cancelling in-flight Face ID / iCloud Keychain auth or Core ceremonies) and `.conceal` (background cleanup guarded by `awaitingSystemAuth`), fixing account creation cancellation when `LAContext` transitions `scenePhase` to `.inactive` on real iPhones.
+  - Guarded `AppShellViewModel.send(.sceneActive)` and `PrivacyCover` `holdsForAppLock` with `!accounts.isEmpty` so returning from Face ID during fresh-install onboarding never raises the app-lock privacy cover.
+  - Redesigned `KitTabBar` as a compact (58 pt) floating frosted-glass capsule (`.ultraThinMaterial`, subtle specular inner border, ambient shadow) with an animated `@Namespace` `matchedGeometryEffect` active pill in `theme.primary`, mounted via `.safeAreaInset(edge: .bottom)` in `AppShellScreen` so lists glide cleanly underneath.
+  - Added `KitRowPressStyle` (native SwiftUI `ButtonStyle` with tinted press fill + subtle spring scale) and applied it to `KitRow`, `KitConversationRow`, `MlsGroupRow`, and `MoreHubRow`, plus higher-contrast unread styling on chats and groups.
+
 - Onboarding creation UX follow-up (`FeatureOnboarding`):
   - Skipped the redundant second Face ID / Touch ID prompt on `.localUnlock` when the owner already passed `LAContext` device-owner authentication to save the recovery phrase to iCloud Keychain in the same ceremony (while preserving `.biometryCurrentSet` Keychain sealing and keeping the prompt on the manual phrase path).
   - Added an explicit localized encryption progress indicator (`onboarding.localUnlock.encryptingKey`, across all 6 shipped beta locales) while Core derives and encrypts the local account key during `account.create.confirm`.

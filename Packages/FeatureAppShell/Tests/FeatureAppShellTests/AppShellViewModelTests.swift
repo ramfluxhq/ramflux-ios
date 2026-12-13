@@ -129,4 +129,18 @@ private actor SessionFake: SessionRepository {
         #expect(AppShellScreen.tabBadge(99, locale: english) == "99")
         #expect(AppShellScreen.tabBadge(100, locale: english) == "99+")
     }
+    @Test func sceneActiveWithNoAccountsNeverRaisesPrivacyShield() async {
+        let fresh = SessionSnapshot(phase: .ready, accounts: [], activeAccountID: nil, appLocked: false, appLockEnabled: nil)
+        let model = AppShellViewModel(
+            repository: UnavailableSessionRepository(),
+            state: AppShellState(session: fresh, privacyShield: false),
+            emit: { _ in }
+        )
+        model.send(.sceneActive)
+        // Must stay false immediately on return from Face ID during fresh-install onboarding.
+        #expect(!model.state.privacyShield)
+        await model.settle()
+        #expect(!model.state.privacyShield)
+        model.send(.disappeared); await model.settle()
+    }
 }

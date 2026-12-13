@@ -223,6 +223,9 @@ public struct KitTabBar: View {
     var onSelect: (Int) -> Void
     var tag: String?
     @Environment(\.rfTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var activeTabPill
+    @State private var pressedIndex: Int?
 
     public init(tabs: [KitTab], selected: Int, onSelect: @escaping (Int) -> Void, tag: String? = nil) {
         self.tabs = tabs
@@ -232,44 +235,88 @@ public struct KitTabBar: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
-                    let on = index == selected
-                    let tint = on ? theme.text : theme.secondary
-                    KitHit(enabled: true, label: tab.label, hitTag: tab.hitTag ?? tag.map { "\($0)-\(index)" }, selected: on, action: { onSelect(index) }) {
-                        VStack(spacing: KitMetrics.tabGap) {
-                            ZStack(alignment: .topTrailing) {
-                                KitIcon(name: tab.icon, size: KitMetrics.tabIcon, tint: tint)
-                                if let badge = tab.badge {
-                                    KitLabel(badge, size: theme.size_mobile_caption, weight: .semibold, color: theme.on_badge, line: KitMetrics.lineTitle)
-                                        .padding(.horizontal, KitMetrics.tabBadgePad)
-                                        .frame(minWidth: KitMetrics.tabBadgeMin, minHeight: KitMetrics.tabBadge)
-                                        .background(theme.badge, in: RoundedRectangle(cornerRadius: theme.radius_md))
-                                        .alignmentGuide(.trailing) { $0[.trailing] - KitMetrics.badgeX }
-                                        .alignmentGuide(.top) { $0[.top] - KitMetrics.badgeY }
-                                }
+        HStack(spacing: 4) {
+            ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
+                let on = index == selected
+                let pressing = pressedIndex == index
+                let tint = on ? theme.primary : theme.secondary.opacity(0.76)
+                KitHit(
+                    enabled: true,
+                    label: tab.label,
+                    hitTag: tab.hitTag ?? tag.map { "\($0)-\(index)" },
+                    selected: on,
+                    onPress: { down in
+                        if down { pressedIndex = index }
+                        else if pressedIndex == index { pressedIndex = nil }
+                    },
+                    action: { onSelect(index) }
+                ) {
+                    VStack(spacing: KitMetrics.tabGap) {
+                        ZStack(alignment: .topTrailing) {
+                            KitIcon(name: tab.icon, size: KitMetrics.tabIcon, tint: tint)
+                            if let badge = tab.badge {
+                                KitLabel(badge, size: theme.size_mobile_caption, weight: .semibold, color: theme.on_badge, line: KitMetrics.lineTitle)
+                                    .padding(.horizontal, KitMetrics.tabBadgePad)
+                                    .frame(minWidth: KitMetrics.tabBadgeMin, minHeight: KitMetrics.tabBadge)
+                                    .background(theme.badge, in: Capsule())
+                                    .alignmentGuide(.trailing) { $0[.trailing] - KitMetrics.badgeX }
+                                    .alignmentGuide(.top) { $0[.top] - KitMetrics.badgeY }
                             }
-                            .frame(width: KitMetrics.tabIcon, height: KitMetrics.tabIcon)
-                            KitLabel(
-                                tab.label,
-                                size: theme.size_mobile_caption,
-                                weight: on ? .semibold : .medium,
-                                color: tint,
-                                line: KitMetrics.lineTitle,
-                                role: tab.latin ? .latin : .ui
-                            )
                         }
-                        .frame(maxWidth: .infinity, minHeight: KitMetrics.tab)
+                        .frame(width: KitMetrics.tabIcon, height: KitMetrics.tabIcon)
+                        KitLabel(
+                            tab.label,
+                            size: theme.size_mobile_caption,
+                            weight: on ? .semibold : .medium,
+                            color: tint,
+                            line: KitMetrics.lineTitle,
+                            role: tab.latin ? .latin : .ui
+                        )
                     }
-                    .frame(maxWidth: .infinity, minHeight: KitMetrics.hit)
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: KitMetrics.tab)
+                    .background {
+                        if on {
+                            Capsule()
+                                .fill(theme.primary.opacity(0.14))
+                                .overlay {
+                                    Capsule().strokeBorder(theme.primary.opacity(0.18), lineWidth: 0.75)
+                                }
+                                .matchedGeometryEffect(id: "kit-tab-active-pill", in: activeTabPill)
+                        } else if pressing {
+                            Capsule()
+                                .fill(theme.primary.opacity(0.08))
+                        }
+                    }
+                    .scaleEffect(pressing && !reduceMotion ? 0.94 : 1.0)
+                    .animation(reduceMotion ? .none : .spring(response: 0.22, dampingFraction: 0.78), value: pressing)
                 }
+                .frame(maxWidth: .infinity, minHeight: KitMetrics.tab)
             }
-            .padding(.top, KitMetrics.tabPadTop)
         }
-        .frame(maxWidth: .infinity, minHeight: KitMetrics.tabBar, alignment: .top)
-        .background(theme.bg)
-        .kitHairline(theme.line, top: true)
+        .padding(.horizontal, 6)
+        .padding(.vertical, KitMetrics.tabPadTop)
+        .frame(maxWidth: .infinity, minHeight: KitMetrics.tabBar)
+        .background {
+            Capsule()
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    Capsule().fill(theme.surface_white.opacity(0.28))
+                }
+        }
+        .overlay {
+            Capsule()
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.45), theme.line.opacity(0.6)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.75
+                )
+        }
+        .shadow(color: Color.black.opacity(0.10), radius: 14, x: 0, y: 6)
+        .animation(reduceMotion ? .none : .spring(response: 0.32, dampingFraction: 0.78), value: selected)
         .kitContainerTag(tag)
     }
 }
