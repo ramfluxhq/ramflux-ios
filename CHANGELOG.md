@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Grok Titanium & Smoked-Glass cross-client palette (iOS):
+  - Replaced Vermilion accents with the Grok Titanium & Smoked-Glass 54-token Light & Dark palette (`#F7F8FA` / `#0A0B0E` cool alabaster & pitch obsidian canvas, `#0F1115` / `#F5F7FA` titanium ink & platinum primary/accent/focus, `#1F2430` / `#E6EAF2` graphite/platinum unread badges, reserving red strictly for `danger`/error semantics) across `design-tokens/mobile-kit-tokens.json`, `Packages/RFDesign/Generated/RFTokens.swift`, `Packages/RFDesign/Resources/Themes/{light,dark}.json`, and `scripts/check-mobile-tokens.py`.
+  - Refined `KitTabBar` floating smoked-glass capsule opacities (`0.09` light / `0.14` dark fill, `0.15` / `0.22` inner specular border, `0.78` inactive tint), updated `KitChatHeader` and `KitComposer` to neutral `theme.bg.opacity(0.84)` glass washes over `.ultraThinMaterial`, and switched `MlsGroupRow` unread pills to `theme.badge` / `theme.on_badge`.
+
 - Align visual comparison baselines (`Packages/RFDesign/kit-masters.json`, `shell-previews/expected-deviations.json`) with the compact 58 pt floating glass `KitTabBar` and `ramflux.org` Vermilion theme so `kit-evidence` CI stays green.
 
 - Fix MLS group chat permanently stuck on "Loading messages" after send & harden 1:1 chat reload (iOS):

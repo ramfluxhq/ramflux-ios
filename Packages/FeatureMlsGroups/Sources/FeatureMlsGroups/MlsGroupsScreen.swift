@@ -129,8 +129,8 @@ struct MlsGroupRow: View {
                 }
             }
             if row.unread > 0 {
-                Text(row.unread, format: .number.locale(locale)).rfFont(.caption, weight: .semibold).foregroundStyle(theme.on_primary)
-                    .padding(.horizontal, 7).padding(.vertical, 2).background(theme.primary, in: Capsule())
+                Text(row.unread, format: .number.locale(locale)).rfFont(.caption, weight: .semibold).foregroundStyle(theme.on_badge)
+                    .padding(.horizontal, 7).padding(.vertical, 2).background(theme.badge, in: Capsule())
                     .accessibilityLabel(Text(FeatureMlsGroupsStrings.format("group.list.unread", row.unread, locale: locale)))
             }
         }

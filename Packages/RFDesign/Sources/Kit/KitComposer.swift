@@ -167,7 +167,7 @@ public struct KitComposer: View {
         .background {
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
-                theme.bg.opacity(0.68)
+                theme.bg.opacity(0.84)
             }
         }
         .kitHairline(theme.line, top: true)

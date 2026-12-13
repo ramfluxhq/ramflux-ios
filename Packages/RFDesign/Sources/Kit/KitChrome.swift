@@ -214,7 +214,7 @@ public struct KitChatHeader<Avatar: View>: View {
         .background {
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
-                theme.bg.opacity(0.68)
+                theme.bg.opacity(0.84)
             }
         }
         .kitHairline(theme.line)
@@ -245,7 +245,7 @@ public struct KitTabBar: View {
             ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
                 let on = index == selected
                 let pressing = pressedIndex == index
-                let tint = on ? theme.primary : theme.secondary.opacity(0.76)
+                let tint = on ? theme.primary : theme.secondary.opacity(0.78)
                 KitHit(
                     enabled: true,
                     label: tab.label,
@@ -284,14 +284,14 @@ public struct KitTabBar: View {
                     .background {
                         if on {
                             Capsule()
-                                .fill(theme.primary.opacity(colorScheme == .dark ? 0.22 : 0.14))
+                                .fill(theme.primary.opacity(colorScheme == .dark ? 0.14 : 0.09))
                                 .overlay {
-                                    Capsule().strokeBorder(theme.primary.opacity(colorScheme == .dark ? 0.30 : 0.20), lineWidth: 0.75)
+                                    Capsule().strokeBorder(theme.primary.opacity(colorScheme == .dark ? 0.22 : 0.15), lineWidth: 0.75)
                                 }
                                 .matchedGeometryEffect(id: "kit-tab-active-pill", in: activeTabPill)
                         } else if pressing {
                             Capsule()
-                                .fill(theme.primary.opacity(colorScheme == .dark ? 0.12 : 0.08))
+                                .fill(theme.primary.opacity(colorScheme == .dark ? 0.10 : 0.06))
                         }
                     }
                     .scaleEffect(pressing && !reduceMotion ? 0.94 : 1.0)
