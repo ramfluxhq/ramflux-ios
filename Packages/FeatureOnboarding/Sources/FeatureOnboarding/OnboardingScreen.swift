@@ -69,7 +69,7 @@ public struct OnboardingScreen: View {
             BrandWordmark(text: copy("common.appName"), size: OnboardingMetrics.splashWordmark)
             BrandSignature().frame(width: OnboardingMetrics.signatureWidth * 0.75, alignment: .leading)
             HStack(spacing: KitMetrics.headerGap) {
-                KitIcon(name: "loader-circle", size: KitMetrics.iconInfo, tint: theme.secondary)
+                KitSpinner(size: KitMetrics.iconInfo, tint: theme.secondary, tag: "s01-spinner")
                 Text(copy("onboarding.s01.starting")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
             }
             .accessibilityElement(children: .combine)

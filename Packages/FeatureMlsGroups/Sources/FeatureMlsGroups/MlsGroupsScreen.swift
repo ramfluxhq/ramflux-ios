@@ -73,7 +73,7 @@ public struct MlsGroupsScreen: View {
                 }.frame(maxWidth: .infinity)
             } else {
                 ForEach(model.list.rows) { row in
-                    Button { model.open(row.groupID) } label: { MlsGroupRow(row: row) }
+                    Button { model.open(row.groupID) } label: { MlsGroupRow(row: row, avatarData: model.groupAvatars[row.groupID]) }
                         .buttonStyle(KitRowPressStyle(cornerRadius: theme.radius_card))
                         .accessibilityIdentifier("mls-group-row-" + row.groupID)
                         .onAppear { model.rowAppeared(row.groupID) }
@@ -88,11 +88,12 @@ public struct MlsGroupsScreen: View {
 
 struct MlsGroupRow: View {
     let row: MlsGroupInfo
+    var avatarData: Data? = nil
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     var body: some View {
         HStack(alignment: .top, spacing: theme.gap) {
-            KitAvatar(String(row.name.prefix(1)), size: 44, kind: .channel)
+            KitAvatar(String(row.name.prefix(1)), size: 44, kind: .channel, imageData: avatarData, tag: "mls-group-avatar-" + row.groupID)
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(untrusted: row.name).rfFont(.body, weight: .semibold).lineLimit(1)

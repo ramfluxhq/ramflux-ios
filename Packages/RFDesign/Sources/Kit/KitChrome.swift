@@ -211,7 +211,12 @@ public struct KitChatHeader<Avatar: View>: View {
         .padding(.horizontal, KitMetrics.gutter)
         .padding(.vertical, KitMetrics.headerPadV)
         .frame(maxWidth: .infinity, minHeight: KitMetrics.header)
-        .background(theme.bg)
+        .background {
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                theme.bg.opacity(0.68)
+            }
+        }
         .kitHairline(theme.line)
         .kitContainerTag(tag)
     }
@@ -223,6 +228,7 @@ public struct KitTabBar: View {
     var onSelect: (Int) -> Void
     var tag: String?
     @Environment(\.rfTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var activeTabPill
     @State private var pressedIndex: Int?
@@ -278,14 +284,14 @@ public struct KitTabBar: View {
                     .background {
                         if on {
                             Capsule()
-                                .fill(theme.primary.opacity(0.14))
+                                .fill(theme.primary.opacity(colorScheme == .dark ? 0.22 : 0.14))
                                 .overlay {
-                                    Capsule().strokeBorder(theme.primary.opacity(0.18), lineWidth: 0.75)
+                                    Capsule().strokeBorder(theme.primary.opacity(colorScheme == .dark ? 0.30 : 0.20), lineWidth: 0.75)
                                 }
                                 .matchedGeometryEffect(id: "kit-tab-active-pill", in: activeTabPill)
                         } else if pressing {
                             Capsule()
-                                .fill(theme.primary.opacity(0.08))
+                                .fill(theme.primary.opacity(colorScheme == .dark ? 0.12 : 0.08))
                         }
                     }
                     .scaleEffect(pressing && !reduceMotion ? 0.94 : 1.0)
@@ -301,7 +307,7 @@ public struct KitTabBar: View {
             Capsule()
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    Capsule().fill(theme.surface_white.opacity(0.28))
+                    Capsule().fill(theme.surface_white.opacity(colorScheme == .dark ? 0.18 : 0.34))
                 }
         }
         .overlay {

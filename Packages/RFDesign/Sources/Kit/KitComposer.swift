@@ -164,7 +164,12 @@ public struct KitComposer: View {
         }
         .padding(KitMetrics.composerPad)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.bg)
+        .background {
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                theme.bg.opacity(0.68)
+            }
+        }
         .kitHairline(theme.line, top: true)
         .kitContainerTag(tag)
     }

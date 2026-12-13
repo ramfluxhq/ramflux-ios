@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
 import SwiftUI
+import Observation
 import AppData
 import FeatureChat
 import RFDesign
@@ -11,9 +12,19 @@ public struct MlsGroupChatHost: View {
     public init(model: MlsGroupChatModel) { self.model = model }
     public var body: some View {
         ChatScreen(state: model.state, onAction: model.send)
+            .id(ObjectIdentifier(model))
             .onAppear { model.send(.appeared) }
             .onDisappear { model.send(.disappeared) }
     }
+}
+
+/// Sheet presentation state for `MlsGroupShellHost`, owned as a stable reference so the chat model's
+/// `openInfo` / `openInvite` closures never capture stale struct state or trigger model recreation.
+@Observable @MainActor
+final class MlsShellSheetState {
+    var infoOpen = false
+    var inviteOpen = false
+    var infoPath: [MlsRoute] = []
 }
 
 /// Group chat entry pushed from the shell's main NavigationStack (e.g. merged Conversations list):
@@ -21,44 +32,53 @@ public struct MlsGroupChatHost: View {
 public struct MlsGroupShellHost: View {
     let coordinator: MlsGroupsCoordinator
     let groupID: String
-    @State private var infoOpen = false
-    @State private var inviteOpen = false
-    @State private var infoPath: [MlsRoute] = []
-    public init(coordinator: MlsGroupsCoordinator, groupID: String) { self.coordinator = coordinator; self.groupID = groupID }
-    public var body: some View {
-        MlsGroupChatHost(model: MlsGroupChatModel(
+    @State private var presentation: MlsShellSheetState
+    @State private var chatModel: MlsGroupChatModel
+
+    public init(coordinator: MlsGroupsCoordinator, groupID: String) {
+        self.coordinator = coordinator
+        self.groupID = groupID
+        let sheets = MlsShellSheetState()
+        let initialTitle = coordinator.list.rows.first { $0.groupID == groupID }?.name ?? ""
+        self._presentation = State(initialValue: sheets)
+        self._chatModel = State(initialValue: MlsGroupChatModel(
             session: coordinator.session,
             groupID: groupID,
-            title: coordinator.list.rows.first { $0.groupID == groupID }?.name ?? "",
-            openInfo: { infoOpen = true },
-            openInvite: { inviteOpen = true }
+            title: initialTitle,
+            openInfo: { sheets.infoOpen = true },
+            openInvite: { sheets.inviteOpen = true }
         ))
-        .sheet(isPresented: $infoOpen) {
-            NavigationStack(path: $infoPath) {
-                MlsGroupInfoScreen(
-                    model: coordinator.detail(groupID),
-                    onMembers: { infoPath.append(.members(groupID)) },
-                    onInvites: { infoOpen = false; inviteOpen = true },
-                    onRequests: { infoPath.append(.requests(groupID)) },
-                    onSettings: { infoPath.append(.settings(groupID)) },
-                    onBans: { infoPath.append(.bans(groupID)) },
-                    onTransferOwner: { infoPath.append(.transferOwner(groupID)) }
-                )
-                .navigationDestination(for: MlsRoute.self) { route in
-                    switch route {
-                    case .members(let group): MlsMembersScreen(model: coordinator.detail(group))
-                    case .requests(let group): MlsRequestsScreen(model: coordinator.detail(group))
-                    case .settings(let group): MlsSettingsScreen(model: coordinator.detail(group))
-                    case .bans(let group): MlsBansScreen(model: coordinator.detail(group))
-                    case .transferOwner(let group): MlsOwnerTransferScreen(model: coordinator.detail(group))
-                    default: EmptyView()
+    }
+
+    public var body: some View {
+        @Bindable var sheets = presentation
+        MlsGroupChatHost(model: chatModel)
+            .sheet(isPresented: $sheets.infoOpen) {
+                NavigationStack(path: $sheets.infoPath) {
+                    MlsGroupInfoScreen(
+                        model: coordinator.detail(groupID),
+                        onMembers: { sheets.infoPath.append(.members(groupID)) },
+                        onInvites: { sheets.infoOpen = false; sheets.inviteOpen = true },
+                        onRequests: { sheets.infoPath.append(.requests(groupID)) },
+                        onSettings: { sheets.infoPath.append(.settings(groupID)) },
+                        onBans: { sheets.infoPath.append(.bans(groupID)) },
+                        onTransferOwner: { sheets.infoPath.append(.transferOwner(groupID)) }
+                    )
+                    .navigationDestination(for: MlsRoute.self) { route in
+                        switch route {
+                        case .members(let group): MlsMembersScreen(model: coordinator.detail(group))
+                        case .requests(let group): MlsRequestsScreen(model: coordinator.detail(group))
+                        case .settings(let group): MlsSettingsScreen(model: coordinator.detail(group))
+                        case .bans(let group): MlsBansScreen(model: coordinator.detail(group))
+                        case .transferOwner(let group): MlsOwnerTransferScreen(model: coordinator.detail(group))
+                        default: EmptyView()
+                        }
                     }
                 }
             }
-        }
-        .sheet(isPresented: $inviteOpen) {
-            MlsInvitePanel(model: coordinator.detail(groupID), coordinator: coordinator) { inviteOpen = false }
-        }
+            .sheet(isPresented: $sheets.inviteOpen) {
+                MlsInvitePanel(model: coordinator.detail(groupID), coordinator: coordinator) { sheets.inviteOpen = false }
+            }
     }
 }
 

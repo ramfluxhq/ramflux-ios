@@ -387,35 +387,41 @@ import FeatureCards
             if case .success(let page) = result {
                 _ = await repository.reconcileOutbox(account: account, conversation: conversation, delivered: page.records, excludedByOperation: baseline)
             }
-            let admitted = await repository.flushOutbox(account: account, conversation: conversation)
-            let entries = await repository.outbox(account: account, conversation: conversation)
+            let preFlushEntries = await repository.outbox(account: account, conversation: conversation)
             guard !Task.isCancelled, let self, self.readID == current else { return }
-            self.state.loading = false; self.reading = false
+            self.state.loading = false
             if let mutation, mutation.unresolved, let restored = Self.held(mutation) {
                 self.state.held = restored
                 self.state.failure = .outcomeUnknown
             }
-            self.applyOutbox(entries)
-            let submitted = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
-            for messageID in submitted { self.emit(.messageSubmitted(messageID)) }
+            self.applyOutbox(preFlushEntries)
             switch result {
             case .success(let page):
                 // A read that works again ends the locked state an earlier refused read left (the app lock was released).
                 if self.state.failure == .locked { self.state.failure = nil }
                 var next = TimelineWindow(capacity: capacity); next.reset(page)
                 self.publish(next)
-                if !submitted.isEmpty || self.pendingRefresh { self.pendingRefresh = false; self.refresh() }
             case .failure(let error):
                 self.state.failure = error
                 if error == .locked { self.window = TimelineWindow(capacity: capacity); self.state.messages = [] }
+            }
+            let admitted = await repository.flushOutbox(account: account, conversation: conversation)
+            let entries = await repository.outbox(account: account, conversation: conversation)
+            guard !Task.isCancelled, self.readID == current else { return }
+            self.reading = false
+            self.applyOutbox(entries)
+            let submitted = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
+            for messageID in submitted { self.emit(.messageSubmitted(messageID)) }
+            if case .success = result, !submitted.isEmpty || self.pendingRefresh {
+                self.pendingRefresh = false; self.refresh()
             }
         }
     }
     /// Follows changes after the window's journal cursor; falls back to a reload when the cursor
     /// is unknown, pruned or the window asks to be rebuilt.
     private func refresh() {
-        guard window.loaded, let journal = window.journal, !window.needsReload else { reload(); return }
         if reading { pendingRefresh = true; return }
+        guard window.loaded, let journal = window.journal, !window.needsReload else { reload(); return }
         readID &+= 1; let current = readID; reading = true; load?.cancel()
         let snapshot = window
         let baseline = baselineBeforeOutbox

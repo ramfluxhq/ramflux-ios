@@ -93,20 +93,28 @@ public struct KitIcon: View {
     }
 }
 
-struct KitSpinner: View {
+public struct KitSpinner: View {
     var size: CGFloat
     var tint: Color
     var spinning: Bool?
     var tag: String?
     @Environment(\.kitSpinnerAnimated) private var animated
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var turns = false
-    private var active: Bool { spinning ?? animated }
-    var body: some View {
+    private var active: Bool { (spinning ?? animated) && !reduceMotion }
+    public init(size: CGFloat, tint: Color, spinning: Bool? = nil, tag: String? = nil) {
+        self.size = size
+        self.tint = tint
+        self.spinning = spinning
+        self.tag = tag
+    }
+    public var body: some View {
         KitIcon(name: "loader-circle", size: size, tint: tint)
             .rotationEffect(.degrees(active && turns ? 360 : 0))
             .animation(active ? .linear(duration: 0.8).repeatForever(autoreverses: false) : .none, value: turns)
             .kitTag(tag)
             .onAppear { turns = active }
+            .onChange(of: active) { _, now in turns = now }
     }
 }
 

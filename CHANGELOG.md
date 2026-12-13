@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Fix MLS group chat permanently stuck on "Loading messages" after send & harden 1:1 chat reload (iOS):
+  - Refactored `MlsGroupShellHost` (`Packages/FeatureMlsGroups/Sources/FeatureMlsGroups/MlsGroupsHost.swift`) to hold a single `@State` `MlsGroupChatModel` and `@Observable` `MlsShellSheetState` initialized once in `init` without reading `coordinator.list` in `body`, attached `.id(group)` in `RamfluxApp.swift`, and added `.id(ObjectIdentifier(model))` in `MlsGroupChatHost`, preventing SwiftUI from recreating `MlsGroupChatModel(loading: true)` whenever sending a message updates `coordinator.list`.
+  - Added regression test `MlsShellHostRegressionTests` verifying `MlsGroupShellHost.body` has zero observation dependency on `coordinator.list` and sending a group message keeps `state.loading == false`.
+  - Guarded `ChatScreen` loading indicator with `state.outbox.isEmpty && (state.mls?.entries.isEmpty ?? true)`, cleared `state.loading = false` and published initial messages in `ChatViewModel.reload()` before awaiting `flushOutbox`, and checked `if reading { pendingRefresh = true; return }` at the top of `ChatViewModel.refresh()` so mid-reload invalidations coalesce cleanly instead of restarting `reload()`.
+
+- Official `ramflux.org` Editorial Paper + Ink + Vermilion brand palette & Wave 0/2 UI craft polish (iOS):
+  - Adopted the official `ramflux.org` Light & Dark palette (`#FAF8F3` / `#0E0D0C` warm paper & obsidian surfaces, `#0F0E0C` / `#F4EFE6` ink text, `#B43A2F` / `#E0675A` Vermilion primary/accent/badge/focus, warm ink outgoing bubbles, WCAG-compliant controls & borders) across `design-tokens/mobile-kit-tokens.json`, `Packages/RFDesign/Generated/RFTokens.swift`, `Packages/RFDesign/Resources/Themes/{light,dark}.json`, and `scripts/check-mobile-tokens.py`, and harmonized `KitTabBar` active capsule opacity for Light (`0.14`) and Dark (`0.22`) modes.
+  - Fixed Latin typography in `KitTypeface` so Latin-script locales (`en`, `de`, `es`, etc.) select `HankenGrotesk` for `.ui` text while preserving `NotoSansSC` fallback for CJK glyphs.
+  - Fixed `SettingsScreen` layout: pinned `KitPageHeader` outside `ScrollView`, removed duplicate `Divider()` hairlines inside `group()` cards, and added a tappable own-profile hero card (`KitAccountRow` + avatar/display name/handle or node subtitle) at the top of root Settings.
+  - Upgraded `KitChatHeader` and `KitComposer` to translucent frosted glass (`.ultraThinMaterial` + warm glass wash + hairline + Vermilion send CTA), enlarged interactive retry/info hit targets in `MessageBubble` to `>= 44x44 pt` (`KitMetrics.hit`), wired lazy group avatar loading in `MlsGroupsCoordinator` / `MlsGroupRow` with initials/channel fallback, and replaced the static splash `loader-circle` in `OnboardingScreen` (`MOB-S01`) with a reduce-motion-aware `KitSpinner`.
+
 - Fix Face ID onboarding interruption & modernize floating glass tab bar and row press feedback (iOS):
   - Split `OnboardingHost` scene lifecycle into `.sceneInactive` (masks the recovery phrase veil only, never cancelling in-flight Face ID / iCloud Keychain auth or Core ceremonies) and `.conceal` (background cleanup guarded by `awaitingSystemAuth`), fixing account creation cancellation when `LAContext` transitions `scenePhase` to `.inactive` on real iPhones.
   - Guarded `AppShellViewModel.send(.sceneActive)` and `PrivacyCover` `holdsForAppLock` with `!accounts.isEmpty` so returning from Face ID during fresh-install onboarding never raises the app-lock privacy cover.

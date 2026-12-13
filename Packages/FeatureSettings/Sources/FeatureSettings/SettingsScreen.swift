@@ -51,14 +51,22 @@ public struct SettingsScreen: View {
             if let failure = state.failure, !state.codePrompt { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
         }.padding(theme.gap) } } }.interactiveDismissDisabled(state.busy)
     }
-    /// The page: its header (no manual refresh control; the event stream keeps it current), then its content. Only the
-    /// devices list pulls to refresh.
+    /// The page: pinned header above scrolling content (no manual refresh control; the event stream keeps it current).
+    /// Only the devices list pulls to refresh.
     @ViewBuilder private var page: some View {
-        if state.route == .devices { scrolling.refreshable { onAction(.refresh) } } else { scrolling }
+        RFPage {
+            VStack(spacing: 0) {
+                KitPageHeader(title, onBack: { dismiss() }, tag: "settings-header")
+                if state.route == .devices {
+                    scrolling.refreshable { onAction(.refresh) }
+                } else {
+                    scrolling
+                }
+            }
+        }
     }
     private var scrolling: some View {
-        RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-            KitPageHeader(title, onBack: { dismiss() }, tag: "settings-header")
+        ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             if let pending = state.pendingMutation {
                 Text(FeatureSettingsStrings.text("settings.pending", locale: locale))
                 Button(FeatureSettingsStrings.text("settings.reconcile", locale: locale)) { onAction(.reconcileOriginal(pending.operationID)) }.disabled(state.busy)
@@ -66,7 +74,7 @@ public struct SettingsScreen: View {
             if state.loading { ProgressView(FeatureSettingsStrings.text("settings.loading", locale: locale)) }
             content
             if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-        }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) } }
+        }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
     }
     private static var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-" }
     private static var appBuild: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-" }
@@ -307,6 +315,31 @@ public struct SettingsScreen: View {
             if let destination = mlsGalleryDestination { NavigationLink("MLS gallery") { destination() }.accessibilityIdentifier("about-mls-gallery") }
 #endif
         default:
+            if let account = state.snapshot.accountID {
+                let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
+                Button { onAction(.open(.account)) } label: {
+                    HStack(spacing: KitMetrics.rowGap) {
+                        KitAccountRow(
+                            name: record.title(locale: locale),
+                            initial: record.initial(locale: locale),
+                            status: profileHeroSubtitle,
+                            large: false,
+                            avatarData: state.ownAvatar?.pngData,
+                            tag: "settings-profile-hero-account"
+                        )
+                        KitIcon(name: "chevron-right", size: KitMetrics.chevron, tint: theme.secondary)
+                    }
+                    .padding(theme.gap)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: theme.radius_card)
+                            .strokeBorder(theme.line, lineWidth: KitMetrics.hairline)
+                    }
+                }
+                .buttonStyle(KitRowPressStyle(cornerRadius: theme.radius_card))
+                .accessibilityIdentifier("settings-profile-hero")
+            }
             group(copy("settings.section.accountDevices"), [
                 indexRow(.account, icon: "user-round", detail: "settings.index.account.detail"),
                 indexRow(.devices, icon: "smartphone", detail: "settings.index.devices.detail"),
@@ -504,19 +537,32 @@ public struct SettingsScreen: View {
         case .oneHour: copy("settings.appLock.timeout.oneHour")
         }
     }
+    private var profileHeroSubtitle: String {
+        let handle = state.username?.name.flatMap { $0.isEmpty ? nil : "@" + $0 }
+        let nodeOrigin = (state.snapshot.nodes.first(where: \.isDefault) ?? state.snapshot.nodes.first)?.origin
+        if let handle, let nodeOrigin, !nodeOrigin.isEmpty { return "\(handle) · \(nodeOrigin)" }
+        if let handle { return handle }
+        if let nodeOrigin, !nodeOrigin.isEmpty { return nodeOrigin }
+        return copy(state.snapshot.networking == .live ? "settings.account.networkLive" : "settings.account.networkUnconfirmed")
+    }
     private func indexRow(_ route: AppRoute, icon: String, detail: String) -> KitRow {
         KitRow(label(route), action: { onAction(.open(route)) }, icon: icon, value: copy(detail), tag: "settings-" + String(describing: route))
     }
-    /// A titled card of rows (board MOB-G02): a section label above rows on one surface with dividers.
+    /// A titled card of rows (board MOB-G02): a section label above rows on one surface; `KitRow` draws its own hairline.
     private func group(_ title: String, _ rows: [KitRow]) -> some View {
         VStack(alignment: .leading, spacing: theme.gap / 2) {
             Text(title).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
             VStack(spacing: 0) {
                 ForEach(rows.indices, id: \.self) { index in
                     rows[index]
-                    if index < rows.count - 1 { Divider().padding(.leading, theme.gap) }
                 }
-            }.background(theme.surface_white).clipShape(RoundedRectangle(cornerRadius: theme.radius_card))
+            }
+            .background(theme.surface_white)
+            .clipShape(RoundedRectangle(cornerRadius: theme.radius_card))
+            .overlay {
+                RoundedRectangle(cornerRadius: theme.radius_card)
+                    .strokeBorder(theme.line, lineWidth: KitMetrics.hairline)
+            }
         }
     }
     private func deviceLabel(_ device: DeviceRecord) -> String { copy(device.isLocal ? "settings.devices.thisDevice" : "settings.devices.otherDevice") }

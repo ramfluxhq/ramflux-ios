@@ -269,7 +269,7 @@ struct OutboxBubble: View {
         if retryableFailure {
             Button { onAction(.retryOutbox(entry.operationID)) } label: {
                 KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: theme.danger)
-                    .frame(minWidth: 28, minHeight: 28)
+                    .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -318,7 +318,7 @@ struct OutboxBubble: View {
             }
         } label: {
             KitIcon(name: "info", size: KitMetrics.metaIcon, tint: theme.secondary)
-                .frame(minWidth: 24, minHeight: 24)
+                .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.details", locale: locale)))
@@ -635,7 +635,7 @@ struct MlsPendingBubble: View {
                 if notSent {
                     Button { onAction(.mlsRetry(pending.localID)) } label: {
                         KitIcon(name: "circle-alert", size: KitMetrics.iconInfo, tint: retryLocked ? theme.secondary : theme.danger)
-                            .frame(minWidth: 28, minHeight: 28)
+                            .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
@@ -664,7 +664,7 @@ struct MlsPendingBubble: View {
                         Button(FeatureChatStrings.text("chat.outbox.discard", locale: locale), role: .destructive) { onAction(.mlsDiscard(pending.localID)) }
                     } label: {
                         KitIcon(name: "info", size: KitMetrics.metaIcon, tint: theme.secondary)
-                            .frame(minWidth: 24, minHeight: 24)
+                            .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(Text(FeatureChatStrings.text("chat.outbox.details", locale: locale)))

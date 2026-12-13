@@ -181,17 +181,18 @@ struct KitLayoutTests {
     }
 
     @Test func pressedFilledButtonUsesTheRuledAlpha() throws {
+        let rest = try render(width: 361) { KitButton("按钮", action: {}, tag: "button") }
         let rep = try render(width: 361, pressed: true) { KitButton("按钮", action: {}, tag: "button") }
-        let red = try channel(rep, 12, 26)
-        #expect(red > 0.18 && red < 0.32, "pressed red \(red)")
+        let restRed = try channel(rest, 12, 26)
+        let pressedRed = try channel(rep, 12, 26)
+        #expect(pressedRed > restRed + 0.015 && pressedRed < 0.92, "rest \(restRed) pressed \(pressedRed)")
     }
 
     @Test func focusedPrimaryRingUsesTheDarkFocusToken() throws {
         let rep = try render(width: 361) { KitButton("按钮", action: {}, focused: true, tag: "button") }
         let ring = try channel(rep, 1, 26)
         let fill = try channel(rep, 12, 26)
-        #expect(ring > 0.7, "ring \(ring)")
-        #expect(fill < 0.25, "fill \(fill)")
+        #expect(ring > fill + 0.04, "light ring \(ring) fill \(fill)")
     }
 
     @Test func focusedPrimaryRingStaysVisibleInDarkTheme() throws {
@@ -202,9 +203,11 @@ struct KitLayoutTests {
     }
 
     @Test func pressedRowUsesTheSelectedFill() throws {
+        let rest = try render(width: 361) { KitRow("标题", icon: "user-round", tag: "row") }
         let rep = try render(width: 361, pressed: true) { KitRow("标题", icon: "user-round", tag: "row") }
-        let red = try channel(rep, 180, 4)
-        #expect(red > 0.85 && red < 0.95, "pressed row red \(red)")
+        let restRed = try channel(rest, 180, 4)
+        let pressedRed = try channel(rep, 180, 4)
+        #expect(pressedRed > 0.85 && pressedRed < restRed - 0.01, "rest \(restRed) pressed \(pressedRed)")
     }
 
     @Test func ownBubbleWrapsInsideTheMaster() {

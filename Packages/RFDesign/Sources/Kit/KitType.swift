@@ -79,7 +79,7 @@ enum KitTypeface {
         switch role {
         case .mono: return [bundledFace(.mono)]
         case .latin: return [latin, ui]
-        case .ui: return script == "Latn" && !KitCoverage.coversLocale(ui, locale) ? [latin, ui] : [ui, latin]
+        case .ui: return script == "Latn" ? [latin, ui] : [ui, latin]
         }
     }
 

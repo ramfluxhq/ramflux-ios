@@ -39,6 +39,10 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
     public private(set) var joinedName: String?
     public private(set) var invitableContacts: [ContactRecord] = []
     public private(set) var inviteSentCount: Int?
+    /// Cached group avatar image bytes keyed by `groupID`, fetched lazily when a row advertises an avatar.
+    public private(set) var groupAvatars: [String: Data] = [:]
+    @ObservationIgnored private var loadedAvatarIDs: [String: String] = [:]
+    @ObservationIgnored private var avatarTasks: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let contacts: (any ContactsRepository)?
     @ObservationIgnored private let chat: (any ChatRepository)?
@@ -62,11 +66,56 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
             for await _ in changes { await self?.reload() }
         }
     }
-    public func stop() { observer?.cancel(); observer = nil }
+    public func stop() {
+        observer?.cancel(); observer = nil
+        for task in avatarTasks.values { task.cancel() }
+        avatarTasks.removeAll()
+    }
     private func reload() async {
         list = await session.listSnapshot()
         join = await session.joinSnapshot()
         if case .joined(let id)? = join.outcome { joinedName = await session.group(id)?.name }
+        syncGroupAvatars(for: list.rows)
+    }
+    private func syncGroupAvatars(for rows: [MlsGroupInfo]) {
+        let activeIDs = Set(rows.map(\.groupID))
+        for stale in Array(groupAvatars.keys) where !activeIDs.contains(stale) {
+            groupAvatars[stale] = nil
+            loadedAvatarIDs[stale] = nil
+            avatarTasks[stale]?.cancel()
+            avatarTasks[stale] = nil
+        }
+        for row in rows {
+            guard let avatar = row.avatar else {
+                groupAvatars[row.groupID] = nil
+                loadedAvatarIDs[row.groupID] = nil
+                avatarTasks[row.groupID]?.cancel()
+                avatarTasks[row.groupID] = nil
+                continue
+            }
+            if loadedAvatarIDs[row.groupID] == avatar.avatarID { continue }
+            loadedAvatarIDs[row.groupID] = avatar.avatarID
+            avatarTasks[row.groupID]?.cancel()
+            let groupID = row.groupID
+            let avatarID = avatar.avatarID
+            avatarTasks[groupID] = Task { [weak self, session] in
+                guard case .success(let result) = await session.avatarGet(groupID),
+                      !Task.isCancelled,
+                      let path = result.path, !path.isEmpty else {
+                    if let self, self.loadedAvatarIDs[groupID] == avatarID {
+                        self.loadedAvatarIDs[groupID] = nil
+                    }
+                    return
+                }
+                let data = await Task.detached(priority: .utility) {
+                    try? Data(contentsOf: URL(fileURLWithPath: path))
+                }.value
+                guard !Task.isCancelled, let self, self.loadedAvatarIDs[groupID] == avatarID else { return }
+                if let data, !data.isEmpty {
+                    self.groupAvatars[groupID] = data
+                }
+            }
+        }
     }
 
     // MARK: List

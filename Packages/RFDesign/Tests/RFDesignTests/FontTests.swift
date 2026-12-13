@@ -16,7 +16,7 @@ struct FontTests {
     /// The bundled faces draw Latin and Simplified Chinese as the design specifies; text they
     /// cannot draw, and ideographs under locales with their own Han forms, use the system font.
     @Test(arguments: [
-        ("Messages", "en", KitFontRole.ui, "NotoSansSC-Thin_Regular"),
+        ("Messages", "en", KitFontRole.ui, "HankenGrotesk-Regular"),
         ("消息", "zh-CN", .ui, "NotoSansSC-Thin_Regular"),
         ("林悦 👍", "en", .ui, "NotoSansSC-Thin_Regular"),
         ("10:24", "en", .latin, "HankenGrotesk-Regular"),
@@ -36,7 +36,7 @@ struct FontTests {
         ("Mesajlar", "tr", .ui, "HankenGrotesk-Regular"),
         ("Güvenlik ayarları", "tr", .ui, "HankenGrotesk-Regular"),
         ("Tiếng Việt", "en", .ui, "HankenGrotesk-Regular"),
-        ("Größe", "de", .ui, "NotoSansSC-Thin_Regular"),
+        ("Größe", "de", .ui, "HankenGrotesk-Regular"),
     ])
     func faceFollowsScriptAndLocale(_ text: String, _ locale: String, _ role: KitFontRole, _ expected: String) {
         let face = KitTypeface.face(for: role, text: text, locale: Locale(identifier: locale))
@@ -51,7 +51,7 @@ struct FontTests {
     @Test func editableTextUsesTheBundledFaceOnlyForLatinAndSimplifiedChinese() {
         #expect(KitTypeface.face(for: .ui, locale: Locale(identifier: "en")).isBundled)
         #expect(KitTypeface.face(for: .ui, locale: Locale(identifier: "zh-CN")).isBundled)
-        #expect(KitTypeface.face(for: .ui, locale: Locale(identifier: "de")) == .bundled("NotoSansSC-Thin_Regular"))
+        #expect(KitTypeface.face(for: .ui, locale: Locale(identifier: "de")) == .bundled("HankenGrotesk-Regular"))
         #expect(KitTypeface.face(for: .ui, locale: Locale(identifier: "tr")) == .bundled("HankenGrotesk-Regular"))
         for identifier in ["ar", "ja", "ko", "zh-TW", "zh-Hant", "hi", "ru"] {
             #expect(!KitTypeface.face(for: .ui, locale: Locale(identifier: identifier)).isBundled, "\(identifier)")
