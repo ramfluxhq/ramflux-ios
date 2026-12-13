@@ -184,7 +184,7 @@ public struct ChatScreen: View {
             },
             onAttach: { onAction(.attachRequested) },
             sendActive: composerEnabled && !state.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-            attachEnabled: !state.staging && state.mls == nil,
+            attachEnabled: !state.staging && !state.sending && (state.mls == nil || (state.mls?.readOnly == nil && (state.mls?.composerOffUntil.map { $0 <= Int64(Date().timeIntervalSince1970 * 1000) } ?? true))),
             replyAuthor: replyAuthor,
             replyExcerpt: replyExcerpt,
             onCloseReply: state.held == nil && state.composer != nil ? { onAction(.cancelComposer) } : nil,
@@ -299,7 +299,11 @@ struct ChatMediaSheets: ViewModifier {
     let onAction: (ChatAction) -> Void
     func body(content: Content) -> some View {
         content
-        .sheet(isPresented: Binding(get: { state.attachSheet }, set: { if !$0 { onAction(.closeAttach) } })) { AttachSheet(onAction: onAction) }
+        .sheet(isPresented: Binding(get: { state.attachSheet }, set: { if !$0 { onAction(.closeAttach) } })) {
+            AttachSheet(onAction: onAction)
+                .presentationDetents([.height(310), .medium])
+                .presentationDragIndicator(.visible)
+        }
         .sheet(isPresented: Binding(get: { state.preview?.kind == .file && state.gallery == nil }, set: { if !$0 { onAction(.closePreview) } })) {
             #if os(iOS)
             if let preview = state.preview { QuickLookPreview(file: preview.file).ignoresSafeArea() }
@@ -337,7 +341,7 @@ struct ChatMediaSheets: ViewModifier {
 }
 
 /// The area under a group timeline: the error of the last action, the read-only banner or the daily-limit notice in
-/// place of the composer, the mention button and the composer. Group sends are text only (no attach action).
+/// place of the composer, the mention button and the composer (text and attachments).
 struct MlsComposerArea<Composer: View>: View {
     let state: ChatState
     let mls: MlsChatState

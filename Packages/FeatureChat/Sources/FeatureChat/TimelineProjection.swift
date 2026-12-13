@@ -59,7 +59,7 @@ enum TimelineProjection {
     /// above `unreadAnchorID`, and unadmitted sends after the last message. Messages without a
     /// valid timestamp start no new day. Linear in the window size; the window is bounded.
     static func items(_ messages: [MessageRecord], outbox: [OutboxEntry] = [], calendar: Calendar, unreadAnchorID: String?, loadingOlder: Bool = false, media: [String: MediaTransferState] = [:], revealed: Set<String> = [], cards: [String: CardMessageState] = [:], agentAuthors: Set<String> = [], service: [ServiceLine] = [], mls: [MlsTimelineEntry]? = nil, locale: Locale = .current) -> [TimelineItem] {
-        if let mls { return mlsItems(mls, calendar: calendar, loadingOlder: loadingOlder, locale: locale) }
+        if let mls { return mlsItems(mls, calendar: calendar, loadingOlder: loadingOlder, media: media, revealed: revealed, locale: locale) }
         var items: [TimelineItem] = []
         items.reserveCapacity(messages.count + outbox.count + service.count + 8)
         if loadingOlder { items.append(.history) }
@@ -86,7 +86,7 @@ enum TimelineProjection {
     }
 
     /// The group timeline: the session's entries in their order, with a day chip where the day changes.
-    static func mlsItems(_ entries: [MlsTimelineEntry], calendar: Calendar, loadingOlder: Bool, locale: Locale) -> [TimelineItem] {
+    static func mlsItems(_ entries: [MlsTimelineEntry], calendar: Calendar, loadingOlder: Bool, media: [String: MediaTransferState] = [:], revealed: Set<String> = [], locale: Locale) -> [TimelineItem] {
         var items: [TimelineItem] = []
         items.reserveCapacity(entries.count + 8)
         if loadingOlder { items.append(.history) }
@@ -99,6 +99,10 @@ enum TimelineProjection {
                 let record = MlsChatMapping.record(row, locale: locale, previews: previews)
                 if let day = day(of: record, calendar: calendar), day != currentDay { items.append(.day(day)); currentDay = day }
                 var slice = MessageMedia.none
+                for attachment in record.attachments {
+                    if let value = media[attachment.id] { slice.states[attachment.id] = value }
+                    if revealed.contains(attachment.id) { slice.revealed.insert(attachment.id) }
+                }
                 slice.authorIsAgent = row.authorIsAgent && !row.isMine
                 slice.deleting = row.deleting
                 items.append(.message(record, slice))

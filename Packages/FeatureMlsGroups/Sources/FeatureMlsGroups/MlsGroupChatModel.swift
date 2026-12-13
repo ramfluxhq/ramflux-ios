@@ -2,26 +2,48 @@
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
 import Observation
+#if canImport(Photos)
+import Photos
+#endif
 import AppData
 import FeatureChat
+import RFMedia
 
 /// The group chat on the shared `ChatScreen`: maps `MlsGroupSession` snapshots to `ChatState` and handles the actions a
-/// group supports (send, retry, load older, delete, refresh, reply, mentions). Direct-chat actions that do not apply (media,
-/// reactions, edit, calls) are ignored. Sends go to the session, which keeps the outcome if this model goes away.
+/// group supports (send, attachments, retry, load older, delete, refresh, reply, mentions). Direct-chat actions that do not
+/// apply (calls, forward) are ignored. Sends go to the session, which keeps the outcome if this model goes away.
 @Observable @MainActor public final class MlsGroupChatModel {
     public private(set) var state: ChatState
     public let groupID: String
     @ObservationIgnored private let session: MlsGroupSession
     @ObservationIgnored private let openInfo: () -> Void
     @ObservationIgnored private let openInvite: () -> Void
+    @ObservationIgnored private let requestPermission: (DevicePermission, @escaping @MainActor (Bool) -> Void) -> Void
     @ObservationIgnored private var observer: Task<Void, Never>?
+    @ObservationIgnored private var mediaTasks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private var mediaEpoch: UInt64 = 0
+    @ObservationIgnored private var pendingSave: URL?
+    @ObservationIgnored private var tempMediaDirectory: URL?
     @ObservationIgnored private var appeared = false
     @ObservationIgnored private var mentions: [String: String] = [:]   // anchor -> inserted "@Name"
     @ObservationIgnored private var replyTo: String?
     @ObservationIgnored private let now: @Sendable () -> Date
 
-    public init(session: MlsGroupSession, groupID: String, title: String, openInfo: @escaping () -> Void, openInvite: @escaping () -> Void = {}, now: @escaping @Sendable () -> Date = { Date() }) {
-        self.session = session; self.groupID = groupID; self.openInfo = openInfo; self.openInvite = openInvite; self.now = now
+    public init(
+        session: MlsGroupSession,
+        groupID: String,
+        title: String,
+        openInfo: @escaping () -> Void,
+        openInvite: @escaping () -> Void = {},
+        requestPermission: @escaping (DevicePermission, @escaping @MainActor (Bool) -> Void) -> Void = { _, done in done(false) },
+        now: @escaping @Sendable () -> Date = { Date() }
+    ) {
+        self.session = session
+        self.groupID = groupID
+        self.openInfo = openInfo
+        self.openInvite = openInvite
+        self.requestPermission = requestPermission
+        self.now = now
         var initial = ChatState(loading: true)
         initial.isGroup = true; initial.conversationID = groupID; initial.displayTitle = title; initial.mls = MlsChatState()
         state = initial
@@ -30,7 +52,8 @@ import FeatureChat
     public func send(_ action: ChatAction) {
         switch action {
         case .appeared: appear()
-        case .disappeared, .conceal: disappear()
+        case .disappeared: disappear(conceal: false)
+        case .conceal: disappear(conceal: true)
         case .refresh: Task { [session, groupID] in
             await session.refresh(groupID)
             if await session.timelineSnapshot(groupID).phase != .ready { await session.loadNewest(groupID) }
@@ -39,6 +62,69 @@ import FeatureChat
         case .jumpToLatest: Task { [session, groupID] in await session.loadNewest(groupID) }
         case .draftChanged(let text): if text.utf8.count <= 65_536 { state.draft = text }
         case .send: submit()
+        case .attachRequested:
+            guard canSendNow, !state.staging, !state.sending else { return }
+            state.attachSheet = true
+        case .closeAttach:
+            state.attachSheet = false
+        case .cameraRequested:
+            state.attachSheet = false
+            guard canSendNow else { return }
+            requestPermission(.camera) { [weak self] granted in
+                self?.send(.permissionResolved(.camera, granted: granted))
+            }
+        case .permissionResolved(let permission, let granted):
+            switch permission {
+            case .camera: state.cameraActive = granted
+            case .photoAdd:
+                guard let url = pendingSave else { return }
+                pendingSave = nil
+                if granted { savePhotoToLibrary(url) } else { state.photoSaved = false }
+            default: break
+            }
+        case .photoSaved(let saved):
+            state.photoSaved = saved
+        case .attachPicked(let picked):
+            state.attachSheet = false
+            state.cameraActive = false
+            stageMedia(picked)
+        case .removeDraftItem(let index):
+            guard var draft = state.mediaDraft, draft.items.indices.contains(index) else { return }
+            let removed = draft.items.remove(at: index).file
+            draft.fileItems.remove(removed)
+            try? FileManager.default.removeItem(at: removed)
+            state.mediaDraft = draft.items.isEmpty ? nil : draft
+        case .draftCaptionChanged(let text):
+            guard text.utf8.count <= 65_536 else { return }
+            state.mediaDraft?.caption = text
+        case .cancelMediaDraft:
+            discardMediaDraft()
+        case .sendMediaDraft:
+            sendMediaDraft()
+        case .mediaTapped(let id):
+            mediaTapped(id)
+        case .revealMedia(let id):
+            state.revealed.insert(id)
+        case .cancelMedia(let id):
+            mediaTasks[id]?.cancel(); mediaTasks[id] = nil
+            state.media[id] = .idle
+        case .closePreview:
+            state.preview = nil; state.photoSaved = nil
+        case .saveToPhotos(let id):
+            guard case .ready(let url)? = state.media[id], [.image, .animated, .video].contains(ChatViewModel.previewKind(url)) else { return }
+            pendingSave = url; state.photoSaved = nil
+            requestPermission(.photoAdd) { [weak self] granted in
+                self?.send(.permissionResolved(.photoAdd, granted: granted))
+            }
+        case .shareMedia(let id):
+            guard case .ready(let url)? = state.media[id] else { return }
+            state.shareFile = url
+        case .shareFinished:
+            state.shareFile = nil
+        case .openAlbum(let id):
+            if state.messages.contains(where: { $0.id == id && $0.attachments.count > 1 }) { state.album = id }
+        case .closeAlbum:
+            state.album = nil
         case .beginReply(let id): state.actionTarget = nil; beginReply(id)
         case .beginEdit(let id): state.actionTarget = nil; beginEdit(id)
         case .beginReact(let id): state.actionTarget = nil; if state.mls?.readOnly == nil { state.reactionTarget = id }
@@ -67,7 +153,9 @@ import FeatureChat
             Task { [session, groupID] in await session.deletePost(groupID, postID: id) }
         case .mlsMentionPicker(let open): state.mls?.mentionPicker = open
         case .mlsMention(let anchor): mention(anchor)
-        case .mlsDismissError: Task { [session, groupID] in await session.clearActionError(groupID); await session.clearAdminNotice(groupID) }
+        case .mlsDismissError:
+            state.failure = nil
+            Task { [session, groupID] in await session.clearActionError(groupID); await session.clearAdminNotice(groupID) }
         case .mlsSkipCatchUp: if case .running(_, _, false, _)? = state.mls?.catchUp { state.mls?.skipDialog = true }
         case .mlsCancelSkip: state.mls?.skipDialog = false
         case .mlsConfirmSkip:
@@ -88,6 +176,11 @@ import FeatureChat
         }
     }
 
+    private var canSendNow: Bool {
+        let nowMillis = Int64(now().timeIntervalSince1970 * 1000)
+        return state.mls?.readOnly == nil && (state.mls?.composerOffUntil ?? 0) <= nowMillis
+    }
+
     private func appear() {
         guard !appeared else { return }
         appeared = true
@@ -103,9 +196,10 @@ import FeatureChat
             }
         }
     }
-    private func disappear() {
+    private func disappear(conceal: Bool) {
         appeared = false
         observer?.cancel(); observer = nil
+        stopMedia(conceal: conceal)
         Task { [session, groupID] in await session.close(groupID) }
     }
 
@@ -145,6 +239,227 @@ import FeatureChat
         next.olderAvailable = snapshot.olderAvailable; next.loadingOlder = snapshot.loadingOlder; next.detached = snapshot.detached
         if let named, !named.isEmpty { next.displayTitle = named }
         if next != state { state = next }
+        syncAttachmentStates()
+    }
+
+    // MARK: Attachments (send + receive)
+
+    private func ensureTempDirectory() -> URL? {
+        if let existing = tempMediaDirectory { return existing }
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ramflux-mls-media-" + UUID().uuidString, isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            tempMediaDirectory = dir
+            return dir
+        } catch {
+            return nil
+        }
+    }
+
+    private func stopMedia(conceal: Bool) {
+        mediaEpoch &+= 1
+        for task in mediaTasks.values { task.cancel() }
+        mediaTasks.removeAll()
+        pendingSave = nil
+        discardMediaDraft()
+        if let dir = tempMediaDirectory {
+            try? FileManager.default.removeItem(at: dir)
+            tempMediaDirectory = nil
+        }
+        state.attachSheet = false
+        state.cameraActive = false
+        state.staging = false
+        state.sending = false
+        state.media = [:]
+        state.revealed = []
+        state.preview = nil
+        state.album = nil
+        state.shareFile = nil
+        state.photoSaved = nil
+        if conceal { ImagePipeline.shared.purge() }
+    }
+
+    private func stageMedia(_ picked: [PickedMedia]) {
+        guard canSendNow, !picked.isEmpty, mediaTasks["stage"] == nil, state.mediaDraft == nil else {
+            for item in picked { try? FileManager.default.removeItem(at: item.url) }
+            return
+        }
+        guard let dir = ensureTempDirectory() else {
+            for item in picked { try? FileManager.default.removeItem(at: item.url) }
+            state.failure = .localStorage
+            return
+        }
+        let current = mediaEpoch
+        let operationID = UUID().uuidString
+        state.staging = true
+        state.failure = nil
+        mediaTasks["stage"] = Task { [weak self] in
+            let staged = await ChatMediaStager.stage(picked, into: dir)
+            guard let self, self.mediaEpoch == current else {
+                if case .success(let value) = staged {
+                    for upload in value.uploads { try? FileManager.default.removeItem(at: upload.file) }
+                }
+                return
+            }
+            self.mediaTasks["stage"] = nil
+            self.state.staging = false
+            switch staged {
+            case .success(let value):
+                self.state.mediaDraft = MediaDraft(operationID: operationID, items: value.uploads, fileItems: value.files)
+            case .failure(let error):
+                self.state.failure = error
+            }
+        }
+    }
+
+    private func discardMediaDraft() {
+        guard let draft = state.mediaDraft else { return }
+        state.mediaDraft = nil
+        for item in draft.items { try? FileManager.default.removeItem(at: item.file) }
+    }
+
+    private func sendMediaDraft() {
+        guard canSendNow, let draft = state.mediaDraft, !draft.items.isEmpty else { return }
+        state.mediaDraft = nil
+        let caption = draft.caption.trimmingCharacters(in: .whitespacesAndNewlines)
+        let anchors = mentions.filter { caption.contains($0.value) }.map(\.key).sorted()
+        let reply = replyTo
+        state.composer = nil; replyTo = nil; mentions = [:]
+        state.sending = true
+        state.failure = nil
+        let current = mediaEpoch
+        let stagedUploads = draft.items
+        mediaTasks["upload"]?.cancel()
+        mediaTasks["upload"] = Task { [weak self, session, groupID] in
+            let uploadItems: [MlsUploadItem]? = await Task.detached(priority: .userInitiated) {
+                defer {
+                    for item in stagedUploads { try? FileManager.default.removeItem(at: item.file) }
+                }
+                var payloads: [MlsUploadItem] = []
+                payloads.reserveCapacity(stagedUploads.count)
+                for item in stagedUploads {
+                    guard let data = try? Data(contentsOf: item.file) else { return nil }
+                    payloads.append(MlsUploadItem(fileName: item.fileName, mime: item.mime, data: data))
+                }
+                return payloads
+            }.value
+            guard let self, self.mediaEpoch == current, !Task.isCancelled else { return }
+            guard let uploadItems, !uploadItems.isEmpty else {
+                self.mediaTasks["upload"] = nil
+                self.state.sending = false
+                self.state.failure = .localStorage
+                return
+            }
+            let result = await session.sendAttachments(
+                groupID,
+                items: uploadItems,
+                caption: caption.isEmpty ? nil : caption,
+                replyTo: reply,
+                mentions: anchors
+            )
+            guard self.mediaEpoch == current, !Task.isCancelled else { return }
+            self.mediaTasks["upload"] = nil
+            self.state.sending = false
+            switch result {
+            case .success:
+                await self.reload()
+            case .failure(let error):
+                self.state.mls?.actionError = error
+            }
+        }
+    }
+
+    private func attachmentRecord(_ id: String) -> AttachmentRecord? {
+        for message in state.messages {
+            if let found = message.attachments.first(where: { $0.id == id }) { return found }
+        }
+        return nil
+    }
+
+    private func syncAttachmentStates() {
+        var present: [String: AttachmentRecord] = [:]
+        for message in state.messages where message.kind != .deleted {
+            for item in message.attachments { present[item.id] = item }
+        }
+        for id in Array(state.media.keys) where present[id] == nil {
+            state.media[id] = nil
+            mediaTasks[id]?.cancel()
+            mediaTasks[id] = nil
+        }
+        let nowDate = now()
+        for item in present.values where state.media[item.id] == nil {
+            state.media[item.id] = item.isExpired(now: nowDate) ? .expired : .idle
+        }
+    }
+
+    private func mediaTapped(_ id: String) {
+        guard let item = attachmentRecord(id) else { return }
+        switch state.media[id] {
+        case .ready(let url)?:
+            state.preview = MediaPreview(attachmentID: id, file: url, kind: ChatViewModel.previewKind(url))
+        case .idle?, .blockedByPolicy?, nil:
+            state.revealed.insert(id)
+            downloadAttachment(item, openWhenReady: true)
+        case .failed(_, let retryable)? where retryable:
+            downloadAttachment(item, openWhenReady: true)
+        default: break
+        }
+    }
+
+    private func downloadAttachment(_ item: AttachmentRecord, openWhenReady: Bool) {
+        guard mediaTasks[item.id] == nil else { return }
+        guard let dir = ensureTempDirectory() else {
+            state.media[item.id] = .failed(.localStorage, retryable: true)
+            return
+        }
+        let current = mediaEpoch
+        state.media[item.id] = .downloading
+        mediaTasks[item.id] = Task { [weak self, session, groupID] in
+            let result = await session.downloadAttachment(groupID, postID: item.messageID, index: item.index)
+            guard let self, self.mediaEpoch == current, !Task.isCancelled else { return }
+            self.mediaTasks[item.id] = nil
+            switch result {
+            case .failure(let error):
+                let retryable = error != .notMember && error != .groupDissolved && error != .banned
+                let failure: AppFailure = error == .offline ? .offline : .failed
+                self.state.media[item.id] = .failed(failure, retryable: retryable)
+            case .success(let data):
+                let fileName = ChatFileNames.sendable(item.name.isEmpty ? "attachment" : item.name)
+                let target = dir.appendingPathComponent(UUID().uuidString + "-" + fileName)
+                do {
+                    try data.write(to: target, options: .atomic)
+                    self.state.media[item.id] = .ready(target)
+                    if openWhenReady {
+                        self.state.preview = MediaPreview(attachmentID: item.id, file: target, kind: ChatViewModel.previewKind(target))
+                    }
+                } catch {
+                    self.state.media[item.id] = .failed(.localStorage, retryable: true)
+                }
+            }
+        }
+    }
+
+    private func savePhotoToLibrary(_ url: URL) {
+        #if canImport(Photos)
+        let current = mediaEpoch
+        let isVideo = ChatViewModel.previewKind(url) == .video
+        mediaTasks["save"] = Task { [weak self] in
+            do {
+                try await PHPhotoLibrary.shared().performChanges {
+                    if isVideo { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url) }
+                    else { PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: url) }
+                }
+                guard let self, self.mediaEpoch == current else { return }
+                self.state.photoSaved = true
+            } catch {
+                guard let self, self.mediaEpoch == current else { return }
+                self.state.photoSaved = false
+            }
+        }
+        #else
+        state.photoSaved = false
+        #endif
     }
 
     private func beginReply(_ id: String) {
@@ -170,8 +485,7 @@ import FeatureChat
     }
     private func submit() {
         // The limit is checked against the clock here, not against a snapshot that may be stale.
-        let nowMillis = Int64(now().timeIntervalSince1970 * 1000)
-        guard state.mls?.readOnly == nil, (state.mls?.composerOffUntil ?? 0) <= nowMillis else { return }
+        guard canSendNow else { return }
         let text = state.draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         if case .edit(let editID, _)? = state.composer {

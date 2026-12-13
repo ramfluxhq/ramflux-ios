@@ -539,14 +539,56 @@ extension MlsGroupSession {
     }
     /// Uploads a file via `attachment.prepare.*` (`kind: "group"`) and sends it with `group.send {prepares}`.
     public func sendAttachment(_ group: String, fileName: String, mime: String, data: Data, caption: String? = nil) async -> Result<MlsSendReceipt, MlsGroupError> {
-        guard admitted, timelines[group]?.readOnly == nil else { return .failure(.unavailable) }
+        await sendAttachments(group, items: [MlsUploadItem(fileName: fileName, mime: mime, data: data)], caption: caption)
+    }
+    /// Uploads up to 16 files via `attachment.prepare.*` (`kind: "group"`) and sends them in one `group.send {prepares}` post.
+    public func sendAttachments(
+        _ group: String,
+        items: [MlsUploadItem],
+        caption: String? = nil,
+        replyTo: String? = nil,
+        mentions: [String] = []
+    ) async -> Result<MlsSendReceipt, MlsGroupError> {
+        guard admitted, timelines[group]?.readOnly == nil, !items.isEmpty else { return .failure(.unavailable) }
+        let token = epoch
         let opID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
-        let prepared = await repository.prepareGroupUpload(account: account, groupID: group, fileName: fileName, mime: mime, data: data, operationID: opID)
-        switch prepared {
-        case .failure(let error): return .failure(error)
-        case .success(let prepareID):
-            return await repository.send(account: account, groupID: group, text: caption, prepares: [prepareID], cardJSON: nil, replyTo: nil, mentions: [], operationID: opID)
+        var prepareIDs: [String] = []
+        prepareIDs.reserveCapacity(min(items.count, 16))
+        for (index, item) in items.prefix(16).enumerated() {
+            let itemOp = items.count == 1 ? opID : "\(opID)-a\(index)"
+            let prepared = await repository.prepareGroupUpload(
+                account: account,
+                groupID: group,
+                fileName: item.fileName,
+                mime: item.mime,
+                data: item.data,
+                operationID: itemOp
+            )
+            guard live(token) else { return .failure(.unavailable) }
+            switch prepared {
+            case .failure(let error): return .failure(error)
+            case .success(let prepareID): prepareIDs.append(prepareID)
+            }
         }
+        let cleanCaption = caption?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = (cleanCaption?.isEmpty == false) ? cleanCaption : nil
+        let result = await repository.send(
+            account: account,
+            groupID: group,
+            text: text,
+            prepares: prepareIDs,
+            cardJSON: nil,
+            replyTo: replyTo,
+            mentions: Array(mentions.prefix(50)),
+            operationID: opID
+        )
+        guard live(token) else { return .failure(.unavailable) }
+        if case .success = result {
+            scheduleInfo(group)
+            await loadNewest(group)
+            changed()
+        }
+        return result
     }
     /// Downloads a group attachment via `attachment.import.begin {group_id, post_id, index}`.
     public func downloadAttachment(_ group: String, postID: String, index: Int) async -> Result<Data, MlsGroupError> {

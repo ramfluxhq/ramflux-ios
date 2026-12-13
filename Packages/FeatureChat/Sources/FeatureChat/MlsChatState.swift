@@ -234,7 +234,14 @@ enum MlsChatMapping {
         else {
             switch post.body {
             case .text(let value): kind = .text(value)
-            case .media(let caption): kind = caption.flatMap { $0.isEmpty ? nil : $0 }.map { .text($0) } ?? .unsupported(FeatureChatStrings.text("group.message.attachment", locale: locale))
+            case .media(let caption):
+                if let caption, !caption.isEmpty {
+                    kind = .text(caption)
+                } else if !post.attachments.isEmpty {
+                    kind = .text("")
+                } else {
+                    kind = .unsupported(FeatureChatStrings.text("group.message.attachment", locale: locale))
+                }
             default: kind = .unsupported(FeatureChatStrings.text("group.timeline.updated", locale: locale))
             }
         }

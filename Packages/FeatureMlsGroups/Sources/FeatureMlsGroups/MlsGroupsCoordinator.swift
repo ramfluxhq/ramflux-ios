@@ -203,6 +203,8 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
     /// When hosted inside the app shell's `NavigationStack`, delegates opening a group to the outer stack
     /// so no nested `NavigationStack` is mounted.
     public var onOpenGroup: ((String) -> Void)?
+    /// Shared device-permission requester forwarded from `AppComposition` (e.g. camera / photo library add).
+    public var onRequestPermission: ((DevicePermission, @escaping @MainActor (Bool) -> Void) -> Void)?
     public func open(_ group: String) {
         if let onOpenGroup { onOpenGroup(group) } else { path.append(.chat(group)) }
     }
@@ -229,7 +231,16 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
     // MARK: Per-group models (kept while the module lives)
     public func chat(_ group: String) -> MlsGroupChatModel {
         if let model = chats[group] { return model }
-        let model = MlsGroupChatModel(session: session, groupID: group, title: list.rows.first { $0.groupID == group }?.name ?? "", openInfo: { [weak self] in self?.path.append(.info(group)) }, openInvite: { [weak self] in self?.sheet = .invite(group: group, fromCreate: false) })
+        let model = MlsGroupChatModel(
+            session: session,
+            groupID: group,
+            title: list.rows.first { $0.groupID == group }?.name ?? "",
+            openInfo: { [weak self] in self?.path.append(.info(group)) },
+            openInvite: { [weak self] in self?.sheet = .invite(group: group, fromCreate: false) },
+            requestPermission: { [weak self] permission, resolved in
+                if let handler = self?.onRequestPermission { handler(permission, resolved) } else { resolved(false) }
+            }
+        )
         chats[group] = model; return model
     }
     public func detail(_ group: String) -> MlsGroupModel {

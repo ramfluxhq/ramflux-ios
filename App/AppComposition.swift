@@ -357,6 +357,9 @@ import Push
         module.onOpenGroup = { [weak self] group in
             self?.shell.send(.open(.groupConversation(group, group: group, title: nil)))
         }
+        module.onRequestPermission = { [weak self] permission, resolved in
+            self?.requestPermission(permission, resolved: resolved)
+        }
         mlsModules[account] = module; return module
     }
     private func clearMlsSession(_ account: String, forget: Bool) async {

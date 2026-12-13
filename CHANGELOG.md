@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Enable `+` composer attachments in MLS group chat & polish `AttachSheet` (iOS):
+  - Enabled the composer `+` button in active MLS groups (`ChatScreen`), polished `AttachSheet` with native bottom detents (`.height(310)`, `.medium`), drag indicator, elevated card styling, and full-width hit areas.
+  - Added multi-item `MlsGroupSession.sendAttachments(_:items:caption:replyTo:mentions:)` (`attachment.prepare.{begin,chunk,finish}` with `kind: "group"` + `group.send {prepares}`), shared `ChatMediaStager` metadata-stripping/normalization pipeline, and full media send/receive/preview/camera-permission/conceal handling in `MlsGroupChatModel`, `MlsGroupsCoordinator`, `MlsGroupShellHost`, and `AppComposition`.
+  - Wired `media` and `revealed` slices through `TimelineProjection.mlsItems(...)` and fixed captionless MLS attachment mapping in `MlsChatMapping` so photos, albums, and files render cleanly in group timelines.
+  - Added `MlsAttachmentTests` covering MLS attach sheet, camera permission forwarding, file staging, `prepareGroupUpload` -> `group.send(prepares:)`, on-tap download/preview, conceal temp-file cleanup, and read-only group enforcement.
+
 - Grok Titanium & Smoked-Glass cross-client palette (iOS):
   - Replaced Vermilion accents with the Grok Titanium & Smoked-Glass 54-token Light & Dark palette (`#F7F8FA` / `#0A0B0E` cool alabaster & pitch obsidian canvas, `#0F1115` / `#F5F7FA` titanium ink & platinum primary/accent/focus, `#1F2430` / `#E6EAF2` graphite/platinum unread badges, reserving red strictly for `danger`/error semantics) across `design-tokens/mobile-kit-tokens.json`, `Packages/RFDesign/Generated/RFTokens.swift`, `Packages/RFDesign/Resources/Themes/{light,dark}.json`, and `scripts/check-mobile-tokens.py`.
   - Refined `KitTabBar` floating smoked-glass capsule opacities (`0.09` light / `0.14` dark fill, `0.15` / `0.22` inner specular border, `0.78` inactive tint), updated `KitChatHeader` and `KitComposer` to neutral `theme.bg.opacity(0.84)` glass washes over `.ultraThinMaterial`, and switched `MlsGroupRow` unread pills to `theme.badge` / `theme.on_badge`.

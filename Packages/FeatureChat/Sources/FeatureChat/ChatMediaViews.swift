@@ -339,30 +339,45 @@ struct AttachSheet: View {
     @State private var selection: [PhotosPickerItem] = []
     #endif
     var body: some View {
-        RFPage { VStack(alignment: .leading, spacing: theme.gap) {
-            Text(FeatureChatStrings.text("chat.attach.title", locale: locale)).rfFont(.page)
-            #if os(iOS)
-            PhotosPicker(selection: $selection, maxSelectionCount: 16, matching: .any(of: [.images, .videos]), preferredItemEncoding: .current) {
-                KitRow(FeatureChatStrings.text("chat.attach.photos", locale: locale), icon: "images", trailing: .none).allowsHitTesting(false)
-            }
-            .onChange(of: selection) { _, items in
-                guard !items.isEmpty else { return }
-                Task { @MainActor in
-                    var picked: [PickedMedia] = []
-                    for item in items {
-                        if item.supportedContentTypes.contains(where: { $0.conforms(to: .movie) }) {
-                            if let file = try? await item.loadTransferable(type: PickedMovie.self) { picked.append(PickedMedia(url: file.url, kind: .video, name: "")) }
-                        } else if let file = try? await item.loadTransferable(type: PickedFile.self) { picked.append(PickedMedia(url: file.url, kind: .photo, name: "")) }
+        RFPage {
+            VStack(alignment: .leading, spacing: theme.gap) {
+                Text(FeatureChatStrings.text("chat.attach.title", locale: locale)).rfFont(.page)
+                VStack(spacing: 0) {
+                    #if os(iOS)
+                    PhotosPicker(selection: $selection, maxSelectionCount: 16, matching: .any(of: [.images, .videos]), preferredItemEncoding: .current) {
+                        KitRow(FeatureChatStrings.text("chat.attach.photos", locale: locale), icon: "images", trailing: .none)
+                            .allowsHitTesting(false)
+                            .contentShape(Rectangle())
                     }
-                    selection = []
-                    onAction(.attachPicked(picked))
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("chat-attach-photos")
+                    .onChange(of: selection) { _, items in
+                        guard !items.isEmpty else { return }
+                        Task { @MainActor in
+                            var picked: [PickedMedia] = []
+                            for item in items {
+                                if item.supportedContentTypes.contains(where: { $0.conforms(to: .movie) }) {
+                                    if let file = try? await item.loadTransferable(type: PickedMovie.self) { picked.append(PickedMedia(url: file.url, kind: .video, name: "")) }
+                                } else if let file = try? await item.loadTransferable(type: PickedFile.self) { picked.append(PickedMedia(url: file.url, kind: .photo, name: "")) }
+                            }
+                            selection = []
+                            onAction(.attachPicked(picked))
+                        }
+                    }
+                    KitRow(FeatureChatStrings.text("chat.attach.camera", locale: locale), action: { onAction(.cameraRequested) }, icon: "camera", trailing: .none, tag: "chat-attach-camera")
+                    #endif
+                    KitRow(FeatureChatStrings.text("chat.attach.file", locale: locale), action: { importing = true }, icon: "paperclip", trailing: .none, tag: "chat-attach-file")
                 }
+                .background(theme.surface_white)
+                .clipShape(RoundedRectangle(cornerRadius: theme.radius_card))
+                .overlay {
+                    RoundedRectangle(cornerRadius: theme.radius_card)
+                        .strokeBorder(theme.line, lineWidth: KitMetrics.hairline)
+                }
+                KitButton(FeatureChatStrings.text("chat.composer.cancel", locale: locale), action: { onAction(.closeAttach) }, kind: .secondary, tag: "chat-attach-cancel")
             }
-            KitRow(FeatureChatStrings.text("chat.attach.camera", locale: locale), action: { onAction(.cameraRequested) }, icon: "camera", trailing: .none)
-            #endif
-            KitRow(FeatureChatStrings.text("chat.attach.file", locale: locale), action: { importing = true }, icon: "paperclip", trailing: .none)
-            Button(FeatureChatStrings.text("chat.composer.cancel", locale: locale)) { onAction(.closeAttach) }
-        }.padding(theme.gap) }
+            .padding(theme.gap)
+        }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
             onAction(.attachPicked(urls.prefix(16).compactMap(PickedFile.copy)))

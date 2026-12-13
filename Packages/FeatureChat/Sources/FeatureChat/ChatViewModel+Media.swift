@@ -148,7 +148,7 @@ extension ChatViewModel {
         }
     }
 
-    nonisolated static func previewKind(_ url: URL) -> MediaPreview.Kind {
+    public nonisolated static func previewKind(_ url: URL) -> MediaPreview.Kind {
         let format = MediaSniffer.format(of: url)
         if format.isVideo { return .video }
         guard format.isImage else { return .file }
@@ -183,63 +183,7 @@ extension ChatViewModel {
                 self.state.failure = repository.unavailable(.attachmentTransfer); self.mediaTasks["send"] = nil; self.state.staging = false
                 return
             }
-            let staged = await Task.detached { () -> Result<(uploads: [MediaUpload], files: Set<URL>), AppFailure> in
-                var uploads: [MediaUpload] = []
-                var files: Set<URL> = []
-                defer { for item in picked { try? FileManager.default.removeItem(at: item.url) } }
-                // A file over the limit was refused before it was copied.
-                if picked.contains(where: \.tooLarge) { return .failure(.typedRefusal("file_too_large")) }
-                for item in picked.prefix(16) {
-                    do {
-                        let size = Int64((try? item.url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? Int.max)
-                        let animated = item.kind == .photo ? ChatMediaLimits.animatedFormat(item.url) : nil
-                        switch item.kind {
-                        case .photo where animated != nil:
-                            // Animated images are not re-encoded: metadata blocks or chunks are removed
-                            // file to file (bounded memory at any size) and every frame is kept byte for
-                            // byte. One that cannot be cleaned is never sent as it is. Over 15 MB the
-                            // cleaned image goes as a file.
-                            guard let format = animated else { throw ImageNormalizer.Failure.notAnImage }
-                            let target = outbox.appendingPathComponent(UUID().uuidString)
-                            guard MediaSanitizer.strip(file: item.url, to: target) else { throw ChatMediaLimits.Refusal.metadata }
-                            if size > ChatMediaLimits.animatedBytes {
-                                uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: format.ext), mime: format.mime))
-                                files.insert(target)
-                            } else {
-                                uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: format.ext), mime: format.mime,
-                                                           metadata: MediaMetadataExtractor.image(file: target, animated: true).map(MediaMetadata.init)))
-                            }
-                        case .photo:
-                            let result = try ImageNormalizer.normalize(source: item.url, into: outbox)
-                            // The preview comes from the normalised file, which carries no metadata.
-                            var metadata = MediaMetadataExtractor.image(file: result.file, animated: false).map(MediaMetadata.init) ?? MediaMetadata(animated: false)
-                            metadata.width = result.width; metadata.height = result.height
-                            uploads.append(MediaUpload(file: result.file, fileName: result.fileName, mime: result.mime, metadata: metadata))
-                        case .video:
-                            let result = try await VideoMedia.transcode(source: item.url, into: outbox)
-                            uploads.append(MediaUpload(file: result.file, fileName: result.fileName, mime: result.mime,
-                                                       metadata: await MediaMetadataExtractor.video(file: result.file).map(MediaMetadata.init)))
-                        case .file:
-                            // Checked before the copy, so an oversized file never fills the outbox.
-                            guard size <= ChatMediaLimits.fileBytes else { throw ImageNormalizer.Failure.tooLarge }
-                            let target = outbox.appendingPathComponent(UUID().uuidString)
-                            try FileManager.default.copyItem(at: item.url, to: target)
-                            uploads.append(MediaUpload(file: target, fileName: ChatFileNames.sendable(item.name), mime: ChatFileNames.mime(for: target, name: item.name)))
-                            files.insert(target)
-                        }
-                    } catch ImageNormalizer.Failure.tooLarge, VideoMedia.Failure.tooLarge, VideoMedia.Failure.tooLong {
-                        for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
-                        return .failure(.typedRefusal("file_too_large"))
-                    } catch ChatMediaLimits.Refusal.metadata {
-                        for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
-                        return .failure(.unavailableResource("chat.media.metadataNotRemoved"))
-                    } catch {
-                        for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
-                        return .failure(.invalidInput)
-                    }
-                }
-                return .success((uploads, files))
-            }.value
+            let staged = await ChatMediaStager.stage(picked, into: outbox)
             guard let self, self.epoch == current else {
                 if case .success(let staged) = staged { for upload in staged.uploads { try? FileManager.default.removeItem(at: upload.file) } }
                 return
@@ -366,16 +310,73 @@ extension MediaMetadata {
     }
 }
 
+/// Shared media normaliser and stager for direct and MLS group chats: strips metadata from photos and
+/// animated images, transcodes videos, enforces size limits, and always removes picked temp files.
+public enum ChatMediaStager {
+    public static func stage(_ picked: [PickedMedia], into directory: URL) async -> Result<(uploads: [MediaUpload], files: Set<URL>), AppFailure> {
+        await Task.detached { () -> Result<(uploads: [MediaUpload], files: Set<URL>), AppFailure> in
+            var uploads: [MediaUpload] = []
+            var files: Set<URL> = []
+            defer { for item in picked { try? FileManager.default.removeItem(at: item.url) } }
+            if picked.contains(where: \.tooLarge) { return .failure(.typedRefusal("file_too_large")) }
+            for item in picked.prefix(16) {
+                do {
+                    let size = Int64((try? item.url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? Int.max)
+                    let animated = item.kind == .photo ? ChatMediaLimits.animatedFormat(item.url) : nil
+                    switch item.kind {
+                    case .photo where animated != nil:
+                        guard let format = animated else { throw ImageNormalizer.Failure.notAnImage }
+                        let target = directory.appendingPathComponent(UUID().uuidString)
+                        guard MediaSanitizer.strip(file: item.url, to: target) else { throw ChatMediaLimits.Refusal.metadata }
+                        if size > ChatMediaLimits.animatedBytes {
+                            uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: format.ext), mime: format.mime))
+                            files.insert(target)
+                        } else {
+                            uploads.append(MediaUpload(file: target, fileName: ImageNormalizer.generatedName(ext: format.ext), mime: format.mime,
+                                                       metadata: MediaMetadataExtractor.image(file: target, animated: true).map(MediaMetadata.init)))
+                        }
+                    case .photo:
+                        let result = try ImageNormalizer.normalize(source: item.url, into: directory)
+                        var metadata = MediaMetadataExtractor.image(file: result.file, animated: false).map(MediaMetadata.init) ?? MediaMetadata(animated: false)
+                        metadata.width = result.width; metadata.height = result.height
+                        uploads.append(MediaUpload(file: result.file, fileName: result.fileName, mime: result.mime, metadata: metadata))
+                    case .video:
+                        let result = try await VideoMedia.transcode(source: item.url, into: directory)
+                        uploads.append(MediaUpload(file: result.file, fileName: result.fileName, mime: result.mime,
+                                                   metadata: await MediaMetadataExtractor.video(file: result.file).map(MediaMetadata.init)))
+                    case .file:
+                        guard size <= ChatMediaLimits.fileBytes else { throw ImageNormalizer.Failure.tooLarge }
+                        let target = directory.appendingPathComponent(UUID().uuidString)
+                        try FileManager.default.copyItem(at: item.url, to: target)
+                        uploads.append(MediaUpload(file: target, fileName: ChatFileNames.sendable(item.name), mime: ChatFileNames.mime(for: target, name: item.name)))
+                        files.insert(target)
+                    }
+                } catch ImageNormalizer.Failure.tooLarge, VideoMedia.Failure.tooLarge, VideoMedia.Failure.tooLong {
+                    for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
+                    return .failure(.typedRefusal("file_too_large"))
+                } catch ChatMediaLimits.Refusal.metadata {
+                    for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
+                    return .failure(.unavailableResource("chat.media.metadataNotRemoved"))
+                } catch {
+                    for upload in uploads { try? FileManager.default.removeItem(at: upload.file) }
+                    return .failure(.invalidInput)
+                }
+            }
+            return .success((uploads, files))
+        }.value
+    }
+}
+
 /// Send-side caps for media.
-enum ChatMediaLimits {
+public enum ChatMediaLimits {
     /// Why staging refused a picked item.
-    enum Refusal: Error { case metadata }
+    public enum Refusal: Error { case metadata }
     /// Animated images keep their bytes up to 15 MB; larger ones are sent as files (still cleaned).
-    static let animatedBytes: Int64 = 15 * 1_048_576
+    public static let animatedBytes: Int64 = 15 * 1_048_576
     /// Files ("send as file") up to 2 GiB.
-    static let fileBytes: Int64 = 2 * 1_073_741_824
+    public static let fileBytes: Int64 = 2 * 1_073_741_824
     /// GIF always, and PNG or WebP with more than one frame: kept as bytes, never re-encoded.
-    static func animatedFormat(_ url: URL) -> (mime: String, ext: String)? {
+    public static func animatedFormat(_ url: URL) -> (mime: String, ext: String)? {
         switch MediaSniffer.format(of: url) {
         case .gif: ("image/gif", "gif")
         case .png where (MediaSniffer.header(of: url)?.frames ?? 1) > 1: ("image/png", "png")
@@ -386,10 +387,10 @@ enum ChatMediaLimits {
 }
 
 /// File names and declared types for files sent as they are.
-enum ChatFileNames {
+public enum ChatFileNames {
     /// Control and directional characters removed, at most 255 bytes, never empty.
-    static func sendable(_ name: String) -> String { MediaFileName.sanitized(name) }
-    static func mime(for file: URL, name: String) -> String {
+    public static func sendable(_ name: String) -> String { MediaFileName.sanitized(name) }
+    public static func mime(for file: URL, name: String) -> String {
         switch MediaSniffer.format(of: file) {
         case .jpeg: "image/jpeg"
         case .png: "image/png"

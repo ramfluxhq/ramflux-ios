@@ -39,6 +39,18 @@ public struct MlsGroupAvatarResult: Equatable, Sendable {
     public init(avatar: MlsGroupAvatar?, path: String?) { self.avatar = avatar; self.path = path }
 }
 
+/// One prepared file payload for `MlsGroupSession.sendAttachments(_:items:caption:replyTo:mentions:)`.
+public struct MlsUploadItem: Sendable {
+    public let fileName: String
+    public let mime: String
+    public let data: Data
+    public init(fileName: String, mime: String, data: Data) {
+        self.fileName = fileName
+        self.mime = mime
+        self.data = data
+    }
+}
+
 public enum MlsGroupState: Equatable, Sendable {
     case active, dissolved, left, removed, unknown(String)
     public init(raw: String?) {
