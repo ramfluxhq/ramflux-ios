@@ -367,18 +367,12 @@ struct MlsComposerArea<Composer: View>: View {
                     .padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap / 2)
             }
             if let notice = mls.mutationNotice {
-                HStack(alignment: .center, spacing: theme.gap) {
-                    Text(MlsChatText.mutationRefused(notice, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityIdentifier("mls-mutation-notice")
-                    Button(FeatureChatStrings.text("chat.common.close", locale: locale)) { onAction(.mlsDismissError) }.rfFont(.caption)
-                }.padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap)
+                KitTipBar(MlsChatText.mutationRefused(notice, locale: locale), icon: "info", action: FeatureChatStrings.text("chat.common.close", locale: locale), onAction: { onAction(.mlsDismissError) }, tag: "mls-mutation-notice")
+                    .padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap / 2)
             }
             if let error = mls.actionError {
-                HStack(alignment: .center, spacing: theme.gap) {
-                    Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(error.isReadinessRefusal ? theme.secondary : theme.danger).frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityIdentifier("mls-action-error")
-                    Button(FeatureChatStrings.text("chat.common.close", locale: locale)) { onAction(.mlsDismissError) }.rfFont(.caption)
-                }.padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap)
+                KitTipBar(MlsChatText.error(error, locale: locale), icon: "circle-alert", action: FeatureChatStrings.text("chat.common.close", locale: locale), onAction: { onAction(.mlsDismissError) }, tag: "mls-action-error")
+                    .padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap / 2)
             }
             if let reason = mls.readOnly {
                 KitTipBar(MlsChatText.banner(reason, locale: locale), icon: "info", tag: "mls-read-only").padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap)
@@ -390,44 +384,88 @@ struct MlsComposerArea<Composer: View>: View {
                 if !mls.mentionCandidates.isEmpty {
                     HStack {
                         Button { onAction(.mlsMentionPicker(true)) } label: {
-                            Text(verbatim: "@").rfFont(.page)
+                            KitIcon(name: "at-sign", size: KitMetrics.iconInfo, tint: theme.text)
                                 .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
-                                .contentShape(Rectangle())
+                                .background(theme.surface, in: Capsule())
+                                .overlay { Capsule().strokeBorder(theme.line, lineWidth: KitMetrics.hairline) }
+                                .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text(FeatureChatStrings.text("group.mention.action", locale: locale)))
                         .accessibilityIdentifier("mls-mention")
                         Spacer()
-                    }.padding(.horizontal, KitMetrics.gutter)
+                    }
+                    .padding(.horizontal, KitMetrics.gutter)
+                    .padding(.vertical, 4)
                 }
                 composer()
             }
         }
-        .alert(FeatureChatStrings.text("group.skip.title", locale: locale), isPresented: Binding(get: { mls.skipDialog }, set: { if !$0 { onAction(.mlsCancelSkip) } })) {
-            Button(FeatureChatStrings.text("group.skip.confirm", locale: locale), role: .destructive) { onAction(.mlsConfirmSkip) }.accessibilityIdentifier("mls-skip-confirm")
-            Button(FeatureChatStrings.text("group.skip.cancel", locale: locale), role: .cancel) { onAction(.mlsCancelSkip) }.accessibilityIdentifier("mls-skip-cancel")
-        } message: { Text(verbatim: "\(FeatureChatStrings.text("group.skip.body", locale: locale))\n\n\(FeatureChatStrings.text("group.skip.bodyMore", locale: locale))") }
+        .sheet(isPresented: Binding(get: { mls.skipDialog }, set: { if !$0 { onAction(.mlsCancelSkip) } })) {
+            MlsConfirmSheet(
+                title: FeatureChatStrings.text("group.skip.title", locale: locale),
+                message: [FeatureChatStrings.text("group.skip.body", locale: locale), FeatureChatStrings.text("group.skip.bodyMore", locale: locale)].joined(separator: "\n\n"),
+                confirmLabel: FeatureChatStrings.text("group.skip.confirm", locale: locale),
+                cancelLabel: FeatureChatStrings.text("group.skip.cancel", locale: locale),
+                destructive: true,
+                confirmTag: "mls-skip-confirm",
+                onConfirm: { onAction(.mlsConfirmSkip) },
+                onCancel: { onAction(.mlsCancelSkip) }
+            )
+        }
         .sheet(isPresented: Binding(get: { mls.voidTarget != nil }, set: { if !$0 { onAction(.mlsCancelVoid) } })) {
             MlsConfirmSheet(title: FeatureChatStrings.text("group.void.title", locale: locale), message: FeatureChatStrings.text("group.void.body", locale: locale),
                             confirmLabel: FeatureChatStrings.text("group.void.confirm", locale: locale), cancelLabel: FeatureChatStrings.text("chat.composer.cancel", locale: locale),
                             destructive: true, confirmTag: "mls-void-confirm", onConfirm: { onAction(.mlsConfirmVoid) }, onCancel: { onAction(.mlsCancelVoid) })
         }
-        .confirmationDialog(FeatureChatStrings.text("group.delete.title", locale: locale), isPresented: Binding(get: { mls.deleteTarget != nil }, set: { if !$0 { onAction(.mlsCancelDelete) } }), titleVisibility: .visible) {
-            Button(FeatureChatStrings.text("group.delete.confirm", locale: locale), role: .destructive) { onAction(.mlsConfirmDelete) }.accessibilityIdentifier("mls-delete-confirm")
-            Button(FeatureChatStrings.text("chat.composer.cancel", locale: locale), role: .cancel) { onAction(.mlsCancelDelete) }
+        .sheet(isPresented: Binding(get: { mls.deleteTarget != nil }, set: { if !$0 { onAction(.mlsCancelDelete) } })) {
+            MlsConfirmSheet(
+                title: FeatureChatStrings.text("group.delete.title", locale: locale),
+                message: FeatureChatStrings.text("group.delete.title", locale: locale),
+                confirmLabel: FeatureChatStrings.text("group.delete.confirm", locale: locale),
+                cancelLabel: FeatureChatStrings.text("chat.composer.cancel", locale: locale),
+                destructive: true,
+                confirmTag: "mls-delete-confirm",
+                onConfirm: { onAction(.mlsConfirmDelete) },
+                onCancel: { onAction(.mlsCancelDelete) }
+            )
         }
         .sheet(isPresented: Binding(get: { mls.mentionPicker }, set: { if !$0 { onAction(.mlsMentionPicker(false)) } })) {
-            RFPage { ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) {
-                Text(FeatureChatStrings.text("group.mention.title", locale: locale)).rfFont(.page)
-                ForEach(mls.mentionCandidates) { member in
-                    Button { onAction(.mlsMention(member.anchor)) } label: {
-                        HStack(spacing: theme.gap) {
-                            Text(MlsChatText.displayName(MlsAuthor(anchor: member.anchor, display: member.display), locale: locale)).rfFont(.body)
-                            if member.aiFlag { KitAIMarker(tag: "mls-mention-ai") }
-                        }.frame(maxWidth: .infinity, alignment: .leading)
-                    }.buttonStyle(.plain)
+            RFPage { VStack(spacing: 0) {
+                KitPageHeader(
+                    FeatureChatStrings.text("group.mention.title", locale: locale),
+                    actionLabel: FeatureChatStrings.text("chat.composer.cancel", locale: locale),
+                    onAction: { onAction(.mlsMentionPicker(false)) },
+                    tag: "mls-mention-header"
+                )
+                ScrollView {
+                    KitSectionCard {
+                        ForEach(Array(mls.mentionCandidates.enumerated()), id: \.element.id) { index, member in
+                            let display = MlsChatText.displayName(MlsAuthor(anchor: member.anchor, display: member.display), locale: locale)
+                            Button { onAction(.mlsMention(member.anchor)) } label: {
+                                HStack(spacing: theme.gap) {
+                                    KitAvatar(String(display.prefix(1)), size: 36, kind: member.aiFlag ? .agent : .person)
+                                    Text(display).rfFont(.body, weight: .medium)
+                                    if member.aiFlag { KitAIMarker(tag: "mls-mention-ai") }
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, KitMetrics.gutter)
+                                .padding(.vertical, KitMetrics.summaryGap)
+                                .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
+                                .overlay(alignment: .bottom) {
+                                    if index < mls.mentionCandidates.count - 1 {
+                                        Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
+                                    }
+                                }
+                                .contentShape(Rectangle())
+                            }.buttonStyle(KitRowPressStyle())
+                        }
+                    }
+                    .padding(theme.gap)
                 }
-            }.padding(theme.gap) } }
+            } }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
         }
     }
 }

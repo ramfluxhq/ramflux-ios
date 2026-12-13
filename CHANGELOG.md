@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Wave 2 UI/UX overhaul of MLS group sub-pages and chat details/gallery/forward surfaces (iOS):
+  - Overhauled `MlsGroupInfoScreen` into structured `KitSectionCard` sections (Hero card with 64 pt group avatar, inline `KitSpinner`, and styled admin photo actions; Details & Navigation card with `KitKeyValueRow` + `KitRow`; Notifications card; Danger Zone card using `MlsConfirmSheet`) and rebuilt `MlsPushPicker` with full-height `KitRow` rows, Lucide `check`, and `KitSpinner` (zero SF Symbols).
+  - Upgraded `MlsMembersScreen`, `MlsMemberActions` (Lucide `ellipsis`), `MlsRequestsScreen`, `MlsBansScreen` (adding per-row `unbanningAnchors` loading state in `MlsGroupModel` + `KitAvatar` + `MlsConfirmSheet`), `MlsSettingsScreen`, `MlsOwnerTransferScreen` (honoring `governanceBusy` + `KitAvatar` + `MlsConfirmSheet`), `MlsDissolveSheet` (`KitPageHeader`, `KitSecurityWarning`, `KitTextField`, `.scrollDismissesKeyboard`), `MlsOwnerLeaveSheet`, `MlsAgentResetSheet`, `MlsInvitePanel` (`KitPageHeader`, `KitSegmented`, `KitSectionCard`, `KitAvatar` contact picker, `MlsConfirmSheet`), `MlsCreateSheet`, and `HostNotice`.
+  - Standardized `ChatDetailsSheet`, `ChatGallerySheet` (`KitSegmented`), `MediaAlbumSheet`, `MediaDraftSheet`, `ForwardTargetsScreen`, and `MlsComposerArea` confirmations (`MlsConfirmSheet` + carded `mentionPicker` with `KitAvatar`s) onto pinned `KitPageHeader` and `KitSectionCard` components.
+
 - Wave 1 UI/UX navigation grammar, post-mutation loading lifecycle, and avatar fixes (iOS):
   - Extended `KitHeaderAction` / `KitPageHeader` (`Packages/RFDesign/Sources/Kit/KitChrome.swift`) with native top-right anchored SwiftUI `Menu` support (rendering template Lucide `KitIcon`s) and added reusable `KitSectionCard`, `KitKeyValueRow`, and async cached `KitLocalFileImage` (`KitSectionCard.swift`).
   - Converted Messages top-right `...` action (`ConversationsScreen.swift`) from a bottom `.confirmationDialog` ActionSheet to an anchored top-right `Menu` (`Strangers`, `Contacts`).

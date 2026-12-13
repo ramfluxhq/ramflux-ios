@@ -21,29 +21,43 @@ public struct MlsBansScreen: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: theme.gap) {
                         if let error = model.bansError {
-                            Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-bans-error")
+                            KitTipBar(MlsChatText.error(error, locale: locale), icon: "circle-alert", tag: "mls-bans-error")
                         }
                         if model.bansLoading && model.bans.isEmpty {
-                            ProgressView().frame(maxWidth: .infinity)
+                            RFLoadingView()
                         } else if model.bans.isEmpty {
-                            Text(FeatureMlsGroupsStrings.text("group.bans.empty", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-bans-empty")
+                            VStack(spacing: theme.gap) {
+                                KitStatusHero(icon: "shield")
+                                Text(FeatureMlsGroupsStrings.text("group.bans.empty", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-bans-empty")
+                            }.frame(maxWidth: .infinity).padding(.vertical, theme.gap)
                         } else {
-                            ForEach(model.bans) { row in
-                                HStack(spacing: theme.gap) {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        HStack(spacing: 4) {
-                                            Text(untrusted: row.display ?? FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale)).rfFont(.body)
-                                            if row.aiFlag { KitAIMarker(tag: "mls-ban-ai-" + row.anchor) }
+                            KitSectionCard {
+                                ForEach(Array(model.bans.enumerated()), id: \.element.id) { index, row in
+                                    let display = row.display.flatMap { $0.isEmpty ? nil : $0 } ?? FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale)
+                                    let unbanning = model.unbanningAnchors.contains(row.anchor)
+                                    HStack(spacing: theme.gap) {
+                                        KitAvatar(String(display.prefix(1)), size: 36, kind: row.aiFlag ? .agent : .person)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            HStack(spacing: 4) {
+                                                Text(untrusted: display).rfFont(.body, weight: .medium)
+                                                if row.aiFlag { KitAIMarker(tag: "mls-ban-ai-" + row.anchor) }
+                                            }
+                                            if row.bannedAt > 0 {
+                                                Text(MlsGroupsText.dateTime(row.bannedAt, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                                            }
                                         }
-                                        if row.bannedAt > 0 {
-                                            Text(MlsGroupsText.dateTime(row.bannedAt, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                                        Spacer(minLength: 0)
+                                        KitButton(FeatureMlsGroupsStrings.text("group.bans.unban", locale: locale), action: { unbanTarget = row }, kind: .secondary, size: .compact, enabled: !unbanning, loading: unbanning, tag: "mls-unban-" + row.anchor)
+                                    }
+                                    .padding(.horizontal, KitMetrics.gutter)
+                                    .padding(.vertical, KitMetrics.summaryGap)
+                                    .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
+                                    .overlay(alignment: .bottom) {
+                                        if index < model.bans.count - 1 {
+                                            Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
                                         }
                                     }
-                                    Spacer(minLength: 0)
-                                    Button(FeatureMlsGroupsStrings.text("group.bans.unban", locale: locale)) { unbanTarget = row }
-                                        .rfFont(.caption).foregroundStyle(theme.accent).accessibilityIdentifier("mls-unban-" + row.anchor)
                                 }
-                                .padding(.vertical, 4)
                             }
                         }
                     }.padding(theme.gap)
@@ -54,14 +68,17 @@ public struct MlsBansScreen: View {
         .privacySensitive().rfHidesNavigationBar()
         .task { model.start(); model.loadBans() }
         .onDisappear { model.stop() }
-        .confirmationDialog(FeatureMlsGroupsStrings.text("group.bans.unbanConfirm.title", locale: locale), isPresented: Binding(get: { unbanTarget != nil }, set: { if !$0 { unbanTarget = nil } }), titleVisibility: .visible) {
-            Button(FeatureMlsGroupsStrings.text("group.bans.unban", locale: locale)) {
-                if let target = unbanTarget { model.unban(target.anchor) }
-                unbanTarget = nil
-            }.accessibilityIdentifier("mls-unban-confirm")
-            Button(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), role: .cancel) { unbanTarget = nil }
-        } message: {
-            Text(FeatureMlsGroupsStrings.text("group.bans.unbanConfirm.body", locale: locale))
+        .sheet(item: $unbanTarget) { target in
+            MlsConfirmSheet(
+                title: FeatureMlsGroupsStrings.text("group.bans.unbanConfirm.title", locale: locale),
+                message: FeatureMlsGroupsStrings.text("group.bans.unbanConfirm.body", locale: locale),
+                confirmLabel: FeatureMlsGroupsStrings.text("group.bans.unban", locale: locale),
+                cancelLabel: FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale),
+                destructive: false,
+                confirmTag: "mls-unban-confirm",
+                onConfirm: { model.unban(target.anchor); unbanTarget = nil },
+                onCancel: { unbanTarget = nil }
+            )
         }
     }
 }

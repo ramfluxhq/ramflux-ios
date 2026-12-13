@@ -25,24 +25,49 @@ public struct MlsOwnerTransferScreen: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: theme.gap) {
                         Text(FeatureMlsGroupsStrings.text("group.transfer.subtitle", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                        if model.governanceBusy {
+                            KitTipBar(FeatureMlsGroupsStrings.text("group.member.action.busy", locale: locale), icon: "info", loading: true, tag: "mls-transfer-busy")
+                        }
                         if let error = model.governanceError {
-                            Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-transfer-error")
-                            if error == .ownerDeviceUnavailable || error == .operationPending, let retryAnchor = model.pendingTransferAnchor {
-                                KitButton(FeatureMlsGroupsStrings.text("group.transfer.retry", locale: locale), action: { model.transferOwner(to: retryAnchor) }, kind: .secondary, size: .compact, tag: "mls-transfer-retry")
-                            }
+                            KitTipBar(
+                                MlsChatText.error(error, locale: locale),
+                                icon: "circle-alert",
+                                action: (error == .ownerDeviceUnavailable || error == .operationPending) && model.pendingTransferAnchor != nil ? FeatureMlsGroupsStrings.text("group.transfer.retry", locale: locale) : nil,
+                                onAction: { if let retryAnchor = model.pendingTransferAnchor { model.transferOwner(to: retryAnchor) } },
+                                tag: "mls-transfer-error"
+                            )
                         }
                         if candidates.isEmpty {
-                            Text(FeatureMlsGroupsStrings.text("group.transfer.empty", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary)
+                            VStack(spacing: theme.gap) {
+                                KitStatusHero(icon: "users")
+                                Text(FeatureMlsGroupsStrings.text("group.transfer.empty", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary)
+                            }.frame(maxWidth: .infinity).padding(.vertical, theme.gap)
                         } else {
-                            ForEach(candidates) { member in
-                                Button { selected = member } label: {
-                                    HStack(spacing: theme.gap) {
-                                        Text(untrusted: member.display ?? FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale)).rfFont(.body)
-                                        if member.aiFlag { KitAIMarker(tag: "mls-transfer-ai-" + member.anchor) }
-                                        Spacer(minLength: 0)
-                                        KitIcon(name: "chevron-right", size: KitMetrics.glyph16, tint: theme.secondary)
-                                    }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle())
-                                }.buttonStyle(.plain).accessibilityIdentifier("mls-transfer-pick-" + member.anchor)
+                            KitSectionCard {
+                                ForEach(Array(candidates.enumerated()), id: \.element.id) { index, member in
+                                    let name = member.display.flatMap { $0.isEmpty ? nil : $0 } ?? FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale)
+                                    Button { selected = member } label: {
+                                        HStack(spacing: theme.gap) {
+                                            KitAvatar(String(name.prefix(1)), size: 36, kind: member.aiFlag ? .agent : .person)
+                                            Text(untrusted: name).rfFont(.body, weight: .medium)
+                                            if member.aiFlag { KitAIMarker(tag: "mls-transfer-ai-" + member.anchor) }
+                                            Spacer(minLength: 0)
+                                            KitIcon(name: "chevron-right", size: KitMetrics.glyph16, tint: theme.secondary)
+                                        }
+                                        .padding(.horizontal, KitMetrics.gutter)
+                                        .padding(.vertical, KitMetrics.summaryGap)
+                                        .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
+                                        .overlay(alignment: .bottom) {
+                                            if index < candidates.count - 1 {
+                                                Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
+                                            }
+                                        }
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(KitRowPressStyle())
+                                    .disabled(model.governanceBusy)
+                                    .accessibilityIdentifier("mls-transfer-pick-" + member.anchor)
+                                }
                             }
                         }
                     }.padding(theme.gap)
@@ -53,16 +78,18 @@ public struct MlsOwnerTransferScreen: View {
         .task { model.start(); model.openMembers() }
         .onDisappear { model.stop() }
         .onChange(of: model.myRole) { _, role in if role != .owner { dismiss() } }
-        .confirmationDialog(FeatureMlsGroupsStrings.text("group.transfer.confirm.title", locale: locale), isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }), titleVisibility: .visible) {
-            Button(FeatureMlsGroupsStrings.text("group.transfer.confirm.action", locale: locale), role: .destructive) {
-                if let member = selected { model.transferOwner(to: member.anchor) }
-                selected = nil
-            }.accessibilityIdentifier("mls-transfer-confirm")
-            Button(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), role: .cancel) { selected = nil }
-        } message: {
-            if let member = selected {
-                Text(FeatureMlsGroupsStrings.sentence("group.transfer.confirm.body", [.untrusted(member.display ?? FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale))], locale: locale))
-            }
+        .sheet(item: $selected) { member in
+            MlsConfirmSheet(
+                title: FeatureMlsGroupsStrings.text("group.transfer.confirm.title", locale: locale),
+                agentNote: member.aiFlag ? FeatureMlsGroupsStrings.text("group.member.agentNote", locale: locale) : nil,
+                message: FeatureMlsGroupsStrings.sentence("group.transfer.confirm.body", [.untrusted(member.display ?? FeatureMlsGroupsStrings.text("group.member.unnamed", locale: locale))], locale: locale),
+                confirmLabel: FeatureMlsGroupsStrings.text("group.transfer.confirm.action", locale: locale),
+                cancelLabel: FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale),
+                destructive: true,
+                confirmTag: "mls-transfer-confirm",
+                onConfirm: { model.transferOwner(to: member.anchor); selected = nil },
+                onCancel: { selected = nil }
+            )
         }
     }
 }
@@ -81,19 +108,39 @@ public struct MlsDissolveSheet: View {
 
     public var body: some View {
         RFPage {
-            VStack(alignment: .leading, spacing: theme.gap) {
-                Text(FeatureMlsGroupsStrings.text("group.dissolve.title", locale: locale)).rfFont(.page)
-                Text(FeatureMlsGroupsStrings.text("group.dissolve.body", locale: locale)).rfFont(.body)
-                Text(FeatureMlsGroupsStrings.sentence("group.dissolve.typePrompt", [.untrusted(expectedName)], locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
-                TextField(FeatureMlsGroupsStrings.text("group.dissolve.placeholder", locale: locale), text: $typedName)
-                    .textFieldStyle(.roundedBorder).accessibilityIdentifier("mls-dissolve-name-field")
-                if let error = model.governanceError {
-                    Text(MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-dissolve-error")
+            VStack(spacing: 0) {
+                KitPageHeader(
+                    FeatureMlsGroupsStrings.text("group.dissolve.title", locale: locale),
+                    actionLabel: FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale),
+                    onAction: onClose,
+                    tag: "mls-dissolve-header"
+                )
+                ScrollView {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        KitSecurityWarning(
+                            FeatureMlsGroupsStrings.text("group.dissolve.title", locale: locale),
+                            body: FeatureMlsGroupsStrings.text("group.dissolve.body", locale: locale),
+                            tone: .danger,
+                            icon: "shield-alert"
+                        )
+                        KitSectionCard(FeatureMlsGroupsStrings.sentence("group.dissolve.typePrompt", [.untrusted(expectedName)], locale: locale)) {
+                            KitTextField(
+                                value: $typedName,
+                                label: FeatureMlsGroupsStrings.text("group.dissolve.placeholder", locale: locale),
+                                enabled: !model.governanceBusy,
+                                tag: "mls-dissolve-name-field"
+                            )
+                            .padding(theme.gap)
+                        }
+                        if let error = model.governanceError {
+                            KitTipBar(MlsChatText.error(error, locale: locale), icon: "circle-alert", tag: "mls-dissolve-error")
+                        }
+                        KitButton(FeatureMlsGroupsStrings.text("group.dissolve.confirm", locale: locale), action: { model.dissolve() }, kind: .destructive, enabled: matches && !model.governanceBusy, loading: model.governanceBusy, tag: "mls-dissolve-confirm")
+                        KitButton(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), action: onClose, kind: .secondary, tag: "mls-dissolve-cancel")
+                    }.padding(theme.gap)
                 }
-                KitButton(FeatureMlsGroupsStrings.text("group.dissolve.confirm", locale: locale), action: { model.dissolve() }, kind: .destructive, enabled: matches && !model.governanceBusy, loading: model.governanceBusy, tag: "mls-dissolve-confirm")
-                KitButton(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), action: onClose, kind: .text, tag: "mls-dissolve-cancel")
-                Spacer(minLength: 0)
-            }.padding(theme.gap)
+                .scrollDismissesKeyboard(.interactively)
+            }
         }
         .onChange(of: model.readOnly) { _, reason in if reason != nil { onClose() } }
     }
@@ -111,15 +158,29 @@ public struct MlsOwnerLeaveSheet: View {
     }
     public var body: some View {
         RFPage {
-            VStack(alignment: .leading, spacing: theme.gap) {
-                Text(FeatureMlsGroupsStrings.text("group.leave.ownerTitle", locale: locale)).rfFont(.page)
-                Text(FeatureMlsGroupsStrings.text("group.leave.owner", locale: locale)).rfFont(.body)
-                KitButton(FeatureMlsGroupsStrings.text("group.leave.transferFirst", locale: locale), action: onTransfer, kind: .secondary, tag: "mls-owner-leave-transfer")
-                KitButton(FeatureMlsGroupsStrings.text("group.dissolve.title", locale: locale), action: onDissolve, kind: .destructive, tag: "mls-owner-leave-dissolve")
-                KitButton(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), action: onCancel, kind: .text, tag: "mls-owner-leave-cancel")
-                Spacer(minLength: 0)
-            }.padding(theme.gap)
+            VStack(spacing: 0) {
+                KitPageHeader(
+                    FeatureMlsGroupsStrings.text("group.leave.ownerTitle", locale: locale),
+                    actionLabel: FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale),
+                    onAction: onCancel,
+                    tag: "mls-owner-leave-header"
+                )
+                ScrollView {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        KitSectionCard {
+                            Text(FeatureMlsGroupsStrings.text("group.leave.owner", locale: locale))
+                                .rfFont(.body)
+                                .padding(theme.gap)
+                        }
+                        KitButton(FeatureMlsGroupsStrings.text("group.leave.transferFirst", locale: locale), action: onTransfer, kind: .secondary, tag: "mls-owner-leave-transfer")
+                        KitButton(FeatureMlsGroupsStrings.text("group.dissolve.title", locale: locale), action: onDissolve, kind: .destructive, tag: "mls-owner-leave-dissolve")
+                        KitButton(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), action: onCancel, kind: .text, tag: "mls-owner-leave-cancel")
+                    }.padding(theme.gap)
+                }
+            }
         }
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
     }
 }
 
@@ -135,14 +196,15 @@ public struct MlsAgentResetSheet: View {
         self.agentName = agentName; self.onConfirm = onConfirm; self.onCancel = onCancel
     }
     public var body: some View {
-        RFPage {
-            VStack(alignment: .leading, spacing: theme.gap) {
-                Text(FeatureMlsGroupsStrings.text("group.agent.reset.title", locale: locale)).rfFont(.page)
-                Text(FeatureMlsGroupsStrings.sentence("group.agent.reset.body", [.untrusted(agentName)], locale: locale)).rfFont(.body)
-                KitButton(FeatureMlsGroupsStrings.text("group.agent.reset.confirm", locale: locale), action: onConfirm, kind: .destructive, tag: "mls-agent-reset-confirm")
-                KitButton(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), action: onCancel, kind: .text, tag: "mls-agent-reset-cancel")
-                Spacer(minLength: 0)
-            }.padding(theme.gap)
-        }
+        MlsConfirmSheet(
+            title: FeatureMlsGroupsStrings.text("group.agent.reset.title", locale: locale),
+            message: FeatureMlsGroupsStrings.sentence("group.agent.reset.body", [.untrusted(agentName)], locale: locale),
+            confirmLabel: FeatureMlsGroupsStrings.text("group.agent.reset.confirm", locale: locale),
+            cancelLabel: FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale),
+            destructive: true,
+            confirmTag: "mls-agent-reset-confirm",
+            onConfirm: onConfirm,
+            onCancel: onCancel
+        )
     }
 }

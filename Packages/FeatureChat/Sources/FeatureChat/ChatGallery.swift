@@ -106,44 +106,59 @@ struct ChatGallerySheet: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     var body: some View {
-        RFPage { VStack(alignment: .leading, spacing: theme.gap) {
-            HStack {
-                Text(FeatureChatStrings.text("chat.gallery.title", locale: locale)).rfFont(.page)
-                Spacer()
-                Button(FeatureChatStrings.text("chat.details.close", locale: locale)) { onAction(.closeGallery) }
-            }
-            Picker(FeatureChatStrings.text("chat.gallery.title", locale: locale), selection: Binding(get: { gallery.tab }, set: { onAction(.galleryTab($0)) })) {
-                Text(FeatureChatStrings.text("chat.gallery.media", locale: locale)).tag(ChatGalleryState.Tab.media)
-                Text(FeatureChatStrings.text("chat.gallery.files", locale: locale)).tag(ChatGalleryState.Tab.files)
-            }
-            .pickerStyle(.segmented)
-            if gallery.detached { Button(FeatureChatStrings.text("chat.gallery.newest", locale: locale)) { onAction(.openGallery) }.rfFont(.caption) }
-            if let failure = gallery.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-            ScrollView {
-                if gallery.tab == .media {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: ChatMediaText.albumCell), spacing: theme.gap / 2)], spacing: theme.gap / 2) {
-                        ForEach(gallery.media) { item in
-                            MediaTile(attachment: item, state: states[item.id] ?? .idle, revealed: revealed.contains(item.id), compact: true, onAction: onAction)
-                                .aspectRatio(1, contentMode: .fit)
-                                .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
-                                .onAppear { if item.id == gallery.media.last?.id { onAction(.galleryMore) } }
+        RFPage { VStack(spacing: 0) {
+            KitPageHeader(
+                FeatureChatStrings.text("chat.gallery.title", locale: locale),
+                actionLabel: FeatureChatStrings.text("chat.details.close", locale: locale),
+                onAction: { onAction(.closeGallery) },
+                tag: "chat-gallery-header"
+            )
+            VStack(alignment: .leading, spacing: theme.gap) {
+                KitSegmented(
+                    labels: [
+                        FeatureChatStrings.text("chat.gallery.media", locale: locale),
+                        FeatureChatStrings.text("chat.gallery.files", locale: locale),
+                    ],
+                    selected: gallery.tab == .media ? 0 : 1,
+                    onSelect: { onAction(.galleryTab($0 == 0 ? .media : .files)) },
+                    tag: "chat-gallery-tabs"
+                )
+                if gallery.detached {
+                    KitButton(FeatureChatStrings.text("chat.gallery.newest", locale: locale), action: { onAction(.openGallery) }, kind: .secondary, size: .compact)
+                }
+                if let failure = gallery.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+                ScrollView {
+                    if gallery.tab == .media {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: ChatMediaText.albumCell), spacing: theme.gap / 2)], spacing: theme.gap / 2) {
+                            ForEach(gallery.media) { item in
+                                MediaTile(attachment: item, state: states[item.id] ?? .idle, revealed: revealed.contains(item.id), compact: true, onAction: onAction)
+                                    .aspectRatio(1, contentMode: .fit)
+                                    .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
+                                    .onAppear { if item.id == gallery.media.last?.id { onAction(.galleryMore) } }
+                            }
+                        }
+                    } else {
+                        LazyVStack(alignment: .leading, spacing: theme.gap / 2) {
+                            ForEach(gallery.files) { item in
+                                MediaAttachmentView(attachment: item, state: states[item.id] ?? .idle, revealed: true, isOwn: false, time: nil, onAction: onAction)
+                                    .onAppear { if item.id == gallery.files.last?.id { onAction(.galleryMore) } }
+                            }
                         }
                     }
-                } else {
-                    LazyVStack(alignment: .leading, spacing: theme.gap / 2) {
-                        ForEach(gallery.files) { item in
-                            MediaAttachmentView(attachment: item, state: states[item.id] ?? .idle, revealed: true, isOwn: false, time: nil, onAction: onAction)
-                                .onAppear { if item.id == gallery.files.last?.id { onAction(.galleryMore) } }
+                    if gallery.loading {
+                        if (gallery.tab == .media ? gallery.media.isEmpty : gallery.files.isEmpty) {
+                            RFLoadingView().padding(.vertical, theme.gap)
+                        } else {
+                            KitSpinner(size: KitMetrics.iconAction, tint: theme.secondary).frame(maxWidth: .infinity).padding(theme.gap)
                         }
+                    } else if gallery.exhausted && (gallery.tab == .media ? gallery.media.isEmpty : gallery.files.isEmpty) {
+                        RFUnavailableView(title: FeatureChatStrings.text("chat.gallery.empty", locale: locale), message: "")
+                    } else if !gallery.exhausted {
+                        KitButton(FeatureChatStrings.text("chat.gallery.more", locale: locale), action: { onAction(.galleryMore) }, kind: .secondary, size: .compact)
+                            .padding(.vertical, theme.gap)
                     }
                 }
-                if gallery.loading { ProgressView(FeatureChatStrings.text("chat.loading", locale: locale)).padding(theme.gap) }
-                else if gallery.exhausted && (gallery.tab == .media ? gallery.media.isEmpty : gallery.files.isEmpty) {
-                    RFUnavailableView(title: FeatureChatStrings.text("chat.gallery.empty", locale: locale), message: "")
-                } else if !gallery.exhausted {
-                    Button(FeatureChatStrings.text("chat.gallery.more", locale: locale)) { onAction(.galleryMore) }.rfFont(.caption).padding(theme.gap)
-                }
-            }
-        }.padding(theme.gap) }
+            }.padding(theme.gap)
+        } }
     }
 }

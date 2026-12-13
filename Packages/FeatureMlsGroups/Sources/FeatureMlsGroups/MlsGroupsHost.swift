@@ -140,10 +140,27 @@ struct HostNotice: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     var body: some View {
-        RFPage { VStack(alignment: .leading, spacing: theme.gap) {
-            Text(FeatureMlsGroupsStrings.text("group.notice.hostIp.title", locale: locale)).rfFont(.page)
-            Text(FeatureMlsGroupsStrings.sentence("group.notice.hostIp.body", [.untrusted(host)], locale: locale)).rfFont(.body)
-            KitButton(FeatureMlsGroupsStrings.text("group.notice.hostIp.ok", locale: locale), action: onClose, tag: "mls-host-notice-ok")
-        }.padding(theme.gap) }
+        RFPage {
+            VStack(spacing: 0) {
+                KitPageHeader(
+                    FeatureMlsGroupsStrings.text("group.notice.hostIp.title", locale: locale),
+                    actionLabel: FeatureMlsGroupsStrings.text("group.notice.hostIp.ok", locale: locale),
+                    onAction: onClose,
+                    tag: "mls-host-notice-header"
+                )
+                ScrollView {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        KitSectionCard {
+                            Text(FeatureMlsGroupsStrings.sentence("group.notice.hostIp.body", [.untrusted(host)], locale: locale))
+                                .rfFont(.body)
+                                .padding(theme.gap)
+                        }
+                        KitButton(FeatureMlsGroupsStrings.text("group.notice.hostIp.ok", locale: locale), action: onClose, tag: "mls-host-notice-ok")
+                    }.padding(theme.gap)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
     }
 }

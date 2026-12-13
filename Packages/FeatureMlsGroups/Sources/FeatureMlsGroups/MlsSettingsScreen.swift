@@ -30,20 +30,35 @@ public struct MlsSettingsScreen: View {
             KitPageHeader(FeatureMlsGroupsStrings.text("group.settings.title", locale: locale), onBack: { dismiss() }, tag: "mls-settings-header")
             ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             if let info = model.info {
-                KitTextField(value: $name, label: FeatureMlsGroupsStrings.text("group.settings.name", locale: locale), error: nameError, enabled: saving != .name, tag: "mls-settings-name")
-                HStack(spacing: theme.gap) {
-                    KitButton(FeatureMlsGroupsStrings.text(saving == .name ? "group.settings.saving" : "group.settings.save", locale: locale), action: { if case .ok(let clean) = check { model.saveName(clean) } }, size: .compact, enabled: canSave, loading: saving == .name, tag: "mls-settings-save")
+                KitSectionCard(FeatureMlsGroupsStrings.text("group.settings.name", locale: locale)) {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        KitTextField(value: $name, label: FeatureMlsGroupsStrings.text("group.settings.name", locale: locale), error: nameError, enabled: saving != .name, tag: "mls-settings-name")
+                        KitButton(FeatureMlsGroupsStrings.text(saving == .name ? "group.settings.saving" : "group.settings.save", locale: locale), action: { if case .ok(let clean) = check { model.saveName(clean) } }, size: .compact, enabled: canSave, loading: saving == .name, tag: "mls-settings-save")
+                    }
+                    .padding(theme.gap)
                 }
-                HStack(spacing: theme.gap) {
-                    Text(FeatureMlsGroupsStrings.text("group.settings.approval", locale: locale)).rfFont(.body).frame(maxWidth: .infinity, alignment: .leading)
-                    if saving == .approval { Text(FeatureMlsGroupsStrings.text("group.settings.saving", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-settings-approval-saving") }
-                    KitSwitch(checked: info.approval, onChecked: { on in toggle(on, info) }, enabled: !model.entriesBlocked() && model.readOnly == nil, label: FeatureMlsGroupsStrings.text("group.settings.approval", locale: locale), tag: "mls-settings-approval")
+                KitSectionCard {
+                    HStack(spacing: theme.gap) {
+                        Text(FeatureMlsGroupsStrings.text("group.settings.approval", locale: locale)).rfFont(.body).frame(maxWidth: .infinity, alignment: .leading)
+                        if saving == .approval {
+                            HStack(spacing: 6) {
+                                KitSpinner(size: KitMetrics.glyph16, tint: theme.secondary)
+                                Text(FeatureMlsGroupsStrings.text("group.settings.saving", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                            }.accessibilityIdentifier("mls-settings-approval-saving")
+                        }
+                        KitSwitch(checked: info.approval, onChecked: { on in toggle(on, info) }, enabled: !model.entriesBlocked() && model.readOnly == nil, label: FeatureMlsGroupsStrings.text("group.settings.approval", locale: locale), tag: "mls-settings-approval")
+                    }
+                    .padding(.horizontal, KitMetrics.gutter)
+                    .padding(.vertical, KitMetrics.summaryGap)
+                    .frame(maxWidth: .infinity, minHeight: KitMetrics.hit)
                 }
                 if let notice = model.admin.notice {
-                    Text(MlsChatText.error(notice.error, locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-settings-error")
+                    KitTipBar(MlsChatText.error(notice.error, locale: locale), icon: "circle-alert", tag: "mls-settings-error")
                 }
-                if model.admin.busy != nil, saving == nil { Text(FeatureMlsGroupsStrings.text("group.member.action.busy", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary) }
-            } else { ProgressView() }
+                if model.admin.busy != nil, saving == nil {
+                    KitTipBar(FeatureMlsGroupsStrings.text("group.member.action.busy", locale: locale), icon: "info", loading: true)
+                }
+            } else { RFLoadingView() }
         }.padding(theme.gap) }
         .scrollDismissesKeyboard(.interactively)
         } }

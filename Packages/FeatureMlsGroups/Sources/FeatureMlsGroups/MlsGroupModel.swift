@@ -18,6 +18,7 @@ import AppData
     public private(set) var bans: [MlsBanRow] = []
     public private(set) var bansLoading = false
     public private(set) var bansError: MlsGroupError?
+    public private(set) var unbanningAnchors: Set<String> = []
     public private(set) var avatarPath: String?
     public private(set) var avatarData: Data?
     public private(set) var avatarBusy = false
@@ -129,12 +130,16 @@ extension MlsGroupModel {
         }
     }
     public func unban(_ anchor: String) {
+        guard !unbanningAnchors.contains(anchor) else { return }
+        unbanningAnchors.insert(anchor)
         bansError = nil
         Task { [weak self, session, groupID] in
             let result = await session.unbanMember(groupID, anchor: anchor)
+            guard let self else { return }
+            self.unbanningAnchors.remove(anchor)
             switch result {
-            case .success: self?.bans.removeAll { $0.anchor == anchor }
-            case .failure(let error): self?.bansError = error
+            case .success: self.bans.removeAll { $0.anchor == anchor }
+            case .failure(let error): self.bansError = error
             }
         }
     }

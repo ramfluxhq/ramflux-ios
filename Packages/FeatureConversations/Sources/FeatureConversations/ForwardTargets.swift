@@ -126,9 +126,12 @@ public struct ForwardTargetsScreen: View {
                 if let failure = model.state.failure {
                     RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) { model.appeared(locale: locale) }.padding(theme.gap)
                 } else if model.state.loading {
-                    ProgressView(FeatureConversationsStrings.text("conversations.loading", locale: locale)).padding(theme.gap)
+                    RFLoadingView().padding(theme.gap)
                 } else {
-                    Text(FeatureConversationsStrings.text("conversations.forward.empty", locale: locale)).foregroundStyle(theme.secondary).padding(theme.gap)
+                    VStack(spacing: theme.gap) {
+                        KitStatusHero(icon: "message-circle")
+                        Text(FeatureConversationsStrings.text("conversations.forward.empty", locale: locale)).foregroundStyle(theme.secondary)
+                    }.frame(maxWidth: .infinity).padding(theme.gap)
                 }
                 Spacer(minLength: 0)
             } else {

@@ -18,20 +18,52 @@ struct MlsPushPicker: View {
     private static let choices: [(MlsPush, String)] = [(.mentionsReplies, "mentions_replies"), (.all, "all"), (.none, "none")]
     var body: some View {
         VStack(alignment: .leading, spacing: theme.gap / 2) {
-            Text(FeatureMlsGroupsStrings.text("group.push.title", locale: locale)).rfFont(.body, weight: .semibold)
-            Text(FeatureMlsGroupsStrings.text("group.push.help", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
-            ForEach(Self.choices, id: \.1) { choice, tag in
-                Button { if choice != current, saving == nil { onChoose(choice) } } label: {
-                    HStack {
-                        Text(MlsGroupsText.push(choice, locale: locale)).rfFont(.body)
-                        Spacer()
-                        if saving == choice { ProgressView().controlSize(.small) } else if choice == current { Image(systemName: "checkmark").foregroundStyle(theme.primary) }
-                    }.contentShape(Rectangle())
-                }.buttonStyle(.plain).disabled(saving != nil).accessibilityIdentifier("mls-push-" + tag)
-                    .accessibilityAddTraits(choice == current ? .isSelected : [])
+            KitSectionCard(
+                FeatureMlsGroupsStrings.text("group.push.title", locale: locale),
+                footer: FeatureMlsGroupsStrings.text("group.push.help", locale: locale)
+            ) {
+                ForEach(Self.choices, id: \.1) { choice, tag in
+                    let selected = choice == current
+                    let isSaving = saving == choice
+                    Button {
+                        if !selected, saving == nil { onChoose(choice) }
+                    } label: {
+                        HStack(spacing: KitMetrics.rowGap) {
+                            Text(MlsGroupsText.push(choice, locale: locale))
+                                .rfFont(.body, weight: selected ? .semibold : .regular)
+                                .foregroundStyle(theme.text)
+                            Spacer(minLength: 0)
+                            if isSaving {
+                                KitSpinner(size: KitMetrics.iconInfo, tint: theme.secondary)
+                            } else if selected {
+                                KitIcon(name: "check", size: KitMetrics.iconInfo, tint: theme.primary)
+                            }
+                        }
+                        .padding(.horizontal, KitMetrics.gutter)
+                        .padding(.vertical, KitMetrics.summaryGap)
+                        .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
+                        .overlay(alignment: .bottom) {
+                            if tag != Self.choices.last?.1 {
+                                Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(KitRowPressStyle())
+                    .disabled(saving != nil)
+                    .accessibilityIdentifier("mls-push-" + tag)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
             }
-            if saving != nil { Text(FeatureMlsGroupsStrings.text("group.push.saving", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-push-saving") }
-            if failed { Text(FeatureMlsGroupsStrings.text("group.push.failed", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-push-failed") }
+            if saving != nil {
+                Text(FeatureMlsGroupsStrings.text("group.push.saving", locale: locale))
+                    .rfFont(.caption).foregroundStyle(theme.secondary)
+                    .padding(.horizontal, theme.gap)
+                    .accessibilityIdentifier("mls-push-saving")
+            }
+            if failed {
+                KitTipBar(FeatureMlsGroupsStrings.text("group.push.failed", locale: locale), icon: "circle-alert", tag: "mls-push-failed")
+            }
         }
     }
 }

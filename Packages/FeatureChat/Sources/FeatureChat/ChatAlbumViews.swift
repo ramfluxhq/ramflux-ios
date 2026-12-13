@@ -71,20 +71,24 @@ struct MediaAlbumSheet: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     var body: some View {
-        RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-            HStack {
-                Text(FeatureChatStrings.format("chat.album.title", items.count, locale: locale)).rfFont(.page)
-                Spacer()
-                Button(FeatureChatStrings.text("chat.details.close", locale: locale)) { onAction(.closeAlbum) }
-            }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: ChatMediaText.albumCell), spacing: theme.gap / 2)], spacing: theme.gap / 2) {
-                ForEach(items) { item in
-                    MediaTile(attachment: item, state: states[item.id] ?? .idle, revealed: revealed.contains(item.id), compact: true, onAction: onAction)
-                        .aspectRatio(1, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
+        RFPage { VStack(spacing: 0) {
+            KitPageHeader(
+                FeatureChatStrings.format("chat.album.title", items.count, locale: locale),
+                actionLabel: FeatureChatStrings.text("chat.details.close", locale: locale),
+                onAction: { onAction(.closeAlbum) },
+                tag: "media-album-header"
+            )
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: ChatMediaText.albumCell), spacing: theme.gap / 2)], spacing: theme.gap / 2) {
+                    ForEach(items) { item in
+                        MediaTile(attachment: item, state: states[item.id] ?? .idle, revealed: revealed.contains(item.id), compact: true, onAction: onAction)
+                            .aspectRatio(1, contentMode: .fit)
+                            .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
+                    }
                 }
+                .padding(theme.gap)
             }
-        }.padding(theme.gap) } }
+        } }
     }
 }
 
@@ -96,37 +100,47 @@ struct MediaDraftSheet: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     var body: some View {
-        RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-            Text(FeatureChatStrings.format("chat.draft.title", draft.items.count, locale: locale)).rfFont(.page)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: ChatMediaText.albumCell), spacing: theme.gap / 2)], spacing: theme.gap / 2) {
-                ForEach(Array(draft.items.enumerated()), id: \.element.file) { index, item in
-                    ZStack(alignment: .topTrailing) {
-                        Group {
-                            if item.mime.hasPrefix("image/") { PipelineImage(source: .file(item.file), maxPixel: ChatMediaText.tilePixels * 2) } else {
-                                VStack(spacing: theme.gap / 2) {
-                                    KitIcon(name: item.mime.hasPrefix("video/") ? "video" : "file-text", size: KitMetrics.iconAction, tint: theme.secondary)
-                                    KitFileName(item.fileName, size: theme.size_secondary).lineLimit(2)
-                                }.padding(theme.gap / 2)
+        RFPage { VStack(spacing: 0) {
+            KitPageHeader(
+                FeatureChatStrings.format("chat.draft.title", draft.items.count, locale: locale),
+                actionLabel: FeatureChatStrings.text("chat.composer.cancel", locale: locale),
+                onAction: { onAction(.cancelMediaDraft) },
+                tag: "media-draft-header"
+            )
+            ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: ChatMediaText.albumCell), spacing: theme.gap / 2)], spacing: theme.gap / 2) {
+                    ForEach(Array(draft.items.enumerated()), id: \.element.file) { index, item in
+                        ZStack(alignment: .topTrailing) {
+                            Group {
+                                if item.mime.hasPrefix("image/") { PipelineImage(source: .file(item.file), maxPixel: ChatMediaText.tilePixels * 2) } else {
+                                    VStack(spacing: theme.gap / 2) {
+                                        KitIcon(name: item.mime.hasPrefix("video/") ? "video" : "file-text", size: KitMetrics.iconAction, tint: theme.secondary)
+                                        KitFileName(item.fileName, size: theme.size_secondary).lineLimit(2)
+                                    }.padding(theme.gap / 2)
+                                }
                             }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity).background(theme.surface)
+                            Button { onAction(.removeDraftItem(index)) } label: {
+                                KitIcon(name: "x", size: KitMetrics.iconInfo, tint: theme.text).padding(theme.gap / 2).background(theme.overlay, in: Circle())
+                            }
+                            .buttonStyle(.plain).padding(theme.gap / 2)
+                            .accessibilityLabel(Text(FeatureChatStrings.text("chat.draft.remove", locale: locale)))
                         }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(theme.surface)
-                        Button { onAction(.removeDraftItem(index)) } label: {
-                            KitIcon(name: "x", size: KitMetrics.iconInfo, tint: theme.text).padding(theme.gap / 2).background(theme.overlay, in: Circle())
-                        }
-                        .buttonStyle(.plain).padding(theme.gap / 2)
-                        .accessibilityLabel(Text(FeatureChatStrings.text("chat.draft.remove", locale: locale)))
+                        .aspectRatio(1, contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
                     }
-                    .aspectRatio(1, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
                 }
-            }
-            TextField(FeatureChatStrings.text("chat.draft.caption", locale: locale), text: Binding(get: { draft.caption }, set: { onAction(.draftCaptionChanged($0)) }), axis: .vertical)
-                .lineLimit(1...5).rfFont(.body).padding(theme.gap).background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_md))
-                .accessibilityIdentifier("media-draft-caption")
-            HStack(spacing: theme.gap) {
-                KitButton(FeatureChatStrings.text("chat.composer.cancel", locale: locale), action: { onAction(.cancelMediaDraft) }, kind: .secondary, tag: "media-draft-cancel")
-                KitButton(FeatureChatStrings.text("chat.draft.send", locale: locale), action: { onAction(.sendMediaDraft) }, enabled: !draft.items.isEmpty, tag: "media-draft-send")
-            }
-        }.padding(theme.gap) } }
+                KitSectionCard {
+                    TextField(FeatureChatStrings.text("chat.draft.caption", locale: locale), text: Binding(get: { draft.caption }, set: { onAction(.draftCaptionChanged($0)) }), axis: .vertical)
+                        .lineLimit(1...5).rfFont(.body).padding(theme.gap)
+                        .accessibilityIdentifier("media-draft-caption")
+                }
+                HStack(spacing: theme.gap) {
+                    KitButton(FeatureChatStrings.text("chat.composer.cancel", locale: locale), action: { onAction(.cancelMediaDraft) }, kind: .secondary, tag: "media-draft-cancel")
+                    KitButton(FeatureChatStrings.text("chat.draft.send", locale: locale), action: { onAction(.sendMediaDraft) }, enabled: !draft.items.isEmpty, tag: "media-draft-send")
+                }
+            }.padding(theme.gap) }
+            .scrollDismissesKeyboard(.interactively)
+        } }
     }
 }
