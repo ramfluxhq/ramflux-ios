@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Repin Core SDK contract to `cas-pin/8b96ca6888a4` (`8b96ca6888a461808e6b27d86169cd903f78ea66`, Rust `1.100.1`, 0 C ABI changes vs `f63c577c56cd`): brings 1.55× faster account creation (`RFCORE-172` single Argon2id derivation), device-lease expiry message hold (`RFCORE-170`), per-sender typing isolation on held messages (`RFCORE-177`), and `STOP-WELCOME-FLUSH-01`.
+
 - Wave 3 UI/UX polish of Settings sub-pages, Delivery, Permissions, AccountPicker, Contacts, Agents, and Calls (iOS):
   - Standardized all `FeatureSettings` sub-pages (`SettingsScreen`: `.account`, `.privacy`, `.appLock`, `.nodes`, `.node`, `.appearance`, `.devices`, `.device`, `.deviceDetails`, `.accountDetails`, `.username`, `.permissions`, `.about`, and modal `sheet(_:)` including `.removeLocal`), `BackupScreen`, and `PairingScreen` onto pinned `KitPageHeader`, `KitSectionCard`, `KitSwitch`, `KitCheckbox`, `KitSegmented`, `KitKeyValueRow`, `KitButton`, and `KitTipBar` (eliminating raw `LabeledContent`, `Toggle`, system `Picker`, and bare `ProgressView` controls).
   - Moved `KitPageHeader` above `ScrollView` in `DeliveryScreen` with `KitSectionCard` + `KitKeyValueRow` + `KitButton`; grouped `PermissionsScreen` rows in `KitSectionCard`; replaced inset SwiftUI `List` in `AccountPickerScreen` with `ScrollView` + `KitSectionCard` + `KitRowPressStyle`.
