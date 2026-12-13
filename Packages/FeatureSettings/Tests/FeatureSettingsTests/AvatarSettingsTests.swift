@@ -86,4 +86,40 @@ private final class StubAvatarRepository: AvatarRepository {
         #expect(vm.state.ownAvatar?.hasAvatar == false)
         #expect(avatars.removeRevisions.withLock { $0 } == [AvatarRevision(writerEpoch: "1", seq: "6")])
     }
+
+    @Test func refreshAfterInitialLoadOrAvatarUploadNeverFlashesFullPageLoading() async {
+        let avatars = StubAvatarRepository()
+        let vm = SettingsViewModel(
+            repository: UnavailableSettingsRepository(),
+            nodes: UnavailableNodeRepository(),
+            preferences: NativePreferencesRepository(),
+            avatars: avatars,
+            account: "acc-1",
+            state: SettingsState(route: .account),
+            emit: { _ in }
+        )
+
+        // Initial cold load sets loading=true until settled, then marks hasLoaded=true.
+        vm.send(.appeared)
+        #expect(vm.state.loading == true)
+        await vm.settle()
+        #expect(vm.state.loading == false)
+        #expect(vm.state.hasLoaded == true)
+
+        // Returning from PhotosPicker (scenePhase -> .active sends .refresh) must keep loading == false.
+        vm.send(.refresh)
+        #expect(vm.state.loading == false, "Background refresh after initial load must never set state.loading = true")
+        #expect(vm.state.refreshing == true)
+        await vm.settle()
+        #expect(vm.state.loading == false)
+        #expect(vm.state.refreshing == false)
+
+        // Uploading avatar and refreshing again never sets state.loading = true.
+        vm.send(.setAvatar(Data([0x89, 0x50, 0x4E, 0x47])))
+        vm.send(.refresh)
+        #expect(vm.state.loading == false)
+        await vm.settle()
+        #expect(vm.state.loading == false)
+        #expect(vm.state.ownAvatar?.hasAvatar == true)
+    }
 }

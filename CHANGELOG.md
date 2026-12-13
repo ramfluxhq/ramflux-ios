@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Wave 1 UI/UX navigation grammar, post-mutation loading lifecycle, and avatar fixes (iOS):
+  - Extended `KitHeaderAction` / `KitPageHeader` (`Packages/RFDesign/Sources/Kit/KitChrome.swift`) with native top-right anchored SwiftUI `Menu` support (rendering template Lucide `KitIcon`s) and added reusable `KitSectionCard`, `KitKeyValueRow`, and async cached `KitLocalFileImage` (`KitSectionCard.swift`).
+  - Converted Messages top-right `...` action (`ConversationsScreen.swift`) from a bottom `.confirmationDialog` ActionSheet to an anchored top-right `Menu` (`Strangers`, `Contacts`).
+  - Promoted MLS group sub-pages (`.groupInfo`, `.groupInvites`, `.groupMembers`, `.groupRequests`, `.groupSettings`, `.groupBans`, `.groupTransferOwner`) onto `AppRoute` (`NavigationStack` with native edge-swipe back, eliminating `MlsGroupShellHost`'s nested bottom `.sheet { NavigationStack }`), and added pinned `KitPageHeader` back navigation to pushed `MlsJoinSheet` (`.groupJoin`) and `MlsInvitePanel` (`.groupInvites`).
+  - Eliminated post-avatar-upload and resume `"Loading settings"` / `"Loading..."` banners across `SettingsViewModel`, `ContactsViewModel`, `AgentsViewModel`, and `CallsViewModel` via initial-load vs silent background-refresh tracking (`hasLoaded`/`refreshing`), and covered `PhotosPickerItem.loadTransferable` through `avatarBusy` with inline avatar spinners.
+  - Added `avatarBusy`, `avatarError`, and async off-main-thread `avatarData` loading to `MlsGroupModel` & `MlsGroupInfoScreen` (replacing synchronous `UIImage(contentsOfFile:)` and bare `ProgressView()` with `RFLoadingView()`), and wired real MLS group avatars across `ConversationsViewModel`/`ConversationsScreen`, `MlsGroupChatModel`/`ChatScreen`, and `ForwardTargetsScreen`.
+
 - Enable `+` composer attachments in MLS group chat & polish `AttachSheet` (iOS):
   - Enabled the composer `+` button in active MLS groups (`ChatScreen`), polished `AttachSheet` with native bottom detents (`.height(310)`, `.medium`), drag indicator, elevated card styling, and full-width hit areas.
   - Added multi-item `MlsGroupSession.sendAttachments(_:items:caption:replyTo:mentions:)` (`attachment.prepare.{begin,chunk,finish}` with `kind: "group"` + `group.send {prepares}`), shared `ChatMediaStager` metadata-stripping/normalization pipeline, and full media send/receive/preview/camera-permission/conceal handling in `MlsGroupChatModel`, `MlsGroupsCoordinator`, `MlsGroupShellHost`, and `AppComposition`.

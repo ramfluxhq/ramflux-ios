@@ -19,6 +19,9 @@ import AppData
     public private(set) var bansLoading = false
     public private(set) var bansError: MlsGroupError?
     public private(set) var avatarPath: String?
+    public private(set) var avatarData: Data?
+    public private(set) var avatarBusy = false
+    public private(set) var avatarError: MlsGroupError?
     public private(set) var governanceBusy = false
     public private(set) var governanceError: MlsGroupError?
     public private(set) var pendingTransferAnchor: String?
@@ -137,30 +140,55 @@ extension MlsGroupModel {
     }
     public func loadAvatar() {
         Task { [weak self, session, groupID] in
-            if case .success(let result) = await session.avatarGet(groupID) {
-                self?.avatarPath = result.path
+            guard case .success(let result) = await session.avatarGet(groupID) else { return }
+            let path = result.path
+            let data: Data?
+            if let path, !path.isEmpty {
+                data = await Task.detached(priority: .utility) {
+                    try? Data(contentsOf: URL(fileURLWithPath: path))
+                }.value
+            } else {
+                data = nil
             }
+            guard let self else { return }
+            self.avatarPath = path
+            self.avatarData = (data?.isEmpty == false) ? data : nil
         }
     }
     public func clearAvatar() {
-        guard isAdmin else { return }
+        guard isAdmin, !avatarBusy else { return }
+        avatarBusy = true; avatarError = nil
         Task { [weak self, session, groupID] in
-            if case .success = await session.avatarClear(groupID) {
-                self?.avatarPath = nil
+            let result = await session.avatarClear(groupID)
+            guard let self else { return }
+            self.avatarBusy = false
+            switch result {
+            case .success:
+                self.avatarPath = nil
+                self.avatarData = nil
+                self.avatarError = nil
+            case .failure(let error):
+                self.avatarError = error
             }
         }
     }
     public func uploadAvatar(_ data: Data) {
-        guard isAdmin else { return }
-        governanceError = nil
+        guard isAdmin, !avatarBusy else { return }
+        avatarBusy = true; avatarError = nil
         Task { [weak self, session, groupID] in
             let result = await session.uploadAvatar(groupID, imageData: data)
+            guard let self else { return }
+            self.avatarBusy = false
             switch result {
-            case .success: self?.loadAvatar()
-            case .failure(let error): self?.governanceError = error
+            case .success:
+                self.avatarError = nil
+                self.loadAvatar()
+            case .failure(let error):
+                self.avatarError = error
             }
         }
     }
+    public func dismissAvatarError() { avatarError = nil }
     public func transferOwner(to anchor: String) {
         guard isOwner, !governanceBusy else { return }
         if pendingTransferAnchor != anchor {

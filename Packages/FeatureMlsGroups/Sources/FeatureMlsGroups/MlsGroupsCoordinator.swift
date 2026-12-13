@@ -203,6 +203,8 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
     /// When hosted inside the app shell's `NavigationStack`, delegates opening a group to the outer stack
     /// so no nested `NavigationStack` is mounted.
     public var onOpenGroup: ((String) -> Void)?
+    /// Pushes an `AppRoute` (such as `.groupInfo`, `.groupMembers`, `.groupInvites`) onto the outer shell `NavigationStack`.
+    public var onOpenRoute: ((AppRoute) -> Void)?
     /// Shared device-permission requester forwarded from `AppComposition` (e.g. camera / photo library add).
     public var onRequestPermission: ((DevicePermission, @escaping @MainActor (Bool) -> Void) -> Void)?
     public func open(_ group: String) {

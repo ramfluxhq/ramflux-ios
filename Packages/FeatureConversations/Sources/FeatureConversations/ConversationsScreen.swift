@@ -7,7 +7,6 @@ import RFLocalization
 public struct ConversationsScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
-    @State private var showingMore = false
     public let state: ConversationsState
     public let onAction: (ConversationsAction) -> Void
     public init(state: ConversationsState, onAction: @escaping (ConversationsAction) -> Void) { self.state = state; self.onAction = onAction }
@@ -19,7 +18,15 @@ public struct ConversationsScreen: View {
                 subtitle: accountSubtitle,
                 actions: [
                     KitHeaderAction(icon: "square-pen", label: FeatureConversationsStrings.text("conversations.action.new", locale: locale), action: { onAction(.newConversation) }),
-                    KitHeaderAction(icon: "ellipsis", label: FeatureConversationsStrings.text("conversations.action.more", locale: locale), action: { showingMore = true }),
+                    KitHeaderAction.menu(
+                        icon: "ellipsis",
+                        label: FeatureConversationsStrings.text("conversations.action.more", locale: locale),
+                        tag: "messages-header-more",
+                        items: [
+                            KitHeaderMenuItem(FeatureConversationsStrings.text("contacts.strangers.title", locale: locale), icon: "user-round", tag: "messages-menu-strangers") { onAction(.strangers) },
+                            KitHeaderMenuItem(FeatureConversationsStrings.text("common.tab.contacts", locale: locale), icon: "users", tag: "messages-menu-contacts") { onAction(.contacts) },
+                        ]
+                    ),
                 ],
                 tag: "messages-header"
             )
@@ -40,10 +47,6 @@ public struct ConversationsScreen: View {
                 list
             }
         } }
-        .confirmationDialog(FeatureConversationsStrings.text("conversations.action.more", locale: locale), isPresented: $showingMore) {
-            Button(FeatureConversationsStrings.text("contacts.strangers.title", locale: locale)) { onAction(.strangers) }
-            Button(FeatureConversationsStrings.text("common.tab.contacts", locale: locale)) { onAction(.contacts) }
-        }
         .rfHidesNavigationBar()
         .privacySensitive()
     }
@@ -137,7 +140,13 @@ public struct ConversationsScreen: View {
         default: .person
         }
         let label = kind == .person ? String(row.title.prefix(1)) : ""
-        let avatarData = kind == .person ? row.peer.flatMap { state.avatars[$0] } : nil
+        let avatarData: Data? = if kind == .channel, let groupID = row.groupID {
+            state.groupAvatars[groupID]
+        } else if kind == .person {
+            row.peer.flatMap { state.avatars[$0] }
+        } else {
+            nil
+        }
         let avatar = KitAvatar(label, size: 44, kind: kind, icon: row.avatarIcon.isEmpty ? "orbit" : row.avatarIcon, imageData: avatarData, tag: row.id + "-avatar")
         return avatar.overlay(alignment: .bottomTrailing) {
             // The peer's identity changed and is not accepted yet.

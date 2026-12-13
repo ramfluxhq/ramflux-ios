@@ -264,7 +264,7 @@ import Push
         // inbox is built again once the real name is back after the unlock.
         if let inbox, inbox.0 == account, inbox.1 == title { return inbox.2 }
         if let previous = inbox?.2 { Task { @MainActor in previous.send(.disappeared) } }
-        let coordinator = ConversationsCoordinator(repository: repositories.conversations, identity: repositories.identity, avatars: repositories.avatars, account: account, accountTitle: title) { [weak self] route in self?.shell.send(.open(route)) }
+        let coordinator = ConversationsCoordinator(repository: repositories.conversations, identity: repositories.identity, avatars: repositories.avatars, mlsGroups: repositories.mlsGroups, account: account, accountTitle: title) { [weak self] route in self?.shell.send(.open(route)) }
         inbox = (account, title, coordinator)
         Task { @MainActor [weak self] in self?.inboxGeneration &+= 1 }
         return coordinator
@@ -356,6 +356,9 @@ import Push
         let module = MlsGroupsCoordinator(session: mlsSession(account: account), account: account, contacts: repositories.contacts, chat: repositories.chat, conversations: repositories.conversations)
         module.onOpenGroup = { [weak self] group in
             self?.shell.send(.open(.groupConversation(group, group: group, title: nil)))
+        }
+        module.onOpenRoute = { [weak self] route in
+            self?.shell.send(.open(route))
         }
         module.onRequestPermission = { [weak self] permission, resolved in
             self?.requestPermission(permission, resolved: resolved)

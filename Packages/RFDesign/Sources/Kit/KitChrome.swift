@@ -1,16 +1,92 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
 import SwiftUI
+import CoreGraphics
 import RFLocalization
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
+public struct KitHeaderMenuItem {
+    public var icon: String?
+    public var label: String
+    public var destructive: Bool
+    public var tag: String?
+    public var action: () -> Void
+    public init(_ label: String, icon: String? = nil, destructive: Bool = false, tag: String? = nil, action: @escaping () -> Void) {
+        self.label = label
+        self.icon = icon
+        self.destructive = destructive
+        self.tag = tag
+        self.action = action
+    }
+}
 
 public struct KitHeaderAction {
     public var icon: String
     public var label: String
+    public var tag: String?
     public var action: () -> Void
-    public init(icon: String, label: String? = nil, action: @escaping () -> Void) {
+    public var menuItems: [KitHeaderMenuItem]?
+    public init(icon: String, label: String? = nil, tag: String? = nil, action: @escaping () -> Void) {
         self.icon = icon
         self.label = label ?? icon
+        self.tag = tag
         self.action = action
+        self.menuItems = nil
+    }
+    public static func menu(icon: String, label: String, tag: String? = nil, items: [KitHeaderMenuItem]) -> KitHeaderAction {
+        var entry = KitHeaderAction(icon: icon, label: label, tag: tag, action: {})
+        entry.menuItems = items
+        return entry
+    }
+}
+
+private enum KitMenuIconCache {
+    @MainActor private static var images: [String: Image] = [:]
+
+    @MainActor static func image(named name: String, size: CGFloat = 18) -> Image? {
+        let key = "\(name)@\(Int(size))"
+        if let cached = images[key] { return cached }
+        guard let paths = KitIconPaths.glyphs[name] else { return nil }
+        let scale: CGFloat = 2
+        let pixels = Int((size * scale).rounded())
+        guard let ctx = CGContext(
+            data: nil,
+            width: pixels,
+            height: pixels,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        ctx.translateBy(x: 0, y: CGFloat(pixels))
+        ctx.scaleBy(x: scale, y: -scale)
+        let factor = size / 24
+        ctx.setLineWidth(2 * factor)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        ctx.setStrokeColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+        for ops in paths {
+            let cgPath = kitPath(ops).applying(CGAffineTransform(scaleX: factor, y: factor)).cgPath
+            ctx.addPath(cgPath)
+            ctx.strokePath()
+        }
+        guard let cgImage = ctx.makeImage() else { return nil }
+        #if canImport(UIKit)
+        let uiImage = UIImage(cgImage: cgImage, scale: scale, orientation: .up).withRenderingMode(.alwaysTemplate)
+        let swiftUI = Image(uiImage: uiImage)
+        #elseif canImport(AppKit)
+        let nsImage = NSImage(cgImage: cgImage, size: NSSize(width: size, height: size))
+        nsImage.isTemplate = true
+        let swiftUI = Image(nsImage: nsImage)
+        #else
+        let swiftUI = Image(decorative: cgImage, scale: scale)
+        #endif
+        images[key] = swiftUI
+        return swiftUI
     }
 }
 
@@ -133,7 +209,29 @@ public struct KitPageHeader: View {
                 }
             }
             ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
-                KitIconHit(icon: action.icon, size: KitMetrics.iconAction, tint: theme.text, label: action.label, action: action.action)
+                if let menuItems = action.menuItems {
+                    Menu {
+                        ForEach(Array(menuItems.enumerated()), id: \.offset) { _, item in
+                            Button(role: item.destructive ? .destructive : nil, action: item.action) {
+                                if let icon = item.icon, let glyph = KitMenuIconCache.image(named: icon) {
+                                    Label { Text(item.label) } icon: { glyph }
+                                } else {
+                                    Text(item.label)
+                                }
+                            }
+                            .accessibilityIdentifier(item.tag ?? "")
+                        }
+                    } label: {
+                        KitIcon(name: action.icon, size: KitMetrics.iconAction, tint: theme.text)
+                            .frame(width: KitMetrics.hit, height: KitMetrics.hit)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(action.label)
+                    .kitTag(action.tag)
+                } else {
+                    KitIconHit(icon: action.icon, size: KitMetrics.iconAction, tint: theme.text, label: action.label, tag: action.tag, action: action.action)
+                }
             }
         }
         .padding(.leading, KitMetrics.gutter)

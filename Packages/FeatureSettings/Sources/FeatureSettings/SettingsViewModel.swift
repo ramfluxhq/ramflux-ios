@@ -56,7 +56,7 @@ import RamfluxCore
             if state.route == .privacy, !state.accountReachBusy { readAccountReach() }
             if state.route == .privacy, !state.callAlwaysRelayBusy { readCallAlwaysRelay() }
             if state.route == .username { readUsername() }
-            if state.route == .account || state.route == .settings { readOwnAvatar() }
+            if (state.route == .account || state.route == .settings) && !state.avatarBusy { readOwnAvatar() }
         case .configureAppLock(let enabled, let timeout):
             guard let account, !state.busy, state.appLock?.state != .unavailable else { return }
             // While the code is throttled or used up, a weakening change cannot succeed: nothing is sent.
@@ -404,13 +404,19 @@ import RamfluxCore
         }
     }
     private func refresh() {
-        readID &+= 1; let current = readID; state.loading = true; read?.cancel()
+        readID &+= 1; let current = readID; read?.cancel()
+        if state.hasLoaded {
+            state.refreshing = true
+        } else {
+            state.loading = true
+        }
         read = Task { [weak self, repository, preferences, account] in
             let snapshot = await repository.snapshot(account: account)
             let pending = await repository.pending(account: account)
             let appearance = await preferences.appearance()
             guard !Task.isCancelled, let self, self.readID == current else { return }
-            self.state.loading = false; self.state.appearance = appearance; self.state.pendingMutation = pending; self.state.unknownMutation = pending != nil
+            self.state.loading = false; self.state.refreshing = false; self.state.hasLoaded = true
+            self.state.appearance = appearance; self.state.pendingMutation = pending; self.state.unknownMutation = pending != nil
             switch snapshot { case .success(let value): self.state.snapshot = value; self.state.retentionSeconds = value.retentionSeconds ?? self.state.retentionSeconds
             case .failure(let failure): self.state.failure = failure; if failure == .locked { self.state.snapshot = SettingsSnapshot() } }
 
@@ -426,7 +432,7 @@ import RamfluxCore
                 switch event {
                 case .invalidated:
                     self.state.attended = true
-                    if self.state.loading { self.pendingRefresh = true } else { self.refresh() }
+                    if self.state.loading || self.state.refreshing { self.pendingRefresh = true } else { self.refresh() }
                     if (self.state.route == .account || self.state.route == .settings) && !self.state.avatarBusy {
                         self.readOwnAvatar()
                     }

@@ -28,6 +28,7 @@ import FeatureChat
     @ObservationIgnored private var liveWaiters: [CheckedContinuation<Void, Never>] = []
     @ObservationIgnored private var contactWindow = RowWindow<ContactRecord>()
     @ObservationIgnored private var requestWindow = RowWindow<ContactRequestRecord>()
+    @ObservationIgnored private var loadedModes: Set<ContactsMode> = []
     /// The identity review of the profile contact (the one place a changed identity is accepted from this screen).
     @ObservationIgnored private var review: (contact: String, review: IdentityReview)?
     public init(repository: any ContactsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, state: ContactsState = ContactsState(), onDirectContact: ((String, ContactRecord) -> Void)? = nil, emit: @escaping (ContactsEvent) -> Void) { self.repository = repository; self.identityRepository = identity; self.avatars = avatars; self.entryMode = state.mode; self.account = account; self.state = state; self.onDirectContact = onDirectContact; self.emit = emit }
@@ -128,7 +129,7 @@ import FeatureChat
             invalidateLookup(); stopIdentity()
             markLive(); live = false
             let unknown = state.busy || state.unknownMutation; let mode = state.mode
-            contactWindow = RowWindow(); requestWindow = RowWindow()
+            contactWindow = RowWindow(); requestWindow = RowWindow(); loadedModes.removeAll()
             state = ContactsState(mode: mode); state.unknownMutation = unknown
         }
     }
@@ -207,7 +208,8 @@ import FeatureChat
         }
     }
     private func refresh() {
-        readID &+= 1; let current = readID; let mode = state.mode, query = state.query; state.loading = true; state.loadingMore = false; read?.cancel()
+        readID &+= 1; let current = readID; let mode = state.mode, query = state.query; state.loadingMore = false; read?.cancel()
+        if !loadedModes.contains(mode) { state.loading = true }
         read = Task { [weak self, repository, account] in
             let pendingMutation = await repository.pendingMutation(account: account)
             var failure: AppFailure?
@@ -233,6 +235,7 @@ import FeatureChat
             }
             guard !Task.isCancelled, let self, self.readID == current else { return }
             self.state.loading = false
+            self.loadedModes.insert(mode)
             self.state.pendingMutation = pendingMutation
             self.state.unknownMutation = pendingMutation != nil
             self.state.failure = failure

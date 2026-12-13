@@ -8,6 +8,7 @@ import AppData
     private let repository: any ConversationsRepository
     private let identity: any ContactIdentityRepository
     private let avatars: any AvatarRepository
+    private let mlsGroups: (any MlsGroupRepository)?
     private let account: String
     private let accountTitle: String
     private let emit: (ConversationsEvent) -> Void
@@ -23,10 +24,11 @@ import AppData
     @ObservationIgnored private var generation: UInt64 = 0
     @ObservationIgnored private var window = ConversationsWindow()
     @ObservationIgnored private var locale = Locale.current
-    public init(repository: any ConversationsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, accountTitle: String = "", state: ConversationsState = ConversationsState(), emit: @escaping (ConversationsEvent) -> Void) {
+    public init(repository: any ConversationsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), mlsGroups: (any MlsGroupRepository)? = nil, account: String, accountTitle: String = "", state: ConversationsState = ConversationsState(), emit: @escaping (ConversationsEvent) -> Void) {
         self.repository = repository
         self.identity = identity
         self.avatars = avatars
+        self.mlsGroups = mlsGroups
         self.account = account
         self.accountTitle = accountTitle
         var initial = state
@@ -134,10 +136,11 @@ import AppData
     }
     private func loadPeerAvatars(for rows: [ConversationRecord]) {
         let peers = Array(Set(rows.compactMap { $0.kind == "channel" ? nil : $0.peer }))
-        guard !peers.isEmpty else { return }
+        let groupIDs = Array(Set(rows.compactMap { $0.kind == "channel" ? $0.groupID : nil }))
+        guard !peers.isEmpty || (!groupIDs.isEmpty && mlsGroups != nil) else { return }
         let epoch = generation
         avatarWork?.cancel()
-        avatarWork = Task { [weak self, avatars, account] in
+        avatarWork = Task { [weak self, avatars, mlsGroups, account] in
             var loaded: [String: Data] = [:]
             for peer in peers {
                 guard !Task.isCancelled else { return }
@@ -146,8 +149,24 @@ import AppData
                     loaded[peer] = data
                 }
             }
+            var loadedGroups: [String: Data] = [:]
+            if let mlsGroups {
+                for groupID in groupIDs {
+                    guard !Task.isCancelled else { return }
+                    if case .success(let result) = await mlsGroups.avatarGet(account: account, groupID: groupID),
+                       let path = result.path, !path.isEmpty {
+                        let data: Data? = await Task.detached(priority: .utility) {
+                            try? Data(contentsOf: URL(fileURLWithPath: path))
+                        }.value
+                        if let data, !data.isEmpty {
+                            loadedGroups[groupID] = data
+                        }
+                    }
+                }
+            }
             guard !Task.isCancelled, let self, self.generation == epoch else { return }
             self.state.avatars = loaded
+            self.state.groupAvatars = loadedGroups
         }
     }
     public func joinObservation() async { await observer?.value }

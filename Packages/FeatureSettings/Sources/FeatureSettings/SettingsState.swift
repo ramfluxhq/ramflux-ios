@@ -8,6 +8,12 @@ public struct SettingsState: Equatable, Sendable {
     public var appearance: AppearanceMode = .system
     public var retentionSeconds: Int64 = 604800
     public var loading = false
+    /// True once at least one snapshot read has completed for this settings page; prevents background
+    /// refreshes (such as returning from `PhotosPicker` or receiving an avatar-changed event) from
+    /// flashing a full-page "Loading settings" banner over already-visible content.
+    public var hasLoaded = false
+    /// True while a silent background refresh or pull-to-refresh is running after initial load.
+    public var refreshing = false
     public var busy = false
     public var attended = false
     public var failure: AppFailure?

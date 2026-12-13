@@ -20,5 +20,7 @@ public struct ConversationsState: Equatable, Sendable {
     public var changedPeers: Set<String> = []
     /// Cached contact avatar PNG bytes keyed by peer anchor.
     public var avatars: [String: Data] = [:]
+    /// Cached MLS group avatar image bytes keyed by group id.
+    public var groupAvatars: [String: Data] = [:]
     public init(rows: [ConversationRecord] = [], loading: Bool = false, failure: AppFailure? = nil) { self.rows = rows; self.loading = loading; self.failure = failure }
 }

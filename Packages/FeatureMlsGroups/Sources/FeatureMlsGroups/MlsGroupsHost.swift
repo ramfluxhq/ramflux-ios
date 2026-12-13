@@ -45,8 +45,14 @@ public struct MlsGroupShellHost: View {
             session: coordinator.session,
             groupID: groupID,
             title: initialTitle,
-            openInfo: { sheets.infoOpen = true },
-            openInvite: { sheets.inviteOpen = true },
+            openInfo: {
+                if let push = coordinator.onOpenRoute { push(.groupInfo(groupID)) }
+                else { sheets.infoOpen = true }
+            },
+            openInvite: {
+                if let push = coordinator.onOpenRoute { push(.groupInvites(groupID)) }
+                else { sheets.inviteOpen = true }
+            },
             requestPermission: { permission, resolved in
                 if let handler = coordinator.onRequestPermission { handler(permission, resolved) } else { resolved(false) }
             }

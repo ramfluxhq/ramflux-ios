@@ -91,8 +91,46 @@ import RFDesign
         case .groupConversation(_, let group, _):
             if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MlsGroupShellHost(coordinator: composition.mlsGroups(account: account), groupID: group).id(group)) }
             else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+        case .groupInfo(let group):
+            if let account = coordinator.viewModel.state.session.activeAccountID {
+                let mls = composition.mlsGroups(account: account)
+                return AnyView(MlsGroupInfoScreen(
+                    model: mls.detail(group),
+                    onMembers: { coordinator.send(.open(.groupMembers(group))) },
+                    onInvites: { coordinator.send(.open(.groupInvites(group))) },
+                    onRequests: { coordinator.send(.open(.groupRequests(group))) },
+                    onSettings: { coordinator.send(.open(.groupSettings(group))) },
+                    onBans: { coordinator.send(.open(.groupBans(group))) },
+                    onTransferOwner: { coordinator.send(.open(.groupTransferOwner(group))) }
+                ).id("group-info-" + group))
+            } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+        case .groupInvites(let group):
+            if let account = coordinator.viewModel.state.session.activeAccountID {
+                let mls = composition.mlsGroups(account: account)
+                return AnyView(MlsInvitePanel(model: mls.detail(group), coordinator: mls, pushed: true, onClose: {}).id("group-invites-" + group))
+            } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+        case .groupMembers(let group):
+            if let account = coordinator.viewModel.state.session.activeAccountID {
+                return AnyView(MlsMembersScreen(model: composition.mlsGroups(account: account).detail(group)).id("group-members-" + group))
+            } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+        case .groupRequests(let group):
+            if let account = coordinator.viewModel.state.session.activeAccountID {
+                return AnyView(MlsRequestsScreen(model: composition.mlsGroups(account: account).detail(group)).id("group-requests-" + group))
+            } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+        case .groupSettings(let group):
+            if let account = coordinator.viewModel.state.session.activeAccountID {
+                return AnyView(MlsSettingsScreen(model: composition.mlsGroups(account: account).detail(group)).id("group-settings-" + group))
+            } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+        case .groupBans(let group):
+            if let account = coordinator.viewModel.state.session.activeAccountID {
+                return AnyView(MlsBansScreen(model: composition.mlsGroups(account: account).detail(group)).id("group-bans-" + group))
+            } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
+        case .groupTransferOwner(let group):
+            if let account = coordinator.viewModel.state.session.activeAccountID {
+                return AnyView(MlsOwnerTransferScreen(model: composition.mlsGroups(account: account).detail(group)).id("group-transfer-" + group))
+            } else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
         case .groupJoin(let link):
-            if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MlsJoinSheet(model: composition.mlsGroups(account: account), initialLink: link)) }
+            if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MlsJoinSheet(model: composition.mlsGroups(account: account), initialLink: link, pushed: true)) }
             else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
         case .conversation(let id):
             if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(ChatHost(coordinator: composition.chat(account: account, conversation: id))) }
@@ -146,7 +184,7 @@ import RFDesign
                 .background(CaptureStateProbe(captured: $captured).frame(width: 0, height: 0).allowsHitTesting(false))
                 .background(PermissionsPresentationHost(coordinator: composition.permissions))
                 .sheet(item: Binding(get: { composition.forwarding }, set: { if $0 == nil { composition.forwardChosen(nil) } })) { request in
-                    ForwardTargetsScreen(repository: composition.repositories.conversations, account: request.account, excluding: request.conversation,
+                    ForwardTargetsScreen(repository: composition.repositories.conversations, avatars: composition.repositories.avatars, mlsGroups: composition.repositories.mlsGroups, account: request.account, excluding: request.conversation,
                                          onPick: { composition.forwardChosen($0) }, onCancel: { composition.forwardChosen(nil) })
                 }
                 .onAppear { composition.permissions.send(phase == .active ? .foreground : .sceneInactive); composition.startPreferences(); coordinator.send(phase == .active ? .appeared : .sceneInactive) }

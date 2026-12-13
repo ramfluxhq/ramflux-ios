@@ -22,6 +22,7 @@ import AppData
     @ObservationIgnored private var readID: UInt64 = 0
     @ObservationIgnored private var watchID: UInt64 = 0
     @ObservationIgnored private var pendingRefresh = false
+    @ObservationIgnored private var hasLoaded = false
     @ObservationIgnored private var connectedCalls: Set<String> = []
     /// Call IDs for which the local user explicitly opted into video (`startVideo` / `answerVideo`).
     /// Peer signaling (`peerVideoEnabled`) NEVER inserts into this set.
@@ -116,7 +117,7 @@ import AppData
         case .dismissPermission: state.permissionNeeded = nil
         case .disappeared:
             epoch &+= 1; readID &+= 1; watchID &+= 1
-            [read, more, mutation, observer, mediaWatch, connecting].forEach { $0?.cancel() }; observer = nil; mediaWatch = nil; pendingRefresh = false
+            [read, more, mutation, observer, mediaWatch, connecting].forEach { $0?.cancel() }; observer = nil; mediaWatch = nil; pendingRefresh = false; hasLoaded = false
             localVideoOptInCalls.removeAll(); pendingOutgoingVideoOptIn = false
             let mode = state.mode; let preferVideo = state.preferVideo; let dialPeerName = state.dialPeerName
             state = CallsState(mode: mode, preferVideo: preferVideo, dialPeerName: dialPeerName); state.accountID = account; state.media = repository.mediaAvailability()
@@ -192,7 +193,7 @@ import AppData
     }
     private func refresh() {
         guard !state.busy else { pendingRefresh = true; return }
-        readID &+= 1; let id = readID; read?.cancel(); more?.cancel(); state.loading = true; state.fresh = false; state.accountID = account; state.media = repository.mediaAvailability()
+        readID &+= 1; let id = readID; read?.cancel(); more?.cancel(); if !hasLoaded { state.loading = true }; state.fresh = false; state.accountID = account; state.media = repository.mediaAvailability()
         read = Task { [weak self, repository, microphone, avatars, account, peerNames] in
             let pending = await repository.pending(account: account)
             let result = await repository.history(account: account, cursor: nil), permission = await microphone.status()
@@ -209,7 +210,7 @@ import AppData
                 }
             }
             guard !Task.isCancelled, let self, self.readID == id else { return }
-            self.state.pending = pending; self.state.microphone = permission; self.state.loading = false
+            self.state.pending = pending; self.state.microphone = permission; self.state.loading = false; self.hasLoaded = true
             switch result { case .success(let page): self.state.calls = Array(page.rows.prefix(CallsState.window)); self.state.nextCursor = page.nextCursor; self.state.names = names; self.state.avatars = loadedAvatars; self.state.fresh = true; self.state.failure = nil
             case .failure(let failure): self.state.failure = failure; if failure == .locked { self.state.calls = [] } }
             self.project(); self.followMedia()

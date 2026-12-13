@@ -25,7 +25,7 @@ public struct ChatScreen: View {
         let callsHidden = state.isGroup || state.mls != nil || state.peerIsAgent
         RFPage { VStack(spacing: 0) {
             KitChatHeader(state.displayTitle, subtitle: nil, onBack: { dismiss() }, onCall: callsHidden ? nil : { onAction(.callRequested) }, onVideoCall: callsHidden ? nil : { onAction(.videoCallRequested) }, onMore: { onAction(.detailsRequested) }, moreLabel: state.mls == nil ? nil : FeatureChatStrings.text("group.info.entry", locale: locale), moreTag: state.mls == nil ? nil : "mls-group-info-entry", aiMarker: state.peerIsAgent, tag: state.conversationID) {
-                KitAvatar(String(state.displayTitle.prefix(1)), size: 36, kind: state.isGroup ? .channel : .person, imageData: state.isGroup ? nil : state.peerAvatar, tag: state.conversationID + "-avatar")
+                KitAvatar(String(state.displayTitle.prefix(1)), size: 36, kind: state.isGroup ? .channel : .person, imageData: state.peerAvatar, tag: state.conversationID + "-avatar")
             }
             if !state.isGroup && state.identity.isChanged {
                 IdentityBanner(panel: state.identity, text: FeatureChatStrings.sentence("identity.changed.banner", [.untrusted(state.identity.presentedName.isEmpty ? state.displayTitle : state.identity.presentedName)], locale: locale), tag: "identity-banner", onReview: { onAction(.identityReview) })

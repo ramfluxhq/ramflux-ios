@@ -25,7 +25,15 @@ public struct SettingsScreen: View {
     public let onAction: (SettingsAction) -> Void
     #if canImport(PhotosUI)
     @State private var avatarPickerItem: PhotosPickerItem?
+    @State private var pickingAvatar = false
     #endif
+    private var avatarWorking: Bool {
+        #if canImport(PhotosUI)
+        return pickingAvatar || state.avatarBusy
+        #else
+        return state.avatarBusy
+        #endif
+    }
     @State private var copiedTag: String?
     @State private var copyFeedbackTrigger = 0
     @State private var copyResetTask: Task<Void, Never>?
@@ -71,7 +79,7 @@ public struct SettingsScreen: View {
                 Text(FeatureSettingsStrings.text("settings.pending", locale: locale))
                 Button(FeatureSettingsStrings.text("settings.reconcile", locale: locale)) { onAction(.reconcileOriginal(pending.operationID)) }.disabled(state.busy)
             }
-            if state.loading { ProgressView(FeatureSettingsStrings.text("settings.loading", locale: locale)) }
+            if state.loading && !state.hasLoaded { ProgressView(FeatureSettingsStrings.text("settings.loading", locale: locale)) }
             content
             if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
         }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
@@ -189,15 +197,16 @@ public struct SettingsScreen: View {
                     PhotosPicker(copy("settings.avatar.change"), selection: $avatarPickerItem, matching: .images)
                         .rfFont(.body)
                         .foregroundStyle(theme.accent)
-                        .disabled(state.avatarBusy)
+                        .disabled(avatarWorking)
                         .accessibilityIdentifier("settings-avatar-change")
                         .onChange(of: avatarPickerItem) { _, item in
                             guard let item else { return }
+                            pickingAvatar = true
                             Task {
+                                defer { pickingAvatar = false; avatarPickerItem = nil }
                                 if let data = try? await item.loadTransferable(type: Data.self) {
                                     onAction(.setAvatar(data))
                                 }
-                                avatarPickerItem = nil
                             }
                         }
                     #endif
@@ -205,11 +214,11 @@ public struct SettingsScreen: View {
                         Button(copy("settings.avatar.remove")) { onAction(.requestRemoveAvatar) }
                             .rfFont(.body)
                             .foregroundStyle(theme.danger)
-                            .disabled(state.avatarBusy)
+                            .disabled(avatarWorking)
                             .accessibilityIdentifier("settings-avatar-remove")
                     }
-                    if state.avatarBusy {
-                        ProgressView().accessibilityIdentifier("settings-avatar-progress")
+                    if avatarWorking {
+                        ProgressView().controlSize(.small).accessibilityIdentifier("settings-avatar-progress")
                     }
                 }
                 .confirmationDialog(
@@ -548,20 +557,11 @@ public struct SettingsScreen: View {
     private func indexRow(_ route: AppRoute, icon: String, detail: String) -> KitRow {
         KitRow(label(route), action: { onAction(.open(route)) }, icon: icon, value: copy(detail), tag: "settings-" + String(describing: route))
     }
-    /// A titled card of rows (board MOB-G02): a section label above rows on one surface; `KitRow` draws its own hairline.
+    /// A titled card of rows (board MOB-G02): delegates to shared `KitSectionCard`.
     private func group(_ title: String, _ rows: [KitRow]) -> some View {
-        VStack(alignment: .leading, spacing: theme.gap / 2) {
-            Text(title).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
-            VStack(spacing: 0) {
-                ForEach(rows.indices, id: \.self) { index in
-                    rows[index]
-                }
-            }
-            .background(theme.surface_white)
-            .clipShape(RoundedRectangle(cornerRadius: theme.radius_card))
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.radius_card)
-                    .strokeBorder(theme.line, lineWidth: KitMetrics.hairline)
+        KitSectionCard(title) {
+            ForEach(rows.indices, id: \.self) { index in
+                rows[index]
             }
         }
     }

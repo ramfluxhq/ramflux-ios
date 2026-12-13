@@ -30,7 +30,15 @@ public struct MlsGroupInfoScreen: View {
     @State private var showDissolve = false
     #if canImport(PhotosUI)
     @State private var avatarPickerItem: PhotosPickerItem?
+    @State private var pickingAvatar = false
     #endif
+    private var avatarWorking: Bool {
+        #if canImport(PhotosUI)
+        return pickingAvatar || model.avatarBusy
+        #else
+        return model.avatarBusy
+        #endif
+    }
     public init(model: MlsGroupModel, onMembers: @escaping () -> Void, onInvites: @escaping () -> Void, onRequests: @escaping () -> Void = {}, onSettings: @escaping () -> Void = {}, onBans: @escaping () -> Void = {}, onTransferOwner: @escaping () -> Void = {}) {
         self.model = model; self.onMembers = onMembers; self.onInvites = onInvites; self.onRequests = onRequests; self.onSettings = onSettings; self.onBans = onBans; self.onTransferOwner = onTransferOwner
     }
@@ -47,15 +55,25 @@ public struct MlsGroupInfoScreen: View {
                             HStack(spacing: theme.gap) {
                                 #if canImport(PhotosUI)
                                 PhotosPicker(FeatureMlsGroupsStrings.text("group.avatar.change", locale: locale), selection: $avatarPickerItem, matching: .images)
-                                    .rfFont(.caption).foregroundStyle(theme.accent).accessibilityIdentifier("mls-avatar-change")
+                                    .rfFont(.caption).foregroundStyle(theme.accent)
+                                    .disabled(avatarWorking)
+                                    .accessibilityIdentifier("mls-avatar-change")
                                 #endif
-                                if model.avatarPath != nil {
+                                if model.avatarPath != nil || model.avatarData != nil {
                                     Button(FeatureMlsGroupsStrings.text("group.avatar.remove", locale: locale)) { model.clearAvatar() }
-                                        .rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier("mls-avatar-clear")
+                                        .rfFont(.caption).foregroundStyle(theme.danger)
+                                        .disabled(avatarWorking)
+                                        .accessibilityIdentifier("mls-avatar-clear")
+                                }
+                                if avatarWorking {
+                                    ProgressView().controlSize(.small).accessibilityIdentifier("mls-avatar-progress")
                                 }
                             }
                         }
                     }
+                }
+                if let error = model.avatarError {
+                    KitTipBar(MlsChatText.error(error, locale: locale), icon: "circle-alert", tag: "mls-avatar-error")
                 }
                 if info.isSyncing {
                     KitTipBar(FeatureMlsGroupsStrings.text("group.readiness.syncing", locale: locale), icon: "info", tag: "mls-info-syncing")
@@ -93,7 +111,7 @@ public struct MlsGroupInfoScreen: View {
                         .buttonStyle(.plain).accessibilityIdentifier("mls-dissolve-entry")
                 }
                 entry("group.info.membersEntry", id: "mls-info-members", action: onMembers)
-            } else { ProgressView() }
+            } else { RFLoadingView() }
             KitButton(FeatureMlsGroupsStrings.text("group.info.refresh", locale: locale), action: { model.refresh() }, kind: .secondary, tag: "mls-info-refresh")
             if let error = model.leaveError {
                 Text(error == .ownerProtected || error == .ownerMustTransfer ? FeatureMlsGroupsStrings.text("group.leave.owner", locale: locale) : MlsChatText.error(error, locale: locale)).rfFont(.caption).foregroundStyle(error.isReadinessRefusal ? theme.secondary : theme.danger).accessibilityIdentifier("mls-leave-error")
@@ -113,11 +131,12 @@ public struct MlsGroupInfoScreen: View {
         #if canImport(PhotosUI)
         .onChange(of: avatarPickerItem) { _, item in
             guard let item else { return }
+            pickingAvatar = true
             Task {
+                defer { pickingAvatar = false; avatarPickerItem = nil }
                 if let data = try? await item.loadTransferable(type: Data.self) {
                     model.uploadAvatar(data)
                 }
-                avatarPickerItem = nil
             }
         }
         #endif
@@ -155,15 +174,17 @@ public struct MlsGroupInfoScreen: View {
         }
     }
     @ViewBuilder private func groupAvatarView(name: String) -> some View {
-        #if canImport(UIKit)
-        if let path = model.avatarPath, let image = UIImage(contentsOfFile: path) {
-            Image(uiImage: image).resizable().scaledToFill().frame(width: 48, height: 48).clipShape(Circle()).accessibilityIdentifier("mls-info-avatar")
-        } else {
-            KitAvatar(String(name.prefix(1)), size: 48, kind: .channel, tag: "mls-info-avatar")
+        ZStack {
+            KitAvatar(String(name.prefix(1)), size: 48, kind: .channel, imageData: model.avatarData, tag: "mls-info-avatar")
+            if avatarWorking {
+                Circle()
+                    .fill(theme.scrim)
+                    .frame(width: 48, height: 48)
+                ProgressView()
+                    .tint(theme.on_primary)
+                    .controlSize(.small)
+            }
         }
-        #else
-        KitAvatar(String(name.prefix(1)), size: 48, kind: .channel, tag: "mls-info-avatar")
-        #endif
     }
     private func entry(_ key: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { HStack { Text(FeatureMlsGroupsStrings.text(key, locale: locale)).rfFont(.body); Spacer(); KitIcon(name: "chevron-right", size: KitMetrics.glyph16, tint: theme.secondary) }.frame(minHeight: KitMetrics.hit).contentShape(Rectangle()) }

@@ -21,6 +21,8 @@ import RFMedia
     @ObservationIgnored private let requestPermission: (DevicePermission, @escaping @MainActor (Bool) -> Void) -> Void
     @ObservationIgnored private var observer: Task<Void, Never>?
     @ObservationIgnored private var mediaTasks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private var avatarTask: Task<Void, Never>?
+    @ObservationIgnored private var loadedAvatarID: String?
     @ObservationIgnored private var mediaEpoch: UInt64 = 0
     @ObservationIgnored private var pendingSave: URL?
     @ObservationIgnored private var tempMediaDirectory: URL?
@@ -199,6 +201,7 @@ import RFMedia
     private func disappear(conceal: Bool) {
         appeared = false
         observer?.cancel(); observer = nil
+        avatarTask?.cancel(); avatarTask = nil
         stopMedia(conceal: conceal)
         Task { [session, groupID] in await session.close(groupID) }
     }
@@ -239,7 +242,36 @@ import RFMedia
         next.olderAvailable = snapshot.olderAvailable; next.loadingOlder = snapshot.loadingOlder; next.detached = snapshot.detached
         if let named, !named.isEmpty { next.displayTitle = named }
         if next != state { state = next }
+        syncGroupAvatar(info?.avatar)
         syncAttachmentStates()
+    }
+
+    private func syncGroupAvatar(_ avatar: MlsGroupAvatar?) {
+        guard let avatar else {
+            if loadedAvatarID != nil || state.peerAvatar != nil {
+                avatarTask?.cancel(); avatarTask = nil
+                loadedAvatarID = nil
+                state.peerAvatar = nil
+            }
+            return
+        }
+        guard loadedAvatarID != avatar.avatarID else { return }
+        loadedAvatarID = avatar.avatarID
+        avatarTask?.cancel()
+        let avatarID = avatar.avatarID
+        avatarTask = Task { [weak self, session, groupID] in
+            guard case .success(let result) = await session.avatarGet(groupID),
+                  !Task.isCancelled,
+                  let path = result.path, !path.isEmpty else {
+                if let self, self.loadedAvatarID == avatarID { self.loadedAvatarID = nil }
+                return
+            }
+            let data: Data? = await Task.detached(priority: .utility) {
+                try? Data(contentsOf: URL(fileURLWithPath: path))
+            }.value
+            guard !Task.isCancelled, let self, self.loadedAvatarID == avatarID else { return }
+            self.state.peerAvatar = (data?.isEmpty == false) ? data : nil
+        }
     }
 
     // MARK: Attachments (send + receive)

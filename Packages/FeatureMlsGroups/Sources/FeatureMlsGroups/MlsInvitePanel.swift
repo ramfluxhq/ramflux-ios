@@ -17,8 +17,10 @@ import UniformTypeIdentifiers
 public struct MlsInvitePanel: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     let model: MlsGroupModel
     let coordinator: MlsGroupsCoordinator?
+    let pushed: Bool
     let onClose: () -> Void
     @State private var days = 7
     @State private var uses = 100
@@ -28,12 +30,20 @@ public struct MlsInvitePanel: View {
     @State private var showingContactPicker = false
     @State private var pickedContacts: Set<String> = []
     @State private var sentToastCount: Int?
-    public init(model: MlsGroupModel, coordinator: MlsGroupsCoordinator? = nil, onClose: @escaping () -> Void) { self.model = model; self.coordinator = coordinator; self.onClose = onClose }
+    public init(model: MlsGroupModel, coordinator: MlsGroupsCoordinator? = nil, pushed: Bool = false, onClose: @escaping () -> Void = {}) {
+        self.model = model; self.coordinator = coordinator; self.pushed = pushed; self.onClose = onClose
+    }
     private var live: MlsInvite? { model.invites.invites.first { !$0.revoked && !$0.isExpired(now: nowMillis) } }
     private var nowMillis: Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
     public var body: some View {
-        RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-            Text(FeatureMlsGroupsStrings.text("group.invite.title", locale: locale)).rfFont(.page)
+        RFPage { VStack(spacing: 0) {
+            if pushed {
+                KitPageHeader(FeatureMlsGroupsStrings.text("group.invite.title", locale: locale), onBack: { onClose(); dismiss() }, tag: "mls-invite-header")
+            }
+            ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+            if !pushed {
+                Text(FeatureMlsGroupsStrings.text("group.invite.title", locale: locale)).rfFont(.page)
+            }
             Text(FeatureMlsGroupsStrings.text(model.info?.approval == false ? "group.invite.secretNoteOpen" : "group.invite.secretNote", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-invite-note")
             if let invite = live {
                 linkBlock(invite)
@@ -52,8 +62,11 @@ public struct MlsInvitePanel: View {
             Text(FeatureMlsGroupsStrings.text("group.invite.list", locale: locale)).rfFont(.body, weight: .semibold)
             if model.invites.loading { ProgressView() }
             ForEach(model.invites.invites) { invite in row(invite) }
-            KitButton(FeatureMlsGroupsStrings.text("group.common.close", locale: locale), action: onClose, kind: .text, tag: "mls-invite-close")
-        }.padding(theme.gap) } }
+            if !pushed {
+                KitButton(FeatureMlsGroupsStrings.text("group.common.close", locale: locale), action: onClose, kind: .text, tag: "mls-invite-close")
+            }
+        }.padding(theme.gap) } } }
+        .privacySensitive().rfHidesNavigationBar()
         .task { model.start(); model.loadInvites() }
         .onDisappear { model.stop() }
         .task(id: live?.inviteID) { qr = live.flatMap(Self.qrImage) }

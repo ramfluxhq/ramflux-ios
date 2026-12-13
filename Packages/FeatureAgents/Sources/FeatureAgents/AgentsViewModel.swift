@@ -13,6 +13,7 @@ import AppData
     @ObservationIgnored private var generation: UInt64 = 0
     @ObservationIgnored private var window = RowWindow<AgentRecord>()
     @ObservationIgnored private var journal = ""
+    @ObservationIgnored private var hasLoaded = false
     public init(repository: any AgentsRepository, account: String, state: AgentsState = AgentsState(), emit: @escaping (AgentsEvent) -> Void) { self.repository = repository; self.account = account; self.state = state; self.emit = emit }
     public func send(_ action: AgentsAction) {
         switch action {
@@ -78,6 +79,7 @@ import AppData
         case .unavailable(let capability): state.failure = repository.unavailable(capability)
         case .disappeared:
             generation &+= 1; task?.cancel(); observer?.cancel(); observer = nil
+            hasLoaded = false
             window = RowWindow(); journal = ""; state = AgentsState(mode: state.mode)
         }
     }
@@ -91,7 +93,7 @@ import AppData
         }
     }
     private func load() {
-        generation &+= 1; let id = generation; task?.cancel(); state.loading = true
+        generation &+= 1; let id = generation; task?.cancel(); if !hasLoaded { state.loading = true }
         task = Task { [weak self, repository, account] in
             let journal = JournalBox("")
             let first = await RowWindow.first({ cursor, limit in
@@ -101,6 +103,7 @@ import AppData
             let creation = await repository.pendingCreation(account: account)
             guard !Task.isCancelled, let self, self.generation == id else { return }
             self.state.loading = false
+            self.hasLoaded = true
             switch first {
             case .success(let window): self.window = window; self.journal = journal.value; self.state.failure = nil
             case .failure(let failure): self.state.failure = failure; if failure == .locked { self.window = RowWindow() }

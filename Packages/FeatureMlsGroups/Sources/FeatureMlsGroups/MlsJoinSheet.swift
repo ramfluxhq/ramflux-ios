@@ -13,12 +13,22 @@ import UIKit
 public struct MlsJoinSheet: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     let model: MlsGroupsCoordinator
+    let pushed: Bool
     @State private var link: String
-    public init(model: MlsGroupsCoordinator, initialLink: String = "") { self.model = model; _link = State(initialValue: initialLink) }
+    public init(model: MlsGroupsCoordinator, initialLink: String = "", pushed: Bool = false) {
+        self.model = model; self.pushed = pushed; _link = State(initialValue: initialLink)
+    }
     public var body: some View {
-        RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-            Text(FeatureMlsGroupsStrings.text("group.join.title", locale: locale)).rfFont(.page)
+        RFPage { VStack(spacing: 0) {
+            if pushed {
+                KitPageHeader(FeatureMlsGroupsStrings.text("group.join.title", locale: locale), onBack: { link = ""; model.closeJoin(); dismiss() }, tag: "mls-join-header")
+            }
+            ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+            if !pushed {
+                Text(FeatureMlsGroupsStrings.text("group.join.title", locale: locale)).rfFont(.page)
+            }
             KitTextField(value: $link, label: FeatureMlsGroupsStrings.text("group.join.field", locale: locale), enabled: !model.join.joining, sensitive: true, tag: "mls-join-field")
                 .submitLabel(.go)
                 .onSubmit {
@@ -42,8 +52,11 @@ public struct MlsJoinSheet: View {
                     }
                 }.accessibilityElement(children: .contain).accessibilityIdentifier("mls-join-outcome")
             }
-            KitButton(FeatureMlsGroupsStrings.text("group.common.close", locale: locale), action: { link = ""; model.closeJoin() }, kind: .text, tag: "mls-join-close")
-        }.padding(theme.gap) } }
+            if !pushed {
+                KitButton(FeatureMlsGroupsStrings.text("group.common.close", locale: locale), action: { link = ""; model.closeJoin(); dismiss() }, kind: .text, tag: "mls-join-close")
+            }
+        }.padding(theme.gap) } } }
+        .privacySensitive().rfHidesNavigationBar()
         .onChange(of: model.join.outcome) { _, outcome in if case .joined? = outcome { link = "" } }
         .onDisappear { link = ""; model.closeJoin() }
     }
