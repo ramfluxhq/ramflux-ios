@@ -39,30 +39,43 @@ public struct AccountPickerScreen: View {
                     addAccount.padding(theme.gap)
                     Spacer(minLength: 0)
                 } else {
-                    List {
-                        Section {
-                            // Name, short id line (two accounts can share a name) and a trailing state: "Current" for the open account
-                            // the shell shows, "Locked" for a closed one. Tapping a locked row opens that account's lock page.
-                            ForEach(Array(state.session.accounts.enumerated()), id: \.element.id) { index, account in
-                                Button { onAction(account.isLocked ? .unlockAccount(account.id) : .selectAccount(account.id)) } label: {
-                                    // At accessibility text sizes the state goes under the row, so the name and short id keep the width.
-                                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: KitMetrics.labelGap)) : AnyLayout(HStackLayout())
-                                    layout {
-                                        KitAccountRow(name: account.title(locale: locale), initial: account.initial(locale: locale), shortID: account.shortID)
-                                        if !typeSize.isAccessibilitySize { Spacer(minLength: theme.gap) }
-                                        if let status = status(account) { Text(status).foregroundStyle(theme.secondary) }
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: theme.gap) {
+                            KitSectionCard {
+                                let accounts = Array(state.session.accounts.enumerated())
+                                // Name, short id line (two accounts can share a name) and a trailing state: "Current" for the open account
+                                // the shell shows, "Locked" for a closed one. Tapping a locked row opens that account's lock page.
+                                ForEach(accounts, id: \.element.id) { index, account in
+                                    Button { onAction(account.isLocked ? .unlockAccount(account.id) : .selectAccount(account.id)) } label: {
+                                        // At accessibility text sizes the state goes under the row, so the name and short id keep the width.
+                                        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: KitMetrics.labelGap)) : AnyLayout(HStackLayout(spacing: theme.gap))
+                                        layout {
+                                            KitAccountRow(name: account.title(locale: locale), initial: account.initial(locale: locale), shortID: account.shortID)
+                                            if !typeSize.isAccessibilitySize { Spacer(minLength: theme.gap) }
+                                            if let status = status(account) { Text(status).rfFont(.caption).foregroundStyle(theme.secondary) }
+                                        }
+                                        .padding(.horizontal, KitMetrics.gutter)
+                                        .padding(.vertical, KitMetrics.summaryGap)
+                                        .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
+                                        .overlay(alignment: .bottom) {
+                                            if index < accounts.count - 1 {
+                                                Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
+                                            }
+                                        }
+                                        .contentShape(Rectangle())
                                     }
+                                    .buttonStyle(KitRowPressStyle())
+                                    .disabled(state.busy)
+                                    .accessibilityIdentifier("account-row-\(index)")
                                 }
-                                .disabled(state.busy)
-                                .accessibilityIdentifier("account-row-\(index)")
                             }
+                            // One secondary action after the rows: create, link or recover one more account.
+                            addAccount
                         }
-                        // One secondary action after the rows: create, link or recover one more account.
-                        Section { addAccount }
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets())
+                        .padding(theme.gap)
+                        .frame(maxWidth: theme.column_max, alignment: .leading)
+                        .frame(maxWidth: .infinity)
                     }
-                    .scrollContentBackground(.hidden)
                 }
             }
         }

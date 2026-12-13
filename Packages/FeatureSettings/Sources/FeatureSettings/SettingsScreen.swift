@@ -53,11 +53,51 @@ public struct SettingsScreen: View {
         }
     }
     private func sheet(_ modal: SettingsModal) -> some View {
-        NavigationStack { RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-            modalContent(modal)
-            if state.busy { ProgressView(FeatureSettingsStrings.text("settings.busy", locale: locale)) }
-            if let failure = state.failure, !state.codePrompt { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-        }.padding(theme.gap) } } }.interactiveDismissDisabled(state.busy)
+        RFPage {
+            VStack(spacing: 0) {
+                KitPageHeader(
+                    modalTitle(modal),
+                    actionLabel: copy("settings.account.changeCode.cancel"),
+                    onAction: { dismissModal(modal) },
+                    tag: "settings-modal-header"
+                )
+                ScrollView {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        modalContent(modal)
+                        if state.busy {
+                            KitTipBar(copy("settings.busy"), icon: "loader-circle", loading: true, tag: "settings-modal-busy")
+                        }
+                        if let failure = state.failure, !state.codePrompt {
+                            RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale))
+                        }
+                    }
+                    .padding(theme.gap)
+                    .frame(maxWidth: theme.column_max, alignment: .leading)
+                    .frame(maxWidth: .infinity)
+                }
+                .scrollDismissesKeyboard(.interactively)
+            }
+        }
+        .interactiveDismissDisabled(state.busy)
+    }
+    private func modalTitle(_ modal: SettingsModal) -> String {
+        switch modal {
+        case .appLockCode: copy("settings.appLock.code.title")
+        case .revoke: copy("settings.devices.revoke.title")
+        case .changeCode: copy("settings.account.changeCode")
+        case .claimUsername: copy("settings.username.claim.title")
+        case .signOut: copy("settings.account.signOut.confirm.title")
+        case .recoverNetworking: copy("settings.networkingRecovery.confirm.title")
+        case .removeLocal: copy("settings.account.removeLocal.title")
+        }
+    }
+    private func dismissModal(_ modal: SettingsModal) {
+        switch modal {
+        case .appLockCode: onAction(.cancelAccountCode)
+        case .changeCode: onAction(.cancelChangeCode)
+        case .claimUsername: onAction(.cancelClaimUsername)
+        case .revoke, .signOut, .recoverNetworking, .removeLocal: onAction(.dismissModal)
+        }
     }
     /// The page: pinned header above scrolling content (no manual refresh control; the event stream keeps it current).
     /// Only the devices list pulls to refresh.
@@ -76,13 +116,13 @@ public struct SettingsScreen: View {
     private var scrolling: some View {
         ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
             if let pending = state.pendingMutation {
-                Text(FeatureSettingsStrings.text("settings.pending", locale: locale))
-                Button(FeatureSettingsStrings.text("settings.reconcile", locale: locale)) { onAction(.reconcileOriginal(pending.operationID)) }.disabled(state.busy)
+                KitTipBar(copy("settings.pending"), icon: "info", action: state.busy ? nil : copy("settings.reconcile"), onAction: { onAction(.reconcileOriginal(pending.operationID)) }, tag: "settings-pending")
             }
-            if state.loading && !state.hasLoaded { ProgressView(FeatureSettingsStrings.text("settings.loading", locale: locale)) }
+            if state.loading && !state.hasLoaded { RFLoadingView().frame(maxWidth: .infinity).padding(.vertical, theme.gap) }
             content
             if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
         }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
+        .scrollDismissesKeyboard(.interactively)
     }
     private static var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-" }
     private static var appBuild: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-" }
@@ -106,40 +146,86 @@ public struct SettingsScreen: View {
             group(copy("settings.devices.title"), [
                 KitRow(copy("settings.devices.link"), action: { onAction(state.snapshot.accountID == nil ? .unavailable(.pairing) : .open(.pairDevice)) }, icon: "link", tag: "settings-devices-link"),
             ])
-            if state.snapshot.accountID == nil { Text(FeatureSettingsStrings.text("settings.devices.noAccount", locale: locale)) }
-            ForEach(Array(state.snapshot.devices.enumerated()), id: \.element.id) { index, device in
-                row(id: "settings-device-\(index)", title: deviceLabel(device), subtitle: "", route: .device(device.id))
+            if state.snapshot.accountID == nil {
+                KitTipBar(copy("settings.devices.noAccount"), icon: "info", tag: "settings-devices-no-account")
+            }
+            if !state.snapshot.devices.isEmpty {
+                KitSectionCard {
+                    ForEach(Array(state.snapshot.devices.enumerated()), id: \.element.id) { index, device in
+                        KitRow(deviceLabel(device), action: { onAction(.open(.device(device.id))) }, icon: "smartphone", tag: "settings-device-\(index)")
+                    }
+                }
             }
         case .device(let id):
             if let device = state.snapshot.devices.first(where: { $0.id == id }) {
-                Text(deviceLabel(device)).rfFont(.page, weight: .semibold)
-                if let origin = device.webOrigin { Text(untrusted: origin).textSelection(.enabled); Text(FeatureSettingsStrings.text("settings.devices.webOriginWarning", locale: locale)).foregroundStyle(theme.danger) }
-                group(copy("settings.details.section"), [KitRow(copy("settings.details.title"), action: { onAction(.open(.deviceDetails(device.id))) }, tag: "settings-device-details")])
+                KitSectionCard {
+                    VStack(alignment: .leading, spacing: theme.gap / 2) {
+                        HStack(spacing: theme.gap) {
+                            KitIcon(name: "smartphone", size: KitMetrics.iconAction, tint: theme.secondary)
+                            Text(deviceLabel(device)).rfFont(.page, weight: .semibold)
+                        }
+                        if let origin = device.webOrigin {
+                            Text(untrusted: origin).rfFont(.caption).textSelection(.enabled)
+                        }
+                    }
+                    .padding(theme.gap)
+                }
+                if device.webOrigin != nil {
+                    KitTipBar(copy("settings.devices.webOriginWarning"), icon: "triangle-alert", tag: "settings-device-web-origin-warning")
+                }
+                group(copy("settings.details.section"), [KitRow(copy("settings.details.title"), action: { onAction(.open(.deviceDetails(device.id))) }, icon: "info", tag: "settings-device-details")])
                 if !device.isLocal { KitButton(FeatureSettingsStrings.text("settings.devices.revoke", locale: locale), action: { onAction(.requestRevoke(device.id)) }, kind: .destructive, enabled: !state.busy && !state.unknownMutation, tag: "settings-device-revoke") }
-            } else { Text(FeatureSettingsStrings.text("settings.devices.missing", locale: locale)) }
+            } else {
+                VStack(spacing: theme.gap) {
+                    KitStatusHero(icon: "smartphone")
+                    Text(copy("settings.devices.missing")).foregroundStyle(theme.secondary)
+                }.frame(maxWidth: .infinity).padding(.vertical, theme.gap)
+            }
         case .deviceDetails(let id):
-            // The one place a device id shows: a plain list with a Copy action.
+            // The one place a device id shows: a plain card with a Copy action.
             if let device = state.snapshot.devices.first(where: { $0.id == id }) {
-                Text(copy("settings.details.deviceId")).rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
-                KitIdentifierText(device.id, tag: "settings-device-id").textSelection(.enabled)
-                copyButton(device.id, tag: "settings-device-copy")
-                ForEach(device.capabilities, id: \.self) { Text($0).rfFont(.caption).foregroundStyle(theme.secondary) }
-            } else { Text(FeatureSettingsStrings.text("settings.devices.missing", locale: locale)) }
+                KitSectionCard(copy("settings.details.deviceId")) {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        KitIdentifierText(device.id, tag: "settings-device-id").textSelection(.enabled)
+                        copyButton(device.id, tag: "settings-device-copy")
+                    }
+                    .padding(theme.gap)
+                }
+                if !device.capabilities.isEmpty {
+                    KitSectionCard {
+                        VStack(alignment: .leading, spacing: theme.gap / 2) {
+                            ForEach(device.capabilities, id: \.self) {
+                                Text($0).rfFont(.caption).foregroundStyle(theme.secondary)
+                            }
+                        }
+                        .padding(theme.gap)
+                    }
+                }
+            } else {
+                VStack(spacing: theme.gap) {
+                    KitStatusHero(icon: "smartphone")
+                    Text(copy("settings.devices.missing")).foregroundStyle(theme.secondary)
+                }.frame(maxWidth: .infinity).padding(.vertical, theme.gap)
+            }
         case .accountDetails:
             // The account id is never on screen by default: it shows only when the user opens its disclosure on purpose.
             if let account = state.snapshot.accountID {
-                DisclosureGroup {
-                    VStack(alignment: .leading, spacing: KitMetrics.rowGap) {
-                        KitIdentifierText(account, tag: "settings-account-id").textSelection(.enabled)
-                        copyButton(account, tag: "settings-account-copy")
+                KitSectionCard {
+                    DisclosureGroup {
+                        VStack(alignment: .leading, spacing: theme.gap) {
+                            KitIdentifierText(account, tag: "settings-account-id").textSelection(.enabled)
+                            copyButton(account, tag: "settings-account-copy")
+                        }
+                        .padding(.top, theme.gap)
+                    } label: {
+                        Text(copy("settings.details.accountId")).rfFont(.size(theme.size_mobile_body)).foregroundStyle(theme.text)
                     }
-                    .padding(.top, KitMetrics.rowGap)
-                } label: {
-                    Text(copy("settings.details.accountId")).rfFont(.size(theme.size_body)).foregroundStyle(theme.text)
+                    // No identifier on the disclosure: one on a container replaces the identifiers of the id text and the Copy
+                    // button inside it. The header is reached by its label.
+                    .tint(theme.text)
+                    .padding(.horizontal, KitMetrics.gutter)
+                    .padding(.vertical, KitMetrics.summaryGap)
                 }
-                // No identifier on the disclosure: one on a container replaces the identifiers of the id text and the Copy
-                // button inside it. The header is reached by its label.
-                .tint(theme.text)
             }
         case .nodes:
             // Another account's app lock withholds the device's node list: say why, and offer no "Add node" that would act on a list it cannot see.
@@ -152,74 +238,110 @@ public struct SettingsScreen: View {
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, theme.gap)
                 .accessibilityElement(children: .combine).accessibilityIdentifier("settings-nodes-withheld")
             } else {
-                if state.snapshot.nodes.isEmpty { Text(FeatureSettingsStrings.text("settings.nodes.empty", locale: locale)) }
-                ForEach(Array(state.snapshot.nodes.enumerated()), id: \.element.id) { index, node in row(id: "settings-node-\(index)", title: node.origin, subtitle: nodeSubtitle(node), route: .node(node.id)) }
-                Button(FeatureSettingsStrings.text("settings.nodes.add", locale: locale)) { onAction(.open(.onboarding)) }
+                if state.snapshot.nodes.isEmpty {
+                    VStack(spacing: theme.gap) {
+                        KitStatusHero(icon: "server")
+                        Text(copy("settings.nodes.empty")).foregroundStyle(theme.secondary)
+                    }.frame(maxWidth: .infinity).padding(.vertical, theme.gap)
+                } else {
+                    KitSectionCard {
+                        ForEach(Array(state.snapshot.nodes.enumerated()), id: \.element.id) { index, node in
+                            KitRow(node.origin, action: { onAction(.open(.node(node.id))) }, icon: "server", value: nodeSubtitle(node).isEmpty ? nil : nodeSubtitle(node), tag: "settings-node-\(index)")
+                        }
+                    }
+                }
+                KitButton(copy("settings.nodes.add"), action: { onAction(.open(.onboarding)) }, kind: .primary, tag: "settings-nodes-add")
             }
         case .node(let id):
             if let node = state.snapshot.nodes.first(where: { $0.id == id }) {
-                Text(untrusted: node.origin).textSelection(.enabled)
-                Text(node.enabled ? FeatureSettingsStrings.text("settings.nodes.enabled", locale: locale) : FeatureSettingsStrings.text("settings.nodes.disabled", locale: locale))
+                KitSectionCard {
+                    VStack(alignment: .leading, spacing: theme.gap / 2) {
+                        Text(untrusted: node.origin).rfFont(.body, weight: .semibold).textSelection(.enabled)
+                    }
+                    .padding(.horizontal, KitMetrics.gutter)
+                    .padding(.vertical, KitMetrics.summaryGap)
+                    Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
+                    KitKeyValueRow(
+                        copy("settings.nodes.title"),
+                        value: node.enabled ? copy("settings.nodes.enabled") : copy("settings.nodes.disabled"),
+                        icon: "server",
+                        hairline: false
+                    )
+                }
                 // The key-changed warning is always shown for a node whose key changed. Settings has no operator-key entry
                 // of its own: the reason under the disabled button says where the operator key is entered (Add node).
                 if node.keyChanged {
                     KitSecurityWarning(copy("settings.nodes.keyChanged.title"), body: copy("settings.nodes.keyChanged.body"), tone: .danger, icon: "shield-alert", tag: "settings-node-key-changed")
                 }
-                Button(FeatureSettingsStrings.text("settings.nodes.useAsDefault", locale: locale)) { onAction(.setDefault(node.id)) }.disabled(state.busy || state.unknownMutation || !node.enabled || node.keyChanged)
-                    .accessibilityIdentifier("settings-node-use-default")
+                KitButton(copy("settings.nodes.useAsDefault"), action: { onAction(.setDefault(node.id)) }, kind: .primary, enabled: !(state.busy || state.unknownMutation || !node.enabled || node.keyChanged), tag: "settings-node-use-default")
                 if let reason = Self.useAsDefaultReason(node) {
                     Text(copy(reason)).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary).fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, theme.gap)
                         .accessibilityIdentifier("settings-node-use-default-reason")
                 }
             }
         case .appearance:
-            Picker(copy("settings.appearance.theme"), selection: Binding(get: { state.appearance }, set: { onAction(.appearance($0)) })) {
-                Text(copy("settings.appearance.system")).tag(AppearanceMode.system); ForEach(RFThemeRegistry.themes) { entry in
-                    if let mode = AppearanceMode(rawValue: entry.id) { Text(RFDesignStrings.text(entry.labelKey, locale: locale)).tag(mode) }
-                }
-            }.pickerStyle(.segmented).disabled(state.busy)
-            Text(copy("settings.language.title")).rfFont(.body, weight: .semibold)
-            Text(copy("settings.language.note")).foregroundStyle(theme.secondary)
-            KitButton(copy("settings.language.change"), action: { onAction(.openSystemLanguage) }, kind: .secondary, tag: "settings-language-system")
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(SettingsLanguages.launch, id: \.self) { identifier in
-                    KitRow(Locale(identifier: identifier).localizedString(forIdentifier: identifier) ?? identifier, action: { onAction(.openSystemLanguage) }, icon: nil,
-                           value: SettingsLanguages.translated.contains(identifier) ? nil : copy("settings.language.pending"),
-                           trailing: SettingsLanguages.isCurrent(identifier, locale: locale) ? .check : .none, tag: "settings-language-" + identifier)
+            let modes: [(AppearanceMode, String)] = [(AppearanceMode.system, copy("settings.appearance.system"))] + RFThemeRegistry.themes.compactMap { entry in
+                AppearanceMode(rawValue: entry.id).map { ($0, RFDesignStrings.text(entry.labelKey, locale: locale)) }
+            }
+            KitSectionCard(copy("settings.appearance.theme")) {
+                KitSegmented(
+                    labels: modes.map(\.1),
+                    selected: modes.firstIndex { $0.0 == state.appearance } ?? 0,
+                    onSelect: { index in onAction(.appearance(modes[index].0)) },
+                    enabled: !state.busy,
+                    tag: "settings-appearance-theme"
+                )
+                .padding(theme.gap)
+            }
+            KitSectionCard(copy("settings.language.title"), footer: copy("settings.language.note")) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(SettingsLanguages.launch, id: \.self) { identifier in
+                        KitRow(Locale(identifier: identifier).localizedString(forIdentifier: identifier) ?? identifier, action: { onAction(.openSystemLanguage) }, icon: nil,
+                               value: SettingsLanguages.translated.contains(identifier) ? nil : copy("settings.language.pending"),
+                               trailing: SettingsLanguages.isCurrent(identifier, locale: locale) ? .check : .none, tag: "settings-language-" + identifier)
+                    }
                 }
             }
+            KitButton(copy("settings.language.change"), action: { onAction(.openSystemLanguage) }, kind: .secondary, tag: "settings-language-system")
         case .account:
             if let account = state.snapshot.accountID {
                 let record = state.account ?? AccountRecord(id: account, displayName: "", isLocked: false)
-                KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), large: true, avatarData: state.ownAvatar?.pngData, tag: "settings-account-row")
-                HStack(spacing: theme.gap) {
-                    #if canImport(PhotosUI)
-                    PhotosPicker(copy("settings.avatar.change"), selection: $avatarPickerItem, matching: .images)
-                        .rfFont(.body)
-                        .foregroundStyle(theme.accent)
-                        .disabled(avatarWorking)
-                        .accessibilityIdentifier("settings-avatar-change")
-                        .onChange(of: avatarPickerItem) { _, item in
-                            guard let item else { return }
-                            pickingAvatar = true
-                            Task {
-                                defer { pickingAvatar = false; avatarPickerItem = nil }
-                                if let data = try? await item.loadTransferable(type: Data.self) {
-                                    onAction(.setAvatar(data))
-                                }
+                KitSectionCard {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        HStack(spacing: theme.gap) {
+                            ZStack {
+                                KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), status: state.snapshot.networking == .live ? copy("settings.account.networkLive") : copy("settings.account.networkUnconfirmed"), large: true, avatarData: state.ownAvatar?.pngData, tag: "settings-account-row")
+                            }
+                            if avatarWorking {
+                                KitSpinner(size: KitMetrics.iconInfo, tint: theme.secondary, tag: "settings-avatar-progress")
                             }
                         }
-                    #endif
-                    if state.ownAvatar?.hasAvatar == true {
-                        Button(copy("settings.avatar.remove")) { onAction(.requestRemoveAvatar) }
-                            .rfFont(.body)
-                            .foregroundStyle(theme.danger)
+                        HStack(spacing: theme.gap) {
+                            #if canImport(PhotosUI)
+                            PhotosPicker(selection: $avatarPickerItem, matching: .images) {
+                                SettingsAvatarChangeLabel()
+                            }
+                            .buttonStyle(.plain)
                             .disabled(avatarWorking)
-                            .accessibilityIdentifier("settings-avatar-remove")
+                            .accessibilityIdentifier("settings-avatar-change")
+                            .onChange(of: avatarPickerItem) { _, item in
+                                guard let item else { return }
+                                pickingAvatar = true
+                                Task {
+                                    defer { pickingAvatar = false; avatarPickerItem = nil }
+                                    if let data = try? await item.loadTransferable(type: Data.self) {
+                                        onAction(.setAvatar(data))
+                                    }
+                                }
+                            }
+                            #endif
+                            if state.ownAvatar?.hasAvatar == true {
+                                KitButton(copy("settings.avatar.remove"), action: { onAction(.requestRemoveAvatar) }, kind: .destructive, size: .compact, enabled: !avatarWorking, loading: state.avatarBusy, tag: "settings-avatar-remove")
+                            }
+                        }
                     }
-                    if avatarWorking {
-                        ProgressView().controlSize(.small).accessibilityIdentifier("settings-avatar-progress")
-                    }
+                    .padding(theme.gap)
                 }
                 .confirmationDialog(
                     copy("settings.avatar.remove.confirm.title"),
@@ -239,7 +361,6 @@ public struct SettingsScreen: View {
                         }
                     }
                 }
-                Text(state.snapshot.networking == .live ? copy("settings.account.networkLive") : copy("settings.account.networkUnconfirmed")).foregroundStyle(theme.secondary)
                 if state.snapshot.needsNetworkingRecovery {
                     // A restored account: its content is here and it waits for its node. The recovery ceremony reconnects it.
                     group(copy("settings.account.networking"), [
@@ -257,49 +378,60 @@ public struct SettingsScreen: View {
                 ])
                 if state.codeChanged { KitTipBar(copy("settings.account.changeCode.done"), icon: "circle-check", tag: "settings-code-changed") }
             } else { KitButton(copy("settings.account.openOrCreate"), action: { onAction(.open(.onboarding)) }) }
-            Picker(copy("settings.privacy.retention.label"), selection: Binding(get: { state.retentionSeconds }, set: { onAction(.retention($0)) })) {
-                Text(copy("settings.privacy.retention.oneHour")).tag(Int64(3600)); Text(copy("settings.privacy.retention.oneDay")).tag(Int64(86400)); Text(copy("settings.privacy.retention.sevenDays")).tag(Int64(604800))
+            let retentionValues: [Int64] = [3600, 86400, 604800]
+            let retentionLabels = [copy("settings.privacy.retention.oneHour"), copy("settings.privacy.retention.oneDay"), copy("settings.privacy.retention.sevenDays")]
+            KitSectionCard(copy("settings.privacy.retention.label"), footer: copy("settings.privacy.retention.note")) {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    KitSegmented(
+                        labels: retentionLabels,
+                        selected: retentionValues.firstIndex(of: state.retentionSeconds) ?? 1,
+                        onSelect: { index in onAction(.retention(retentionValues[index])) },
+                        enabled: !state.busy && !state.unknownMutation && state.snapshot.accountID != nil,
+                        tag: "settings-retention-picker"
+                    )
+                    KitButton(copy("settings.privacy.retention.save"), action: { onAction(.saveRetention) }, kind: .secondary, enabled: !(state.busy || state.unknownMutation || state.snapshot.accountID == nil), tag: "settings-retention-save")
+                }
+                .padding(theme.gap)
             }
-            Button(copy("settings.privacy.retention.save")) { onAction(.saveRetention) }.disabled(state.busy || state.unknownMutation || state.snapshot.accountID == nil)
-            Text(copy("settings.privacy.retention.note")).rfFont(.caption)
         case .privacy:
             let automatic = state.snapshot.requestPolicy == "auto_accept"
-            Text(copy("settings.privacy.requests")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
-            Toggle(isOn: Binding(get: { automatic }, set: { onAction(.requestPolicy(autoAccept: $0)) })) {
-                VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
-                    Text(copy("settings.privacy.autoAccept"))
-                    if !automatic { Text(copy("settings.privacy.autoAccept.off")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary) }
-                }
+            KitSectionCard(copy("settings.privacy.requests")) {
+                switchRow(
+                    title: copy("settings.privacy.autoAccept"),
+                    subtitle: automatic ? nil : copy("settings.privacy.autoAccept.off"),
+                    checked: automatic,
+                    enabled: !(state.snapshot.requestPolicy == nil || state.busy || state.unknownMutation),
+                    tag: "settings-auto-accept",
+                    onToggle: { onAction(.requestPolicy(autoAccept: $0)) }
+                )
             }
-            .disabled(state.snapshot.requestPolicy == nil || state.busy || state.unknownMutation)
-            .accessibilityIdentifier("settings-auto-accept")
             let reachOpen = state.accountReach?.mode == .open
-            Text(copy("settings.privacy.openAccount.section")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
-            Toggle(isOn: Binding(get: { reachOpen }, set: { onAction(.setAccountReach(open: $0)) })) {
-                VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
-                    Text(copy("settings.privacy.openReach"))
-                    Text(copy(reachOpen ? "settings.privacy.openReach.on" : "settings.privacy.openReach.off"))
-                        .rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
-                }
+            KitSectionCard(copy("settings.privacy.openAccount.section")) {
+                switchRow(
+                    title: copy("settings.privacy.openReach"),
+                    subtitle: copy(reachOpen ? "settings.privacy.openReach.on" : "settings.privacy.openReach.off"),
+                    checked: reachOpen,
+                    enabled: !(state.accountReach == nil || state.accountReachBusy || state.busy || state.unknownMutation),
+                    tag: "settings-open-account",
+                    onToggle: { onAction(.setAccountReach(open: $0)) }
+                )
             }
-            .disabled(state.accountReach == nil || state.accountReachBusy || state.busy || state.unknownMutation)
-            .accessibilityIdentifier("settings-open-account")
             if state.accountReachFailure != nil {
-                Text(copy("settings.privacy.openReach.failed")).rfFont(.caption).foregroundStyle(theme.danger).padding(.horizontal, theme.gap)
+                KitTipBar(copy("settings.privacy.openReach.failed"), icon: "circle-alert", tag: "settings-open-account-failed")
             }
             let alwaysRelay = state.callAlwaysRelay ?? false
-            Text(copy("settings.privacy.calls.section")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
-            Toggle(isOn: Binding(get: { alwaysRelay }, set: { onAction(.setCallAlwaysRelay($0)) })) {
-                VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
-                    Text(copy("settings.privacy.alwaysRelay"))
-                    Text(copy("settings.privacy.alwaysRelay.description"))
-                        .rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
-                }
+            KitSectionCard(copy("settings.privacy.calls.section")) {
+                switchRow(
+                    title: copy("settings.privacy.alwaysRelay"),
+                    subtitle: copy("settings.privacy.alwaysRelay.description"),
+                    checked: alwaysRelay,
+                    enabled: !(state.callAlwaysRelay == nil || state.callAlwaysRelayBusy || state.busy || state.unknownMutation),
+                    tag: "settings-always-relay",
+                    onToggle: { onAction(.setCallAlwaysRelay($0)) }
+                )
             }
-            .disabled(state.callAlwaysRelay == nil || state.callAlwaysRelayBusy || state.busy || state.unknownMutation)
-            .accessibilityIdentifier("settings-always-relay")
             if state.callAlwaysRelayFailure != nil {
-                Text(copy("settings.privacy.alwaysRelay.failed")).rfFont(.caption).foregroundStyle(theme.danger).padding(.horizontal, theme.gap)
+                KitTipBar(copy("settings.privacy.alwaysRelay.failed"), icon: "circle-alert", tag: "settings-always-relay-failed")
             }
             group(copy("settings.privacy.username"), [
                 KitRow(copy("settings.privacy.username"), action: { onAction(.open(.username)) }, icon: "at-sign", value: state.username?.name.map { "@" + $0 }, tag: "settings-username"),
@@ -312,11 +444,37 @@ public struct SettingsScreen: View {
         case .username:
             usernameContent
         case .permissions:
-            Text(FeatureSettingsStrings.text("settings.connectedServices.explanation", locale: locale))
+            KitSectionCard {
+                VStack(spacing: theme.gap) {
+                    KitStatusHero(icon: "plug")
+                    Text(copy("settings.connectedServices.explanation")).foregroundStyle(theme.secondary).multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(theme.gap)
+            }
         case .about:
-            Text(FeatureSettingsStrings.text("common.appName", locale: locale)).rfFont(.page); Text(FeatureSettingsStrings.text("settings.about.license", locale: locale))
-            Text(FeatureSettingsStrings.text("settings.about.notificationPrivacy", locale: locale))
-            Text(FeatureSettingsStrings.format("settings.version", Self.appVersion, Self.appBuild, locale: locale)).rfFont(.caption).accessibilityIdentifier("about-version")
+            KitSectionCard {
+                VStack(alignment: .leading, spacing: theme.gap / 2) {
+                    Text(copy("common.appName")).rfFont(.page, weight: .semibold)
+                    Text(copy("settings.about.license")).rfFont(.caption).foregroundStyle(theme.secondary)
+                }
+                .padding(.horizontal, KitMetrics.gutter)
+                .padding(.vertical, KitMetrics.summaryGap)
+                Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
+                KitKeyValueRow(
+                    copy("settings.about.title"),
+                    value: FeatureSettingsStrings.format("settings.version", Self.appVersion, Self.appBuild, locale: locale),
+                    icon: "info",
+                    hairline: false,
+                    tag: "about-version"
+                )
+            }
+            KitSectionCard {
+                Text(copy("settings.about.notificationPrivacy"))
+                    .rfFont(.caption)
+                    .foregroundStyle(theme.secondary)
+                    .padding(theme.gap)
+            }
 #if RAMFLUX_CARD_GALLERY
             NavigationLink("Card gallery") { CardFixtureGalleryView() }.accessibilityIdentifier("about-card-gallery")
 #endif
@@ -371,56 +529,73 @@ public struct SettingsScreen: View {
         switch modal {
         case .appLockCode:
             // The code is typed into the secure form only; the page keeps no copy of it. Cancel is the only way out while the request is open.
-            Text(copy("settings.appLock.code.title")).rfFont(.page)
-            Text(copy(state.appLockTurningOff ? "settings.appLock.code.turnOff" : "settings.appLock.code.longer")).foregroundStyle(theme.secondary)
-            #if os(iOS)
-            RFSecureEntryForm(fields: [RFSecureEntryField(id: "passphrase", label: copy("settings.appLock.code.field"), kind: .accountCode)],
-                              submitLabel: copy(state.appLockTurningOff ? "settings.appLock.code.submit.turnOff" : "settings.appLock.code.submit.change"), enabled: state.codePrompt) {
-                onAction(.submitAccountCode(SensitiveSubmission(values: $0, accountCode: .existing)))
+            KitSectionCard {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    Text(copy(state.appLockTurningOff ? "settings.appLock.code.turnOff" : "settings.appLock.code.longer")).foregroundStyle(theme.secondary)
+                    #if os(iOS)
+                    RFSecureEntryForm(fields: [RFSecureEntryField(id: "passphrase", label: copy("settings.appLock.code.field"), kind: .accountCode)],
+                                      submitLabel: copy(state.appLockTurningOff ? "settings.appLock.code.submit.turnOff" : "settings.appLock.code.submit.change"), enabled: state.codePrompt) {
+                        onAction(.submitAccountCode(SensitiveSubmission(values: $0, accountCode: .existing)))
+                    }
+                    #endif
+                }
+                .padding(theme.gap)
             }
-            #endif
             if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
             KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelAccountCode) }, kind: .text, enabled: true, tag: "settings-app-lock-code-cancel")
         case .revoke(let device):
-            Text(FeatureSettingsStrings.text("settings.devices.revoke.title", locale: locale)).rfFont(.page); Text(deviceLabel(device)).rfFont(.body, weight: .semibold)
-            if let origin = device.webOrigin { Text(untrusted: origin).textSelection(.enabled) }
-            Text(FeatureSettingsStrings.text("settings.devices.revoke.fact", locale: locale))
+            KitSectionCard {
+                VStack(alignment: .leading, spacing: theme.gap / 2) {
+                    Text(deviceLabel(device)).rfFont(.body, weight: .semibold)
+                    if let origin = device.webOrigin { Text(untrusted: origin).rfFont(.caption).textSelection(.enabled) }
+                    Text(copy("settings.devices.revoke.fact")).foregroundStyle(theme.secondary)
+                }
+                .padding(theme.gap)
+            }
             RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.devices.revoke.summary", [.localized(deviceLabel(device))], locale: locale), enabled: !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, destructive: true, confirm: { onAction(.confirmRevoke(device.id)) }, cancel: { onAction(.dismissModal) }).id(device.id)
         case .changeCode:
-            Text(copy("settings.account.changeCode")).rfFont(.page)
-            Text(copy("settings.account.changeCode.body"))
-            #if os(iOS)
-            RFSecureEntryForm(fields: [RFSecureEntryField(id: "oldPassphrase", label: copy("settings.account.changeCode.current"), kind: .accountCode),
-                                       RFSecureEntryField(id: "passphrase", label: copy("settings.account.changeCode.new"), kind: .accountCode),
-                                       RFSecureEntryField(id: "passphraseRepeat", label: copy("settings.account.changeCode.repeat"), kind: .accountCode)],
-                              submitLabel: copy("settings.account.changeCode"), enabled: !state.busy) { onAction(.submitChangeCode(SensitiveSubmission(values: $0, accountCode: .new))) }
-            #endif
+            KitSectionCard {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    Text(copy("settings.account.changeCode.body")).foregroundStyle(theme.secondary)
+                    #if os(iOS)
+                    RFSecureEntryForm(fields: [RFSecureEntryField(id: "oldPassphrase", label: copy("settings.account.changeCode.current"), kind: .accountCode),
+                                               RFSecureEntryField(id: "passphrase", label: copy("settings.account.changeCode.new"), kind: .accountCode),
+                                               RFSecureEntryField(id: "passphraseRepeat", label: copy("settings.account.changeCode.repeat"), kind: .accountCode)],
+                                      submitLabel: copy("settings.account.changeCode"), enabled: !state.busy) { onAction(.submitChangeCode(SensitiveSubmission(values: $0, accountCode: .new))) }
+                    #endif
+                }
+                .padding(theme.gap)
+            }
             KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelChangeCode) }, kind: .text, enabled: !state.busy)
         case .claimUsername:
             if let claim = state.claim {
-                Text(copy("settings.username.claim.title")).rfFont(.page)
-                if claim.step == .name {
-                    KitTextField(
-                        value: Binding(get: { claim.name }, set: { onAction(.claimNameChanged($0)) }),
-                        label: copy("settings.username.claim.name"),
-                        placeholder: copy("settings.username.claim.name"),
-                        enabled: !state.busy,
-                        tag: "username-claim-name"
-                    )
-                    .rfAddressInput()
-                    .submitLabel(.continue)
-                    .onSubmit {
-                        if !state.busy && UsernameInput.name(claim.name) != nil {
-                            onAction(.continueClaimUsername)
+                KitSectionCard {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        if claim.step == .name {
+                            KitTextField(
+                                value: Binding(get: { claim.name }, set: { onAction(.claimNameChanged($0)) }),
+                                label: copy("settings.username.claim.name"),
+                                placeholder: copy("settings.username.claim.name"),
+                                enabled: !state.busy,
+                                tag: "username-claim-name"
+                            )
+                            .rfAddressInput()
+                            .submitLabel(.continue)
+                            .onSubmit {
+                                if !state.busy && UsernameInput.name(claim.name) != nil {
+                                    onAction(.continueClaimUsername)
+                                }
+                            }
+                            KitButton(copy("settings.username.claim.continue"), action: { onAction(.continueClaimUsername) }, kind: .primary, enabled: !state.busy && UsernameInput.name(claim.name) != nil, tag: "username-claim-continue")
+                        } else {
+                            Text(copy("settings.username.claim.phrase")).rfFont(.body, weight: .semibold)
+                            Text(copy("settings.username.claim.phraseNote")).foregroundStyle(theme.secondary)
+                            #if os(iOS)
+                            RFSecureEntryForm(fields: [RFSecureEntryField(id: "phrase", label: copy("settings.username.claim.phraseField"))], submitLabel: copy("settings.username.claim.submit"), enabled: !state.busy) { onAction(.submitClaimUsername(SensitiveSubmission(values: $0))) }
+                            #endif
                         }
                     }
-                    KitButton(copy("settings.username.claim.continue"), action: { onAction(.continueClaimUsername) }, kind: .primary, enabled: !state.busy && UsernameInput.name(claim.name) != nil, tag: "username-claim-continue")
-                } else {
-                    Text(copy("settings.username.claim.phrase")).rfFont(.body, weight: .semibold)
-                    Text(copy("settings.username.claim.phraseNote")).foregroundStyle(theme.secondary)
-                    #if os(iOS)
-                    RFSecureEntryForm(fields: [RFSecureEntryField(id: "phrase", label: copy("settings.username.claim.phraseField"))], submitLabel: copy("settings.username.claim.submit"), enabled: !state.busy) { onAction(.submitClaimUsername(SensitiveSubmission(values: $0))) }
-                    #endif
+                    .padding(theme.gap)
                 }
                 KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelClaimUsername) }, kind: .text, enabled: !state.busy, tag: "username-claim-cancel")
             }
@@ -428,19 +603,26 @@ public struct SettingsScreen: View {
             // Cancel is the default action; Sign out keeps the primary style (the account stays on this device). The account row
             // is the removal confirmation's (name or "Account", short id): with several accounts on the device it says which one.
             VStack(alignment: .leading, spacing: theme.gap) {
-                Text(copy("settings.account.signOut.confirm.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
-                if let account = state.snapshot.accountID {
-                    let displayName = (state.account?.displayName.isEmpty == false ? state.account?.displayName : nil) ?? state.snapshot.displayName ?? ""
-                    let record = AccountRecord(id: account, displayName: displayName, isLocked: state.account?.isLocked ?? false)
-                    KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-sign-out-account")
+                KitSectionCard {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        if let account = state.snapshot.accountID {
+                            let displayName = (state.account?.displayName.isEmpty == false ? state.account?.displayName : nil) ?? state.snapshot.displayName ?? ""
+                            let record = AccountRecord(id: account, displayName: displayName, isLocked: state.account?.isLocked ?? false)
+                            KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-sign-out-account")
+                        }
+                        Text(copy("settings.account.signOut.confirm.fact")).foregroundStyle(theme.secondary)
+                    }
+                    .padding(theme.gap)
                 }
-                Text(copy("settings.account.signOut.confirm.fact")).foregroundStyle(theme.secondary)
                 RFHostConfirmationActions(summary: copy("settings.account.signOut"), confirmLabel: copy("settings.account.signOut"), enabled: !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, grantsAuthority: true, confirmTag: "confirm-sign-out", cancelTag: "cancel-sign-out", confirm: { onAction(.signOut) }, cancel: { onAction(.dismissModal) })
             }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-sign-out-confirm")
         case .recoverNetworking:
             VStack(alignment: .leading, spacing: theme.gap) {
-                Text(copy("settings.networkingRecovery.confirm.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
-                Text(copy("settings.networkingRecovery.confirm.fact")).foregroundStyle(theme.secondary)
+                KitSectionCard {
+                    Text(copy("settings.networkingRecovery.confirm.fact"))
+                        .foregroundStyle(theme.secondary)
+                        .padding(theme.gap)
+                }
                 RFHostConfirmationActions(summary: copy("settings.account.recoverNetworking"), confirmLabel: copy("settings.account.recoverNetworking"), enabled: !state.busy, cancelEnabled: true,
                     confirmTag: "confirm-recover-networking", cancelTag: "cancel-recover-networking", confirm: { onAction(.confirmRecoverNetworking) }, cancel: { onAction(.dismissModal) })
             }.accessibilityElement(children: .contain).accessibilityIdentifier("settings-recover-networking-confirm")
@@ -448,11 +630,30 @@ public struct SettingsScreen: View {
             let displayName = (state.account?.displayName.isEmpty == false ? state.account?.displayName : nil) ?? state.snapshot.displayName ?? ""
             let record = AccountRecord(id: account, displayName: displayName, isLocked: state.account?.isLocked ?? false)
             // The same confirmation as on the lock page (title, account row, body, "I understand", Remove, Cancel focused).
-            Text(copy("settings.account.removeLocal.title")).rfFont(.page, weight: .semibold).accessibilityAddTraits(.isHeader)
-            KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-remove-account")
-            Text(copy("settings.account.removeLocal.fact")).foregroundStyle(theme.secondary)
-            Toggle(copy("settings.account.removeLocal.ack"), isOn: Binding(get: { state.removalAcknowledged }, set: { onAction(.acknowledgeRemoveLocal($0)) }))
-                .disabled(state.busy).accessibilityIdentifier("settings-remove-ack")
+            KitSectionCard {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-remove-account")
+                    Text(copy("settings.account.removeLocal.fact")).foregroundStyle(theme.secondary)
+                }
+                .padding(theme.gap)
+            }
+            KitSectionCard {
+                Button {
+                    if !state.busy { onAction(.acknowledgeRemoveLocal(!state.removalAcknowledged)) }
+                } label: {
+                    HStack(spacing: theme.gap) {
+                        KitCheckbox(checked: state.removalAcknowledged, onChecked: { onAction(.acknowledgeRemoveLocal($0)) }, enabled: !state.busy, label: copy("settings.account.removeLocal.ack"))
+                        Text(copy("settings.account.removeLocal.ack")).rfFont(.body).foregroundStyle(theme.text).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.horizontal, KitMetrics.gutter)
+                    .padding(.vertical, KitMetrics.summaryGap)
+                    .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(KitRowPressStyle())
+                .disabled(state.busy)
+                .accessibilityIdentifier("settings-remove-ack")
+            }
             RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.account.removeLocal.summary", [.untrusted(record.title(locale: locale))], locale: locale), confirmLabel: copy("settings.account.removeLocal.confirm"), enabled: state.removalAcknowledged && !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, destructive: true, confirm: { onAction(.confirmRemoveLocal) }, cancel: { onAction(.dismissModal) }).id(account)
         }
     }
@@ -460,28 +661,34 @@ public struct SettingsScreen: View {
     /// The Username page: the directory's status of this account's name. Claiming or changing it opens the claim sheet.
     @ViewBuilder private var usernameContent: some View {
         if state.snapshot.accountID == nil {
-            Text(copy("settings.username.noAccount")).foregroundStyle(theme.secondary)
+            KitTipBar(copy("settings.username.noAccount"), icon: "info", tag: "settings-username-no-account")
         } else if state.usernameLoading {
-            ProgressView(copy("settings.loading"))
+            RFLoadingView().frame(maxWidth: .infinity).padding(.vertical, theme.gap)
         } else {
-            switch state.username?.state {
-            case .committed?:
-                let handle = "@" + (state.username?.name ?? "")
-                Text(untrusted: handle).rfFont(.page).textSelection(.enabled)
-                copyButton(handle, tag: "settings-username-copy")
-                Text(copy("settings.username.committed")).foregroundStyle(theme.secondary)
-                KitButton(copy("settings.username.change"), action: { onAction(.startClaimUsername) }, kind: .secondary, enabled: !state.busy, tag: "settings-username-change")
-            case .pending?:
-                Text(copy("settings.username.pending")).foregroundStyle(theme.secondary)
-                KitButton(copy("settings.username.refresh"), action: { onAction(.refreshUsername) }, kind: .secondary, enabled: !state.busy, tag: "settings-username-refresh")
-            case .aborted?:
-                Text(copy("settings.username.aborted")).foregroundStyle(theme.danger)
-                KitButton(copy("settings.username.claim"), action: { onAction(.startClaimUsername) }, kind: .primary, enabled: !state.busy, tag: "settings-username-claim")
-            case .empty?, nil:
-                Text(copy("settings.username.none"))
-                KitButton(copy("settings.username.claim"), action: { onAction(.startClaimUsername) }, kind: .primary, enabled: !state.busy, tag: "settings-username-claim")
+            KitSectionCard(footer: copy("settings.username.note")) {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    switch state.username?.state {
+                    case .committed?:
+                        let handle = "@" + (state.username?.name ?? "")
+                        Text(untrusted: handle).rfFont(.page, weight: .semibold).textSelection(.enabled)
+                        Text(copy("settings.username.committed")).foregroundStyle(theme.secondary)
+                        HStack(spacing: theme.gap) {
+                            copyButton(handle, tag: "settings-username-copy")
+                            KitButton(copy("settings.username.change"), action: { onAction(.startClaimUsername) }, kind: .secondary, enabled: !state.busy, tag: "settings-username-change")
+                        }
+                    case .pending?:
+                        Text(copy("settings.username.pending")).foregroundStyle(theme.secondary)
+                        KitButton(copy("settings.username.refresh"), action: { onAction(.refreshUsername) }, kind: .secondary, enabled: !state.busy, tag: "settings-username-refresh")
+                    case .aborted?:
+                        Text(copy("settings.username.aborted")).foregroundStyle(theme.danger)
+                        KitButton(copy("settings.username.claim"), action: { onAction(.startClaimUsername) }, kind: .primary, enabled: !state.busy, tag: "settings-username-claim")
+                    case .empty?, nil:
+                        Text(copy("settings.username.none")).foregroundStyle(theme.secondary)
+                        KitButton(copy("settings.username.claim"), action: { onAction(.startClaimUsername) }, kind: .primary, enabled: !state.busy, tag: "settings-username-claim")
+                    }
+                }
+                .padding(theme.gap)
             }
-            Text(copy("settings.username.note")).rfFont(.caption).foregroundStyle(theme.secondary)
         }
     }
     private var appLockSummary: String? { state.appLock.map { copy($0.enabled ? "settings.appLock.on" : "settings.appLock.off") } }
@@ -489,12 +696,12 @@ public struct SettingsScreen: View {
     /// stays disabled until the core offers presence unlock.
     @ViewBuilder private var appLockContent: some View {
         if !state.accountOpen {
-            Text(copy("settings.appLock.noAccount")).foregroundStyle(theme.secondary)
+            KitTipBar(copy("settings.appLock.noAccount"), icon: "info", tag: "settings-app-lock-no-account")
         } else if let record = state.appLock {
             // The clock ticks once a second so the wait countdown and the weakening controls follow the monotonic deadline.
             TimelineView(.periodic(from: .now, by: 1)) { _ in appLockControls(record, now: ContinuousClock.now) }
         } else {
-            ProgressView(copy("settings.loading"))
+            RFLoadingView().frame(maxWidth: .infinity).padding(.vertical, theme.gap)
         }
     }
     /// Weakening (turning off, or a longer timeout) waits for the account-code wait to end and is never offered when
@@ -503,34 +710,63 @@ public struct SettingsScreen: View {
         let waiting = state.codeRetryDeadline.map { now < $0 } ?? false
         let weakeningBlocked = waiting || record.codeAttemptsExhausted
         let controlsDisabled = state.busy || state.unknownMutation || record.state == .unavailable
-        if record.state == .unavailable { Text(copy("settings.appLock.unavailable")).foregroundStyle(theme.danger) }
+        if record.state == .unavailable {
+            KitTipBar(copy("settings.appLock.unavailable"), icon: "circle-alert", tag: "settings-app-lock-unavailable")
+        }
         if record.codeAttemptsExhausted {
-            Text(copy("settings.appLock.code.exhausted")).foregroundStyle(theme.danger)
+            KitSecurityWarning(copy("settings.appLock.title"), body: copy("settings.appLock.code.exhausted"), tone: .danger, icon: "shield-alert")
             KitButton(copy("settings.appLock.code.restore"), action: { onAction(.open(.recoverAccount)) }, kind: .primary, enabled: !state.busy, tag: "settings-app-lock-restore")
         } else if let deadline = state.codeRetryDeadline, now < deadline {
-            Text(FeatureSettingsStrings.format("settings.appLock.code.wait", Self.countdown(deadline - now), locale: locale)).foregroundStyle(theme.secondary)
+            KitTipBar(FeatureSettingsStrings.format("settings.appLock.code.wait", Self.countdown(deadline - now), locale: locale), icon: "clock-3")
         }
-        Toggle(copy("settings.appLock.toggle"), isOn: Binding(get: { record.enabled }, set: { onAction(.configureAppLock(enabled: $0, timeoutMilliseconds: record.timeoutMilliseconds)) }))
-            .disabled(controlsDisabled || (record.enabled && weakeningBlocked))
+        KitSectionCard(footer: copy("settings.appLock.explanation")) {
+            switchRow(
+                title: copy("settings.appLock.toggle"),
+                subtitle: nil,
+                checked: record.enabled,
+                enabled: !(controlsDisabled || (record.enabled && weakeningBlocked)),
+                tag: "settings-app-lock-toggle",
+                onToggle: { onAction(.configureAppLock(enabled: $0, timeoutMilliseconds: record.timeoutMilliseconds)) }
+            )
+        }
         if record.enabled {
-            // A labelled row with the value trailing ("Lock after … Immediately").
-            LabeledContent(copy("settings.appLock.timeout")) {
-                Picker(copy("settings.appLock.timeout"), selection: Binding(get: { record.timeoutMilliseconds }, set: { onAction(.configureAppLock(enabled: true, timeoutMilliseconds: $0)) })) {
-                    ForEach(AppLockTimeout.allCases) { Text(appLockTimeoutLabel($0)).tag($0.rawValue) }
-                }.labelsHidden()
-            }.disabled(controlsDisabled)
+            KitSectionCard(copy("settings.appLock.timeout")) {
+                ForEach(AppLockTimeout.allCases) { timeout in
+                    KitRow(
+                        appLockTimeoutLabel(timeout),
+                        action: { onAction(.configureAppLock(enabled: true, timeoutMilliseconds: timeout.rawValue)) },
+                        trailing: record.timeoutMilliseconds == timeout.rawValue ? .check : .none,
+                        enabled: !controlsDisabled,
+                        tag: "settings-app-lock-timeout-\(timeout.rawValue)"
+                    )
+                }
+            }
         }
-            Text(copy("settings.appLock.explanation")).rfFont(.caption).foregroundStyle(theme.secondary)
-            // The one manual lock (one lock concept): it engages the app lock, so it works only while the app lock is on and
-            // says why when it is off.
-            group(copy("settings.appLock.lockNow.section"), [
-                KitRow(copy("settings.appLock.lockNow"), action: { onAction(.lock) }, icon: "lock",
-                       value: copy(record.enabled ? "settings.appLock.lockNow.detail" : "settings.appLock.lockNow.off"), trailing: .none,
-                       enabled: record.enabled && !controlsDisabled, tag: "settings-app-lock-lock-now"),
-            ])
-            group(copy("settings.appLock.biometric.section"), [
-                KitRow(copy("settings.appLock.biometric"), icon: "scan-face", value: copy("settings.appLock.biometric.detail"), trailing: .none, enabled: false, tag: "settings-app-lock-biometric"),
-            ])
+        // The one manual lock (one lock concept): it engages the app lock, so it works only while the app lock is on and
+        // says why when it is off.
+        group(copy("settings.appLock.lockNow.section"), [
+            KitRow(copy("settings.appLock.lockNow"), action: { onAction(.lock) }, icon: "lock",
+                   value: copy(record.enabled ? "settings.appLock.lockNow.detail" : "settings.appLock.lockNow.off"), trailing: .none,
+                   enabled: record.enabled && !controlsDisabled, tag: "settings-app-lock-lock-now"),
+        ])
+        group(copy("settings.appLock.biometric.section"), [
+            KitRow(copy("settings.appLock.biometric"), icon: "scan-face", value: copy("settings.appLock.biometric.detail"), trailing: .none, enabled: false, tag: "settings-app-lock-biometric"),
+        ])
+    }
+    private func switchRow(title: String, subtitle: String?, checked: Bool, enabled: Bool, tag: String, onToggle: @escaping (Bool) -> Void) -> some View {
+        HStack(spacing: theme.gap) {
+            VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                Text(title).rfFont(.size(theme.size_mobile_body)).foregroundStyle(theme.text)
+                if let subtitle, !subtitle.isEmpty {
+                    Text(subtitle).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            KitSwitch(checked: checked, onChecked: onToggle, enabled: enabled, label: title, tag: tag)
+        }
+        .padding(.horizontal, KitMetrics.gutter)
+        .padding(.vertical, KitMetrics.summaryGap)
+        .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
     }
     /// The remaining wait as `m:ss`, rounded up so the last second still shows.
     private static func countdown(_ remaining: Duration) -> String {
@@ -597,4 +833,19 @@ public struct SettingsScreen: View {
         KitRow(title, action: { onAction(.open(route)) }, value: subtitle.isEmpty ? nil : subtitle, tag: id)
     }
     private func label(_ route: AppRoute) -> String { switch route { case .account: FeatureSettingsStrings.text("settings.account.title", locale: locale); case .devices: FeatureSettingsStrings.text("settings.devices.title", locale: locale); case .nodes: FeatureSettingsStrings.text("settings.nodes.title", locale: locale); case .appearance: FeatureSettingsStrings.text("settings.appearance.title", locale: locale); case .privacy: FeatureSettingsStrings.text("settings.privacy.title", locale: locale); case .appLock: FeatureSettingsStrings.text("settings.appLock.title", locale: locale); case .backup: FeatureSettingsStrings.text("settings.backup.title", locale: locale); case .systemPermissions: FeatureSettingsStrings.text("settings.systemPermissions", locale: locale); case .delivery: FeatureSettingsStrings.text("settings.delivery", locale: locale); case .permissions: FeatureSettingsStrings.text("settings.connectedServices.title", locale: locale); default: FeatureSettingsStrings.text("settings.about.title", locale: locale) } }
+}
+
+private struct SettingsAvatarChangeLabel: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.rfTheme) private var theme
+    var body: some View {
+        HStack(spacing: 6) {
+            KitIcon(name: "camera", size: KitMetrics.glyph16, tint: theme.text)
+            Text(FeatureSettingsStrings.text("settings.avatar.change", locale: locale)).rfFont(.caption, weight: .medium).foregroundStyle(theme.text)
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 36)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_button))
+        .overlay { RoundedRectangle(cornerRadius: theme.radius_button).strokeBorder(theme.line, lineWidth: KitMetrics.hairline) }
+    }
 }

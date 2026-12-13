@@ -21,19 +21,36 @@ public struct PairingScreen: View {
                 content
                 if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
             }.padding(.horizontal, theme.gap).padding(.vertical, theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
+            .scrollDismissesKeyboard(.interactively)
             actions.padding(theme.gap).frame(maxWidth: theme.column_max)
         } }
         .privacySensitive().rfHidesNavigationBar()
         .overlay { if state.covered, case .invitation = state.step { cover } }
         .sheet(isPresented: Binding(get: { state.confirmingApproval }, set: { if !$0 { onAction(.cancelApprove) } })) {
             if case .review(let progress) = state.step {
-                RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-                    Text(copy("pairing.approve.confirm.title")).rfFont(.page)
-                    facts(progress)
-                    RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("pairing.approve.confirm.summary", [.untrusted(progress.peerName ?? ""), .identifier(progress.peerDeviceID ?? "")], locale: locale),
-                                              confirmLabel: copy("pairing.approve.confirm.action"), enabled: !state.busy, cancelEnabled: !state.busy, grantsAuthority: true,
-                                              confirm: { onAction(.confirmApprove) }, cancel: { onAction(.cancelApprove) }).id(progress.proposalHash ?? "")
-                }.padding(theme.gap) } }.interactiveDismissDisabled(state.busy)
+                RFPage {
+                    VStack(spacing: 0) {
+                        KitPageHeader(
+                            copy("pairing.approve.confirm.title"),
+                            actionLabel: copy("pairing.cancel"),
+                            onAction: { onAction(.cancelApprove) },
+                            tag: "pairing-approve-header"
+                        )
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: theme.gap) {
+                                facts(progress)
+                                RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("pairing.approve.confirm.summary", [.untrusted(progress.peerName ?? ""), .identifier(progress.peerDeviceID ?? "")], locale: locale),
+                                                          confirmLabel: copy("pairing.approve.confirm.action"), enabled: !state.busy, cancelEnabled: !state.busy, grantsAuthority: true,
+                                                          confirm: { onAction(.confirmApprove) }, cancel: { onAction(.cancelApprove) }).id(progress.proposalHash ?? "")
+                            }
+                            .padding(theme.gap)
+                            .frame(maxWidth: theme.column_max, alignment: .leading)
+                            .frame(maxWidth: .infinity)
+                        }
+                        .scrollDismissesKeyboard(.interactively)
+                    }
+                }
+                .interactiveDismissDisabled(state.busy)
             }
         }
     }
@@ -108,24 +125,26 @@ public struct PairingScreen: View {
     }
     /// The joining device's facts: its name is peer-controlled text, its id a compared identifier.
     private func facts(_ progress: PairingProgress) -> some View {
-        VStack(alignment: .leading, spacing: theme.gap / 2) {
-            if let name = progress.peerName {
-                Text(copy("pairing.facts.name")).rfFont(.caption).foregroundStyle(theme.secondary)
-                Text(untrusted: name).rfFont(.body, weight: .semibold)
+        KitSectionCard {
+            VStack(alignment: .leading, spacing: theme.gap / 2) {
+                if let name = progress.peerName {
+                    Text(copy("pairing.facts.name")).rfFont(.caption).foregroundStyle(theme.secondary)
+                    Text(untrusted: name).rfFont(.body, weight: .semibold)
+                }
+                if let device = progress.peerDeviceID {
+                    Text(copy("pairing.facts.device")).rfFont(.caption).foregroundStyle(theme.secondary)
+                    KitIdentifierText(device, tag: "pairing-device-id")
+                }
+                Text(copy("pairing.facts.rights")).rfFont(.caption).foregroundStyle(theme.secondary)
+                ForEach(progress.capabilities, id: \.self) { Text(copy(Self.capabilityKey($0))) }
+                if progress.leaseExpiresAt > progress.leaseNotBefore {
+                    Text(FeatureSettingsStrings.format("pairing.facts.lease", progress.leaseExpiresAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)), locale: locale))
+                        .rfFont(.caption).foregroundStyle(theme.secondary)
+                }
             }
-            if let device = progress.peerDeviceID {
-                Text(copy("pairing.facts.device")).rfFont(.caption).foregroundStyle(theme.secondary)
-                KitIdentifierText(device, tag: "pairing-device-id")
-            }
-            Text(copy("pairing.facts.rights")).rfFont(.caption).foregroundStyle(theme.secondary)
-            ForEach(progress.capabilities, id: \.self) { Text(copy(Self.capabilityKey($0))) }
-            if progress.leaseExpiresAt > progress.leaseNotBefore {
-                Text(FeatureSettingsStrings.format("pairing.facts.lease", progress.leaseExpiresAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)), locale: locale))
-                    .rfFont(.caption).foregroundStyle(theme.secondary)
-            }
+            .padding(theme.gap)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(theme.gap).frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
     }
     private func sasSymbolsGrid(_ indices: [Int]) -> some View {
         let entries = indices.compactMap { PairingSymbols.entry($0) }

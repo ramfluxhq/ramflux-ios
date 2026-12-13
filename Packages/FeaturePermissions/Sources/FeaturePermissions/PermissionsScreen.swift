@@ -15,20 +15,31 @@ public struct PermissionsScreen: View {
         RFPage { VStack(spacing: 0) {
             KitPageHeader(copy("title"), onBack: { dismiss() }, tag: "permissions-header")
             ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-                Text(copy("intro")).rfFont(.caption)
-                ForEach(DevicePermission.allCases) { permission in
-                    VStack(alignment: .leading, spacing: theme.gap / 2) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(copy(permission.rawValue)).rfFont(.body, weight: .semibold)
-                            Spacer()
-                            Text(copy("status." + state.snapshot[permission].rawValue)).rfFont(.caption)
+                Text(copy("intro")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
+                KitSectionCard {
+                    let all = Array(DevicePermission.allCases.enumerated())
+                    ForEach(all, id: \.element.id) { index, permission in
+                        VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                            HStack(alignment: .firstTextBaseline, spacing: theme.gap) {
+                                Text(copy(permission.rawValue)).rfFont(.size(theme.size_mobile_body), weight: .medium).foregroundStyle(theme.text)
+                                Spacer(minLength: 0)
+                                Text(copy("status." + state.snapshot[permission].rawValue)).rfFont(.caption).foregroundStyle(theme.secondary)
+                            }
+                            Text(copy(permission.rawValue + ".detail")).rfFont(.caption).foregroundStyle(theme.secondary)
                         }
-                        Text(copy(permission.rawValue + ".detail")).rfFont(.caption).foregroundStyle(theme.secondary)
-                    }.padding(theme.gap).background(theme.surface_white, in: .rect(cornerRadius: theme.radius_card))
+                        .padding(.horizontal, KitMetrics.gutter)
+                        .padding(.vertical, KitMetrics.summaryGap)
+                        .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
+                        .overlay(alignment: .bottom) {
+                            if index < all.count - 1 {
+                                Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
+                            }
+                        }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("permission-status-" + permission.rawValue)
+                    }
                 }
-                if state.busy { ProgressView(copy("loading")) }
+                if state.busy { KitTipBar(copy("loading"), icon: "loader-circle", loading: true, tag: "permissions-loading") }
                 if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
                 KitButton(copy("openSettings"), action: { onAction(.openSettings) }, kind: .secondary, enabled: !state.busy, tag: "permissions-open-settings")
             }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }

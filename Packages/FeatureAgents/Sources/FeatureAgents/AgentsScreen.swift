@@ -22,18 +22,39 @@ public struct AgentsScreen: View {
         }
         .rfHidesNavigationBar()
         .privacySensitive()
-        .confirmationDialog(copy(state.confirmingDelete ? "remove" : "edit"), isPresented: Binding(get: { state.confirmingDelete || state.confirmingEdit }, set: { if !$0 { onAction(.cancelConfirmation) } }), titleVisibility: .visible) {
-            if state.confirmingDelete { Button(copy("remove"), role: .destructive) { onAction(.confirmDelete) } }
-            if state.confirmingEdit { Button(copy("save")) { onAction(.confirmSave) } }
-            Button(copy("cancel"), role: .cancel) { onAction(.cancelConfirmation) }
-        } message: { Text(copy(state.confirmingDelete ? "remove.confirm" : "edit.confirm")) }
+        .sheet(isPresented: Binding(get: { state.confirmingDelete || state.confirmingEdit }, set: { if !$0 { onAction(.cancelConfirmation) } })) {
+            RFPage {
+                VStack(spacing: 0) {
+                    KitPageHeader(copy(state.confirmingDelete ? "remove" : "edit"), tag: "agent-confirm-header")
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: theme.gap) {
+                            KitSectionCard {
+                                Text(copy(state.confirmingDelete ? "remove.confirm" : "edit.confirm"))
+                                    .foregroundStyle(theme.secondary)
+                                    .padding(theme.gap)
+                            }
+                            if state.confirmingDelete {
+                                KitButton(copy("remove"), action: { onAction(.confirmDelete) }, kind: .destructive, enabled: !state.busy, loading: state.busy, tag: "agent-confirm-remove")
+                            }
+                            if state.confirmingEdit {
+                                KitButton(copy("save"), action: { onAction(.confirmSave) }, kind: .primary, enabled: !state.busy, loading: state.busy, tag: "agent-confirm-save")
+                            }
+                            KitButton(copy("cancel"), action: { onAction(.cancelConfirmation) }, kind: .secondary, enabled: !state.busy, tag: "agent-confirm-cancel")
+                        }
+                        .padding(theme.gap)
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
+        }
     }
     private var directory: some View {
         VStack(spacing: 0) {
             KitPageHeader(AppTab.agents.title(locale: locale), large: true, tag: "agents-header")
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: theme.gap) {
-                    if state.loading { ProgressView(copy("loading")).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, theme.gap) }
+                    if state.loading && state.entries.isEmpty { RFLoadingView().frame(maxWidth: .infinity).padding(.vertical, theme.gap) }
                     if let failure = state.failure {
                         RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) { onAction(.retry) }
                             .padding(.horizontal, theme.gap)
@@ -45,7 +66,7 @@ public struct AgentsScreen: View {
                         if state.entries.isEmpty {
                             searchMiss.padding(.horizontal, theme.gap)
                         } else {
-                            LazyVStack(spacing: 10) {
+                            KitSectionCard {
                                 ForEach(state.entries) { entry in
                                     KitConversationRow(entry.name, preview: entry.detail, time: "", tag: "agent-" + entry.id, action: { onAction(.mode(.profile(entry.id))) }) {
                                         KitAvatar("", size: 44, kind: .agent, icon: entry.icon, tag: entry.id + "-avatar")
@@ -54,8 +75,9 @@ public struct AgentsScreen: View {
                                     .onAppear { if entry.id == state.entries.last?.id && state.canLoadMore { onAction(.loadMore) } }
                                 }
                             }
-                            if state.loadingMore { ProgressView(copy("loadingMore")).padding(.horizontal, theme.gap) }
-                            Text(copy("directory.note")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap).padding(.top, 12)
+                            .padding(.horizontal, theme.gap)
+                            if state.loadingMore { KitSpinner(size: KitMetrics.iconAction, tint: theme.secondary).frame(maxWidth: .infinity).padding(theme.gap) }
+                            Text(copy("directory.note")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap).padding(.top, 4)
                         }
                     } else if state.failure == nil && !state.loading {
                         KitTipBar(copy("desktop"), icon: "info", tag: "agents-desktop").padding(.horizontal, theme.gap)
@@ -74,69 +96,92 @@ public struct AgentsScreen: View {
             KitPageHeader(copy(editing ? "edit" : "profile"), onBack: { onAction(.mode(editing ? .profile(id) : .directory)) }, tag: "agent-header")
             ScrollView {
                 VStack(alignment: .leading, spacing: theme.gap) {
-                    if state.loading { ProgressView(copy("loading")) }
-                if let agent = state.selected, agent.id == id {
-                    if editing {
-                        KitTextField(value: Binding(get: { state.draft.name }, set: { onAction(.draftName($0)) }), label: copy("name"), tag: "agent-name")
-                        KitTextField(value: Binding(get: { state.draft.responsibility }, set: { onAction(.draftResponsibility($0)) }), label: copy("goal"), tag: "agent-responsibility")
-                        KitButton(copy("save"), action: { onAction(.save) }, enabled: !state.busy, loading: state.busy, tag: "agent-save")
-                    } else {
-                        HStack(spacing: 12) {
-                            KitAvatar("", size: 52, kind: .agent, icon: KitAgentIcon.name(agent.persona.avatar), tag: "agent-avatar")
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(untrusted: agent.persona.name.isEmpty ? agent.id : agent.persona.name).rfFont(.page)
-                                KitIdentifierText(agent.id, color: theme.secondary, tag: "agent-anchor").textSelection(.enabled)
+                    if state.loading && state.selected == nil { RFLoadingView().frame(maxWidth: .infinity).padding(.vertical, theme.gap) }
+                    if let agent = state.selected, agent.id == id {
+                        if editing {
+                            KitSectionCard {
+                                VStack(alignment: .leading, spacing: theme.gap) {
+                                    KitTextField(value: Binding(get: { state.draft.name }, set: { onAction(.draftName($0)) }), label: copy("name"), tag: "agent-name")
+                                    KitTextField(value: Binding(get: { state.draft.responsibility }, set: { onAction(.draftResponsibility($0)) }), label: copy("goal"), tag: "agent-responsibility")
+                                    KitButton(copy("save"), action: { onAction(.save) }, enabled: !state.busy, loading: state.busy, tag: "agent-save")
+                                }
+                                .padding(theme.gap)
                             }
+                        } else {
+                            KitSectionCard {
+                                VStack(alignment: .leading, spacing: theme.gap) {
+                                    HStack(spacing: 12) {
+                                        KitAvatar("", size: 52, kind: .agent, icon: KitAgentIcon.name(agent.persona.avatar), tag: "agent-avatar")
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(untrusted: agent.persona.name.isEmpty ? agent.id : agent.persona.name).rfFont(.page, weight: .semibold)
+                                            KitIdentifierText(agent.id, color: theme.secondary, tag: "agent-anchor").textSelection(.enabled)
+                                        }
+                                    }
+                                    if !agent.persona.responsibility.isEmpty {
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(copy("goal")).rfFont(.caption).foregroundStyle(theme.secondary)
+                                            Text(untrusted: agent.persona.responsibility, kind: .messageBody)
+                                        }
+                                    }
+                                    HStack(spacing: theme.gap) {
+                                        KitButton(copy("message"), action: { onAction(.chat(agent.id)) }, enabled: !state.loading, tag: "agent-chat")
+                                        KitButton(copy("edit"), action: { onAction(.mode(.edit(agent.id))) }, kind: .secondary, enabled: !state.busy, tag: "agent-edit")
+                                    }
+                                }
+                                .padding(theme.gap)
+                            }
+                            KitSectionCard(copy("access")) {
+                                KitKeyValueRow(copy("access.dm"), value: AppDataStrings.status(agent.access.dm, locale: locale), tag: "agent-access-dm")
+                                KitKeyValueRow(copy("access.groups"), value: AppDataStrings.status(agent.access.groupInviters, locale: locale), hairline: false, tag: "agent-access-groups")
+                            }
+                            KitButton(copy("remove"), action: { onAction(.delete) }, kind: .destructive, enabled: !state.busy, tag: "agent-remove")
                         }
-                        if !agent.persona.responsibility.isEmpty {
-                            Text(copy("goal")).rfFont(.caption).foregroundStyle(theme.secondary)
-                            Text(untrusted: agent.persona.responsibility, kind: .messageBody)
-                        }
-                        KitButton(copy("message"), action: { onAction(.chat(agent.id)) }, enabled: !state.loading, tag: "agent-chat")
-                        KitButton(copy("edit"), action: { onAction(.mode(.edit(agent.id))) }, kind: .secondary, enabled: !state.busy, tag: "agent-edit")
-                        Text(copy("access")).rfFont(.body, weight: .semibold)
-                        KitRow(copy("access.dm"), value: AppDataStrings.status(agent.access.dm, locale: locale), trailing: .none, tag: "agent-access-dm")
-                        KitRow(copy("access.groups"), value: AppDataStrings.status(agent.access.groupInviters, locale: locale), trailing: .none, tag: "agent-access-groups")
-                        KitButton(copy("remove"), action: { onAction(.delete) }, kind: .destructive, enabled: !state.busy, tag: "agent-remove")
                     }
+                    if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
                 }
-                if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+                .padding(theme.gap)
+                .frame(maxWidth: theme.column_max, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .padding(theme.gap)
-            .frame(maxWidth: theme.column_max, alignment: .leading)
-            .frame(maxWidth: .infinity)
-        }
-        .scrollDismissesKeyboard(.interactively)
+            .scrollDismissesKeyboard(.interactively)
         }
     }
     private func creationCard(_ creation: AgentCreationRequest) -> some View {
-        VStack(alignment: .leading, spacing: theme.gap) {
-            Text(copy("creation.title")).rfFont(.body, weight: .semibold)
-            Text(copy("creation.message")).rfFont(.caption).foregroundStyle(theme.secondary)
-            KitIdentifierText(creation.id, color: theme.secondary, tag: "agent-creation-id")
+        KitSectionCard(copy("creation.title")) {
+            VStack(alignment: .leading, spacing: theme.gap) {
+                Text(copy("creation.message")).rfFont(.caption).foregroundStyle(theme.secondary)
+                KitIdentifierText(creation.id, color: theme.secondary, tag: "agent-creation-id")
+            }
+            .padding(.horizontal, KitMetrics.gutter)
+            .padding(.vertical, KitMetrics.summaryGap)
             if let expires = creation.expiresAt {
-                LabeledContent(copy("creation.expires"), value: Date(timeIntervalSince1970: TimeInterval(expires > 100_000_000_000 ? expires / 1000 : expires)).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale)))
+                Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
+                KitKeyValueRow(
+                    copy("creation.expires"),
+                    value: Date(timeIntervalSince1970: TimeInterval(expires > 100_000_000_000 ? expires / 1000 : expires)).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)),
+                    hairline: false
+                )
             }
-            if state.busy {
-                ProgressView(copy("creation.submitting"))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: theme.gap) {
+                if state.busy {
+                    KitTipBar(copy("creation.submitting"), icon: "loader-circle", loading: true)
+                }
+                RFHostConfirmationActions(
+                    summary: copy("creation.confirm.summary"),
+                    confirmLabel: copy("creation.approve"),
+                    cancelLabel: copy("creation.decline"),
+                    enabled: !state.busy && !creation.requestHash.isEmpty,
+                    cancelEnabled: !state.busy && !creation.requestHash.isEmpty,
+                    grantsAuthority: true,
+                    confirmTag: "agent-creation-approve-hit",
+                    cancelTag: "agent-creation-decline-hit",
+                    confirm: { onAction(.decideCreation(approved: true)) },
+                    cancel: { onAction(.decideCreation(approved: false)) }
+                )
+                .id(creation.id + ":" + creation.requestHash)
             }
-            RFHostConfirmationActions(
-                summary: copy("creation.confirm.summary"),
-                confirmLabel: copy("creation.approve"),
-                cancelLabel: copy("creation.decline"),
-                enabled: !state.busy && !creation.requestHash.isEmpty,
-                cancelEnabled: !state.busy && !creation.requestHash.isEmpty,
-                grantsAuthority: true,
-                confirmTag: "agent-creation-approve-hit",
-                cancelTag: "agent-creation-decline-hit",
-                confirm: { onAction(.decideCreation(approved: true)) },
-                cancel: { onAction(.decideCreation(approved: false)) }
-            )
-            .id(creation.id + ":" + creation.requestHash)
+            .padding(theme.gap)
         }
-        .padding(theme.gap)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_card))
     }
     private var noAgents: some View {
         VStack(alignment: .leading, spacing: theme.gap) {

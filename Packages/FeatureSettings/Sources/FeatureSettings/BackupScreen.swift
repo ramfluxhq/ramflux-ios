@@ -30,11 +30,28 @@ public struct BackupScreen: View {
                 if case .success = result { onAction(.exportFinished(true)) } else { onAction(.exportFinished(false)) }
             }
             .sheet(isPresented: Binding(get: { sheetVisible }, set: { if !$0 { onAction(.back) } })) {
-                NavigationStack { RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-                    sheet
-                    if state.busy { ProgressView(copy("settings.busy")) }
-                    if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-                }.padding(theme.gap) } } }.interactiveDismissDisabled(state.busy)
+                RFPage {
+                    VStack(spacing: 0) {
+                        KitPageHeader(
+                            sheetTitle,
+                            actionLabel: copy("settings.account.changeCode.cancel"),
+                            onAction: { onAction(.back) },
+                            tag: "backup-sheet-header"
+                        )
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: theme.gap) {
+                                sheet
+                                if state.busy { KitTipBar(copy("settings.busy"), icon: "loader-circle", loading: true) }
+                                if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+                            }
+                            .padding(theme.gap)
+                            .frame(maxWidth: theme.column_max, alignment: .leading)
+                            .frame(maxWidth: .infinity)
+                        }
+                        .scrollDismissesKeyboard(.interactively)
+                    }
+                }
+                .interactiveDismissDisabled(state.busy)
             }
             .confirmationDialog(
                 copy("settings.backup.delete.confirm.title"),
@@ -53,46 +70,82 @@ public struct BackupScreen: View {
     private var sheetVisible: Bool {
         switch state.step { case .createPassphrase, .importPassphrase, .installCode, .confirmMerge: true; case .overview, .restored: false }
     }
+    private var sheetTitle: String {
+        switch state.step {
+        case .createPassphrase: copy("settings.backup.passphrase.title")
+        case .importPassphrase: copy("settings.backup.verify.title")
+        case .installCode: copy("settings.backup.install.code.title")
+        case .confirmMerge: copy("settings.backup.install.merge.title")
+        case .overview, .restored: copy("settings.backup.title")
+        }
+    }
     @ViewBuilder private var overview: some View {
         if !state.attended { KitTipBar(copy("settings.backup.connecting"), icon: "info", loading: true, tag: "backup-connecting") }
         if state.account != nil && !state.restoreOnly {
-            section(copy("settings.backup.create.title"), body: copy("settings.backup.create.body"))
-            KitButton(copy("settings.backup.create.action"), action: { onAction(.startCreate) }, enabled: state.attended && !state.busy, tag: "backup-create")
+            KitSectionCard(copy("settings.backup.create.title")) {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    Text(copy("settings.backup.create.body")).foregroundStyle(theme.secondary)
+                    KitButton(copy("settings.backup.create.action"), action: { onAction(.startCreate) }, enabled: state.attended && !state.busy, tag: "backup-create")
+                }
+                .padding(theme.gap)
+            }
         }
-        section(copy("settings.backup.restore.title"), body: copy((state.account == nil || state.restoreOnly) ? "settings.backup.restore.newInstall" : "settings.backup.restore.body"))
-        Text(copy("settings.backup.restore.limit")).rfFont(.caption).foregroundStyle(theme.secondary)
-        KitButton(copy("settings.backup.restore.action"), action: { onAction(.selectImport) }, kind: .secondary, enabled: !state.busy, tag: "backup-import")
+        KitSectionCard(copy("settings.backup.restore.title"), footer: copy("settings.backup.restore.limit")) {
+            VStack(alignment: .leading, spacing: theme.gap) {
+                Text(copy((state.account == nil || state.restoreOnly) ? "settings.backup.restore.newInstall" : "settings.backup.restore.body")).foregroundStyle(theme.secondary)
+                KitButton(copy("settings.backup.restore.action"), action: { onAction(.selectImport) }, kind: .secondary, enabled: !state.busy, tag: "backup-import")
+            }
+            .padding(theme.gap)
+        }
         if let failure = state.failure, !sheetVisible { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-        Text(copy("settings.backup.jobs.title")).rfFont(.body, weight: .semibold)
         if state.window.isEmpty {
-            if state.loading { ProgressView(copy("settings.loading")) } else { Text(copy("settings.backup.jobs.empty")).foregroundStyle(theme.secondary) }
+            KitSectionCard(copy("settings.backup.jobs.title")) {
+                if state.loading {
+                    RFLoadingView().frame(maxWidth: .infinity).padding(theme.gap)
+                } else {
+                    Text(copy("settings.backup.jobs.empty")).foregroundStyle(theme.secondary).padding(theme.gap)
+                }
+            }
+        } else {
+            Text(copy("settings.backup.jobs.title")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
+            ForEach(state.window.rows) { job in jobRow(job).onAppear { if job.id == state.window.rows.last?.id { onAction(.loadMore) } } }
         }
-        ForEach(state.window.rows) { job in jobRow(job).onAppear { if job.id == state.window.rows.last?.id { onAction(.loadMore) } } }
-    }
-    private func section(_ title: String, body: String) -> some View {
-        VStack(alignment: .leading, spacing: theme.gap / 2) { Text(title).rfFont(.body, weight: .semibold); Text(body).foregroundStyle(theme.secondary) }
     }
     @ViewBuilder private func jobRow(_ job: BackupRecord) -> some View {
-        VStack(alignment: .leading, spacing: theme.gap / 2) {
-            KitRow(FeatureSettingsStrings.format("settings.backup.job.title", copy(job.kind == "backup" ? "settings.backup.kind.backup" : "settings.backup.kind.restore"), copy(Self.stateKey(job.state)), locale: locale),
-                   value: detail(job), trailing: .none, tag: "backup-job-" + job.id)
-            if job.isRunning, let fraction = fraction(job) { ProgressView(value: fraction) }
-            if job.installOutcomeUnknown && job.state == "verified" {
-                // Rule 7: the installation may have started. It is never offered again; wait for the job list, or discard the
-                // job and verify the backup again.
-                HStack(spacing: theme.gap) {
-                    KitButton(copy("settings.backup.action.wait"), action: { onAction(.waitForInstall) }, kind: .secondary, size: .compact, enabled: !state.busy, tag: "backup-wait-" + job.id)
-                    KitButton(copy("settings.backup.action.discardVerify"), action: { onAction(.discardAndVerify(job.id)) }, kind: .text, size: .compact, enabled: state.attended && !state.busy, tag: "backup-discard-verify-" + job.id)
+        KitSectionCard {
+            VStack(alignment: .leading, spacing: theme.gap / 2) {
+                KitRow(FeatureSettingsStrings.format("settings.backup.job.title", copy(job.kind == "backup" ? "settings.backup.kind.backup" : "settings.backup.kind.restore"), copy(Self.stateKey(job.state)), locale: locale),
+                       icon: "database-backup",
+                       value: detail(job), trailing: .none, tag: "backup-job-" + job.id)
+                if job.isRunning, let fraction = fraction(job) {
+                    ProgressView(value: fraction).padding(.horizontal, KitMetrics.gutter)
                 }
-            } else { HStack(spacing: theme.gap) {
-                if job.isRunning || job.state == "verified" { KitButton(copy("settings.backup.action.cancel"), action: { onAction(.cancelJob(job.id)) }, kind: .text, size: .compact, enabled: state.attended && !state.busy) }
-                if job.state == "verified" { KitButton(copy("settings.backup.action.install"), action: { onAction(.requestInstall(job.id)) }, size: .compact, enabled: state.attended && !state.busy) }
-                if job.shareURL != nil { KitButton(copy("settings.backup.action.save"), action: { onAction(.export(job.id)) }, kind: .secondary, size: .compact) }
-                if job.kind == "backup" && job.failure?.code == "attachments_unavailable" && state.account != nil && !state.restoreOnly {
-                    KitButton(copy("settings.backup.action.allowMissing"), action: { onAction(.retryAllowingMissing) }, kind: .secondary, size: .compact, enabled: state.attended && !state.busy)
+                if job.installOutcomeUnknown && job.state == "verified" {
+                    // Rule 7: the installation may have started. It is never offered again; wait for the job list, or discard the
+                    // job and verify the backup again.
+                    HStack(spacing: theme.gap) {
+                        KitButton(copy("settings.backup.action.wait"), action: { onAction(.waitForInstall) }, kind: .secondary, size: .compact, enabled: !state.busy, tag: "backup-wait-" + job.id)
+                        KitButton(copy("settings.backup.action.discardVerify"), action: { onAction(.discardAndVerify(job.id)) }, kind: .text, size: .compact, enabled: state.attended && !state.busy, tag: "backup-discard-verify-" + job.id)
+                    }
+                    .padding(.horizontal, KitMetrics.gutter)
+                    .padding(.bottom, theme.gap)
+                } else {
+                    let hasActions = job.isRunning || job.state == "verified" || job.shareURL != nil || (job.kind == "backup" && job.failure?.code == "attachments_unavailable" && state.account != nil && !state.restoreOnly)
+                    if hasActions {
+                        HStack(spacing: theme.gap) {
+                            if job.isRunning || job.state == "verified" { KitButton(copy("settings.backup.action.cancel"), action: { onAction(.cancelJob(job.id)) }, kind: .text, size: .compact, enabled: state.attended && !state.busy) }
+                            if job.state == "verified" { KitButton(copy("settings.backup.action.install"), action: { onAction(.requestInstall(job.id)) }, size: .compact, enabled: state.attended && !state.busy) }
+                            if job.shareURL != nil { KitButton(copy("settings.backup.action.save"), action: { onAction(.export(job.id)) }, kind: .secondary, size: .compact) }
+                            if job.kind == "backup" && job.failure?.code == "attachments_unavailable" && state.account != nil && !state.restoreOnly {
+                                KitButton(copy("settings.backup.action.allowMissing"), action: { onAction(.retryAllowingMissing) }, kind: .secondary, size: .compact, enabled: state.attended && !state.busy)
+                            }
+                            if job.shareURL != nil { KitButton(copy("settings.backup.action.delete"), action: { confirmDiscardJobID = job.id }, kind: .destructive, size: .compact, enabled: !state.busy) }
+                        }
+                        .padding(.horizontal, KitMetrics.gutter)
+                        .padding(.bottom, theme.gap)
+                    }
                 }
-                if job.shareURL != nil { KitButton(copy("settings.backup.action.delete"), action: { confirmDiscardJobID = job.id }, kind: .destructive, size: .compact, enabled: !state.busy) }
-            } }
+            }
         }
     }
     private static func stateKey(_ state: String) -> String {
@@ -125,30 +178,45 @@ public struct BackupScreen: View {
     @ViewBuilder private var sheet: some View {
         switch state.step {
         case .createPassphrase:
-            Text(copy("settings.backup.passphrase.title")).rfFont(.page)
-            Text(copy("settings.backup.create.body"))
-            Text(copy("settings.backup.passphrase.rule")).foregroundStyle(theme.secondary)
-            secureForm(.newArchive) {
-                onAction(.submitCreate(SensitiveSubmission(values: $0, archivePassphrase: .new)))
+            KitSectionCard {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    Text(copy("settings.backup.create.body"))
+                    Text(copy("settings.backup.passphrase.rule")).rfFont(.caption).foregroundStyle(theme.secondary)
+                    secureForm(.newArchive) {
+                        onAction(.submitCreate(SensitiveSubmission(values: $0, archivePassphrase: .new)))
+                    }
+                }
+                .padding(theme.gap)
             }
         case .importPassphrase:
-            Text(copy("settings.backup.verify.title")).rfFont(.page)
-            Text(copy("settings.backup.verify.body"))
-            secureForm(.existingArchive) {
-                onAction(.submitVerify(SensitiveSubmission(values: $0, archivePassphrase: .existing)))
+            KitSectionCard {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    Text(copy("settings.backup.verify.body"))
+                    secureForm(.existingArchive) {
+                        onAction(.submitVerify(SensitiveSubmission(values: $0, archivePassphrase: .existing)))
+                    }
+                }
+                .padding(theme.gap)
             }
         case .installCode(let job):
-            Text(copy("settings.backup.install.code.title")).rfFont(.page)
             archiveFacts(job)
-            Text(copy("settings.backup.install.code.body"))
-            secureForm(.newCode) {
-                onAction(.submitInstallCode(SensitiveSubmission(values: $0, accountCode: .new)))
+            KitSectionCard(footer: copy("settings.backup.install.code.help")) {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    Text(copy("settings.backup.install.code.body"))
+                    secureForm(.newCode) {
+                        onAction(.submitInstallCode(SensitiveSubmission(values: $0, accountCode: .new)))
+                    }
+                }
+                .padding(theme.gap)
             }
-            Text(copy("settings.backup.install.code.help")).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("backup-install-code-help")
+            .accessibilityIdentifier("backup-install-code-help")
         case .confirmMerge(let job):
-            Text(copy("settings.backup.install.merge.title")).rfFont(.page)
             archiveFacts(job)
-            Text(copy("settings.backup.install.merge.fact"))
+            KitSectionCard {
+                Text(copy("settings.backup.install.merge.fact"))
+                    .foregroundStyle(theme.secondary)
+                    .padding(theme.gap)
+            }
             RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.backup.install.merge.summary", [.identifier(job.accountID ?? "")], locale: locale),
                 enabled: state.attended && !state.busy, cancelEnabled: !state.busy, confirm: { onAction(.confirmMerge(job.id)) }, cancel: { onAction(.back) }).id(job.id)
         case .overview, .restored: EmptyView()
@@ -156,27 +224,31 @@ public struct BackupScreen: View {
     }
     /// The authenticated preview: who, when, how it installs, and what the archive holds (job `counts`).
     @ViewBuilder private func archiveFacts(_ job: BackupRecord) -> some View {
-        if let label = job.accountLabel { Text(untrusted: label).rfFont(.body, weight: .semibold) }
-        if let created = job.archiveCreatedAt {
-            Text(FeatureSettingsStrings.format("settings.backup.archive.created", Date(timeIntervalSince1970: TimeInterval(created)).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)), locale: locale)).foregroundStyle(theme.secondary)
+        KitSectionCard {
+            VStack(alignment: .leading, spacing: theme.gap / 2) {
+                if let label = job.accountLabel { Text(untrusted: label).rfFont(.body, weight: .semibold) }
+                if let created = job.archiveCreatedAt {
+                    Text(FeatureSettingsStrings.format("settings.backup.archive.created", Date(timeIntervalSince1970: TimeInterval(created)).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)), locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                }
+                if let id = job.accountID { KitIdentifierText(id).textSelection(.enabled) }
+                if job.merge == false { Text(copy("settings.backup.archive.newAccount")).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("backup-preview-new-account") }
+            }
+            .padding(theme.gap)
         }
-        if let id = job.accountID { KitIdentifierText(id).textSelection(.enabled) }
-        if job.merge == false { Text(copy("settings.backup.archive.newAccount")).accessibilityIdentifier("backup-preview-new-account") }
         if let counts = job.counts { countFacts(copy("settings.backup.counts.archive"), counts, tag: "backup-preview-counts") }
     }
     /// One labelled number per category; numbers and sizes are formatted for the locale.
     private func countFacts(_ title: String, _ counts: BackupRecord.Counts, tag: String) -> some View {
         let number: (UInt64) -> String = { $0.formatted(.number.locale(locale)) }
         let size = Int64(clamping: counts.attachmentBytes).formatted(.byteCount(style: .file).locale(locale))
-        return VStack(alignment: .leading, spacing: theme.gap / 2) {
-            Text(title).rfFont(.body, weight: .semibold)
-            LabeledContent(copy("settings.backup.counts.contacts"), value: number(counts.contacts))
-            LabeledContent(copy("settings.backup.counts.conversations"), value: number(counts.conversations))
-            LabeledContent(copy("settings.backup.counts.messages"), value: number(counts.messages))
-            LabeledContent(copy("settings.backup.counts.groups"), value: number(counts.groups))
-            LabeledContent(copy("settings.backup.counts.tasks"), value: number(counts.tasks))
-            LabeledContent(copy("settings.backup.counts.attachments"), value: FeatureSettingsStrings.format("settings.backup.counts.attachmentsValue", number(counts.attachments), size, locale: locale))
-        }.accessibilityElement(children: .contain).accessibilityIdentifier(tag)
+        return KitSectionCard(title, tag: tag) {
+            KitKeyValueRow(copy("settings.backup.counts.contacts"), value: number(counts.contacts))
+            KitKeyValueRow(copy("settings.backup.counts.conversations"), value: number(counts.conversations))
+            KitKeyValueRow(copy("settings.backup.counts.messages"), value: number(counts.messages))
+            KitKeyValueRow(copy("settings.backup.counts.groups"), value: number(counts.groups))
+            KitKeyValueRow(copy("settings.backup.counts.tasks"), value: number(counts.tasks))
+            KitKeyValueRow(copy("settings.backup.counts.attachments"), value: FeatureSettingsStrings.format("settings.backup.counts.attachmentsValue", number(counts.attachments), size, locale: locale), hairline: false)
+        }
     }
     /// The secret editors of each sheet; UIKit owns the editor strings and the submission erases them.
     private enum SecretForm { case newArchive, existingArchive, newCode }

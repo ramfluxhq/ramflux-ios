@@ -19,19 +19,33 @@ public struct CallsScreen: View {
     }
     private var regularBody: some View {
         RFPage { VStack(spacing: 0) {
-            KitPageHeader(copy("title"), onBack: { dismiss() }, actionLabel: copy("history"), onAction: { onAction(.mode(.history)) }, actions: [KitHeaderAction(icon: "refresh-cw", label: copy("refresh"), action: { onAction(.refresh) })], tag: "calls-header")
+            KitPageHeader(copy("title"), onBack: { dismiss() }, actionLabel: state.mode == .history ? nil : copy("history"), onAction: state.mode == .history ? nil : { onAction(.mode(.history)) }, actions: [KitHeaderAction(icon: "refresh-cw", label: copy("refresh"), action: { onAction(.refresh) })], tag: "calls-header")
             ScrollView { LazyVStack(alignment: .leading, spacing: theme.gap) {
-                if state.loading { ProgressView(copy("loading")) }
-                if state.busy { ProgressView(copy("applying")) }
-                if let pending = state.pending {
-                    Text(copy("pending")).rfFont(.body, weight: .semibold)
-                    KitIdentifierText(pending.expected.peerID)
-                    Button(copy("reconcile")) { onAction(.reconcile(pending.operationID)) }.disabled(state.busy)
+                if state.loading && state.calls.isEmpty && state.selected == nil {
+                    RFLoadingView().frame(maxWidth: .infinity).padding(.vertical, theme.gap)
                 }
-                if !state.fresh && !state.calls.isEmpty { Text(copy("stale")).rfFont(.caption) }
+                if state.busy, case .dial = state.mode {
+                    EmptyView()
+                } else if state.busy {
+                    KitTipBar(copy("applying"), icon: "loader-circle", loading: true, tag: "calls-applying")
+                }
+                if let pending = state.pending {
+                    KitSectionCard(copy("pending")) {
+                        VStack(alignment: .leading, spacing: theme.gap) {
+                            KitIdentifierText(pending.expected.peerID, color: theme.secondary)
+                            KitButton(copy("reconcile"), action: { onAction(.reconcile(pending.operationID)) }, kind: .secondary, size: .compact, enabled: !state.busy, tag: "calls-reconcile")
+                        }
+                        .padding(theme.gap)
+                    }
+                }
+                if !state.fresh && !state.calls.isEmpty { KitTipBar(copy("stale"), icon: "info", tag: "calls-stale") }
                 content
                 if let failure = state.failure, !CallsScreen.ownsFailure(state) { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-                if state.mode == .history { Button(copy("permissions")) { onAction(.mode(.permissions)) } }
+                if state.mode == .history {
+                    KitSectionCard {
+                        KitRow(copy("permissions"), action: { onAction(.mode(.permissions)) }, icon: "mic", tag: "calls-permissions-entry")
+                    }
+                }
             }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
             .scrollDismissesKeyboard(.interactively)
         } }
@@ -47,30 +61,49 @@ public struct CallsScreen: View {
         case .history:
             KitSearchField(value: Binding(get: { state.query }, set: { onAction(.filter($0)) }), placeholder: copy("filter"), tag: "calls-filter")
             if state.visibleCalls.isEmpty && !state.loading && state.failure == nil {
-                RFUnavailableView(title: copy("empty"), message: copy("empty.message"))
-            }
-            ForEach(state.visibleCalls) { row in
-                CallHistoryRow(row: row, name: state.names[row.peerID]) { onAction(.mode(.detail(row.id))) }
-                    .onAppear { if row.id == state.visibleCalls.last?.id, state.nextCursor != nil { onAction(.loadMore) } }
+                VStack(spacing: theme.gap) {
+                    KitStatusHero(icon: "phone")
+                    Text(copy("empty")).rfFont(.body, weight: .semibold)
+                    Text(copy("empty.message")).rfFont(.caption).foregroundStyle(theme.secondary).multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, theme.gap)
+            } else if !state.visibleCalls.isEmpty {
+                KitSectionCard {
+                    ForEach(state.visibleCalls) { row in
+                        CallHistoryRow(row: row, name: state.names[row.peerID]) { onAction(.mode(.detail(row.id))) }
+                            .onAppear { if row.id == state.visibleCalls.last?.id, state.nextCursor != nil { onAction(.loadMore) } }
+                    }
+                }
             }
         case .dial(let conversation): dial(conversation)
         case .detail:
             if let row = state.selected { detail(row) }
         case .permissions:
-            Text(copy("permissions")).rfFont(.page)
-            Text(copy("permission.message"))
-            LabeledContent(copy("microphone"), value: copy(state.microphone == .unavailable ? "permissionUnavailable" : state.microphone.rawValue))
-            Button(copy("settings")) { onAction(.openSettings) }
+            KitSectionCard(copy("permissions"), footer: copy("permission.message")) {
+                KitKeyValueRow(
+                    copy("microphone"),
+                    value: copy(state.microphone == .unavailable ? "permissionUnavailable" : state.microphone.rawValue),
+                    icon: "mic",
+                    hairline: false,
+                    tag: "calls-microphone-status"
+                )
+            }
+            KitButton(copy("settings"), action: { onAction(.openSettings) }, kind: .secondary, tag: "calls-permissions-settings")
         }
     }
     /// MOB-K01 entry: start a call from a direct conversation, or say honestly why not.
     @ViewBuilder private func dial(_ conversation: String) -> some View {
         VStack(alignment: .leading, spacing: theme.gap) {
-            Text(copy("conversation")).rfFont(.caption).foregroundStyle(theme.secondary)
-            if let peerName = dialPeerName(for: conversation) {
-                Text(untrusted: peerName).rfFont(.body, weight: .semibold).accessibilityIdentifier("calls-dial-conversation")
-            } else {
-                KitIdentifierText(conversation, tag: "calls-dial-conversation")
+            KitSectionCard(copy("conversation")) {
+                VStack(alignment: .leading, spacing: theme.gap / 2) {
+                    if let peerName = dialPeerName(for: conversation) {
+                        Text(untrusted: peerName).rfFont(.body, weight: .semibold).accessibilityIdentifier("calls-dial-conversation")
+                    } else {
+                        KitIdentifierText(conversation, tag: "calls-dial-conversation")
+                    }
+                }
+                .padding(theme.gap)
             }
             if state.failure == .offline {
                 CallNotice(icon: "wifi-off", title: copy("offline.title"), message: copy("offline.message"), tone: .warning, tag: "calls-offline")
@@ -86,7 +119,7 @@ public struct CallsScreen: View {
                 KitButton(copy("start.video"), action: { onAction(.startVideo) }, kind: .secondary, enabled: state.canVideoCall && !state.busy && state.pending == nil, loading: state.busy, tag: "calls-start-video")
             }
             if !state.canVideoCall {
-                Text(copy("video.unavailable")).rfFont(.caption).foregroundStyle(theme.secondary)
+                Text(copy("video.unavailable")).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap)
             }
         }
     }
@@ -100,21 +133,28 @@ public struct CallsScreen: View {
     }
     private func detail(_ row: CallRecord) -> some View {
         VStack(alignment: .leading, spacing: theme.gap) {
-            if let name = state.names[row.peerID] { Text(untrusted: name).rfFont(.body, weight: .semibold) }
-            KitIdentifierText(row.peerID)
-            Text(copy(row.phase.rawValue)).rfFont(.body, weight: .semibold)
-            LabeledContent(copy("id")) { KitIdentifierText(row.id) }
-            time("created", row.createdAt)
-            if let answered = row.answeredAt { time("answered", answered) }
-            if let ended = row.endedAt { time("endedAt", ended) }
-            if let duration = row.duration { LabeledContent(copy("duration"), value: FeatureCallsStrings.duration(duration, locale: locale)) }
-            if let reason = row.endReason { LabeledContent(copy("endReason"), value: copy(CallHistoryRow.knownReasons.contains(reason) ? reason : "reasonUnknown")) }
-            if let reason = row.failureReason { LabeledContent(copy("localFailure"), value: copy(reason == .unknown ? "reasonUnknown" : reason.rawValue)) }
-            if let reason = row.peerReason { LabeledContent(copy("peerFailure"), value: copy(reason == .unknown ? "reasonUnknown" : reason.rawValue)) }
+            KitSectionCard {
+                VStack(alignment: .leading, spacing: theme.gap / 2) {
+                    if let name = state.names[row.peerID] { Text(untrusted: name).rfFont(.body, weight: .semibold) }
+                    KitIdentifierText(row.peerID, color: theme.secondary)
+                    Text(copy(row.phase.rawValue)).rfFont(.caption, weight: .semibold).foregroundStyle(theme.secondary)
+                }
+                .padding(theme.gap)
+            }
+            KitSectionCard {
+                KitKeyValueRow(copy("id"), value: row.id, mono: true)
+                time("created", row.createdAt, hairline: row.answeredAt != nil || row.endedAt != nil || row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil)
+                if let answered = row.answeredAt { time("answered", answered, hairline: row.endedAt != nil || row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil) }
+                if let ended = row.endedAt { time("endedAt", ended, hairline: row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil) }
+                if let duration = row.duration { KitKeyValueRow(copy("duration"), value: FeatureCallsStrings.duration(duration, locale: locale), hairline: row.endReason != nil || row.failureReason != nil || row.peerReason != nil) }
+                if let reason = row.endReason { KitKeyValueRow(copy("endReason"), value: copy(CallHistoryRow.knownReasons.contains(reason) ? reason : "reasonUnknown"), hairline: row.failureReason != nil || row.peerReason != nil) }
+                if let reason = row.failureReason { KitKeyValueRow(copy("localFailure"), value: copy(reason == .unknown ? "reasonUnknown" : reason.rawValue), hairline: row.peerReason != nil) }
+                if let reason = row.peerReason { KitKeyValueRow(copy("peerFailure"), value: copy(reason == .unknown ? "reasonUnknown" : reason.rawValue), hairline: false) }
+            }
         }
     }
-    private func time(_ key: String, _ timestamp: Int64) -> some View {
-        LabeledContent(copy(key), value: Date(timeIntervalSince1970: TimeInterval(timestamp)).formatted(.dateTime.year().month().day().hour().minute().locale(locale)))
+    private func time(_ key: String, _ timestamp: Int64, hairline: Bool = true) -> some View {
+        KitKeyValueRow(copy(key), value: Date(timeIntervalSince1970: TimeInterval(timestamp)).formatted(.dateTime.year().month().day().hour().minute().locale(locale)), hairline: hairline)
     }
 }
 

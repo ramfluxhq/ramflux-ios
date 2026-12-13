@@ -20,36 +20,56 @@ struct MyContactCardView: View {
     @State private var copyResetTask: Task<Void, Never>?
     var body: some View {
         VStack(alignment: .leading, spacing: theme.gap) {
-            Text(FeatureContactsStrings.text("contacts.myCard.explain", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
-            if let image = Self.qr(card.link) {
-                Image(decorative: image, scale: 1).interpolation(.none).resizable().scaledToFit()
-                    .frame(maxWidth: 280).padding(theme.gap).background(Color.white, in: RoundedRectangle(cornerRadius: theme.radius_md))
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement().accessibilityLabel(Text(FeatureContactsStrings.text("contacts.myCard.qr", locale: locale)))
-                    .accessibilityIdentifier("contacts-my-card-qr")
-            }
-            #if canImport(UIKit)
-            KitButton(
-                FeatureContactsStrings.text(copied ? "contacts.myCard.copied" : "contacts.myCard.copy", locale: locale),
-                action: {
-                    UIPasteboard.general.string = card.link
-                    copied = true
-                    copyFeedbackTrigger &+= 1
-                    copyResetTask?.cancel()
-                    copyResetTask = Task {
-                        try? await Task.sleep(for: .seconds(2))
-                        guard !Task.isCancelled else { return }
-                        copied = false
+            KitSectionCard(footer: FeatureContactsStrings.text("contacts.myCard.explain", locale: locale)) {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    if let image = Self.qr(card.link) {
+                        Image(decorative: image, scale: 1).interpolation(.none).resizable().scaledToFit()
+                            .frame(maxWidth: 260).padding(theme.gap).background(Color.white, in: RoundedRectangle(cornerRadius: theme.radius_md))
+                            .frame(maxWidth: .infinity)
+                            .accessibilityElement().accessibilityLabel(Text(FeatureContactsStrings.text("contacts.myCard.qr", locale: locale)))
+                            .accessibilityIdentifier("contacts-my-card-qr")
                     }
-                },
-                kind: .secondary,
-                tag: "contacts-my-card-copy"
-            )
-            #endif
-            ShareLink(item: card.link) { Label(FeatureContactsStrings.text("contacts.myCard.share", locale: locale), systemImage: "square.and.arrow.up") }
-                .accessibilityIdentifier("contacts-my-card-share")
-            Text(FeatureContactsStrings.text("contacts.myCard.text", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
-            KitIdentifierText(card.card, tag: "contacts-my-card-text").textSelection(.enabled)
+                    HStack(spacing: theme.gap) {
+                        #if canImport(UIKit)
+                        KitButton(
+                            FeatureContactsStrings.text(copied ? "contacts.myCard.copied" : "contacts.myCard.copy", locale: locale),
+                            action: {
+                                UIPasteboard.general.string = card.link
+                                copied = true
+                                copyFeedbackTrigger &+= 1
+                                copyResetTask?.cancel()
+                                copyResetTask = Task {
+                                    try? await Task.sleep(for: .seconds(2))
+                                    guard !Task.isCancelled else { return }
+                                    copied = false
+                                }
+                            },
+                            kind: .secondary,
+                            size: .compact,
+                            tag: "contacts-my-card-copy"
+                        )
+                        #endif
+                        ShareLink(item: card.link) {
+                            HStack(spacing: 6) {
+                                KitIcon(name: "forward", size: KitMetrics.glyph16, tint: theme.text)
+                                Text(FeatureContactsStrings.text("contacts.myCard.share", locale: locale)).rfFont(.caption, weight: .semibold).foregroundStyle(theme.text)
+                            }
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 36)
+                            .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_button))
+                            .overlay { RoundedRectangle(cornerRadius: theme.radius_button).strokeBorder(theme.line, lineWidth: KitMetrics.hairline) }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("contacts-my-card-share")
+                    }
+                }
+                .padding(theme.gap)
+            }
+            KitSectionCard(FeatureContactsStrings.text("contacts.myCard.text", locale: locale)) {
+                KitIdentifierText(card.card, tag: "contacts-my-card-text")
+                    .textSelection(.enabled)
+                    .padding(theme.gap)
+            }
         }
         .sensoryFeedback(.success, trigger: copyFeedbackTrigger)
         .onDisappear { copyResetTask?.cancel(); copyResetTask = nil; copied = false }
