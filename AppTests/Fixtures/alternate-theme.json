@@ -728,7 +728,7 @@
     "size-body": {
       "$type": "dimension",
       "$value": {
-        "value": 15,
+        "value": 19,
         "unit": "px"
       }
     },

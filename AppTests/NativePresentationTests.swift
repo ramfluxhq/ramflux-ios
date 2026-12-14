@@ -24,7 +24,8 @@ import RFDesign
         controller.rootView = root("en-XA", alternate); controller.view.setNeedsLayout(); controller.view.layoutIfNeeded()
         let updated = try XCTUnwrap(glyph(controller.view))
         XCTAssertTrue(updated.display === display); XCTAssertEqual(updated.fontName, DesignFonts.face(for: alternate.font_mono))
-        XCTAssertEqual(updated.pointSize, UIFontMetrics(forTextStyle: .body).scaledValue(for: alternate.size_mobile_body))
+        XCTAssertEqual(updated.pointSize, UIFontMetrics(forTextStyle: .body).scaledValue(for: alternate.size_body))
+        XCTAssertNotEqual(updated.pointSize, UIFontMetrics(forTextStyle: .body).scaledValue(for: RFTheme.light.size_body))
         XCTAssertEqual(updated.accessibilityLabel, FeatureOnboardingStrings.text("onboarding.phrase.accessibility", locale: Locale(identifier: "en-XA")))
         display.erase(); var accessed = false; display.withDrawingBytes { _ in accessed = true }; XCTAssertFalse(accessed)
     }

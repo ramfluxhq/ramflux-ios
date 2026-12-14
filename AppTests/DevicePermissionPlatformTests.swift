@@ -37,13 +37,13 @@ import Photos
     }
     func testBuiltAppContainsOnlyLocalizedMinimalUsageDescriptions() throws {
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
-        XCTAssertEqual(Set(info.keys.filter { $0.hasSuffix("UsageDescription") }), Set(["NSMicrophoneUsageDescription", "NSCameraUsageDescription", "NSPhotoLibraryAddUsageDescription"]))
+        XCTAssertEqual(Set(info.keys.filter { $0.hasSuffix("UsageDescription") }), Set(["NSMicrophoneUsageDescription", "NSCameraUsageDescription", "NSPhotoLibraryAddUsageDescription", "NSFaceIDUsageDescription"]))
         XCTAssertEqual(info["UIBackgroundModes"] as? [String], ["remote-notification"])
         for (language, camera) in [("en", "Ramflux uses the camera only while taking a photo or scanning a QR code."), ("zh-CN", "Ramflux 仅在拍照或扫描二维码时使用相机。")] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
             let localized = try XCTUnwrap(Bundle(path: path))
             XCTAssertEqual(localized.localizedString(forKey: "NSCameraUsageDescription", value: nil, table: "InfoPlist"), camera)
-            for key in ["NSMicrophoneUsageDescription", "NSPhotoLibraryAddUsageDescription"] {
+            for key in ["NSMicrophoneUsageDescription", "NSPhotoLibraryAddUsageDescription", "NSFaceIDUsageDescription"] {
                 XCTAssertNotEqual(localized.localizedString(forKey: key, value: nil, table: "InfoPlist"), key)
             }
         }

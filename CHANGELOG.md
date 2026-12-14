@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Fix iOS CI test and visual baseline alignment (iOS):
+  - Updated `DevicePermissionPlatformTests.testBuiltAppContainsOnlyLocalizedMinimalUsageDescriptions` to expect `NSFaceIDUsageDescription` in the minimal permission allowlist and verify its localized `InfoPlist.strings` entries (`en`, `zh-CN`), matching `scripts/check-permissions.py`.
+  - Updated `NativePresentationTests.testLiveRecoveryHostPropagatesLocaleAndAlternateTypographyWithoutCopyingStorage` and `AppTests/Fixtures/alternate-theme.json` (`size-body: 19`) to verify dynamic propagation of `theme.size_body` into the redesigned 2-column recovery phrase grid (`RecoveryPhraseView`).
+  - Re-aligned `shell-previews/expected-deviations.json` for `MOB-D01-zh-CN-light`, `MOB-S01-zh-CN-light`, and `MOB-B01-zh-CN-dark` with the Wave 3 `KitSectionCard` layout and Grok Titanium palette so `compare-boards.py` reports `NEW 0`.
+
 - Repin Core SDK contract to `cas-pin/8b96ca6888a4` (`8b96ca6888a461808e6b27d86169cd903f78ea66`, Rust `1.100.1`, 0 C ABI changes vs `f63c577c56cd`): brings 1.55× faster account creation (`RFCORE-172` single Argon2id derivation), device-lease expiry message hold (`RFCORE-170`), per-sender typing isolation on held messages (`RFCORE-177`), and `STOP-WELCOME-FLUSH-01`.
 
 - Wave 3 UI/UX polish of Settings sub-pages, Delivery, Permissions, AccountPicker, Contacts, Agents, and Calls (iOS):
