@@ -93,6 +93,10 @@ private struct MicrophoneFake: MicrophoneRepository { var value: MicrophoneStatu
         permissions.grant = true; vm.send(.start); await vm.settle()
         #expect(await fake.invites == ["thread"]); #expect(vm.state.mode == .detail("out")); #expect(vm.state.stage == .outgoing)
         #expect(events.map { if case .outgoingStarted(let row) = $0 { row.id } else { "" } } == ["out"])
+        // Remote peer answers: updating the row to active transitions the outgoing call into .inCall and connects media.
+        await fake.set([CallRecord(id: "out", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 2, createdAt: 1_800_000_000, answeredAt: 1_800_000_005)])
+        vm.send(.refresh); await vm.settle()
+        #expect(vm.state.selected?.phase == .active); #expect(vm.state.stage == .inCall); #expect(await fake.connected == ["out"])
         vm.send(.disappeared)
     }
     @Test func answerConnectsMediaOnceAndFollowsEngineState() async {

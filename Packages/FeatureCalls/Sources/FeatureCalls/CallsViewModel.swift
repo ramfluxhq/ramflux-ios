@@ -16,6 +16,7 @@ import AppData
     @ObservationIgnored private var more: Task<Void, Never>?
     @ObservationIgnored private var mutation: Task<Void, Never>?
     @ObservationIgnored private var observer: Task<Void, Never>?
+    @ObservationIgnored private var livePoll: Task<Void, Never>?
     @ObservationIgnored private var mediaWatch: Task<Void, Never>?
     @ObservationIgnored private var connecting: Task<Void, Never>?
     @ObservationIgnored private var epoch: UInt64 = 0
@@ -117,7 +118,7 @@ import AppData
         case .dismissPermission: state.permissionNeeded = nil
         case .disappeared:
             epoch &+= 1; readID &+= 1; watchID &+= 1
-            [read, more, mutation, observer, mediaWatch, connecting].forEach { $0?.cancel() }; observer = nil; mediaWatch = nil; pendingRefresh = false; hasLoaded = false
+            [read, more, mutation, observer, livePoll, mediaWatch, connecting].forEach { $0?.cancel() }; observer = nil; livePoll = nil; mediaWatch = nil; pendingRefresh = false; hasLoaded = false
             localVideoOptInCalls.removeAll(); pendingOutgoingVideoOptIn = false
             let mode = state.mode; let preferVideo = state.preferVideo; let dialPeerName = state.dialPeerName
             state = CallsState(mode: mode, preferVideo: preferVideo, dialPeerName: dialPeerName); state.accountID = account; state.media = repository.mediaAvailability()
@@ -245,6 +246,31 @@ import AppData
             state.mode = .detail(incoming.id)
         }
         if case .detail(let id) = state.mode { state.selected = state.calls.first { $0.id == id } } else { state.selected = nil }
+        syncLivePoll()
+    }
+    /// Periodic fallback refresh while a call is live (ringing/connecting/active), matching Android's
+    /// 2-second poll so missed or coalesced `call.changed` pushes never stall the call screen.
+    private func syncLivePoll() {
+        let isLive: Bool = if let phase = state.selected?.phase {
+            [.outgoingRinging, .incomingRinging, .connecting, .active].contains(phase)
+        } else {
+            false
+        }
+        guard isLive else { livePoll?.cancel(); livePoll = nil; return }
+        guard livePoll == nil else { return }
+        let current = epoch
+        livePoll = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled, let self, self.epoch == current else { break }
+                guard let phase = self.state.selected?.phase,
+                      [.outgoingRinging, .incomingRinging, .connecting, .active].contains(phase) else { break }
+                if !self.state.loading && !self.state.busy {
+                    self.refresh()
+                }
+            }
+            if let self, self.epoch == current { self.livePoll = nil }
+        }
     }
     /// Hands an active call's media to the engine once, and stops it when the call ends.
     /// Iron security rule: `peerVideoEnabled` updates remote video display only and NEVER enables local camera.
@@ -311,5 +337,5 @@ import AppData
     /// Attaches a video view for the engine (not an action: views are not values).
     public func attachVideo(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) { repository.attachVideo(surface, slot: slot, callID: callID) }
     public func settle() async { await mutation?.value; while true { let id = readID; await read?.value; await more?.value; await connecting?.value; if id == readID { return } } }
-    deinit { [read, more, mutation, observer, mediaWatch, connecting].forEach { $0?.cancel() } }
+    deinit { [read, more, mutation, observer, livePoll, mediaWatch, connecting].forEach { $0?.cancel() } }
 }

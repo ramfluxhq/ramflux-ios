@@ -279,6 +279,63 @@ struct FakeMicrophoneRepository: MicrophoneRepository {
         #expect(engine.atomicFence.snapshot.mediaToken == 0)
         #expect(driver.stoppedCount.withLock { $0 } >= 1)
     }
+    @Test func nativeCallMediaEngineArmsAudioOnceGatewayHoldClears() async {
+        final class TestQueue: EventQueue {
+            let initialSnapshot: JSONValue = .object([:])
+            private let pending = Mutex<[[JSONValue]]>([])
+            private let closed = Mutex(false)
+            private let signal = DispatchSemaphore(value: 0)
+            func push(_ frames: [JSONValue]) { pending.withLock { $0.append(frames) }; signal.signal() }
+            func poll() throws -> [JSONValue] {
+                while true {
+                    if closed.withLock({ $0 }) { throw BridgeError.closed }
+                    if let next = pending.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { return next }
+                    _ = signal.wait(timeout: .now() + 0.02)
+                }
+            }
+            func cancel() { closed.withLock { $0 = true }; signal.signal() }
+            func finish() throws {}
+        }
+        let queue = TestQueue()
+        let activeCalls = Mutex<Int>(0)
+        let fixture = ProxyTransport(onSubscribe: { _ in queue }) { request in
+            switch request.method {
+            case "call.media.open":
+                return mediaViewJSON(seq: 5, token: 77, ioGen: 1, routeGen: 0, authorized: false, gateReason: "gateway_hold", audioActive: false)
+            case "call.media.audio_route":
+                return mediaViewJSON(seq: 5, token: 77, ioGen: 2, routeGen: 1, authorized: false, gateReason: "gateway_hold", audioActive: false)
+            case "call.media.audio_active":
+                activeCalls.withLock { $0 += 1 }
+                return mediaViewJSON(seq: 5, token: 77, ioGen: 2, routeGen: 1, authorized: true, audioActive: true)
+            case "call.media.close":
+                return .object(["media_token": .string("77"), "phase": .string("closed"), "drained": .bool(true)])
+            default:
+                return .null
+            }
+        }
+        let client = RamfluxClient(transport: fixture)
+        let updates = NativeUpdateSource(client: client)
+        let driver = FakeCallAudioDriver(vpEnabled: true)
+        let engine = NativeCallMediaEngine(client: client, updates: updates, microphone: FakeMicrophoneRepository(current: .granted), driver: driver)
+        let repo = NativeCallsRepository(client: client, updates: updates, engine: engine)
+        let obs = await repo.observe(account: "a")
+        defer { Task { await obs.stop() } }
+
+        let activeRow = CallRecord(id: "c", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 5, createdAt: 1_800_000_000)
+        #expect(failure(await repo.connectMedia(account: "a", call: activeRow)) == nil)
+        await repo.audioSession(active: true)
+        #expect(activeCalls.withLock { $0 } == 0)
+
+        queue.push([.object([
+            "method": .string("call.media.changed"),
+            "body": mediaViewJSON(seq: 5, token: 77, ioGen: 2, routeGen: 1, authorized: true, gateReason: nil, audioActive: false),
+        ])])
+        for _ in 0..<100 where activeCalls.withLock({ $0 }) == 0 {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(activeCalls.withLock { $0 } == 1)
+        await repo.stopMedia(callID: "c")
+    }
     @Test func mediaPCMHandleRoutesCaptureAndRenderFrames() {
         let captured = Mutex<[Int16]>([])
         let handle = MediaPCMHandle(

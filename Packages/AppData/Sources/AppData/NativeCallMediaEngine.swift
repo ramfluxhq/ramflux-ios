@@ -570,6 +570,9 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             guard let ready = active else { return }
             fence.update(mediaToken: ready.view.mediaToken, ioGeneration: ready.view.ioGeneration)
             fence.setActive(true)
+            // When Core temporarily holds media (`authorized == false`, e.g. `gateway_hold`),
+            // wait for `call.media.changed` to publish `authorized == true` before arming audio_active.
+            guard ready.view.authorized else { return }
             let body = CallMediaContract.audioActiveBody(
                 mediaToken: ready.view.mediaToken,
                 ioGeneration: ready.view.ioGeneration,
@@ -611,10 +614,11 @@ public final class NativeCallMediaEngine: CallMediaEngine {
         private func handleMediaEvent(_ view: CallMediaView) async {
             guard let session = active, session.callID == view.callID else { return }
             let generationAdvanced = view.ioGeneration != session.view.ioGeneration
+            let becameAuthorized = !session.view.authorized && view.authorized
             applyView(view)
-            // If io_generation advanced (e.g., epoch/ICE restart) while audio session is active,
-            // re-arm audio_active with the new io_generation so media keeps flowing.
-            if generationAdvanced, audioSessionActive, view.phase == "ready", !view.audioActive {
+            // Re-arm audio_active when io_generation advances (e.g., epoch/ICE restart) or when
+            // Core clears a transient hold (`authorized` flips false -> true) while audio session is active.
+            if (generationAdvanced || becameAuthorized), audioSessionActive, view.phase == "ready", view.authorized, !view.audioActive {
                 await activateAudioIO()
             }
         }

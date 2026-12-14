@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Harden 1:1 call media authorization recovery and live-call state sync (`AppData`, `FeatureCalls`):
+  - Updated `NativeCallMediaEngine` to defer `call.media.audio_active(active: true)` while Core holds media (`authorized == false`, e.g. `gateway_hold`) and automatically re-arm `activateAudioIO()` when `call.media.changed` flips `authorized` from `false` to `true` even when `io_generation` does not advance.
+  - Added a bounded 2-second fallback refresh in `CallsViewModel` while a call is in a live ringing/connecting/active phase (cancelled on end or view disappear), matching Android's `POLL_MS` so missed or coalesced `call.changed` notifications during CallKit transitions cannot stall outgoing or incoming call UI.
+
 - Compact born-v3 contact card QR & unified mobile Contacts/Settings entry points (`FeatureContacts`, `FeatureSettings`, `AppData`, `App`):
   - Extended `ContactQrParser` to explicitly accept Core's born-v3 `principal-...` identifiers (`principal-` + 8..128 ASCII `[A-Za-z0-9_-]`), decode `ContactCardV3` base64url JSON (`body.principal_id`, `body.display_name`), and select compact scannable QR payloads via `selectMyCardQr(link:card:username:)` (`@username` > compact link `<= 1,500` bytes > born-v3 `principal_id`) so post-quantum 10–20 KB cards always render a crisp, scannable QR code.
   - Redesigned `MyContactCardView` with centered display name and `@username` pill, 240 pt rounded white QR container with adaptive caption, equal-width `Copy card` / `Share card` actions, direct `"Scan QR code to add contact"` (`contacts-my-card-scan`) scanner jump, and collapsible full encrypted v3 card text (`DisclosureGroup`), wired with `ownDisplayName` and committed `ownUsername` in `ContactsViewModel` and `AppComposition`.
