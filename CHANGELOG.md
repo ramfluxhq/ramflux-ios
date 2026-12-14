@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Repin Core SDK contract and card fixtures to `cas-pin/472e90de5b0e` (`472e90de5b0eca39f8a75ee0c01927479113a6b4`, Rust `1.100.1`, 0 C ABI changes): adds multi-device MLS rate-limit backoff and replay-storm elimination, slow-uplink elastic timeouts, bounded Welcome drain on shutdown, ICE restart fixes, and full PRX `reply.surface` to `rf-card` 1.0 block mapping.
+
 - Fix iOS CI test and visual baseline alignment (iOS):
   - Updated `DevicePermissionPlatformTests.testBuiltAppContainsOnlyLocalizedMinimalUsageDescriptions` to expect `NSFaceIDUsageDescription` in the minimal permission allowlist and verify its localized `InfoPlist.strings` entries (`en`, `zh-CN`), matching `scripts/check-permissions.py`.
   - Updated `NativePresentationTests.testLiveRecoveryHostPropagatesLocaleAndAlternateTypographyWithoutCopyingStorage` and `AppTests/Fixtures/alternate-theme.json` (`size-body: 19`) to verify dynamic propagation of `theme.size_body` into the redesigned 2-column recovery phrase grid (`RecoveryPhraseView`).
