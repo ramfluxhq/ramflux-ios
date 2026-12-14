@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Add Emoji Picker & curated offline open-source Sticker Packs (`RFDesign`, `AppData`, `FeatureChat`, `FeatureMlsGroups`):
+  - Bundled 48 curated static RGBA WebP stickers (2 packs: Microsoft Fluent Emoji 3D under MIT and Blobmoji under Apache-2.0, `256x256` main + `192x192` `<= 16 KiB` inline WebP thumbnails) under `FeatureChat/Resources/Stickers/` with full third-party attribution in `THIRD_PARTY_NOTICES.txt` and `NOTICE`.
+  - Added `StickerCatalog` (manifest parser with 6-locale pack/sticker label resolution and `StickerRecentsStore` up to 16 entries) and `EmojiCatalog` (6 categories, ~250 emojis, and `EmojiRecentsStore`).
+  - Added the Smile/Keyboard toggle in `KitComposer` and bottom `ExpressionTrayView` (~290 pt height) with Stickers (pack strip + 4-column ImageIO-decoded transparent WebP grid, single tap sends immediately) and Emoji tabs (inserts into composer draft), cleanly coordinating keyboard focus and dismissal.
+  - Added direct sticker staging (`ChatMediaStager.stageSticker`, `ChatViewModel.sendSticker`, and `MlsGroupChatModel` `.sendSticker` + `prepareGroupUpload` metadata support) that bypasses `ImageNormalizer` so `image/webp`, `rf-sticker-<pack>-<id>.webp`, and `image/webp` inline thumbnails are preserved verbatim in both 1:1 DMs and MLS groups.
+  - Added strict anti-spoofing `StickerMessageGuard` (`isStickerMessage` / `isStickerAttachment` / post-download byte verification) and chromeless transparent `160x160` pt `.scaledToFit()` `StickerAttachmentView` + outbox sticker rendering while keeping `MediaPolicy` untrusted-sender gates, compact `KitReceiptMeta`, and message actions.
+  - Enabled the message reaction bar and expanded categorized emoji reaction picker for both 1:1 DMs and active MLS groups (`ChatActionsOverlay`, `MlsGroupChatModel`), and localized all new strings across all 6 beta locales (`en`, `es`, `ja`, `ko`, `zh-CN`, `zh-Hant`).
+
 - Fix 1:1 voice & video call CallKit, audio/video engine, backgrounding, and UI state audit findings (`RamfluxCore`, `AppData`, `FeatureCalls`, `App`):
   - Fixed outgoing CallKit `startOutgoing` race in `CallSystemBridge` (`ensureOutgoingStarted` in-flight deduplication, cleanup on `false`, `reportConnecting` on `outgoingRinging`, `reportConnected` on `active`, and `videoOffered || videoNegotiated` audio/CallKit configuration).
   - Fixed in-app incoming call answer synchronization (`CallSystemProvider.requestAnswer` / `CXAnswerCallAction` fulfillment without duplicate `call.answer` RPC to Core) and active `CallWakeHandler` placeholder UUID adoption (`updateCall` + wake timeout cancellation).

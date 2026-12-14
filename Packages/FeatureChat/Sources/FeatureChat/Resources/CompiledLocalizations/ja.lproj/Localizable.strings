@@ -76,6 +76,18 @@
 	<string>編集中</string>
 	<key>chat.edited</key>
 	<string>編集済み</string>
+	<key>chat.emoji.category.activities</key>
+	<string>アクティビティと物</string>
+	<key>chat.emoji.category.animals</key>
+	<string>動物と自然</string>
+	<key>chat.emoji.category.food</key>
+	<string>食べ物と飲み物</string>
+	<key>chat.emoji.category.gestures</key>
+	<string>ジェスチャーと人</string>
+	<key>chat.emoji.category.hearts</key>
+	<string>ハートと記号</string>
+	<key>chat.emoji.category.smileys</key>
+	<string>スマイリーと感情</string>
 	<key>chat.empty.message</key>
 	<string>このチャットのメッセージがここに表示されます。</string>
 	<key>chat.empty.title</key>
@@ -88,6 +100,12 @@
 	<string>消去しています… 完了したらお知らせします。</string>
 	<key>chat.erase.retry</key>
 	<string>再試行</string>
+	<key>chat.expression.emoji</key>
+	<string>絵文字</string>
+	<key>chat.expression.recents</key>
+	<string>最近</string>
+	<key>chat.expression.stickers</key>
+	<string>ステッカー</string>
 	<key>chat.gallery.empty</key>
 	<string>まだ何もありません</string>
 	<key>chat.gallery.files</key>
@@ -164,6 +182,8 @@
 	<string>共有</string>
 	<key>chat.media.show</key>
 	<string>表示</string>
+	<key>chat.media.sticker</key>
+	<string>ステッカー</string>
 	<key>chat.media.tapToDownload</key>
 	<string>タップしてダウンロード（%@）</string>
 	<key>chat.media.tooLarge</key>

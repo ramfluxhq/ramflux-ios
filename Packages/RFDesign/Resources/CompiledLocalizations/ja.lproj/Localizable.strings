@@ -26,8 +26,12 @@
 	<string>コピーしました</string>
 	<key>kit.copy</key>
 	<string>コピー</string>
+	<key>kit.emoji</key>
+	<string>絵文字とステッカー</string>
 	<key>kit.info</key>
 	<string>情報</string>
+	<key>kit.keyboard</key>
+	<string>キーボード</string>
 	<key>kit.load.loading</key>
 	<string>読み込み中</string>
 	<key>kit.load.readingRecords</key>

@@ -562,6 +562,7 @@ extension MlsGroupSession {
                 fileName: item.fileName,
                 mime: item.mime,
                 data: item.data,
+                metadata: item.metadata,
                 operationID: itemOp
             )
             guard live(token) else { return .failure(.unavailable) }

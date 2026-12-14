@@ -90,6 +90,8 @@ import RFMedia
             state.attachSheet = false
             state.cameraActive = false
             stageMedia(picked)
+        case .sendSticker(let packID, let stickerID):
+            sendSticker(packID: packID, stickerID: stickerID)
         case .removeDraftItem(let index):
             guard var draft = state.mediaDraft, draft.items.indices.contains(index) else { return }
             let removed = draft.items.remove(at: index).file
@@ -129,16 +131,31 @@ import RFMedia
             state.album = nil
         case .beginReply(let id): state.actionTarget = nil; beginReply(id)
         case .beginEdit(let id): state.actionTarget = nil; beginEdit(id)
-        case .beginReact(let id): state.actionTarget = nil; if state.mls?.readOnly == nil { state.reactionTarget = id }
+        case .beginReact(let id):
+            state.actionTarget = nil
+            if state.mls?.readOnly == nil {
+                state.reactionTarget = id
+                state.reactionRemove = false
+            }
+        case .reactionMode(let remove):
+            state.reactionRemove = remove
         case .chooseReaction(let token):
-            guard let id = state.reactionTarget else { return }
+            let id = state.reactionTarget ?? state.actionTarget
             state.reactionTarget = nil
+            state.actionTarget = nil
+            state.reactionRemove = false
+            guard let id, state.mls?.readOnly == nil else { return }
             Task { [session, groupID] in _ = await session.reactPost(groupID, postID: id, token: token, remove: false) }
         case .removeReaction(let token):
-            guard let id = state.reactionTarget else { return }
+            let id = state.reactionTarget ?? state.actionTarget
             state.reactionTarget = nil
+            state.actionTarget = nil
+            state.reactionRemove = false
+            guard let id, state.mls?.readOnly == nil else { return }
             Task { [session, groupID] in _ = await session.reactPost(groupID, postID: id, token: token, remove: true) }
-        case .cancelReaction: state.reactionTarget = nil
+        case .cancelReaction:
+            state.reactionTarget = nil
+            state.reactionRemove = false
         case .cancelComposer: state.composer = nil; replyTo = nil
         case .openActions(let id): if state.messages.contains(where: { $0.id == id }) { state.actionTarget = id }
         case .closeActions: state.actionTarget = nil
@@ -402,6 +419,56 @@ import RFMedia
         }
     }
 
+    private func sendSticker(packID: String, stickerID: String) {
+        guard canSendNow, !state.staging, !state.sending else { return }
+        guard let payload = StickerCatalog.shared.loadPayload(packID: packID, stickerID: stickerID) else {
+            state.failure = .invalidInput
+            return
+        }
+        let reply = replyTo
+        state.composer = nil; replyTo = nil; mentions = [:]
+        state.sending = true
+        state.failure = nil
+        let current = mediaEpoch
+        let metadata = MediaMetadata(
+            width: payload.item.width,
+            height: payload.item.height,
+            durationMs: nil,
+            animated: false,
+            thumbnail: MediaMetadata.Thumbnail(
+                width: 192,
+                height: 192,
+                jpeg: payload.thumbData,
+                mime: "image/webp"
+            )
+        )
+        let uploadItem = MlsUploadItem(
+            fileName: payload.fileName,
+            mime: "image/webp",
+            data: payload.mainData,
+            metadata: metadata
+        )
+        mediaTasks["upload"]?.cancel()
+        mediaTasks["upload"] = Task { [weak self, session, groupID] in
+            let result = await session.sendAttachments(
+                groupID,
+                items: [uploadItem],
+                caption: nil,
+                replyTo: reply,
+                mentions: []
+            )
+            guard let self, self.mediaEpoch == current, !Task.isCancelled else { return }
+            self.mediaTasks["upload"] = nil
+            self.state.sending = false
+            switch result {
+            case .success:
+                await self.reload()
+            case .failure(let error):
+                self.state.mls?.actionError = error
+            }
+        }
+    }
+
     private func attachmentRecord(_ id: String) -> AttachmentRecord? {
         for message in state.messages {
             if let found = message.attachments.first(where: { $0.id == id }) { return found }
@@ -421,7 +488,13 @@ import RFMedia
         }
         let nowDate = now()
         for item in present.values where state.media[item.id] == nil {
-            state.media[item.id] = item.isExpired(now: nowDate) ? .expired : .idle
+            if item.isExpired(now: nowDate) {
+                state.media[item.id] = .expired
+            } else if item.isStickerAttachment {
+                downloadAttachment(item, openWhenReady: false)
+            } else {
+                state.media[item.id] = .idle
+            }
         }
     }
 

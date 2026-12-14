@@ -11,9 +11,10 @@ private final class StubMlsAttachmentRepository: MlsGroupRepository, @unchecked 
     private var group: MlsGroupInfo
     private var posts: [MlsPost] = []
     private var nextSeq: Int64 = 1
-    private(set) var preparedUploads: [(groupID: String, fileName: String, mime: String, size: Int)] = []
+    private(set) var preparedUploads: [(groupID: String, fileName: String, mime: String, size: Int, metadata: MediaMetadata?)] = []
     private(set) var sentPrepares: [[String]] = []
     private(set) var sentCaptions: [String?] = []
+    private(set) var sentReactions: [(postID: String, token: String, remove: Bool)] = []
     private var storedBlobs: [String: Data] = [:]
 
     init(groupID: String, name: String, state: MlsGroupState = .active) {
@@ -47,13 +48,18 @@ private final class StubMlsAttachmentRepository: MlsGroupRepository, @unchecked 
             let postID = "post-\(seq)"
             let author = MlsAuthor(anchor: "me", display: "Me", aiFlag: false, isMe: true)
             let atts = prepares.enumerated().map { idx, prep in
-                MlsAttachment(
+                let meta = preparedUploads.last?.metadata
+                return MlsAttachment(
                     attachmentID: "att-\(prep)",
                     index: idx,
                     name: preparedUploads.last?.fileName ?? "file.txt",
                     mime: preparedUploads.last?.mime ?? "application/octet-stream",
                     size: Int64(storedBlobs[prep]?.count ?? 0),
-                    expired: false
+                    expired: false,
+                    width: meta?.width,
+                    height: meta?.height,
+                    animated: meta?.animated,
+                    thumbnail: meta?.thumbnail.map { AttachmentThumbnail(mime: $0.mimeType, width: $0.width, height: $0.height, data: $0.jpeg) }
                 )
             }
             let body: MlsPostBody = prepares.isEmpty ? .text(text ?? "") : .media(caption: text)
@@ -101,10 +107,20 @@ private final class StubMlsAttachmentRepository: MlsGroupRepository, @unchecked 
     }
     func avatarSet(account: String, groupID: String, prepareID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> { .failure(.unavailable) }
     func avatarClear(account: String, groupID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError> { .failure(.unavailable) }
+    func reactMessage(account: String, groupID: String, postID: String, token: String, remove: Bool) async -> Result<MlsReactOutcome, MlsGroupError> {
+        lock.withLock {
+            sentReactions.append((postID, token, remove))
+            let updated = remove ? [] : [MlsReaction(token: token, count: 1, mine: true)]
+            return .success(MlsReactOutcome(postID: postID, token: token, remove: remove, reactions: updated, logSeq: nextSeq, queued: false))
+        }
+    }
     func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, operationID: String?) async -> Result<String, MlsGroupError> {
+        await prepareGroupUpload(account: account, groupID: groupID, fileName: fileName, mime: mime, data: data, metadata: nil, operationID: operationID)
+    }
+    func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, metadata: MediaMetadata?, operationID: String?) async -> Result<String, MlsGroupError> {
         lock.withLock {
             let prepID = "prep-\(preparedUploads.count + 1)"
-            preparedUploads.append((groupID, fileName, mime, data.count))
+            preparedUploads.append((groupID, fileName, mime, data.count, metadata))
             storedBlobs[prepID] = data
             return .success(prepID)
         }
@@ -206,5 +222,39 @@ struct MlsAttachmentTests {
 
         model.send(.attachRequested)
         #expect(!model.state.attachSheet, "Read-only MLS group must not open attach sheet")
+    }
+
+    @Test @MainActor func stickerSendAndQuickReactionWorkInMlsGroup() async throws {
+        let repo = StubMlsAttachmentRepository(groupID: "grp-sticker", name: "Stickers")
+        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let model = MlsGroupChatModel(session: session, groupID: "grp-sticker", title: "Stickers", openInfo: {})
+        model.send(.appeared)
+        defer { model.send(.disappeared) }
+        await waitUntil { !model.state.loading }
+
+        model.send(.sendSticker(packID: "fluent3d", stickerID: "rofl"))
+        await waitUntil { !model.state.sending && !model.state.messages.isEmpty }
+
+        #expect(repo.preparedUploads.count == 1)
+        let upload = try #require(repo.preparedUploads.first)
+        #expect(upload.fileName == "rf-sticker-fluent3d-rofl.webp")
+        #expect(upload.mime == "image/webp")
+        #expect(upload.metadata?.width == 256)
+        #expect(upload.metadata?.height == 256)
+        #expect(upload.metadata?.animated == false)
+        #expect(upload.metadata?.thumbnail?.mimeType == "image/webp")
+        #expect(repo.sentCaptions == [nil])
+
+        let message = try #require(model.state.messages.first)
+        #expect(message.isStickerMessage)
+
+        // Quick reaction from action overlay (without prior .beginReact)
+        model.send(.openActions(message.id))
+        model.send(.chooseReaction("🔥"))
+        await waitUntil { !repo.sentReactions.isEmpty }
+        #expect(repo.sentReactions.count == 1)
+        #expect(repo.sentReactions[0].postID == message.id)
+        #expect(repo.sentReactions[0].token == "🔥")
+        #expect(repo.sentReactions[0].remove == false)
     }
 }

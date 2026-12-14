@@ -194,16 +194,112 @@ struct TimelineAnimation: View {
     private struct TaskKey: Equatable { let file: URL; let reduceMotion: Bool }
 }
 
+/// Chromeless transparent sticker tile (`STICKER-MEDIA-SPEC-01` §§3–4): 160 × 160 pt, `.scaledToFit()`,
+/// transparent background with no bubble box or corner clip, while preserving `MediaPolicy` untrusted-sender
+/// safety gates and transfer controls.
+struct StickerAttachmentView: View {
+    static let displaySide: CGFloat = 160
+    static let decodePixels = 512
+
+    let attachment: AttachmentRecord
+    let state: MediaTransferState
+    let revealed: Bool
+    let onAction: (ChatAction) -> Void
+    @Environment(\.locale) private var locale
+    @Environment(\.rfTheme) private var theme
+
+    var body: some View {
+        ZStack {
+            content
+            statusOverlay
+        }
+        .frame(width: Self.displaySide, height: Self.displaySide)
+        .contentShape(Rectangle())
+        .onTapGesture { onAction(.mediaTapped(attachment.id)) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(ChatMediaText.stickerAccessibility(attachment, state: state, locale: locale)))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onAction(.mediaTapped(attachment.id)) }
+        .accessibilityActions {
+            if state == .downloading {
+                Button(FeatureChatStrings.text("chat.media.cancelDownload", locale: locale)) { onAction(.cancelMedia(attachment.id)) }
+            }
+        }
+        .accessibilityIdentifier("sticker-attachment-" + attachment.id)
+    }
+
+    @ViewBuilder private var content: some View {
+        if case .ready(let url) = state {
+            PipelineImage(source: .file(url), maxPixel: Self.decodePixels, contentMode: .fit)
+                .frame(width: Self.displaySide, height: Self.displaySide)
+        } else if let thumbnail = attachment.thumbnail, state != .blockedByPolicy || revealed, state != .removed {
+            PipelineImage(source: .data(thumbnail.data, attachment.id), maxPixel: Self.decodePixels, contentMode: .fit)
+                .frame(width: Self.displaySide, height: Self.displaySide)
+        } else {
+            Color.clear
+        }
+    }
+
+    @ViewBuilder private var statusOverlay: some View {
+        switch state {
+        case .ready:
+            EmptyView()
+        case .downloading:
+            ProgressView()
+                .padding(theme.gap)
+                .background(theme.overlay, in: Circle())
+                .onTapGesture { onAction(.cancelMedia(attachment.id)) }
+        case .idle, .failed:
+            if attachment.thumbnail == nil {
+                VStack(spacing: theme.gap / 2) {
+                    KitIcon(name: state == .idle ? "download" : "refresh-cw", size: KitMetrics.iconInfo, tint: theme.text)
+                    Text(ChatMediaText.stateLine(attachment, state: state, locale: locale))
+                        .rfFont(.caption)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(theme.gap)
+                .background(theme.overlay, in: RoundedRectangle(cornerRadius: theme.radius_md))
+            } else if case .failed = state {
+                KitIcon(name: "refresh-cw", size: KitMetrics.iconInfo, tint: theme.text)
+                    .padding(theme.gap / 2)
+                    .background(theme.overlay, in: Circle())
+            }
+        case .blockedByPolicy:
+            VStack(spacing: theme.gap / 2) {
+                Text(FeatureChatStrings.text("chat.media.untrusted", locale: locale))
+                    .rfFont(.caption)
+                    .multilineTextAlignment(.center)
+                HStack(spacing: theme.gap) {
+                    if attachment.thumbnail != nil && !revealed {
+                        Button(FeatureChatStrings.text("chat.media.show", locale: locale)) { onAction(.revealMedia(attachment.id)) }
+                    }
+                    Button(FeatureChatStrings.text("chat.media.download", locale: locale)) { onAction(.mediaTapped(attachment.id)) }
+                }
+                .rfFont(.caption)
+            }
+            .padding(theme.gap)
+            .background(theme.overlay, in: RoundedRectangle(cornerRadius: theme.radius_md))
+        case .expired, .removed, .notAvailable:
+            Text(ChatMediaText.stateLine(attachment, state: state, locale: locale))
+                .rfFont(.caption)
+                .multilineTextAlignment(.center)
+                .padding(theme.gap)
+                .background(theme.overlay, in: RoundedRectangle(cornerRadius: theme.radius_md))
+        }
+    }
+}
+
 /// An image decoded by the shared pipeline: downsampled off the main thread, cancelled when the
 /// view goes away.
 struct PipelineImage: View {
     enum Source: Equatable { case file(URL), data(Data, String) }
     let source: Source
     let maxPixel: Int
+    var contentMode: ContentMode = .fill
     @State private var image: CGImage?
     var body: some View {
         Group {
-            if let image { Image(decorative: image, scale: 1).resizable().scaledToFill() } else { Color.clear }
+            if let image { Image(decorative: image, scale: 1).resizable().aspectRatio(contentMode: contentMode) } else { Color.clear }
         }
         .task(id: source) {
             switch source {
@@ -520,6 +616,10 @@ enum ChatMediaText {
     }
     static func accessibility(_ attachment: AttachmentRecord, state: MediaTransferState, locale: Locale) -> String {
         let kind = attachment.kind == .file ? RFUntrustedText.clean(attachment.name) : FeatureChatStrings.text(attachment.kind == .video ? "chat.media.video" : "chat.media.photo", locale: locale)
+        return RFSentence.compose(FeatureChatStrings.text("chat.media.accessibility", locale: locale), [.localized(kind), .localized(stateLine(attachment, state: state, locale: locale))], locale: locale)
+    }
+    static func stickerAccessibility(_ attachment: AttachmentRecord, state: MediaTransferState, locale: Locale) -> String {
+        let kind = FeatureChatStrings.text("chat.media.sticker", locale: locale)
         return RFSentence.compose(FeatureChatStrings.text("chat.media.accessibility", locale: locale), [.localized(kind), .localized(stateLine(attachment, state: state, locale: locale))], locale: locale)
     }
     /// Recipient devices per attachment until the node publishes its own limit.

@@ -76,6 +76,18 @@
 	<string>Editing</string>
 	<key>chat.edited</key>
 	<string>Edited</string>
+	<key>chat.emoji.category.activities</key>
+	<string>Activities &amp; Objects</string>
+	<key>chat.emoji.category.animals</key>
+	<string>Animals &amp; Nature</string>
+	<key>chat.emoji.category.food</key>
+	<string>Food &amp; Drink</string>
+	<key>chat.emoji.category.gestures</key>
+	<string>Gestures &amp; People</string>
+	<key>chat.emoji.category.hearts</key>
+	<string>Hearts &amp; Symbols</string>
+	<key>chat.emoji.category.smileys</key>
+	<string>Smileys &amp; Emotion</string>
 	<key>chat.empty.message</key>
 	<string>Messages in this chat will appear here.</string>
 	<key>chat.empty.title</key>
@@ -88,6 +100,12 @@
 	<string>Erasing… you will be notified.</string>
 	<key>chat.erase.retry</key>
 	<string>Retry</string>
+	<key>chat.expression.emoji</key>
+	<string>Emoji</string>
+	<key>chat.expression.recents</key>
+	<string>Recents</string>
+	<key>chat.expression.stickers</key>
+	<string>Stickers</string>
 	<key>chat.gallery.empty</key>
 	<string>Nothing here yet</string>
 	<key>chat.gallery.files</key>
@@ -164,6 +182,8 @@
 	<string>Share</string>
 	<key>chat.media.show</key>
 	<string>Show</string>
+	<key>chat.media.sticker</key>
+	<string>Sticker</string>
 	<key>chat.media.tapToDownload</key>
 	<string>Tap to download, %@</string>
 	<key>chat.media.tooLarge</key>

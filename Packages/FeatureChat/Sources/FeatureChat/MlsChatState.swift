@@ -247,7 +247,7 @@ enum MlsChatMapping {
         }
         let mappedReactions = post.reactions.map { MessageReaction(token: $0.token, count: max(0, $0.count)) }
         let mappedAttachments = post.attachments.map { att in
-            AttachmentRecord(id: att.attachmentID, name: att.name, mime: att.mime, messageID: post.postID, index: att.index, size: att.size, availableUntil: att.expired ? 0 : nil)
+            AttachmentRecord(id: att.attachmentID, name: att.name, mime: att.mime, messageID: post.postID, index: att.index, size: att.size, thumbnail: att.thumbnail, availableUntil: att.expired ? 0 : nil, width: att.width, height: att.height, animated: att.animated)
         }
         return MessageRecord(id: post.postID, sender: row.isMine ? "" : MlsChatText.displayName(post.author, locale: locale), kind: kind, isOwn: row.isMine, timestamp: post.appendedAt.map { $0 / 1000 }, delivery: row.isMine ? .sent : nil, attachments: mappedAttachments, edited: post.editedAt != nil, replyTo: post.replyTo, replyPreview: post.replyTo.flatMap { previews[$0] }, reactions: mappedReactions, authorAnchor: post.author?.anchor)
     }

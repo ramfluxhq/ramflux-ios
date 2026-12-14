@@ -54,6 +54,7 @@ public protocol MlsGroupRepository: Sendable {
     func avatarSet(account: String, groupID: String, prepareID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError>
     func avatarClear(account: String, groupID: String) async -> Result<MlsAvatarMutationOutcome, MlsGroupError>
     func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, operationID: String?) async -> Result<String, MlsGroupError>
+    func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, metadata: MediaMetadata?, operationID: String?) async -> Result<String, MlsGroupError>
     func importGroupAttachment(account: String, groupID: String, postID: String, index: Int) async -> Result<Data, MlsGroupError>
     func agentGroupJoin(account: String, agentID: String, invite: String, operationID: String?) async -> Result<Void, MlsGroupError>
     func agentGroupLeave(account: String, agentID: String, groupID: String) async -> Result<Void, MlsGroupError>
@@ -109,6 +110,9 @@ public extension MlsGroupRepository {
     }
     func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, operationID: String? = nil) async -> Result<String, MlsGroupError> {
         .failure(.unavailable)
+    }
+    func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, metadata: MediaMetadata?, operationID: String? = nil) async -> Result<String, MlsGroupError> {
+        await prepareGroupUpload(account: account, groupID: groupID, fileName: fileName, mime: mime, data: data, operationID: operationID)
     }
     func importGroupAttachment(account: String, groupID: String, postID: String, index: Int) async -> Result<Data, MlsGroupError> {
         .failure(.unavailable)
@@ -393,6 +397,10 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
     }
 
     public func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, operationID: String?) async -> Result<String, MlsGroupError> {
+        await prepareGroupUpload(account: account, groupID: groupID, fileName: fileName, mime: mime, data: data, metadata: nil, operationID: operationID)
+    }
+
+    public func prepareGroupUpload(account: String, groupID: String, fileName: String, mime: String, data: Data, metadata: MediaMetadata?, operationID: String?) async -> Result<String, MlsGroupError> {
         guard let gateway else { return .failure(.unavailable) }
         let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
         do {
@@ -415,9 +423,11 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
                     ]), operationID: op + ":c" + String(offset))
                     offset = end
                 }
-                _ = try await gateway.call(.attachmentPrepareFinish, account: account, body: .object([
+                var finish: [String: JSONValue] = [
                     "prepare_id": .string(prepareID), "generation": .unsigned(generation), "plaintext_length": .unsigned(UInt64(data.count)), "plaintext_digest": .string(digest.hex())
-                ]), operationID: op + ":f")
+                ]
+                finish.merge(ChatMediaEngine.finishMetadata(metadata)) { current, _ in current }
+                _ = try await gateway.call(.attachmentPrepareFinish, account: account, body: .object(finish), operationID: op + ":f")
             }
             return .success(prepareID)
         } catch {

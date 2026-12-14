@@ -20,7 +20,14 @@ public struct KitComposer: View {
     var attachmentName: String?
     var attachmentState: String?
     var onRemoveAttachment: (() -> Void)?
+    var onEmoji: (() -> Void)?
+    var emojiActive: Bool
+    var emojiEnabled: Bool
+    var onFocusChange: ((Bool) -> Void)?
+    var focusSignal: Int
+    var dismissFocusSignal: Int
     var tag: String?
+    @FocusState private var textFieldFocused: Bool
     @Environment(\.rfTheme) private var theme
     @Environment(\.kitCapturing) private var capturing
     @Environment(\.layoutDirection) private var layoutDirection
@@ -42,6 +49,12 @@ public struct KitComposer: View {
         attachmentName: String? = nil,
         attachmentState: String? = nil,
         onRemoveAttachment: (() -> Void)? = nil,
+        onEmoji: (() -> Void)? = nil,
+        emojiActive: Bool = false,
+        emojiEnabled: Bool = true,
+        onFocusChange: ((Bool) -> Void)? = nil,
+        focusSignal: Int = 0,
+        dismissFocusSignal: Int = 0,
         tag: String? = nil
     ) {
         self._value = value
@@ -60,6 +73,12 @@ public struct KitComposer: View {
         self.attachmentName = attachmentName
         self.attachmentState = attachmentState
         self.onRemoveAttachment = onRemoveAttachment
+        self.onEmoji = onEmoji
+        self.emojiActive = emojiActive
+        self.emojiEnabled = emojiEnabled
+        self.onFocusChange = onFocusChange
+        self.focusSignal = focusSignal
+        self.dismissFocusSignal = dismissFocusSignal
         self.tag = tag
     }
 
@@ -144,7 +163,18 @@ public struct KitComposer: View {
                             .modifier(KitFieldFont(size: theme.size_mobile_body))
                             .foregroundStyle(theme.text)
                             .multilineTextAlignment(KitMessageText.direction(of: value, surrounding: layoutDirection) == layoutDirection ? .leading : .trailing)
+                            .focused($textFieldFocused)
                             .accessibilityIdentifier(tag.map { $0 + "-input" } ?? "")
+                    }
+                    if let onEmoji {
+                        KitHit(enabled: emojiEnabled, label: RFDesignStrings.text(emojiActive ? "kit.keyboard" : "kit.emoji"), hitTag: tag.map { $0 + "-emoji" }, action: { if emojiEnabled { onEmoji() } }) {
+                            Image(systemName: emojiActive ? "keyboard" : "face.smiling")
+                                .font(.system(size: KitMetrics.sendIcon + 2, weight: .regular))
+                                .foregroundStyle(emojiActive ? theme.accent : theme.secondary)
+                                .frame(width: KitMetrics.send, height: KitMetrics.send)
+                                .opacity(emojiEnabled ? 1 : KitMetrics.disabledAlpha)
+                                .accessibilityHidden(true)
+                        }
                     }
                     KitHit(enabled: sendActive, label: RFDesignStrings.text("kit.send"), hitTag: tag.map { $0 + "-send" }, action: onSend) {
                         KitIcon(name: "arrow-up", size: KitMetrics.sendIcon, tint: sendActive ? theme.on_accent : theme.control)
@@ -172,5 +202,14 @@ public struct KitComposer: View {
         }
         .kitHairline(theme.line, top: true)
         .kitContainerTag(tag)
+        .onChange(of: textFieldFocused) { _, focused in
+            onFocusChange?(focused)
+        }
+        .onChange(of: focusSignal) { _, _ in
+            textFieldFocused = true
+        }
+        .onChange(of: dismissFocusSignal) { _, _ in
+            textFieldFocused = false
+        }
     }
 }

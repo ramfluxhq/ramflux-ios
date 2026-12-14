@@ -27,3 +27,9 @@ The Noto Sans SC file is not the upstream file: it is a subset that keeps the
 weight axis and the glyphs needed by the app's Simplified Chinese text. Its
 family name is Noto Sans SC, and no Reserved Font Name ('Source') is used in
 its names. Details are recorded in Packages/RFDesign/Resources/Fonts/PROVENANCE.json.
+
+This product also bundles curated static WebP sticker packs (in
+Packages/FeatureChat/Sources/FeatureChat/Resources/Stickers/) derived from
+Microsoft Fluent Emoji (MIT License, https://github.com/microsoft/fluentui-emoji)
+and Blobmoji (Apache License, Version 2.0, https://github.com/C1710/blobmoji).
+Full attribution and license texts are provided in THIRD_PARTY_NOTICES.txt.

@@ -29,6 +29,7 @@ public enum ChatAction: Equatable, Sendable, CustomStringConvertible {
     case identityReview, identityLater, identityAccept(anchor: String)
     case mediaTapped(String), revealMedia(String), cancelMedia(String), closePreview, saveToPhotos(String)
     case attachRequested, closeAttach, cameraRequested, attachPicked([PickedMedia])
+    case sendSticker(packID: String, stickerID: String)
     case removeDraftItem(Int), draftCaptionChanged(String), sendMediaDraft, cancelMediaDraft, openAlbum(String), closeAlbum
     case openGallery, closeGallery, galleryTab(ChatGalleryState.Tab), galleryMore, clearMediaRequested, clearMediaConfirmed, clearMediaCancelled
     /// A host event on a node of a card's held tree, or the user's request to resync an out-of-sync card.

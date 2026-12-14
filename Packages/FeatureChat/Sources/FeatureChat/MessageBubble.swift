@@ -50,12 +50,27 @@ public struct MessageBubble: View {
                 quote
                 if message.kind != .deleted, !message.attachments.isEmpty {
                     // Photos and videos first with the caption below (media design 4.1); file cards
-                    // follow the text, as on MOB-B02.
-                    let visual = message.attachments.filter { $0.kind != .file }
-                    if visual.count == 1 {
-                        MediaAttachmentView(attachment: visual[0], state: media.states[visual[0].id] ?? .idle, revealed: media.revealed.contains(visual[0].id), isOwn: own, time: clock, onAction: onAction)
-                    } else if visual.count > 1 {
-                        MediaAlbumGrid(messageID: message.id, items: visual, states: media.states, revealed: media.revealed, onAction: onAction)
+                    // follow the text, as on MOB-B02. Stickers render chromeless and transparent.
+                    if isSticker {
+                        if isGroup && !own && !message.sender.isEmpty {
+                            Text(RFUntrustedText(message.sender, kind: .identity).text)
+                                .rfFont(.caption, weight: .semibold)
+                                .foregroundStyle(theme.secondary)
+                                .padding(.horizontal, theme.gap / 2)
+                        }
+                        StickerAttachmentView(
+                            attachment: message.attachments[0],
+                            state: media.states[message.attachments[0].id] ?? .idle,
+                            revealed: media.revealed.contains(message.attachments[0].id),
+                            onAction: onAction
+                        )
+                    } else {
+                        let visual = message.attachments.filter { $0.kind != .file }
+                        if visual.count == 1 {
+                            MediaAttachmentView(attachment: visual[0], state: media.states[visual[0].id] ?? .idle, revealed: media.revealed.contains(visual[0].id), isOwn: own, time: clock, onAction: onAction)
+                        } else if visual.count > 1 {
+                            MediaAlbumGrid(messageID: message.id, items: visual, states: media.states, revealed: media.revealed, onAction: onAction)
+                        }
                     }
                 }
                 if !showsTextBubble, media.card == nil, message.kind != .deleted, message.attachments.contains(where: { $0.kind != .file }) {
@@ -133,8 +148,14 @@ public struct MessageBubble: View {
         guard trimmed.hasPrefix("ramflux://group/join?l="), let url = URL(string: trimmed), case .groupJoin(let link)? = AppRoute.parse(url) else { return nil }
         return link
     }
+    private var isSticker: Bool {
+        guard message.attachments.count == 1 else { return false }
+        let transferState = media.states[message.attachments[0].id] ?? .idle
+        return StickerMessageGuard.rendersAsSticker(message, transferState: transferState)
+    }
     /// A message whose only content is attachments shows no empty text bubble.
     private var showsTextBubble: Bool {
+        if isSticker { return false }
         if case .text(let body) = message.kind, body.isEmpty, !message.attachments.isEmpty { return false }
         return true
     }
@@ -457,22 +478,32 @@ struct OutboxMediaTiles: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     var body: some View {
-        HStack(spacing: theme.gap / 2) {
-            ForEach(Array(entry.media.prefix(4).enumerated()), id: \.offset) { index, item in
-                ZStack {
-                    theme.surface
-                    if item.mime.hasPrefix("image/") { PipelineImage(source: .file(item.file), maxPixel: ChatMediaText.tilePixels) }
-                    if index == 3 && entry.media.count > 4 {
-                        Text(verbatim: "+" + (entry.media.count - 3).formatted(.number.locale(locale))).rfFont(.page).foregroundStyle(theme.text)
+        if entry.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           entry.media.count == 1,
+           StickerMessageGuard.isStickerUpload(entry.media[0]) {
+            PipelineImage(source: .file(entry.media[0].file), maxPixel: StickerAttachmentView.decodePixels, contentMode: .fit)
+                .frame(width: StickerAttachmentView.displaySide, height: StickerAttachmentView.displaySide)
+                .overlay(alignment: .bottomTrailing) { badge(0).padding(theme.gap / 2) }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(FeatureChatStrings.text("chat.media.sticker", locale: locale)))
+        } else {
+            HStack(spacing: theme.gap / 2) {
+                ForEach(Array(entry.media.prefix(4).enumerated()), id: \.offset) { index, item in
+                    ZStack {
+                        theme.surface
+                        if item.mime.hasPrefix("image/") { PipelineImage(source: .file(item.file), maxPixel: ChatMediaText.tilePixels) }
+                        if index == 3 && entry.media.count > 4 {
+                            Text(verbatim: "+" + (entry.media.count - 3).formatted(.number.locale(locale))).rfFont(.page).foregroundStyle(theme.text)
+                        }
                     }
+                    .frame(width: ChatMediaText.tileSide, height: ChatMediaText.tileSide)
+                    .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
+                    .overlay(alignment: .bottomTrailing) { badge(index).padding(theme.gap / 2) }
                 }
-                .frame(width: ChatMediaText.tileSide, height: ChatMediaText.tileSide)
-                .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
-                .overlay(alignment: .bottomTrailing) { badge(index).padding(theme.gap / 2) }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(FeatureChatStrings.format("chat.outbox.media", entry.media.count, locale: locale)))
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(FeatureChatStrings.format("chat.outbox.media", entry.media.count, locale: locale)))
     }
     @ViewBuilder private func badge(_ index: Int) -> some View {
         let tile: OutboxEntry.UploadTile? = if case .uploading(let fraction, let tiles)? = entry.progress { tiles.indices.contains(index) ? tiles[index] : OutboxEntry.UploadTile(fraction: fraction) } else { nil }

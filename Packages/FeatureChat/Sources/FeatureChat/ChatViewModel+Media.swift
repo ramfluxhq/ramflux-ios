@@ -37,6 +37,7 @@ extension ChatViewModel {
             }
         case .photoSaved(let saved): state.photoSaved = saved
         case .attachPicked(let picked): state.attachSheet = false; state.cameraActive = false; stage(picked)
+        case .sendSticker(let packID, let stickerID): sendSticker(packID: packID, stickerID: stickerID)
         case .shareMedia(let id): share(id)
         case .shareFinished:
             state.shareFile = nil
@@ -202,6 +203,35 @@ extension ChatViewModel {
         for item in draft.items { try? FileManager.default.removeItem(at: item.file) }
     }
 
+    /// Sends a bundled sticker directly through the outbox/media pipeline, bypassing
+    /// `ImageNormalizer` so RGBA WebP transparency, `rf-sticker-*` filename, and pre-baked
+    /// `image/webp` inline thumbnail are preserved verbatim (`STICKER-MEDIA-SPEC-01` §2).
+    public func sendSticker(packID: String, stickerID: String) {
+        guard !state.staging, !state.sending, state.held == nil else { return }
+        let current = epoch
+        let operationID = UUID().uuidString
+        mediaTasks["sticker:" + operationID] = Task { [weak self, repository, account] in
+            guard let outbox = await repository.mediaOutbox(account: account) else {
+                guard let self, self.epoch == current else { return }
+                self.mediaTasks["sticker:" + operationID] = nil
+                self.state.failure = repository.unavailable(.attachmentTransfer)
+                return
+            }
+            let staged = await ChatMediaStager.stageSticker(packID: packID, stickerID: stickerID, into: outbox)
+            guard let self, self.epoch == current else {
+                if case .success(let upload) = staged { try? FileManager.default.removeItem(at: upload.file) }
+                return
+            }
+            self.mediaTasks["sticker:" + operationID] = nil
+            switch staged {
+            case .success(let upload):
+                self.enqueueMedia([upload], caption: "", operationID: operationID)
+            case .failure(let error):
+                self.state.failure = error
+            }
+        }
+    }
+
     /// Queues staged files as one send in the persistent outbox; it is drawn as a local row with
     /// per-item state and resumed with the same operation id after a relaunch.
     func enqueueMedia(_ uploads: [MediaUpload], caption: String, operationID: String) {
@@ -313,6 +343,40 @@ extension MediaMetadata {
 /// Shared media normaliser and stager for direct and MLS group chats: strips metadata from photos and
 /// animated images, transcodes videos, enforces size limits, and always removes picked temp files.
 public enum ChatMediaStager {
+    /// Stages a bundled sticker straight into the media outbox without invoking `ImageNormalizer`.
+    public static func stageSticker(
+        packID: String,
+        stickerID: String,
+        catalog: StickerCatalog = .shared,
+        into directory: URL
+    ) async -> Result<MediaUpload, AppFailure> {
+        await Task.detached(priority: .userInitiated) { () -> Result<MediaUpload, AppFailure> in
+            guard let payload = catalog.loadPayload(packID: packID, stickerID: stickerID) else {
+                return .failure(.invalidInput)
+            }
+            let target = directory.appendingPathComponent(UUID().uuidString)
+            do {
+                try payload.mainData.write(to: target, options: .atomic)
+            } catch {
+                try? FileManager.default.removeItem(at: target)
+                return .failure(.localStorage)
+            }
+            let metadata = MediaMetadata(
+                width: payload.item.width,
+                height: payload.item.height,
+                durationMs: nil,
+                animated: false,
+                thumbnail: MediaMetadata.Thumbnail(
+                    width: 192,
+                    height: 192,
+                    jpeg: payload.thumbData,
+                    mime: "image/webp"
+                )
+            )
+            return .success(MediaUpload(file: target, fileName: payload.fileName, mime: "image/webp", metadata: metadata))
+        }.value
+    }
+
     public static func stage(_ picked: [PickedMedia], into directory: URL) async -> Result<(uploads: [MediaUpload], files: Set<URL>), AppFailure> {
         await Task.detached { () -> Result<(uploads: [MediaUpload], files: Set<URL>), AppFailure> in
             var uploads: [MediaUpload] = []

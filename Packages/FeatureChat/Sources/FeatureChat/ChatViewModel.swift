@@ -175,7 +175,7 @@ import FeatureCards
             state.pendingDelete = PendingMessageDelete(messageID: id, scope: scope)
         case .cancelDelete: state.pendingDelete = nil
         case .confirmDelete: confirmDelete()
-        case .mediaTapped, .revealMedia, .cancelMedia, .closePreview, .saveToPhotos, .attachRequested, .closeAttach, .cameraRequested, .attachPicked, .permissionResolved, .photoSaved, .shareMedia, .shareFinished, .forwardRequested, .forwardTo, .removeDraftItem, .draftCaptionChanged, .sendMediaDraft, .cancelMediaDraft, .openAlbum, .closeAlbum:
+        case .mediaTapped, .revealMedia, .cancelMedia, .closePreview, .saveToPhotos, .attachRequested, .closeAttach, .cameraRequested, .attachPicked, .sendSticker, .permissionResolved, .photoSaved, .shareMedia, .shareFinished, .forwardRequested, .forwardTo, .removeDraftItem, .draftCaptionChanged, .sendMediaDraft, .cancelMediaDraft, .openAlbum, .closeAlbum:
             handleMedia(action)
         case .openGallery, .closeGallery, .galleryTab, .galleryMore: handleGallery(action)
         case .cardEvent, .cardResync, .cardAnswer, .appearance: handleCards(action)

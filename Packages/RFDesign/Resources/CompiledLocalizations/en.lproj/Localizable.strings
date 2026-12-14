@@ -26,8 +26,12 @@
 	<string>Copied</string>
 	<key>kit.copy</key>
 	<string>Copy</string>
+	<key>kit.emoji</key>
+	<string>Emoji and stickers</string>
 	<key>kit.info</key>
 	<string>Info</string>
+	<key>kit.keyboard</key>
+	<string>Keyboard</string>
 	<key>kit.load.loading</key>
 	<string>Loading</string>
 	<key>kit.load.readingRecords</key>

@@ -26,8 +26,12 @@
 	<string>已拷貝</string>
 	<key>kit.copy</key>
 	<string>拷貝</string>
+	<key>kit.emoji</key>
+	<string>表情與貼圖</string>
 	<key>kit.info</key>
 	<string>資訊</string>
+	<key>kit.keyboard</key>
+	<string>鍵盤</string>
 	<key>kit.load.loading</key>
 	<string>正在載入</string>
 	<key>kit.load.readingRecords</key>

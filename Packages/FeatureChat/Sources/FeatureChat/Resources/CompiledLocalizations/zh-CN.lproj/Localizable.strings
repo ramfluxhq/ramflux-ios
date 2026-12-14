@@ -76,6 +76,18 @@
 	<string>正在编辑</string>
 	<key>chat.edited</key>
 	<string>已编辑</string>
+	<key>chat.emoji.category.activities</key>
+	<string>活动与物品</string>
+	<key>chat.emoji.category.animals</key>
+	<string>动物与自然</string>
+	<key>chat.emoji.category.food</key>
+	<string>美食与饮品</string>
+	<key>chat.emoji.category.gestures</key>
+	<string>手势与人物</string>
+	<key>chat.emoji.category.hearts</key>
+	<string>爱心与符号</string>
+	<key>chat.emoji.category.smileys</key>
+	<string>表情与情绪</string>
 	<key>chat.empty.message</key>
 	<string>此聊天的消息将在这里显示。</string>
 	<key>chat.empty.title</key>
@@ -88,6 +100,12 @@
 	<string>正在清除…完成后会通知你。</string>
 	<key>chat.erase.retry</key>
 	<string>重试</string>
+	<key>chat.expression.emoji</key>
+	<string>Emoji</string>
+	<key>chat.expression.recents</key>
+	<string>最近使用</string>
+	<key>chat.expression.stickers</key>
+	<string>表情包</string>
 	<key>chat.gallery.empty</key>
 	<string>暂无内容</string>
 	<key>chat.gallery.files</key>
@@ -164,6 +182,8 @@
 	<string>分享</string>
 	<key>chat.media.show</key>
 	<string>显示</string>
+	<key>chat.media.sticker</key>
+	<string>贴纸</string>
 	<key>chat.media.tapToDownload</key>
 	<string>点按下载，%@</string>
 	<key>chat.media.tooLarge</key>

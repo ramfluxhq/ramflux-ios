@@ -26,8 +26,12 @@
 	<string>복사됨</string>
 	<key>kit.copy</key>
 	<string>복사</string>
+	<key>kit.emoji</key>
+	<string>이모지 및 스티커</string>
 	<key>kit.info</key>
 	<string>정보</string>
+	<key>kit.keyboard</key>
+	<string>키보드</string>
 	<key>kit.load.loading</key>
 	<string>불러오는 중</string>
 	<key>kit.load.readingRecords</key>

@@ -76,6 +76,18 @@
 	<string>편집 중</string>
 	<key>chat.edited</key>
 	<string>편집됨</string>
+	<key>chat.emoji.category.activities</key>
+	<string>활동 및 사물</string>
+	<key>chat.emoji.category.animals</key>
+	<string>동물 및 자연</string>
+	<key>chat.emoji.category.food</key>
+	<string>음식 및 음료</string>
+	<key>chat.emoji.category.gestures</key>
+	<string>제스처 및 사람</string>
+	<key>chat.emoji.category.hearts</key>
+	<string>하트 및 기호</string>
+	<key>chat.emoji.category.smileys</key>
+	<string>스마일리 및 감정</string>
 	<key>chat.empty.message</key>
 	<string>이 채팅의 메시지가 여기에 표시됩니다.</string>
 	<key>chat.empty.title</key>
@@ -88,6 +100,12 @@
 	<string>삭제하는 중… 완료되면 알려 드립니다.</string>
 	<key>chat.erase.retry</key>
 	<string>다시 시도</string>
+	<key>chat.expression.emoji</key>
+	<string>이모지</string>
+	<key>chat.expression.recents</key>
+	<string>최근</string>
+	<key>chat.expression.stickers</key>
+	<string>스티커</string>
 	<key>chat.gallery.empty</key>
 	<string>아직 아무것도 없습니다</string>
 	<key>chat.gallery.files</key>
@@ -164,6 +182,8 @@
 	<string>공유</string>
 	<key>chat.media.show</key>
 	<string>보기</string>
+	<key>chat.media.sticker</key>
+	<string>스티커</string>
 	<key>chat.media.tapToDownload</key>
 	<string>탭하여 다운로드, %@</string>
 	<key>chat.media.tooLarge</key>

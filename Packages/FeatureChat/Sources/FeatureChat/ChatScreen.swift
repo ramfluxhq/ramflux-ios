@@ -20,6 +20,9 @@ public struct ChatScreen: View {
     @State private var errorFeedbackTrigger = 0
     @State private var copiedToastVisible = false
     @State private var copiedToastTask: Task<Void, Never>?
+    @State private var expressionTrayOpen = false
+    @State private var composerFocusSignal = 0
+    @State private var composerDismissSignal = 0
     public init(state: ChatState, onAction: @escaping (ChatAction) -> Void) { self.state = state; self.onAction = onAction }
     public var body: some View {
         let callsHidden = state.isGroup || state.mls != nil || state.peerIsAgent
@@ -90,9 +93,15 @@ public struct ChatScreen: View {
                 IdentityBanner(panel: state.identity, text: FeatureChatStrings.sentence("identity.send.blocked", [.untrusted(state.identity.presentedName.isEmpty ? state.displayTitle : state.identity.presentedName)], locale: locale), tag: "identity-composer-prompt", onReview: { onAction(.identityReview) })
             }
             if let mls = state.mls {
-                MlsComposerArea(state: state, mls: mls, onAction: onAction) { composer }
+                MlsComposerArea(state: state, mls: mls, onAction: onAction) {
+                    VStack(spacing: 0) {
+                        composer
+                        if expressionTrayOpen { expressionTray }
+                    }
+                }
             } else {
                 composer
+                if expressionTrayOpen { expressionTray }
             }
         } }.privacySensitive()
             .environment(\.mlsRetryLocked, state.mls?.composerOffUntil != nil)
@@ -123,11 +132,30 @@ public struct ChatScreen: View {
             }
             .sheet(isPresented: Binding(get: { state.reactionTarget != nil }, set: { if !$0 { onAction(.cancelReaction) } })) {
                 RFPage { ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-                    Text(FeatureChatStrings.text("chat.reaction.title", locale: locale)).rfFont(.page)
-                    Button(FeatureChatStrings.text(state.reactionRemove ? "chat.reaction.remove" : "chat.reaction.add", locale: locale)) { onAction(.reactionMode(!state.reactionRemove)) }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: KitMetrics.reactionCell))], spacing: theme.gap) {
-                        ForEach(ChatReactionPalette.extended, id: \.self) { token in
-                            Button(token) { onAction(state.reactionRemove ? .removeReaction(token) : .chooseReaction(token)) }.rfFont(.page)
+                    HStack {
+                        Text(FeatureChatStrings.text("chat.reaction.title", locale: locale)).rfFont(.page)
+                        Spacer(minLength: 0)
+                        Button(FeatureChatStrings.text(state.reactionRemove ? "chat.reaction.remove" : "chat.reaction.add", locale: locale)) { onAction(.reactionMode(!state.reactionRemove)) }
+                            .rfFont(.caption, weight: .semibold)
+                    }
+                    ForEach(EmojiCatalog.categories) { category in
+                        VStack(alignment: .leading, spacing: theme.gap / 2) {
+                            Text(FeatureChatStrings.text(category.titleKey, locale: locale))
+                                .rfFont(.caption, weight: .semibold)
+                                .foregroundStyle(theme.secondary)
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: KitMetrics.reactionCell))], spacing: theme.gap / 2) {
+                                ForEach(category.emojis, id: \.self) { token in
+                                    Button {
+                                        onAction(state.reactionRemove ? .removeReaction(token) : .chooseReaction(token))
+                                    } label: {
+                                        Text(verbatim: token)
+                                            .font(.system(size: 26))
+                                            .frame(width: KitMetrics.reactionCell, height: KitMetrics.reactionCell)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel(Text(verbatim: token))
+                                }
+                            }
                         }
                     }
                     Button(FeatureChatStrings.text("chat.composer.cancel", locale: locale)) { onAction(.cancelReaction) }
@@ -156,10 +184,16 @@ public struct ChatScreen: View {
             .onChange(of: state.mls?.actionError) { old, new in
                 if new != nil && new != old { errorFeedbackTrigger &+= 1 }
             }
+            .onChange(of: state.attachSheet) { _, open in
+                if open { expressionTrayOpen = false }
+            }
+            .onChange(of: state.mls?.readOnly) { _, readOnly in
+                if readOnly != nil { expressionTrayOpen = false }
+            }
             .sensoryFeedback(.impact(weight: .light), trigger: sendFeedbackTrigger)
             .sensoryFeedback(.success, trigger: copyFeedbackTrigger)
             .sensoryFeedback(.error, trigger: errorFeedbackTrigger)
-            .onDisappear { copiedToastTask?.cancel(); copiedToastTask = nil; copiedToastVisible = false }
+            .onDisappear { copiedToastTask?.cancel(); copiedToastTask = nil; copiedToastVisible = false; expressionTrayOpen = false }
     }
     private func showCopiedToast() {
         copyFeedbackTrigger &+= 1
@@ -170,6 +204,9 @@ public struct ChatScreen: View {
             guard !Task.isCancelled else { return }
             copiedToastVisible = false
         }
+    }
+    private var attachAllowed: Bool {
+        !state.staging && !state.sending && (state.mls == nil || (state.mls?.readOnly == nil && (state.mls?.composerOffUntil.map { $0 <= Int64(Date().timeIntervalSince1970 * 1000) } ?? true)))
     }
     /// The composer of a direct chat, and of a group chat while it can send.
     private var composer: some View {
@@ -182,14 +219,49 @@ public struct ChatScreen: View {
                 }
                 if composerEnabled { onAction(.send) }
             },
-            onAttach: { onAction(.attachRequested) },
+            onAttach: {
+                expressionTrayOpen = false
+                onAction(.attachRequested)
+            },
             sendActive: composerEnabled && !state.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-            attachEnabled: !state.staging && !state.sending && (state.mls == nil || (state.mls?.readOnly == nil && (state.mls?.composerOffUntil.map { $0 <= Int64(Date().timeIntervalSince1970 * 1000) } ?? true))),
+            attachEnabled: attachAllowed,
             replyAuthor: replyAuthor,
             replyExcerpt: replyExcerpt,
             onCloseReply: state.held == nil && state.composer != nil ? { onAction(.cancelComposer) } : nil,
+            onEmoji: { toggleExpressionTray() },
+            emojiActive: expressionTrayOpen,
+            emojiEnabled: composerEnabled,
+            onFocusChange: { focused in
+                if focused && expressionTrayOpen { expressionTrayOpen = false }
+            },
+            focusSignal: composerFocusSignal,
+            dismissFocusSignal: composerDismissSignal,
             tag: "chat-composer"
         )
+    }
+    private var expressionTray: some View {
+        ExpressionTrayView(
+            stickersEnabled: attachAllowed && composerEnabled,
+            onSelectSticker: { packID, stickerID in
+                sendFeedbackTrigger &+= 1
+                onAction(.sendSticker(packID: packID, stickerID: stickerID))
+            },
+            onSelectEmoji: { emoji in
+                onAction(.draftChanged(Self.boundedDraft(state.draft + emoji)))
+            }
+        )
+    }
+    private func toggleExpressionTray() {
+        if expressionTrayOpen {
+            expressionTrayOpen = false
+            composerFocusSignal &+= 1
+        } else {
+            composerDismissSignal &+= 1
+            #if canImport(UIKit)
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            #endif
+            expressionTrayOpen = true
+        }
     }
     @ViewBuilder private func historyErase(_ status: HistoryEraseStatus) -> some View {
         switch status {
@@ -237,7 +309,7 @@ struct ChatActionsOverlay: View {
                 .accessibilityLabel(Text(FeatureChatStrings.text("chat.composer.cancel", locale: locale)))
                 .accessibilityAddTraits(.isButton)
             VStack(alignment: message.isOwn == true ? .trailing : .leading, spacing: theme.gap) {
-                if mls == nil { KitReactionBar(reactions: ChatReactionPalette.tokens, onReaction: { index in onAction(.chooseReaction(ChatReactionPalette.tokens[index])) }, onMore: { onAction(.beginReact(message.id)) }, tag: "chat-reactions") }
+                if mls == nil || mls?.readOnly == nil { KitReactionBar(reactions: ChatReactionPalette.tokens, onReaction: { index in onAction(.chooseReaction(ChatReactionPalette.tokens[index])) }, onMore: { onAction(.beginReact(message.id)) }, tag: "chat-reactions") }
                 KitContextMenu(entries: entries.map(\.entry), onSelect: { index in entries[index].run() }, tag: "chat-actions")
             }
             .padding(KitMetrics.gutter)

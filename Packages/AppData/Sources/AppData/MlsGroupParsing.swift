@@ -233,15 +233,35 @@ public enum MlsGroupParsing {
     public static func attachments(_ value: JSONValue?) -> [MlsAttachment] {
         array(value).prefix(16).enumerated().compactMap { index, row in
             guard let id = text(row["attachment_id"], limit: 512) else { return nil }
+            let width = int(row["width"]).flatMap { Int(exactly: $0) }
+            let height = int(row["height"]).flatMap { Int(exactly: $0) }
+            let animated = row["animated"]?.bool
+            let thumb = attachmentThumbnail(row["inline_thumbnail"] ?? row["inlineThumbnail"] ?? row["thumbnail"])
             return MlsAttachment(
                 attachmentID: id,
                 index: index,
-                name: clipped(row["name"], limit: 256) ?? "file",
-                mime: clipped(row["mime"], limit: 128) ?? "application/octet-stream",
+                name: clipped(row["name"] ?? row["file_name"] ?? row["fileName"], limit: 256) ?? "file",
+                mime: clipped(row["mime"] ?? row["mime_type"] ?? row["mimeType"], limit: 128) ?? "application/octet-stream",
                 size: max(0, int(row["size"]) ?? 0),
-                expired: row["state"]?.string == "expired"
+                expired: row["state"]?.string == "expired",
+                width: width,
+                height: height,
+                animated: animated,
+                thumbnail: thumb
             )
         }
+    }
+    private static func attachmentThumbnail(_ value: JSONValue?) -> AttachmentThumbnail? {
+        guard let value,
+              let mime = (value["mime_type"] ?? value["mimeType"])?.string, mime.hasPrefix("image/"),
+              let width = int(value["width"]), let height = int(value["height"]),
+              (1...4096).contains(width), (1...4096).contains(height),
+              let encoded = (value["encoded_image"] ?? value["encodedImage"] ?? value["encoded_image_base64"])?.string,
+              encoded.utf8.count <= 32_768 else { return nil }
+        let normalized = encoded.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        let padded = normalized + String(repeating: "=", count: (4 - normalized.count % 4) % 4)
+        guard let data = Data(base64Encoded: padded), !data.isEmpty else { return nil }
+        return AttachmentThumbnail(mime: mime, width: Int(width), height: Int(height), data: data)
     }
     public static func reactions(_ value: JSONValue?) -> [MlsReaction] {
         array(value).prefix(64).compactMap { row in
