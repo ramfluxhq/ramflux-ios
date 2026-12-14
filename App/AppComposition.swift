@@ -391,10 +391,14 @@ import Push
             return nil
         }
         let coordinator = CallsCoordinator(repository: repositories.calls, microphone: repositories.microphone, avatars: repositories.avatars, account: account, mode: mode, preferVideo: video, dialPeerName: dialPeerName, permissions: self,
-                                           peerNames: ContactCallPeerNames(contacts: repositories.contacts)) { [weak self] row in
+                                           peerNames: ContactCallPeerNames(contacts: repositories.contacts),
+                                           onOutgoing: { [weak self] row in
             guard let service = self?.callService else { return }
             Task { await service.outgoingStarted(row) }
-        }
+        }, onMuteChanged: { [weak self] callID, muted in
+            guard let service = self?.callService else { return }
+            Task { await service.requestMute(callID: callID, muted: muted) }
+        })
         currentCalls = (account, mode, video, coordinator); return coordinator
     }
     @ObservationIgnored private var currentAgents: (String, AgentsCoordinator)?
@@ -596,7 +600,12 @@ import Push
     /// One system call integration per process (one CallKit provider). It reports nothing while the
     /// media engine refuses (see docs/app-shell.md, "Calls and the media engine boundary").
     @ObservationIgnored private(set) lazy var callService: CallSystemService = {
-        let service = CallSystemService(repository: repositories.calls, provider: CallKitProvider(supportsVideo: true), audio: CallAudioSession())
+        let service = CallSystemService(
+            repository: repositories.calls,
+            provider: CallKitProvider(supportsVideo: true),
+            audio: CallAudioSession(),
+            peerNames: ContactCallPeerNames(contacts: repositories.contacts)
+        )
         service.onIncomingCall = { [weak self] account, row in
             guard let self, self.unlockedAccount == account, !self.shell.viewModel.state.privacyShield else { return }
             let route: AppRoute = (row.videoNegotiated || row.videoOffered) ? .videoCall(row.conversationID) : .calls(row.conversationID)

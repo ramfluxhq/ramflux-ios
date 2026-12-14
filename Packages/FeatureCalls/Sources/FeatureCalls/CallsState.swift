@@ -50,8 +50,13 @@ public struct CallsState: Equatable, Sendable {
         case .incomingRinging: return .incoming
         case .connecting: return .connecting
         case .active:
-            if case .failed? = mediaState { return .connectionLost }
-            return mediaState == .reconnecting ? .connectionLost : .inCall
+            if case .failed(let reason)? = mediaState {
+                return reason == .deviceUnavailable ? .failed : .connectionLost
+            }
+            if mediaState == .reconnecting { return .connectionLost }
+            if mediaState == .starting { return .connecting }
+            if mediaState == .connected || row.answeredAt != nil { return .inCall }
+            return .connecting
         case .ended: return row.endReason == "failed" ? .failed : .ended
         case .unknown: return nil
         }

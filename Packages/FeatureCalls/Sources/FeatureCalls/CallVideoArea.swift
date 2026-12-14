@@ -51,7 +51,27 @@ struct CallVideoArea: View {
 
 #if os(iOS)
 import UIKit
-final class CallVideoSurfaceView: UIView, CallVideoSurface {}
+import QuartzCore
+final class CallVideoSurfaceView: UIView, CallVideoSurface {
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let sublayers = layer.sublayers, !sublayers.isEmpty else { return }
+        let center = CGPoint(x: bounds.midX, y: bounds.midY)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for sublayer in sublayers {
+            let transform = sublayer.affineTransform()
+            // Swap width and height when rotated by 90 or 270 degrees (|b| > |a|).
+            let isQuarterTurn = abs(transform.b) > abs(transform.a)
+            let size = isQuarterTurn
+                ? CGSize(width: bounds.height, height: bounds.width)
+                : bounds.size
+            sublayer.bounds = CGRect(origin: .zero, size: size)
+            sublayer.position = center
+        }
+        CATransaction.commit()
+    }
+}
 struct CallVideoView: UIViewRepresentable {
     @Environment(\.callVideoAttacher) private var attacher
     let slot: CallVideoSlot
@@ -59,11 +79,13 @@ struct CallVideoView: UIViewRepresentable {
     final class Coordinator { var detach: (@MainActor () -> Void)? }
     func makeCoordinator() -> Coordinator { Coordinator() }
     func makeUIView(context: Context) -> CallVideoSurfaceView {
-        let view = CallVideoSurfaceView(); view.backgroundColor = .black; attacher.attach(view, slot, callID)
+        let view = CallVideoSurfaceView(); view.backgroundColor = .black; view.clipsToBounds = true; attacher.attach(view, slot, callID)
         context.coordinator.detach = { [attacher, slot, callID] in attacher.attach(nil, slot, callID) }
         return view
     }
-    func updateUIView(_ view: CallVideoSurfaceView, context: Context) {}
+    func updateUIView(_ view: CallVideoSurfaceView, context: Context) {
+        view.setNeedsLayout()
+    }
     static func dismantleUIView(_ view: CallVideoSurfaceView, coordinator: Coordinator) { coordinator.detach?() }
 }
 #else

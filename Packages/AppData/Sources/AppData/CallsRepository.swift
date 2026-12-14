@@ -33,6 +33,8 @@ public protocol CallsRepository: Sendable {
     func audioSession(active: Bool) async
     /// The OS reported a route change (for example, headphones connected or disconnected).
     func audioRouteChanged(_ route: CallAudioRoute) async
+    /// Notifies the media engine when peer video signaling flips off so stale remote frames are flushed.
+    func peerVideoChanged(callID: String, enabled: Bool) async
     func mediaEvents() -> AsyncStream<CallMediaEvent>
     @MainActor func attachVideo(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String)
     func observe(account: String) async -> RepositoryObservation
@@ -50,6 +52,7 @@ public extension CallsRepository {
     func stopMedia(callID: String) async {}
     func audioSession(active: Bool) async {}
     func audioRouteChanged(_ route: CallAudioRoute) async {}
+    func peerVideoChanged(callID: String, enabled: Bool) async {}
     func mediaEvents() -> AsyncStream<CallMediaEvent> { AsyncStream { $0.finish() } }
     @MainActor func attachVideo(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) {}
     func mediaAvailability() -> CallMediaAvailability { RefusingCallMediaEngine().availability() }

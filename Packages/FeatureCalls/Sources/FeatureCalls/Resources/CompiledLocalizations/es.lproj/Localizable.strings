@@ -98,6 +98,8 @@
 	<string>Historial de llamadas</string>
 	<key>calls.id</key>
 	<string>ID de llamada</string>
+	<key>calls.identity_change_pending</key>
+	<string>La identidad cambió</string>
 	<key>calls.incoming</key>
 	<string>Entrante</string>
 	<key>calls.incoming.cannotAnswer</key>

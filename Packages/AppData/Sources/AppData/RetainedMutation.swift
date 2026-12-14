@@ -21,6 +21,13 @@ public actor RetainedMutation<Arguments: Equatable & Sendable, Value: Sendable> 
     public func snapshot(scope: String) -> Snapshot? {
         entries[scope].map { Snapshot(arguments: $0.arguments, operationID: $0.operationID, result: $0.result) }
     }
+    public func clear(scope: String) {
+        entries[scope] = nil
+    }
+    public func clearIf(scope: String, predicate: (Snapshot) -> Bool) {
+        guard let snap = snapshot(scope: scope), predicate(snap) else { return }
+        entries[scope] = nil
+    }
     public func run(scope: String, arguments: Arguments, operationID: String,
                     operation: @escaping @Sendable () async -> RepositoryResult<Value>) async -> RepositoryResult<Value> {
         var reconcilingUnknown = false

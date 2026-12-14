@@ -22,7 +22,13 @@ public struct NativeCallsRepository: CallsRepository {
     private func list(account: String) async -> RepositoryResult<[CallRecord]> {
         do {
             let rows = try ProxyGateway.rows(await gateway.call(.callList, account: account), "calls").map(Self.record)
-            guard Set(rows.map(\.id)).count == rows.count else { throw AppFailure.invalidData }; return .success(rows)
+            guard Set(rows.map(\.id)).count == rows.count else { throw AppFailure.invalidData }
+            await signals.clearIf(scope: account) { snap in
+                guard snap.unresolved else { return false }
+                guard let match = rows.first(where: { $0.id == snap.arguments.expected.id }) else { return false }
+                return match.phase == .ended
+            }
+            return .success(rows)
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func pending(account: String) async -> CallSignalAttempt? {
@@ -32,6 +38,10 @@ public struct NativeCallsRepository: CallsRepository {
     public func signal(account: String, attempt: CallSignalAttempt) async -> RepositoryResult<CallRecord> {
         // Answering connects this phone's media: never ring back a caller the phone cannot hear.
         if attempt.signal == .answer, case .unavailable(let failure) = engine.availability() { return .failure(failure) }
+        // If a stale unresolved mutation belongs to a different call that already ended, clear it via a fresh list read.
+        if let pending = await signals.snapshot(scope: account), pending.unresolved, pending.arguments.expected.id != attempt.expected.id {
+            _ = await list(account: account)
+        }
         return await signals.run(scope: account, arguments: CallSignalArguments(expected: attempt.expected, signal: attempt.signal, video: attempt.video), operationID: attempt.operationID) {
             let current: [CallRecord]
             switch await list(account: account) { case .success(let rows): current = rows; case .failure(let failure): return .failure(failure) }
@@ -40,10 +50,16 @@ public struct NativeCallsRepository: CallsRepository {
                   selected.conversationID == attempt.expected.conversationID, selected.direction == attempt.expected.direction else { return .failure(.invalidInput) }
             // A fresh authoritative terminal row proves the local call no longer needs ending.
             // Return its actual reason; never claim our uncertain action caused that ending.
-            if selected.phase == .ended, selected.sequence >= attempt.expected.sequence { return .success(selected) }
+            if selected.phase == .ended, selected.sequence == 0 || selected.sequence >= attempt.expected.sequence { return .success(selected) }
             // A retried answer whose first attempt landed finds the call already answered.
             if attempt.signal == .answer, [.connecting, .active].contains(selected.phase), selected.sequence >= attempt.expected.sequence { return .success(selected) }
-            guard selected == attempt.expected else { return .failure(.busy) }
+            // Relaxed precondition: match call identity and phase eligibility without failing on advancing sequence/mediaGeneration/video fields.
+            switch attempt.signal {
+            case .hangup:
+                guard selected.canHangup else { return .failure(.busy) }
+            case .answer, .decline:
+                guard selected.phase == .incomingRinging else { return .failure(.busy) }
+            }
             let operation: SDKOperation = switch attempt.signal { case .decline: .callReject; case .hangup: .callHangup; case .answer: .callAnswer }
             var bodyFields: [String: JSONValue] = ["call_id": .string(attempt.expected.id)]
             if attempt.signal == .answer, attempt.video { bodyFields["video"] = .bool(true) }
@@ -58,7 +74,7 @@ public struct NativeCallsRepository: CallsRepository {
                 let settled: Bool = attempt.signal == .answer ? [.incomingRinging, .connecting, .active, .ended].contains(row.phase) : row.phase == .ended
                 guard row.id == attempt.expected.id, row.conversationID == attempt.expected.conversationID,
                       row.peerID == attempt.expected.peerID, row.direction == attempt.expected.direction,
-                      settled, row.sequence >= attempt.expected.sequence else { throw AppFailure.outcomeUnknown }
+                      settled, (row.sequence >= attempt.expected.sequence || (row.phase == .ended && row.sequence == 0)) else { throw AppFailure.outcomeUnknown }
                 return .success(row)
             } catch { return .failure(.outcomeUnknown) }
         }
@@ -102,6 +118,7 @@ public struct NativeCallsRepository: CallsRepository {
     public func stopMedia(callID: String) async { await engine.stop(callID: callID) }
     public func audioSession(active: Bool) async { await engine.audioSession(active: active) }
     public func audioRouteChanged(_ route: CallAudioRoute) async { await engine.audioRouteChanged(route) }
+    public func peerVideoChanged(callID: String, enabled: Bool) async { await engine.peerVideoChanged(callID: callID, enabled: enabled) }
     public func mediaEvents() -> AsyncStream<CallMediaEvent> { engine.events() }
     @MainActor public func attachVideo(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) { engine.attach(surface, slot: slot, callID: callID) }
     /// The shared fan-out: its filter names `call.changed` explicitly (never `*`).

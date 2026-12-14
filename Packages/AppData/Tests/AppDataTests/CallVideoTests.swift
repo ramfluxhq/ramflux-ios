@@ -11,6 +11,7 @@ final class FakeCallVideoDriver: CallVideoDriver {
         var captureStarted = 0
         var captureStopped = 0
         var remoteStopped = 0
+        var remoteFlushed = 0
         var switches: [(CallCameraPosition, UInt32)] = []
         var bitrates: [UInt32] = []
         var keyframeRequests = 0
@@ -59,6 +60,10 @@ final class FakeCallVideoDriver: CallVideoDriver {
 
     func stopRemoteRenderer() {
         state.withLock { $0.remoteStopped += 1 }
+    }
+
+    func flushRemoteRenderer() {
+        state.withLock { $0.remoteFlushed += 1 }
     }
 
     @MainActor func attach(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot) {}
@@ -405,6 +410,11 @@ struct CallVideoTests {
         #expect(await engine.currentConfigRevision == beforeConfig + 1)
         #expect(await engine.currentCameraPosition == .back)
         #expect(driver.state.withLock { $0.keyframeRequests } == 2)
+
+        // Clear remote video when peer turns camera off: flushes display layer and notifies false (P1-3).
+        await engine.clearRemoteVideo()
+        #expect(driver.state.withLock { $0.remoteFlushed } == 1)
+        #expect(remoteChanges.withLock { $0.last?.0 == "call-1" && $0.last?.1 == false })
 
         // Teardown immediately stops capture & remote renderer.
         await engine.stop()

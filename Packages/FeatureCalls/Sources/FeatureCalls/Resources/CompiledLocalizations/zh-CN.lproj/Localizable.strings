@@ -98,6 +98,8 @@
 	<string>通话记录</string>
 	<key>calls.id</key>
 	<string>通话 ID</string>
+	<key>calls.identity_change_pending</key>
+	<string>身份已更改</string>
 	<key>calls.incoming</key>
 	<string>呼入</string>
 	<key>calls.incoming.cannotAnswer</key>

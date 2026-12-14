@@ -84,19 +84,36 @@ private final class PCMStagingBuffer: @unchecked Sendable {
 /// Real-time `AVAudioEngine` driver with VoiceProcessingIO (hardware AEC) and pre-allocated
 /// 960-sample (48 kHz mono Int16) capture/render staging buffers.
 public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
+    private static let configQueueName = "org.ramflux.call.audio.config"
     private let lock = NSLock()
+    private let configQueue = DispatchQueue(label: IOSCallAudioDriver.configQueueName)
     private var engine: AVAudioEngine?
     private var voiceProcessingEnabled = false
+    private var activePCM: MediaPCMHandle?
+    private var activeFence: CallMediaAtomicFence?
+    private var configObserver: (any NSObjectProtocol)?
 
     public init() {}
 
     public func start(pcm: MediaPCMHandle, fence: CallMediaAtomicFence) -> CallAudioDriverStatus {
         lock.lock()
-        defer { lock.unlock() }
         if engine != nil {
-            return CallAudioDriverStatus(running: true, voiceProcessingEnabled: voiceProcessingEnabled)
+            let vp = voiceProcessingEnabled
+            lock.unlock()
+            return CallAudioDriverStatus(running: true, voiceProcessingEnabled: vp)
         }
+        activePCM = pcm
+        activeFence = fence
+        let status = buildAndStartLocked(pcm: pcm, fence: fence)
+        if !status.running {
+            activePCM = nil
+            activeFence = nil
+        }
+        lock.unlock()
+        return status
+    }
 
+    private func buildAndStartLocked(pcm: MediaPCMHandle, fence: CallMediaAtomicFence) -> CallAudioDriverStatus {
         let audioEngine = AVAudioEngine()
         var vpEnabled = false
         do {
@@ -153,43 +170,40 @@ public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
 
         let inputNode = audioEngine.inputNode
         let hwFormat = inputNode.outputFormat(forBus: 0)
+        guard hwFormat.sampleRate > 0, hwFormat.channelCount > 0 else {
+            audioEngine.stop()
+            return CallAudioDriverStatus(running: false, voiceProcessingEnabled: false)
+        }
+
         let needsConversion = hwFormat.sampleRate != targetFormat.sampleRate
             || hwFormat.channelCount != targetFormat.channelCount
             || hwFormat.commonFormat != targetFormat.commonFormat
-        let converter = needsConversion ? AVAudioConverter(from: hwFormat, to: targetFormat) : nil
-        let convertedBuffer = needsConversion
-            ? AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: 4_096)
-            : nil
+        let converter: AVAudioConverter?
+        let convertedBuffer: AVAudioPCMBuffer?
+        if needsConversion {
+            guard let builtConverter = AVAudioConverter(from: hwFormat, to: targetFormat),
+                  let builtBuffer = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: 4_096) else {
+                audioEngine.stop()
+                return CallAudioDriverStatus(running: false, voiceProcessingEnabled: false)
+            }
+            converter = builtConverter
+            convertedBuffer = builtBuffer
+        } else {
+            converter = nil
+            convertedBuffer = nil
+        }
 
         // Capture SPSC state: owned exclusively by the input tap callback queue.
         var captureFilled = 0
 
-        if hwFormat.sampleRate > 0 && hwFormat.channelCount > 0 {
-            inputNode.installTap(onBus: 0, bufferSize: AVAudioFrameCount(frameSamples), format: hwFormat) { buffer, _ in
-                let state = fence.snapshot
-                guard state.active, state.mediaToken != 0 else {
-                    captureFilled = 0
-                    return
-                }
-                let sourceBuffer: AVAudioPCMBuffer
-                if let converter, let convertedBuffer {
-                    convertedBuffer.frameLength = 0
-                    var consumed = false
-                    var error: NSError?
-                    converter.convert(to: convertedBuffer, error: &error) { _, outStatus in
-                        if consumed {
-                            outStatus.pointee = .noDataNow
-                            return nil
-                        }
-                        consumed = true
-                        outStatus.pointee = .haveData
-                        return buffer
-                    }
-                    guard error == nil, convertedBuffer.frameLength > 0 else { return }
-                    sourceBuffer = convertedBuffer
-                } else {
-                    sourceBuffer = buffer
-                }
+        inputNode.installTap(onBus: 0, bufferSize: AVAudioFrameCount(frameSamples), format: hwFormat) { buffer, _ in
+            let state = fence.snapshot
+            guard state.active, state.mediaToken != 0 else {
+                captureFilled = 0
+                converter?.reset()
+                return
+            }
+            func drain(_ sourceBuffer: AVAudioPCMBuffer) {
                 guard let channel = sourceBuffer.floatChannelData?[0] else { return }
                 let count = Int(sourceBuffer.frameLength)
                 for i in 0..<count {
@@ -206,6 +220,31 @@ public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
                     }
                 }
             }
+            if let converter, let convertedBuffer {
+                var consumed = false
+                while true {
+                    convertedBuffer.frameLength = 0
+                    var error: NSError?
+                    let status = converter.convert(to: convertedBuffer, error: &error) { _, outStatus in
+                        if consumed {
+                            outStatus.pointee = .noDataNow
+                            return nil
+                        }
+                        consumed = true
+                        outStatus.pointee = .haveData
+                        return buffer
+                    }
+                    guard error == nil else { break }
+                    if convertedBuffer.frameLength > 0 {
+                        drain(convertedBuffer)
+                    }
+                    if status != .haveData || convertedBuffer.frameLength == 0 {
+                        break
+                    }
+                }
+            } else {
+                drain(buffer)
+            }
         }
 
         do {
@@ -213,6 +252,15 @@ public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
             try audioEngine.start()
             engine = audioEngine
             voiceProcessingEnabled = vpEnabled
+            configObserver = NotificationCenter.default.addObserver(
+                forName: .AVAudioEngineConfigurationChange,
+                object: audioEngine,
+                queue: nil
+            ) { [weak self] _ in
+                self?.configQueue.async {
+                    self?.rebuildAfterConfigurationChange()
+                }
+            }
             return CallAudioDriverStatus(running: true, voiceProcessingEnabled: vpEnabled)
         } catch {
             audioEngine.inputNode.removeTap(onBus: 0)
@@ -221,13 +269,49 @@ public final class IOSCallAudioDriver: CallAudioDriver, @unchecked Sendable {
         }
     }
 
-    public func stop() {
+    private func rebuildAfterConfigurationChange() {
         lock.lock()
-        let activeEngine = engine
+        let oldEngine = engine
+        let oldObserver = configObserver
+        let pcm = activePCM
+        let fence = activeFence
         engine = nil
+        configObserver = nil
         voiceProcessingEnabled = false
         lock.unlock()
 
+        if let oldObserver {
+            NotificationCenter.default.removeObserver(oldObserver)
+        }
+        if let oldEngine {
+            oldEngine.inputNode.removeTap(onBus: 0)
+            oldEngine.stop()
+        }
+
+        guard let pcm, let fence else { return }
+        lock.lock()
+        guard activePCM != nil, activeFence != nil, engine == nil else {
+            lock.unlock()
+            return
+        }
+        _ = buildAndStartLocked(pcm: pcm, fence: fence)
+        lock.unlock()
+    }
+
+    public func stop() {
+        lock.lock()
+        let activeEngine = engine
+        let observer = configObserver
+        engine = nil
+        configObserver = nil
+        activePCM = nil
+        activeFence = nil
+        voiceProcessingEnabled = false
+        lock.unlock()
+
+        if let observer {
+            NotificationCenter.default.removeObserver(observer)
+        }
         if let activeEngine {
             activeEngine.inputNode.removeTap(onBus: 0)
             activeEngine.stop()
@@ -281,13 +365,15 @@ public final class NativeCallMediaEngine: CallMediaEngine {
         updates: NativeUpdateSource,
         microphone: any MicrophoneRepository = NativeMicrophoneRepository(),
         driver: (any CallAudioDriver)? = nil,
-        videoDriver: (any CallVideoDriver)? = nil
+        videoDriver: (any CallVideoDriver)? = nil,
+        pcmHandleProvider: (@Sendable () -> MediaPCMHandle?)? = nil
     ) {
         #if os(iOS)
         let resolvedDriver: any CallAudioDriver = driver ?? IOSCallAudioDriver()
         #else
         let resolvedDriver: any CallAudioDriver = driver ?? UnavailableCallAudioDriver()
         #endif
+        let resolvedPCMProvider: @Sendable () -> MediaPCMHandle? = pcmHandleProvider ?? { [client] in client.mediaPCMHandle() }
         let remoteCallback = Mutex<(@Sendable (String, Bool) -> Void)?>(nil)
         let video = CallVideoEngine(
             driver: videoDriver,
@@ -296,7 +382,7 @@ public final class NativeCallMediaEngine: CallMediaEngine {
                 remoteCallback.withLock { $0 }?(callID, active)
             }
         )
-        let ctrl = Controller(client: client, updates: updates, microphone: microphone, driver: resolvedDriver, videoEngine: video)
+        let ctrl = Controller(client: client, updates: updates, microphone: microphone, driver: resolvedDriver, videoEngine: video, pcmHandleProvider: resolvedPCMProvider)
         remoteCallback.withLock {
             $0 = { callID, active in
                 Task { await ctrl.emitRemoteVideo(callID: callID, active: active) }
@@ -330,6 +416,10 @@ public final class NativeCallMediaEngine: CallMediaEngine {
         await controller.audioRouteChanged(route)
     }
 
+    public func peerVideoChanged(callID: String, enabled: Bool) async {
+        await controller.peerVideoChanged(callID: callID, enabled: enabled)
+    }
+
     public func events() -> AsyncStream<CallMediaEvent> {
         let pair = AsyncStream<CallMediaEvent>.makeStream(bufferingPolicy: .bufferingNewest(32))
         let id = UUID()
@@ -356,6 +446,9 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             var view: CallMediaView
             var voiceProcessingEnabled: Bool
             var routeReported: Bool
+            var currentRoute: CallAudioRoute
+            var lastMediaState: CallMediaState
+            var remoteVideoActive: Bool
         }
 
         private let client: RamfluxClient
@@ -364,29 +457,50 @@ public final class NativeCallMediaEngine: CallMediaEngine {
         private let microphone: any MicrophoneRepository
         private let driver: any CallAudioDriver
         private let videoEngine: CallVideoEngine
+        private let pcmHandleProvider: @Sendable () -> MediaPCMHandle?
         nonisolated let fence = CallMediaAtomicFence()
 
         private var active: ActiveSession?
         private var audioSessionActive = false
         private var listeners: [UUID: AsyncStream<CallMediaEvent>.Continuation] = [:]
         private var mediaWatch: Task<Void, Never>?
+        private var resyncWatch: Task<Void, Never>?
+        private var tail: Task<Void, Never>?
 
-        init(client: RamfluxClient, updates: NativeUpdateSource, microphone: any MicrophoneRepository, driver: any CallAudioDriver, videoEngine: CallVideoEngine) {
+        init(client: RamfluxClient, updates: NativeUpdateSource, microphone: any MicrophoneRepository, driver: any CallAudioDriver, videoEngine: CallVideoEngine, pcmHandleProvider: @escaping @Sendable () -> MediaPCMHandle?) {
             self.client = client
             self.gateway = ProxyGateway(proxy: SDKProxy(client: client))
             self.updates = updates
             self.microphone = microphone
             self.driver = driver
             self.videoEngine = videoEngine
+            self.pcmHandleProvider = pcmHandleProvider
+        }
+
+        private func serialized<T: Sendable>(_ work: @escaping @Sendable () async -> T) async -> T {
+            let previous = tail
+            let task = Task<T, Never> {
+                await previous?.value
+                return await work()
+            }
+            tail = Task { _ = await task.value }
+            return await task.value
         }
 
         func emitRemoteVideo(callID: String, active isActive: Bool) {
-            guard active?.callID == callID else { return }
+            guard var session = active, session.callID == callID else { return }
+            session.remoteVideoActive = isActive
+            active = session
             emit(.remoteVideo(callID: callID, active: isActive))
         }
 
         func addListener(_ id: UUID, continuation: AsyncStream<CallMediaEvent>.Continuation) {
             listeners[id] = continuation
+            guard let session = active else { return }
+            continuation.yield(.state(callID: session.callID, session.lastMediaState))
+            continuation.yield(.muted(callID: session.callID, session.view.muted))
+            continuation.yield(.route(callID: session.callID, session.currentRoute))
+            continuation.yield(.remoteVideo(callID: session.callID, active: session.remoteVideoActive))
         }
 
         func removeListener(_ id: UUID) {
@@ -400,12 +514,48 @@ public final class NativeCallMediaEngine: CallMediaEngine {
         }
 
         func open(account: String, call: CallRecord) async -> RepositoryResult<Void> {
+            await serialized { [self] in await self.openImpl(account: account, call: call) }
+        }
+
+        func stop(callID: String) async {
+            await serialized { [self] in await self.stopImpl(callID: callID) }
+        }
+
+        func control(_ control: CallMediaControl, callID: String) async -> RepositoryResult<Void> {
+            await serialized { [self] in await self.controlImpl(control, callID: callID) }
+        }
+
+        func audioSession(active isActive: Bool) async {
+            await serialized { [self] in await self.audioSessionImpl(active: isActive) }
+        }
+
+        func audioRouteChanged(_ route: CallAudioRoute) async {
+            await serialized { [self] in await self.audioRouteChangedImpl(route) }
+        }
+
+        func peerVideoChanged(callID: String, enabled: Bool) async {
+            await serialized { [self] in await self.peerVideoChangedImpl(callID: callID, enabled: enabled) }
+        }
+
+        private func enqueueMediaEvent(_ view: CallMediaView) async {
+            await serialized { [self] in await self.handleMediaEvent(view) }
+        }
+
+        private func enqueueResync() async {
+            await serialized { [self] in await self.handleResync() }
+        }
+
+        private func openImpl(account: String, call: CallRecord) async -> RepositoryResult<Void> {
             if let existing = active, existing.callID == call.id, existing.account == account {
                 return .success(())
             }
             if let existing = active {
-                await stop(callID: existing.callID)
+                await stopImpl(callID: existing.callID)
             }
+
+            // Register `call.media.changed` reader BEFORE `call.media.open` so early transitions
+            // (for example `gateway_hold` release) are buffered and never missed.
+            let mediaStream = await updates.callMediaEvents()
 
             let openResponse: JSONValue
             do {
@@ -425,14 +575,26 @@ public final class NativeCallMediaEngine: CallMediaEngine {
                 return .failure(AppFailure.map(error))
             }
 
+            let initialRoute = driver.currentRoute()
             fence.update(mediaToken: view.mediaToken, ioGeneration: view.ioGeneration)
-            active = ActiveSession(account: account, callID: call.id, view: view, voiceProcessingEnabled: true, routeReported: false)
+            active = ActiveSession(
+                account: account,
+                callID: call.id,
+                view: view,
+                voiceProcessingEnabled: true,
+                routeReported: false,
+                currentRoute: initialRoute,
+                lastMediaState: view.mediaState,
+                remoteVideoActive: false
+            )
             await videoEngine.bind(account: account, callID: call.id)
-            startWatchingMediaEvents()
+            startWatchingMediaEvents(stream: mediaStream, account: account)
             emit(.state(callID: call.id, view.mediaState))
+            emit(.muted(callID: call.id, view.muted))
+            emit(.route(callID: call.id, initialRoute))
 
             // Report initial OS route + mic permission. Core rotates io_generation on route change.
-            _ = await reportRoute(driver.currentRoute())
+            _ = await reportRoute(initialRoute)
 
             if audioSessionActive {
                 await activateAudioIO()
@@ -440,13 +602,15 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             return .success(())
         }
 
-        func stop(callID: String) async {
+        private func stopImpl(callID: String) async {
             guard let session = active, session.callID == callID else { return }
             fence.reset()
             driver.stop()
             await videoEngine.stop()
             mediaWatch?.cancel()
             mediaWatch = nil
+            resyncWatch?.cancel()
+            resyncWatch = nil
             active = nil
             _ = try? await gateway.call(
                 .callMediaClose,
@@ -456,7 +620,7 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             emit(.state(callID: callID, .stopped))
         }
 
-        func control(_ control: CallMediaControl, callID: String) async -> RepositoryResult<Void> {
+        private func controlImpl(_ control: CallMediaControl, callID: String) async -> RepositoryResult<Void> {
             guard let session = active, session.callID == callID else {
                 return .failure(.invalidInput)
             }
@@ -471,6 +635,8 @@ public final class NativeCallMediaEngine: CallMediaEngine {
                     let reply = try await gateway.call(.callMediaSetMuted, account: session.account, body: body)
                     if let updated = try? CallMediaView.parse(reply) {
                         applyView(updated)
+                    } else {
+                        emit(.muted(callID: session.callID, muted))
                     }
                     return .success(())
                 } catch {
@@ -478,7 +644,8 @@ public final class NativeCallMediaEngine: CallMediaEngine {
                 }
             case .route(let route):
                 guard driver.applyRoute(route) else { return .failure(.localFailure) }
-                let routeResult = await reportRoute(route)
+                let actualRoute = driver.currentRoute()
+                let routeResult = await reportRoute(actualRoute)
                 if case .failure(let failure) = routeResult { return .failure(failure) }
                 if audioSessionActive {
                     await activateAudioIO()
@@ -493,7 +660,7 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             }
         }
 
-        func audioSession(active isActive: Bool) async {
+        private func audioSessionImpl(active isActive: Bool) async {
             audioSessionActive = isActive
             guard active != nil else {
                 if !isActive {
@@ -521,7 +688,7 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             }
         }
 
-        func audioRouteChanged(_ route: CallAudioRoute) async {
+        private func audioRouteChangedImpl(_ route: CallAudioRoute) async {
             guard active != nil else { return }
             _ = await reportRoute(route)
             if audioSessionActive {
@@ -529,8 +696,24 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             }
         }
 
+        private func peerVideoChangedImpl(callID: String, enabled: Bool) async {
+            guard var session = active, session.callID == callID else { return }
+            if !enabled {
+                let wasActive = session.remoteVideoActive
+                session.remoteVideoActive = false
+                active = session
+                await videoEngine.clearRemoteVideo()
+                if wasActive {
+                    emit(.remoteVideo(callID: callID, active: false))
+                }
+            }
+        }
+
         private func reportRoute(_ route: CallAudioRoute) async -> RepositoryResult<Void> {
-            guard let session = active else { return .failure(.invalidInput) }
+            guard var session = active else { return .failure(.invalidInput) }
+            session.currentRoute = route
+            active = session
+            emit(.route(callID: session.callID, route))
             let sdkRoute = CallMediaSDKRoute.from(route)
             let aec = CallMediaSDKAEC.forRoute(sdkRoute, voiceProcessingEnabled: session.voiceProcessingEnabled)
             let micStatus = await microphone.status()
@@ -554,39 +737,92 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             }
         }
 
+        private func queryMediaStatus() async -> CallMediaView? {
+            guard let session = active else { return nil }
+            guard let reply = try? await gateway.call(
+                .callMediaStatus,
+                account: session.account,
+                body: CallMediaContract.tokenBody(mediaToken: session.view.mediaToken)
+            ),
+            let updated = try? CallMediaView.parse(reply) else {
+                return nil
+            }
+            applyView(updated)
+            return updated
+        }
+
         private func activateAudioIO() async {
-            guard let session = active else { return }
-            if let pcm = client.mediaPCMHandle() {
+            guard audioSessionActive, let session = active else { return }
+            if !session.routeReported {
+                _ = await reportRoute(driver.currentRoute())
+            }
+            // When Core temporarily holds media (`authorized == false`, e.g. `gateway_hold`),
+            // wait for `call.media.changed` or resync to publish `authorized == true` before starting I/O.
+            guard audioSessionActive, let ready = active, ready.view.authorized else { return }
+
+            if let pcm = pcmHandleProvider() {
                 let status = driver.start(pcm: pcm, fence: fence)
-                if status.voiceProcessingEnabled != session.voiceProcessingEnabled {
+                guard status.running else {
+                    fence.setActive(false)
+                    active?.lastMediaState = .failed(.deviceUnavailable)
+                    emit(.state(callID: ready.callID, .failed(.deviceUnavailable)))
+                    return
+                }
+                if status.voiceProcessingEnabled != ready.voiceProcessingEnabled {
                     active?.voiceProcessingEnabled = status.voiceProcessingEnabled
                     _ = await reportRoute(driver.currentRoute())
                 }
             }
-            guard let current = active else { return }
-            if !current.routeReported {
-                _ = await reportRoute(driver.currentRoute())
+
+            guard audioSessionActive, let current = active, current.view.authorized else {
+                fence.setActive(false)
+                return
             }
-            guard let ready = active else { return }
-            fence.update(mediaToken: ready.view.mediaToken, ioGeneration: ready.view.ioGeneration)
+            fence.update(mediaToken: current.view.mediaToken, ioGeneration: current.view.ioGeneration)
             fence.setActive(true)
-            // When Core temporarily holds media (`authorized == false`, e.g. `gateway_hold`),
-            // wait for `call.media.changed` to publish `authorized == true` before arming audio_active.
-            guard ready.view.authorized else { return }
+
             let body = CallMediaContract.audioActiveBody(
-                mediaToken: ready.view.mediaToken,
-                ioGeneration: ready.view.ioGeneration,
+                mediaToken: current.view.mediaToken,
+                ioGeneration: current.view.ioGeneration,
                 active: true
             )
-            if let reply = try? await gateway.call(.callMediaAudioActive, account: ready.account, body: body),
-               let updated = try? CallMediaView.parse(reply) {
+            do {
+                let reply = try await gateway.call(.callMediaAudioActive, account: current.account, body: body)
+                let updated = try CallMediaView.parse(reply)
                 applyView(updated)
+            } catch {
+                // On audio_active(true) error, query call.media.status to refresh io_generation / authorization
+                // and retry once if authorized && !audioActive (or stay waiting if gateway_hold).
+                guard let latest = await queryMediaStatus(), audioSessionActive else {
+                    fence.setActive(false)
+                    return
+                }
+                guard latest.phase == "ready", latest.authorized else {
+                    fence.setActive(false)
+                    return
+                }
+                guard !latest.audioActive else { return }
+                fence.update(mediaToken: latest.mediaToken, ioGeneration: latest.ioGeneration)
+                fence.setActive(true)
+                let retryBody = CallMediaContract.audioActiveBody(
+                    mediaToken: latest.mediaToken,
+                    ioGeneration: latest.ioGeneration,
+                    active: true
+                )
+                if let reply = try? await gateway.call(.callMediaAudioActive, account: current.account, body: retryBody),
+                   let updated = try? CallMediaView.parse(reply) {
+                    applyView(updated)
+                } else {
+                    fence.setActive(false)
+                }
             }
         }
 
         private func applyView(_ updated: CallMediaView, routeReported: Bool? = nil) {
             guard var session = active, session.callID == updated.callID else { return }
+            let mutedChanged = session.view.muted != updated.muted
             session.view = updated
+            session.lastMediaState = updated.mediaState
             if let routeReported { session.routeReported = routeReported }
             active = session
             fence.update(mediaToken: updated.mediaToken, ioGeneration: updated.ioGeneration)
@@ -596,18 +832,36 @@ public final class NativeCallMediaEngine: CallMediaEngine {
                 Task { [videoEngine] in await videoEngine.stop() }
             }
             emit(.state(callID: updated.callID, updated.mediaState))
+            if mutedChanged {
+                emit(.muted(callID: updated.callID, updated.muted))
+            }
         }
 
-        private func startWatchingMediaEvents() {
+        private func startWatchingMediaEvents(stream: AsyncStream<JSONValue>, account: String) {
             mediaWatch?.cancel()
-            mediaWatch = Task { [weak self, updates] in
-                let stream = await updates.callMediaEvents()
+            mediaWatch = Task { [weak self] in
                 for await body in stream {
                     guard !Task.isCancelled, let self else { break }
                     if let view = try? CallMediaView.parse(body) {
-                        await self.handleMediaEvent(view)
+                        await self.enqueueMediaEvent(view)
                     }
                 }
+            }
+            resyncWatch?.cancel()
+            resyncWatch = Task { [weak self, updates] in
+                let observation = await updates.observe(account: account)
+                var skippedInitial = false
+                for await update in observation.stream {
+                    guard !Task.isCancelled, let self else { break }
+                    if update == .invalidated {
+                        if !skippedInitial {
+                            skippedInitial = true
+                            continue
+                        }
+                        await self.enqueueResync()
+                    }
+                }
+                await observation.stop()
             }
         }
 
@@ -619,6 +873,14 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             // Re-arm audio_active when io_generation advances (e.g., epoch/ICE restart) or when
             // Core clears a transient hold (`authorized` flips false -> true) while audio session is active.
             if (generationAdvanced || becameAuthorized), audioSessionActive, view.phase == "ready", view.authorized, !view.audioActive {
+                await activateAudioIO()
+            }
+        }
+
+        private func handleResync() async {
+            guard active != nil else { return }
+            guard let latest = await queryMediaStatus() else { return }
+            if audioSessionActive, latest.phase == "ready", latest.authorized, !latest.audioActive {
                 await activateAudioIO()
             }
         }

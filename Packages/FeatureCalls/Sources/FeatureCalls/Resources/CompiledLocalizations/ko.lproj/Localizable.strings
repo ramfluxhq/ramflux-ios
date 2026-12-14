@@ -98,6 +98,8 @@
 	<string>통화 기록</string>
 	<key>calls.id</key>
 	<string>통화 ID</string>
+	<key>calls.identity_change_pending</key>
+	<string>신원이 변경됨</string>
 	<key>calls.incoming</key>
 	<string>수신</string>
 	<key>calls.incoming.cannotAnswer</key>

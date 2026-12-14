@@ -272,6 +272,8 @@ public enum CallMediaEvent: Equatable, Sendable {
     /// Linear levels in 0...1 for the local microphone and the remote stream.
     case audioLevel(callID: String, local: Float, remote: Float)
     case remoteVideo(callID: String, active: Bool)
+    case muted(callID: String, Bool)
+    case route(callID: String, CallAudioRoute)
 }
 
 public enum CallVideoSlot: Equatable, Sendable { case local, remote }
@@ -296,6 +298,8 @@ public protocol CallMediaEngine: Sendable {
     func audioSession(active: Bool) async
     /// Reports an OS-initiated audio route change (e.g., headphones plugged/unplugged).
     func audioRouteChanged(_ route: CallAudioRoute) async
+    /// Notifies the media engine that peer video signaling toggled (used to flush stale remote frames on off).
+    func peerVideoChanged(callID: String, enabled: Bool) async
     /// A new stream of state, level and video events for every call the engine owns.
     func events() -> AsyncStream<CallMediaEvent>
     /// Attaches (or detaches with nil) the view that shows a slot's video for a call.
@@ -304,6 +308,7 @@ public protocol CallMediaEngine: Sendable {
 
 public extension CallMediaEngine {
     func audioRouteChanged(_ route: CallAudioRoute) async {}
+    func peerVideoChanged(callID: String, enabled: Bool) async {}
 }
 
 /// Fallback engine used in source-only / unavailable builds and unit tests that exercise refusal paths.

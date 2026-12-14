@@ -145,7 +145,7 @@ targets:
         NSCameraUsageDescription: Ramflux uses the camera only while taking a photo or scanning a QR code.
         NSPhotoLibraryAddUsageDescription: Ramflux can add images you choose to Photos, without viewing your library.
         NSFaceIDUsageDescription: Ramflux uses Face ID to unlock your account and save your recovery phrase.
-        UIBackgroundModes: [remote-notification]
+        UIBackgroundModes: [remote-notification, audio]
         RamfluxAppGroup: $(RAMFLUX_APP_GROUP)
         RamfluxKeychainGroup: $(RAMFLUX_KEYCHAIN_GROUP)
         CFBundleDevelopmentRegion: en

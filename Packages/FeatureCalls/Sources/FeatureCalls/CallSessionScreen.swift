@@ -123,7 +123,7 @@ struct CallSessionScreen<Facts: View>: View {
                 controlFeedbackTrigger &+= 1
                 onAction(.control(.route(state.route == .speaker ? .receiver : .speaker)))
             }
-            control(state.camera ? "control.cameraOff" : "control.camera", icon: state.camera ? "video" : "camera-off", on: state.camera, enabled: live && capabilities?.video == true) { onAction(.control(.camera(!state.camera))) }
+            control(state.camera ? "control.cameraOff" : "control.camera", icon: state.camera ? "video" : "camera-off", on: state.camera, enabled: live && capabilities?.video == true && (row.videoOffered || row.videoNegotiated)) { onAction(.control(.camera(!state.camera))) }
             if state.camera {
                 control("control.switchCamera", icon: "refresh-cw", on: false, enabled: live && capabilities?.cameraSwitch == true) { onAction(.control(.switchCamera)) }
             }

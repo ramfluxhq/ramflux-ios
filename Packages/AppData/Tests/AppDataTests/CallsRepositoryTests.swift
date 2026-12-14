@@ -29,10 +29,11 @@ final class FakeCallAudioDriver: CallAudioDriver {
     let appliedRoutes = Mutex<[CallAudioRoute]>([])
     let route = Mutex<CallAudioRoute>(.receiver)
     let vpEnabled: Bool
-    init(vpEnabled: Bool = true) { self.vpEnabled = vpEnabled }
+    let startRunning: Bool
+    init(vpEnabled: Bool = true, startRunning: Bool = true) { self.vpEnabled = vpEnabled; self.startRunning = startRunning }
     func start(pcm: MediaPCMHandle, fence: CallMediaAtomicFence) -> CallAudioDriverStatus {
         startedCount.withLock { $0 += 1 }
-        return CallAudioDriverStatus(running: true, voiceProcessingEnabled: vpEnabled)
+        return CallAudioDriverStatus(running: startRunning, voiceProcessingEnabled: vpEnabled)
     }
     func stop() { stoppedCount.withLock { $0 += 1 } }
     func currentRoute() -> CallAudioRoute { route.withLock { $0 } }
@@ -153,20 +154,55 @@ struct FakeMicrophoneRepository: MicrophoneRepository {
         await observation.stop()
         #expect(topics.withLock { $0.contains("call.changed") && !$0.contains("*") })
     }
-    @Test func staleSelectionNeverEndsAnotherPeerOrVersion() async {
-        let fixture = ProxyTransport { _ in .object(["calls": .array([row(seq: 3)])]) }
-        let actual = repository(fixture)
+    @Test func staleSelectionChecksIdentityAndPhaseWithoutFailingOnAdvancingSequence() async {
+        // Mismatched peer identity must fail with .invalidInput without sending any mutation.
+        let wrongPeerFixture = ProxyTransport { _ in .object(["calls": .array([row(seq: 3, peer: "other-peer")])]) }
+        let wrongPeerRepo = repository(wrongPeerFixture)
         let expected = CallRecord(id: "c", conversationID: "thread", peerID: "peer", direction: .incoming, phase: .incomingRinging, sequence: 2, createdAt: 1_800_000_000)
-        #expect(await actual.signal(account: "a", attempt: CallSignalAttempt(expected: expected, signal: .decline, operationID: "stale")) == .failure(.busy))
-        #expect(fixture.calls.withLock { $0.allSatisfy { $0.method == "call.list" } })
+        #expect(await wrongPeerRepo.signal(account: "a", attempt: CallSignalAttempt(expected: expected, signal: .decline, operationID: "wrong-peer")) == .failure(.invalidInput))
+        #expect(wrongPeerFixture.calls.withLock { $0.allSatisfy { $0.method == "call.list" } })
+
+        // Wrong phase (attempting to decline an already active call) fails with .busy without sending call.reject.
+        let activeFixture = ProxyTransport { _ in .object(["calls": .array([row(phase: "active", seq: 3)])]) }
+        let activeRepo = repository(activeFixture)
+        #expect(await activeRepo.signal(account: "a", attempt: CallSignalAttempt(expected: expected, signal: .decline, operationID: "wrong-phase")) == .failure(.busy))
+        #expect(activeFixture.calls.withLock { $0.allSatisfy { $0.method == "call.list" } })
+
+        // Advancing sequence / mediaGeneration / video fields on a ringing call MUST succeed (P0-3).
+        let advancingFixture = ProxyTransport { request in
+            switch request.method {
+            case "call.list": return .object(["calls": .array([row(phase: "incoming_ringing", seq: 5)])])
+            case "call.reject": return row(phase: "ended", seq: 6)
+            default: Issue.record("Unexpected method \(request.method)"); return .null
+            }
+        }
+        let advancingRepo = repository(advancingFixture)
+        guard case .success(let declined) = await advancingRepo.signal(account: "a", attempt: CallSignalAttempt(expected: expected, signal: .decline, operationID: "advanced-seq")) else {
+            Issue.record("Decline should succeed when only sequence/generation advanced"); return
+        }
+        #expect(declined.phase == .ended)
     }
-    @Test func malformedAcknowledgementRemainsUnknownAndTerminalReadResolvesWithoutNewMutation() async {
-        let fixture = ProxyTransport { request in request.method == "call.list" ? .object(["calls": .array([row()])]) : .object([:]) }
+    @Test func malformedAcknowledgementRemainsUnknownAndTerminalListAutoClearsRetainedMutation() async {
+        let isEnded = Mutex(false)
+        let fixture = ProxyTransport { request in
+            if request.method == "call.list" {
+                return .object(["calls": .array([row(phase: isEnded.withLock { $0 } ? "ended" : "incoming_ringing", seq: 5)])])
+            }
+            return .object([:])
+        }
         let repo = repository(fixture)
         guard let selected = await first(repo) else { Issue.record("No call"); return }
         let attempt = CallSignalAttempt(expected: selected, signal: .hangup, operationID: "retained")
-        #expect(await repo.signal(account: "a", attempt: attempt) == .failure(.outcomeUnknown)); #expect(await repo.pending(account: "a") == attempt)
-        let terminalFixture = ProxyTransport { _ in .object(["calls": .array([row(phase: "ended")])]) }
+        #expect(await repo.signal(account: "a", attempt: attempt) == .failure(.outcomeUnknown))
+        #expect(await repo.pending(account: "a") == attempt)
+
+        // When call.list reports the call as ended, RetainedMutation auto-clears (P2-3).
+        isEnded.withLock { $0 = true }
+        _ = await repo.history(account: "a", cursor: nil)
+        #expect(await repo.pending(account: "a") == nil)
+
+        // Reconciling a previously retained attempt against a terminal list resolves without new mutation.
+        let terminalFixture = ProxyTransport { _ in .object(["calls": .array([row(phase: "ended", seq: 5)])]) }
         let terminal = repository(terminalFixture)
         guard case .success(let ended) = await terminal.signal(account: "a", attempt: attempt) else { Issue.record("Terminal state not reconciled"); return }
         #expect(ended.phase == .ended); #expect(terminalFixture.calls.withLock { $0.count == 1 && $0.first?.method == "call.list" })
@@ -406,5 +442,224 @@ struct FakeMicrophoneRepository: MicrophoneRepository {
         #expect(vid.videoNegotiated == true)
         #expect(vid.peerVideoEnabled == true)
         #expect(vid.localVideoEnabled == false)
+    }
+    @Test func nativeCallMediaEngineSerializesConcurrentOpenAndReplaysSnapshot() async {
+        let openCount = Mutex(0)
+        let routeCount = Mutex(0)
+        let fixture = ProxyTransport { request in
+            switch request.method {
+            case "call.media.open":
+                openCount.withLock { $0 += 1 }
+                return mediaViewJSON(seq: 5, token: 88, ioGen: 1, routeGen: 0, authorized: true, audioActive: false)
+            case "call.media.audio_route":
+                routeCount.withLock { $0 += 1 }
+                return mediaViewJSON(seq: 5, token: 88, ioGen: 2, routeGen: 1, authorized: true, audioActive: false, muted: true)
+            case "call.media.audio_active":
+                return mediaViewJSON(seq: 5, token: 88, ioGen: 2, routeGen: 1, authorized: true, audioActive: true, muted: true)
+            case "call.media.close":
+                return .object(["media_token": .string("88"), "phase": .string("closed"), "drained": .bool(true)])
+            default:
+                return .null
+            }
+        }
+        let client = RamfluxClient(transport: fixture)
+        let updates = NativeUpdateSource(client: client)
+        let driver = FakeCallAudioDriver(vpEnabled: true)
+        let engine = NativeCallMediaEngine(client: client, updates: updates, microphone: FakeMicrophoneRepository(current: .granted), driver: driver)
+        let call = CallRecord(id: "c", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 5, createdAt: 1_800_000_000)
+
+        // Concurrent open() calls must serialize and never duplicate call.media.open or reportRoute (P0-6).
+        async let first = engine.open(account: "a", call: call)
+        async let second = engine.open(account: "a", call: call)
+        #expect(failure(await first) == nil)
+        #expect(failure(await second) == nil)
+        #expect(openCount.withLock { $0 } == 1)
+        #expect(routeCount.withLock { $0 } == 1)
+
+        await engine.audioSession(active: true)
+
+        // Late subscriber receives immediate snapshot replay of state, muted, route, and remoteVideo (P1-6).
+        let stream = engine.events()
+        var replayed: [CallMediaEvent] = []
+        var iterator = stream.makeAsyncIterator()
+        for _ in 0..<4 {
+            if let event = await iterator.next() { replayed.append(event) }
+        }
+        #expect(replayed.contains(.state(callID: "c", .connected)))
+        #expect(replayed.contains(.muted(callID: "c", true)))
+        #expect(replayed.contains(.route(callID: "c", .receiver)))
+        #expect(replayed.contains(.remoteVideo(callID: "c", active: false)))
+
+        await engine.stop(callID: "c")
+    }
+    @Test func nativeCallMediaEngineEmitsDeviceUnavailableWhenDriverStartFails() async {
+        let activeCalls = Mutex(0)
+        let fixture = ProxyTransport { request in
+            switch request.method {
+            case "call.media.open":
+                return mediaViewJSON(seq: 5, token: 91, ioGen: 1, routeGen: 0, authorized: true, audioActive: false)
+            case "call.media.audio_route":
+                return mediaViewJSON(seq: 5, token: 91, ioGen: 2, routeGen: 1, authorized: true, audioActive: false)
+            case "call.media.audio_active":
+                activeCalls.withLock { $0 += 1 }
+                return mediaViewJSON(seq: 5, token: 91, ioGen: 2, routeGen: 1, authorized: true, audioActive: true)
+            case "call.media.close":
+                return .object(["media_token": .string("91"), "phase": .string("closed"), "drained": .bool(true)])
+            default:
+                return .null
+            }
+        }
+        let client = RamfluxClient(transport: fixture)
+        let updates = NativeUpdateSource(client: client)
+        let failingDriver = FakeCallAudioDriver(vpEnabled: false, startRunning: false)
+        let pcm = MediaPCMHandle(capture: { _, _, _, _ in 0 }, render: { _, _, _, _ in 0 })
+        let engine = NativeCallMediaEngine(client: client, updates: updates, microphone: FakeMicrophoneRepository(current: .granted), driver: failingDriver, pcmHandleProvider: { pcm })
+
+        let stream = engine.events()
+        let collected = Mutex<[CallMediaEvent]>([])
+        let reader = Task {
+            for await event in stream {
+                collected.withLock { $0.append(event) }
+            }
+        }
+        defer { reader.cancel() }
+
+        let call = CallRecord(id: "c", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 5, createdAt: 1_800_000_000)
+        #expect(failure(await engine.open(account: "a", call: call)) == nil)
+        await engine.audioSession(active: true)
+
+        #expect(failingDriver.startedCount.withLock { $0 } == 1)
+        #expect(engine.atomicFence.snapshot.active == false)
+        #expect(activeCalls.withLock { $0 } == 0)
+        for _ in 0..<50 where !collected.withLock({ $0.contains(.state(callID: "c", .failed(.deviceUnavailable))) }) {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(collected.withLock { $0.contains(.state(callID: "c", .failed(.deviceUnavailable))) })
+        await engine.stop(callID: "c")
+    }
+    @Test func nativeCallMediaEngineRetriesAudioActiveViaStatusAndResyncsOnInvalidation() async {
+        final class TestQueue: EventQueue {
+            let initialSnapshot: JSONValue = .object([:])
+            private let pending = Mutex<[[JSONValue]]>([])
+            private let closed = Mutex(false)
+            private let signal = DispatchSemaphore(value: 0)
+            func push(_ frames: [JSONValue]) { pending.withLock { $0.append(frames) }; signal.signal() }
+            func poll() throws -> [JSONValue] {
+                while true {
+                    if closed.withLock({ $0 }) { throw BridgeError.closed }
+                    if let next = pending.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { return next }
+                    _ = signal.wait(timeout: .now() + 0.02)
+                }
+            }
+            func cancel() { closed.withLock { $0 = true }; signal.signal() }
+            func finish() throws {}
+        }
+        let queue = TestQueue()
+        let activeAttempts = Mutex<[String]>([])
+        let statusCalls = Mutex(0)
+        let currentStatusIoGen = Mutex<UInt64>(3)
+        let currentStatusActive = Mutex(false)
+        let fixture = ProxyTransport(onSubscribe: { _ in queue }) { request in
+            switch request.method {
+            case "call.media.open":
+                return mediaViewJSON(seq: 5, token: 92, ioGen: 1, routeGen: 0, authorized: true, audioActive: false)
+            case "call.media.audio_route":
+                return mediaViewJSON(seq: 5, token: 92, ioGen: 2, routeGen: 1, authorized: true, audioActive: false)
+            case "call.media.audio_active":
+                let gen = request.body["io_generation"]?.string ?? ""
+                activeAttempts.withLock { $0.append(gen) }
+                // First attempt with stale io_generation "2" fails; retry with refreshed "3" succeeds.
+                if gen == "2" {
+                    throw CoreFailure(code: CoreErrorCode.invalidArgument.rawValue, effect: .none, reasonCode: "stale_io_generation")
+                }
+                currentStatusActive.withLock { $0 = true }
+                return mediaViewJSON(seq: 5, token: 92, ioGen: UInt64(gen) ?? 3, routeGen: 1, authorized: true, audioActive: true)
+            case "call.media.status":
+                statusCalls.withLock { $0 += 1 }
+                return mediaViewJSON(seq: 5, token: 92, ioGen: currentStatusIoGen.withLock { $0 }, routeGen: 1, authorized: true, audioActive: currentStatusActive.withLock { $0 })
+            case "call.media.close":
+                return .object(["media_token": .string("92"), "phase": .string("closed"), "drained": .bool(true)])
+            default:
+                return .null
+            }
+        }
+        let client = RamfluxClient(transport: fixture)
+        let updates = NativeUpdateSource(client: client)
+        let engine = NativeCallMediaEngine(client: client, updates: updates, microphone: FakeMicrophoneRepository(current: .granted), driver: FakeCallAudioDriver())
+        let call = CallRecord(id: "c", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 5, createdAt: 1_800_000_000)
+
+        #expect(failure(await engine.open(account: "a", call: call)) == nil)
+        await engine.audioSession(active: true)
+
+        // Failed audio_active(ioGen=2) queried call.media.status -> got ioGen=3 -> retried and succeeded (P0-6).
+        #expect(activeAttempts.withLock { $0 } == ["2", "3"])
+        #expect(statusCalls.withLock { $0 } >= 1)
+        #expect(engine.atomicFence.snapshot.ioGeneration == 3)
+        #expect(engine.atomicFence.snapshot.active == true)
+
+        // Simulate reconnect/invalidation where Core rotated ioGen to 4 and cleared audioActive (P1-1).
+        currentStatusIoGen.withLock { $0 = 4 }
+        currentStatusActive.withLock { $0 = false }
+        queue.push([.object(["method": .string("call.changed"), "body": .object([:])])])
+        for _ in 0..<100 where !activeAttempts.withLock({ $0.contains("4") }) {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(activeAttempts.withLock { $0.contains("4") })
+        #expect(engine.atomicFence.snapshot.ioGeneration == 4)
+
+        await engine.stop(callID: "c")
+    }
+    @Test func suspendResumesUpdatesWhenCoreRefusesBackgroundForActiveCall() async {
+        final class CountingQueue: EventQueue {
+            let initialSnapshot: JSONValue = .object([:])
+            private let closed = Mutex(false)
+            func poll() throws -> [JSONValue] {
+                while !closed.withLock({ $0 }) {
+                    Thread.sleep(forTimeInterval: 0.01)
+                }
+                throw BridgeError.closed
+            }
+            func cancel() { closed.withLock { $0 = true } }
+            func finish() throws {}
+        }
+        let subscribeCount = Mutex(0)
+        let tempRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ramflux-session-call-bg-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let fixture = ProxyTransport(
+            onSubscribe: { _ in
+                subscribeCount.withLock { $0 += 1 }
+                return CountingQueue()
+            },
+            onSuspend: {
+                throw CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none, reasonCode: "call_active")
+            }
+        ) { request in
+            switch request.method {
+            case "account.list":
+                return .object([
+                    "accounts": .array([.object(["id": .string("a"), "display_name": .string("Alice"), "locked": .bool(false)])]),
+                    "active_account_id": .string("a"),
+                ])
+            case "account.app_lock.state", "account.app_lock.lifecycle":
+                return .object(["enabled": .bool(false), "state": .string("unlocked"), "timeout_ms": .number(0)])
+            default:
+                return .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: fixture)
+        let updates = NativeUpdateSource(client: client)
+        let session = NativeSessionRepository(client: client, dataRoot: tempRoot, updates: updates)
+        let obs = await updates.observe(account: "a")
+        defer { Task { await obs.stop() } }
+
+        _ = await session.activate()
+        let beforeSuspend = subscribeCount.withLock { $0 }
+        #expect(beforeSuspend >= 1)
+
+        // Core refuses suspend with accountBusy -> lifecycle stays .running -> updates MUST resume (P0-5).
+        _ = await session.suspend()
+        #expect(subscribeCount.withLock { $0 } > beforeSuspend)
     }
 }

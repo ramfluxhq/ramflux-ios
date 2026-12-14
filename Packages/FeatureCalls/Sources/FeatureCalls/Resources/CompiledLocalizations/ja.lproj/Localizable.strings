@@ -98,6 +98,8 @@
 	<string>通話履歴</string>
 	<key>calls.id</key>
 	<string>通話 ID</string>
+	<key>calls.identity_change_pending</key>
+	<string>ID が変更されました</string>
 	<key>calls.incoming</key>
 	<string>着信</string>
 	<key>calls.incoming.cannotAnswer</key>

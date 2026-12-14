@@ -8,12 +8,14 @@ final class ProxyTransport: CoreTransport {
     let calls = Mutex<[CoreRequest]>([])
     let onReset: @Sendable () throws -> Void
     let onSubscribe: (@Sendable (SubscriptionFilter) throws -> any EventQueue)?
+    let onSuspend: (@Sendable () throws -> JSONValue)?
     let onAttendedSecret: (@Sendable (SecretRequest, @escaping CredentialAsk) throws -> JSONValue)?
     private let handler: @Sendable (CoreRequest) throws -> JSONValue
     init(onReset: @escaping @Sendable () throws -> Void = {}, onSubscribe: (@Sendable (SubscriptionFilter) throws -> any EventQueue)? = nil,
+         onSuspend: (@Sendable () throws -> JSONValue)? = nil,
          onAttendedSecret: (@Sendable (SecretRequest, @escaping CredentialAsk) throws -> JSONValue)? = nil,
          _ handler: @escaping @Sendable (CoreRequest) throws -> JSONValue) {
-        self.handler = handler; self.onReset = onReset; self.onSubscribe = onSubscribe; self.onAttendedSecret = onAttendedSecret
+        self.handler = handler; self.onReset = onReset; self.onSubscribe = onSubscribe; self.onSuspend = onSuspend; self.onAttendedSecret = onAttendedSecret
     }
     func newCancellation() throws -> any CancellationHandle { ProxyCancellation() }
     func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue { calls.withLock { $0.append(request) }; return .object(["ok": .bool(true), "body": try handler(request)]) }
@@ -32,6 +34,6 @@ final class ProxyTransport: CoreTransport {
         return try bytes.withUnsafeBytes { try SecretBytes(copying: $0) }
     }
     func start() throws {}; func close() throws {}; func resume() throws {}; func resetEvents() throws { try onReset() }
-    func suspend() throws -> JSONValue { .object(["data_root_lock_released": .bool(true)]) }
+    func suspend() throws -> JSONValue { if let onSuspend { return try onSuspend() }; return .object(["data_root_lock_released": .bool(true)]) }
     func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { guard let onSubscribe else { throw BridgeError.invalidInput }; return try onSubscribe(filter) }
 }

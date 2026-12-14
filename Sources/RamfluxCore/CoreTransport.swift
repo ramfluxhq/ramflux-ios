@@ -217,8 +217,15 @@ public final class RamfluxClient: Sendable {
     }
     public func suspend() async throws {
         await eventRegistry.pause()
-        let report = try await lifecycle { [transport] in try transport.suspend() }
-        guard report["data_root_lock_released"]?.bool == true else { throw BridgeError.lockStillHeld }
+        do {
+            let report = try await lifecycle { [transport] in try transport.suspend() }
+            guard report["data_root_lock_released"]?.bool == true else { throw BridgeError.lockStillHeld }
+        } catch let failure as CoreFailure where failure.code == .accountBusy {
+            // Core refused suspend (for example during an active call): the client stayed running,
+            // so restore the event registry before rethrowing.
+            await eventRegistry.activate()
+            throw failure
+        }
     }
     public func resume() async throws {
         try await lifecycle { [transport] in try transport.resume() }

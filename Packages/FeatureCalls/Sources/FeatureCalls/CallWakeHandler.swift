@@ -16,6 +16,7 @@ import Push
     public init(bridge: CallSystemBridge, timeout: Duration = CallWakeHandler.defaultTimeout, missed: @escaping @Sendable () async -> Void = { await MessageNotificationSlot.postMissedCall() }) {
         self.bridge = bridge; self.timeout = timeout; self.missed = missed
         bridge.onWakeDeclined = { [weak self] in PushLog.call.notice("push.call.declined"); self?.timer?.cancel(); self?.timer = nil }
+        bridge.onWakeAdopted = { [weak self] in PushLog.call.notice("push.call.adopted"); self?.timer?.cancel(); self?.timer = nil }
     }
     /// Reports the placeholder. Returns whether the system UI accepted it.
     @discardableResult public func ring() async -> Bool {

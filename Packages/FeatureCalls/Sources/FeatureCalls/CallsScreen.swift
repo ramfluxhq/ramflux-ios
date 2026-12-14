@@ -161,7 +161,7 @@ public struct CallsScreen: View {
 /// One history row: who (name if known, else the identifier), direction, outcome and
 /// duration (or the start time for calls that never connected), from the SDK row alone.
 struct CallHistoryRow: View {
-    static let knownReasons: Set<String> = ["declined", "completed", "cancelled", "missed", "busy", "timeout", "failed", "answered_elsewhere"]
+    static let knownReasons: Set<String> = ["declined", "completed", "cancelled", "missed", "busy", "timeout", "failed", "answered_elsewhere", "identity_change_pending"]
     @Environment(\.locale) private var locale
     let row: CallRecord
     let name: String?

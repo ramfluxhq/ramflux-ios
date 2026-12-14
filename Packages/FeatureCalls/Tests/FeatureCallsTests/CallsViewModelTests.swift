@@ -13,12 +13,15 @@ actor CallsFake: CallsRepository {
     nonisolated let media: CallMediaAvailability
     nonisolated let events = AsyncStream<CallMediaEvent>.makeStream()
     var rows = [CallRecord(id: "c", conversationID: "thread", peerID: "peer", direction: .incoming, phase: .incomingRinging, sequence: 7, createdAt: 1_800_000_000)]
+    var failConnectCount = 0
+    let emitInitialInvalidation: Bool
     private(set) var attempts: [CallSignalAttempt] = []
     private(set) var invites: [String] = []
     private(set) var connected: [String] = []
     private(set) var controls: [CallMediaControl] = []
-    init(gate: MutationGate? = nil, media: CallMediaAvailability = RefusingCallMediaEngine().availability()) { self.gate = gate; self.media = media }
+    init(gate: MutationGate? = nil, media: CallMediaAvailability = RefusingCallMediaEngine().availability(), emitInitialInvalidation: Bool = true) { self.gate = gate; self.media = media; self.emitInitialInvalidation = emitInitialInvalidation }
     func set(_ rows: [CallRecord]) { self.rows = rows }
+    func setFailConnectCount(_ count: Int) { self.failConnectCount = count }
     nonisolated func mediaAvailability() -> CallMediaAvailability { media }
     func history(account: String, cursor: String?) -> RepositoryResult<CallHistoryPage> { .success(CallHistoryPage(rows: rows, nextCursor: nil)) }
     func pending(account: String) async -> CallSignalAttempt? {
@@ -42,11 +45,16 @@ actor CallsFake: CallsRepository {
         let row = CallRecord(id: "out", conversationID: conversation, peerID: "peer", direction: .outgoing, phase: .outgoingRinging, sequence: 1, createdAt: 1_800_000_000)
         rows = [row]; return .success(row)
     }
-    func connectMedia(account: String, call: CallRecord) -> RepositoryResult<Void> { connected.append(call.id); return .success(()) }
+    func connectMedia(account: String, call: CallRecord) -> RepositoryResult<Void> {
+        connected.append(call.id)
+        if failConnectCount > 0 { failConnectCount -= 1; return .failure(.offline) }
+        return .success(())
+    }
     func control(_ control: CallMediaControl, callID: String) -> RepositoryResult<Void> { controls.append(control); return .success(()) }
     nonisolated func mediaEvents() -> AsyncStream<CallMediaEvent> { events.stream }
     func observe(account: String) -> RepositoryObservation {
-        let pair = AsyncStream<RepositoryUpdate>.makeStream(bufferingPolicy: .bufferingNewest(1)); pair.continuation.yield(.invalidated)
+        let pair = AsyncStream<RepositoryUpdate>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        if emitInitialInvalidation { pair.continuation.yield(.invalidated) }
         return RepositoryObservation(stream: pair.stream, onStop: { pair.continuation.finish() })
     }
 }
@@ -141,5 +149,110 @@ private struct MicrophoneFake: MicrophoneRepository { var value: MicrophoneStatu
         replacement.send(.reconcile("wrong")); await replacement.viewModel.settle(); #expect(await fake.attempts.count == 1)
         replacement.send(.reconcile(pending.operationID)); await replacement.viewModel.settle()
         #expect(await fake.attempts.count == 2); #expect((await fake.attempts).allSatisfy { $0 == pending }); replacement.send(.disappeared)
+    }
+    @Test func backgroundRefreshesKeepFreshTrueAndCachePeerNamesAndAvatars() async {
+        // P1-4: Once loaded, subsequent refreshes keep state.fresh == true and do not re-fetch cached names/avatars.
+        actor CountingNames: CallPeerNames {
+            private(set) var calls = 0
+            func names(account: String, peers: [String]) async -> [String: String] {
+                calls += 1
+                return Dictionary(uniqueKeysWithValues: peers.map { ($0, "Alice") })
+            }
+        }
+        actor CountingAvatars: AvatarRepository {
+            private(set) var calls = 0
+            func ownAvatar(account: String, includeBytes: Bool) async -> RepositoryResult<OwnAvatarRecord> { .failure(.unsupported) }
+            func setOwnAvatar(account: String, imageData: Data, expectedRevision: AvatarRevision?, operationID: String) async -> RepositoryResult<OwnAvatarRecord> { .failure(.unsupported) }
+            func removeOwnAvatar(account: String, expectedRevision: AvatarRevision, operationID: String) async -> RepositoryResult<OwnAvatarRecord> { .failure(.unsupported) }
+            func contactAvatar(account: String, contact: String, includeBytes: Bool) async -> RepositoryResult<ContactAvatarRecord> {
+                calls += 1
+                return .success(ContactAvatarRecord(contact: contact, revision: AvatarRevision(writerEpoch: "1", seq: "1"), hasAvatar: true, availability: .ready, pngData: Data([0x89, 0x50])))
+            }
+            func observe(account: String) async -> RepositoryObservation { RepositoryObservation(stream: AsyncStream { $0.finish() }) }
+        }
+        let fake = CallsFake(media: everything)
+        let names = CountingNames()
+        let avatars = CountingAvatars()
+        let vm = CallsViewModel(repository: fake, microphone: MicrophoneFake(value: .granted), avatars: avatars, account: "a", state: CallsState(mode: .detail("c")), peerNames: names, emit: { _ in })
+        vm.send(.refresh); await vm.settle()
+        #expect(vm.state.fresh == true)
+        #expect(vm.state.names["peer"] == "Alice")
+        #expect(vm.state.avatars["peer"] == Data([0x89, 0x50]))
+        #expect(await names.calls == 1)
+        #expect(await avatars.calls == 1)
+
+        // Second refresh: state.fresh stays true immediately and names/avatars stay cached.
+        vm.send(.refresh)
+        #expect(vm.state.fresh == true)
+        await vm.settle()
+        #expect(vm.state.fresh == true)
+        #expect(await names.calls == 1)
+        #expect(await avatars.calls == 1)
+        vm.send(.disappeared)
+    }
+    @Test func connectMediaRetriesAfterFailureAndDialPromotesAnyLivePhase() async {
+        // P1-6 & P1-7: failed connectMedia retries on next refresh; .dial promotes to .detail for active calls too.
+        let fake = CallsFake(media: everything, emitInitialInvalidation: false)
+        await fake.set([CallRecord(id: "live-1", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 3, createdAt: 1_800_000_000, answeredAt: 1_800_000_005)])
+        await fake.setFailConnectCount(1)
+
+        let vm = CallsViewModel(repository: fake, microphone: MicrophoneFake(value: .granted), account: "a", state: CallsState(mode: .dial("thread")), emit: { _ in })
+        vm.send(.refresh); await vm.settle()
+        #expect(vm.state.mode == .detail("live-1"))
+        #expect(await fake.connected == ["live-1"])
+        #expect(vm.state.failure == .offline)
+
+        // Next refresh retries connectMedia because live-1 was removed from connectedCalls on failure.
+        vm.send(.refresh); await vm.settle()
+        #expect(await fake.connected == ["live-1", "live-1"])
+        #expect(vm.state.failure == nil)
+        vm.send(.disappeared)
+    }
+    @Test func mediaEventsSyncMuteRouteAndStageMappingHandlesDeviceUnavailableAndStarting() async {
+        var events: [CallsEvent] = []
+        let fake = CallsFake(media: everything)
+        await fake.set([CallRecord(id: "c1", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 2, createdAt: 1_800_000_000)])
+        let vm = CallsViewModel(repository: fake, microphone: MicrophoneFake(value: .granted), account: "a", state: CallsState(mode: .detail("c1")), emit: { events.append($0) })
+        vm.send(.refresh); await vm.settle()
+
+        // Active call with answeredAt == nil and no .connected event shows .connecting.
+        #expect(vm.state.stage == .connecting)
+
+        fake.events.continuation.yield(.state(callID: "c1", .starting))
+        for _ in 0..<50 where vm.state.mediaState != .starting { await Task.yield() }
+        #expect(vm.state.stage == .connecting)
+
+        fake.events.continuation.yield(.state(callID: "c1", .connected))
+        for _ in 0..<50 where vm.state.mediaState != .connected { await Task.yield() }
+        #expect(vm.state.stage == .inCall)
+
+        // .deviceUnavailable maps to .failed (not .connectionLost).
+        fake.events.continuation.yield(.state(callID: "c1", .failed(.deviceUnavailable)))
+        for _ in 0..<50 where vm.state.stage != .failed { await Task.yield() }
+        #expect(vm.state.stage == .failed)
+
+        // Remote/CallKit mute & OS route events sync into state.
+        fake.events.continuation.yield(.muted(callID: "c1", true))
+        fake.events.continuation.yield(.route(callID: "c1", .bluetooth))
+        for _ in 0..<50 where !(vm.state.muted && vm.state.route == .bluetooth) { await Task.yield() }
+        #expect(vm.state.muted == true)
+        #expect(vm.state.route == .bluetooth)
+
+        // In-app mute emits .muteChanged for CallKit sync.
+        vm.send(.control(.mute(false)))
+        for _ in 0..<50 where vm.state.muted != false { await Task.yield() }
+        #expect(events.contains(.muteChanged(callID: "c1", muted: false)))
+
+        // Switching to a new call resets muted/route/mediaState.
+        await fake.set([CallRecord(id: "c2", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .outgoingRinging, sequence: 1, createdAt: 1_800_000_010)])
+        vm.send(.refresh); await vm.settle()
+        vm.send(.mode(.detail("c2"))); await vm.settle()
+        #expect(vm.state.muted == false)
+        #expect(vm.state.route == .receiver)
+
+        // identity_change_pending is recognized in CallHistoryRow.knownReasons.
+        #expect(CallHistoryRow.knownReasons.contains("identity_change_pending"))
+        #expect(!FeatureCallsStrings.text("calls.identity_change_pending", locale: Locale(identifier: "en")).isEmpty)
+        vm.send(.disappeared)
     }
 }

@@ -119,8 +119,14 @@ public protocol CallVideoDriver: Sendable {
     func renderRemoteFrame(metadata: VideoFrameMetadata, accessUnit: Data)
     /// Tears down remote decoder and flushes the remote display layer.
     func stopRemoteRenderer()
+    /// Flushes the remote display layer and resets decoder format state without detaching the layer.
+    func flushRemoteRenderer()
     /// Attaches or detaches a local preview or remote video surface.
     @MainActor func attach(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot)
+}
+
+public extension CallVideoDriver {
+    func flushRemoteRenderer() { stopRemoteRenderer() }
 }
 
 #if canImport(AVFoundation) && canImport(VideoToolbox) && os(iOS)
@@ -150,7 +156,7 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
     private weak var remoteSurfaceView: UIView?
     private var displayLayer: AVSampleBufferDisplayLayer?
     private var remoteFormatDescription: CMVideoFormatDescription?
-    private var lastRemoteRotation: UInt16 = 0
+    @MainActor private var lastRemoteRotation: UInt16 = 0
 
     public override init() {
         super.init()
@@ -235,13 +241,14 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
         lastCapturedPtsUs = nil
         lock.unlock()
 
-        if let session {
+        if session != nil || encoder != nil {
             captureQueue.async {
-                if session.isRunning { session.stopRunning() }
+                if let session, session.isRunning { session.stopRunning() }
+                if let encoder {
+                    VTCompressionSessionCompleteFrames(encoder, untilPresentationTimeStamp: .invalid)
+                    VTCompressionSessionInvalidate(encoder)
+                }
             }
-        }
-        if let encoder {
-            VTCompressionSessionInvalidate(encoder)
         }
         DispatchQueue.main.async { [weak self] in
             self?.previewLayer?.removeFromSuperlayer()
@@ -267,11 +274,16 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
         }
         captureQueue.async {
             session.beginConfiguration()
-            for existing in session.inputs {
+            let existingInputs = session.inputs
+            for existing in existingInputs {
                 session.removeInput(existing)
             }
             if session.canAddInput(newInput) {
                 session.addInput(newInput)
+            } else {
+                for existing in existingInputs where session.canAddInput(existing) {
+                    session.addInput(existing)
+                }
             }
             if let output = session.outputs.first as? AVCaptureVideoDataOutput,
                let connection = output.connection(with: .video),
@@ -290,7 +302,7 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
         let encoder = compressionSession
         lock.unlock()
         guard let encoder else { return }
-        VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_AverageBitRate, value: NSNumber(value: clamped))
+        Self.applyBitrate(clamped, to: encoder)
     }
 
     public func requestKeyframe() {
@@ -328,19 +340,29 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
                 let angle = CGFloat(rotation % 4) * (.pi / 2)
                 layer.setAffineTransform(CGAffineTransform(rotationAngle: angle))
                 if let host = self.remoteSurfaceView {
-                    layer.frame = host.bounds
+                    host.setNeedsLayout()
+                    host.layoutIfNeeded()
                 }
             }
             layer.enqueue(sampleBuffer)
         }
     }
 
+    public func flushRemoteRenderer() {
+        lock.lock()
+        remoteFormatDescription = nil
+        lock.unlock()
+        DispatchQueue.main.async { [weak self] in
+            self?.displayLayer?.flushAndRemoveImage()
+        }
+    }
+
     public func stopRemoteRenderer() {
         lock.lock()
         remoteFormatDescription = nil
-        lastRemoteRotation = 0
         lock.unlock()
         DispatchQueue.main.async { [weak self] in
+            self?.lastRemoteRotation = 0
             self?.displayLayer?.flushAndRemoveImage()
             self?.displayLayer?.removeFromSuperlayer()
             self?.displayLayer = nil
@@ -364,11 +386,14 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
             remoteSurfaceView = view
             displayLayer?.removeFromSuperlayer()
             displayLayer = nil
+            lastRemoteRotation = 0
             if let view {
                 let layer = AVSampleBufferDisplayLayer()
                 layer.videoGravity = .resizeAspectFill
-                layer.frame = view.bounds
+                layer.bounds = view.bounds
+                layer.position = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
                 view.layer.addSublayer(layer)
+                view.setNeedsLayout()
                 displayLayer = layer
             }
         }
@@ -379,8 +404,10 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
         previewLayer?.removeFromSuperlayer()
         let layer = AVCaptureVideoPreviewLayer(session: session)
         layer.videoGravity = .resizeAspectFill
-        layer.frame = view.bounds
+        layer.bounds = view.bounds
+        layer.position = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
         view.layer.addSublayer(layer)
+        view.setNeedsLayout()
         previewLayer = layer
     }
 
@@ -425,10 +452,24 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
         }
     }
 
+    private func stepDownBitrateAndForceKeyframe() {
+        lock.lock()
+        let lowered = max(120_000, targetBitrateBps / 2)
+        targetBitrateBps = lowered
+        forceNextKeyframe = true
+        let encoder = compressionSession
+        lock.unlock()
+        if let encoder {
+            Self.applyBitrate(lowered, to: encoder)
+        }
+    }
+
     private func handleEncodedSample(_ sampleBuffer: CMSampleBuffer) {
         guard let dataBuffer = CMSampleBufferGetDataBuffer(sampleBuffer) else { return }
         let totalLength = CMBlockBufferGetDataLength(dataBuffer)
-        guard totalLength > 0, totalLength <= AVCCFormatter.maxAccessUnitBytes else {
+        guard totalLength > 0 else { return }
+        guard totalLength <= AVCCFormatter.maxAccessUnitBytes else {
+            stepDownBitrateAndForceKeyframe()
             return
         }
         var avccPayload = Data(count: totalLength)
@@ -449,15 +490,7 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
 
         guard let accessUnit = AVCCFormatter.assembleAccessUnit(parameterSets: parameterSets, avccPayload: avccPayload) else {
             // Frame exceeded 48,000 B cap; request a fresh keyframe at a conservative bitrate.
-            lock.lock()
-            let lowered = max(120_000, targetBitrateBps / 2)
-            targetBitrateBps = lowered
-            forceNextKeyframe = true
-            let encoder = compressionSession
-            lock.unlock()
-            if let encoder {
-                VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_AverageBitRate, value: NSNumber(value: lowered))
-            }
+            stepDownBitrateAndForceKeyframe()
             return
         }
 
@@ -501,13 +534,22 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
             compressionSessionOut: &session
         )
         guard status == noErr, let encoder = session else { return nil }
+        let clamped = max(120_000, min(bitrateBps, 2_000_000))
         VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_RealTime, value: kCFBooleanTrue)
-        VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_ProfileLevel, value: kVTProfileLevel_H264_Baseline_AutoLevel)
+        VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_ProfileLevel, value: kVTProfileLevel_H264_Baseline_3_1)
         VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_AllowFrameReordering, value: kCFBooleanFalse)
+        VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_MaxFrameDelayCount, value: NSNumber(value: 0))
         VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_MaxKeyFrameInterval, value: NSNumber(value: 60))
-        VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_AverageBitRate, value: NSNumber(value: max(120_000, bitrateBps)))
+        Self.applyBitrate(clamped, to: encoder)
         VTCompressionSessionPrepareToEncodeFrames(encoder)
         return encoder
+    }
+
+    private static func applyBitrate(_ bps: UInt32, to encoder: VTCompressionSession) {
+        VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_AverageBitRate, value: NSNumber(value: bps))
+        let maxBytesPerSecond = max(15_000, (bps / 8) * 3 / 2)
+        let limits: [NSNumber] = [NSNumber(value: maxBytesPerSecond), NSNumber(value: 1.0)]
+        VTSessionSetProperty(encoder, key: kVTCompressionPropertyKey_DataRateLimits, value: limits as CFArray)
     }
 
     private static func cameraDevice(for position: CallCameraPosition) -> AVCaptureDevice? {
@@ -660,6 +702,7 @@ public struct UnavailableCallVideoDriver: CallVideoDriver {
     public func requestKeyframe() {}
     public func renderRemoteFrame(metadata: VideoFrameMetadata, accessUnit: Data) {}
     public func stopRemoteRenderer() {}
+    public func flushRemoteRenderer() {}
     @MainActor public func attach(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot) {}
 }
 #endif
@@ -768,6 +811,17 @@ public actor CallVideoEngine {
 
         if let previousCallID, wasRemoteActive {
             onRemoteVideoChange(previousCallID, false)
+        }
+    }
+
+    /// Clears active remote video state and flushes stale frames when peer disables video.
+    public func clearRemoteVideo() {
+        let callID = activeCallID
+        let wasActive = remoteVideoActive
+        remoteVideoActive = false
+        driver.flushRemoteRenderer()
+        if let callID, wasActive {
+            onRemoteVideoChange(callID, false)
         }
     }
 

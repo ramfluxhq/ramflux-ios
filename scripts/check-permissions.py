@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parent.parent
 EXPECTED = {'NSMicrophoneUsageDescription', 'NSCameraUsageDescription', 'NSPhotoLibraryAddUsageDescription', 'NSFaceIDUsageDescription'}
 info = plistlib.loads((ROOT / 'build/App-Info.plist').read_bytes())
 assert {key for key in info if key.endswith('UsageDescription')} == EXPECTED, 'Unexpected privacy usage declaration'
-assert info.get('UIBackgroundModes') == ['remote-notification'], 'Unexpected background mode'
+# audio is required for active 1:1 voice calls to continue in the background and on the lock screen.
+assert info.get('UIBackgroundModes') == ['remote-notification', 'audio'], 'Unexpected background mode'
 for language in ['en', 'zh-CN']:
     localized = plistlib.loads((ROOT / f'App/Resources/{language}.lproj/InfoPlist.strings').read_bytes())
     assert set(localized) == EXPECTED, 'Usage descriptions must match the exact permission allowlist'
@@ -22,4 +23,4 @@ for name in ['App/Ramflux.entitlements', 'NotificationService/RamfluxNotificatio
     assert entitlements['keychain-access-groups'] == ['$(RAMFLUX_KEYCHAIN_GROUP)'], name + ': shared Keychain group missing'
     assert 'com.apple.developer.usernotifications.filtering' not in entitlements, name + ': filtering is added only once Apple grants it'
 assert 'NSLocalNetworkUsageDescription' not in info and 'NSBonjourServices' not in info
-print('PERMISSIONS_OK: four localized usage descriptions; add-only Photos; Face ID; remote-notification only; extension and entitlement groups; no broad or unrelated grants')
+print('PERMISSIONS_OK: four localized usage descriptions; add-only Photos; Face ID; remote-notification and audio; extension and entitlement groups; no broad or unrelated grants')

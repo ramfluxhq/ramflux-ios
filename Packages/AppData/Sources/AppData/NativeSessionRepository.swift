@@ -310,6 +310,11 @@ public actor NativeSessionRepository: SessionRepository {
         let outcome: RepositoryResult<Void>
         do { try await lifecycle.background(); outcome = .success(()) }
         catch { let failure = AppFailure.map(error); if epoch == revision { publish(SessionSnapshot(phase: .failed(failure))) }; outcome = .failure(failure) }
+        // If suspend was refused because an active call kept the SDK running, resume live updates
+        // so `call.changed` and `call.media.changed` continue flowing in background / lock screen.
+        if await lifecycle.state == .running {
+            await updates?.resumeAfterBackground()
+        }
         return outcome
     }
     /// Terminal subscription closes from the event hub (none without a hub). Configuring the app lock while unlocked no

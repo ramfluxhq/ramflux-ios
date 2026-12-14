@@ -29,6 +29,12 @@ import AppData
     /// Peer signaling (`peerVideoEnabled`) NEVER inserts into this set.
     @ObservationIgnored private var localVideoOptInCalls: Set<String> = []
     @ObservationIgnored private var pendingOutgoingVideoOptIn = false
+    @ObservationIgnored private var cachedNames: [String: String] = [:]
+    @ObservationIgnored private var cachedAvatars: [String: Data] = [:]
+    @ObservationIgnored private var fetchedNamePeers: Set<String> = []
+    @ObservationIgnored private var fetchedAvatarPeers: Set<String> = []
+    @ObservationIgnored private var trackedMediaCallID: String?
+    @ObservationIgnored private var lastPeerVideoEnabled: [String: Bool] = [:]
     public init(repository: any CallsRepository, microphone: any MicrophoneRepository, avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, state: CallsState = CallsState(),
                 permissions: (any CallPermissionRequesting)? = nil, peerNames: (any CallPeerNames)? = nil, emit: @escaping (CallsEvent) -> Void) {
         self.repository = repository; self.microphone = microphone; self.avatars = avatars; self.account = account; self.permissions = permissions; self.peerNames = peerNames
@@ -73,6 +79,7 @@ import AppData
             guard state.canAnswer, let selected = state.selected else {
                 if !state.canCall { state.failure = repository.audioUnavailable() }; return
             }
+            localVideoOptInCalls.remove(selected.id)
             let attempt = CallSignalAttempt(expected: selected, signal: .answer, operationID: UUID().uuidString, video: false)
             withMicrophone { [weak self, repository, account] in self?.perform { await repository.signal(account: account, attempt: attempt) } }
         case .answerVideo:
@@ -86,8 +93,9 @@ import AppData
                     if granted {
                         self.localVideoOptInCalls.insert(selected.id)
                         let attempt = CallSignalAttempt(expected: selected, signal: .answer, operationID: UUID().uuidString, video: true)
-                        self.perform { await repository.signal(account: account, attempt: attempt) }
+                        self.perform(clearVideoOptInOnFailure: selected.id) { await repository.signal(account: account, attempt: attempt) }
                     } else {
+                        self.localVideoOptInCalls.remove(selected.id)
                         self.state.permissionNeeded = .camera
                         let attempt = CallSignalAttempt(expected: selected, signal: .answer, operationID: UUID().uuidString, video: false)
                         self.perform { await repository.signal(account: account, attempt: attempt) }
@@ -96,9 +104,14 @@ import AppData
             }
         case .control(let control):
             guard let capabilities = state.media.capabilities, let selected = state.selected, selected.phase == .active, Self.allowed(control, capabilities) else { return }
-            if case .camera(true) = control, permissions != nil {
-                permissions?.requestPermission(.camera) { [weak self] granted in
-                    if granted { self?.apply(control, callID: selected.id) } else { self?.state.permissionNeeded = .camera }
+            if case .camera(true) = control {
+                guard selected.videoOffered || selected.videoNegotiated else { return }
+                if let permissions {
+                    permissions.requestPermission(.camera) { [weak self] granted in
+                        if granted { self?.apply(control, callID: selected.id) } else { self?.state.permissionNeeded = .camera }
+                    }
+                } else {
+                    apply(control, callID: selected.id)
                 }
             } else {
                 if case .camera(false) = control { localVideoOptInCalls.remove(selected.id) }
@@ -120,6 +133,8 @@ import AppData
             epoch &+= 1; readID &+= 1; watchID &+= 1
             [read, more, mutation, observer, livePoll, mediaWatch, connecting].forEach { $0?.cancel() }; observer = nil; livePoll = nil; mediaWatch = nil; pendingRefresh = false; hasLoaded = false
             localVideoOptInCalls.removeAll(); pendingOutgoingVideoOptIn = false
+            cachedNames.removeAll(); cachedAvatars.removeAll(); fetchedNamePeers.removeAll(); fetchedAvatarPeers.removeAll()
+            trackedMediaCallID = nil; lastPeerVideoEnabled.removeAll()
             let mode = state.mode; let preferVideo = state.preferVideo; let dialPeerName = state.dialPeerName
             state = CallsState(mode: mode, preferVideo: preferVideo, dialPeerName: dialPeerName); state.accountID = account; state.media = repository.mediaAvailability()
         }
@@ -157,24 +172,60 @@ import AppData
     }
     private func apply(_ control: CallMediaControl, callID: String) {
         Task { [weak self, repository, account] in
-            let result = await repository.control(control, callID: callID)
-            if case .camera(let enabled) = control, case .success = result {
-                _ = await repository.setVideo(account: account, callID: callID, enabled: enabled)
-            }
-            guard let self, self.state.selected?.id == callID else { return }
-            switch result {
-            case .success:
-                switch control {
-                case .mute(let value): self.state.muted = value
-                case .route(let value): self.state.route = value
-                case .camera(let value): self.state.camera = value
-                case .switchCamera: break
+            switch control {
+            case .camera(true):
+                // Signal `call.media.set_video(true)` FIRST; start local capture only on success.
+                let signalResult = await repository.setVideo(account: account, callID: callID, enabled: true)
+                if case .failure(let failure) = signalResult {
+                    guard let self, self.state.selected?.id == callID else { return }
+                    self.state.failure = failure
+                    return
                 }
-            case .failure(let failure): self.state.failure = failure
+                let captureResult = await repository.control(.camera(true), callID: callID)
+                if case .failure(let failure) = captureResult {
+                    _ = await repository.setVideo(account: account, callID: callID, enabled: false)
+                    guard let self, self.state.selected?.id == callID else { return }
+                    self.state.camera = false
+                    self.state.failure = failure
+                    return
+                }
+                guard let self, self.state.selected?.id == callID else { return }
+                self.state.camera = true
+            case .camera(false):
+                // Stop local capture FIRST, then signal `call.media.set_video(false)`.
+                let captureResult = await repository.control(.camera(false), callID: callID)
+                let signalResult = await repository.setVideo(account: account, callID: callID, enabled: false)
+                guard let self, self.state.selected?.id == callID else { return }
+                self.state.camera = false
+                if case .failure(let failure) = captureResult {
+                    self.state.failure = failure
+                } else if case .failure(let failure) = signalResult {
+                    self.state.failure = failure
+                }
+            case .mute(let value):
+                let result = await repository.control(.mute(value), callID: callID)
+                guard let self, self.state.selected?.id == callID else { return }
+                switch result {
+                case .success:
+                    self.state.muted = value
+                    self.emit(.muteChanged(callID: callID, muted: value))
+                case .failure(let failure): self.state.failure = failure
+                }
+            case .route(let value):
+                let result = await repository.control(.route(value), callID: callID)
+                guard let self, self.state.selected?.id == callID else { return }
+                switch result {
+                case .success: self.state.route = value
+                case .failure(let failure): self.state.failure = failure
+                }
+            case .switchCamera:
+                let result = await repository.control(.switchCamera, callID: callID)
+                guard let self, self.state.selected?.id == callID else { return }
+                if case .failure(let failure) = result { self.state.failure = failure }
             }
         }
     }
-    private func perform(_ operation: @escaping @Sendable () async -> RepositoryResult<CallRecord>) {
+    private func perform(clearVideoOptInOnFailure optInCallID: String? = nil, _ operation: @escaping @Sendable () async -> RepositoryResult<CallRecord>) {
         guard !state.busy else { return }
         readID &+= 1; read?.cancel(); state.loading = false; state.busy = true; let current = epoch
         mutation = Task { [weak self, repository, account] in
@@ -189,31 +240,66 @@ import AppData
                 }
                 if row.direction == .outgoing, row.phase == .outgoingRinging { self.emit(.outgoingStarted(row)) }
                 self.refresh()
-            case .failure(let failure): self.pendingOutgoingVideoOptIn = false; self.state.failure = failure; self.state.fresh = false; if failure == .locked { self.state.calls = []; self.state.selected = nil }; if self.pendingRefresh { self.pendingRefresh = false; self.refresh() } }
+            case .failure(let failure):
+                self.pendingOutgoingVideoOptIn = false
+                if let optInCallID { self.localVideoOptInCalls.remove(optInCallID) }
+                self.state.failure = failure; self.state.fresh = false
+                if failure == .locked { self.state.calls = []; self.state.selected = nil }
+                if self.pendingRefresh { self.pendingRefresh = false; self.refresh() }
+            }
         }
     }
     private func refresh() {
         guard !state.busy else { pendingRefresh = true; return }
-        readID &+= 1; let id = readID; read?.cancel(); more?.cancel(); if !hasLoaded { state.loading = true }; state.fresh = false; state.accountID = account; state.media = repository.mediaAvailability()
+        readID &+= 1; let id = readID; read?.cancel(); more?.cancel()
+        if !hasLoaded { state.loading = true; state.fresh = false }
+        state.accountID = account; state.media = repository.mediaAvailability()
+        let knownNamePeers = fetchedNamePeers
+        let knownAvatarPeers = fetchedAvatarPeers
         read = Task { [weak self, repository, microphone, avatars, account, peerNames] in
             let pending = await repository.pending(account: account)
             let result = await repository.history(account: account, cursor: nil), permission = await microphone.status()
-            var names: [String: String] = [:]
-            var loadedAvatars: [String: Data] = [:]
+            var newNames: [String: String] = [:]
+            var queriedNamePeers: [String] = []
+            var newAvatars: [String: Data] = [:]
+            var queriedAvatarPeers: [String] = []
             if case .success(let page) = result {
                 let peers = Array(Set(page.rows.map(\.peerID)))
-                if let peerNames { names = await peerNames.names(account: account, peers: peers) }
-                for peer in peers {
-                    if case .success(let avatar) = await avatars.contactAvatar(account: account, contact: peer, includeBytes: true),
-                       avatar.hasAvatar, avatar.availability == .ready, let data = avatar.pngData {
-                        loadedAvatars[peer] = data
+                let missingNames = peers.filter { !knownNamePeers.contains($0) }
+                if let peerNames, !missingNames.isEmpty {
+                    newNames = await peerNames.names(account: account, peers: missingNames)
+                    queriedNamePeers = missingNames
+                }
+                let missingAvatars = peers.filter { !knownAvatarPeers.contains($0) }
+                for peer in missingAvatars {
+                    if case .success(let avatar) = await avatars.contactAvatar(account: account, contact: peer, includeBytes: true) {
+                        queriedAvatarPeers.append(peer)
+                        if avatar.hasAvatar, avatar.availability == .ready, let data = avatar.pngData {
+                            newAvatars[peer] = data
+                        }
                     }
                 }
             }
             guard !Task.isCancelled, let self, self.readID == id else { return }
-            self.state.pending = pending; self.state.microphone = permission; self.state.loading = false; self.hasLoaded = true
-            switch result { case .success(let page): self.state.calls = Array(page.rows.prefix(CallsState.window)); self.state.nextCursor = page.nextCursor; self.state.names = names; self.state.avatars = loadedAvatars; self.state.fresh = true; self.state.failure = nil
-            case .failure(let failure): self.state.failure = failure; if failure == .locked { self.state.calls = [] } }
+            self.state.pending = pending; self.state.microphone = permission; self.state.loading = false
+            switch result {
+            case .success(let page):
+                self.hasLoaded = true
+                for peer in queriedNamePeers { self.fetchedNamePeers.insert(peer) }
+                for (peer, name) in newNames { self.cachedNames[peer] = name }
+                for peer in queriedAvatarPeers { self.fetchedAvatarPeers.insert(peer) }
+                for (peer, data) in newAvatars { self.cachedAvatars[peer] = data }
+                self.state.calls = Array(page.rows.prefix(CallsState.window))
+                self.state.nextCursor = page.nextCursor
+                self.state.names = self.cachedNames
+                self.state.avatars = self.cachedAvatars
+                self.state.fresh = true
+                self.state.failure = nil
+            case .failure(let failure):
+                self.state.failure = failure
+                self.state.fresh = false
+                if failure == .locked { self.state.calls = [] }
+            }
             self.project(); self.followMedia()
             if self.pendingRefresh { self.pendingRefresh = false; self.refresh() }
         }
@@ -242,10 +328,18 @@ import AppData
             row.peerID.localizedCaseInsensitiveContains(state.query) || state.names[row.peerID]?.localizedCaseInsensitiveContains(state.query) == true
         }
         if case .dial(let conversation) = state.mode,
-           let incoming = state.calls.first(where: { $0.conversationID == conversation && $0.phase == .incomingRinging }) {
-            state.mode = .detail(incoming.id)
+           let live = state.calls.first(where: { $0.conversationID == conversation && [.incomingRinging, .outgoingRinging, .connecting, .active].contains($0.phase) }) {
+            state.mode = .detail(live.id)
         }
         if case .detail(let id) = state.mode { state.selected = state.calls.first { $0.id == id } } else { state.selected = nil }
+        if state.selected?.id != trackedMediaCallID {
+            trackedMediaCallID = state.selected?.id
+            state.muted = false
+            state.route = .receiver
+            state.mediaState = nil
+            state.camera = false
+            state.remoteVideo = false
+        }
         syncLivePoll()
     }
     /// Periodic fallback refresh while a call is live (ringing/connecting/active), matching Android's
@@ -278,6 +372,7 @@ import AppData
         guard let row = state.selected, state.canCall else { return }
         if row.phase == .ended {
             localVideoOptInCalls.remove(row.id)
+            lastPeerVideoEnabled.removeValue(forKey: row.id)
             state.camera = false
             state.remoteVideo = false
             if connectedCalls.remove(row.id) != nil {
@@ -285,7 +380,15 @@ import AppData
             }
             return
         }
-        state.remoteVideo = row.peerVideoEnabled
+        let wasPeerVideo = lastPeerVideoEnabled[row.id]
+        lastPeerVideoEnabled[row.id] = row.peerVideoEnabled
+        if row.peerVideoEnabled {
+            state.remoteVideo = true
+        } else if wasPeerVideo == true {
+            state.remoteVideo = false
+            let id = row.id
+            Task { [repository] in await repository.peerVideoChanged(callID: id, enabled: false) }
+        }
         guard row.phase == .connecting || row.phase == .active else { return }
         if !connectedCalls.contains(row.id) {
             connectedCalls.insert(row.id); watchMedia(); let current = epoch
@@ -293,6 +396,7 @@ import AppData
                 let result = await repository.connectMedia(account: account, call: row)
                 guard !Task.isCancelled, let self, self.epoch == current else { return }
                 if case .failure(let failure) = result {
+                    self.connectedCalls.remove(row.id)
                     self.state.mediaState = .failed(.invalidMaterial); self.state.failure = failure
                     return
                 }
@@ -317,6 +421,8 @@ import AppData
                 switch event {
                 case .state(let call, let value) where call == id: self.state.mediaState = value
                 case .remoteVideo(let call, let active) where call == id: self.state.remoteVideo = active
+                case .muted(let call, let muted) where call == id: self.state.muted = muted
+                case .route(let call, let route) where call == id: self.state.route = route
                 default: break
                 }
             }
@@ -328,8 +434,14 @@ import AppData
             let observation = await repository.observe(account: account)
             for await update in observation.stream {
                 guard !Task.isCancelled, let self else { break }
-                self.state.fresh = false
-                switch update { case .invalidated: if self.state.loading || self.state.busy { self.pendingRefresh = true } else { self.refresh() }; case .failed(let failure): self.state.failure = failure }
+                switch update {
+                case .invalidated:
+                    if !self.hasLoaded { self.state.fresh = false }
+                    if self.state.loading || self.state.busy { self.pendingRefresh = true } else { self.refresh() }
+                case .failed(let failure):
+                    self.state.fresh = false
+                    self.state.failure = failure
+                }
             }
             await observation.stop(); if let self, self.watchID == id { self.observer = nil; self.state.fresh = false }
         }
