@@ -46,12 +46,24 @@
 	<string>已复制</string>
 	<key>contacts.myCard.copy</key>
 	<string>复制链接</string>
+	<key>contacts.myCard.copyCard</key>
+	<string>复制名片</string>
 	<key>contacts.myCard.explain</key>
 	<string>对方添加此名片后，即可通过你的主节点联系你。名片七天后失效，届时请重新打开此页面获取新名片。</string>
 	<key>contacts.myCard.qr</key>
 	<string>你的联系人名片二维码</string>
+	<key>contacts.myCard.qrCaption.fullLink</key>
+	<string>扫码即可添加你的联系人名片，并通过你的主节点联系你。</string>
+	<key>contacts.myCard.qrCaption.principal</key>
+	<string>同节点可直接扫码添加；跨节点或离线添加请复制或分享完整名片。</string>
+	<key>contacts.myCard.qrCaption.username</key>
+	<string>扫码可通过用户名添加；复制或分享完整名片可直连你的主节点。</string>
+	<key>contacts.myCard.scanToAdd</key>
+	<string>扫一扫添加联系人</string>
 	<key>contacts.myCard.share</key>
 	<string>分享联系人名片</string>
+	<key>contacts.myCard.shareCard</key>
+	<string>分享名片</string>
 	<key>contacts.myCard.text</key>
 	<string>名片文本</string>
 	<key>contacts.myCard.title</key>

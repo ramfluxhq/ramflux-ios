@@ -2625,6 +2625,88 @@
         }
       }
     },
+    "settings.account.myCard": {
+      "comment": "Row under Account settings that opens this account's contact card and QR code.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My contact card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi tarjeta de contacto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の連絡先カード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 연락처 카드"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的联系人名片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的聯絡人名片"
+          }
+        }
+      }
+    },
+    "settings.account.myCard.detail": {
+      "comment": "Subtitle on the My contact card row under Account settings.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show your QR code or share your contact card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra tu código QR o comparte tu tarjeta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR コードの表示や連絡先カードの共有"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR 코드를 보여주거나 연락처 카드 공유"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出示二维码或分享名片让他人添加你"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出示 QR Code 或分享名片讓他人新增你"
+          }
+        }
+      }
+    },
     "settings.account.networkLive": {
       "comment": "Status: the network connection is working.",
       "localizations": {

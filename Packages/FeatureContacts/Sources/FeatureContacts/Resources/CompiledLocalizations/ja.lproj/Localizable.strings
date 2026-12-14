@@ -46,12 +46,24 @@
 	<string>コピーしました</string>
 	<key>contacts.myCard.copy</key>
 	<string>リンクをコピー</string>
+	<key>contacts.myCard.copyCard</key>
+	<string>カードをコピー</string>
 	<key>contacts.myCard.explain</key>
 	<string>このカードを追加した相手は、あなたのホームノード経由で連絡できます。有効期限は7日間です。新しいカードが必要な場合は、この画面をもう一度開いてください。</string>
 	<key>contacts.myCard.qr</key>
 	<string>あなたの連絡先カードの QR コード</string>
+	<key>contacts.myCard.qrCaption.fullLink</key>
+	<string>スキャンすると連絡先カードが追加され、ホームノード経由で連絡できます。</string>
+	<key>contacts.myCard.qrCaption.principal</key>
+	<string>同じノードの相手はそのままスキャンできます。別ノードやオフラインで追加する場合は完全なカードをコピーまたは共有してください。</string>
+	<key>contacts.myCard.qrCaption.username</key>
+	<string>スキャンするとユーザー名で追加できます。ホームノードへの直接接続には完全なカードをコピーまたは共有してください。</string>
+	<key>contacts.myCard.scanToAdd</key>
+	<string>QR コードをスキャンして連絡先を追加</string>
 	<key>contacts.myCard.share</key>
 	<string>連絡先カードを共有</string>
+	<key>contacts.myCard.shareCard</key>
+	<string>カードを共有</string>
 	<key>contacts.myCard.text</key>
 	<string>テキストのカード</string>
 	<key>contacts.myCard.title</key>

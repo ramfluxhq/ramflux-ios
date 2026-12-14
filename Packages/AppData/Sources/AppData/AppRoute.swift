@@ -12,7 +12,7 @@ public enum AppRoute: Hashable, Sendable {
     /// A group's conversation: the conversation id, the SDK `group_id` (they can differ) and the title to show.
     case conversation(String), groupConversation(String, group: String, title: String?), groupJoin(link: String)
     case groupInfo(String), groupInvites(String), groupMembers(String), groupRequests(String), groupSettings(String), groupBans(String), groupTransferOwner(String)
-    case contacts, strangers, contact(String)
+    case contacts, strangers, contact(String), myCard
     case settings, devices, device(String), deviceDetails(String), accountDetails, nodes, node(String), appearance, privacy, appLock, backup, restoreBackup, account, about
     case systemPermissions
     /// The Username page: the account's directory status and the claim or change of the name.

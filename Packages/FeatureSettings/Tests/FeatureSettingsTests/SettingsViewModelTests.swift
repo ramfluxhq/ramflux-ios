@@ -194,4 +194,17 @@ private actor SettingsFake: SettingsRepository {
         #expect(vm.state.callAlwaysRelay == true)
         vm.send(.disappeared)
     }
+    @Test func myCardActionNavigatesAndLocalizesAcrossAllSixBetaLocales() {
+        var events: [SettingsEvent] = []
+        let vm = SettingsViewModel(repository: SettingsFake(), nodes: UnavailableNodeRepository(), preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString), account: "account", state: SettingsState(route: .account), emit: { events.append($0) })
+        vm.send(.open(.myCard))
+        #expect(events == [.navigate(.myCard)])
+        for localeID in ["en", "es", "ja", "ko", "zh-CN", "zh-Hant"] {
+            let locale = Locale(identifier: localeID)
+            for key in ["settings.account.myCard", "settings.account.myCard.detail"] {
+                let value = FeatureSettingsStrings.text(key, locale: locale)
+                #expect(!value.isEmpty && value != key, "Missing \(key) for \(localeID)")
+            }
+        }
+    }
 }

@@ -35,6 +35,11 @@ public struct ContactsScreen: View {
         guard state.mode == .contacts else { return [] }
         return [
             KitHeaderAction(icon: "qr-code", label: FeatureContactsStrings.text("contacts.myCard.title", locale: locale), tag: "contacts-my-card", action: { onAction(.mode(.myCard)) }),
+            KitHeaderAction(icon: "scan-line", label: FeatureContactsStrings.text("contacts.add.scanQr", locale: locale), tag: "contacts-scan", action: {
+                #if canImport(UIKit) && canImport(AVFoundation)
+                scannerPresented = true
+                #endif
+            }),
             KitHeaderAction(icon: "user-plus", label: FeatureContactsStrings.text("contacts.add.action", locale: locale), tag: "contacts-add", action: { onAction(.mode(.add)) }),
         ]
     }
@@ -138,9 +143,13 @@ public struct ContactsScreen: View {
             #endif
     }
     private func handleBack() {
+        if state.mode == state.entryMode {
+            dismiss()
+            return
+        }
         switch state.mode {
         case .add, .strangers, .sent, .myCard:
-            onAction(.mode(.contacts))
+            onAction(.mode(state.entryMode))
         case .request:
             onAction(.mode(state.selectedRequest?.direction == "outbound" ? .sent : .strangers))
         case .contacts, .profile:
@@ -195,7 +204,18 @@ public struct ContactsScreen: View {
             }
             pagingFooter
         case .myCard:
-            if let card = state.ownCard { MyContactCardView(card: card) }
+            if let card = state.ownCard {
+                MyContactCardView(
+                    card: card,
+                    displayName: state.ownDisplayName,
+                    username: state.ownUsername,
+                    onScan: {
+                        #if canImport(UIKit) && canImport(AVFoundation)
+                        scannerPresented = true
+                        #endif
+                    }
+                )
+            }
         case .add:
             KitSectionCard {
                 VStack(alignment: .leading, spacing: theme.gap) {

@@ -46,12 +46,24 @@
 	<string>Copied</string>
 	<key>contacts.myCard.copy</key>
 	<string>Copy link</string>
+	<key>contacts.myCard.copyCard</key>
+	<string>Copy card</string>
 	<key>contacts.myCard.explain</key>
 	<string>Someone who adds this card can reach you through your home node. It expires after seven days; open this screen again for a new one.</string>
 	<key>contacts.myCard.qr</key>
 	<string>QR code of your contact card</string>
+	<key>contacts.myCard.qrCaption.fullLink</key>
+	<string>Scan to add your contact card and reach you through your home node.</string>
+	<key>contacts.myCard.qrCaption.principal</key>
+	<string>Same-node peers can scan directly. Copy or share the full card for cross-node or offline adding.</string>
+	<key>contacts.myCard.qrCaption.username</key>
+	<string>Scan to add via @username. Copy or share the full card for direct node connection.</string>
+	<key>contacts.myCard.scanToAdd</key>
+	<string>Scan QR code to add contact</string>
 	<key>contacts.myCard.share</key>
 	<string>Share contact card</string>
+	<key>contacts.myCard.shareCard</key>
+	<string>Share card</string>
 	<key>contacts.myCard.text</key>
 	<string>Card as text</string>
 	<key>contacts.myCard.title</key>

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Compact born-v3 contact card QR & unified mobile Contacts/Settings entry points (`FeatureContacts`, `FeatureSettings`, `AppData`, `App`):
+  - Extended `ContactQrParser` to explicitly accept Core's born-v3 `principal-...` identifiers (`principal-` + 8..128 ASCII `[A-Za-z0-9_-]`), decode `ContactCardV3` base64url JSON (`body.principal_id`, `body.display_name`), and select compact scannable QR payloads via `selectMyCardQr(link:card:username:)` (`@username` > compact link `<= 1,500` bytes > born-v3 `principal_id`) so post-quantum 10–20 KB cards always render a crisp, scannable QR code.
+  - Redesigned `MyContactCardView` with centered display name and `@username` pill, 240 pt rounded white QR container with adaptive caption, equal-width `Copy card` / `Share card` actions, direct `"Scan QR code to add contact"` (`contacts-my-card-scan`) scanner jump, and collapsible full encrypted v3 card text (`DisclosureGroup`), wired with `ownDisplayName` and committed `ownUsername` in `ContactsViewModel` and `AppComposition`.
+  - Unified Contacts top bar actions with Android (`qr-code` + `scan-line` + `user-plus`) and added the `"My contact card"` (`settings-my-card`, `AppRoute.myCard`) row under Settings → Account (`SettingsScreen` + `RamfluxApp`), preserving direct Back navigation via `ContactsState.entryMode`, with translations across all 6 beta locales (`en`, `es`, `ja`, `ko`, `zh-CN`, `zh-Hant`).
+
 - Native QR code contact scanner (`FeatureContacts`):
   - Added pure cross-platform `ContactQrParser` (`ramflux://contact/...`, `ramflux-card:...`, `@username`, and principal ID validation plus CoreImage photo QR decoding) with unit and QR round-trip tests in `ContactQrParserTests`.
   - Added zero-dependency native iOS `ContactQrScannerSheet` (`AVFoundation` live camera viewfinder with Titanium corner brackets, serial session queue lifecycle, torch toggle, in-sheet camera permission and System Settings flow, debounced invalid-QR notice, and `PhotosUI` + `CoreImage` QR photo import that works regardless of camera permission).

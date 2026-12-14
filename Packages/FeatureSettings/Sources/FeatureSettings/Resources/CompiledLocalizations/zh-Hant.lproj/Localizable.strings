@@ -130,6 +130,10 @@
 	<string>新的帳號代碼</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>再次輸入新的帳號代碼</string>
+	<key>settings.account.myCard</key>
+	<string>我的聯絡人名片</string>
+	<key>settings.account.myCard.detail</key>
+	<string>出示 QR Code 或分享名片讓他人新增你</string>
 	<key>settings.account.networkLive</key>
 	<string>網路已連線</string>
 	<key>settings.account.networkUnconfirmed</key>

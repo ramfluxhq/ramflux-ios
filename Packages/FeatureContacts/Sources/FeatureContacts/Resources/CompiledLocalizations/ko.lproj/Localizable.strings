@@ -46,12 +46,24 @@
 	<string>복사됨</string>
 	<key>contacts.myCard.copy</key>
 	<string>링크 복사</string>
+	<key>contacts.myCard.copyCard</key>
+	<string>카드 복사</string>
 	<key>contacts.myCard.explain</key>
 	<string>이 카드를 추가하는 사람은 내 홈 노드를 통해 나에게 연락할 수 있습니다. 카드는 7일 후 만료됩니다. 새 카드가 필요하면 이 화면을 다시 여세요.</string>
 	<key>contacts.myCard.qr</key>
 	<string>내 연락처 카드의 QR 코드</string>
+	<key>contacts.myCard.qrCaption.fullLink</key>
+	<string>스캔하면 연락처 카드가 추가되어 내 홈 노드를 통해 연락할 수 있습니다.</string>
+	<key>contacts.myCard.qrCaption.principal</key>
+	<string>같은 노드의 상대는 바로 스캔할 수 있습니다. 다른 노드나 오프라인 추가에는 전체 카드를 복사하거나 공유하세요.</string>
+	<key>contacts.myCard.qrCaption.username</key>
+	<string>스캔하면 사용자명으로 추가할 수 있습니다. 홈 노드에 직접 연결하려면 전체 카드를 복사하거나 공유하세요.</string>
+	<key>contacts.myCard.scanToAdd</key>
+	<string>QR 코드를 스캔해 연락처 추가</string>
 	<key>contacts.myCard.share</key>
 	<string>연락처 카드 공유</string>
+	<key>contacts.myCard.shareCard</key>
+	<string>카드 공유</string>
 	<key>contacts.myCard.text</key>
 	<string>텍스트 형식의 카드</string>
 	<key>contacts.myCard.title</key>

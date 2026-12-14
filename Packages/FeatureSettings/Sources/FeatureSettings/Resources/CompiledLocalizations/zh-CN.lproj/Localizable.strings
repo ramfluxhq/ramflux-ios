@@ -130,6 +130,10 @@
 	<string>新账户码</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>再次输入新账户码</string>
+	<key>settings.account.myCard</key>
+	<string>我的联系人名片</string>
+	<key>settings.account.myCard.detail</key>
+	<string>出示二维码或分享名片让他人添加你</string>
 	<key>settings.account.networkLive</key>
 	<string>网络已连接</string>
 	<key>settings.account.networkUnconfirmed</key>

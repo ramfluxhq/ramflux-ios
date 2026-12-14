@@ -9,8 +9,10 @@ import FeatureChat
     private let repository: any ContactsRepository
     private let identityRepository: any ContactIdentityRepository
     private let avatars: any AvatarRepository
+    private let settings: (any SettingsRepository)?
     private let entryMode: ContactsMode
     private let account: String
+    private let ownDisplayName: String?
     private let emit: (ContactsEvent) -> Void
     private let onDirectContact: ((String, ContactRecord) -> Void)?
     @ObservationIgnored private var read: Task<Void, Never>?
@@ -31,7 +33,7 @@ import FeatureChat
     @ObservationIgnored private var loadedModes: Set<ContactsMode> = []
     /// The identity review of the profile contact (the one place a changed identity is accepted from this screen).
     @ObservationIgnored private var review: (contact: String, review: IdentityReview)?
-    public init(repository: any ContactsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, state: ContactsState = ContactsState(), onDirectContact: ((String, ContactRecord) -> Void)? = nil, emit: @escaping (ContactsEvent) -> Void) { self.repository = repository; self.identityRepository = identity; self.avatars = avatars; self.entryMode = state.mode; self.account = account; self.state = state; self.onDirectContact = onDirectContact; self.emit = emit }
+    public init(repository: any ContactsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), settings: (any SettingsRepository)? = nil, account: String, ownDisplayName: String? = nil, state: ContactsState = ContactsState(), onDirectContact: ((String, ContactRecord) -> Void)? = nil, emit: @escaping (ContactsEvent) -> Void) { self.repository = repository; self.identityRepository = identity; self.avatars = avatars; self.settings = settings; self.entryMode = state.mode; self.account = account; self.ownDisplayName = ownDisplayName; var initial = state; initial.entryMode = state.mode; initial.ownDisplayName = ownDisplayName; self.state = initial; self.onDirectContact = onDirectContact; self.emit = emit }
     public func send(_ action: ContactsAction) {
         switch action {
         case .appeared: state.mode = entryMode; refresh(); observe()
@@ -95,7 +97,7 @@ import FeatureChat
                 switch result {
                 case .success(let conversationID):
                     self.state.principal = ""; self.state.openMessage = ""; self.state.usernameLookup = nil
-                    if self.state.mode == .add { self.state.mode = .contacts }
+                    if self.state.mode == .add { self.state.mode = self.entryMode }
                     if let conversationID { self.emit(.navigate(.conversation(conversationID))) }
                     else { self.refresh() }
                 case .failure(let failure): self.state.failure = failure
@@ -130,7 +132,7 @@ import FeatureChat
             markLive(); live = false
             let unknown = state.busy || state.unknownMutation; let mode = state.mode
             contactWindow = RowWindow(); requestWindow = RowWindow(); loadedModes.removeAll()
-            state = ContactsState(mode: mode); state.unknownMutation = unknown
+            state = ContactsState(mode: mode); state.entryMode = entryMode; state.ownDisplayName = ownDisplayName; state.unknownMutation = unknown
         }
     }
     /// Which changes the profile screen offers for a contact.
@@ -192,7 +194,7 @@ import FeatureChat
                 let decidedRequest = self.state.pending != nil
                 self.state.unknownMutation = false; self.state.pendingMutation = nil; self.state.pending = nil; self.state.pendingChange = nil; self.state.principal = ""
                 self.state.usernameLookup = nil
-                if self.state.mode == .add { self.state.mode = .contacts }
+                if self.state.mode == .add { self.state.mode = self.entryMode }
                 if decidedRequest, case .request = self.state.mode {
                     self.state.selectedRequest = nil
                     self.state.mode = .strangers
@@ -210,11 +212,12 @@ import FeatureChat
     private func refresh() {
         readID &+= 1; let current = readID; let mode = state.mode, query = state.query; state.loadingMore = false; read?.cancel()
         if !loadedModes.contains(mode) { state.loading = true }
-        read = Task { [weak self, repository, account] in
+        read = Task { [weak self, repository, settings, account] in
             let pendingMutation = await repository.pendingMutation(account: account)
             var failure: AppFailure?
             var contacts: RowWindow<ContactRecord>?, requests: RowWindow<ContactRequestRecord>?
             var selected: ContactRecord?, request: ContactRequestRecord?, card: ContactCardExport?
+            var ownUsername: String?
             switch mode {
             case .contacts:
                 switch await RowWindow.first({ cursor, limit in await repository.contactsPage(account: account, query: query, cursor: cursor, limit: limit) }) {
@@ -232,6 +235,9 @@ import FeatureChat
             case .add: break
             case .myCard:
                 switch await repository.ownCard(account: account) { case .success(let value): card = value; case .failure(let error): failure = error }
+                if let settings, case .success(let status) = await settings.username(account: account), status.state == .committed, let name = status.name, !name.isEmpty {
+                    ownUsername = name
+                }
             }
             guard !Task.isCancelled, let self, self.readID == current else { return }
             self.state.loading = false
@@ -250,7 +256,12 @@ import FeatureChat
                 if failure == nil { self.state.selected = selected }
                 if failure == nil, let selected { self.startIdentity(for: selected); self.loadAvatars(for: [selected.id]) } else { self.stopIdentity() }
             case .add: break
-            case .myCard: self.state.ownCard = card
+            case .myCard:
+                self.state.ownCard = card
+                self.state.ownUsername = ownUsername
+                let cardName = card.flatMap { ContactQrParser.extractV3CardDisplayName($0.link) ?? ContactQrParser.extractV3CardDisplayName($0.card) }
+                let fallbackName = self.ownDisplayName?.trimmingCharacters(in: .whitespacesAndNewlines)
+                self.state.ownDisplayName = cardName ?? (fallbackName?.isEmpty == false ? fallbackName : nil)
             }
             if self.pendingRefresh { self.pendingRefresh = false; self.refresh() }
         }

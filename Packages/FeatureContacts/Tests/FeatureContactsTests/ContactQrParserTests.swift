@@ -36,10 +36,17 @@ struct ContactQrParserTests {
 
     @Test func acceptsValidPrincipalIdentifiersAndCommitments() {
         let rfp = "rfp1q9x2k7m3p8v5z0"
+        let bornV3Principal = "principal-AbCdEf0123456789_-AbCdEf0123456789_-AbCdEf0"
         let base64UrlCommitment = "AbCdEf0123456789_-AbCdEf0123456789_-AbCdEf0"
         let hexCommitment = String(repeating: "a1", count: 32)
         #expect(ContactQrParser.parse(rfp) == rfp)
         #expect(ContactQrParser.parse("  \(rfp)\n") == rfp)
+        #expect(ContactQrParser.parse(bornV3Principal) == bornV3Principal)
+        #expect(ContactQrParser.parse("  \(bornV3Principal)\n") == bornV3Principal)
+        #expect(ContactQrParser.parse("principal-" + String(repeating: "a", count: 8)) != nil)
+        #expect(ContactQrParser.parse("principal-" + String(repeating: "a", count: 128)) != nil)
+        #expect(ContactQrParser.parse("principal-" + String(repeating: "a", count: 7)) == nil)
+        #expect(ContactQrParser.parse("principal-" + String(repeating: "a", count: 129)) == nil)
         #expect(ContactQrParser.parse(base64UrlCommitment) == base64UrlCommitment)
         #expect(ContactQrParser.parse(hexCommitment) == hexCommitment)
         #expect(ContactQrParser.parse("rfp1abcd") == "rfp1abcd")
@@ -99,9 +106,66 @@ struct ContactQrParserTests {
         #expect(ContactQrParser.decodeImageData(Data()) == .noQrFound)
     }
 
+    @MainActor @Test func selectMyCardQrExtractsBornV3PrincipalFrom12KBCardAndRoundTripsQr() throws {
+        let principalID = "principal-AbCdEf0123456789_-AbCdEf0123456789_-AbCdEf0"
+        let envelope: [String: Any] = [
+            "body": [
+                "version": 3,
+                "principal_id": principalID,
+                "display_name": "Alice PQ",
+                "master_public_key": String(repeating: "K", count: 3600),
+                "master_certificate": [
+                    "signature": String(repeating: "S", count: 6200),
+                ],
+                "node_url": "https://node.ramflux.org",
+            ],
+            "signature": String(repeating: "Q", count: 4600),
+        ]
+        let jsonData = try JSONSerialization.data(withJSONObject: envelope, options: [])
+        let base64url = jsonData.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        let link = "ramflux://contact/v3/" + base64url
+        let card = "ramflux-card:v3:" + base64url
+
+        #expect(link.utf8.count > 12_000)
+        // Raw 12 KB link exceeds ISO QR Version 40 physical capacity.
+        #expect(MyContactCardView.qr(link) == nil)
+
+        // Extracted display_name & principal_id work on both link and text forms.
+        #expect(ContactQrParser.extractV3CardPrincipalID(link) == principalID)
+        #expect(ContactQrParser.extractV3CardPrincipalID(card) == principalID)
+        #expect(ContactQrParser.extractV3CardDisplayName(link) == "Alice PQ")
+        #expect(ContactQrParser.extractV3CardDisplayName(card) == "Alice PQ")
+
+        // Without username: selects compact principal_id and round-trips through QR generation + decode.
+        let principalPayload = ContactQrParser.selectMyCardQr(link: link, card: card, username: nil)
+        #expect(principalPayload == ContactCardQrPayload(value: principalID, kind: .principalID))
+        let principalImage = renderPaddedQr(principalPayload.value)
+        #expect(ContactQrParser.decodeCGImage(principalImage) == .valid(principalID))
+
+        // With claimed username: username takes highest priority and round-trips through QR generation + decode.
+        let usernamePayload = ContactQrParser.selectMyCardQr(link: link, card: card, username: "alice_pq")
+        #expect(usernamePayload == ContactCardQrPayload(value: "@alice_pq", kind: .username))
+        let usernameImage = renderPaddedQr(usernamePayload.value)
+        #expect(ContactQrParser.decodeCGImage(usernameImage) == .valid("@alice_pq"))
+
+        // Compact link (<= 1500 bytes) without username keeps full link.
+        let compactLink = "ramflux://contact/v3/compact-payload-under-1500"
+        let compactPayload = ContactQrParser.selectMyCardQr(link: compactLink, card: "ramflux-card:v3:compact-payload-under-1500", username: "   ")
+        #expect(compactPayload == ContactCardQrPayload(value: compactLink, kind: .fullLink))
+    }
+
     @Test func scannerStringsResolveAcrossAllSixBetaLocales() {
         let keys = [
             "contacts.add.scanQr",
+            "contacts.myCard.copyCard",
+            "contacts.myCard.shareCard",
+            "contacts.myCard.scanToAdd",
+            "contacts.myCard.qrCaption.username",
+            "contacts.myCard.qrCaption.principal",
+            "contacts.myCard.qrCaption.fullLink",
             "contacts.qr.title",
             "contacts.qr.close",
             "contacts.qr.torch",

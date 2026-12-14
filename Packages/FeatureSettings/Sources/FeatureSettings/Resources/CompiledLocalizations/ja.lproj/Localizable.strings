@@ -130,6 +130,10 @@
 	<string>新しいアカウントコード</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>新しいアカウントコードを再入力</string>
+	<key>settings.account.myCard</key>
+	<string>自分の連絡先カード</string>
+	<key>settings.account.myCard.detail</key>
+	<string>QR コードの表示や連絡先カードの共有</string>
 	<key>settings.account.networkLive</key>
 	<string>ネットワークに接続されています</string>
 	<key>settings.account.networkUnconfirmed</key>

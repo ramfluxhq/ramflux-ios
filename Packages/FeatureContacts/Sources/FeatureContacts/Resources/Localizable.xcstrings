@@ -903,6 +903,47 @@
         }
       }
     },
+    "contacts.myCard.copyCard": {
+      "comment": "Compact button on My contact card that copies the full signed contact card link.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar tarjeta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードをコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드 복사"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制名片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製名片"
+          }
+        }
+      }
+    },
     "contacts.myCard.explain": {
       "comment": "Explanation on the My contact card screen. The card is signed by the account and names its home node; it expires after seven days.",
       "localizations": {
@@ -985,6 +1026,170 @@
         }
       }
     },
+    "contacts.myCard.qrCaption.fullLink": {
+      "comment": "Caption below the QR code on My contact card when it encodes the full contact card link.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan to add your contact card and reach you through your home node."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea para añadir tu tarjeta de contacto y llegar a ti a través de tu nodo de inicio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキャンすると連絡先カードが追加され、ホームノード経由で連絡できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스캔하면 연락처 카드가 추가되어 내 홈 노드를 통해 연락할 수 있습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫码即可添加你的联系人名片，并通过你的主节点联系你。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃碼即可新增你的聯絡人名片，並透過你的主節點聯絡你。"
+          }
+        }
+      }
+    },
+    "contacts.myCard.qrCaption.principal": {
+      "comment": "Caption below the QR code on My contact card when it encodes the compact account principal ID for same-node scanning, while Copy/Share carries the full signed card.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same-node peers can scan directly. Copy or share the full card for cross-node or offline adding."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el mismo nodo pueden escanear directamente. Para otro nodo o sin conexión, copia o comparte la tarjeta completa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じノードの相手はそのままスキャンできます。別ノードやオフラインで追加する場合は完全なカードをコピーまたは共有してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "같은 노드의 상대는 바로 스캔할 수 있습니다. 다른 노드나 오프라인 추가에는 전체 카드를 복사하거나 공유하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同节点可直接扫码添加；跨节点或离线添加请复制或分享完整名片。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同節點可直接掃碼新增；跨節點或離線新增請複製或分享完整名片。"
+          }
+        }
+      }
+    },
+    "contacts.myCard.qrCaption.username": {
+      "comment": "Caption below the QR code on My contact card when it encodes the account's claimed @username.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan to add via @username. Copy or share the full card for direct node connection."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea para añadir por @usuario. Copia o comparte la tarjeta completa para conectar directamente con tu nodo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキャンするとユーザー名で追加できます。ホームノードへの直接接続には完全なカードをコピーまたは共有してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스캔하면 사용자명으로 추가할 수 있습니다. 홈 노드에 직접 연결하려면 전체 카드를 복사하거나 공유하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫码可通过用户名添加；复制或分享完整名片可直连你的主节点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃碼可透過使用者名稱新增；複製或分享完整名片可直連你的主節點。"
+          }
+        }
+      }
+    },
+    "contacts.myCard.scanToAdd": {
+      "comment": "Row on My contact card that opens the QR scanner to add a contact.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan QR code to add contact"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear código QR para añadir contacto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR コードをスキャンして連絡先を追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR 코드를 스캔해 연락처 추가"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫一扫添加联系人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃一掃新增聯絡人"
+          }
+        }
+      }
+    },
     "contacts.myCard.share": {
       "comment": "Button that opens the system share sheet with this account's contact card link.",
       "localizations": {
@@ -1022,6 +1227,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享聯絡人名片"
+          }
+        }
+      }
+    },
+    "contacts.myCard.shareCard": {
+      "comment": "Compact button on My contact card that opens the system share sheet with the full contact card link.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir tarjeta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードを共有"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드 공유"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享名片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享名片"
           }
         }
       }

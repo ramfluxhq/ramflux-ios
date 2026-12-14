@@ -130,6 +130,10 @@
 	<string>새 계정 코드</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>새 계정 코드 다시 입력</string>
+	<key>settings.account.myCard</key>
+	<string>내 연락처 카드</string>
+	<key>settings.account.myCard.detail</key>
+	<string>QR 코드를 보여주거나 연락처 카드 공유</string>
 	<key>settings.account.networkLive</key>
 	<string>네트워크 연결 작동 중</string>
 	<key>settings.account.networkUnconfirmed</key>

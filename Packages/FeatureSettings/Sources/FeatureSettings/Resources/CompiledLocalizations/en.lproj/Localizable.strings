@@ -130,6 +130,10 @@
 	<string>New account code</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>Repeat new account code</string>
+	<key>settings.account.myCard</key>
+	<string>My contact card</string>
+	<key>settings.account.myCard.detail</key>
+	<string>Show your QR code or share your contact card</string>
 	<key>settings.account.networkLive</key>
 	<string>Network connection is live</string>
 	<key>settings.account.networkUnconfirmed</key>

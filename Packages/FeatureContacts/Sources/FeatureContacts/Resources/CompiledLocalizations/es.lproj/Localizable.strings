@@ -46,12 +46,24 @@
 	<string>Copiado</string>
 	<key>contacts.myCard.copy</key>
 	<string>Copiar enlace</string>
+	<key>contacts.myCard.copyCard</key>
+	<string>Copiar tarjeta</string>
 	<key>contacts.myCard.explain</key>
 	<string>Quien añada esta tarjeta podrá contactar contigo a través de tu nodo de inicio. Caduca a los siete días; vuelve a abrir esta pantalla para obtener una nueva.</string>
 	<key>contacts.myCard.qr</key>
 	<string>Código QR de tu tarjeta de contacto</string>
+	<key>contacts.myCard.qrCaption.fullLink</key>
+	<string>Escanea para añadir tu tarjeta de contacto y llegar a ti a través de tu nodo de inicio.</string>
+	<key>contacts.myCard.qrCaption.principal</key>
+	<string>En el mismo nodo pueden escanear directamente. Para otro nodo o sin conexión, copia o comparte la tarjeta completa.</string>
+	<key>contacts.myCard.qrCaption.username</key>
+	<string>Escanea para añadir por @usuario. Copia o comparte la tarjeta completa para conectar directamente con tu nodo.</string>
+	<key>contacts.myCard.scanToAdd</key>
+	<string>Escanear código QR para añadir contacto</string>
 	<key>contacts.myCard.share</key>
 	<string>Compartir tarjeta de contacto</string>
+	<key>contacts.myCard.shareCard</key>
+	<string>Compartir tarjeta</string>
 	<key>contacts.myCard.text</key>
 	<string>Tarjeta en texto</string>
 	<key>contacts.myCard.title</key>

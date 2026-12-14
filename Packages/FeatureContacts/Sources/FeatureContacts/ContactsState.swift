@@ -5,6 +5,8 @@ import AppData
 import FeatureChat
 public struct ContactsState: Equatable, Sendable {
     public var mode: ContactsMode
+    /// The mode this Contacts screen was opened in (e.g. `.contacts`, `.strangers`, or `.myCard` from Settings).
+    public var entryMode: ContactsMode
     public var pendingMutation: PendingContactMutation?
     /// The held window of accepted contacts matching `query` (contacts mode).
     public var contacts: [ContactRecord] = []
@@ -28,6 +30,10 @@ public struct ContactsState: Equatable, Sendable {
     public var identity = IdentityPanel()
     /// This account's contact card (my-card mode).
     public var ownCard: ContactCardExport?
+    /// Display name for My Contact Card (from v3 card payload or account record).
+    public var ownDisplayName: String?
+    /// Committed `@username` (without leading `@`) for My Contact Card, when claimed.
+    public var ownUsername: String?
     public var pending: PendingContactDecision?
     public var pendingChange: PendingContactChange?
     public var unknownMutation = false
@@ -37,7 +43,7 @@ public struct ContactsState: Equatable, Sendable {
     public var lookingUp = false
     /// Draft unsolicited message for an open `@name` lookup result.
     public var openMessage = ""
-    public init(mode: ContactsMode = .contacts) { self.mode = mode }
+    public init(mode: ContactsMode = .contacts) { self.mode = mode; self.entryMode = mode }
 }
 /// The answer of a `@name` lookup, kept with the exact field text it resolved, so a request is sent only for that text.
 public struct UsernameLookup: Equatable, Sendable {

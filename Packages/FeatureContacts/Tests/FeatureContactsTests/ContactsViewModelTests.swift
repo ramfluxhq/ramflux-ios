@@ -35,11 +35,36 @@ private actor ContactsFake: ContactsRepository {
 }
 @Suite(.timeLimit(.minutes(1))) @MainActor struct ContactsViewModelTests {
     @Test func myCardModeReadsThisAccountsCard() async {
-        let coordinator = ContactsCoordinator(repository: ContactsFake(), account: "a", mode: .contacts, navigate: { _ in })
+        let coordinator = ContactsCoordinator(repository: ContactsFake(), account: "a", ownDisplayName: "Alice", mode: .contacts, navigate: { _ in })
         coordinator.send(.mode(.myCard)); await coordinator.viewModel.settle()
         #expect(coordinator.viewModel.state.ownCard == ContactCardExport(card: "ramflux-card:v3:a", link: "ramflux://contact/v3/a"))
+        #expect(coordinator.viewModel.state.ownDisplayName == "Alice")
+        #expect(coordinator.viewModel.state.entryMode == .contacts)
         #expect(coordinator.viewModel.state.failure == nil)
         coordinator.send(.disappeared)
+    }
+    @Test func myCardEntryModePreservesEntryModeAndLoadsCommittedUsername() async {
+        actor UsernameFakeSettings: SettingsRepository {
+            func pending(account: String?) async -> PendingSettingsMutation? { nil }
+            func mutate(account: String?, change: SettingsMutation, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+            func snapshot(account: String?) async -> RepositoryResult<SettingsSnapshot> { .success(SettingsSnapshot(accountID: account)) }
+            func revoke(account: String, device: DeviceRecord, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+            func lock(account: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+            func retention(account: String, seconds: Int64, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+            func setRequestPolicy(account: String, autoAccept: Bool, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+            func changeCode(account: String, credentials: SensitiveSubmission, operationID: String) async -> RepositoryResult<Void> { credentials.erase(); return .failure(.unsupported) }
+            func observe(account: String) async -> RepositoryObservation { RepositoryObservation(stream: AsyncStream { $0.finish() }) }
+            nonisolated func unavailable(_ capability: SettingsUnavailable) -> AppFailure { .unsupported }
+            func username(account: String, operationID: String?) async -> RepositoryResult<UsernameStatus> { .success(UsernameStatus(state: .committed, name: "alice")) }
+        }
+        let coordinator = ContactsCoordinator(repository: ContactsFake(), settings: UsernameFakeSettings(), account: "a", ownDisplayName: "Alice", mode: .myCard, navigate: { _ in })
+        coordinator.send(.appeared); await coordinator.viewModel.settle()
+        #expect(coordinator.viewModel.state.mode == .myCard)
+        #expect(coordinator.viewModel.state.entryMode == .myCard)
+        #expect(coordinator.viewModel.state.ownUsername == "alice")
+        #expect(coordinator.viewModel.state.ownDisplayName == "Alice")
+        coordinator.send(.disappeared)
+        #expect(coordinator.viewModel.state.entryMode == .myCard)
     }
     @Test func accountFenceAndOriginalArgumentsSurviveCancelledWaiterAndCoordinatorReplacement() async {
         let gate = MutationGate(), fake = ContactsFake(gate: gate)

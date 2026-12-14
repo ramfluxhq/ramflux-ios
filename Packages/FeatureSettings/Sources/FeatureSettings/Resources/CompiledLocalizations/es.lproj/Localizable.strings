@@ -130,6 +130,10 @@
 	<string>Nuevo código de cuenta</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>Repetir nuevo código de cuenta</string>
+	<key>settings.account.myCard</key>
+	<string>Mi tarjeta de contacto</string>
+	<key>settings.account.myCard.detail</key>
+	<string>Muestra tu código QR o comparte tu tarjeta</string>
 	<key>settings.account.networkLive</key>
 	<string>La conexión de red está activa</string>
 	<key>settings.account.networkUnconfirmed</key>

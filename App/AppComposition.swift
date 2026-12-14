@@ -335,7 +335,8 @@ import Push
             if !previous.isEmpty { Task { @MainActor in previous.forEach { $0.send(.disappeared) } } }
         }
         if let existing = contactsPages[mode] { return existing }
-        let coordinator = ContactsCoordinator(repository: repositories.contacts, identity: repositories.identity, avatars: repositories.avatars, account: account, mode: mode,
+        let ownDisplayName = shell.viewModel.state.session.accounts.first { $0.id == account }?.displayName
+        let coordinator = ContactsCoordinator(repository: repositories.contacts, identity: repositories.identity, avatars: repositories.avatars, settings: repositories.settings, account: account, ownDisplayName: ownDisplayName, mode: mode,
                                               onDirectContact: { [weak self] conversation, contact in
             self?.directPeerHints[account + "\u{0}" + conversation] = contact
         }) { [weak self] route in self?.shell.send(.open(route)) }
