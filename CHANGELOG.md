@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Native QR code contact scanner (`FeatureContacts`):
+  - Added pure cross-platform `ContactQrParser` (`ramflux://contact/...`, `ramflux-card:...`, `@username`, and principal ID validation plus CoreImage photo QR decoding) with unit and QR round-trip tests in `ContactQrParserTests`.
+  - Added zero-dependency native iOS `ContactQrScannerSheet` (`AVFoundation` live camera viewfinder with Titanium corner brackets, serial session queue lifecycle, torch toggle, in-sheet camera permission and System Settings flow, debounced invalid-QR notice, and `PhotosUI` + `CoreImage` QR photo import that works regardless of camera permission).
+  - Added the `"Scan QR Code"` (`contacts-add-scan`) entry row on the Add Contact screen (`ContactsScreen`) and localized all new scanner strings across all 6 beta locales (`en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, `es`).
+
 - Repin Core SDK contract and card fixtures to `cas-pin/472e90de5b0e` (`472e90de5b0eca39f8a75ee0c01927479113a6b4`, Rust `1.100.1`, 0 C ABI changes): adds multi-device MLS rate-limit backoff and replay-storm elimination, slow-uplink elastic timeouts, bounded Welcome drain on shutdown, ICE restart fixes, and full PRX `reply.surface` to `rf-card` 1.0 block mapping.
 
 - Fix iOS CI test and visual baseline alignment (iOS):

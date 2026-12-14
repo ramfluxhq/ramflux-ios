@@ -10,6 +10,8 @@
 	<string>追加</string>
 	<key>contacts.add.address</key>
 	<string>アカウントアドレス、@ユーザー名、または連絡先カード</string>
+	<key>contacts.add.scanQr</key>
+	<string>QR コードをスキャン</string>
 	<key>contacts.add.send</key>
 	<string>連絡先リクエストを送信</string>
 	<key>contacts.add.title</key>
@@ -70,6 +72,32 @@
 	<string>連絡先</string>
 	<key>contacts.profile.unblock</key>
 	<string>連絡先のブロックを解除</string>
+	<key>contacts.qr.allowCamera</key>
+	<string>カメラを許可</string>
+	<key>contacts.qr.cameraUnavailable</key>
+	<string>このデバイスではカメラを利用できません。下から QR コードの写真を選んでください。</string>
+	<key>contacts.qr.choosePhoto</key>
+	<string>写真から QR コードを選択</string>
+	<key>contacts.qr.close</key>
+	<string>閉じる</string>
+	<key>contacts.qr.deniedMessage</key>
+	<string>カメラへのアクセスがオフになっています。システム設定で有効にするか、下から QR コードの写真を選んでください。</string>
+	<key>contacts.qr.hint</key>
+	<string>連絡先カードの QR コードを枠内に合わせてください</string>
+	<key>contacts.qr.invalid</key>
+	<string>Ramflux の連絡先 QR コードではありません</string>
+	<key>contacts.qr.openSettings</key>
+	<string>設定を開く</string>
+	<key>contacts.qr.permissionMessage</key>
+	<string>連絡先カードの QR コードをスキャンするにはカメラへのアクセスを許可してください。下から写真を選ぶこともできます。</string>
+	<key>contacts.qr.permissionTitle</key>
+	<string>カメラへのアクセスが必要です</string>
+	<key>contacts.qr.photoNoCode</key>
+	<string>この写真から QR コードが見つかりませんでした</string>
+	<key>contacts.qr.title</key>
+	<string>QR コードをスキャン</string>
+	<key>contacts.qr.torch</key>
+	<string>ライト</string>
 	<key>contacts.reconcile</key>
 	<string>保留中の操作を確認</string>
 	<key>contacts.request.accept</key>

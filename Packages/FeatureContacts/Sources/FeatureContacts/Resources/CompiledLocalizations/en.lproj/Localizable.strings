@@ -10,6 +10,8 @@
 	<string>Add</string>
 	<key>contacts.add.address</key>
 	<string>Account address, @username or contact card</string>
+	<key>contacts.add.scanQr</key>
+	<string>Scan QR Code</string>
 	<key>contacts.add.send</key>
 	<string>Send contact request</string>
 	<key>contacts.add.title</key>
@@ -70,6 +72,32 @@
 	<string>Contact</string>
 	<key>contacts.profile.unblock</key>
 	<string>Unblock contact</string>
+	<key>contacts.qr.allowCamera</key>
+	<string>Allow Camera</string>
+	<key>contacts.qr.cameraUnavailable</key>
+	<string>Camera is not available on this device. Choose a QR photo below.</string>
+	<key>contacts.qr.choosePhoto</key>
+	<string>Choose QR from Photos</string>
+	<key>contacts.qr.close</key>
+	<string>Close</string>
+	<key>contacts.qr.deniedMessage</key>
+	<string>Camera access is turned off. Open System Settings to enable it, or choose a QR photo below.</string>
+	<key>contacts.qr.hint</key>
+	<string>Place a contact card QR code inside the frame</string>
+	<key>contacts.qr.invalid</key>
+	<string>Not a Ramflux contact QR code</string>
+	<key>contacts.qr.openSettings</key>
+	<string>Open Settings</string>
+	<key>contacts.qr.permissionMessage</key>
+	<string>Allow camera access to scan a contact card QR code, or choose a photo below.</string>
+	<key>contacts.qr.permissionTitle</key>
+	<string>Camera access needed</string>
+	<key>contacts.qr.photoNoCode</key>
+	<string>No QR code found in this photo</string>
+	<key>contacts.qr.title</key>
+	<string>Scan QR Code</string>
+	<key>contacts.qr.torch</key>
+	<string>Flashlight</string>
 	<key>contacts.reconcile</key>
 	<string>Check pending action</string>
 	<key>contacts.request.accept</key>

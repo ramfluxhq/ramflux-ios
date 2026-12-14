@@ -10,6 +10,8 @@
 	<string>Añadir</string>
 	<key>contacts.add.address</key>
 	<string>Dirección de cuenta, @usuario o tarjeta de contacto</string>
+	<key>contacts.add.scanQr</key>
+	<string>Escanear código QR</string>
 	<key>contacts.add.send</key>
 	<string>Enviar solicitud de contacto</string>
 	<key>contacts.add.title</key>
@@ -70,6 +72,32 @@
 	<string>Contacto</string>
 	<key>contacts.profile.unblock</key>
 	<string>Desbloquear contacto</string>
+	<key>contacts.qr.allowCamera</key>
+	<string>Permitir cámara</string>
+	<key>contacts.qr.cameraUnavailable</key>
+	<string>La cámara no está disponible en este dispositivo. Elige una foto con código QR abajo.</string>
+	<key>contacts.qr.choosePhoto</key>
+	<string>Elegir QR de Fotos</string>
+	<key>contacts.qr.close</key>
+	<string>Cerrar</string>
+	<key>contacts.qr.deniedMessage</key>
+	<string>El acceso a la cámara está desactivado. Abre Ajustes del sistema para activarlo o elige una foto abajo.</string>
+	<key>contacts.qr.hint</key>
+	<string>Coloca el código QR de la tarjeta de contacto dentro del marco</string>
+	<key>contacts.qr.invalid</key>
+	<string>No es un código QR de contacto de Ramflux</string>
+	<key>contacts.qr.openSettings</key>
+	<string>Abrir Ajustes</string>
+	<key>contacts.qr.permissionMessage</key>
+	<string>Permite el acceso a la cámara para escanear un código QR de contacto, o elige una foto abajo.</string>
+	<key>contacts.qr.permissionTitle</key>
+	<string>Se necesita acceso a la cámara</string>
+	<key>contacts.qr.photoNoCode</key>
+	<string>No se encontró ningún código QR en esta foto</string>
+	<key>contacts.qr.title</key>
+	<string>Escanear código QR</string>
+	<key>contacts.qr.torch</key>
+	<string>Linterna</string>
 	<key>contacts.reconcile</key>
 	<string>Comprobar acción pendiente</string>
 	<key>contacts.request.accept</key>

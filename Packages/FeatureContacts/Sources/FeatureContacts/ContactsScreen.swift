@@ -12,6 +12,9 @@ public struct ContactsScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     @Environment(\.dismiss) private var dismiss
+    #if canImport(UIKit) && canImport(AVFoundation)
+    @State private var scannerPresented = false
+    #endif
     public let state: ContactsState
     public let onAction: (ContactsAction) -> Void
     public init(state: ContactsState, onAction: @escaping (ContactsAction) -> Void) { self.state = state; self.onAction = onAction }
@@ -123,6 +126,16 @@ public struct ContactsScreen: View {
                 .presentationDragIndicator(.visible)
                 .interactiveDismissDisabled(state.busy)
             }
+            #if canImport(UIKit) && canImport(AVFoundation)
+            .fullScreenCover(isPresented: $scannerPresented) {
+                ContactQrScannerSheet { parsed in
+                    scannerPresented = false
+                    if state.mode != .add { onAction(.mode(.add)) }
+                    onAction(.principal(parsed))
+                    onAction(.add)
+                }
+            }
+            #endif
     }
     private func handleBack() {
         switch state.mode {
@@ -209,6 +222,19 @@ public struct ContactsScreen: View {
                     }
                 }
                 .padding(theme.gap)
+            }
+            KitSectionCard {
+                KitRow(
+                    FeatureContactsStrings.text("contacts.add.scanQr", locale: locale),
+                    action: {
+                        #if canImport(UIKit) && canImport(AVFoundation)
+                        scannerPresented = true
+                        #endif
+                    },
+                    icon: "scan-line",
+                    enabled: !state.busy && !state.unknownMutation,
+                    tag: "contacts-add-scan"
+                )
             }
             if state.lookingUp { KitTipBar(FeatureContactsStrings.text("contacts.username.lookingUp", locale: locale), icon: "loader-circle", loading: true) }
             if let found = state.usernameLookup, found.text == state.principal {

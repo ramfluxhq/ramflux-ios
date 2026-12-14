@@ -10,6 +10,8 @@
 	<string>추가</string>
 	<key>contacts.add.address</key>
 	<string>계정 주소, @사용자명 또는 연락처 카드</string>
+	<key>contacts.add.scanQr</key>
+	<string>QR 코드 스캔</string>
 	<key>contacts.add.send</key>
 	<string>연락처 요청 보내기</string>
 	<key>contacts.add.title</key>
@@ -70,6 +72,32 @@
 	<string>연락처</string>
 	<key>contacts.profile.unblock</key>
 	<string>연락처 차단 해제</string>
+	<key>contacts.qr.allowCamera</key>
+	<string>카메라 허용</string>
+	<key>contacts.qr.cameraUnavailable</key>
+	<string>이 기기에서는 카메라를 사용할 수 없습니다. 아래에서 QR 사진을 선택하세요.</string>
+	<key>contacts.qr.choosePhoto</key>
+	<string>사진에서 QR 코드 선택</string>
+	<key>contacts.qr.close</key>
+	<string>닫기</string>
+	<key>contacts.qr.deniedMessage</key>
+	<string>카메라 접근이 꺼져 있습니다. 시스템 설정에서 켜거나 아래에서 QR 사진을 선택하세요.</string>
+	<key>contacts.qr.hint</key>
+	<string>연락처 카드의 QR 코드를 프레임 안에 맞춰주세요</string>
+	<key>contacts.qr.invalid</key>
+	<string>Ramflux 연락처 QR 코드가 아닙니다</string>
+	<key>contacts.qr.openSettings</key>
+	<string>설정 열기</string>
+	<key>contacts.qr.permissionMessage</key>
+	<string>연락처 카드 QR 코드를 스캔하려면 카메라 접근을 허용하거나 아래에서 사진을 선택하세요.</string>
+	<key>contacts.qr.permissionTitle</key>
+	<string>카메라 접근 권한이 필요합니다</string>
+	<key>contacts.qr.photoNoCode</key>
+	<string>이 사진에서 QR 코드를 찾을 수 없습니다</string>
+	<key>contacts.qr.title</key>
+	<string>QR 코드 스캔</string>
+	<key>contacts.qr.torch</key>
+	<string>손전등</string>
 	<key>contacts.reconcile</key>
 	<string>대기 중인 작업 확인</string>
 	<key>contacts.request.accept</key>
