@@ -454,9 +454,9 @@ struct BridgeTests {
         let core = try NativeCore(dataRoot: URL(fileURLWithPath: "/unused-fixture-root"))
         let client = RamfluxClient(transport: core)
         let lifecycle = PhoneLifecycle(client: client, dataRoot: URL(fileURLWithPath: "/unused-fixture-root"))
-        await #expect(throws: CoreFailure.self) { try await lifecycle.foreground() }
-        #expect(await lifecycle.state == .stopped)
+        // Transient `AccountBusy` (18) during foreground open (e.g. NSE lease) is retried automatically.
         try await lifecycle.foreground()
+        #expect(await lifecycle.state == .running)
         #expect(rf_fixture_opens() == 2)
         rf_fixture_set_close_code(24)
         await #expect(throws: BridgeError.lockStillHeld) { try await lifecycle.close() }

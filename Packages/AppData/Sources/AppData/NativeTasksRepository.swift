@@ -65,7 +65,9 @@ public struct NativeTasksRepository: TasksRepository {
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func unavailable() -> AppFailure { .unavailableResource("tasks.unavailable") }
-    public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
+    public func observe(account: String) async -> RepositoryObservation {
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.tasks, .account]))
+    }
     private static func record(_ row: JSONValue) throws -> TaskRecord {
         let version: UInt64?
         switch row["version"] { case .unsigned(let value): version = value; case .number(let value): version = UInt64(exactly: value); default: version = nil }

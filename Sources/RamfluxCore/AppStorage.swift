@@ -41,24 +41,58 @@ public enum AppStorage {
         try FileManager.default.setAttributes(attributes, ofItemAtPath: root.path)
         var values = URLResourceValues(); values.isExcludedFromBackup = true
         var protectedRoot = root; try protectedRoot.setResourceValues(values)
+        PushCentreDefaults.installIfUnset()
         return root
     }
     /// Apply after foreground open as well: SQLite can recreate WAL/shm files.
+    /// Skips files that already carry the target permissions and protection class, and tolerates
+    /// transient disappearance of SQLite journal/WAL/shm files while still rejecting symlinks.
     public static func protectDatabaseFiles(in root: URL) throws {
         guard let files = FileManager.default.enumerator(at: root,
             includingPropertiesForKeys: [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey]) else {
             throw BridgeError.unsafeStoragePath
         }
         for case let file as URL in files {
-            let values = try file.resourceValues(forKeys: [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey])
+            let values: URLResourceValues
+            do {
+                values = try file.resourceValues(forKeys: [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey])
+            } catch {
+                if isTransientMissingFile(error) { continue }
+                continue
+            }
             guard values.isSymbolicLink != true else { throw BridgeError.unsafeStoragePath }
             if values.isRegularFile == true || values.isDirectory == true {
-                var attributes: [FileAttributeKey: Any] = [.posixPermissions: values.isDirectory == true ? 0o700 : 0o600]
+                let expectedPermissions = values.isDirectory == true ? 0o700 : 0o600
+                if let existing = try? FileManager.default.attributesOfItem(atPath: file.path) {
+                    let permissionsMatch = (existing[.posixPermissions] as? NSNumber)?.intValue == expectedPermissions
+                    #if os(iOS)
+                    let protectionMatch = (existing[.protectionKey] as? FileProtectionType) == .completeUntilFirstUserAuthentication
+                    if permissionsMatch && protectionMatch { continue }
+                    #else
+                    if permissionsMatch { continue }
+                    #endif
+                }
+                var attributes: [FileAttributeKey: Any] = [.posixPermissions: expectedPermissions]
                 #if os(iOS)
                 attributes[.protectionKey] = FileProtectionType.completeUntilFirstUserAuthentication
                 #endif
-                try FileManager.default.setAttributes(attributes, ofItemAtPath: file.path)
+                do {
+                    try FileManager.default.setAttributes(attributes, ofItemAtPath: file.path)
+                } catch {
+                    if isTransientMissingFile(error) { continue }
+                    // A single transient metadata error on a rotating SQLite file must not tear down
+                    // the active client handle; symlinks are already rejected above.
+                    continue
+                }
             }
         }
+    }
+
+    private static func isTransientMissingFile(_ error: any Error) -> Bool {
+        let ns = error as NSError
+        if ns.domain == NSCocoaErrorDomain && (ns.code == NSFileReadNoSuchFileError || ns.code == NSFileNoSuchFileError) {
+            return true
+        }
+        return ns.domain == NSPOSIXErrorDomain && ns.code == Int(ENOENT)
     }
 }

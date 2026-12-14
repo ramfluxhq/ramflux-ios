@@ -64,7 +64,7 @@ public actor NativeBackupRepository: BackupRepository {
         gateway = ProxyGateway(proxy: SDKProxy(client: client)); files = BackupFiles(root: directory, now: now); self.updates = updates
     }
     public func observe(account: String?) async -> RepositoryObservation {
-        if let account { return await updates.observe(account: account) }
+        if let account { return await updates.observe(account: account, filter: ObservationFilter(domains: [.backup, .account])) }
         return await updates.observeBackupJobs()
     }
     public func jobs(account: String?) async -> RepositoryResult<[BackupRecord]> {

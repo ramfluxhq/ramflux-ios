@@ -12,6 +12,8 @@ public struct ChatScreen: View {
     @Environment(\.rfTheme) private var theme
     @Environment(\.dismiss) private var dismiss
     public let state: ChatState
+    public let draftHolder: ChatComposerDraft?
+    public let typingHolder: ChatTypingIndicator?
     public let onAction: (ChatAction) -> Void
     @State private var scrolledAway = false
     @State private var scrollToBottomSerial = 0
@@ -20,10 +22,12 @@ public struct ChatScreen: View {
     @State private var errorFeedbackTrigger = 0
     @State private var copiedToastVisible = false
     @State private var copiedToastTask: Task<Void, Never>?
-    @State private var expressionTrayOpen = false
-    @State private var composerFocusSignal = 0
-    @State private var composerDismissSignal = 0
-    public init(state: ChatState, onAction: @escaping (ChatAction) -> Void) { self.state = state; self.onAction = onAction }
+    public init(state: ChatState, draft: ChatComposerDraft? = nil, typing: ChatTypingIndicator? = nil, onAction: @escaping (ChatAction) -> Void) {
+        self.state = state
+        self.draftHolder = draft
+        self.typingHolder = typing
+        self.onAction = onAction
+    }
     public var body: some View {
         let callsHidden = state.isGroup || state.mls != nil || state.peerIsAgent
         RFPage { VStack(spacing: 0) {
@@ -74,19 +78,13 @@ public struct ChatScreen: View {
                     .padding(.bottom, theme.gap)
                 }
             }
-            if state.peerTyping || state.activeAgentTurn != nil {
-                HStack(spacing: theme.gap) {
-                    Text(FeatureChatStrings.text("chat.typing", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
-                    Spacer(minLength: 0)
-                    if state.activeAgentTurn != nil {
-                        Button(FeatureChatStrings.text("chat.agent.stop", locale: locale)) { onAction(.stopAgentTurn) }
-                            .rfFont(.caption, weight: .semibold)
-                            .disabled(state.stoppingAgentTurn)
-                            .accessibilityIdentifier("chat-agent-stop")
-                    }
-                }
-                .padding(.horizontal, KitMetrics.gutter)
-            }
+            ChatTypingBar(
+                typingHolder: typingHolder,
+                fallbackPeerTyping: state.peerTyping,
+                fallbackActiveAgentTurn: state.activeAgentTurn,
+                fallbackStoppingAgentTurn: state.stoppingAgentTurn,
+                onStopAgentTurn: { onAction(.stopAgentTurn) }
+            )
             if state.staging { ProgressView(FeatureChatStrings.text("chat.media.preparing", locale: locale)).rfFont(.caption).padding(.horizontal, KitMetrics.gutter) }
             if state.held != nil && !state.sending { Button(FeatureChatStrings.text("chat.send.retry", locale: locale)) { onAction(.retrySameSend) } }
             if state.showsSendBlockPrompt {
@@ -94,14 +92,10 @@ public struct ChatScreen: View {
             }
             if let mls = state.mls {
                 MlsComposerArea(state: state, mls: mls, onAction: onAction) {
-                    VStack(spacing: 0) {
-                        composer
-                        if expressionTrayOpen { expressionTray }
-                    }
+                    composerSection
                 }
             } else {
-                composer
-                if expressionTrayOpen { expressionTray }
+                composerSection
             }
         } }.privacySensitive()
             .environment(\.mlsRetryLocked, state.mls?.composerOffUntil != nil)
@@ -184,16 +178,10 @@ public struct ChatScreen: View {
             .onChange(of: state.mls?.actionError) { old, new in
                 if new != nil && new != old { errorFeedbackTrigger &+= 1 }
             }
-            .onChange(of: state.attachSheet) { _, open in
-                if open { expressionTrayOpen = false }
-            }
-            .onChange(of: state.mls?.readOnly) { _, readOnly in
-                if readOnly != nil { expressionTrayOpen = false }
-            }
             .sensoryFeedback(.impact(weight: .light), trigger: sendFeedbackTrigger)
             .sensoryFeedback(.success, trigger: copyFeedbackTrigger)
             .sensoryFeedback(.error, trigger: errorFeedbackTrigger)
-            .onDisappear { copiedToastTask?.cancel(); copiedToastTask = nil; copiedToastVisible = false; expressionTrayOpen = false }
+            .onDisappear { copiedToastTask?.cancel(); copiedToastTask = nil; copiedToastVisible = false }
     }
     private func showCopiedToast() {
         copyFeedbackTrigger &+= 1
@@ -208,49 +196,149 @@ public struct ChatScreen: View {
     private var attachAllowed: Bool {
         !state.staging && !state.sending && (state.mls == nil || (state.mls?.readOnly == nil && (state.mls?.composerOffUntil.map { $0 <= Int64(Date().timeIntervalSince1970 * 1000) } ?? true)))
     }
-    /// The composer of a direct chat, and of a group chat while it can send.
-    private var composer: some View {
-            KitComposer(
-            value: draft,
-            placeholder: FeatureChatStrings.text("chat.composer.placeholder", locale: locale),
-            onSend: {
-                if composerEnabled && !state.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    sendFeedbackTrigger &+= 1
-                }
-                if composerEnabled { onAction(.send) }
-            },
-            onAttach: {
-                expressionTrayOpen = false
-                onAction(.attachRequested)
-            },
-            sendActive: composerEnabled && !state.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-            attachEnabled: attachAllowed,
+    private var composerSection: some View {
+        ChatComposerSection(
+            draftHolder: draftHolder,
+            fallbackDraft: state.draft,
+            composerEnabled: composerEnabled,
+            attachAllowed: attachAllowed,
             replyAuthor: replyAuthor,
             replyExcerpt: replyExcerpt,
-            onCloseReply: state.held == nil && state.composer != nil ? { onAction(.cancelComposer) } : nil,
-            onEmoji: { toggleExpressionTray() },
-            emojiActive: expressionTrayOpen,
-            emojiEnabled: composerEnabled,
-            onFocusChange: { focused in
-                if focused && expressionTrayOpen { expressionTrayOpen = false }
-            },
-            focusSignal: composerFocusSignal,
-            dismissFocusSignal: composerDismissSignal,
-            tag: "chat-composer"
+            canCloseReply: state.held == nil && state.composer != nil,
+            attachSheetOpen: state.attachSheet,
+            mlsReadOnly: state.mls?.readOnly != nil,
+            onSendFeedback: { sendFeedbackTrigger &+= 1 },
+            onAction: onAction
         )
     }
-    private var expressionTray: some View {
-        ExpressionTrayView(
-            stickersEnabled: attachAllowed && composerEnabled,
-            onSelectSticker: { packID, stickerID in
-                sendFeedbackTrigger &+= 1
-                onAction(.sendSticker(packID: packID, stickerID: stickerID))
-            },
-            onSelectEmoji: { emoji in
-                onAction(.draftChanged(Self.boundedDraft(state.draft + emoji)))
+    @ViewBuilder private func historyErase(_ status: HistoryEraseStatus) -> some View {
+        switch status {
+        case .erasing: KitTipBar(FeatureChatStrings.text("chat.erase.inProgress", locale: locale), icon: "trash-2", loading: true, tag: "chat-erase-progress")
+        case .erased: KitTipBar(FeatureChatStrings.text("chat.erase.completed", locale: locale), icon: "circle-check", tag: "chat-erase-completed")
+        case .failed: KitTipBar(FeatureChatStrings.text("chat.erase.failed", locale: locale), icon: "circle-alert", action: FeatureChatStrings.text("chat.erase.retry", locale: locale), onAction: { onAction(.retryHistoryErase) }, tag: "chat-erase-failed")
+        }
+    }
+    private var actionMessage: MessageRecord? { state.actionTarget.flatMap { id in state.messages.first { $0.id == id } } }
+    private var composerEnabled: Bool { !state.sending && state.held == nil }
+    private var replyAuthor: String? {
+        switch state.composer {
+        case .edit: FeatureChatStrings.text("chat.edit.banner", locale: locale)
+        case .reply: FeatureChatStrings.text("chat.reply.banner", locale: locale)
+        case nil: nil
+        }
+    }
+    private var replyExcerpt: String? {
+        if case .reply(_, let preview) = state.composer, !preview.isEmpty { return preview }
+        return nil
+    }
+}
+
+/// Isolated typing indicator bar observing `ChatTypingIndicator` independently of `ChatTimeline`.
+private struct ChatTypingBar: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.rfTheme) private var theme
+    let typingHolder: ChatTypingIndicator?
+    let fallbackPeerTyping: Bool
+    let fallbackActiveAgentTurn: String?
+    let fallbackStoppingAgentTurn: Bool
+    let onStopAgentTurn: () -> Void
+    var body: some View {
+        let peerTyping = typingHolder?.peerTyping ?? fallbackPeerTyping
+        let activeAgentTurn = typingHolder?.activeAgentTurn ?? fallbackActiveAgentTurn
+        let stoppingAgentTurn = typingHolder?.stoppingAgentTurn ?? fallbackStoppingAgentTurn
+        if peerTyping || activeAgentTurn != nil {
+            HStack(spacing: theme.gap) {
+                Text(FeatureChatStrings.text("chat.typing", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
+                Spacer(minLength: 0)
+                if activeAgentTurn != nil {
+                    Button(FeatureChatStrings.text("chat.agent.stop", locale: locale)) { onStopAgentTurn() }
+                        .rfFont(.caption, weight: .semibold)
+                        .disabled(stoppingAgentTurn)
+                        .accessibilityIdentifier("chat-agent-stop")
+                }
             }
-        )
+            .padding(.horizontal, KitMetrics.gutter)
+        }
     }
+}
+
+/// Isolated composer + expression tray subview observing `ChatComposerDraft.text` independently so
+/// keystrokes never invalidate `ChatScreen`, `KitChatHeader`, `KitAvatar`, or `ChatTimeline`.
+private struct ChatComposerSection: View {
+    @Environment(\.locale) private var locale
+    let draftHolder: ChatComposerDraft?
+    let fallbackDraft: String
+    let composerEnabled: Bool
+    let attachAllowed: Bool
+    let replyAuthor: String?
+    let replyExcerpt: String?
+    let canCloseReply: Bool
+    let attachSheetOpen: Bool
+    let mlsReadOnly: Bool
+    let onSendFeedback: () -> Void
+    let onAction: (ChatAction) -> Void
+    @State private var expressionTrayOpen = false
+    @State private var composerFocusSignal = 0
+    @State private var composerDismissSignal = 0
+
+    private var currentDraft: String { draftHolder?.text ?? fallbackDraft }
+
+    private var draftBinding: Binding<String> {
+        Binding(get: { currentDraft }, set: { onAction(.draftChanged(Self.boundedDraft($0))) })
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            KitComposer(
+                value: draftBinding,
+                placeholder: FeatureChatStrings.text("chat.composer.placeholder", locale: locale),
+                onSend: {
+                    if composerEnabled && !currentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        onSendFeedback()
+                    }
+                    if composerEnabled { onAction(.send) }
+                },
+                onAttach: {
+                    expressionTrayOpen = false
+                    onAction(.attachRequested)
+                },
+                sendActive: composerEnabled && !currentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                attachEnabled: attachAllowed,
+                replyAuthor: replyAuthor,
+                replyExcerpt: replyExcerpt,
+                onCloseReply: canCloseReply ? { onAction(.cancelComposer) } : nil,
+                onEmoji: { toggleExpressionTray() },
+                emojiActive: expressionTrayOpen,
+                emojiEnabled: composerEnabled,
+                onFocusChange: { focused in
+                    if focused && expressionTrayOpen { expressionTrayOpen = false }
+                },
+                focusSignal: composerFocusSignal,
+                dismissFocusSignal: composerDismissSignal,
+                tag: "chat-composer"
+            )
+            if expressionTrayOpen {
+                ExpressionTrayView(
+                    stickersEnabled: attachAllowed && composerEnabled,
+                    onSelectSticker: { packID, stickerID in
+                        onSendFeedback()
+                        onAction(.sendSticker(packID: packID, stickerID: stickerID))
+                    },
+                    onSelectEmoji: { emoji in
+                        onAction(.draftChanged(Self.boundedDraft(currentDraft + emoji)))
+                    }
+                )
+            }
+        }
+        .onChange(of: attachSheetOpen) { _, open in
+            if open { expressionTrayOpen = false }
+        }
+        .onChange(of: mlsReadOnly) { _, readOnly in
+            if readOnly { expressionTrayOpen = false }
+        }
+        .onDisappear { expressionTrayOpen = false }
+    }
+
     private func toggleExpressionTray() {
         if expressionTrayOpen {
             expressionTrayOpen = false
@@ -263,29 +351,7 @@ public struct ChatScreen: View {
             expressionTrayOpen = true
         }
     }
-    @ViewBuilder private func historyErase(_ status: HistoryEraseStatus) -> some View {
-        switch status {
-        case .erasing: KitTipBar(FeatureChatStrings.text("chat.erase.inProgress", locale: locale), icon: "trash-2", loading: true, tag: "chat-erase-progress")
-        case .erased: KitTipBar(FeatureChatStrings.text("chat.erase.completed", locale: locale), icon: "circle-check", tag: "chat-erase-completed")
-        case .failed: KitTipBar(FeatureChatStrings.text("chat.erase.failed", locale: locale), icon: "circle-alert", action: FeatureChatStrings.text("chat.erase.retry", locale: locale), onAction: { onAction(.retryHistoryErase) }, tag: "chat-erase-failed")
-        }
-    }
-    private var actionMessage: MessageRecord? { state.actionTarget.flatMap { id in state.messages.first { $0.id == id } } }
-    private var composerEnabled: Bool { !state.sending && state.held == nil }
-    private var draft: Binding<String> {
-        Binding(get: { state.draft }, set: { onAction(.draftChanged(Self.boundedDraft($0))) })
-    }
-    private var replyAuthor: String? {
-        switch state.composer {
-        case .edit: FeatureChatStrings.text("chat.edit.banner", locale: locale)
-        case .reply: FeatureChatStrings.text("chat.reply.banner", locale: locale)
-        case nil: nil
-        }
-    }
-    private var replyExcerpt: String? {
-        if case .reply(_, let preview) = state.composer, !preview.isEmpty { return preview }
-        return nil
-    }
+
     private static func boundedDraft(_ value: String) -> String {
         var value = value
         while value.utf8.count > 65_536, !value.isEmpty { value.removeLast() }

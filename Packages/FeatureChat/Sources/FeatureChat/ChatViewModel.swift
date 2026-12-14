@@ -5,7 +5,40 @@ import Observation
 import AppData
 import FeatureCards
 @Observable @MainActor public final class ChatViewModel {
-    public internal(set) var state: ChatState
+    /// Non-draft, non-typing timeline state observed by `ChatScreen`.
+    /// Never mutated when the user types or a peer's typing indicator changes.
+    public internal(set) var timelineState: ChatState
+    /// Isolated observable composer draft holder.
+    public let composerDraft: ChatComposerDraft
+    /// Isolated observable peer/agent typing holder.
+    public let typingIndicator: ChatTypingIndicator
+    /// Combined snapshot of timeline, draft, and typing state for callers and tests.
+    public var state: ChatState {
+        get {
+            var copy = timelineState
+            copy.draft = composerDraft.text
+            copy.peerTyping = typingIndicator.peerTyping
+            copy.activeAgentTurn = typingIndicator.activeAgentTurn
+            copy.stoppingAgentTurn = typingIndicator.stoppingAgentTurn
+            return copy
+        }
+        set {
+            var next = newValue
+            let nextDraft = next.draft
+            let nextTyping = next.peerTyping
+            let nextTurn = next.activeAgentTurn
+            let nextStopping = next.stoppingAgentTurn
+            next.draft = ""
+            next.peerTyping = false
+            next.activeAgentTurn = nil
+            next.stoppingAgentTurn = false
+            if timelineState != next { timelineState = next }
+            if composerDraft.text != nextDraft { composerDraft.text = nextDraft }
+            if typingIndicator.peerTyping != nextTyping { typingIndicator.peerTyping = nextTyping }
+            if typingIndicator.activeAgentTurn != nextTurn { typingIndicator.activeAgentTurn = nextTurn }
+            if typingIndicator.stoppingAgentTurn != nextStopping { typingIndicator.stoppingAgentTurn = nextStopping }
+        }
+    }
     public let conversation: String
     let account: String
     /// The group's `group_id` for attachment preparation; nil in a direct chat.
@@ -69,8 +102,20 @@ import FeatureCards
         // host passes the real group_id, and the conversation id stands in only when it has none.
         self.groupID = isGroup ? (groupID ?? conversation) : nil
         self.repository = repository; self.cards = cards; self.identityRepository = identity; self.avatars = avatars; self.agents = agents; self.peerContact = isGroup ? nil : peerContact; self.account = account; self.conversation = conversation; self.now = now; self.network = network ?? { ChatNetwork.shared.current }; self.isNetworkOffline = isNetworkOffline ?? { ChatNetwork.shared.isOffline }
-        var initial = state; initial.conversationID = conversation; initial.isGroup = isGroup; initial.displayTitle = title ?? conversation; initial.peerIsAgent = peerIsAgent
-        self.state = initial; self.emit = emit; window = TimelineWindow(capacity: windowCapacity)
+        var initial = state
+        let initialDraft = initial.draft
+        let initialTyping = initial.peerTyping
+        let initialTurn = initial.activeAgentTurn
+        let initialStopping = initial.stoppingAgentTurn
+        initial.draft = ""
+        initial.peerTyping = false
+        initial.activeAgentTurn = nil
+        initial.stoppingAgentTurn = false
+        initial.conversationID = conversation; initial.isGroup = isGroup; initial.displayTitle = title ?? conversation; initial.peerIsAgent = peerIsAgent
+        self.timelineState = initial
+        self.composerDraft = ChatComposerDraft(text: initialDraft)
+        self.typingIndicator = ChatTypingIndicator(peerTyping: initialTyping, activeAgentTurn: initialTurn, stoppingAgentTurn: initialStopping)
+        self.emit = emit; window = TimelineWindow(capacity: windowCapacity)
     }
     public func send(_ action: ChatAction) {
         switch action {
@@ -91,7 +136,8 @@ import FeatureCards
         case .displayed(let id): markRead(id)
         case .draftChanged(let text):
             guard text.utf8.count <= 65_536 else { return }
-            state.draft = text; saveDraft(text); typing(active: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            if composerDraft.text != text { composerDraft.text = text }
+            saveDraft(text); typing(active: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         case .send: submitComposer()
         case .retrySameSend: retryHeld()
         case .retryOutbox(let id): runOutbox { repository, account, conversation in await repository.retryOutbox(account: account, conversation: conversation, operationID: id) }
@@ -189,7 +235,7 @@ import FeatureCards
         case .identityLater: review?.later()
         case .identityAccept(let anchor): review?.accept(anchor: anchor)
         case .disappeared, .conceal:
-            if !state.draft.isEmpty || action == .conceal { saveDraft(state.draft) }
+            if !composerDraft.text.isEmpty || action == .conceal { saveDraft(composerDraft.text) }
             if typingSentAt != nil { typing(active: false) }
             if action == .disappeared, let finalMark = pendingMark, Self.advancesRead(finalMark, past: lastMarked) {
                 let fallback = fallbackReadAnchor(for: finalMark)
@@ -216,7 +262,7 @@ import FeatureCards
             state.olderAvailable = false; state.detached = false
             // Concealed UI keeps no message text; the draft stays in the repository's memory store.
             stopMedia(conceal: action == .conceal); stopTyping(); stopHistoryErase(); stopCards()
-            if action == .conceal { state.draft = "" }
+            if action == .conceal { composerDraft.text = "" }
             stopIdentity()
         }
     }
@@ -231,35 +277,36 @@ import FeatureCards
     }
     private func beginEdit(_ id: String) {
         guard !busy(), let message = state.messages.first(where: { $0.id == id }), message.isOwn == true, case .text(let text) = message.kind else { return }
-        state.composer = .edit(messageID: id, previousDraft: state.draft); state.draft = text; state.reactionTarget = nil
+        timelineState.composer = .edit(messageID: id, previousDraft: composerDraft.text); composerDraft.text = text; timelineState.reactionTarget = nil
     }
     private func cancelComposer() {
-        guard state.held == nil else { return }
-        if case .edit(_, let previous) = state.composer { state.draft = previous }
-        state.composer = nil
+        guard timelineState.held == nil else { return }
+        if case .edit(_, let previous) = timelineState.composer { composerDraft.text = previous }
+        timelineState.composer = nil
     }
     /// The edit revision the timeline shows for a message (the base of an edit).
-    private func revision(of id: String) -> Int64 { state.messages.first { $0.id == id }?.revision ?? 0 }
+    private func revision(of id: String) -> Int64 { timelineState.messages.first { $0.id == id }?.revision ?? 0 }
     private func submitComposer() {
-        guard !state.sending, state.held == nil else { return }
-        guard !state.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        switch state.composer {
+        guard !timelineState.sending, timelineState.held == nil else { return }
+        let draftText = composerDraft.text
+        guard !draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        switch timelineState.composer {
         case .edit(let messageID, _):
-            let attempt = FrozenSend(operationID: UUID().uuidString, text: state.draft)
-            state.held = .revision(operationID: attempt.operationID, messageID: messageID, text: attempt.text, reply: false)
+            let attempt = FrozenSend(operationID: UUID().uuidString, text: draftText)
+            timelineState.held = .revision(operationID: attempt.operationID, messageID: messageID, text: attempt.text, reply: false)
             let base = revision(of: messageID)
             runHeld { [repository, account, conversation] in await repository.edit(account: account, conversation: conversation, message: messageID, text: attempt.text, expectedRevision: base, operationID: attempt.operationID) }
         case .reply(let messageID, _):
-            let attempt = FrozenSend(operationID: UUID().uuidString, text: state.draft)
-            state.held = .revision(operationID: attempt.operationID, messageID: messageID, text: attempt.text, reply: true)
+            let attempt = FrozenSend(operationID: UUID().uuidString, text: draftText)
+            timelineState.held = .revision(operationID: attempt.operationID, messageID: messageID, text: attempt.text, reply: true)
             runHeld { [repository, account, conversation] in await repository.reply(account: account, conversation: conversation, message: messageID, text: attempt.text, operationID: attempt.operationID) }
         case nil:
-            let attempt = FrozenSend(operationID: UUID().uuidString, text: state.draft)
-            baselineBeforeOutbox[attempt.operationID] = Set(state.messages.map { MessageIdentifier.normalized($0.id) })
+            let attempt = FrozenSend(operationID: UUID().uuidString, text: draftText)
+            baselineBeforeOutbox[attempt.operationID] = Set(timelineState.messages.map { MessageIdentifier.normalized($0.id) })
             // The text moves from the composer into a local outbox row at once (MOB-B08); it is
             // never drawn as a delivered message until the read model has it.
-            state.outbox.append(OutboxEntry(operationID: attempt.operationID, text: attempt.text, created: Int64(now().timeIntervalSince1970), state: .sending))
-            state.draft = ""; saveDraft(""); typing(active: false)
+            timelineState.outbox.append(OutboxEntry(operationID: attempt.operationID, text: attempt.text, created: Int64(now().timeIntervalSince1970), state: .sending))
+            composerDraft.text = ""; saveDraft(""); typing(active: false)
             let current = epoch
             outboxTask = Task { [weak self, repository, account, conversation] in
                 let result = await repository.enqueue(account: account, conversation: conversation, text: attempt.text, operationID: attempt.operationID)
@@ -268,9 +315,9 @@ import FeatureCards
                 case .success(let admitted): await self.mirrorOutbox(admitted)
                 case .failure(let error):
                     // Not queued at all (invalid or no SDK): the text goes back to the composer.
-                    self.state.outbox.removeAll { $0.operationID == attempt.operationID }
-                    if self.state.draft.isEmpty { self.state.draft = attempt.text; self.saveDraft(attempt.text) }
-                    self.state.failure = error
+                    self.timelineState.outbox.removeAll { $0.operationID == attempt.operationID }
+                    if self.composerDraft.text.isEmpty { self.composerDraft.text = attempt.text; self.saveDraft(attempt.text) }
+                    self.timelineState.failure = error
                 }
             }
         }
@@ -364,14 +411,14 @@ import FeatureCards
         switch held {
         case .revision(_, _, let text, let reply):
             if reply {
-                if state.draft == text { state.draft = ""; saveDraft("") }
-                state.composer = nil
-            } else if case .edit(_, let previous) = state.composer {
-                state.draft = previous; state.composer = nil
+                if composerDraft.text == text { composerDraft.text = ""; saveDraft("") }
+                timelineState.composer = nil
+            } else if case .edit(_, let previous) = timelineState.composer {
+                composerDraft.text = previous; timelineState.composer = nil
             }
         default: break
         }
-        state.held = nil
+        timelineState.held = nil
     }
 
     // MARK: Window
@@ -500,11 +547,11 @@ import FeatureCards
     /// staying without live updates until it is reopened; a lock stops it.
     private func observe() {
         guard observer == nil else { return }; watchID &+= 1; let current = watchID
-        observer = Task { [weak self, repository, account] in
+        observer = Task { [weak self, repository, account, conversation] in
             guard let first = self?.resubscribePause else { return }
             var pause = first
             while !Task.isCancelled {
-                let observation = await repository.observe(account: account)
+                let observation = await repository.observe(account: account, conversation: conversation)
                 var locked = false, delivered = false
                 for await event in observation.stream {
                     guard !Task.isCancelled, let self else { break }
@@ -613,12 +660,12 @@ import FeatureCards
         sideTasks.append(Task { [repository, account, conversation] in _ = await repository.setTyping(account: account, conversation: conversation, isGroup: isGroup, active: active) })
     }
     private func restoreDraft() {
-        guard state.draft.isEmpty, state.composer == nil else { return }
+        guard composerDraft.text.isEmpty, timelineState.composer == nil else { return }
         let current = epoch
         sideTasks.append(Task { [weak self, repository, account, conversation] in
             let draft = await repository.draft(account: account, conversation: conversation)
-            guard let self, self.epoch == current, self.state.draft.isEmpty, !draft.isEmpty else { return }
-            self.state.draft = draft
+            guard let self, self.epoch == current, self.composerDraft.text.isEmpty, !draft.isEmpty else { return }
+            self.composerDraft.text = draft
         })
     }
     private func saveDraft(_ text: String) {

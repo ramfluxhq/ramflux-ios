@@ -29,6 +29,37 @@ private final class BusySuspendTransport: CoreTransport {
     }
 }
 
+private final class BusyForegroundTransport: CoreTransport {
+    private struct Handle: CancellationHandle { func cancel() {} }
+    let startBusy: Mutex<Int>
+    let resumeBusy: Mutex<Int>
+    let starts = Mutex(0)
+    let resumes = Mutex(0)
+    init(startBusy: Int, resumeBusy: Int = 0) {
+        self.startBusy = Mutex(startBusy)
+        self.resumeBusy = Mutex(resumeBusy)
+    }
+    func newCancellation() throws -> any CancellationHandle { Handle() }
+    func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue { .object([:]) }
+    func executeSecret(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> JSONValue { .object([:]) }
+    func executeSecretResponse(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> SecretBytes { throw BridgeError.invalidInput }
+    func executeSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> SecretBytes { throw BridgeError.invalidInput }
+    func resetEvents() throws {}
+    func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { throw BridgeError.invalidInput }
+    func start() throws {
+        starts.withLock { $0 += 1 }
+        let refuse = startBusy.withLock { left -> Bool in guard left > 0 else { return false }; left -= 1; return true }
+        if refuse { throw CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none) }
+    }
+    func resume() throws {
+        resumes.withLock { $0 += 1 }
+        let refuse = resumeBusy.withLock { left -> Bool in guard left > 0 else { return false }; left -= 1; return true }
+        if refuse { throw CoreFailure(code: CoreErrorCode.storageFailed.rawValue, effect: .none) }
+    }
+    func close() throws {}
+    func suspend() throws -> JSONValue { .object(["data_root_lock_released": .bool(true)]) }
+}
+
 struct PhoneLifecycleTests {
     @Test func suspendBusyIsRetriedWithBackoff() async throws {
         let transport = BusySuspendTransport(busy: 2)
@@ -51,5 +82,42 @@ struct PhoneLifecycleTests {
         #expect(transport.suspends.withLock { $0 } == 5)
         #expect(waits.withLock { $0 } == [250, 500, 1_000, 2_000])
         #expect(await lifecycle.state == .running)
+    }
+
+    @Test func foregroundBusyIsRetriedForStartAndResume() async throws {
+        let transport = BusyForegroundTransport(startBusy: 2, resumeBusy: 3)
+        let waits = Mutex<[Int]>([])
+        let lifecycle = PhoneLifecycle(client: RamfluxClient(transport: transport), dataRoot: URL(fileURLWithPath: "/unused-fixture-root")) { wait in waits.withLock { $0.append(wait) } }
+        try await lifecycle.foreground()
+        #expect(transport.starts.withLock { $0 } == 3)
+        #expect(waits.withLock { $0 } == [100, 200])
+        #expect(await lifecycle.state == .running)
+
+        waits.withLock { $0.removeAll() }
+        try await lifecycle.background()
+        #expect(await lifecycle.state == .suspended)
+
+        try await lifecycle.foreground()
+        #expect(transport.resumes.withLock { $0 } == 4)
+        #expect(waits.withLock { $0 } == [100, 200, 400])
+        #expect(await lifecycle.state == .running)
+    }
+
+    @Test func pushCentreDefaultsRespectExplicitOverride() {
+        let previousID = ProcessInfo.processInfo.environment[PushCentreDefaults.centreIDEnv]
+        let previousKeys = ProcessInfo.processInfo.environment[PushCentreDefaults.verifyKeysEnv]
+        defer {
+            if let previousID { setenv(PushCentreDefaults.centreIDEnv, previousID, 1) } else { unsetenv(PushCentreDefaults.centreIDEnv) }
+            if let previousKeys { setenv(PushCentreDefaults.verifyKeysEnv, previousKeys, 1) } else { unsetenv(PushCentreDefaults.verifyKeysEnv) }
+        }
+        unsetenv(PushCentreDefaults.centreIDEnv)
+        unsetenv(PushCentreDefaults.verifyKeysEnv)
+        PushCentreDefaults.installIfUnset()
+        #expect(ProcessInfo.processInfo.environment[PushCentreDefaults.centreIDEnv] == "rfc-prod")
+        #expect(ProcessInfo.processInfo.environment[PushCentreDefaults.verifyKeysEnv] == PushCentreDefaults.defaultVerifyKeys)
+
+        setenv(PushCentreDefaults.centreIDEnv, "custom-centre", 1)
+        PushCentreDefaults.installIfUnset()
+        #expect(ProcessInfo.processInfo.environment[PushCentreDefaults.centreIDEnv] == "custom-centre")
     }
 }

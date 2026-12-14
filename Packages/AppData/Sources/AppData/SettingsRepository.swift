@@ -279,7 +279,9 @@ public struct NativeSettingsRepository: SettingsRepository {
         return .success(UsernameStatus(state: status.state, name: status.name, operationID: operation))
     }
     public func lock(account: String) async -> RepositoryResult<Void> { await mutate(account: account, change: .lock, operationID: await pending(account: account)?.operationID ?? UUID().uuidString) }
-    public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
+    public func observe(account: String) async -> RepositoryObservation {
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.account, .avatars]))
+    }
     public func unavailable(_ capability: SettingsUnavailable) -> AppFailure { Self.refusal(capability) }
     static func refusal(_ capability: SettingsUnavailable) -> AppFailure {
         switch capability {

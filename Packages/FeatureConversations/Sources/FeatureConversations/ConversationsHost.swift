@@ -9,6 +9,6 @@ public struct ConversationsHost: View {
     public init(coordinator: ConversationsCoordinator) { self.coordinator = coordinator }
     public var body: some View { ConversationsScreen(state: coordinator.viewModel.state, onAction: coordinator.send)
         .onAppear { coordinator.send(.localeChanged(locale)); coordinator.send(.appeared) }
-        .onChange(of: locale) { _, value in coordinator.send(.localeChanged(value)) }.onDisappear { coordinator.send(.disappeared) }
+        .onChange(of: locale) { _, value in coordinator.send(.localeChanged(value)) }.onDisappear { coordinator.send(.tabHidden) }
     }
 }

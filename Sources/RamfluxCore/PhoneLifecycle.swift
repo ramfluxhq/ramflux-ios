@@ -15,6 +15,9 @@ public actor PhoneLifecycle {
     private let pause: @Sendable (Int) async -> Void
     /// Waits (ms) before each new suspend after the SDK answered `AccountBusy` (18).
     public static let busySuspendRetries = [250, 500, 1_000, 2_000]
+    /// Waits (ms) before each retry of foreground `start()` / `resume()` when the data root is
+    /// momentarily busy (e.g., the Notification Service Extension holds the SQLite lease).
+    public static let busyForegroundRetries = [100, 200, 400, 800, 1_500]
     public init(client: RamfluxClient, dataRoot: URL, pause: @escaping @Sendable (Int) async -> Void = { try? await Task.sleep(for: .milliseconds($0)) }) {
         self.client = client; self.dataRoot = dataRoot; self.pause = pause
     }
@@ -30,15 +33,33 @@ public actor PhoneLifecycle {
         transition = task
         try await task.value
     }
+    private static func isForegroundBusy(_ error: any Error) -> Bool {
+        guard let failure = error as? CoreFailure else { return false }
+        return failure.code == .accountBusy || failure.code == .storageFailed
+    }
     private func apply(_ event: Event) async throws {
         do {
             switch event {
             case .foreground:
                 guard state != .failed else { throw BridgeError.lockStillHeld }
                 guard state != .running else { return }
-                if state == .stopped { try await client.start() } else { try await client.resume() }
+                let opening = state == .stopped
+                var lastBusy: (any Error)?
+                var started = false
+                for wait in [0] + Self.busyForegroundRetries {
+                    if wait > 0 { await pause(wait) }
+                    do {
+                        if opening { try await client.start() } else { try await client.resume() }
+                        started = true
+                        break
+                    } catch where Self.isForegroundBusy(error) {
+                        lastBusy = error
+                    }
+                }
+                guard started else { throw lastBusy ?? CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none) }
                 do { try AppStorage.protectDatabaseFiles(in: dataRoot) }
-                catch { try await client.close(); throw error }
+                catch BridgeError.unsafeStoragePath { try await client.close(); throw BridgeError.unsafeStoragePath }
+                catch { /* Non-security file protection noise must not tear down the opened client. */ }
                 state = .running
             case .background:
                 guard state != .failed else { throw BridgeError.lockStillHeld }

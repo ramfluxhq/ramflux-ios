@@ -3,6 +3,9 @@
 import Foundation
 import ImageIO
 import CoreGraphics
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// The one image loading pipeline: every bubble, viewer and (later) avatar image goes through it.
 ///
@@ -18,10 +21,25 @@ public final class ImagePipeline: @unchecked Sendable {
     public static let shared = ImagePipeline()
     public static let pixelCap = 100_000_000
     private let cache: NSCache<NSString, CachedImage>
+    private var memoryWarningObserver: (any NSObjectProtocol)?
     public init(memoryBudget: Int = 48 * 1_048_576) {
         let cache = NSCache<NSString, CachedImage>()
         cache.totalCostLimit = memoryBudget
         self.cache = cache
+        #if canImport(UIKit)
+        memoryWarningObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: nil
+        ) { [weak cache] _ in
+            cache?.removeAllObjects()
+        }
+        #endif
+    }
+    deinit {
+        if let observer = memoryWarningObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     /// A downsampled image of a stored file; `maxPixel` is the longest side in pixels.

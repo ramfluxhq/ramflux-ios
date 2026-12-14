@@ -55,6 +55,8 @@ public protocol ChatRepository: Sendable {
     /// Sends queued entries with their original keys; called when the chat appears or the
     /// account changes (for example after the connection returns).
     func flushOutbox(account: String, conversation: String) async -> [SendOutcome]
+    /// Flushes every conversation of `account` with queued outbox entries (resetting exhausted retry limits).
+    func flushPendingOutbox(account: String) async -> [SendOutcome]
     /// Puts a failed entry back into the queue with its original key and text, then flushes.
     func retryOutbox(account: String, conversation: String, operationID: String) async -> [SendOutcome]
     func discardOutbox(account: String, conversation: String, operationID: String) async -> Bool
@@ -148,6 +150,8 @@ public protocol ChatRepository: Sendable {
     func forward(account: String, text: String, attachments: [AttachmentRecord], to conversation: String, groupID: String?, operationID: String) async -> RepositoryResult<[SendOutcome]>
     func mediaUsage(account: String) async -> MediaUsage
     func observe(account: String) async -> RepositoryObservation
+    /// Conversation-scoped observation: ignores events belonging to other conversations or unrelated domains.
+    func observe(account: String, conversation: String) async -> RepositoryObservation
     /// Typing updates of peers in the conversation from `message.transient`; finishes at once
     /// when no transient source is connected.
     func typing(account: String, conversation: String) async -> AsyncStream<TypingEvent>
@@ -162,6 +166,10 @@ public protocol ChatRepository: Sendable {
 }
 public extension ChatRepository {
     func agentAuthors(account: String) async -> Set<String> { [] }
+    func flushPendingOutbox(account: String) async -> [SendOutcome] { [] }
+    func observe(account: String, conversation: String) async -> RepositoryObservation {
+        await observe(account: account)
+    }
     func historyErasures(account: String, conversation: String) async -> AsyncStream<HistoryEraseUpdate> { AsyncStream { $0.finish() } }
     func retryHistoryErase(account: String, conversation: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
     func notifyHistoryErased() async {}
@@ -892,9 +900,20 @@ public struct NativeChatRepository: ChatRepository {
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func notifyHistoryErased() async { await HistoryErasedNotification.post() }
+    public func flushPendingOutbox(account: String) async -> [SendOutcome] {
+        var admitted: [SendOutcome] = []
+        for conversation in await queue.pendingConversations(account) {
+            admitted += await flushOutbox(account: account, conversation: conversation)
+        }
+        return admitted
+    }
     public func observe(account: String) async -> RepositoryObservation {
         await ensureSendChangedFeed()
-        return await updates.observe(account: account)
+        return await updates.observe(account: account, filter: ObservationFilter(domains: [.messages, .conversations, .cards, .contacts, .avatars, .account]))
+    }
+    public func observe(account: String, conversation: String) async -> RepositoryObservation {
+        await ensureSendChangedFeed()
+        return await updates.observe(account: account, filter: ObservationFilter(domains: [.messages, .conversations, .cards, .contacts, .avatars, .account], conversationID: conversation))
     }
     public func typing(account: String, conversation: String) async -> AsyncStream<TypingEvent> {
         guard let transients else { return AsyncStream { $0.finish() } }

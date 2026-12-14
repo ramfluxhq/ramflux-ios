@@ -181,6 +181,48 @@ private let voice = CallMediaAvailability.available(CallMediaCapabilities(audio:
         #expect(!missedPosted.withLock { $0 })
         #expect(!provider.log.contains("ended:unanswered"))
     }
+    @Test func earlyCallKitAnswerOnWakePlaceholderWaitsForAdoptWakeAndAnswersRealCall() async {
+        let provider = ProviderFake()
+        let bridge = CallSystemBridge(provider: provider, availability: { voice }, display: { "Alice (\($0.peerID))" })
+        bridge.wakeAnswerTimeout = .seconds(5)
+        var asyncIntents: [CallSystemIntent] = []
+        bridge.onIntentAsync = { intent in
+            asyncIntents.append(intent)
+            return true
+        }
+        let wake = CallWakeHandler(bridge: bridge, timeout: .seconds(10))
+        #expect(await wake.ring())
+        guard let wakeUUID = provider.incomingCalls.first?.uuid else { Issue.record("Missing wake UUID"); return }
+
+        // User taps Answer on CallKit BEFORE Core delivers the real incomingRinging row.
+        let answerTask = Task { @MainActor in
+            await provider.onAsyncAction?(.answer(wakeUUID)) ?? false
+        }
+        await Task.yield()
+        #expect(asyncIntents.isEmpty)
+
+        // Core delivers the real incomingRinging row -> bridge adopts wakeUUID and fulfills Answer!
+        await bridge.update([call("real-early", .incomingRinging, seq: 1)])
+        let fulfilled = await answerTask.value
+        #expect(fulfilled == true)
+        #expect(bridge.uuid(for: "real-early") == wakeUUID)
+        #expect(asyncIntents == [.answer(callID: "real-early")])
+    }
+    @Test func earlyCallKitAnswerOnWakePlaceholderFailsCleanlyOnTimeout() async {
+        let provider = ProviderFake()
+        let bridge = CallSystemBridge(provider: provider, availability: { voice }, display: { $0.peerID })
+        bridge.wakeAnswerTimeout = .milliseconds(40)
+        var asyncIntents: [CallSystemIntent] = []
+        bridge.onIntentAsync = { intent in asyncIntents.append(intent); return true }
+        let wake = CallWakeHandler(bridge: bridge, timeout: .seconds(10))
+        #expect(await wake.ring())
+        guard let wakeUUID = provider.incomingCalls.first?.uuid else { Issue.record("Missing wake UUID"); return }
+
+        let fulfilled = await provider.onAsyncAction?(.answer(wakeUUID)) ?? true
+        #expect(fulfilled == false)
+        #expect(asyncIntents.isEmpty)
+        #expect(provider.log.contains("ended:failed"))
+    }
     @Test func callSystemServiceHandlesAnswerFailureStopResetAndContactDisplayName() async {
         actor ServiceRepoFake: CallsRepository {
             var rows: [CallRecord]

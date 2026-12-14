@@ -15,22 +15,49 @@ public enum PushRouteAnswer: Equatable, Sendable {
 /// Registers or clears this device's push route for an account (`device.push_route.set`).
 public protocol PushRouteRepository: Sendable {
     func register(account: String, token: String, routeTag: String, sandbox: Bool) async -> PushRouteAnswer
+    func registerVoip(account: String, token: String, routeTag: String, sandbox: Bool) async -> PushRouteAnswer
     func deregister(account: String) async -> PushRouteAnswer
+}
+
+public extension PushRouteRepository {
+    func registerVoip(account: String, token: String, routeTag: String, sandbox: Bool) async -> PushRouteAnswer { .failed }
 }
 
 public struct UnavailablePushRouteRepository: PushRouteRepository {
     public init() {}
     public func register(account: String, token: String, routeTag: String, sandbox: Bool) async -> PushRouteAnswer { .failed }
+    public func registerVoip(account: String, token: String, routeTag: String, sandbox: Bool) async -> PushRouteAnswer { .failed }
     public func deregister(account: String) async -> PushRouteAnswer { .failed }
 }
 
 struct NativePushRouteRepository: PushRouteRepository {
     private let gateway: ProxyGateway
-    init(client: RamfluxClient) { gateway = ProxyGateway(proxy: SDKProxy(client: client)) }
+    private let appID: String?
+    init(client: RamfluxClient, appID: String? = Bundle.main.bundleIdentifier) {
+        gateway = ProxyGateway(proxy: SDKProxy(client: client))
+        self.appID = appID.flatMap { $0.isEmpty ? nil : $0 }
+    }
     func register(account: String, token: String, routeTag: String, sandbox: Bool) async -> PushRouteAnswer {
-        let registration: JSONValue = .object(["provider": .string("apns"), "token": .string(token), "route_tag": .string(routeTag),
-                                               "environment": .string(sandbox ? "sandbox" : "production"), "capability": .string("alert")])
-        return await send(account: account, body: .object(["registration": registration]))
+        var fields: [String: JSONValue] = [
+            "provider": .string("apns"),
+            "token": .string(token),
+            "route_tag": .string(routeTag),
+            "environment": .string(sandbox ? "sandbox" : "production"),
+            "capability": .string("alert"),
+        ]
+        if let appID { fields["app"] = .string(appID) }
+        return await send(account: account, body: .object(["registration": .object(fields)]))
+    }
+    func registerVoip(account: String, token: String, routeTag: String, sandbox: Bool) async -> PushRouteAnswer {
+        var fields: [String: JSONValue] = [
+            "provider": .string("apns_voip"),
+            "token": .string(token),
+            "route_tag": .string(routeTag),
+            "environment": .string(sandbox ? "sandbox" : "production"),
+            "capability": .string("voip"),
+        ]
+        if let appID { fields["app"] = .string(appID) }
+        return await send(account: account, body: .object(["registration": .object(fields)]))
     }
     func deregister(account: String) async -> PushRouteAnswer { await send(account: account, body: .object(["registration": .null])) }
     private func send(account: String, body: JSONValue) async -> PushRouteAnswer {

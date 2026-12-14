@@ -11,7 +11,7 @@ public struct MlsGroupChatHost: View {
     let model: MlsGroupChatModel
     public init(model: MlsGroupChatModel) { self.model = model }
     public var body: some View {
-        ChatScreen(state: model.state, onAction: model.send)
+        ChatScreen(state: model.timelineState, draft: model.composerDraft, onAction: model.send)
             .id(ObjectIdentifier(model))
             .onAppear { model.send(.appeared) }
             .onDisappear { model.send(.disappeared) }

@@ -488,7 +488,7 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
         let (stream, continuation) = AsyncStream<MlsGroupEvent>.makeStream(bufferingPolicy: .bufferingNewest(64))
         guard let updates else { continuation.finish(); return stream }
         let pump = Task {
-            let hub = await updates.observe(account: account, eventFrames: true)
+            let hub = await updates.observe(account: account, filter: ObservationFilter(domains: [.mlsGroups, .account]), eventFrames: true)
             if let events = hub.events {
                 for await frame in events where frame.topic == NativeUpdateSource.groupEventTopic {
                     guard let body = try? JSONDecoder().decode(JSONValue.self, from: frame.body) else { continue }

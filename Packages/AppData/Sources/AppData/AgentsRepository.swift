@@ -125,7 +125,9 @@ public struct NativeAgentsRepository: AgentsRepository {
             return reply["stopped"]?.bool ?? true
         }
     }
-    public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
+    public func observe(account: String) async -> RepositoryObservation {
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.agents, .contacts, .account]))
+    }
     public func unavailable(_ capability: AgentUnavailable) -> AppFailure { .unavailableResource("agents.unavailable." + capability.rawValue) }
     private func read<Value: Sendable>(_ body: @Sendable () async throws -> Value) async -> RepositoryResult<Value> {
         do { return .success(try await body()) } catch { return .failure(AppFailure.map(error)) }

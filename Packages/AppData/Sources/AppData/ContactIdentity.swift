@@ -231,7 +231,7 @@ public struct NativeContactIdentityRepository: ContactIdentityRepository {
         let (stream, continuation) = AsyncStream<IdentityChange>.makeStream(bufferingPolicy: .bufferingNewest(16))
         let updates = updates, memory = memory
         let pump = Task {
-            let hub = await updates.observe(account: account, eventFrames: true)
+            let hub = await updates.observe(account: account, filter: .none, eventFrames: true)
             if let events = hub.events {
                 for await frame in events where frame.topic == NativeUpdateSource.identityChangedTopic {
                     guard let body = try? JSONDecoder().decode(JSONValue.self, from: frame.body), let change = ContactIdentityParsing.change(body, now: Int64(Date().timeIntervalSince1970)) else { continue }
@@ -245,7 +245,7 @@ public struct NativeContactIdentityRepository: ContactIdentityRepository {
         return stream
     }
     public func observe(account: String) async -> RepositoryObservation {
-        let hub = await updates.observe(account: account, eventFrames: true)
+        let hub = await updates.observe(account: account, filter: .none, eventFrames: true)
         let (stream, continuation) = AsyncStream<RepositoryUpdate>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let memory = memory
         let pump = Task {

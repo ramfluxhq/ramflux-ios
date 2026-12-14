@@ -10,7 +10,7 @@ public struct UpdateSourceChatTransients: ChatTransientSource {
     private let updates: NativeUpdateSource
     public init(updates: NativeUpdateSource) { self.updates = updates }
     public func transients(account: String) async -> AsyncStream<JSONValue> {
-        let observation = await updates.observe(account: account, transientFrames: true)
+        let observation = await updates.observe(account: account, filter: .none, transientFrames: true)
         guard let frames = observation.transient else { await observation.stop(); return AsyncStream { $0.finish() } }
         return AsyncStream(bufferingPolicy: .bufferingNewest(32)) { continuation in
             let task = Task {

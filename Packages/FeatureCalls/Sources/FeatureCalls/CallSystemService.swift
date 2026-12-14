@@ -24,6 +24,10 @@ import RFLocalization
     private var surfacedIncoming: Set<String> = []
     private let audio: CallAudioSession?
     public var onIncomingCall: ((String, CallRecord) -> Void)?
+    /// True while any call is ringing, connecting, active, or a PushKit wake placeholder is live.
+    public var hasActiveCall: Bool {
+        rows.values.contains { $0.phase != .ended } || bridge.hasActiveCall
+    }
     public init(repository: any CallsRepository, provider: any CallSystemProvider, audio: CallAudioSession? = nil,
                 peerNames: (any CallPeerNames)? = nil, display: @escaping (CallRecord) -> String = { CallDisplay.handle($0) }) {
         self.repository = repository; self.audio = audio; self.peerNames = peerNames

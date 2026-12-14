@@ -24,6 +24,8 @@ import AppData
     @ObservationIgnored private var generation: UInt64 = 0
     @ObservationIgnored private var window = ConversationsWindow()
     @ObservationIgnored private var locale = Locale.current
+    @ObservationIgnored private var fetchedPeers: Set<String> = []
+    @ObservationIgnored private var fetchedGroups: Set<String> = []
     public init(repository: any ConversationsRepository, identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), mlsGroups: (any MlsGroupRepository)? = nil, account: String, accountTitle: String = "", state: ConversationsState = ConversationsState(), emit: @escaping (ConversationsEvent) -> Void) {
         self.repository = repository
         self.identity = identity
@@ -51,7 +53,10 @@ import AppData
             } else {
                 reload(search: false)
             }
-        case .refresh: if observer == nil { startObserving() } else { reload(search: false) }
+        case .refresh:
+            fetchedPeers.removeAll()
+            fetchedGroups.removeAll()
+            if observer == nil { startObserving() } else { reload(search: false) }
         case .loadMore: loadMore()
         case .loadBefore: if window.evictedAbove, state.canLoadBefore, !state.loading, !state.loadingMore { reload(search: false) }
         case .localeChanged(let value): guard value.identifier != locale.identifier else { return }; locale = value; if !state.rows.isEmpty { reload(search: false) }
@@ -63,12 +68,16 @@ import AppData
             emit(.navigate(row.route))
         case .contacts, .newConversation, .addContact: emit(.navigate(.contacts))
         case .strangers: emit(.navigate(.strangers))
+        case .tabHidden:
+            presenters = max(0, presenters - 1)
+            EventDiagnostics.note("inbox tabHidden presenters=\(presenters)")
         case .disappeared:
             presenters = max(0, presenters - 1)
             EventDiagnostics.note("inbox disappeared presenters=\(presenters)")
             guard presenters == 0 else { return }
             observationID &+= 1; pendingRefresh = false
             generation &+= 1; work?.cancel(); avatarWork?.cancel(); observer?.cancel(); observer = nil
+            fetchedPeers.removeAll(); fetchedGroups.removeAll()
             window = ConversationsWindow()
             state = ConversationsState()
             state.accountID = account
@@ -135,38 +144,72 @@ import AppData
         loadPeerAvatars(for: next.rows)
     }
     private func loadPeerAvatars(for rows: [ConversationRecord]) {
-        let peers = Array(Set(rows.compactMap { $0.kind == "channel" ? nil : $0.peer }))
-        let groupIDs = Array(Set(rows.compactMap { $0.kind == "channel" ? $0.groupID : nil }))
-        guard !peers.isEmpty || (!groupIDs.isEmpty && mlsGroups != nil) else { return }
+        let allPeers = Set(rows.compactMap { $0.kind == "channel" ? nil : $0.peer })
+        let allGroups = Set(rows.compactMap { $0.kind == "channel" ? $0.groupID : nil })
+        let missingPeers = Array(allPeers.subtracting(fetchedPeers))
+        let missingGroups = mlsGroups == nil ? [] : Array(allGroups.subtracting(fetchedGroups))
+        // Prune avatars for peers/groups no longer present in the loaded window.
+        if !state.avatars.isEmpty {
+            let pruned = state.avatars.filter { allPeers.contains($0.key) }
+            if pruned.count != state.avatars.count { state.avatars = pruned }
+        }
+        if !state.groupAvatars.isEmpty {
+            let pruned = state.groupAvatars.filter { allGroups.contains($0.key) }
+            if pruned.count != state.groupAvatars.count { state.groupAvatars = pruned }
+        }
+        guard !missingPeers.isEmpty || !missingGroups.isEmpty else { return }
         let epoch = generation
         avatarWork?.cancel()
         avatarWork = Task { [weak self, avatars, mlsGroups, account] in
-            var loaded: [String: Data] = [:]
-            for peer in peers {
-                guard !Task.isCancelled else { return }
-                if case .success(let record) = await avatars.contactAvatar(account: account, contact: peer, includeBytes: true),
-                   record.hasAvatar, record.availability == .ready, let data = record.pngData {
-                    loaded[peer] = data
+            let loadedPeers = await withTaskGroup(of: (String, Data?).self, returning: [String: Data?].self) { group in
+                for peer in missingPeers {
+                    group.addTask {
+                        guard !Task.isCancelled else { return (peer, nil) }
+                        if case .success(let record) = await avatars.contactAvatar(account: account, contact: peer, includeBytes: true),
+                           record.hasAvatar, record.availability == .ready, let data = record.pngData {
+                            return (peer, data)
+                        }
+                        return (peer, nil)
+                    }
                 }
+                var results: [String: Data?] = [:]
+                for await (peer, data) in group { results[peer] = data }
+                return results
             }
-            var loadedGroups: [String: Data] = [:]
-            if let mlsGroups {
-                for groupID in groupIDs {
-                    guard !Task.isCancelled else { return }
-                    if case .success(let result) = await mlsGroups.avatarGet(account: account, groupID: groupID),
-                       let path = result.path, !path.isEmpty {
-                        let data: Data? = await Task.detached(priority: .utility) {
-                            try? Data(contentsOf: URL(fileURLWithPath: path))
-                        }.value
-                        if let data, !data.isEmpty {
-                            loadedGroups[groupID] = data
+            var loadedGroups: [String: Data?] = [:]
+            if let mlsGroups, !missingGroups.isEmpty {
+                loadedGroups = await withTaskGroup(of: (String, Data?).self, returning: [String: Data?].self) { group in
+                    for groupID in missingGroups {
+                        group.addTask {
+                            guard !Task.isCancelled else { return (groupID, nil) }
+                            if case .success(let result) = await mlsGroups.avatarGet(account: account, groupID: groupID),
+                               let path = result.path, !path.isEmpty {
+                                let data: Data? = await Task.detached(priority: .utility) {
+                                    try? Data(contentsOf: URL(fileURLWithPath: path))
+                                }.value
+                                if let data, !data.isEmpty { return (groupID, data) }
+                            }
+                            return (groupID, nil)
                         }
                     }
+                    var results: [String: Data?] = [:]
+                    for await (groupID, data) in group { results[groupID] = data }
+                    return results
                 }
             }
             guard !Task.isCancelled, let self, self.generation == epoch else { return }
-            self.state.avatars = loaded
-            self.state.groupAvatars = loadedGroups
+            var mergedAvatars = self.state.avatars
+            for (peer, data) in loadedPeers {
+                self.fetchedPeers.insert(peer)
+                if let data { mergedAvatars[peer] = data } else { mergedAvatars.removeValue(forKey: peer) }
+            }
+            var mergedGroups = self.state.groupAvatars
+            for (groupID, data) in loadedGroups {
+                self.fetchedGroups.insert(groupID)
+                if let data { mergedGroups[groupID] = data } else { mergedGroups.removeValue(forKey: groupID) }
+            }
+            if mergedAvatars != self.state.avatars { self.state.avatars = mergedAvatars }
+            if mergedGroups != self.state.groupAvatars { self.state.groupAvatars = mergedGroups }
         }
     }
     public func joinObservation() async { await observer?.value }

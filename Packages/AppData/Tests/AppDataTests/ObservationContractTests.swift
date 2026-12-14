@@ -186,7 +186,7 @@ private func waitFor(_ condition: @Sendable () -> Bool) async {
         await first.stop(); await second.stop()
     }
     @Test func theCloseBackoffIsBoundedAndTheEndingsAreToldApart() {
-        #expect((1...8).map { NativeUpdateSource.closeBackoff(attempt: $0) } == [250, 500, 1_000, 2_000, 4_000, 4_000, 4_000, 4_000].map { Duration.milliseconds($0) })
+        #expect((1...10).map { NativeUpdateSource.closeBackoff(attempt: $0) } == [250, 500, 1_000, 2_000, 4_000, 8_000, 15_000, 30_000, 30_000, 30_000].map { Duration.milliseconds($0) })
         #expect(NativeUpdateSource.ending(nil) == .closed)
         #expect(NativeUpdateSource.ending(BridgeError.closed) == .closed)
         #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.closed.rawValue)) == .closed)
@@ -238,17 +238,109 @@ private func waitFor(_ condition: @Sendable () -> Bool) async {
         #expect(await updates.next() == .invalidated)
         await observation.stop()
     }
-    @Test func repeatedResyncWithoutDeliveryFailsEveryObserver() async {
+    @Test func repeatedResyncUsesNonFatalCappedBackoffAndRecoversOnNetworkReset() async {
         let factory = QueueFactory()
-        let transport = ProxyTransport(onSubscribe: { _ in let queue = factory.make(); queue.push([.object(["kind": .string("lagged")])]); return queue }) { _ in .object([:]) }
-        let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+        let attempts = Mutex<[Int]>([])
+        let failCount = Mutex(8)
+        let transport = ProxyTransport(onSubscribe: { _ in
+            let queue = factory.make()
+            let shouldLag = failCount.withLock { left -> Bool in
+                guard left > 0 else { return false }
+                left -= 1
+                return true
+            }
+            if shouldLag { queue.push([.object(["kind": .string("lagged")])]) }
+            return queue
+        }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport), backoff: { attempt in
+            attempts.withLock { $0.append(attempt) }
+            return .milliseconds(5)
+        })
         let observation = await source.observe(account: "A")
-        var last: RepositoryUpdate?
-        for await update in observation.stream { last = update }
-        #expect(last == .failed(AppFailure.map(BridgeError.resyncRequired)))
-        #expect(factory.count == NativeUpdateSource.resyncLimit + 1)
-        #expect(await source.observerCount == 0)
+        var updates = observation.stream.makeAsyncIterator()
+        #expect(await updates.next() == .invalidated)
+
+        // Survives 8 consecutive resyncs (past the old fatal limit of 4) without failing observers.
+        await waitFor { factory.count == 9 }
+        #expect(await source.observerCount == 1)
+        #expect(attempts.withLock { $0 } == Array(1...8))
+
+        // After recovery, normal events still deliver.
+        factory.last?.push([changed])
+        #expect(await updates.next() == .invalidated)
+
+        // Network recovery cancels a long backoff sleep and reconnects immediately.
+        let slowFactory = QueueFactory()
+        let slowTransport = ProxyTransport(onSubscribe: { _ in slowFactory.make() }) { _ in .object([:]) }
+        let slowSource = NativeUpdateSource(client: RamfluxClient(transport: slowTransport), backoff: { _ in .seconds(30) })
+        let slowObs = await slowSource.observe(account: "A")
+        var slowIter = slowObs.stream.makeAsyncIterator()
+        #expect(await slowIter.next() == .invalidated)
+        slowFactory.last?.closeNatively()
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(slowFactory.count == 1)
+        await slowSource.networkRecovered()
+        await waitFor { slowFactory.count == 2 }
+        #expect(await slowIter.next() == .invalidated)
+
         await observation.stop()
+        await slowObs.stop()
+    }
+
+    @Test func topicScopedRoutingIsolatesMessagesCallsAndConversationsWhileResyncWakesAll() async {
+        let factory = QueueFactory()
+        let transport = ProxyTransport(onSubscribe: { _ in factory.make() }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport))
+
+        let callsObs = await source.observe(account: "A", filter: ObservationFilter(domains: [.calls, .account]))
+        let convsObs = await source.observe(account: "A", filter: ObservationFilter(domains: [.conversations, .messages, .contacts, .mlsGroups, .avatars, .account]))
+        let chatAObs = await source.observe(account: "A", filter: ObservationFilter(domains: [.messages, .conversations, .account], conversationID: "chat-A"))
+        let chatBObs = await source.observe(account: "A", filter: ObservationFilter(domains: [.messages, .conversations, .account], conversationID: "chat-B"))
+
+        let callHits = Mutex(0), convHits = Mutex(0), chatAHits = Mutex(0), chatBHits = Mutex(0)
+        let t1 = Task { for await u in callsObs.stream where u == .invalidated { callHits.withLock { $0 += 1 } } }
+        let t2 = Task { for await u in convsObs.stream where u == .invalidated { convHits.withLock { $0 += 1 } } }
+        let t3 = Task { for await u in chatAObs.stream where u == .invalidated { chatAHits.withLock { $0 += 1 } } }
+        let t4 = Task { for await u in chatBObs.stream where u == .invalidated { chatBHits.withLock { $0 += 1 } } }
+        defer { [t1, t2, t3, t4].forEach { $0.cancel() } }
+
+        // Initial open wakes everyone once.
+        await waitFor {
+            callHits.withLock { $0 } == 1 && convHits.withLock { $0 } == 1
+                && chatAHits.withLock { $0 } == 1 && chatBHits.withLock { $0 } == 1
+        }
+
+        // 1. Incoming message in chat-A wakes Conversations and chat-A ONLY (NOT calls, NOT chat-B).
+        factory.last?.push([.object([
+            "kind": .string("event"),
+            "method": .string("message.received"),
+            "body": .object(["conversation_id": .string("chat-A")]),
+        ])])
+        await waitFor { convHits.withLock { $0 } == 2 && chatAHits.withLock { $0 } == 2 }
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(callHits.withLock { $0 } == 1)
+        #expect(chatBHits.withLock { $0 } == 1)
+
+        // 2. call.changed wakes Calls ONLY (NOT Conversations, NOT chat-A, NOT chat-B).
+        factory.last?.push([.object([
+            "kind": .string("event"),
+            "method": .string("call.changed"),
+            "body": .object(["call_id": .string("c1")]),
+        ])])
+        await waitFor { callHits.withLock { $0 } == 2 }
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(convHits.withLock { $0 } == 2)
+        #expect(chatAHits.withLock { $0 } == 2)
+        #expect(chatBHits.withLock { $0 } == 1)
+
+        // 3. Resync wakes ALL observers.
+        factory.last?.push([.object(["kind": .string("lagged")])])
+        await waitFor {
+            callHits.withLock { $0 } == 3 && convHits.withLock { $0 } == 3
+                && chatAHits.withLock { $0 } == 3 && chatBHits.withLock { $0 } == 2
+        }
+
+        await callsObs.stop(); await convsObs.stop(); await chatAObs.stop(); await chatBObs.stop()
     }
     @Test func cancelledConsumerIsRemovedWithoutStop() async {
         let factory = QueueFactory()

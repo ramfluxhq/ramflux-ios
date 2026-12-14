@@ -24,6 +24,25 @@ import Push
         // A refused report (Do Not Disturb, a block list, a system that cannot show the call) still ends as missed.
         let accepted = await bridge.reportWake(call)
         if accepted { PushLog.call.notice("push.call.reported") } else { PushLog.call.notice("push.call.refused") }
+        armMissedTimer()
+        return accepted
+    }
+    /// Synchronously reports a PushKit incoming call placeholder before `didReceiveIncomingPushWith`
+    /// returns (required by iOS 13+ PushKit), then invokes `completion` once CallKit acknowledges it.
+    public func ringSync(completion: @escaping @MainActor (Bool) -> Void) {
+        let call = CallSystemCall(uuid: UUID(), callID: "wake", handle: FeatureCallsStrings.text("calls.wake.caller"), video: false)
+        bridge.reportWakeSync(call) { [weak self] accepted in
+            if accepted { PushLog.call.notice("push.call.reported") } else { PushLog.call.notice("push.call.refused") }
+            self?.armMissedTimer()
+            completion(accepted)
+        }
+    }
+    /// Reports an ephemeral incoming call and immediately ends it for invalid/unknown VoIP pushes so
+    /// iOS 13+ never terminates the app for violating PushKit's mandatory CallKit reporting rule.
+    public func reportInvalidPushSync(completion: @escaping @MainActor () -> Void) {
+        bridge.reportInvalidWakeAndEnd(handle: FeatureCallsStrings.text("calls.wake.caller"), completion: completion)
+    }
+    private func armMissedTimer() {
         timer?.cancel()
         timer = Task { [weak self, timeout, missed] in
             try? await Task.sleep(for: timeout)
@@ -33,6 +52,5 @@ import Push
             await missed()
             self.timer = nil
         }
-        return accepted
     }
 }

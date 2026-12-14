@@ -396,6 +396,10 @@ public final class NativeCallMediaEngine: CallMediaEngine {
         .available(CallMediaCapabilities(audio: true, video: true, cameraSwitch: true, speakerRoute: true))
     }
 
+    public func hasActiveSession() async -> Bool {
+        await controller.hasActiveSession()
+    }
+
     public func open(account: String, call: CallRecord) async -> RepositoryResult<Void> {
         await controller.open(account: account, call: call)
     }
@@ -837,6 +841,10 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             }
         }
 
+        func hasActiveSession() -> Bool {
+            active != nil
+        }
+
         private func startWatchingMediaEvents(stream: AsyncStream<JSONValue>, account: String) {
             mediaWatch?.cancel()
             mediaWatch = Task { [weak self] in
@@ -849,7 +857,7 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             }
             resyncWatch?.cancel()
             resyncWatch = Task { [weak self, updates] in
-                let observation = await updates.observe(account: account)
+                let observation = await updates.observe(account: account, filter: ObservationFilter(domains: [.calls]))
                 var skippedInitial = false
                 for await update in observation.stream {
                     guard !Task.isCancelled, let self else { break }

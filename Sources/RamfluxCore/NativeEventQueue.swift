@@ -10,8 +10,12 @@ private let eventTrace = Logger(subsystem: "org.ramflux.ios", category: "events"
 #endif
 
 final class NativeEventQueue: EventQueue {
+    /// Adaptive idle poll backoff in microseconds (1ms -> 5ms -> 20ms -> 50ms), resetting
+    /// immediately to 1ms whenever an event arrives.
+    static let idlePollBackoffMicroseconds: [useconds_t] = [1_000, 5_000, 20_000, 50_000]
     let initialSnapshot: JSONValue
     private let cancelled = Mutex(false)
+    private let idleStep = Mutex(0)
     private let core: NativeCore
     private let operation: NativeOperation
     private let identity: EventIdentity
@@ -23,6 +27,7 @@ final class NativeEventQueue: EventQueue {
         var events: UnsafeMutablePointer<RamfluxBuffer>?
         let code = ramflux_v2_event_poll(operation.client, &events)
         if code == 0 || code == 27 {
+            idleStep.withLock { $0 = 0 }
             let frame = try JSONValue.decode(NativeBuffers.take(events))
             #if DEBUG
             // Method and match flags only, never the body (see EventDiagnostics in AppData).
@@ -34,7 +39,15 @@ final class NativeEventQueue: EventQueue {
             return [frame]
         }
         if let events { rf_buffer_wipe_free(events) }
-        if code == 24 { usleep(10_000); return [] }
+        if code == 24 {
+            let delay = idleStep.withLock { step -> useconds_t in
+                let delay = Self.idlePollBackoffMicroseconds[min(step, Self.idlePollBackoffMicroseconds.count - 1)]
+                if step + 1 < Self.idlePollBackoffMicroseconds.count { step += 1 }
+                return delay
+            }
+            usleep(delay)
+            return []
+        }
         if code == 27 { throw BridgeError.resyncRequired }
         throw CoreFailure(code: code, effect: .unknown)
     }

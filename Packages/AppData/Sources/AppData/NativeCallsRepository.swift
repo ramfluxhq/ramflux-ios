@@ -122,7 +122,9 @@ public struct NativeCallsRepository: CallsRepository {
     public func mediaEvents() -> AsyncStream<CallMediaEvent> { engine.events() }
     @MainActor public func attachVideo(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) { engine.attach(surface, slot: slot, callID: callID) }
     /// The shared fan-out: its filter names `call.changed` explicitly (never `*`).
-    public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
+    public func observe(account: String) async -> RepositoryObservation {
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.calls, .account]))
+    }
     static func record(_ row: JSONValue) throws -> CallRecord {
         let phase = CallPhase(rawValue: try ProxyGateway.text(row, "state")) ?? .unknown
         let direction = CallDirection(rawValue: try ProxyGateway.text(row, "direction")) ?? .unknown

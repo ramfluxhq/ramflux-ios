@@ -269,6 +269,7 @@ public final class NativeCore: CoreTransport {
             #if os(iOS)
             _ = try AppStorage.prepare(groupContainer: dataRoot.deletingLastPathComponent())
             #endif
+            PushCentreDefaults.installIfUnset()
             code = configuration.withUnsafeBytes { bytes in
                 if let custody { var table = custody.table(); return ramflux_v2_client_open_with_custody(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &table, &handle) }
                 return ramflux_v2_client_open(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &handle)

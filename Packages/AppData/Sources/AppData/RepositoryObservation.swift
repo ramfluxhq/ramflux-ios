@@ -4,6 +4,87 @@ import Foundation
 import RamfluxCore
 import Synchronization
 public enum RepositoryUpdate: Equatable, Sendable { case invalidated, failed(AppFailure) }
+
+/// Logical event domains routed by `NativeUpdateSource` so an update in one subsystem
+/// (e.g., an incoming chat message) does not wake unrelated observers (e.g., CallKit / call history).
+public enum ObservationDomain: Hashable, CaseIterable, Sendable {
+    case conversations
+    case messages
+    case calls
+    case contacts
+    case mlsGroups
+    case avatars
+    case agents
+    case tasks
+    case cards
+    case backup
+    case account
+}
+
+/// Topic-scoped signal classified from an incoming SDK event frame.
+public enum UpdateSignal: Equatable, Sendable {
+    case conversations(conversationID: String?)
+    case messages(conversationID: String?)
+    case calls
+    case contacts
+    case mlsGroups
+    case avatars
+    case agents
+    case tasks
+    case cards
+    case backup
+    case account
+    case resyncAll
+}
+
+/// Subscription interest registered by an observer on `NativeUpdateSource`.
+public struct ObservationFilter: Equatable, Sendable {
+    public let domains: Set<ObservationDomain>
+    /// Optional conversation scope for `.messages` and `.conversations` signals.
+    /// When set, frames carrying a different `conversation_id` do not wake this observer.
+    public let conversationID: String?
+
+    public static let all = ObservationFilter(domains: Set(ObservationDomain.allCases))
+    public static let none = ObservationFilter(domains: [])
+
+    public init(domains: Set<ObservationDomain>, conversationID: String? = nil) {
+        self.domains = domains
+        self.conversationID = conversationID
+    }
+
+    public func matches(_ signal: UpdateSignal) -> Bool {
+        switch signal {
+        case .resyncAll:
+            return !domains.isEmpty
+        case .messages(let target):
+            guard domains.contains(.messages) || domains.contains(.conversations) else { return false }
+            if let conversationID, let target, conversationID != target { return false }
+            return true
+        case .conversations(let target):
+            guard domains.contains(.conversations) || domains.contains(.messages) else { return false }
+            if let conversationID, let target, conversationID != target { return false }
+            return true
+        case .calls:
+            return domains.contains(.calls)
+        case .contacts:
+            return domains.contains(.contacts) || domains.contains(.conversations)
+        case .mlsGroups:
+            return domains.contains(.mlsGroups) || domains.contains(.conversations)
+        case .avatars:
+            return domains.contains(.avatars) || domains.contains(.conversations) || domains.contains(.contacts)
+        case .agents:
+            return domains.contains(.agents)
+        case .tasks:
+            return domains.contains(.tasks)
+        case .cards:
+            return domains.contains(.cards)
+        case .backup:
+            return domains.contains(.backup)
+        case .account:
+            return domains.contains(.account)
+        }
+    }
+}
 /// A live `message.transient` frame (for example a typing indicator), delivered only to observers that
 /// asked for transient frames. `body` is the frame body as JSON bytes; transient frames are never replayed.
 public struct TransientFrame: Equatable, Sendable {
@@ -140,19 +221,23 @@ public actor NativeUpdateSource {
     static let payloadTopics: Set<String> = [identityChangedTopic, devicesChangedTopic, welcomeStateTopic, groupEventTopic]
     /// The only topic the SDK accepts on a subscription without an account.
     static let backupJobTopic = "account.backup.job.changed"
-    /// Consecutive resubscriptions without a delivered event before the hub reports a failure.
-    static let resyncLimit = 4
-    /// Consecutive reopens after the SDK closed the subscription before the hub reports a failure. A subscription
-    /// that delivered an event, or stayed open for `closeQuietPeriod`, starts the count again.
-    static let closeLimit = 6
     static let closeQuietPeriod: Duration = .seconds(30)
-    /// The wait before reopen `attempt` (1-based) after the SDK closed the subscription: 250 ms doubling, at most 4 s.
+    /// Capped exponential backoff schedule in milliseconds (250ms -> 500ms -> 1s -> 2s -> 4s -> 8s -> 15s -> 30s).
+    public static let backoffScheduleMilliseconds: [Int] = [250, 500, 1_000, 2_000, 4_000, 8_000, 15_000, 30_000]
+    /// Wait before reconnect `attempt` (1-based) after a resync or non-terminal close.
+    public static func reconnectBackoff(attempt: Int) -> Duration {
+        let index = min(max(attempt - 1, 0), backoffScheduleMilliseconds.count - 1)
+        return .milliseconds(backoffScheduleMilliseconds[index])
+    }
+    /// Alias retained for callers and tests inspecting close backoff.
     static func closeBackoff(attempt: Int) -> Duration {
-        .milliseconds(min(250 << min(max(attempt - 1, 0), 4), 4_000))
+        reconnectBackoff(attempt: attempt)
     }
     private let client: RamfluxClient
+    private let backoff: @Sendable (Int) -> Duration
     private var scope: Scope?
     private var observers: [UUID: AsyncStream<RepositoryUpdate>.Continuation] = [:]
+    private var observerFilters: [UUID: ObservationFilter] = [:]
     private var transients: [UUID: AsyncStream<TransientFrame>.Continuation] = [:]
     private var eventSinks: [UUID: AsyncStream<EventFrame>.Continuation] = [:]
     /// Readers of transfer snapshots. They do not keep the subscription open and outlive scope changes.
@@ -167,6 +252,8 @@ public actor NativeUpdateSource {
     private var sendChangedReaders: [UUID: AsyncStream<(account: String?, event: SendChangedEvent)>.Continuation] = [:]
     private var subscription: EventSubscription?
     private var pump: Task<Void, Never>?
+    private var reconnectTask: Task<Void, Never>?
+    private var reconnectGeneration: UInt64 = 0
     private var epoch: UInt64 = 0
     private var resyncs = 0
     private var closes = 0
@@ -183,20 +270,45 @@ public actor NativeUpdateSource {
     private var terminated: Termination?
     /// Readers of terminal closes; each receives the id of the account to show locked.
     private var terminationReaders: [UUID: AsyncStream<String>.Continuation] = [:]
-    public init(client: RamfluxClient) { self.client = client }
+    public init(client: RamfluxClient, backoff: @escaping @Sendable (Int) -> Duration = NativeUpdateSource.reconnectBackoff(attempt:)) {
+        self.client = client
+        self.backoff = backoff
+    }
     /// Closes the native subscription before the SDK suspends; observers are kept.
     public func suspendForBackground() async {
         await serialized { hub in await hub.pause() }
     }
-    /// Reopens the subscription after the SDK resumed.
+    /// Reopens the subscription after the SDK resumed and resets reconnect backoff.
     public func resumeAfterBackground() async {
         await serialized { hub in await hub.unpause() }
     }
-    private func pause() async { suspended = true; resyncs = 0; closes = 0; await close(finishing: false) }
+    /// Resets reconnect backoff and opens the subscription immediately if it was waiting in backoff.
+    public func networkRecovered() async {
+        await serialized { hub in await hub.resetBackoffAndReconnect() }
+    }
+    private func cancelReconnect() {
+        reconnectGeneration &+= 1
+        reconnectTask?.cancel()
+        reconnectTask = nil
+    }
+    private func pause() async {
+        suspended = true
+        resyncs = 0; closes = 0
+        cancelReconnect()
+        await close(finishing: false)
+    }
     private func unpause() async {
-        guard suspended else { return }
-        suspended = false
+        resyncs = 0; closes = 0
+        cancelReconnect()
+        if suspended { suspended = false }
         if subscription == nil, detached == 0 { await open() }
+    }
+    private func resetBackoffAndReconnect() async {
+        resyncs = 0; closes = 0
+        cancelReconnect()
+        if !suspended, detached == 0, subscription == nil, scope != nil, !observers.isEmpty, terminated?.scope != scope {
+            await open()
+        }
     }
     /// Runs `body` while this client's subscription is not attended for an account other than `account`
     /// (nil: for any account). Core refuses app-lock calls for another account on an attended connection, so the
@@ -312,24 +424,28 @@ public actor NativeUpdateSource {
     private func reopenAfterUnlock(_ account: String) async {
         guard let held = terminated, held.account == nil || held.account == account else { return }
         terminated = nil
+        resyncs = 0; closes = 0
+        cancelReconnect()
         EventDiagnostics.note("subscription termination cleared by unlock")
         if subscription == nil, detached == 0, !suspended, scope != nil, !observers.isEmpty { await open() }
     }
-    /// Registers an observer. With `transientFrames`, the observation also carries the live
-    /// `message.transient` frames of the account (bounded to the newest 32).
-    public func observe(account: String, transientFrames: Bool = false, eventFrames: Bool = false) async -> RepositoryObservation {
-        await observe(scope: .account(account), transientFrames: transientFrames, eventFrames: eventFrames)
+    /// Registers an observer with an optional topic-scoped filter (defaults to `.all`).
+    /// With `transientFrames`, the observation also carries the live `message.transient` frames of the account.
+    public func observe(account: String, filter: ObservationFilter = .all, transientFrames: Bool = false, eventFrames: Bool = false) async -> RepositoryObservation {
+        await observe(scope: .account(account), filter: filter, transientFrames: transientFrames, eventFrames: eventFrames)
     }
     /// Registers an observer of backup and restore job changes while no account is open (restoring onto a
     /// new install). It ends any account observers, like observing another account does.
-    public func observeBackupJobs() async -> RepositoryObservation { await observe(scope: .backupJobs, transientFrames: false, eventFrames: false) }
-    private func observe(scope: Scope, transientFrames: Bool, eventFrames: Bool) async -> RepositoryObservation {
+    public func observeBackupJobs() async -> RepositoryObservation {
+        await observe(scope: .backupJobs, filter: ObservationFilter(domains: [.backup]), transientFrames: false, eventFrames: false)
+    }
+    private func observe(scope: Scope, filter: ObservationFilter, transientFrames: Bool, eventFrames: Bool) async -> RepositoryObservation {
         let id = UUID()
         let pair = AsyncStream<RepositoryUpdate>.makeStream(bufferingPolicy: .bufferingNewest(1))
         pair.continuation.onTermination = { [weak self] _ in Task { await self?.remove(id) } }
         let frames = transientFrames ? AsyncStream<TransientFrame>.makeStream(bufferingPolicy: .bufferingNewest(32)) : nil
         let payloads = eventFrames ? AsyncStream<EventFrame>.makeStream(bufferingPolicy: .bufferingNewest(32)) : nil
-        await serialized { hub in await hub.join(id: id, scope: scope, continuation: pair.continuation, transient: frames?.continuation, events: payloads?.continuation) }
+        await serialized { hub in await hub.join(id: id, scope: scope, filter: filter, continuation: pair.continuation, transient: frames?.continuation, events: payloads?.continuation) }
         return RepositoryObservation(stream: pair.stream, transient: frames?.stream, events: payloads?.stream, onStop: { [weak self] in await self?.remove(id) })
     }
     private func remove(_ id: UUID) async {
@@ -341,18 +457,24 @@ public actor NativeUpdateSource {
         let next = Task { await previous?.value; await work(self) }
         tail = next; await next.value
     }
-    private func join(id: UUID, scope: Scope, continuation: AsyncStream<RepositoryUpdate>.Continuation, transient: AsyncStream<TransientFrame>.Continuation?, events: AsyncStream<EventFrame>.Continuation?) async {
-        if self.scope != scope { await close(finishing: true); self.scope = scope }
-        observers[id] = continuation; transients[id] = transient; eventSinks[id] = events
-        if subscription == nil { await open() } else { continuation.yield(.invalidated) }
+    private func join(id: UUID, scope: Scope, filter: ObservationFilter, continuation: AsyncStream<RepositoryUpdate>.Continuation, transient: AsyncStream<TransientFrame>.Continuation?, events: AsyncStream<EventFrame>.Continuation?) async {
+        if self.scope != scope { cancelReconnect(); await close(finishing: true); self.scope = scope }
+        observers[id] = continuation; observerFilters[id] = filter; transients[id] = transient; eventSinks[id] = events
+        if subscription == nil {
+            if reconnectTask == nil { await open() }
+        } else if filter.matches(.resyncAll) {
+            continuation.yield(.invalidated)
+        }
     }
     private func leave(id: UUID) async {
         guard let continuation = observers.removeValue(forKey: id) else { return }
+        observerFilters[id] = nil
         continuation.finish(); transients.removeValue(forKey: id)?.finish(); eventSinks.removeValue(forKey: id)?.finish()
-        if observers.isEmpty { await close(finishing: false); scope = nil }
+        if observers.isEmpty { cancelReconnect(); await close(finishing: false); scope = nil }
     }
     private func open() async {
         guard !suspended, detached == 0, let scope, !observers.isEmpty, terminated?.scope != scope else { return }
+        cancelReconnect()
         do {
             try await client.resetEvents()
             let filter = try SubscriptionFilter(accountID: scope.accountID, topics: scope.topics, attendedFrontend: true)
@@ -366,15 +488,62 @@ public actor NativeUpdateSource {
                     await self?.ended(epoch: current, failure: nil)
                 } catch { await self?.ended(epoch: current, failure: error) }
             }
-            broadcast(.invalidated)
-        } catch { fail(AppFailure.map(error)) }
+            broadcastSignal(.resyncAll)
+        } catch {
+            if Self.ending(error) != .failed {
+                closes += 1
+                scheduleReconnect(wait: backoff(closes))
+            } else {
+                fail(AppFailure.map(error))
+            }
+        }
     }
     private func close(finishing: Bool) async {
         epoch &+= 1
         let stopping = subscription, joining = pump
         subscription = nil; pump = nil
         stopping?.cancel(); await stopping?.stop(); await joining?.value
-        if finishing { for continuation in observers.values { continuation.finish() }; observers.removeAll(); finishTransients(); resyncs = 0; closes = 0 }
+        if finishing {
+            for continuation in observers.values { continuation.finish() }
+            observers.removeAll(); observerFilters.removeAll(); finishTransients(); resyncs = 0; closes = 0
+        }
+    }
+    /// Classifies an incoming event frame into a topic-scoped signal so unrelated observers are not woken.
+    public static func classify(_ frame: JSONValue) -> UpdateSignal {
+        let topic = frame["method"]?.string ?? frame["topic"]?.string ?? ""
+        let conversationID = extractConversationID(frame)
+        switch topic {
+        case "message.received", "message.changed", "message.updated", sendChangedTopic:
+            return .messages(conversationID: conversationID)
+        case "conversation.changed", devicesChangedTopic, welcomeStateTopic:
+            return .conversations(conversationID: conversationID)
+        case "call.changed", callMediaChangedTopic:
+            return .calls
+        case "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", identityChangedTopic:
+            return .contacts
+        case groupEventTopic:
+            return .mlsGroups
+        case profileAvatarChangedTopic:
+            return .avatars
+        case "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict":
+            return .cards
+        case "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied":
+            return .tasks
+        case backupJobTopic:
+            return .backup
+        case "account.state":
+            return .account
+        case "account.session.changed", "account.app_lock.changed", "stream.lagged":
+            return .resyncAll
+        default:
+            return .resyncAll
+        }
+    }
+    private static func extractConversationID(_ frame: JSONValue) -> String? {
+        if let id = frame["body"]?["conversation_id"]?.string, !id.isEmpty { return id }
+        if let id = frame["body"]?["message"]?["conversation_id"]?.string, !id.isEmpty { return id }
+        if let id = frame["conversation_id"]?.string, !id.isEmpty { return id }
+        return nil
     }
     private func delivered(_ frame: JSONValue, epoch current: UInt64) {
         guard current == epoch else { return }
@@ -397,23 +566,24 @@ public actor NativeUpdateSource {
             if let body = frame["body"], case .object = body, let event = SendChangedEvent.parse(body) {
                 let account = frame["account_id"]?.string ?? scope?.accountID
                 for continuation in sendChangedReaders.values { continuation.yield((account, event)) }
-                if event.deliveryState == .submitted { broadcast(.invalidated) }
+                if event.deliveryState == .submitted {
+                    broadcastSignal(.messages(conversationID: event.conversationID))
+                }
             }
             return
         }
         if topic == Self.profileAvatarChangedTopic {
             if let body = frame["body"], case .object = body { for continuation in avatarReaders.values { continuation.yield(body) } }
-            broadcast(.invalidated); return
+            broadcastSignal(.avatars); return
         }
         if let topic, Self.payloadTopics.contains(topic) {
-            // The payload goes only to observers that asked; every observer still reloads like for any other topic.
             if !eventSinks.isEmpty, let body = frame["body"], let bytes = try? JSONEncoder().encode(body), bytes.count <= 65_536 {
                 let value = EventFrame(topic: topic, body: bytes)
                 for continuation in eventSinks.values { continuation.yield(value) }
             }
-            broadcast(.invalidated); return
+            broadcastSignal(Self.classify(frame)); return
         }
-        guard topic == Self.transientTopic else { broadcast(.invalidated); return }
+        guard topic == Self.transientTopic else { broadcastSignal(Self.classify(frame)); return }
         guard !transients.isEmpty, let body = frame["body"], let bytes = try? JSONEncoder().encode(body), bytes.count <= 65_536 else { return }
         let value = TransientFrame(topic: Self.transientTopic, body: bytes)
         for continuation in transients.values { continuation.yield(value) }
@@ -427,51 +597,79 @@ public actor NativeUpdateSource {
         EventDiagnostics.note("subscription ended epoch=\(current) failure=\(failure.map { String(describing: type(of: $0)) } ?? "none")")
         if let ended = failure as? SubscriptionTerminated, let scope {
             // Terminal: no automatic resubscription. Observers stay registered and reload once the unlock reopens it.
+            cancelReconnect()
             await close(finishing: false)
             resyncs = 0; closes = 0
             terminated = Termination(scope: scope, account: ended.account ?? scope.accountID)
             if let account = ended.account ?? scope.accountID { for reader in terminationReaders.values { reader.yield(account) } }
             return
         }
+        // A subscription that stayed open for a while before ending resets the backoff streak.
+        if let openedAt, ContinuousClock.now - openedAt >= Self.closeQuietPeriod { resyncs = 0; closes = 0 }
         let wait: Duration
-        // A subscription that stayed open for a while before the SDK closed it starts the count again.
-        if let openedAt, ContinuousClock.now - openedAt >= Self.closeQuietPeriod { closes = 0 }
         switch Self.ending(failure) {
-        case .resync where resyncs < Self.resyncLimit:
-            resyncs += 1; wait = .milliseconds(25 * resyncs)
-        case .closed where closes < Self.closeLimit:
-            closes += 1; wait = Self.closeBackoff(attempt: closes)
+        case .resync:
+            resyncs += 1
+            wait = backoff(resyncs)
+            EventDiagnostics.note("subscription resync required; reopening attempt=\(resyncs)")
+        case .closed:
+            closes += 1
+            wait = backoff(closes)
             EventDiagnostics.note("subscription closed by the SDK; reopening from the head attempt=\(closes)")
-        default:
+        case .failed:
+            cancelReconnect()
             await close(finishing: false)
             if let failure { fail(AppFailure.map(failure)) } else { finishAll() }
             return
         }
         await close(finishing: false)
-        try? await Task.sleep(for: wait)
-        // A pause, a lease or a scope change that ran during the wait owns the subscription now.
+        guard !suspended, detached == 0, scope != nil, !observers.isEmpty else { return }
+        scheduleReconnect(wait: wait)
+    }
+    private func scheduleReconnect(wait: Duration) {
+        reconnectGeneration &+= 1
+        let generation = reconnectGeneration
+        reconnectTask?.cancel()
+        reconnectTask = Task { [weak self] in
+            do { try await Task.sleep(for: wait) } catch { return }
+            guard !Task.isCancelled, let self else { return }
+            await self.serialized { hub in await hub.finishReconnect(generation: generation) }
+        }
+    }
+    private func finishReconnect(generation: UInt64) async {
+        guard reconnectGeneration == generation else { return }
+        reconnectTask = nil
         guard subscription == nil, !suspended, detached == 0 else { return }
         await open()
     }
     /// How a subscription ended that nobody asked to stop.
     enum Ending: Equatable { case resync, closed, failed }
     /// Resync (overflow, lag, credit exhaustion, and a lag notice with reason `backlog_overflow`) and a close by the SDK
-    /// (`closed`, or an end without an error) both reopen from the head; anything else is a failure.
+    /// (`closed`, or an end without an error) both reopen from the head with capped exponential backoff; anything else is a failure.
     static func ending(_ failure: (any Error)?) -> Ending {
         guard let failure else { return .closed }
         if (failure as? BridgeError) == .resyncRequired || (failure as? CoreFailure)?.code == .resyncRequired { return .resync }
         if (failure as? BridgeError) == .closed || (failure as? CoreFailure)?.code == .closed { return .closed }
         return .failed
     }
+    private func broadcastSignal(_ signal: UpdateSignal) {
+        for (id, continuation) in observers {
+            let filter = observerFilters[id] ?? .all
+            if filter.matches(signal) {
+                continuation.yield(.invalidated)
+            }
+        }
+    }
     private func broadcast(_ update: RepositoryUpdate) { for continuation in observers.values { continuation.yield(update) } }
     private func fail(_ failure: AppFailure) { broadcast(.failed(failure)); finishAll() }
     private func finishAll() {
+        cancelReconnect()
         for continuation in observers.values { continuation.finish() }
-        observers.removeAll(); finishTransients(); scope = nil; resyncs = 0; closes = 0
+        observers.removeAll(); observerFilters.removeAll(); finishTransients(); scope = nil; resyncs = 0; closes = 0
     }
     private func finishTransients() {
         for continuation in transients.values { continuation.finish() }; transients.removeAll()
         for continuation in eventSinks.values { continuation.finish() }; eventSinks.removeAll()
     }
-    deinit { subscription?.cancel(); pump?.cancel() }
+    deinit { reconnectTask?.cancel(); subscription?.cancel(); pump?.cancel() }
 }

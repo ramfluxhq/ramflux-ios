@@ -1,8 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
+import Observation
 import AppData
 import FeatureCards
+
+/// Isolated observable holder for composer draft text so typing in `ChatScreen` only invalidates
+/// the composer subview and never re-evaluates `ChatTimeline` or the header `KitAvatar`.
+@Observable @MainActor public final class ChatComposerDraft {
+    public var text: String
+    public init(text: String = "") { self.text = text }
+}
+
+/// Isolated observable holder for live typing indicators so peer typing transients never
+/// invalidate `ChatTimeline` or `KitChatHeader`.
+@Observable @MainActor public final class ChatTypingIndicator {
+    public var peerTyping: Bool
+    public var activeAgentTurn: String?
+    public var stoppingAgentTurn: Bool
+    public init(peerTyping: Bool = false, activeAgentTurn: String? = nil, stoppingAgentTurn: Bool = false) {
+        self.peerTyping = peerTyping
+        self.activeAgentTurn = activeAgentTurn
+        self.stoppingAgentTurn = stoppingAgentTurn
+    }
+}
 public enum ComposerIntent: Equatable, Sendable {
     case reply(messageID: String, preview: String)
     case edit(messageID: String, previousDraft: String)

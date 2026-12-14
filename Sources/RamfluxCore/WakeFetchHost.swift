@@ -28,6 +28,7 @@ public enum WakeFetchHost {
         }
     }
     private static func run(configuration: Data, custody: HostCustodyProvider) throws -> CoreWakeFetchOutcome {
+        PushCentreDefaults.installIfUnset()
         var table = custody.table()
         var pointer: UnsafeMutablePointer<RamfluxBuffer>?
         let code = configuration.withUnsafeBytes { bytes in

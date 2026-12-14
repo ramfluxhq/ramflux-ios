@@ -35,6 +35,9 @@ public enum CallSystemEffect: Equatable, Sendable {
     var onAsyncAction: ((CallSystemAction) async -> Bool)? { get set }
     /// False when the system refuses the call (for example Do Not Disturb or a blocked handle).
     func reportIncoming(_ call: CallSystemCall) async -> Bool
+    /// Synchronously begins reporting an incoming call to the system call UI (required on iOS 13+
+    /// inside PushKit's `didReceiveIncomingPushWith` before the delegate method returns).
+    func reportIncomingSync(_ call: CallSystemCall, completion: @escaping @MainActor (Bool) -> Void)
     func updateCall(_ call: CallSystemCall)
     func startOutgoing(_ call: CallSystemCall) async -> Bool
     func reportConnecting(_ uuid: UUID)
@@ -43,6 +46,15 @@ public enum CallSystemEffect: Equatable, Sendable {
     func requestAnswer(_ uuid: UUID) async -> Bool
     func requestEnd(_ uuid: UUID) async -> Bool
     func requestMute(_ uuid: UUID, muted: Bool) async -> Bool
+}
+
+public extension CallSystemProvider {
+    func reportIncomingSync(_ call: CallSystemCall, completion: @escaping @MainActor (Bool) -> Void) {
+        Task { @MainActor in
+            let accepted = await self.reportIncoming(call)
+            completion(accepted)
+        }
+    }
 }
 
 public enum CallSystemMapping {
@@ -95,8 +107,14 @@ public enum CallSystemIntent: Equatable, Sendable {
     private var endedHere: Set<String> = []
     public var onIntent: ((CallSystemIntent) -> Void)?
     public var onIntentAsync: ((CallSystemIntent) async -> Bool)?
-    /// The placeholder call reported for a call wake before the call itself is known. It cannot be answered yet.
+    /// The placeholder call reported for a call wake before the call itself is known.
     private var wakeCall: UUID?
+    /// Set when the user taps Answer in CallKit while `wakeCall` is still awaiting Core's real `incomingRinging` row.
+    private var pendingWakeAnswer: UUID?
+    private var pendingWakeAnswerWaiters: [CheckedContinuation<String?, Never>] = []
+    private var wakeAnswerTimeoutTask: Task<Void, Never>?
+    /// Maximum time to hold an early CallKit Answer on a wake placeholder awaiting Core's real `incomingRinging` row.
+    public var wakeAnswerTimeout: Duration = .seconds(12)
     /// The user declined the placeholder in the system UI.
     public var onWakeDeclined: (() -> Void)?
     /// A real incoming call adopted the active wake placeholder UUID (cancels wake timeout).
@@ -107,6 +125,7 @@ public enum CallSystemIntent: Equatable, Sendable {
         provider.onAsyncAction = { [weak self] action in await self?.handleAsync(action) ?? false }
     }
     public var enabled: Bool { availability().capabilities?.audio == true }
+    public var hasActiveCall: Bool { !uuids.isEmpty || wakeCall != nil }
     public func uuid(for callID: String) -> UUID? { uuids[callID] }
     private func isVideo(_ row: CallRecord) -> Bool { row.videoOffered || row.videoNegotiated }
     private func dispatchIntent(_ intent: CallSystemIntent) {
@@ -180,6 +199,19 @@ public enum CallSystemIntent: Equatable, Sendable {
                         provider.updateCall(CallSystemCall(uuid: wakeUUID, callID: row.id, handle: display(row), video: isVideo(row)))
                         onWakeAdopted?()
                         reported.append(.reportIncoming)
+                        if pendingWakeAnswer == wakeUUID {
+                            pendingWakeAnswer = nil
+                            wakeAnswerTimeoutTask?.cancel()
+                            wakeAnswerTimeoutTask = nil
+                            if !pendingWakeAnswerWaiters.isEmpty {
+                                let waiters = pendingWakeAnswerWaiters
+                                pendingWakeAnswerWaiters = []
+                                for waiter in waiters { waiter.resume(returning: row.id) }
+                            } else if enabled {
+                                answeredViaCallKit.insert(row.id)
+                                dispatchIntent(.answer(callID: row.id))
+                            }
+                        }
                     } else {
                         let uuid = UUID()
                         uuids[row.id] = uuid
@@ -263,16 +295,78 @@ public enum CallSystemIntent: Equatable, Sendable {
         guard wakeCall == nil else { return false }
         wakeCall = call.uuid
         if await provider.reportIncoming(call) { return true }
-        wakeCall = nil; return false
+        wakeCall = nil; cancelPendingWakeAnswer(); return false
+    }
+    /// Synchronously reports a PushKit wake placeholder to CallKit so iOS 13+ PushKit rules are met.
+    public func reportWakeSync(_ call: CallSystemCall, completion: @escaping @MainActor (Bool) -> Void) {
+        guard wakeCall == nil else {
+            reportInvalidWakeAndEnd { completion(false) }
+            return
+        }
+        wakeCall = call.uuid
+        provider.reportIncomingSync(call) { [weak self] accepted in
+            if !accepted, let self, self.wakeCall == call.uuid {
+                self.wakeCall = nil
+                self.cancelPendingWakeAnswer()
+            }
+            completion(accepted)
+        }
+    }
+    /// Reports an ephemeral incoming call and immediately ends it. Required by iOS 13+ PushKit
+    /// whenever a VoIP push arrives with an invalid, unknown, or duplicate payload.
+    public func reportInvalidWakeAndEnd(handle: String = "", completion: @escaping @MainActor () -> Void) {
+        let ephemeral = CallSystemCall(uuid: UUID(), callID: "wake-invalid", handle: handle, video: false)
+        provider.reportIncomingSync(ephemeral) { [weak self] _ in
+            self?.provider.reportEnded(ephemeral.uuid, reason: .failed)
+            completion()
+        }
     }
     /// Ends the placeholder, if any.
     public func endWake(reason: CallSystemEndReason) {
+        cancelPendingWakeAnswer()
         guard let uuid = wakeCall else { return }
         wakeCall = nil; provider.reportEnded(uuid, reason: reason)
     }
+    private func cancelPendingWakeAnswer() {
+        pendingWakeAnswer = nil
+        wakeAnswerTimeoutTask?.cancel()
+        wakeAnswerTimeoutTask = nil
+        if !pendingWakeAnswerWaiters.isEmpty {
+            let waiters = pendingWakeAnswerWaiters
+            pendingWakeAnswerWaiters = []
+            for waiter in waiters { waiter.resume(returning: nil) }
+        }
+    }
+    private func awaitWakeAdoption(uuid: UUID) async -> String? {
+        guard wakeCall == uuid else { return uuids.first { $0.value == uuid }?.key }
+        pendingWakeAnswer = uuid
+        let timeout = wakeAnswerTimeout
+        wakeAnswerTimeoutTask?.cancel()
+        wakeAnswerTimeoutTask = Task { @MainActor [weak self] in
+            do { try await Task.sleep(for: timeout) } catch { return }
+            guard !Task.isCancelled, let self, self.pendingWakeAnswer == uuid else { return }
+            self.cancelPendingWakeAnswer()
+        }
+        return await withCheckedContinuation { continuation in
+            guard wakeCall == uuid else {
+                continuation.resume(returning: uuids.first { $0.value == uuid }?.key)
+                return
+            }
+            pendingWakeAnswerWaiters.append(continuation)
+        }
+    }
     func handle(_ action: CallSystemAction) -> Bool {
-        if case .end(let uuid) = action, uuid == wakeCall { wakeCall = nil; onWakeDeclined?(); return true }
-        if case .answer(let uuid) = action, uuid == wakeCall { return false }
+        if case .end(let uuid) = action, uuid == wakeCall {
+            wakeCall = nil
+            cancelPendingWakeAnswer()
+            onWakeDeclined?()
+            return true
+        }
+        if case .answer(let uuid) = action, uuid == wakeCall {
+            guard enabled else { return false }
+            pendingWakeAnswer = uuid
+            return true
+        }
         func call(_ uuid: UUID) -> String? { uuids.first { $0.value == uuid }?.key }
         switch action {
         case .answer(let uuid):
@@ -296,6 +390,8 @@ public enum CallSystemIntent: Equatable, Sendable {
         case .audioActivated: dispatchIntent(.audio(active: true)); return true
         case .audioDeactivated: dispatchIntent(.audio(active: false)); return true
         case .reset:
+            cancelPendingWakeAnswer()
+            wakeCall = nil
             for id in uuids.keys { dispatchIntent(.end(callID: id)) }
             pendingStarts.values.forEach { $0.cancel() }
             phases = [:]; uuids = [:]; pendingStarts = [:]
@@ -304,8 +400,24 @@ public enum CallSystemIntent: Equatable, Sendable {
         }
     }
     func handleAsync(_ action: CallSystemAction) async -> Bool {
-        if case .end(let uuid) = action, uuid == wakeCall { wakeCall = nil; onWakeDeclined?(); return true }
-        if case .answer(let uuid) = action, uuid == wakeCall { return false }
+        if case .end(let uuid) = action, uuid == wakeCall {
+            wakeCall = nil
+            cancelPendingWakeAnswer()
+            onWakeDeclined?()
+            return true
+        }
+        if case .answer(let uuid) = action, uuid == wakeCall {
+            guard enabled else { return false }
+            guard let adoptedID = await awaitWakeAdoption(uuid: uuid),
+                  enabled, uuids[adoptedID] == uuid else {
+                if wakeCall == uuid { endWake(reason: .failed) }
+                return false
+            }
+            if answeredInApp.contains(adoptedID) { return true }
+            answeredViaCallKit.insert(adoptedID)
+            if let onIntentAsync { return await onIntentAsync(.answer(callID: adoptedID)) }
+            onIntent?(.answer(callID: adoptedID)); return true
+        }
         func call(_ uuid: UUID) -> String? { uuids.first { $0.value == uuid }?.key }
         switch action {
         case .answer(let uuid):

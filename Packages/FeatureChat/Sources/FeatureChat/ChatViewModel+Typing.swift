@@ -20,30 +20,33 @@ extension ChatViewModel {
 
     func stopTyping() {
         typingTask?.cancel(); typingTask = nil; typingExpiry?.cancel(); typingExpiry = nil
-        typingPeers = [:]; state.peerTyping = false; state.activeAgentTurn = nil; state.stoppingAgentTurn = false
+        typingPeers = [:]
+        if typingIndicator.peerTyping { typingIndicator.peerTyping = false }
+        if typingIndicator.activeAgentTurn != nil { typingIndicator.activeAgentTurn = nil }
+        if typingIndicator.stoppingAgentTurn { typingIndicator.stoppingAgentTurn = false }
     }
 
     func stopActiveAgentTurn() {
-        guard let agentID = state.activeAgentTurn, !state.stoppingAgentTurn else { return }
-        state.stoppingAgentTurn = true
+        guard let agentID = typingIndicator.activeAgentTurn, !typingIndicator.stoppingAgentTurn else { return }
+        typingIndicator.stoppingAgentTurn = true
         let current = epoch
         let task = Task { [weak self, agents, account, conversation] in
             let result = await agents.stopTurn(account: account, agentAccountID: agentID, conversation: conversation, turnID: nil)
             guard let self, self.epoch == current, !Task.isCancelled else { return }
-            self.state.stoppingAgentTurn = false
+            self.typingIndicator.stoppingAgentTurn = false
             switch result {
             case .success:
                 self.typingPeers[agentID] = nil
                 self.refreshTyping()
             case .failure(let failure):
-                self.state.failure = failure
+                self.timelineState.failure = failure
             }
         }
         sideTasks.append(task)
     }
 
     private func apply(_ event: TypingEvent) {
-        let own = Set(state.messages.lazy.filter { $0.isOwn == true }.compactMap(\.authorAnchor))
+        let own = Set(timelineState.messages.lazy.filter { $0.isOwn == true }.compactMap(\.authorAnchor))
         guard !own.contains(event.author) else { return }
         let nowSeconds = Int64(now().timeIntervalSince1970)
         if event.active && event.expiresAt > nowSeconds { typingPeers[event.author] = min(event.expiresAt, nowSeconds + Self.typingCap) } else { typingPeers[event.author] = nil }
@@ -54,15 +57,18 @@ extension ChatViewModel {
     private func refreshTyping() {
         let nowSeconds = Int64(now().timeIntervalSince1970)
         typingPeers = typingPeers.filter { $0.value > nowSeconds }
-        state.peerTyping = !typingPeers.isEmpty
-        if let typingAgent = typingPeers.keys.sorted().first(where: { state.agentAuthors.contains($0) }) {
-            state.activeAgentTurn = typingAgent
-        } else if state.peerIsAgent && !typingPeers.isEmpty {
-            state.activeAgentTurn = typingPeers.keys.sorted().first ?? peerContact
+        let nextPeerTyping = !typingPeers.isEmpty
+        if typingIndicator.peerTyping != nextPeerTyping { typingIndicator.peerTyping = nextPeerTyping }
+        let nextAgentTurn: String?
+        if let typingAgent = typingPeers.keys.sorted().first(where: { timelineState.agentAuthors.contains($0) }) {
+            nextAgentTurn = typingAgent
+        } else if timelineState.peerIsAgent && !typingPeers.isEmpty {
+            nextAgentTurn = typingPeers.keys.sorted().first ?? peerContact
         } else {
-            state.activeAgentTurn = nil
-            state.stoppingAgentTurn = false
+            nextAgentTurn = nil
         }
+        if typingIndicator.activeAgentTurn != nextAgentTurn { typingIndicator.activeAgentTurn = nextAgentTurn }
+        if nextAgentTurn == nil && typingIndicator.stoppingAgentTurn { typingIndicator.stoppingAgentTurn = false }
         typingExpiry?.cancel(); typingExpiry = nil
         guard let next = typingPeers.values.min() else { return }
         let current = epoch

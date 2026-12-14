@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
+import Foundation
 import Testing
 import AppData
 @testable import FeatureConversations
@@ -78,5 +79,58 @@ private actor DirectoryFake: ConversationsRepository {
         #expect(model.state.rows.first(where: { $0.id == "thread" })?.unreadCount == 0)
         model.send(.disappeared); model.send(.disappeared)
         #expect(!model.isObserving)
+    }
+    @Test func tabHiddenPreservesCachedRowsAndAvatarsWhileDisappearedClearsThem() async {
+        actor CountingAvatarRepo: AvatarRepository {
+            var fetches = 0
+            func ownAvatar(account: String, includeBytes: Bool) async -> RepositoryResult<OwnAvatarRecord> { .failure(.unsupported) }
+            func setOwnAvatar(account: String, imageData: Data, expectedRevision: AvatarRevision?, operationID: String) async -> RepositoryResult<OwnAvatarRecord> { .failure(.unsupported) }
+            func removeOwnAvatar(account: String, expectedRevision: AvatarRevision, operationID: String) async -> RepositoryResult<OwnAvatarRecord> { .failure(.unsupported) }
+            func contactAvatar(account: String, contact: String, includeBytes: Bool) async -> RepositoryResult<ContactAvatarRecord> {
+                fetches += 1
+                return .success(ContactAvatarRecord(contact: contact, revision: AvatarRevision(writerEpoch: "1", seq: "1"), hasAvatar: true, availability: .ready, pngData: Data([0x89, 0x50, 0x4e, 0x47])))
+            }
+            func observe(account: String) async -> RepositoryObservation { RepositoryObservation(stream: AsyncStream { $0.finish() }) }
+        }
+        actor PeerDirectoryFake: ConversationsRepository {
+            func page(account: String, cursor: String?, limit: Int) -> RepositoryResult<ConversationPage> {
+                .success(ConversationPage(rows: [
+                    ConversationRecord(id: "dm-1", title: "Alice", preview: "Hi", peer: "peer-alice"),
+                    ConversationRecord(id: "dm-2", title: "Bob", preview: "Yo", peer: "peer-bob"),
+                ], nextCursor: nil))
+            }
+            func pendingRequests(account: String) -> RepositoryResult<UInt> { .success(0) }
+            func search(account: String, query: String) -> RepositoryResult<[ConversationRecord]> { .success([]) }
+            func observe(account: String) -> RepositoryObservation {
+                let pair = AsyncStream<RepositoryUpdate>.makeStream(bufferingPolicy: .bufferingNewest(1))
+                return RepositoryObservation(stream: pair.stream, onStop: { pair.continuation.finish() })
+            }
+        }
+        let avatars = CountingAvatarRepo()
+        let model = ConversationsViewModel(repository: PeerDirectoryFake(), avatars: avatars, account: "a", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        for _ in 0..<50 where model.state.avatars.count < 2 { try? await Task.sleep(for: .milliseconds(5)) }
+        #expect(model.state.rows.count == 2)
+        #expect(model.state.avatars.count == 2)
+        let initialFetches = await avatars.fetches
+        #expect(initialFetches == 2)
+
+        // Switching tabs sends .tabHidden: rows, avatars, and observer remain warm with zero skeleton flash.
+        model.send(.tabHidden)
+        #expect(model.isObserving)
+        #expect(model.state.rows.count == 2)
+        #expect(model.state.avatars.count == 2)
+
+        // Switching back to Messages sends .appeared: already-fetched peer avatars are not re-fetched.
+        model.send(.appeared); await model.settle()
+        try? await Task.sleep(for: .milliseconds(20))
+        #expect(model.state.rows.count == 2)
+        #expect(await avatars.fetches == initialFetches)
+
+        // Account lock / switch sends .disappeared: clears rows and avatars cleanly.
+        model.send(.disappeared)
+        #expect(!model.isObserving)
+        #expect(model.state.rows.isEmpty)
+        #expect(model.state.avatars.isEmpty)
     }
 }

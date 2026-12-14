@@ -23,10 +23,25 @@ public actor NativeSessionRepository: SessionRepository {
     /// own header (`lockedName`), and the name read here (or seen while the account was open) titles its lock page.
     /// A name is dropped with the account.
     private let names: AccountNameMemory
-    public init(client: RamfluxClient, dataRoot: URL, updates: NativeUpdateSource? = nil, cards: CardSessionRegistry? = nil) {
-        self.client = client; self.updates = updates; self.cards = cards; proxy = SDKProxy(client: client); lifecycle = PhoneLifecycle(client: client, dataRoot: dataRoot)
+    private let defaultActiveCallCheck: (@Sendable () async -> Bool)?
+    private var activeCallCheck: (@Sendable () async -> Bool)?
+    public init(client: RamfluxClient, dataRoot: URL, updates: NativeUpdateSource? = nil, cards: CardSessionRegistry? = nil,
+                hasActiveCall: (@Sendable () async -> Bool)? = nil) {
+        self.client = client; self.updates = updates; self.cards = cards; self.defaultActiveCallCheck = hasActiveCall
+        proxy = SDKProxy(client: client); lifecycle = PhoneLifecycle(client: client, dataRoot: dataRoot)
         appLock = AppLockService(gateway: ProxyGateway(proxy: proxy), stream: updates)
         names = AccountNameMemory()
+    }
+    public func setActiveCallCheck(_ check: @escaping @Sendable () async -> Bool) async {
+        activeCallCheck = check
+    }
+    public func networkRecovered() async {
+        await updates?.networkRecovered()
+    }
+    private func hasLiveCall() async -> Bool {
+        if let activeCallCheck, await activeCallCheck() { return true }
+        if let defaultActiveCallCheck, await defaultActiveCallCheck() { return true }
+        return false
     }
     /// Queues the suspend of every card session without waiting for it: the card operations in flight finish first, and
     /// the caller (background, lock) is not held up by them.
@@ -298,6 +313,11 @@ public actor NativeSessionRepository: SessionRepository {
                 catch { EventDiagnostics.failed("app lock lifecycle at background", error) }
             }
         }
+        // Active/ringing call guard: skip `otherAccounts(.background)`, `updates.suspendForBackground()`,
+        // and `lifecycle.background()` completely so live call events never suffer a 3.75s blackout.
+        if await hasLiveCall() {
+            return .success(())
+        }
         // The other open accounts too: the SDK suspend arms them as well, but a suspend refused as busy (a live call) does not.
         if epoch == revision { await otherAccounts(.background, in: current.accounts, except: current.activeAccountID) }
         guard epoch == revision else { return .failure(.busy) }
@@ -306,6 +326,10 @@ public actor NativeSessionRepository: SessionRepository {
         await awaitCardSuspend(bound: .milliseconds(1500))
         // A newer activation or selection may have started during the wait: it owns the session now.
         guard epoch == revision else { return .failure(.busy) }
+        // Re-check right before suspending updates in case a call arrived during card suspend.
+        if await hasLiveCall() {
+            return .success(())
+        }
         await updates?.suspendForBackground()
         let outcome: RepositoryResult<Void>
         do { try await lifecycle.background(); outcome = .success(()) }

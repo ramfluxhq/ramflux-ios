@@ -163,7 +163,9 @@ public struct NativeContactsRepository: ContactsRepository {
         catch { return .failure(AppFailure.map(error)) }
         }
     }
-    public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
+    public func observe(account: String) async -> RepositoryObservation {
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.contacts, .avatars, .account]))
+    }
     public func ownCard(account: String) async -> RepositoryResult<ContactCardExport> {
         do {
             let body = try await gateway.call(.contactCardExport, account: account)

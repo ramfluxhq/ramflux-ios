@@ -545,7 +545,7 @@ public final class NativeAvatarRepository: AvatarRepository {
     }
 
     public func observe(account: String) async -> RepositoryObservation {
-        await updates.observe(account: account)
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.avatars, .contacts, .account]))
     }
 
     static func parseOwn(_ body: JSONValue) throws -> OwnAvatarRecord {

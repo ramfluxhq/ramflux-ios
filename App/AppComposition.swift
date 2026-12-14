@@ -496,9 +496,13 @@ import Push
     /// Local message notifications while the app is not active (see docs/permissions.md).
     @ObservationIgnored lazy var notifier = MessageNotifier(conversations: repositories.conversations, center: NativeMessageNotificationCenter())
     @ObservationIgnored private var notificationDelegate: MessageNotificationDelegate?
+    #if canImport(PushKit) && os(iOS)
+    @ObservationIgnored private var voipPushController: VoipPushController?
+    #endif
+    @ObservationIgnored private var networkTask: Task<Void, Never>?
     /// The Settings delivery page for the active account.
     @ObservationIgnored private(set) lazy var delivery = DeliveryCoordinator(repository: repositories.delivery, account: { [weak self] in self?.shell.viewModel.state.session.activeAccountID })
-    /// Registers the unlocked account's push route (Debug builds: the raw token, to the developer's own node).
+    /// Registers the unlocked account's APNs and PushKit VoIP push routes in both Debug and Release.
     @ObservationIgnored lazy var routeRegistrar = RouteRegistrar(repository: repositories.pushRoutes, registry: RouteRegistry(), store: DeliveryLocalStore())
     /// The in-app banner on screen, if any. It lives in memory only: never logged, restored or donated.
     var banner: InAppBanner?
@@ -576,6 +580,7 @@ import Push
         // After unlock: queued sends resume with their operation ids, and the system call UI follows the account.
         chatLifecycle.unlock(account: account, chat: repositories.chat)
         callService.start(account: account)
+        UIApplication.shared.registerForRemoteNotifications()
         Task { [routeRegistrar] in await routeRegistrar.register(account: account) }
     }
     /// The app lock was engaged and has not been released yet.
@@ -615,8 +620,38 @@ import Push
         }
         return service
     }()
-    /// Call wakes that must ring (PushKit later, the debug injector now) report a placeholder to the system call UI.
+    /// Call wakes that must ring (PushKit and the debug injector) report a placeholder to the system call UI.
     @ObservationIgnored private(set) lazy var callWakeHandler = CallWakeHandler(bridge: callService.bridge)
+    /// Handles a PushKit VoIP incoming push synchronously on the main actor. Always reports an
+    /// incoming call to CallKit before invoking `completion()` to satisfy iOS 13+ PushKit rules.
+    func handleVoipPush(_ payload: WakePayload, completion: @escaping @MainActor () -> Void) {
+        guard payload.wakeClass == .call, let routeTag = payload.routeTag else {
+            PushLog.call.notice("push.voip.invalid")
+            callWakeHandler.reportInvalidPushSync(completion: completion)
+            return
+        }
+        callWakeHandler.ringSync { _ in
+            completion()
+        }
+        Task { [weak self] in
+            await self?.wakeSessionForIncomingCall(routeTag: routeTag)
+        }
+    }
+    /// Wakes a suspended or cold-launched session so Core reconnects and delivers the real
+    /// `incomingRinging` row that adopts the PushKit CallKit placeholder.
+    private func wakeSessionForIncomingCall(routeTag: String) async {
+        let sessionState = shell.viewModel.state.session
+        if sessionState.phase != .ready {
+            _ = await repositories.session.activate()
+        } else {
+            await repositories.session.networkRecovered()
+        }
+        if let account = unlockedAccount ?? RouteRegistry()?.account(for: routeTag),
+           shell.viewModel.state.session.activeAccountID == account,
+           !shell.viewModel.state.appLocked {
+            callService.start(account: account)
+        }
+    }
     /// A remote notification delivered to the app process (clears, debug wakes). Returns what the system is told.
     func handleRemoteWake(_ userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
         #if RAMFLUX_DEBUG_WAKE
@@ -648,12 +683,33 @@ import Push
     /// unlocked, so a send the suspension interrupted (it completes as suspended and stays queued) is
     /// flushed again with its operation id once the session is back.
     func returnedToForeground() {
-        Task { [weak self, chat = repositories.chat] in
+        Task { [weak self, chat = repositories.chat, routeRegistrar] in
             await self?.shell.viewModel.settle()
             guard let self, let account = self.unlockedAccount else { return }
             self.chatLifecycle.unlock(account: account, chat: chat)
             await self.mlsSession(account: account).refreshAll()
+            await routeRegistrar.register(account: account)
         }
+    }
+    private func startNetworkMonitoring() {
+        NetworkReachability.shared.start()
+        networkTask?.cancel()
+        networkTask = Task { [weak self] in
+            for await event in NetworkReachability.shared.events() {
+                guard !Task.isCancelled, let self else { break }
+                if case .online = event {
+                    await self.handleNetworkRecovered()
+                }
+            }
+        }
+    }
+    private func handleNetworkRecovered() async {
+        await repositories.session.networkRecovered()
+        guard let account = unlockedAccount, !shell.viewModel.state.appLocked else { return }
+        _ = await repositories.chat.flushPendingOutbox(account: account)
+        await mlsSession(account: account).refreshAll()
+        currentChat?.3.send(.refresh)
+        await routeRegistrar.register(account: account)
     }
     /// Account-scoped stores react before the SDK locks or removes the account.
     private func registerLifecycle() {
@@ -664,6 +720,7 @@ import Push
                 await self?.clearMlsSession(account, forget: false)
                 await chatLifecycle.seal(account: account, chat: chat).value
                 ImagePipeline.shared.purge()
+                KitAvatarCache.shared.purge()
             case .willAppLock:
                 // "Lock now" engages the app lock: every account open in the chat is sealed.
                 await MainActor.run { self?.accountLocked() }
@@ -671,23 +728,32 @@ import Push
                 for account in accounts { await self?.clearMlsSession(account, forget: false) }
                 await chatLifecycle.seal(chat: chat).value
                 ImagePipeline.shared.purge()
+                KitAvatarCache.shared.purge()
             case .willLeave(let account):
                 await self?.routeRegistrar.deregister(account: account)
             case .willPurgeMedia(let account):
                 await MainActor.run { self?.accountLocked() }
                 await chat.purgeMedia(account: account)
                 ImagePipeline.shared.purge()
+                KitAvatarCache.shared.purge()
             case .willRemove(let account):
                 await MainActor.run { self?.accountLocked() }
                 self?.repositories.credentials.deleteBiometricUnlockCode(accountID: account)
                 await self?.clearMlsSession(account, forget: true)
                 await chat.purgeAccount(account: account)
                 ImagePipeline.shared.purge()
+                KitAvatarCache.shared.purge()
             }
         }
     }
     private func openNotification(_ token: String) {
         guard let account = notifier.account(for: token) else { return }
+        shell.send(.selectTab(.messages))
+        shell.send(.openWhenReady(nil, account: account))
+    }
+    private func openRemoteNotification(routeTag: String) {
+        guard let account = RouteRegistry()?.account(for: routeTag) else { return }
+        shell.send(.selectTab(.messages))
         shell.send(.openWhenReady(nil, account: account))
     }
     func startPreferences() {
@@ -696,17 +762,31 @@ import Push
             let mode = await preferences.appearance(); guard !Task.isCancelled else { return }; self?.appearance = mode
         }
     }
-    deinit { preferenceTask?.cancel() }
+    deinit { preferenceTask?.cancel(); networkTask?.cancel() }
     convenience init() { self.init(repositories: AppDataFactory.repositories(), installsSystemHooks: true) }
     /// `installsSystemHooks` false builds the composition without taking over the process-wide hooks (notification
     /// delegate and categories, remote wakes, push token changes, the window covers), for a composition that is not the app's.
     init(repositories: AppRepositories, installsSystemHooks: Bool) { _ = DesignFonts.registered; self.repositories = repositories; shell = AppShellCoordinator(repository: repositories.session)
         registerLifecycle()
+        Task { [weak self, session = repositories.session] in
+            await session.setActiveCallCheck { [weak self] in
+                await MainActor.run { self?.callService.hasActiveCall ?? false }
+            }
+        }
         guard installsSystemHooks else { return }
-        let delegate = MessageNotificationDelegate { [weak self] token in self?.openNotification(token) }
+        let delegate = MessageNotificationDelegate(
+            open: { [weak self] token in self?.openNotification(token) },
+            openRouteTag: { [weak self] tag in self?.openRemoteNotification(routeTag: tag) }
+        )
         notificationDelegate = delegate; UNUserNotificationCenter.current().delegate = delegate
         UNUserNotificationCenter.current().setNotificationCategories(MessageNotificationSlot.categories())
         AppDelegate.remoteWake = { [weak self] userInfo in await self?.handleRemoteWake(userInfo) ?? .noData }
+        #if canImport(PushKit) && os(iOS)
+        voipPushController = VoipPushController { [weak self] payload, completion in
+            guard let self else { completion(); return }
+            self.handleVoipPush(payload, completion: completion)
+        }
+        #endif
         #if RAMFLUX_DEBUG_WAKE
         if let mode = DebugWakeInjector.launchMode() { Task { [weak self] in await self?.runDebugWake(mode, payload: WakePayload(userInfo: ["rf": ["v": 1, "c": mode == .voip ? "call" : (mode == .remote ? "x" : (mode == .test ? "t" : "m")), "t": RouteRegistry()?.anyTag() ?? "AAAAAAAAAAAAAAAAAAAAAA", "w": "debug-launch"]])) } }
         #endif
@@ -721,6 +801,8 @@ import Push
         }
         #endif
         ApnsTokenSource.shared.onChange { [weak self] in Task { await self?.routeRegistrar.tokenChanged() } }
+        ApnsVoipTokenSource.shared.onChange { [weak self] in Task { await self?.routeRegistrar.voipTokenChanged() } }
+        startNetworkMonitoring()
         PrivacyCover.install(appearance: { [weak self] in self?.appearance.rawValue ?? "system" }, resigning: { [weak self] in self?.sceneResigning() },
                              activated: { [weak self] in self?.bannerFeed.setForeground(true) },
                              holdsForAppLock: { [weak self] in

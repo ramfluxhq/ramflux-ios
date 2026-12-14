@@ -94,7 +94,9 @@ public struct NativeCardsRepository: CardsRepository {
         return AppFailure.map(error)
     }
 
-    public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
+    public func observe(account: String) async -> RepositoryObservation {
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.cards, .account]))
+    }
 
     private func run<Value: Sendable>(_ account: String, _ work: (CardSessionPool) async throws -> Value) async -> RepositoryResult<Value> {
         do { return .success(try await work(await registry.pool(account: account))) } catch { return .failure(Self.failure(error)) }

@@ -13,7 +13,24 @@ import RFMedia
 /// group supports (send, attachments, retry, load older, delete, refresh, reply, mentions). Direct-chat actions that do not
 /// apply (calls, forward) are ignored. Sends go to the session, which keeps the outcome if this model goes away.
 @Observable @MainActor public final class MlsGroupChatModel {
-    public private(set) var state: ChatState
+    /// Non-draft timeline state observed by `ChatScreen`. Never mutated on keystrokes.
+    public private(set) var timelineState: ChatState
+    /// Isolated observable composer draft holder.
+    public let composerDraft = ChatComposerDraft()
+    public var state: ChatState {
+        get {
+            var copy = timelineState
+            copy.draft = composerDraft.text
+            return copy
+        }
+        set {
+            var next = newValue
+            let nextDraft = next.draft
+            next.draft = ""
+            if timelineState != next { timelineState = next }
+            if composerDraft.text != nextDraft { composerDraft.text = nextDraft }
+        }
+    }
     public let groupID: String
     @ObservationIgnored private let session: MlsGroupSession
     @ObservationIgnored private let openInfo: () -> Void
@@ -48,7 +65,7 @@ import RFMedia
         self.now = now
         var initial = ChatState(loading: true)
         initial.isGroup = true; initial.conversationID = groupID; initial.displayTitle = title; initial.mls = MlsChatState()
-        state = initial
+        timelineState = initial
     }
 
     public func send(_ action: ChatAction) {
@@ -62,7 +79,7 @@ import RFMedia
         }
         case .loadOlder: Task { [session, groupID] in await session.loadOlder(groupID) }
         case .jumpToLatest: Task { [session, groupID] in await session.loadNewest(groupID) }
-        case .draftChanged(let text): if text.utf8.count <= 65_536 { state.draft = text }
+        case .draftChanged(let text): if text.utf8.count <= 65_536, composerDraft.text != text { composerDraft.text = text }
         case .send: submit()
         case .attachRequested:
             guard canSendNow, !state.staging, !state.sending else { return }
@@ -577,31 +594,31 @@ import RFMedia
     private func beginEdit(_ id: String) {
         guard state.mls?.readOnly == nil, let record = state.messages.first(where: { $0.id == id }), record.isOwn == true, case .text(let current) = record.kind else { return }
         replyTo = nil
-        state.composer = .edit(messageID: id, previousDraft: state.draft)
-        state.draft = current
+        timelineState.composer = .edit(messageID: id, previousDraft: composerDraft.text)
+        composerDraft.text = current
     }
     private func mention(_ anchor: String) {
-        state.mls?.mentionPicker = false
-        guard let member = state.mls?.mentionCandidates.first(where: { $0.anchor == anchor }) else { return }
+        timelineState.mls?.mentionPicker = false
+        guard let member = timelineState.mls?.mentionCandidates.first(where: { $0.anchor == anchor }) else { return }
         let name = MlsChatText.displayName(MlsAuthor(anchor: member.anchor, display: member.display), locale: .current)
         let token = "@" + name
         mentions[anchor] = token
-        state.draft += (state.draft.isEmpty || state.draft.hasSuffix(" ") ? "" : " ") + token + " "
+        composerDraft.text += (composerDraft.text.isEmpty || composerDraft.text.hasSuffix(" ") ? "" : " ") + token + " "
     }
     private func submit() {
         // The limit is checked against the clock here, not against a snapshot that may be stale.
         guard canSendNow else { return }
-        let text = state.draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = composerDraft.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        if case .edit(let editID, _)? = state.composer {
-            state.draft = ""; state.composer = nil
+        if case .edit(let editID, _)? = timelineState.composer {
+            composerDraft.text = ""; timelineState.composer = nil
             Task { [session, groupID] in _ = await session.editPost(groupID, postID: editID, text: text) }
             return
         }
         // Only the mentions whose token is still in the text are sent (anchors of the loaded members).
         let anchors = mentions.filter { text.contains($0.value) }.map(\.key).sorted()
         let reply = replyTo
-        state.draft = ""; state.composer = nil; replyTo = nil; mentions = [:]
+        composerDraft.text = ""; timelineState.composer = nil; replyTo = nil; mentions = [:]
         Task { [session, groupID] in await session.send(groupID, text: text, replyTo: reply, mentions: anchors) }
     }
 }

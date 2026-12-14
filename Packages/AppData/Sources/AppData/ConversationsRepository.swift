@@ -139,7 +139,9 @@ public struct NativeConversationsRepository: ConversationsRepository {
         }
     }
     public func search(account: String, query: String) async -> RepositoryResult<[ConversationRecord]> { .failure(.unavailableResource("conversations.unavailable.searchService")) }
-    public func observe(account: String) async -> RepositoryObservation { await updates.observe(account: account) }
+    public func observe(account: String) async -> RepositoryObservation {
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.conversations, .messages, .contacts, .mlsGroups, .avatars, .account]))
+    }
 }
 public struct UnavailableConversationsRepository: ConversationsRepository {
     public init() {}

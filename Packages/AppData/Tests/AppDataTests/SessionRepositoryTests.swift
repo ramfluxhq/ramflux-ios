@@ -133,6 +133,67 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
         let refused = try JSONEncoder().encode(JSONValue.object(["code": .number(4), "response": .object(["ok": .bool(false)])]))
         #expect(NativeSessionRepository.decodeLockedName(try refused.withUnsafeBytes { try SecretBytes(copying: $0) }, account: "held") == nil)
     }
+    @Test func suspendSkipsBackgroundBlackoutWhenLiveCallIsActive() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        final class LiveCallQueue: EventQueue {
+            let initialSnapshot: JSONValue = .object([:])
+            let finished = Mutex(false)
+            private let gate = DispatchSemaphore(value: 0)
+            func poll() throws -> [JSONValue] {
+                _ = gate.wait(timeout: .now() + 5)
+                throw BridgeError.closed
+            }
+            func cancel() { gate.signal() }
+            func finish() throws { finished.withLock { $0 = true } }
+        }
+
+        let suspendCount = Mutex(0)
+        let queue = LiveCallQueue()
+        let transport = ProxyTransport(
+            onSubscribe: { _ in queue },
+            onSuspend: { suspendCount.withLock { $0 += 1 }; return .object(["data_root_lock_released": .bool(true)]) }
+        ) { request in
+            if request.method.hasPrefix("account.app_lock.") {
+                return .object(["enabled": .bool(false), "timeout_ms": .number(0), "state": .string("unlocked")])
+            }
+            if request.method == "account.list" {
+                return .object([
+                    "accounts": .array([
+                        .object(["id": .string("a"), "display_name": .string("Alice"), "locked": .bool(false)]),
+                        .object(["id": .string("b"), "display_name": .string("Bob"), "locked": .bool(false)]),
+                    ]),
+                    "active_account_id": .string("a"),
+                ])
+            }
+            throw BridgeError.invalidInput
+        }
+        let client = RamfluxClient(transport: transport)
+        let updates = NativeUpdateSource(client: client)
+        let liveCall = Mutex(true)
+        let repository = NativeSessionRepository(
+            client: client,
+            dataRoot: root,
+            updates: updates,
+            hasActiveCall: { liveCall.withLock { $0 } }
+        )
+        guard case .success = await repository.activate() else { Issue.record("Activation failed"); return }
+        let obs = await updates.observe(account: "a")
+
+        // While a live call is active, suspend() must NOT close the event stream or suspend the SDK.
+        guard case .success = await repository.suspend() else { Issue.record("Suspend failed"); return }
+        #expect(suspendCount.withLock { $0 } == 0)
+        #expect(queue.finished.withLock { $0 } == false)
+
+        // Once the call ends, suspend() suspends normally.
+        liveCall.withLock { $0 = false }
+        guard case .success = await repository.suspend() else { Issue.record("Suspend after call failed"); return }
+        #expect(suspendCount.withLock { $0 } == 1)
+        #expect(queue.finished.withLock { $0 } == true)
+        await obs.stop()
+    }
     @Test func sourceFactoryReturnsTypedUnavailableWithoutAccounts() async {
         #if !RF_NATIVE_SDK
         let result = await AppDataFactory.sessionRepository().activate()

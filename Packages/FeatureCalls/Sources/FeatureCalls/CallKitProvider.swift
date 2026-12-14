@@ -41,6 +41,19 @@ import AVFAudio
         do { try await provider.reportNewIncomingCall(with: call.uuid, update: update(call)); return true }
         catch { let code = (error as NSError).code; PushLog.call.notice("push.call.report.error domain=\((error as NSError).domain, privacy: .public) code=\(code, privacy: .public)"); return false }
     }
+    public func reportIncomingSync(_ call: CallSystemCall, completion: @escaping @MainActor (Bool) -> Void) {
+        provider.reportNewIncomingCall(with: call.uuid, update: update(call)) { error in
+            Task { @MainActor in
+                if let error {
+                    let ns = error as NSError
+                    PushLog.call.notice("push.call.report.error domain=\(ns.domain, privacy: .public) code=\(ns.code, privacy: .public)")
+                    completion(false)
+                } else {
+                    completion(true)
+                }
+            }
+        }
+    }
     public func updateCall(_ call: CallSystemCall) {
         provider.reportCall(with: call.uuid, updated: update(call))
     }

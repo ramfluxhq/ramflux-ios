@@ -9,7 +9,7 @@ public struct ChatHost: View {
     @Environment(\.colorScheme) private var colorScheme
     public let coordinator: ChatCoordinator
     public init(coordinator: ChatCoordinator) { self.coordinator = coordinator }
-    public var body: some View { ChatScreen(state: coordinator.viewModel.state, onAction: coordinator.send)
+    public var body: some View { ChatScreen(state: coordinator.viewModel.timelineState, draft: coordinator.viewModel.composerDraft, typing: coordinator.viewModel.typingIndicator, onAction: coordinator.send)
         .environment(\.cardImageProvider, coordinator.cardImages)
         .onAppear { sendAppearance(); coordinator.send(.appeared) }.onDisappear { coordinator.send(.disappeared) }
         .onChange(of: colorScheme) { _, _ in sendAppearance() }

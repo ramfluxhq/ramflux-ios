@@ -84,9 +84,27 @@ public struct ConversationsWindow: Sendable, Equatable {
         let sorted = unique.sorted(by: precedes)
         let labels = ConversationTimeLabels(locale: locale, now: now)
         return sorted.map { row in
-            ConversationRecord(id: row.id, title: row.title, preview: row.preview, lastActivity: row.lastActivity, unreadCount: row.unreadCount,
-                               timeLabel: row.lastActivity.map(labels.label) ?? row.timeLabel, kind: row.kind, avatarIcon: row.avatarIcon,
-                               muted: row.muted, pinned: row.pinned, readReceipt: row.readReceipt, sender: row.sender, groupID: row.groupID)
+            ConversationRecord(
+                id: row.id,
+                title: row.title,
+                preview: row.preview,
+                lastActivity: row.lastActivity,
+                unreadCount: row.unreadCount,
+                timeLabel: row.lastActivity.map(labels.label) ?? row.timeLabel,
+                kind: row.kind,
+                avatarIcon: row.avatarIcon,
+                muted: row.muted,
+                pinned: row.pinned,
+                readReceipt: row.readReceipt,
+                sender: row.sender,
+                groupID: row.groupID,
+                titleIsIdentifier: row.titleIsIdentifier,
+                classification: row.classification,
+                peer: row.peer,
+                unreadMentions: row.unreadMentions,
+                isDissolved: row.isDissolved,
+                isSyncing: row.isSyncing
+            )
         }
     }
 }

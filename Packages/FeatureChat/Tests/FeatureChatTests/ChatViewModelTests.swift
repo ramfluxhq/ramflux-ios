@@ -2,6 +2,8 @@
 // Copyright (c) 2026 Sylvode LLC
 import Testing
 import Foundation
+import Observation
+import Synchronization
 @testable import AppData
 @testable import FeatureChat
 
@@ -547,6 +549,33 @@ extension MessageWindowPage {
         let answered = MessageRecord(id: "c2", sender: "", kind: .callHistory, isOwn: false, timestamp: 1_765_179_300, callSummary: CallSummaryInfo(outcome: .completed, durationSeconds: 75))
         let answeredLabel = MessageBubble.callSummaryText(message: answered, clock: "11:35", locale: Locale(identifier: "en"))
         #expect(answeredLabel == "Incoming · Completed · 1:15")
+    }
+    @Test func draftKeystrokesInvalidateComposerDraftOnlyAndNeverTimelineState() async {
+        let model = ChatViewModel(repository: ChatFake(), account: "a", conversation: "c", emit: { _ in })
+        model.send(.appeared); await model.settle()
+
+        let timelineInvalidations = Mutex(0)
+        let draftInvalidations = Mutex(0)
+        withObservationTracking {
+            _ = model.timelineState
+        } onChange: {
+            timelineInvalidations.withLock { $0 += 1 }
+        }
+        withObservationTracking {
+            _ = model.composerDraft.text
+        } onChange: {
+            draftInvalidations.withLock { $0 += 1 }
+        }
+
+        model.send(.draftChanged("H"))
+        model.send(.draftChanged("He"))
+        model.send(.draftChanged("Hello"))
+
+        #expect(draftInvalidations.withLock { $0 } == 1)
+        #expect(timelineInvalidations.withLock { $0 } == 0)
+        #expect(model.composerDraft.text == "Hello")
+        #expect(model.state.draft == "Hello")
+        model.send(.disappeared)
     }
 }
 
