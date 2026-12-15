@@ -38,6 +38,9 @@ public actor NativeSessionRepository: SessionRepository {
     public func networkRecovered() async {
         await updates?.networkRecovered()
     }
+    public nonisolated func notifyNetworkChanged(kind: NetworkChangeKind, label: String?) {
+        client.notifyNetworkChanged(kind: kind, label: label)
+    }
     private func hasLiveCall() async -> Bool {
         if let activeCallCheck, await activeCallCheck() { return true }
         if let defaultActiveCallCheck, await defaultActiveCallCheck() { return true }

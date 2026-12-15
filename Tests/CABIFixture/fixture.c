@@ -22,6 +22,9 @@ static size_t request_len, open_config_len;
 static int pending, close_code, open_code, event_status, submitted, cancellations, releases, buffers;
 static int opens, closes, resets, subscription_cancels, subscription_releases, secret_terminal;
 static int release_busy, ack_pending, ack_polls, client_releases, block_open, block_close, io_entered, io_waiting;
+static int network_changes, last_network_kind, last_network_label_was_null;
+static char last_network_label[512];
+static size_t last_network_label_len;
 static pthread_cond_t io_changed = PTHREAD_COND_INITIALIZER;
 static void wait_io(int *blocked) {
     io_entered=1;io_waiting=1;
@@ -55,6 +58,8 @@ void rf_fixture_reset(void) {
     release_busy=ack_pending=ack_polls=client_releases=block_open=block_close=io_entered=io_waiting=0;
     live_client=subscription=generation=0;
     test_zero(hold_method,sizeof hold_method);holds_released=held=0;
+    network_changes=0;last_network_kind=-1;last_network_label_was_null=0;
+    test_zero(last_network_label,sizeof last_network_label);last_network_label_len=0;
     pthread_mutex_unlock(&lock);
 }
 #define SETTER(name,field) void name(int v) { pthread_mutex_lock(&lock);field=v;pthread_mutex_unlock(&lock); }
@@ -95,6 +100,16 @@ GETTER(rf_fixture_closes,closes)
 GETTER(rf_fixture_resets,resets)
 GETTER(rf_fixture_subscription_cancels,subscription_cancels)
 GETTER(rf_fixture_subscription_releases,subscription_releases)
+GETTER(rf_fixture_network_changes,network_changes)
+GETTER(rf_fixture_last_network_kind,last_network_kind)
+GETTER(rf_fixture_last_network_label_was_null,last_network_label_was_null)
+size_t rf_fixture_copy_last_network_label(char *out,size_t cap) {
+    pthread_mutex_lock(&lock);
+    size_t n=last_network_label_len<cap?last_network_label_len:cap;
+    if(n>0)memcpy(out,last_network_label,n);
+    pthread_mutex_unlock(&lock);
+    return n;
+}
 int32_t ramflux_v2_negotiate(uint32_t major,uint32_t minor,struct RamfluxBuffer **out) {
     *out=NULL;if(major!=2 || minor!=0)return 3;
     pthread_mutex_lock(&lock);
@@ -190,6 +205,19 @@ int32_t ramflux_v2_event_reset(uint64_t h,uint64_t expected_generation) {
     pthread_mutex_lock(&lock);
     if(h!=live_client || !h || subscription || expected_generation!=generation) { pthread_mutex_unlock(&lock);return 1; }
     test_zero(event,sizeof event);event_status=0;resets++;pthread_mutex_unlock(&lock);return 0;
+}
+int32_t ramflux_v2_network_changed(uint64_t h,uint32_t kind,const uint8_t *label_ptr,size_t label_len) {
+    pthread_mutex_lock(&lock);
+    if(h!=live_client || !h) { pthread_mutex_unlock(&lock);return 26; }
+    if(kind>2 || label_len>256 || (label_len>0 && !label_ptr)) { pthread_mutex_unlock(&lock);return 1; }
+    network_changes++;
+    last_network_kind=(int)kind;
+    last_network_label_was_null=label_ptr==NULL?1:0;
+    test_zero(last_network_label,sizeof last_network_label);
+    if(label_len>0)memcpy(last_network_label,label_ptr,label_len);
+    last_network_label_len=label_len;
+    pthread_mutex_unlock(&lock);
+    return 0;
 }
 void ramflux_v2_buffer_free(struct RamfluxBuffer *b) {
     if(!b)return;pthread_mutex_lock(&lock);test_zero(b->ptr,b->len);free(b->ptr);free(b);buffers--;pthread_mutex_unlock(&lock);

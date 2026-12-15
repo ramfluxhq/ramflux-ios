@@ -805,6 +805,12 @@ public extension MessageProxy {
         try await performSecretRequestResponse(.messageSubmit, context: context, body: body, secrets: secrets)
     }
 }
+public protocol NetworkProxy: SDKProxyProtocol {}
+public extension NetworkProxy {
+    func networkChanged(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {
+        try await perform(.networkChanged, context: context, body: body)
+    }
+}
 public protocol NodeProxy: SDKProxyProtocol {}
 public extension NodeProxy {
     func nodeAdd(context: RequestContext, body: JSONValue = .object([:])) async throws -> JSONValue {

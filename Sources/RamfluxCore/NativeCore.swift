@@ -93,6 +93,23 @@ public final class NativeCore: CoreTransport {
         guard let handle = try? currentHandle() else { return nil }
         return VideoBridgeHandle(nativeClient: handle)
     }
+    /// Non-blocking host default-network notification (`ramflux_v2_network_changed`).
+    /// Safe to invoke from any OS network callback thread, before open, or while suspended.
+    public func notifyNetworkChanged(kind: NetworkChangeKind, label: String? = nil) {
+        guard let handle = try? currentHandle() else { return }
+        if kind == .lost {
+            _ = ramflux_v2_network_changed(handle, kind.rawValue, nil, 0)
+            return
+        }
+        guard let label, !label.isEmpty else {
+            _ = ramflux_v2_network_changed(handle, kind.rawValue, nil, 0)
+            return
+        }
+        let bytes = Array(label.utf8.prefix(NetworkChangeKind.maxLabelBytes))
+        bytes.withUnsafeBufferPointer { buffer in
+            _ = ramflux_v2_network_changed(handle, kind.rawValue, buffer.baseAddress, buffer.count)
+        }
+    }
     public func newCancellation() throws -> any CancellationHandle { NativeCancellation() }
     public func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue {
         guard let policy = SDKOperation(rawValue: request.method), !policy.requiresSecureInput, !policy.requiresSecureOutput else { throw BridgeError.invalidInput }

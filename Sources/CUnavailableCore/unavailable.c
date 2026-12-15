@@ -46,6 +46,10 @@ RF_UNAVAILABLE int32_t ramflux_v2_media_render(uint64_t client, uint64_t media_t
     if (pcm && samples > 0) { for (size_t i = 0; i < samples; i++) pcm[i] = 0; }
     return 3;
 }
+RF_UNAVAILABLE int32_t ramflux_v2_network_changed(uint64_t handle, uint32_t kind, const uint8_t *label_ptr, size_t label_len) {
+    (void)handle; (void)kind; (void)label_ptr; (void)label_len;
+    return 3;
+}
 RF_UNAVAILABLE int32_t ramflux_v2_video_submit(uint64_t client, const uint8_t *account, size_t account_len, const uint8_t *call_id, size_t call_len, const struct RamfluxV2VideoFrame *frame, const uint8_t *au, size_t au_len) {
     (void)client; (void)account; (void)account_len; (void)call_id; (void)call_len; (void)frame; (void)au; (void)au_len;
     return 3;

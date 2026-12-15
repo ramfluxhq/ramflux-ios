@@ -692,4 +692,71 @@ extension BridgeTests {
         try next.finish(); try await client.close()
         #expect(rf_fixture_live_buffers() == 0)
     }
+
+    @Test func notifyNetworkChangedMapsKindsLabelsAndGuardsLifecycle() async throws {
+        rf_fixture_reset()
+        func copiedLabel() -> String {
+            var buffer = [CChar](repeating: 0, count: 512)
+            let count = rf_fixture_copy_last_network_label(&buffer, buffer.count)
+            return buffer.withUnsafeBytes { String(decoding: $0.prefix(count), as: UTF8.self) }
+        }
+
+        // Before start() (handle == 0), notifyNetworkChanged is a safe non-blocking no-op.
+        let core = try NativeCore(dataRoot: URL(fileURLWithPath: "/unused-fixture-root"))
+        let client = RamfluxClient(transport: core)
+        client.notifyNetworkChanged(kind: .available, label: "wifi")
+        #expect(rf_fixture_network_changes() == 0)
+
+        try await client.start()
+
+        // available (0) with interface label bytes.
+        client.notifyNetworkChanged(kind: .available, label: "wifi")
+        #expect(rf_fixture_network_changes() == 1)
+        #expect(rf_fixture_last_network_kind() == 0)
+        #expect(rf_fixture_last_network_label_was_null() == 0)
+        #expect(copiedLabel() == "wifi")
+
+        // changed (1) with switched interface label bytes.
+        client.notifyNetworkChanged(kind: .changed, label: "cellular")
+        #expect(rf_fixture_network_changes() == 2)
+        #expect(rf_fixture_last_network_kind() == 1)
+        #expect(rf_fixture_last_network_label_was_null() == 0)
+        #expect(copiedLabel() == "cellular")
+
+        // lost (2) always passes NULL / 0 even if a non-nil label was provided.
+        client.notifyNetworkChanged(kind: .lost, label: "cellular")
+        #expect(rf_fixture_network_changes() == 3)
+        #expect(rf_fixture_last_network_kind() == 2)
+        #expect(rf_fixture_last_network_label_was_null() == 1)
+        #expect(copiedLabel().isEmpty)
+
+        // Nil or empty label on available passes NULL / 0.
+        client.notifyNetworkChanged(kind: .available, label: nil)
+        #expect(rf_fixture_network_changes() == 4)
+        #expect(rf_fixture_last_network_kind() == 0)
+        #expect(rf_fixture_last_network_label_was_null() == 1)
+        client.notifyNetworkChanged(kind: .available, label: "")
+        #expect(rf_fixture_network_changes() == 5)
+        #expect(rf_fixture_last_network_label_was_null() == 1)
+
+        // Labels longer than 256 UTF-8 bytes are capped to 256 bytes so C ABI never refuses with InvalidArgument.
+        let oversized = String(repeating: "x", count: 320)
+        client.notifyNetworkChanged(kind: .changed, label: oversized)
+        #expect(rf_fixture_network_changes() == 6)
+        #expect(rf_fixture_last_network_kind() == 1)
+        #expect(copiedLabel().utf8.count == NetworkChangeKind.maxLabelBytes)
+
+        // Safe while suspended.
+        try await client.suspend()
+        client.notifyNetworkChanged(kind: .lost, label: nil)
+        #expect(rf_fixture_network_changes() == 7)
+        #expect(rf_fixture_last_network_kind() == 2)
+        try await client.resume()
+
+        // Safe no-op after close().
+        try await client.close()
+        client.notifyNetworkChanged(kind: .available, label: "wired")
+        #expect(rf_fixture_network_changes() == 7)
+        #expect(rf_fixture_live_buffers() == 0)
+    }
 }

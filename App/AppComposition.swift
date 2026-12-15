@@ -500,6 +500,7 @@ import Push
     @ObservationIgnored private var voipPushController: VoipPushController?
     #endif
     @ObservationIgnored private var networkTask: Task<Void, Never>?
+    @ObservationIgnored private var networkBinding: NetworkChangeBinding?
     /// The Settings delivery page for the active account.
     @ObservationIgnored private(set) lazy var delivery = DeliveryCoordinator(repository: repositories.delivery, account: { [weak self] in self?.shell.viewModel.state.session.activeAccountID })
     /// Registers the unlocked account's APNs and PushKit VoIP push routes in both Debug and Release.
@@ -692,6 +693,8 @@ import Push
         }
     }
     private func startNetworkMonitoring() {
+        networkBinding?.cancel()
+        networkBinding = NetworkReachability.shared.bind(to: repositories.session)
         NetworkReachability.shared.start()
         networkTask?.cancel()
         networkTask = Task { [weak self] in
@@ -762,7 +765,7 @@ import Push
             let mode = await preferences.appearance(); guard !Task.isCancelled else { return }; self?.appearance = mode
         }
     }
-    deinit { preferenceTask?.cancel(); networkTask?.cancel() }
+    deinit { preferenceTask?.cancel(); networkTask?.cancel(); networkBinding?.cancel() }
     convenience init() { self.init(repositories: AppDataFactory.repositories(), installsSystemHooks: true) }
     /// `installsSystemHooks` false builds the composition without taking over the process-wide hooks (notification
     /// delegate and categories, remote wakes, push token changes, the window covers), for a composition that is not the app's.

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
+import RamfluxCore
+
 /// Sole owner of the application session. Transport and secret types stay inside AppData.
 /// One subscriber per app scene; closing the scene ends observation and suspends storage.
 public protocol SessionRepository: Sendable {
@@ -23,6 +25,9 @@ public protocol SessionRepository: Sendable {
     func setActiveCallCheck(_ check: @escaping @Sendable () async -> Bool) async
     /// Notifies the session's update hub that network connectivity recovered or changed interface.
     func networkRecovered() async
+    /// Non-blocking host default-network notification forwarded to Core (`ramflux_v2_network_changed`).
+    /// Safe to invoke from any OS network callback thread, before start, or while suspended.
+    nonisolated func notifyNetworkChanged(kind: NetworkChangeKind, label: String?)
 }
 
 public extension SessionRepository {
@@ -33,4 +38,5 @@ public extension SessionRepository {
     func subscriptionTerminations() async -> AsyncStream<String> { AsyncStream { $0.finish() } }
     func setActiveCallCheck(_ check: @escaping @Sendable () async -> Bool) async {}
     func networkRecovered() async {}
+    nonisolated func notifyNetworkChanged(kind: NetworkChangeKind, label: String?) {}
 }

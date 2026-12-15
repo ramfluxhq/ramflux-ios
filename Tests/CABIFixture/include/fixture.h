@@ -42,3 +42,7 @@ void rf_fixture_set_release_busy(int value);
 void rf_fixture_set_hold(const char *method);
 void rf_fixture_release_holds(void);
 int rf_fixture_held(void);
+int rf_fixture_network_changes(void);
+int rf_fixture_last_network_kind(void);
+int rf_fixture_last_network_label_was_null(void);
+size_t rf_fixture_copy_last_network_label(char *out, size_t capacity);

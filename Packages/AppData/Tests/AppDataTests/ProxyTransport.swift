@@ -6,6 +6,7 @@ import RamfluxCore
 private struct ProxyCancellation: CancellationHandle { func cancel() {} }
 final class ProxyTransport: CoreTransport {
     let calls = Mutex<[CoreRequest]>([])
+    let networkChanges = Mutex<[(NetworkChangeKind, String?)]>([])
     let onReset: @Sendable () throws -> Void
     let onSubscribe: (@Sendable (SubscriptionFilter) throws -> any EventQueue)?
     let onSuspend: (@Sendable () throws -> JSONValue)?
@@ -34,6 +35,7 @@ final class ProxyTransport: CoreTransport {
         return try bytes.withUnsafeBytes { try SecretBytes(copying: $0) }
     }
     func start() throws {}; func close() throws {}; func resume() throws {}; func resetEvents() throws { try onReset() }
+    func notifyNetworkChanged(kind: NetworkChangeKind, label: String?) { networkChanges.withLock { $0.append((kind, label)) } }
     func suspend() throws -> JSONValue { if let onSuspend { return try onSuspend() }; return .object(["data_root_lock_released": .bool(true)]) }
     func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { guard let onSubscribe else { throw BridgeError.invalidInput }; return try onSubscribe(filter) }
 }

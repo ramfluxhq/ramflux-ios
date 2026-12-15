@@ -41,6 +41,7 @@ public protocol CoreTransport: Sendable {
     func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue
     func mediaPCMHandle() -> MediaPCMHandle?
     func videoBridgeHandle() -> VideoBridgeHandle?
+    func notifyNetworkChanged(kind: NetworkChangeKind, label: String?)
     func start() throws
     func suspend() throws -> JSONValue
     func resume() throws
@@ -65,6 +66,7 @@ public extension CoreTransport {
     func authorizeUsername(_ draft: UsernameDraftOperation, publicRequest: JSONValue, phrase: SecretBytes) throws -> JSONValue { throw BridgeError.invalidInput }
     func mediaPCMHandle() -> MediaPCMHandle? { nil }
     func videoBridgeHandle() -> VideoBridgeHandle? { nil }
+    func notifyNetworkChanged(kind: NetworkChangeKind, label: String?) {}
 }
 
 /// Blocking C calls run on bounded worker queues, never the main actor or Swift executor.
@@ -211,6 +213,11 @@ public final class RamfluxClient: Sendable {
     public func mediaPCMHandle() -> MediaPCMHandle? { transport.mediaPCMHandle() }
     /// H.264 AVCC video frame bridge handle for the currently open native client, or nil if unavailable/closed.
     public func videoBridgeHandle() -> VideoBridgeHandle? { transport.videoBridgeHandle() }
+    /// Non-blocking notification to Core that the host OS default network changed.
+    /// Safe to call from any thread, before start, or while suspended.
+    public func notifyNetworkChanged(kind: NetworkChangeKind, label: String? = nil) {
+        transport.notifyNetworkChanged(kind: kind, label: label)
+    }
     public func start() async throws {
         try await lifecycle { [transport] in try transport.start() }
         await eventRegistry.activate()
