@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bump Core SDK contract and card fixture pin to `c08189f7fada` (`c08189f7fadae8964aecbb0fc86ee91c2787dbfe`, C ABI v2 minor 3, 307 bridge-callable operations; test-only core delta with identical C ABI and card fixtures).
+
 - Repin Core SDK contract and card fixtures to `afbdf059e7f9` (`afbdf059e7f964aed4b742766e4ed7e91356e538`, C ABI v2 minor 3, 307 bridge-callable operations) and wire `ramflux_v2_network_changed` end-to-end (`CUnavailableCore`, `RamfluxCore`, `AppData`, `App`):
   - Synced `docs/sdk-contract.json`, `docs/sdk-method-policy.json`, `Sources/CRamflux/include/ramflux_sdk.h`, `Sources/RamfluxCore/{SDKOperation,OperationProxies}.swift`, `Tests/CABIFixture/include/generated_methods.h`, and `card-fixtures/MANIFEST.json` to `afbdf059e7f964aed4b742766e4ed7e91356e538`, adding `network.changed` (`NetworkProxy` on `SDKProxy`) and weak `CUnavailableCore` stub `ramflux_v2_network_changed`.
   - Added `NetworkChangeKind` (`available = 0`, `changed = 1`, `lost = 2`, 256-byte opaque label cap) and non-blocking `notifyNetworkChanged(kind:label:)` across `NativeCore`, `CoreTransport`, `RamfluxClient`, `SessionRepository`, and `NativeSessionRepository`, safely no-oping before open or after close and working while suspended.
