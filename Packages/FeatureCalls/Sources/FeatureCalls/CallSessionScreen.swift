@@ -66,13 +66,28 @@ struct CallSessionScreen<Facts: View>: View {
         state.media.capabilities?.video == true
     }
 
-    private var hasActiveVideo: Bool {
+    var hasActiveVideo: Bool {
         stage == .inCall && videoCapable && (state.remoteVideo || state.camera)
     }
 
-    private var keepRemoteMounted: Bool {
-        videoCapable && [.connecting, .inCall, .connectionLost].contains(stage)
-            && (row.videoNegotiated || row.videoOffered || state.remoteVideo || state.camera)
+    var keepRemoteMounted: Bool {
+        CallVideoPolicy.shouldMountRemoteSurface(
+            stage: stage,
+            row: row,
+            capabilities: state.media.capabilities,
+            remoteVideo: state.remoteVideo,
+            camera: state.camera
+        )
+    }
+
+    var isVideoToggleEnabled: Bool {
+        CallVideoPolicy.isToggleEnabled(
+            stage: stage,
+            row: row,
+            capabilities: state.media.capabilities,
+            camera: state.camera,
+            terminalDisabled: stage == .ended
+        )
     }
 
     private var hasBlockingNotice: Bool {
@@ -686,12 +701,17 @@ struct CallSessionScreen<Facts: View>: View {
                 icon: state.camera ? "video" : "camera-off",
                 caption: copy(state.camera ? "control.camera" : "control.cameraOff"),
                 active: state.camera,
-                enabled: live && capabilities?.video == true && (row.videoOffered || row.videoNegotiated),
+                enabled: CallVideoPolicy.isToggleEnabled(
+                    stage: stage,
+                    row: row,
+                    capabilities: capabilities,
+                    camera: state.camera
+                ),
                 destructive: false,
                 compact: true,
                 buttonSize: size,
                 disabledOpacity: CallVisualTokens.voiceOnlyDisabledOpacity,
-                hint: (row.videoOffered || row.videoNegotiated) ? "" : copy("video.voiceOnlyHint"),
+                hint: CallVideoPolicy.toggleHint(row: row, capabilities: capabilities, copy: copy),
                 tag: "call-camera"
             ) {
                 controlFeedbackTrigger &+= 1
@@ -874,8 +894,14 @@ private struct VoiceControlDockRow: View {
     var body: some View {
         let capabilities = state.media.capabilities
         let live = row.phase == .active && !terminalDisabled
-        let videoSupported = live && capabilities?.video == true && (row.videoOffered || row.videoNegotiated)
-        let videoOfferedForCall = row.videoOffered || row.videoNegotiated
+        let videoSupported = CallVideoPolicy.isToggleEnabled(
+            stage: stage,
+            row: row,
+            capabilities: capabilities,
+            camera: state.camera,
+            terminalDisabled: terminalDisabled
+        )
+        let videoHint = CallVideoPolicy.toggleHint(row: row, capabilities: capabilities, copy: copy)
         let endCaption = stage == .outgoing ? copy("cancel") : copy("control.end")
 
         HStack(spacing: 12) {
@@ -902,7 +928,7 @@ private struct VoiceControlDockRow: View {
                 disabledOpacity: terminalDisabled
                     ? CallVisualTokens.terminalDisabledOpacity
                     : CallVisualTokens.voiceOnlyDisabledOpacity,
-                hint: videoOfferedForCall ? copy("control.unsupported") : copy("video.voiceOnlyHint"),
+                hint: videoHint,
                 tag: "call-camera"
             ) {
                 onAction(.control(.camera(!state.camera)))

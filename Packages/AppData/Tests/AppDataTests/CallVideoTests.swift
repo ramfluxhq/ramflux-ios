@@ -548,4 +548,127 @@ struct CallVideoTests {
         #expect(await !engine2.isBound)
         #expect(driver2.state.withLock { $0.remoteStopped } >= 1)
     }
+
+    @Test func voiceInitiatedCallPollsRemoteVideoAfterMidCallUpgradeWithoutOpeningLocalCamera() async {
+        let driver = FakeCallVideoDriver()
+        let videoEnabled = Mutex<Bool>(false)
+        let queuedRemote = Mutex<[(VideoFrameMetadata, Data)]>([])
+        let remoteChanges = Mutex<[(String, Bool)]>([])
+
+        let bridge = VideoBridgeHandle(
+            submit: { _, _, _, _ in .admitted },
+            take: { _, _, _ in
+                guard videoEnabled.withLock({ $0 }) else {
+                    return .refused(.notEnabled)
+                }
+                return queuedRemote.withLock { queue in
+                    guard !queue.isEmpty else { return .empty }
+                    let first = queue.removeFirst()
+                    return .frame(first.0, first.1)
+                }
+            },
+            status: { _, _ in
+                guard videoEnabled.withLock({ $0 }) else {
+                    return .refused(.notEnabled)
+                }
+                return .status(VideoStreamStatus(videoTargetBps: 600_000, keyframeRequestRevision: 0, keyframeAckRevision: 0))
+            }
+        )
+
+        let engine = CallVideoEngine(
+            driver: driver,
+            bridgeProvider: { bridge },
+            onRemoteVideoChange: { callID, active in
+                remoteChanges.withLock { $0.append((callID, active)) }
+            }
+        )
+
+        // Voice-initiated call binds immediately; `.notEnabled` refusals keep polling alive without tearing down.
+        await engine.bind(account: "acc", callID: "call-voice-upgrade")
+        #expect(await !engine.pollReceiveOnce())
+        await engine.pollStatusOnce()
+        #expect(await engine.isBound)
+        #expect(await !engine.isLocalCameraEnabled)
+        #expect(driver.state.withLock { $0.captureStarted } == 0)
+
+        // Peer upgrades to video mid-call (`videoOffered == false`, `videoNegotiated == true`, `peerVideoEnabled == true`).
+        let remoteMeta = VideoFrameMetadata(frameID: 1, ptsUs: 33_333, rotation: 0, flags: [.idr, .config])
+        let remoteAU = Data([0x00, 0x00, 0x00, 0x03, 0x65, 0x88, 0x84])
+        videoEnabled.withLock { $0 = true }
+        queuedRemote.withLock { $0.append((remoteMeta, remoteAU)) }
+
+        #expect(await engine.pollReceiveOnce())
+        #expect(driver.state.withLock { $0.renderedFrames.count } == 1)
+        #expect(remoteChanges.withLock { $0.last?.0 == "call-voice-upgrade" && $0.last?.1 == true })
+        #expect(await !engine.isLocalCameraEnabled)
+        #expect(driver.state.withLock { $0.captureStarted } == 0)
+
+        await engine.stop()
+    }
+
+    @Test func nativeCallMediaEnginePeerVideoEnabledRebindsVideoPollingWithoutLocalCamera() async {
+        let mediaJSON: @Sendable (UInt64) -> JSONValue = { ioGen in
+            .object([
+                "call_id": .string("c-voice-rebind"),
+                "call_seq": .string("2"),
+                "media_token": .string("77"),
+                "io_generation": .string(String(ioGen)),
+                "status_revision": .string(String(ioGen)),
+                "phase": .string("ready"),
+                "authorized": .bool(true),
+                "gate_reason": .null,
+                "audio_active": .bool(false),
+                "muted": .bool(false),
+                "route_generation": .string("1"),
+                "route": .string("receiver"),
+                "aec": .string("enabled"),
+                "microphone_permission": .string("granted"),
+            ])
+        }
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "call.media.open": return mediaJSON(1)
+            case "call.media.audio_route": return mediaJSON(2)
+            case "call.media.close": return .object(["media_token": .string("77"), "phase": .string("closed"), "drained": .bool(true)])
+            default: return .null
+            }
+        }
+        let client = RamfluxClient(transport: transport)
+        let updates = NativeUpdateSource(client: client)
+        let videoDriver = FakeCallVideoDriver()
+        let engine = NativeCallMediaEngine(
+            client: client,
+            updates: updates,
+            microphone: FakeMicrophoneRepository(current: .granted),
+            driver: UnavailableCallAudioDriver(),
+            videoDriver: videoDriver
+        )
+        let voiceCall = CallRecord(
+            id: "c-voice-rebind",
+            conversationID: "dm-1",
+            peerID: "peer-1",
+            direction: .outgoing,
+            phase: .active,
+            sequence: 2,
+            createdAt: 1_800_000_000,
+            answeredAt: 1_800_000_002,
+            videoOffered: false,
+            videoNegotiated: false,
+            localVideoEnabled: false,
+            peerVideoEnabled: false
+        )
+        guard case .success = await engine.open(account: "acc", call: voiceCall) else {
+            Issue.record("open failed"); return
+        }
+        #expect(await engine.video.isBound)
+        // Even if the video pump was transiently stopped (e.g. handle rotation), peerVideoChanged(true) re-binds without enabling local camera.
+        await engine.video.stop()
+        #expect(await !engine.video.isBound)
+        await engine.peerVideoChanged(callID: "c-voice-rebind", enabled: true)
+        #expect(await engine.video.isBound)
+        #expect(await !engine.video.isLocalCameraEnabled)
+        #expect(videoDriver.state.withLock { $0.captureStarted } == 0)
+
+        await engine.stop(callID: "c-voice-rebind")
+    }
 }

@@ -125,13 +125,19 @@ import AppData
         case .control(let control):
             guard let capabilities = state.media.capabilities, let selected = state.selected, selected.phase == .active, Self.allowed(control, capabilities) else { return }
             if case .camera(true) = control {
-                guard selected.videoOffered || selected.videoNegotiated else { return }
+                guard CallVideoPolicy.canEnableCamera(stage: state.stage, row: selected, capabilities: capabilities) else { return }
+                let callID = selected.id
                 if let permissions {
                     permissions.requestPermission(.camera) { [weak self] granted in
-                        if granted { self?.apply(control, callID: selected.id) } else { self?.state.permissionNeeded = .camera }
+                        guard let self else { return }
+                        guard granted else { self.state.permissionNeeded = .camera; return }
+                        guard let current = self.state.selected,
+                              current.id == callID,
+                              CallVideoPolicy.canEnableCamera(stage: self.state.stage, row: current, capabilities: self.state.media.capabilities) else { return }
+                        self.apply(control, callID: callID)
                     }
                 } else {
-                    apply(control, callID: selected.id)
+                    apply(control, callID: callID)
                 }
             } else {
                 if case .camera(false) = control { localVideoOptInCalls.remove(selected.id) }
@@ -406,10 +412,15 @@ import AppData
             }
             return
         }
+        let peerVideoActive = row.videoNegotiated && row.peerVideoEnabled
         let wasPeerVideo = lastPeerVideoEnabled[row.id]
-        lastPeerVideoEnabled[row.id] = row.peerVideoEnabled
-        if row.peerVideoEnabled {
+        lastPeerVideoEnabled[row.id] = peerVideoActive
+        if peerVideoActive {
             state.remoteVideo = true
+            if wasPeerVideo != true, connectedCalls.contains(row.id) {
+                let id = row.id
+                Task { [repository] in await repository.peerVideoChanged(callID: id, enabled: true) }
+            }
         } else if wasPeerVideo == true {
             state.remoteVideo = false
             let id = row.id
@@ -434,6 +445,10 @@ import AppData
     }
     /// Opens local camera ONLY when the call is active, video is negotiated, and the local user explicitly opted in.
     private func activateOptInLocalVideoIfReady(_ row: CallRecord) {
+        if CallVideoPolicy.isVideoDeclined(row) {
+            localVideoOptInCalls.remove(row.id)
+            return
+        }
         guard row.phase == .active, row.videoNegotiated, state.canVideoCall, !state.camera,
               localVideoOptInCalls.remove(row.id) != nil else { return }
         apply(.camera(true), callID: row.id)
@@ -446,7 +461,10 @@ import AppData
                 guard let id = self.state.selected?.id else { continue }
                 switch event {
                 case .state(let call, let value) where call == id: self.state.mediaState = value
-                case .remoteVideo(let call, let active) where call == id: self.state.remoteVideo = active
+                case .remoteVideo(let call, let active) where call == id:
+                    if active || !(self.state.selected?.videoNegotiated == true && self.state.selected?.peerVideoEnabled == true) {
+                        self.state.remoteVideo = active
+                    }
                 case .muted(let call, let muted) where call == id: self.state.muted = muted
                 case .route(let call, let route) where call == id: self.state.route = route
                 default: break

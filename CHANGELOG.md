@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Support mid-call voice-to-video upgrade on active 1:1 calls (`AppData`, `FeatureCalls`, `AppDataTests`, `FeatureCallsTests`):
+  - Added shared `CallVideoPolicy` and `CallsState.canToggleVideo` so active (`inCall`) voice-initiated calls (`videoOffered == false`) enable the Video toggle and invoke `call.media.set_video { enabled: true }`, while ringing/connecting stages preserve voice-call presentation without auto-enabling any camera and explicitly video-declined calls (`videoOffered == true && videoNegotiated == false`) keep the Video toggle disabled.
+  - Kept the remote video surface mounted on non-declined active calls and re-bound `CallVideoEngine` polling on mid-call peer video activation (`videoNegotiated && peerVideoEnabled`, regardless of `videoOffered`) and media generation rotation so incoming remote H.264 frames render smoothly into the full-bleed video stage without ever auto-enabling the local camera.
+  - Added regression coverage in `CallVideoViewModelTests` and `CallVideoTests` for active voice-call video upgrade, audio-only declined video offers, and peer-initiated mid-call remote video display and polling.
+
 - Repin Core SDK contract and card fixtures to `d543cbb243ec` (`d543cbb243ec37119f499ebb1cdcffa4938a4ba7`, 318 policy-classified operations; pairing enrolled home node persistence, pending sibling sync backoff, and renewal fixes).
 
 - Overhaul 1:1 Voice & Video Call UX with always-dark state-aware atmosphere, 1-tap direct dial, persistent video surfaces, draggable PiP, and app-lifetime minimize (`AppData`, `FeatureAppShell`, `FeatureCalls`, `App`, `FeatureCallsTests`, `AppTests`):

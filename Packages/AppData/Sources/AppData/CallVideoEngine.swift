@@ -335,7 +335,11 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
         }
         let rotation = metadata.rotation
         DispatchQueue.main.async { [weak self] in
-            guard let self, let layer = self.displayLayer else { return }
+            guard let self else { return }
+            if self.displayLayer == nil, let view = self.remoteSurfaceView {
+                self.installRemoteDisplayLayer(on: view)
+            }
+            guard let layer = self.displayLayer else { return }
             if layer.status == .failed {
                 layer.flush()
             }
@@ -392,15 +396,20 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
             displayLayer = nil
             lastRemoteRotation = 0
             if let view {
-                let layer = AVSampleBufferDisplayLayer()
-                layer.videoGravity = .resizeAspectFill
-                layer.bounds = view.bounds
-                layer.position = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
-                view.layer.addSublayer(layer)
-                view.setNeedsLayout()
-                displayLayer = layer
+                installRemoteDisplayLayer(on: view)
             }
         }
+    }
+
+    @MainActor private func installRemoteDisplayLayer(on view: UIView) {
+        displayLayer?.removeFromSuperlayer()
+        let layer = AVSampleBufferDisplayLayer()
+        layer.videoGravity = .resizeAspectFill
+        layer.bounds = view.bounds
+        layer.position = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+        view.layer.addSublayer(layer)
+        view.setNeedsLayout()
+        displayLayer = layer
     }
 
     @MainActor private func installPreviewLayer(for session: AVCaptureSession, on targetView: UIView? = nil) {

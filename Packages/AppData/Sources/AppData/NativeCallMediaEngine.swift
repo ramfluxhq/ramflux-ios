@@ -656,6 +656,9 @@ public final class NativeCallMediaEngine: CallMediaEngine {
                 }
                 return .success(())
             case .camera(let enabled):
+                if enabled {
+                    await videoEngine.bind(account: session.account, callID: session.callID)
+                }
                 let ok = await videoEngine.setLocalCamera(enabled: enabled)
                 return ok ? .success(()) : .failure(.localFailure)
             case .switchCamera:
@@ -702,7 +705,9 @@ public final class NativeCallMediaEngine: CallMediaEngine {
 
         private func peerVideoChangedImpl(callID: String, enabled: Bool) async {
             guard var session = active, session.callID == callID else { return }
-            if !enabled {
+            if enabled {
+                await videoEngine.bind(account: session.account, callID: callID)
+            } else {
                 let wasActive = session.remoteVideoActive
                 session.remoteVideoActive = false
                 active = session
@@ -878,10 +883,13 @@ public final class NativeCallMediaEngine: CallMediaEngine {
             let generationAdvanced = view.ioGeneration != session.view.ioGeneration
             let becameAuthorized = !session.view.authorized && view.authorized
             applyView(view)
-            // Re-arm audio_active when io_generation advances (e.g., epoch/ICE restart) or when
-            // Core clears a transient hold (`authorized` flips false -> true) while audio session is active.
-            if (generationAdvanced || becameAuthorized), audioSessionActive, view.phase == "ready", view.authorized, !view.audioActive {
-                await activateAudioIO()
+            // Re-arm audio_active and video polling when io_generation advances (e.g., epoch/ICE
+            // restart or mid-call video renegotiation) or when Core clears a transient hold.
+            if (generationAdvanced || becameAuthorized), view.phase == "ready", view.authorized {
+                await videoEngine.bind(account: session.account, callID: session.callID)
+                if audioSessionActive, !view.audioActive {
+                    await activateAudioIO()
+                }
             }
         }
 

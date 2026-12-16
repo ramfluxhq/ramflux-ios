@@ -292,15 +292,27 @@ struct CallVideoViewModelTests {
         let tail = Array((await fake.callOrder).suffix(4))
         #expect(tail == ["setVideo:true", "controlCamera:true", "controlCamera:false", "setVideo:false"])
 
-        // 4. Voice-only call rejects .camera(true).
-        let voiceOnly = CallRecord(id: "c-voice", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 2, createdAt: 1_800_000_000, answeredAt: 1_800_000_002)
-        let voiceFake = VideoCallsFake(rows: [voiceOnly])
-        let voiceVM = CallsViewModel(repository: voiceFake, microphone: GrantedMicFake(), account: "acc", state: CallsState(mode: .detail("c-voice")), emit: { _ in })
-        voiceVM.send(.refresh); await voiceVM.settle()
-        voiceVM.send(.control(.camera(true)))
+        // 4. Video-offered call explicitly answered audio-only rejects .camera(true).
+        let videoDeclined = CallRecord(
+            id: "c-declined-vid",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .outgoing,
+            phase: .active,
+            sequence: 2,
+            createdAt: 1_800_000_000,
+            answeredAt: 1_800_000_002,
+            videoOffered: true,
+            videoNegotiated: false
+        )
+        let declinedFake = VideoCallsFake(rows: [videoDeclined])
+        let declinedVM = CallsViewModel(repository: declinedFake, microphone: GrantedMicFake(), account: "acc", state: CallsState(mode: .detail("c-declined-vid")), emit: { _ in })
+        declinedVM.send(.refresh); await declinedVM.settle()
+        #expect(declinedVM.state.canToggleVideo == false)
+        declinedVM.send(.control(.camera(true)))
         for _ in 0..<20 { await Task.yield() }
-        #expect(voiceVM.state.camera == false)
-        #expect(await voiceFake.callOrder.isEmpty)
+        #expect(declinedVM.state.camera == false)
+        #expect(await declinedFake.callOrder.isEmpty)
 
         // 5. peerVideoEnabled flipping true -> false notifies repository.peerVideoChanged(false).
         await fake.setRows([CallRecord(id: "c-v", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 3, createdAt: 1_800_000_000, answeredAt: 1_800_000_002, videoNegotiated: true, peerVideoEnabled: true)])
@@ -308,13 +320,13 @@ struct CallVideoViewModelTests {
         #expect(vm.state.remoteVideo == true)
         await fake.setRows([CallRecord(id: "c-v", conversationID: "thread", peerID: "peer", direction: .outgoing, phase: .active, sequence: 4, createdAt: 1_800_000_000, answeredAt: 1_800_000_002, videoNegotiated: true, peerVideoEnabled: false)])
         vm.send(.refresh); await vm.settle()
-        for _ in 0..<40 where (await fake.peerVideoChanges.isEmpty) { await Task.yield() }
+        for _ in 0..<40 where (await fake.peerVideoChanges.last?.1) != false { await Task.yield() }
         #expect(vm.state.remoteVideo == false)
         let lastPeerVideo = await fake.peerVideoChanges.last
         #expect(lastPeerVideo?.0 == "c-v" && lastPeerVideo?.1 == false)
 
         vm.send(.disappeared)
-        voiceVM.send(.disappeared)
+        declinedVM.send(.disappeared)
     }
 
     @Test func failedAnswerVideoAndAudioOnlyAnswerClearLocalVideoOptIn() async {
@@ -335,6 +347,261 @@ struct CallVideoViewModelTests {
         for _ in 0..<20 { await Task.yield() }
         #expect(vm.state.camera == false)
         #expect(await fake.controls.isEmpty)
+        vm.send(.disappeared)
+    }
+
+    @Test func activeVoiceInitiatedCallEnablesVideoToggleAndInvokesSetVideo() async {
+        // Incoming and outgoing voice calls keep voice titles, disabled video toggle, and camera off while ringing/connecting.
+        let incomingVoice = CallRecord(
+            id: "c-in-voice",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .incoming,
+            phase: .incomingRinging,
+            sequence: 1,
+            createdAt: 1_800_000_000,
+            videoOffered: false,
+            videoNegotiated: false
+        )
+        var incomingState = CallsState(mode: .detail("c-in-voice"))
+        incomingState.media = videoCapabilities
+        incomingState.calls = [incomingVoice]
+        incomingState.selected = incomingVoice
+        let incomingScreen = CallSessionScreen(state: incomingState, row: incomingVoice, onAction: { _ in }, facts: { EmptyView() })
+        #expect(incomingScreen.headerTitleKey == "stage.incoming")
+        #expect(incomingScreen.isVideoToggleEnabled == false)
+        #expect(incomingScreen.keepRemoteMounted == false)
+        #expect(incomingState.canToggleVideo == false)
+
+        let ringingVoice = CallRecord(
+            id: "c-voice-up",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .outgoing,
+            phase: .outgoingRinging,
+            sequence: 1,
+            createdAt: 1_800_000_000,
+            videoOffered: false,
+            videoNegotiated: false
+        )
+        let fake = VideoCallsFake(rows: [ringingVoice])
+        let perms = SelectivePermissionFake([.microphone: true, .camera: true])
+        let vm = CallsViewModel(
+            repository: fake,
+            microphone: GrantedMicFake(),
+            account: "acc",
+            state: CallsState(mode: .detail("c-voice-up")),
+            permissions: perms,
+            emit: { _ in }
+        )
+        vm.send(.refresh)
+        await vm.settle()
+        let ringingScreen = CallSessionScreen(state: vm.state, row: ringingVoice, onAction: { _ in }, facts: { EmptyView() })
+        #expect(ringingScreen.headerTitleKey == "dial")
+        #expect(ringingScreen.isVideoToggleEnabled == false)
+        #expect(vm.state.canToggleVideo == false)
+        vm.send(.control(.camera(true)))
+        for _ in 0..<20 { await Task.yield() }
+        #expect(perms.asked.isEmpty)
+        #expect(await fake.setVideoCalls.isEmpty)
+        #expect(vm.state.camera == false)
+
+        // Connecting state also keeps Video toggle disabled.
+        let connectingVoice = CallRecord(
+            id: "c-voice-up",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .outgoing,
+            phase: .connecting,
+            sequence: 2,
+            createdAt: 1_800_000_000,
+            videoOffered: false,
+            videoNegotiated: false
+        )
+        await fake.setRows([connectingVoice])
+        vm.send(.refresh)
+        await vm.settle()
+        let connectingScreen = CallSessionScreen(state: vm.state, row: connectingVoice, onAction: { _ in }, facts: { EmptyView() })
+        #expect(vm.state.stage == .connecting)
+        #expect(vm.state.canToggleVideo == false)
+        #expect(connectingScreen.isVideoToggleEnabled == false)
+        vm.send(.control(.camera(true)))
+        for _ in 0..<20 { await Task.yield() }
+        #expect(await fake.setVideoCalls.isEmpty)
+
+        // Once active (`inCall`), voice-initiated call unlocks Video toggle and invokes `setVideo(true)` -> local capture.
+        let activeVoice = CallRecord(
+            id: "c-voice-up",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .outgoing,
+            phase: .active,
+            sequence: 3,
+            createdAt: 1_800_000_000,
+            answeredAt: 1_800_000_005,
+            videoOffered: false,
+            videoNegotiated: false
+        )
+        await fake.setRows([activeVoice])
+        vm.send(.refresh)
+        await vm.settle()
+        let activeVoiceScreen = CallSessionScreen(state: vm.state, row: activeVoice, onAction: { _ in }, facts: { EmptyView() })
+        #expect(vm.state.stage == .inCall)
+        #expect(vm.state.canToggleVideo == true)
+        #expect(activeVoiceScreen.isVideoToggleEnabled == true)
+        #expect(activeVoiceScreen.keepRemoteMounted == true)
+        #expect(activeVoiceScreen.hasActiveVideo == false)
+
+        vm.send(.control(.camera(true)))
+        for _ in 0..<40 where !vm.state.camera { await Task.yield() }
+        #expect(perms.asked == [.camera])
+        #expect(vm.state.camera == true)
+        let setVideoCalls = await fake.setVideoCalls
+        #expect(setVideoCalls.count == 1)
+        #expect(setVideoCalls.first?.0 == "c-voice-up" && setVideoCalls.first?.1 == true)
+        #expect(await fake.callOrder == ["setVideo:true", "controlCamera:true"])
+        let upgradedScreen = CallSessionScreen(state: vm.state, row: activeVoice, onAction: { _ in }, facts: { EmptyView() })
+        #expect(upgradedScreen.hasActiveVideo == true)
+        vm.send(.disappeared)
+    }
+
+    @Test func videoOfferedCallAnsweredAudioOnlyKeepsVideoToggleDisabled() async {
+        let declinedVideo = CallRecord(
+            id: "c-vid-declined",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .incoming,
+            phase: .active,
+            sequence: 4,
+            createdAt: 1_800_000_000,
+            answeredAt: 1_800_000_003,
+            videoOffered: true,
+            videoNegotiated: false,
+            localVideoEnabled: false,
+            peerVideoEnabled: false
+        )
+        let fake = VideoCallsFake(rows: [declinedVideo])
+        let perms = SelectivePermissionFake([.microphone: true, .camera: true])
+        let vm = CallsViewModel(
+            repository: fake,
+            microphone: GrantedMicFake(),
+            account: "acc",
+            state: CallsState(mode: .detail("c-vid-declined")),
+            permissions: perms,
+            emit: { _ in }
+        )
+        vm.send(.refresh)
+        await vm.settle()
+
+        #expect(vm.state.stage == .inCall)
+        #expect(vm.state.canToggleVideo == false)
+        let screen = CallSessionScreen(state: vm.state, row: declinedVideo, onAction: { _ in }, facts: { EmptyView() })
+        #expect(screen.isVideoToggleEnabled == false)
+        #expect(screen.keepRemoteMounted == false)
+        #expect(CallVideoPolicy.toggleHint(row: declinedVideo, capabilities: videoCapabilities.capabilities, copy: { $0 }) == "video.voiceOnlyHint")
+
+        vm.send(.control(.camera(true)))
+        for _ in 0..<20 { await Task.yield() }
+        #expect(perms.asked.isEmpty)
+        #expect(vm.state.camera == false)
+        #expect(await fake.setVideoCalls.isEmpty)
+        #expect(await fake.controls.isEmpty)
+        vm.send(.disappeared)
+    }
+
+    @Test func activeVoiceCallPeerEnablesCameraActivatesRemoteVideoWithoutLocalCamera() async {
+        let activeVoice = CallRecord(
+            id: "c-voice-peer-vid",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .outgoing,
+            phase: .active,
+            sequence: 2,
+            createdAt: 1_800_000_000,
+            answeredAt: 1_800_000_002,
+            videoOffered: false,
+            videoNegotiated: false,
+            localVideoEnabled: false,
+            peerVideoEnabled: false
+        )
+        let fake = VideoCallsFake(rows: [activeVoice])
+        let vm = CallsViewModel(
+            repository: fake,
+            microphone: GrantedMicFake(),
+            account: "acc",
+            state: CallsState(mode: .detail("c-voice-peer-vid")),
+            emit: { _ in }
+        )
+        vm.send(.refresh)
+        await vm.settle()
+        #expect(vm.state.stage == .inCall)
+        #expect(vm.state.remoteVideo == false)
+        #expect(vm.state.camera == false)
+        let voiceScreen = CallSessionScreen(state: vm.state, row: activeVoice, onAction: { _ in }, facts: { EmptyView() })
+        #expect(voiceScreen.hasActiveVideo == false)
+        #expect(voiceScreen.keepRemoteMounted == true)
+
+        // Peer turns on camera mid-call on a voice-initiated call (`videoOffered == false`).
+        let peerUpgraded = CallRecord(
+            id: "c-voice-peer-vid",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .outgoing,
+            phase: .active,
+            sequence: 3,
+            createdAt: 1_800_000_000,
+            answeredAt: 1_800_000_002,
+            videoOffered: false,
+            videoNegotiated: true,
+            localVideoEnabled: false,
+            peerVideoEnabled: true
+        )
+        await fake.setRows([peerUpgraded])
+        vm.send(.refresh)
+        await vm.settle()
+        for _ in 0..<40 where (await fake.peerVideoChanges.last?.1) != true { await Task.yield() }
+
+        #expect(vm.state.remoteVideo == true)
+        #expect(vm.state.camera == false)
+        #expect(await fake.setVideoCalls.isEmpty)
+        #expect(await fake.controls.isEmpty)
+        let enabledNotice = await fake.peerVideoChanges.last
+        #expect(enabledNotice?.0 == "c-voice-peer-vid" && enabledNotice?.1 == true)
+
+        let upgradedScreen = CallSessionScreen(state: vm.state, row: peerUpgraded, onAction: { _ in }, facts: { EmptyView() })
+        #expect(upgradedScreen.hasActiveVideo == true)
+        #expect(upgradedScreen.keepRemoteMounted == true)
+        #expect(upgradedScreen.isVideoToggleEnabled == true)
+
+        // An early media snapshot replay of `.remoteVideo(active: false)` must not clobber signaling remoteVideo.
+        fake.events.continuation.yield(.remoteVideo(callID: "c-voice-peer-vid", active: false))
+        for _ in 0..<20 { await Task.yield() }
+        #expect(vm.state.remoteVideo == true)
+        #expect(vm.state.camera == false)
+
+        // Peer turns camera back off -> smoothly returns to voice layout and flushes remote renderer.
+        let peerStopped = CallRecord(
+            id: "c-voice-peer-vid",
+            conversationID: "thread",
+            peerID: "peer",
+            direction: .outgoing,
+            phase: .active,
+            sequence: 4,
+            createdAt: 1_800_000_000,
+            answeredAt: 1_800_000_002,
+            videoOffered: false,
+            videoNegotiated: true,
+            localVideoEnabled: false,
+            peerVideoEnabled: false
+        )
+        await fake.setRows([peerStopped])
+        vm.send(.refresh)
+        await vm.settle()
+        for _ in 0..<40 where (await fake.peerVideoChanges.last?.1) != false { await Task.yield() }
+        #expect(vm.state.remoteVideo == false)
+        #expect(vm.state.camera == false)
+        let returnedVoiceScreen = CallSessionScreen(state: vm.state, row: peerStopped, onAction: { _ in }, facts: { EmptyView() })
+        #expect(returnedVoiceScreen.hasActiveVideo == false)
         vm.send(.disappeared)
     }
 }
