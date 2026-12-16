@@ -64,4 +64,65 @@ import RFDesign
         let image = UIGraphicsImageRenderer(bounds: window.bounds).image { controller.view.layer.render(in: $0.cgContext) }
         let attachment = XCTAttachment(image: image); attachment.name = "stationary-timeline-zh-dark"; attachment.lifetime = .keepAlways; add(attachment)
     }
+    /// Shrinking the timeline viewport for the keyboard (or composer growth / expression tray) must
+    /// keep the newest message row cleanly above the composer rather than slicing through a row,
+    /// and restoring the viewport must not leave a blank gap.
+    func testTimelineShrinkKeepsLastMessageAboveBottomEdgeAndCloseLeavesNoGap() {
+        let controller = TimelineController()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let host = UIViewController()
+        window.rootViewController = host
+        host.addChild(controller)
+        host.view.addSubview(controller.view)
+        controller.didMove(toParent: host)
+        let idleFrame = CGRect(x: 0, y: 100, width: 393, height: 640)
+        controller.view.frame = idleFrame
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+
+        let records = (0..<25).map { idx in
+            MessageRecord(
+                id: "m-\(idx)",
+                sender: idx.isMultiple(of: 2) ? "peer" : "me",
+                kind: .text("Message row \(idx) with enough copy to measure real height."),
+                isOwn: !idx.isMultiple(of: 2)
+            )
+        }
+        controller.update(records, theme: .light, locale: Locale(identifier: "en"))
+        for _ in 0..<5 {
+            controller.view.setNeedsLayout()
+            controller.view.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        }
+
+        let tv = controller.tableView!
+        XCTAssertEqual(tv.contentInsetAdjustmentBehavior, .never)
+        XCTAssertEqual(tv.adjustedContentInset.bottom, 8, accuracy: 0.5)
+
+        // Simulate tapping the composer: keyboard shrinks the timeline viewport by 302 pt.
+        controller.view.frame = CGRect(x: 0, y: 100, width: 393, height: 338)
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+
+        XCTAssertEqual(
+            tv.contentOffset.y + tv.bounds.height,
+            tv.contentSize.height + tv.adjustedContentInset.bottom,
+            accuracy: 2.0,
+            "Keyboard shrink must keep the newest message cleanly above the composer"
+        )
+
+        // Simulate dismissing the keyboard: viewport expands back to idle height without a stale gap.
+        controller.view.frame = idleFrame
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+
+        XCTAssertEqual(
+            tv.contentOffset.y + tv.bounds.height,
+            tv.contentSize.height + tv.adjustedContentInset.bottom,
+            accuracy: 2.0,
+            "Keyboard dismiss must keep the timeline cleanly anchored to the bottom"
+        )
+    }
 }

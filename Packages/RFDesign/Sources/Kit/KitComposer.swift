@@ -105,11 +105,20 @@ public struct KitComposer: View {
                 HStack(spacing: KitMetrics.approvalGap) {
                     RoundedRectangle(cornerRadius: KitMetrics.replyRadius)
                         .fill(theme.accent)
-                        .frame(width: KitMetrics.replyAccentWidth, height: KitMetrics.replyAccentHeight)
+                        .frame(width: KitMetrics.replyAccentWidth)
+                        .frame(minHeight: KitMetrics.replyAccentHeight)
+                        .padding(.vertical, KitMetrics.capsulePad)
                     VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
                         KitLabel(replyAuthor, size: theme.size_secondary, weight: .semibold, color: theme.text, line: KitMetrics.lineSecondary)
                         if let replyExcerpt, !replyExcerpt.isEmpty {
-                            KitLabel(RFUntrustedText(replyExcerpt, kind: .messageBody).text, size: theme.size_button, weight: .regular, color: theme.secondary, line: KitMetrics.lineTitle)
+                            let singleLine = replyExcerpt
+                                .components(separatedBy: .newlines)
+                                .map { $0.trimmingCharacters(in: .whitespaces) }
+                                .filter { !$0.isEmpty }
+                                .joined(separator: " ")
+                            if !singleLine.isEmpty {
+                                KitLabel(RFUntrustedText(singleLine, kind: .messageBody).text, size: theme.size_button, weight: .regular, color: theme.secondary, line: KitMetrics.lineTitle)
+                            }
                         }
                     }
                     .padding(.vertical, KitMetrics.capsulePad)
@@ -118,6 +127,7 @@ public struct KitComposer: View {
                         KitIconHit(icon: "x", size: KitMetrics.iconInfo, tint: theme.secondary, label: RFDesignStrings.text("kit.close"), action: onCloseReply)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, KitMetrics.gutter)
                 .frame(maxWidth: .infinity, minHeight: KitMetrics.replyBar)
             }
@@ -142,7 +152,7 @@ public struct KitComposer: View {
                 .frame(maxWidth: .infinity, minHeight: KitMetrics.attachment)
                 .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius_md))
             }
-            HStack(spacing: KitMetrics.bubbleGap) {
+            HStack(alignment: .bottom, spacing: KitMetrics.bubbleGap) {
                 // A real button for assistive technology and UI tests (label, button trait, enabled state);
                 // a plain image with a tap gesture was neither labelled nor hittable.
                 KitHit(enabled: attachEnabled, label: RFDesignStrings.text("kit.attach"), hitTag: tag.map { $0 + "-attach" }, action: { if attachEnabled { onAttach() } }) {
@@ -150,10 +160,10 @@ public struct KitComposer: View {
                         .frame(width: KitMetrics.iconButton, height: KitMetrics.iconButton)
                         .opacity(attachEnabled ? 1 : KitMetrics.disabledAlpha)
                 }
-                HStack(spacing: KitMetrics.headerGap) {
+                HStack(alignment: .bottom, spacing: KitMetrics.headerGap) {
                     if capturing {
                         KitLabel(value.isEmpty ? placeholder : value, size: theme.size_mobile_body, weight: .regular, color: value.isEmpty ? theme.secondary : theme.text, line: 1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(maxWidth: .infinity, minHeight: KitMetrics.send, alignment: .leading)
                     } else {
                         // The draft grows to a few lines. The placeholder and an empty draft start at the
                         // leading edge; typed text aligns by its own direction, like a sent message.
@@ -164,6 +174,7 @@ public struct KitComposer: View {
                             .foregroundStyle(theme.text)
                             .multilineTextAlignment(KitMessageText.direction(of: value, surrounding: layoutDirection) == layoutDirection ? .leading : .trailing)
                             .focused($textFieldFocused)
+                            .frame(maxWidth: .infinity, minHeight: KitMetrics.send, alignment: .leading)
                             .accessibilityIdentifier(tag.map { $0 + "-input" } ?? "")
                     }
                     if let onEmoji {
@@ -188,7 +199,7 @@ public struct KitComposer: View {
                 .padding(.vertical, KitMetrics.capsulePad)
                 .frame(maxWidth: .infinity, minHeight: KitMetrics.composerRow)
                 .background(theme.input, in: RoundedRectangle(cornerRadius: KitMetrics.capsuleRadius))
-                .overlay { RoundedRectangle(cornerRadius: KitMetrics.capsuleRadius).strokeBorder(theme.input_border, lineWidth: KitMetrics.stroke) }
+                .overlay { RoundedRectangle(cornerRadius: KitMetrics.capsuleRadius).strokeBorder(textFieldFocused ? theme.focus : theme.input_border, lineWidth: KitMetrics.stroke) }
             }
             .frame(minHeight: KitMetrics.composerRow)
         }

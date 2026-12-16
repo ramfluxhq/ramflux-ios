@@ -126,6 +126,29 @@ struct KitLayoutTests {
         #expect(near(frames["reactions-cell-0"], 40, 44))
     }
 
+    @Test func composerKeepsMasterHeightEmptyAndGrowsForMultilineAndReply() {
+        let frames = measure(width: 393) {
+            VStack(spacing: 0) {
+                KitComposer(value: .constant(""), placeholder: "消息", onEmoji: {}, tag: "composer-empty")
+                KitComposer(
+                    value: .constant("第一行\n第二行\n第三行\n第四行"),
+                    placeholder: "消息",
+                    sendActive: true,
+                    replyAuthor: "回复",
+                    replyExcerpt: "第一行引用\n第二行引用",
+                    onCloseReply: {},
+                    onEmoji: {},
+                    tag: "composer-multi"
+                )
+            }
+        }
+        #expect(near(frames["composer-empty"], 393, 60))
+        #expect((frames["composer-empty-emoji"]?.height ?? 0) >= 44)
+        #expect((frames["composer-empty-send"]?.height ?? 0) >= 44)
+        #expect((frames["composer-multi"]?.height ?? 0) > 140)
+        #expect((frames["composer-multi-send"]?.height ?? 0) >= 44)
+    }
+
     @Test func disabledControlsDoNotHit() {
         let measured = measureHits(width: 361) {
             VStack {

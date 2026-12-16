@@ -27,9 +27,12 @@ public struct ChatTimeline: UIViewControllerRepresentable {
     let mlsScroll: (serial: Int, id: String)?
     let scrollToBottomSerial: Int
     let onScrolledAwayChanged: ((Bool) -> Void)?
-    public init(messages: [MessageRecord], outbox: [OutboxEntry] = [], isGroup: Bool = false, unreadAnchorID: String? = nil, olderAvailable: Bool = false, loadingOlder: Bool = false, media: [String: MediaTransferState] = [:], revealed: Set<String> = [], cards: [String: CardMessageState] = [:], agentAuthors: Set<String> = [], service: [ServiceLine] = [], mls: [MlsTimelineEntry]? = nil, mlsScroll: (serial: Int, id: String)? = nil, scrollToBottomSerial: Int = 0, onScrolledAwayChanged: ((Bool) -> Void)? = nil, onAction: @escaping (ChatAction) -> Void = { _ in }) {
+    let onBeginUserScroll: (() -> Void)?
+    let onDismissInput: (() -> Void)?
+    public init(messages: [MessageRecord], outbox: [OutboxEntry] = [], isGroup: Bool = false, unreadAnchorID: String? = nil, olderAvailable: Bool = false, loadingOlder: Bool = false, media: [String: MediaTransferState] = [:], revealed: Set<String> = [], cards: [String: CardMessageState] = [:], agentAuthors: Set<String> = [], service: [ServiceLine] = [], mls: [MlsTimelineEntry]? = nil, mlsScroll: (serial: Int, id: String)? = nil, scrollToBottomSerial: Int = 0, onScrolledAwayChanged: ((Bool) -> Void)? = nil, onBeginUserScroll: (() -> Void)? = nil, onDismissInput: (() -> Void)? = nil, onAction: @escaping (ChatAction) -> Void = { _ in }) {
         self.agentAuthors = agentAuthors; self.service = service; self.mls = mls; self.mlsScroll = mlsScroll
         self.scrollToBottomSerial = scrollToBottomSerial; self.onScrolledAwayChanged = onScrolledAwayChanged
+        self.onBeginUserScroll = onBeginUserScroll; self.onDismissInput = onDismissInput
         self.media = media; self.revealed = revealed; self.cards = cards
         self.isGroup = isGroup; self.messages = messages; self.outbox = outbox; self.unreadAnchorID = unreadAnchorID; self.olderAvailable = olderAvailable; self.loadingOlder = loadingOlder; self.onAction = onAction
     }
@@ -37,6 +40,8 @@ public struct ChatTimeline: UIViewControllerRepresentable {
     public func updateUIViewController(_ controller: TimelineController, context: Context) {
         controller.onAction = onAction
         controller.onScrolledAwayChanged = onScrolledAwayChanged
+        controller.onBeginUserScroll = onBeginUserScroll
+        controller.onDismissInput = onDismissInput
         controller.update(messages, outbox: outbox, theme: theme, locale: locale, isGroup: isGroup, unreadAnchorID: unreadAnchorID, olderAvailable: olderAvailable, loadingOlder: loadingOlder, media: media, revealed: revealed, cards: cards, agentAuthors: agentAuthors, service: service, mls: mls)
         if let mlsScroll { controller.scroll(toSerial: mlsScroll.serial, id: mlsScroll.id) }
         controller.scrollToBottom(serial: scrollToBottomSerial)

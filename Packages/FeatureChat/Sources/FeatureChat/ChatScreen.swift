@@ -17,6 +17,8 @@ public struct ChatScreen: View {
     public let onAction: (ChatAction) -> Void
     @State private var scrolledAway = false
     @State private var scrollToBottomSerial = 0
+    @State private var dismissTraySignal = 0
+    @State private var dismissInputSignal = 0
     @State private var sendFeedbackTrigger = 0
     @State private var copyFeedbackTrigger = 0
     @State private var errorFeedbackTrigger = 0
@@ -42,17 +44,28 @@ public struct ChatScreen: View {
             }
             if let mls = state.mls, !mls.banners.isEmpty { MlsBannersView(mls: mls, onAction: onAction) }
             if let erase = state.historyErase { historyErase(erase).padding(.horizontal, KitMetrics.gutter).padding(.top, theme.gap) }
-            if state.loading && state.messages.isEmpty && state.outbox.isEmpty && (state.mls?.entries.isEmpty ?? true) { ProgressView(FeatureChatStrings.text("chat.loading", locale: locale)) }
             if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)).padding(.horizontal, KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading) }
-            if state.messages.isEmpty && state.outbox.isEmpty && !state.loading && (state.mls?.entries.isEmpty ?? true) { RFUnavailableView(title: FeatureChatStrings.text("chat.empty.title", locale: locale), message: FeatureChatStrings.text("chat.empty.message", locale: locale)) }
+            let timelineEmpty = state.messages.isEmpty && state.outbox.isEmpty && (state.mls?.entries.isEmpty ?? true)
             ZStack(alignment: .bottom) {
                 #if os(iOS)
                 ChatTimeline(messages: state.messages, outbox: state.outbox, isGroup: state.isGroup, unreadAnchorID: state.unreadAnchorID, olderAvailable: state.olderAvailable, loadingOlder: state.loadingOlder, media: state.media, revealed: state.revealed, cards: state.cards, agentAuthors: state.agentAuthors, service: state.identity.serviceLines, mls: state.mls?.entries, mlsScroll: state.mls.map { ($0.scrollSerial, "service:mls:undecryptable") }, scrollToBottomSerial: scrollToBottomSerial, onScrolledAwayChanged: { away in
                     if scrolledAway != away { scrolledAway = away }
+                }, onBeginUserScroll: {
+                    dismissTraySignal &+= 1
+                }, onDismissInput: {
+                    dismissInputSignal &+= 1
                 }, onAction: onAction)
                 #else
                 ScrollView { LazyVStack { ForEach(TimelineProjection.items(state.messages, outbox: state.outbox, calendar: .current, unreadAnchorID: state.unreadAnchorID, loadingOlder: state.loadingOlder, media: state.media, revealed: state.revealed, cards: state.cards, agentAuthors: state.agentAuthors, service: state.identity.serviceLines, mls: state.mls?.entries, locale: locale), id: \.id) { TimelineRow(item: $0, isGroup: state.isGroup, onAction: onAction) } } }
                 #endif
+                if timelineEmpty && state.loading {
+                    ProgressView(FeatureChatStrings.text("chat.loading", locale: locale))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .allowsHitTesting(false)
+                } else if timelineEmpty && !state.loading {
+                    RFUnavailableView(title: FeatureChatStrings.text("chat.empty.title", locale: locale), message: FeatureChatStrings.text("chat.empty.message", locale: locale))
+                        .allowsHitTesting(false)
+                }
                 if state.detached {
                     Button(FeatureChatStrings.text("chat.timeline.jumpToLatest", locale: locale)) {
                         scrollToBottomSerial &+= 1
@@ -172,6 +185,15 @@ public struct ChatScreen: View {
             .sheet(isPresented: Binding(get: { state.identity.showsSheet && state.details == nil }, set: { if !$0 { onAction(.identityLater) } })) {
                 IdentityChangeSheet(panel: state.identity, onAccept: { onAction(.identityAccept(anchor: $0)) }, onLater: { onAction(.identityLater) })
             }
+            .onChange(of: state.actionTarget) { _, target in
+                if target != nil { dismissInputSignal &+= 1 }
+            }
+            .onChange(of: state.details != nil) { _, open in
+                if open { dismissInputSignal &+= 1 }
+            }
+            .onChange(of: state.mls?.mentionPicker == true) { _, open in
+                if open { dismissInputSignal &+= 1 }
+            }
             .onChange(of: state.failure) { old, new in
                 if new != nil && new != old { errorFeedbackTrigger &+= 1 }
             }
@@ -206,7 +228,10 @@ public struct ChatScreen: View {
             replyExcerpt: replyExcerpt,
             canCloseReply: state.held == nil && state.composer != nil,
             attachSheetOpen: state.attachSheet,
-            mlsReadOnly: state.mls?.readOnly != nil,
+            mlsComposerLocked: state.mls?.readOnly != nil || state.mls?.composerOffUntil != nil,
+            dismissTraySignal: dismissTraySignal,
+            dismissInputSignal: dismissInputSignal,
+            onWillSend: { scrollToBottomSerial &+= 1 },
             onSendFeedback: { sendFeedbackTrigger &+= 1 },
             onAction: onAction
         )
@@ -258,6 +283,7 @@ private struct ChatTypingBar: View {
                 }
             }
             .padding(.horizontal, KitMetrics.gutter)
+            .padding(.vertical, 4)
         }
     }
 }
@@ -274,12 +300,16 @@ private struct ChatComposerSection: View {
     let replyExcerpt: String?
     let canCloseReply: Bool
     let attachSheetOpen: Bool
-    let mlsReadOnly: Bool
+    let mlsComposerLocked: Bool
+    let dismissTraySignal: Int
+    let dismissInputSignal: Int
+    let onWillSend: () -> Void
     let onSendFeedback: () -> Void
     let onAction: (ChatAction) -> Void
-    @State private var expressionTrayOpen = false
+    @State private var inputMode = ComposerInputModeState()
     @State private var composerFocusSignal = 0
     @State private var composerDismissSignal = 0
+    @State private var pendingTrayFallbackTask: Task<Void, Never>?
 
     private var currentDraft: String { draftHolder?.text ?? fallbackDraft }
 
@@ -294,12 +324,13 @@ private struct ChatComposerSection: View {
                 placeholder: FeatureChatStrings.text("chat.composer.placeholder", locale: locale),
                 onSend: {
                     if composerEnabled && !currentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        onWillSend()
                         onSendFeedback()
                     }
                     if composerEnabled { onAction(.send) }
                 },
                 onAttach: {
-                    expressionTrayOpen = false
+                    apply(inputMode.dismissAll())
                     onAction(.attachRequested)
                 },
                 sendActive: composerEnabled && !currentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
@@ -307,20 +338,22 @@ private struct ChatComposerSection: View {
                 replyAuthor: replyAuthor,
                 replyExcerpt: replyExcerpt,
                 onCloseReply: canCloseReply ? { onAction(.cancelComposer) } : nil,
-                onEmoji: { toggleExpressionTray() },
-                emojiActive: expressionTrayOpen,
+                onEmoji: { apply(inputMode.toggleEmoji()) },
+                emojiActive: inputMode.expressionTrayOpen || inputMode.pendingExpressionTray,
                 emojiEnabled: composerEnabled,
                 onFocusChange: { focused in
-                    if focused && expressionTrayOpen { expressionTrayOpen = false }
+                    inputMode.focusDidChange(focused)
+                    if focused { cancelPendingTrayFallback() }
                 },
                 focusSignal: composerFocusSignal,
                 dismissFocusSignal: composerDismissSignal,
                 tag: "chat-composer"
             )
-            if expressionTrayOpen {
+            if inputMode.expressionTrayOpen {
                 ExpressionTrayView(
                     stickersEnabled: attachAllowed && composerEnabled,
                     onSelectSticker: { packID, stickerID in
+                        onWillSend()
                         onSendFeedback()
                         onAction(.sendSticker(packID: packID, stickerID: stickerID))
                     },
@@ -330,26 +363,67 @@ private struct ChatComposerSection: View {
                 )
             }
         }
+        #if canImport(UIKit)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            cancelPendingTrayFallback()
+            inputMode.keyboardWillShow()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            cancelPendingTrayFallback()
+            inputMode.keyboardWillHide()
+        }
+        #endif
         .onChange(of: attachSheetOpen) { _, open in
-            if open { expressionTrayOpen = false }
+            if open { apply(inputMode.dismissAll()) }
         }
-        .onChange(of: mlsReadOnly) { _, readOnly in
-            if readOnly { expressionTrayOpen = false }
+        .onChange(of: mlsComposerLocked) { _, locked in
+            if locked { apply(inputMode.dismissAll()) }
         }
-        .onDisappear { expressionTrayOpen = false }
+        .onChange(of: dismissTraySignal) { _, _ in
+            cancelPendingTrayFallback()
+            inputMode.dismissTrayOnly()
+        }
+        .onChange(of: dismissInputSignal) { _, _ in
+            apply(inputMode.dismissAll())
+        }
+        .onDisappear {
+            cancelPendingTrayFallback()
+            inputMode.dismissTrayOnly()
+        }
     }
 
-    private func toggleExpressionTray() {
-        if expressionTrayOpen {
-            expressionTrayOpen = false
+    private func apply(_ effect: ComposerInputModeState.Effect) {
+        switch effect {
+        case .none:
+            break
+        case .focusKeyboard:
+            cancelPendingTrayFallback()
             composerFocusSignal &+= 1
-        } else {
+        case .dismissKeyboard(let scheduleTrayFallback):
             composerDismissSignal &+= 1
             #if canImport(UIKit)
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
             #endif
-            expressionTrayOpen = true
+            if scheduleTrayFallback {
+                schedulePendingTrayFallback()
+            } else {
+                cancelPendingTrayFallback()
+            }
         }
+    }
+
+    private func schedulePendingTrayFallback() {
+        pendingTrayFallbackTask?.cancel()
+        pendingTrayFallbackTask = Task {
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            inputMode.consumePendingTrayFallback()
+        }
+    }
+
+    private func cancelPendingTrayFallback() {
+        pendingTrayFallbackTask?.cancel()
+        pendingTrayFallbackTask = nil
     }
 
     private static func boundedDraft(_ value: String) -> String {
