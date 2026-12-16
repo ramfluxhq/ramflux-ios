@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Harden `NetworkReachability` active-route change detection and same-label coalescing (`AppData`):
+  - Replaced raw `NWPath.availableInterfaces` + `isExpensive` + `isConstrained` signature hashing with `NetworkReachability.routeSignature(for:)` / `PathInterface`, scoping Core `.changed` triggers strictly to the active primary transport / VPN route (`interfaceLabel(for:)`) and active primary/overlay interface identity while still updating `MediaPolicy.Network` (`current`) for Low Power Mode, Low Data Mode, and hotspot flags.
+  - Added monotonic `ContinuousClock` same-label coalescing (`defaultSameLabelDebounceInterval = 1s`) across `recordPath` and `coreNetworkSnapshot` so rapid consecutive identical-label interface oscillations or post-resume callbacks never fire spurious `ramflux_v2_network_changed(CHANGED)` aborts into Core while genuine transport, VPN, and offline/online transitions still emit immediately.
+  - Added unit test coverage in `NetworkReachabilityTests` for benign flag/secondary-interface churn suppression, same-label coalescing, and genuine transport/VPN/offline-online transitions.
+
 - Simplify the Conversations list top header bar to a single `...` (`ellipsis`) action button (`FeatureConversations`):
   - Removed the left `square-pen` compose button and the old `...` popup menu (`Strangers` / `Contacts`) from `ConversationsScreen`.
   - Rewired the single trailing `...` button (`messages-header-new`, localized `conversations.action.new` accessibility label) to navigate directly to the new-chat contacts destination (`.newConversation` -> `.contacts`), removed the unused `ConversationsAction.contacts` case and unused `FeatureConversations` localization keys (`conversations.action.more`, `common.tab.contacts`), regenerated `CompiledLocalizations`, and added unit test coverage in `ConversationsViewModelTests`.

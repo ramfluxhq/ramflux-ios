@@ -52,7 +52,40 @@ public final class NetworkReachability: Sendable {
         }
     }
 
+    /// Minimal representation of an `NWInterface` for active-route identity extraction
+    /// and deterministic unit testing without constructing an `NWPath`.
+    public struct PathInterface: Equatable, Sendable {
+        public enum Kind: String, Equatable, Sendable {
+            case wifi
+            case cellular
+            case wired
+            case loopback
+            case other
+        }
+
+        public let kind: Kind
+        public let name: String
+
+        public init(kind: Kind, name: String) {
+            self.kind = kind
+            self.name = name
+        }
+
+        init(_ interface: NWInterface) {
+            switch interface.type {
+            case .wifi: self.kind = .wifi
+            case .cellular: self.kind = .cellular
+            case .wiredEthernet: self.kind = .wired
+            case .loopback: self.kind = .loopback
+            case .other: self.kind = .other
+            @unknown default: self.kind = .other
+            }
+            self.name = interface.name
+        }
+    }
+
     public static let shared = NetworkReachability()
+    public static let defaultSameLabelDebounceInterval: Duration = .seconds(1)
 
     private struct State {
         var started = false
@@ -61,15 +94,25 @@ public final class NetworkReachability: Sendable {
         var network: MediaPolicy.Network = .constrained
         var interfaceSignature = ""
         var interfaceLabel: String?
+        var lastOnlineLabel: String?
+        var lastOnlineEventAt: ContinuousClock.Instant?
         var listeners: [UUID: AsyncStream<Event>.Continuation] = [:]
         var changeHandlers: [UUID: @Sendable (NetworkChangeKind, String?) -> Void] = [:]
     }
 
     private let monitor: NWPathMonitor?
+    private let sameLabelDebounceInterval: Duration
+    private let now: @Sendable () -> ContinuousClock.Instant
     private let state = Mutex(State())
 
-    public init(startMonitor: Bool = true) {
+    public init(
+        startMonitor: Bool = true,
+        sameLabelDebounceInterval: Duration = NetworkReachability.defaultSameLabelDebounceInterval,
+        now: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }
+    ) {
         self.monitor = startMonitor ? NWPathMonitor() : nil
+        self.sameLabelDebounceInterval = sameLabelDebounceInterval
+        self.now = now
         if startMonitor {
             start()
         }
@@ -101,6 +144,72 @@ public final class NetworkReachability: Sendable {
         return usesOther ? "\(primary)+other" : primary
     }
 
+    /// Derives a stable active-route signature from an `NWPath` containing ONLY the active
+    /// primary transport / VPN route (`interfaceLabel(for:)`) and active primary/overlay interface
+    /// identity. Excludes non-route churn (`isExpensive`, `isConstrained`, Low Power Mode, and
+    /// secondary non-active interfaces in `availableInterfaces`) so benign OS path updates never
+    /// fire spurious `ramflux_v2_network_changed(CHANGED)` aborts into Core.
+    public static func routeSignature(for path: NWPath) -> String {
+        routeSignature(
+            satisfied: path.status == .satisfied,
+            usesWifi: path.usesInterfaceType(.wifi),
+            usesCellular: path.usesInterfaceType(.cellular),
+            usesWired: path.usesInterfaceType(.wiredEthernet),
+            usesOther: path.usesInterfaceType(.other),
+            availableInterfaces: path.availableInterfaces.map(PathInterface.init)
+        )
+    }
+
+    static func routeSignature(
+        satisfied: Bool,
+        usesWifi: Bool,
+        usesCellular: Bool,
+        usesWired: Bool,
+        usesOther: Bool,
+        availableInterfaces: [PathInterface]
+    ) -> String {
+        guard satisfied else { return "" }
+        let label = interfaceLabel(
+            usesWifi: usesWifi,
+            usesCellular: usesCellular,
+            usesWired: usesWired,
+            usesOther: usesOther
+        )
+        let primaryKind: PathInterface.Kind?
+        if usesWifi {
+            primaryKind = .wifi
+        } else if usesCellular {
+            primaryKind = .cellular
+        } else if usesWired {
+            primaryKind = .wired
+        } else {
+            primaryKind = nil
+        }
+
+        var parts = [label]
+        if let primaryKind,
+           let activePrimary = availableInterfaces.first(where: { $0.kind == primaryKind && !$0.name.isEmpty }) {
+            parts.append("\(activePrimary.kind.rawValue):\(activePrimary.name)")
+        }
+        if usesOther,
+           let activeOverlay = availableInterfaces.first(where: { $0.kind == .other && !$0.name.isEmpty }) {
+            parts.append("\(activeOverlay.kind.rawValue):\(activeOverlay.name)")
+        }
+        return parts.joined(separator: "|")
+    }
+
+    private static func activeInterfaceDetail(signature: String, label: String?) -> String? {
+        guard !signature.isEmpty else { return nil }
+        guard let label, !label.isEmpty else { return signature }
+        if signature == label { return nil }
+        let prefix = "\(label)|"
+        if signature.hasPrefix(prefix) {
+            let detail = String(signature.dropFirst(prefix.count))
+            return detail.isEmpty ? nil : detail
+        }
+        return signature
+    }
+
     /// Starts the underlying `NWPathMonitor` once. Safe to call multiple times at app launch.
     public func start() {
         let shouldStart = state.withLock { state -> Bool in
@@ -110,18 +219,15 @@ public final class NetworkReachability: Sendable {
         }
         guard shouldStart, let monitor else { return }
         monitor.pathUpdateHandler = { [weak self] path in
-            let satisfied = path.status == .satisfied
-            let label = Self.interfaceLabel(for: path)
-            let signature = path.availableInterfaces
-                .map { "\($0.type):\($0.name)" }
-                .sorted()
-                .joined(separator: ",") + "|label=\(label ?? "")|exp=\(path.isExpensive)|con=\(path.isConstrained)"
             self?.recordPath(
-                satisfied: satisfied,
+                satisfied: path.status == .satisfied,
                 expensive: path.isExpensive,
                 constrained: path.isConstrained || ProcessInfo.processInfo.isLowPowerModeEnabled,
-                interfaceSignature: signature,
-                interfaceLabel: label
+                usesWifi: path.usesInterfaceType(.wifi),
+                usesCellular: path.usesInterfaceType(.cellular),
+                usesWired: path.usesInterfaceType(.wiredEthernet),
+                usesOther: path.usesInterfaceType(.other),
+                availableInterfaces: path.availableInterfaces.map(PathInterface.init)
             )
         }
         monitor.start(queue: .global(qos: .utility))
@@ -139,16 +245,14 @@ public final class NetworkReachability: Sendable {
     /// When `preferChanged` is true (foreground resume without an intervening Core suspend), an
     /// online path reports `.changed` so Core retires any OS-frozen socket and reconnects immediately.
     public func coreNetworkSnapshot(preferChanged: Bool, requireObserved: Bool = false) -> (kind: NetworkChangeKind, label: String?)? {
+        let timestamp = now()
         if let monitor {
             let path = monitor.currentPath
             let satisfied = path.status == .satisfied
             let label = Self.interfaceLabel(for: path)
             let expensive = path.isExpensive
             let constrained = path.isConstrained || ProcessInfo.processInfo.isLowPowerModeEnabled
-            let signature = path.availableInterfaces
-                .map { "\($0.type):\($0.name)" }
-                .sorted()
-                .joined(separator: ",") + "|label=\(label ?? "")|exp=\(expensive)|con=\(constrained)"
+            let signature = Self.routeSignature(for: path)
             let network: MediaPolicy.Network = !satisfied || constrained ? .constrained : (expensive ? .cellular : .wifi)
             let resolvedLabel: String? = satisfied ? (label?.isEmpty == false ? label : nil) : nil
             state.withLock { state in
@@ -162,7 +266,15 @@ public final class NetworkReachability: Sendable {
         }
         return state.withLock { state -> (kind: NetworkChangeKind, label: String?)? in
             if requireObserved, !state.hasObservedPath { return nil }
-            guard state.online else { return (.lost, nil) }
+            guard state.online else {
+                state.lastOnlineLabel = nil
+                state.lastOnlineEventAt = nil
+                return (.lost, nil)
+            }
+            if let label = state.interfaceLabel {
+                state.lastOnlineLabel = label
+                state.lastOnlineEventAt = timestamp
+            }
             return (preferChanged ? .changed : .available, state.interfaceLabel)
         }
     }
@@ -203,8 +315,46 @@ public final class NetworkReachability: Sendable {
         return pair.stream
     }
 
+    /// Applies one structured path sample (the exact inputs extracted from `NWPath`), updating
+    /// `current` (`MediaPolicy.Network`) while only notifying Core when connectivity or the active
+    /// primary transport / VPN route genuinely changes.
+    public func recordPath(
+        satisfied: Bool,
+        expensive: Bool,
+        constrained: Bool,
+        usesWifi: Bool,
+        usesCellular: Bool,
+        usesWired: Bool,
+        usesOther: Bool,
+        availableInterfaces: [PathInterface]
+    ) {
+        let label = satisfied
+            ? Self.interfaceLabel(
+                usesWifi: usesWifi,
+                usesCellular: usesCellular,
+                usesWired: usesWired,
+                usesOther: usesOther
+            )
+            : nil
+        let signature = Self.routeSignature(
+            satisfied: satisfied,
+            usesWifi: usesWifi,
+            usesCellular: usesCellular,
+            usesWired: usesWired,
+            usesOther: usesOther,
+            availableInterfaces: availableInterfaces
+        )
+        recordPath(
+            satisfied: satisfied,
+            expensive: expensive,
+            constrained: constrained,
+            interfaceSignature: signature,
+            interfaceLabel: label
+        )
+    }
+
     /// Applies one path sample and notifies Core handlers and stream listeners on connectivity
-    /// recovery, interface switch, or loss.
+    /// recovery, active route switch, or loss.
     public func recordPath(
         satisfied: Bool,
         expensive: Bool,
@@ -212,8 +362,10 @@ public final class NetworkReachability: Sendable {
         interfaceSignature: String,
         interfaceLabel: String? = nil
     ) {
+        let timestamp = now()
         let network: MediaPolicy.Network = !satisfied || constrained ? .constrained : (expensive ? .cellular : .wifi)
         let resolvedLabel: String? = satisfied ? (interfaceLabel?.isEmpty == false ? interfaceLabel : nil) : nil
+        let resolvedSignature = satisfied ? interfaceSignature : ""
         let emission = state.withLock { state -> (Event?, [AsyncStream<Event>.Continuation], [@Sendable (NetworkChangeKind, String?) -> Void]) in
             let wasObserved = state.hasObservedPath
             let wasOnline = state.online
@@ -222,18 +374,70 @@ public final class NetworkReachability: Sendable {
             state.hasObservedPath = true
             state.online = satisfied
             state.network = network
-            state.interfaceSignature = interfaceSignature
             state.interfaceLabel = resolvedLabel
+
+            let previousDetail = Self.activeInterfaceDetail(signature: previousSignature, label: previousLabel)
+            let nextDetail = Self.activeInterfaceDetail(signature: resolvedSignature, label: resolvedLabel)
+            if satisfied && previousLabel == resolvedLabel && nextDetail == nil && previousDetail != nil {
+                state.interfaceSignature = previousSignature
+            } else {
+                state.interfaceSignature = resolvedSignature
+            }
 
             let event: Event?
             if !wasObserved {
-                event = satisfied ? nil : .offline
+                if satisfied {
+                    event = nil
+                    state.lastOnlineLabel = resolvedLabel
+                    state.lastOnlineEventAt = resolvedLabel != nil ? timestamp : nil
+                } else {
+                    event = .offline
+                    state.lastOnlineLabel = nil
+                    state.lastOnlineEventAt = nil
+                }
             } else if !wasOnline && satisfied {
                 event = .online(changedInterface: false, interfaceLabel: resolvedLabel)
+                state.lastOnlineLabel = resolvedLabel
+                state.lastOnlineEventAt = resolvedLabel != nil ? timestamp : nil
             } else if wasOnline && !satisfied {
                 event = .offline
-            } else if satisfied && ((!previousSignature.isEmpty && previousSignature != interfaceSignature) || (previousLabel != nil && previousLabel != resolvedLabel)) {
-                event = .online(changedInterface: true, interfaceLabel: resolvedLabel)
+                state.lastOnlineLabel = nil
+                state.lastOnlineEventAt = nil
+            } else if satisfied {
+                let labelChanged = previousLabel != nil && previousLabel != resolvedLabel
+                let activeInterfaceChanged: Bool
+                if let previousDetail, let nextDetail {
+                    activeInterfaceChanged = previousDetail != nextDetail
+                } else if resolvedLabel == nil {
+                    activeInterfaceChanged = !previousSignature.isEmpty && !resolvedSignature.isEmpty && previousSignature != resolvedSignature
+                } else {
+                    activeInterfaceChanged = false
+                }
+
+                if labelChanged {
+                    event = .online(changedInterface: true, interfaceLabel: resolvedLabel)
+                    state.lastOnlineLabel = resolvedLabel
+                    state.lastOnlineEventAt = resolvedLabel != nil ? timestamp : nil
+                } else if activeInterfaceChanged {
+                    let isWithinSameLabelCooldown: Bool
+                    if let label = resolvedLabel,
+                       state.lastOnlineLabel == label,
+                       let lastAt = state.lastOnlineEventAt {
+                        let elapsed = lastAt.duration(to: timestamp)
+                        isWithinSameLabelCooldown = elapsed >= .zero && elapsed < sameLabelDebounceInterval
+                    } else {
+                        isWithinSameLabelCooldown = false
+                    }
+                    if isWithinSameLabelCooldown {
+                        event = nil
+                    } else {
+                        event = .online(changedInterface: true, interfaceLabel: resolvedLabel)
+                        state.lastOnlineLabel = resolvedLabel
+                        state.lastOnlineEventAt = resolvedLabel != nil ? timestamp : nil
+                    }
+                } else {
+                    event = nil
+                }
             } else {
                 event = nil
             }
