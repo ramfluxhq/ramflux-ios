@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Repin Core SDK contract and card fixtures to `fd43e0b357a0` (`fd43e0b357a05fa686bc06b024d16379ace8ed33`, 318 policy-classified operations; cross-node 1:1 call support, post-terminal control drain, and mid-call video upgrade).
+
 - Support mid-call voice-to-video upgrade on active 1:1 calls (`AppData`, `FeatureCalls`, `AppDataTests`, `FeatureCallsTests`):
   - Added shared `CallVideoPolicy` and `CallsState.canToggleVideo` so active (`inCall`) voice-initiated calls (`videoOffered == false`) enable the Video toggle and invoke `call.media.set_video { enabled: true }`, while ringing/connecting stages preserve voice-call presentation without auto-enabling any camera and explicitly video-declined calls (`videoOffered == true && videoNegotiated == false`) keep the Video toggle disabled.
   - Kept the remote video surface mounted on non-declined active calls and re-bound `CallVideoEngine` polling on mid-call peer video activation (`videoNegotiated && peerVideoEnabled`, regardless of `videoOffered`) and media generation rotation so incoming remote H.264 frames render smoothly into the full-bleed video stage without ever auto-enabling the local camera.
