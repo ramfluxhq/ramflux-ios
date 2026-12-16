@@ -79,14 +79,20 @@ struct TimelineWindow: Equatable, Sendable {
         return order >= oldest
     }
 
-    /// Binary insertion by display order (newest first). Rows without an order go to the top,
-    /// the way the read model lists a just-written row.
+    /// Binary insertion by display order (newest first), with deterministic id tie-break.
+    /// Rows without an order go to the top, the way the read model lists a just-written row.
     private mutating func insert(_ record: MessageRecord) {
         guard let order = record.order else { records.insert(record, at: 0); return }
+        let key = MessageIdentifier.normalized(record.id)
         var low = 0, high = records.count
         while low < high {
             let middle = (low + high) / 2
-            if let other = records[middle].order, other > order { low = middle + 1 } else { high = middle }
+            if let other = records[middle].order,
+               other > order || (other == order && MessageIdentifier.normalized(records[middle].id) > key) {
+                low = middle + 1
+            } else {
+                high = middle
+            }
         }
         records.insert(record, at: low)
     }

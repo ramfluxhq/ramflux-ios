@@ -157,7 +157,8 @@ enum MessagePage {
         let stamp = displayTime(ProxyGateway.integer(row["hlc_ms"]))
         let sender = row["author"]?["device_id"]?.string ?? row["author"]?["account_anchor"]?.string ?? ""
         let anchor = row["author"]?["account_anchor"]?.string
-        let order = ProxyGateway.integer(row["hlc_ms"]).map { MessageOrder(milliseconds: $0, logical: ProxyGateway.integer(row["hlc_logical"]) ?? 0, sequence: row["device_sequence"]?.string ?? "") }
+        let deviceSequence = row["device_sequence"]?.string ?? unsigned(row["device_sequence"]).map { String($0) } ?? ""
+        let order = ProxyGateway.integer(row["hlc_ms"]).map { MessageOrder(milliseconds: $0, logical: ProxyGateway.integer(row["hlc_logical"]) ?? 0, sequence: deviceSequence) }
         let journal = unsigned(row["journal_sequence"])
         if state == "tombstone" || (row["erasure"] != nil && row["erasure"] != .null) {
             return MessageRecord(id: id, sender: "", kind: .deleted, isOwn: own, timestamp: stamp, authorAnchor: anchor, order: order, journalSequence: journal)

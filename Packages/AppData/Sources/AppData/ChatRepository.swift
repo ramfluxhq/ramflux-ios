@@ -184,9 +184,17 @@ public extension ChatRepository {
     func reconcileOutbox(account: String, conversation: String, delivered: [MessageRecord], excludedByOperation: [String: Set<String>]) async -> [OutboxEntry] {
         let entries = await outbox(account: account, conversation: conversation)
         guard !entries.isEmpty, !delivered.isEmpty else { return entries }
-        let ownTextRows: [(id: String, text: String, timestamp: Int64?)] = delivered.compactMap { record in
+        let ownTextRows: [(id: String, text: String, timestamp: Int64?, orderMs: Int64?, offset: Int)] = delivered.enumerated().compactMap { offset, record in
             guard record.isOwn == true, record.attachments.isEmpty, case .text(let body) = record.kind else { return nil }
-            return (record.id, body, record.timestamp)
+            let orderMs = record.order?.milliseconds ?? record.timestamp.map { $0 * 1000 }
+            return (record.id, body, record.timestamp, orderMs, offset)
+        }.sorted { lhs, rhs in
+            switch (lhs.orderMs, rhs.orderMs) {
+            case (let a?, let b?): return a != b ? a < b : lhs.offset < rhs.offset
+            case (.some, nil): return true
+            case (nil, .some): return false
+            case (nil, nil): return lhs.offset < rhs.offset
+            }
         }
         guard !ownTextRows.isEmpty else { return entries }
         var usedRowIDs = Set<String>()
@@ -285,7 +293,8 @@ public struct NativeChatRepository: ChatRepository {
     public func enqueue(account: String, conversation: String, text: String, operationID: String) async -> RepositoryResult<[SendOutcome]> {
         guard Self.usableText(text), Self.identity(conversation), Self.identity(operationID) else { return .failure(.invalidInput) }
         await ensureSendChangedFeed()
-        await queue.enqueue(account, conversation, entry: OutboxEntry(operationID: operationID, text: text, created: Int64(Date().timeIntervalSince1970), state: .queued))
+        let now = Date()
+        await queue.enqueue(account, conversation, entry: OutboxEntry(operationID: operationID, text: text, created: Int64(now.timeIntervalSince1970), createdMillis: Int64(now.timeIntervalSince1970 * 1000), state: .queued))
         return .success(await flushOutbox(account: account, conversation: conversation))
     }
     public func enqueueMedia(account: String, conversation: String, groupID: String?, caption: String, items: [MediaUpload], operationID: String) async -> RepositoryResult<[SendOutcome]> {
@@ -298,7 +307,8 @@ public struct NativeChatRepository: ChatRepository {
         // Previews are fitted to the message budget once, here: the sealed entry then finishes every
         // retry with the same body.
         let fitted = MediaMetadata.fitThumbnails(items, caption: caption)
-        await queue.enqueue(account, conversation, entry: OutboxEntry(operationID: operationID, text: caption, created: Int64(Date().timeIntervalSince1970), state: .queued, groupID: groupID, media: fitted))
+        let now = Date()
+        await queue.enqueue(account, conversation, entry: OutboxEntry(operationID: operationID, text: caption, created: Int64(now.timeIntervalSince1970), createdMillis: Int64(now.timeIntervalSince1970 * 1000), state: .queued, groupID: groupID, media: fitted))
         return .success(await flushOutbox(account: account, conversation: conversation))
     }
     public func flushOutbox(account: String, conversation: String) async -> [SendOutcome] {
@@ -306,7 +316,8 @@ public struct NativeChatRepository: ChatRepository {
         guard let epoch = await media.openEpoch(account) else { return [] }
         await ensureSendChangedFeed()
         await retryRevokes(account, epoch: epoch)
-        let admitted = await queue.flush(account, conversation) { [media, background, queue] entry in
+        var admitted = await reconcilePendingSends(account: account, conversation: conversation, epoch: epoch)
+        admitted += await queue.flush(account, conversation) { [media, background, queue] entry in
             guard !entry.media.isEmpty else { return await send(account: account, conversation: conversation, text: entry.text, operationID: entry.operationID) }
             return await MediaBackgroundTransfer.run(background, name: "ramflux.media.upload") {
                 await media.send(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, items: entry.media, operationID: entry.operationID,
@@ -335,6 +346,35 @@ public struct NativeChatRepository: ChatRepository {
             if retry { _ = await flushOutbox(account: account, conversation: conversation) }
         }
         await finishDeletes(account: account, conversation: conversation)
+        return admitted
+    }
+    /// Queries `conversation.send.status` for asynchronously admitted sends (`admittedPending`) in
+    /// `conversation` so a missed `conversation.send.changed` event (for example after background
+    /// suspension or subscription reconnect) cannot leave a stale sending bubble behind.
+    private func reconcilePendingSends(account: String, conversation: String, epoch: UInt64) async -> [SendOutcome] {
+        let candidates = await queue.entries(account, conversation).filter {
+            !$0.deleting && $0.admittedPending && ($0.state == .sending || $0.state == .queued)
+        }
+        guard !candidates.isEmpty else { return [] }
+        var admitted: [SendOutcome] = []
+        for entry in candidates {
+            guard await media.isOpen(account, epoch) else { return admitted }
+            switch await media.sendStatus(account: account, operationID: entry.operationID, epoch: epoch) {
+            case .delivered(let messageID):
+                if let removed = await queue.reconcileAdmitted(account, conversation, operationID: entry.operationID, messageID: messageID) {
+                    for item in removed.media { try? FileManager.default.removeItem(at: item.file) }
+                    let outcome = SendOutcome(messageID: messageID, state: .submitted)
+                    admitted.append(outcome)
+                    await media.publishEnd(account, conversation, entry.operationID, admitted: outcome)
+                }
+            case .failed(let errorCode):
+                if await queue.reconcileFailed(account, conversation, operationID: entry.operationID, failure: SendChangedEvent.failure(for: errorCode)) {
+                    await media.publishEnd(account, conversation, entry.operationID, admitted: nil)
+                }
+            case .pending, .unavailable:
+                break
+            }
+        }
         return admitted
     }
     public func retryOutbox(account: String, conversation: String, operationID: String) async -> [SendOutcome] {

@@ -83,4 +83,27 @@ import Testing
         #expect(pruned.isEmpty)
         #expect(await outbox.entries("a", "c").map(\.operationID) == ["op-second"])
     }
+
+    @Test func reconcileTextMatchesOldestEligibleRowWhenDeliveredArrivesNewestFirst() async {
+        let outbox = ChatOutbox()
+        await outbox.enqueue("a", "c", entry: OutboxEntry(operationID: "op-1", text: "ok", created: 1_800_000_100, state: .sending, admittedPending: true))
+        await outbox.enqueue("a", "c", entry: OutboxEntry(operationID: "op-2", text: "ok", created: 1_800_000_200, state: .sending, admittedPending: true))
+        // `MessageWindowPage` / `TimelineWindow` pass records newest-first.
+        let newestFirst = [
+            MessageRecord(id: "srv-2", sender: "me", kind: .text("ok"), isOwn: true, timestamp: 1_800_000_201, order: MessageOrder(milliseconds: 1_800_000_201_000)),
+            MessageRecord(id: "srv-1", sender: "me", kind: .text("ok"), isOwn: true, timestamp: 1_800_000_101, order: MessageOrder(milliseconds: 1_800_000_101_000)),
+        ]
+        let pruned = await outbox.reconcileText("a", "c", delivered: newestFirst)
+        #expect(Set(pruned) == Set(["op-1", "op-2"]))
+        #expect(await outbox.entries("a", "c").isEmpty)
+    }
+
+    @Test func messageOrderComparesNumericDeviceSequencesAccurately() {
+        let seq9 = MessageOrder(milliseconds: 1_000, logical: 0, sequence: "9")
+        let seq10 = MessageOrder(milliseconds: 1_000, logical: 0, sequence: "10")
+        #expect(seq9 < seq10)
+        let pad9 = MessageOrder(milliseconds: 1_000, logical: 0, sequence: "00000000000000000009")
+        let pad10 = MessageOrder(milliseconds: 1_000, logical: 0, sequence: "00000000000000000010")
+        #expect(pad9 < pad10)
+    }
 }

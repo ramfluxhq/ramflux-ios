@@ -56,19 +56,43 @@ enum TimelineProjection {
     }
 
     /// Chronological rows with a day chip where the calendar day changes, the unread divider
-    /// above `unreadAnchorID`, and unadmitted sends after the last message. Messages without a
-    /// valid timestamp start no new day. Linear in the window size; the window is bounded.
+    /// above `unreadAnchorID`, and unadmitted sends merged at their creation time (never pinned
+    /// below newer confirmed messages). Confirmed rows keep their exact authoritative sequence order.
+    /// Messages without a valid timestamp start no new day. Linear in the window size; the window is bounded.
     static func items(_ messages: [MessageRecord], outbox: [OutboxEntry] = [], calendar: Calendar, unreadAnchorID: String?, loadingOlder: Bool = false, media: [String: MediaTransferState] = [:], revealed: Set<String> = [], cards: [String: CardMessageState] = [:], agentAuthors: Set<String> = [], service: [ServiceLine] = [], mls: [MlsTimelineEntry]? = nil, locale: Locale = .current) -> [TimelineItem] {
         if let mls { return mlsItems(mls, calendar: calendar, loadingOlder: loadingOlder, media: media, revealed: revealed, locale: locale) }
         var items: [TimelineItem] = []
         items.reserveCapacity(messages.count + outbox.count + service.count + 8)
         if loadingOlder { items.append(.history) }
         var currentDay: Date?
-        for message in chronological(messages) {
-            if let day = day(of: message, calendar: calendar), day != currentDay {
-                items.append(.day(day))
-                currentDay = day
+        var emittedDays = Set<Date>()
+        func emitDayIfNeeded(_ day: Date?) {
+            guard let day, day != currentDay else { return }
+            currentDay = day
+            if emittedDays.insert(day).inserted { items.append(.day(day)) }
+        }
+        // Stabilize outbox order by creation time while keeping FIFO order for ties and undated entries.
+        let orderedOutbox = outbox.enumerated().sorted { lhs, rhs in
+            switch (sortMillis(of: lhs.element), sortMillis(of: rhs.element)) {
+            case (let a?, let b?): return a != b ? a < b : lhs.offset < rhs.offset
+            case (.some, nil): return true
+            case (nil, .some): return false
+            case (nil, nil): return lhs.offset < rhs.offset
             }
+        }.map(\.element)
+        var outboxIndex = 0
+        for message in chronological(messages) {
+            if let msgMillis = sortMillis(of: message) {
+                while outboxIndex < orderedOutbox.count,
+                      let entryMillis = sortMillis(of: orderedOutbox[outboxIndex]),
+                      entryMillis < msgMillis {
+                    let entry = orderedOutbox[outboxIndex]
+                    emitDayIfNeeded(day(of: entry, calendar: calendar))
+                    items.append(.outbox(entry))
+                    outboxIndex += 1
+                }
+            }
+            emitDayIfNeeded(day(of: message, calendar: calendar))
             if message.id == unreadAnchorID { items.append(.unread) }
             var slice = MessageMedia.none
             for attachment in message.attachments {
@@ -81,7 +105,12 @@ enum TimelineProjection {
         }
         // Identity lines follow the messages in the order they happened; they carry no timestamp of a message.
         for line in service { items.append(.service(line)) }
-        for entry in outbox { items.append(.outbox(entry)) }
+        while outboxIndex < orderedOutbox.count {
+            let entry = orderedOutbox[outboxIndex]
+            emitDayIfNeeded(day(of: entry, calendar: calendar))
+            items.append(.outbox(entry))
+            outboxIndex += 1
+        }
         return items
     }
 
@@ -93,11 +122,17 @@ enum TimelineProjection {
         var previews: [String: String] = [:]
         for case .post(let row) in entries { if case .text(let text) = row.post.body, !row.isDeleted { previews[row.post.postID] = String(text.prefix(120)) } }
         var currentDay: Date?
+        var emittedDays = Set<Date>()
+        func emitDayIfNeeded(_ day: Date?) {
+            guard let day, day != currentDay else { return }
+            currentDay = day
+            if emittedDays.insert(day).inserted { items.append(.day(day)) }
+        }
         for entry in entries {
             switch entry {
             case .post(let row):
                 let record = MlsChatMapping.record(row, locale: locale, previews: previews)
-                if let day = day(of: record, calendar: calendar), day != currentDay { items.append(.day(day)); currentDay = day }
+                emitDayIfNeeded(day(of: record, calendar: calendar))
                 var slice = MessageMedia.none
                 for attachment in record.attachments {
                     if let value = media[attachment.id] { slice.states[attachment.id] = value }
@@ -107,11 +142,25 @@ enum TimelineProjection {
                 slice.deleting = row.deleting
                 items.append(.message(record, slice))
             case .service(let line): items.append(.service(ServiceLine(id: "mls:" + line.id, kind: .mls(line), name: "")))
-            case .pending(let pending): items.append(.mlsPending(pending))
+            case .pending(let pending):
+                emitDayIfNeeded(day(ofMillis: pending.createdAt, calendar: calendar))
+                items.append(.mlsPending(pending))
             case .floor: items.append(.service(ServiceLine(id: "mls-floor", kind: .mlsFloor, name: "")))
             }
         }
         return items
+    }
+
+    private static func sortMillis(of message: MessageRecord) -> Int64? {
+        if let order = message.order, order.milliseconds > 0 { return order.milliseconds }
+        if let timestamp = message.timestamp, (1...253_402_300_799).contains(timestamp) { return timestamp * 1000 }
+        return nil
+    }
+
+    private static func sortMillis(of entry: OutboxEntry) -> Int64? {
+        if let millis = entry.createdMillis, millis > 0 { return millis }
+        if (1...253_402_300_799).contains(entry.created) { return entry.created * 1000 + 999 }
+        return nil
     }
 
     static func date(of message: MessageRecord) -> Date? {
@@ -119,8 +168,30 @@ enum TimelineProjection {
         return Date(timeIntervalSince1970: TimeInterval(timestamp))
     }
 
+    static func date(of entry: OutboxEntry) -> Date? {
+        if let millis = entry.createdMillis, millis > 0 {
+            let seconds = millis / 1000
+            if (1...253_402_300_799).contains(seconds) {
+                return Date(timeIntervalSince1970: TimeInterval(millis) / 1000)
+            }
+        }
+        guard (1...253_402_300_799).contains(entry.created) else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(entry.created))
+    }
+
     static func day(of message: MessageRecord, calendar: Calendar) -> Date? {
         date(of: message).map { calendar.startOfDay(for: $0) }
+    }
+
+    static func day(of entry: OutboxEntry, calendar: Calendar) -> Date? {
+        date(of: entry).map { calendar.startOfDay(for: $0) }
+    }
+
+    static func day(ofMillis millis: Int64?, calendar: Calendar) -> Date? {
+        guard let millis, millis > 0 else { return nil }
+        let seconds = millis / 1000
+        guard (1...253_402_300_799).contains(seconds) else { return nil }
+        return calendar.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(millis) / 1000))
     }
 
     /// The date chip label in the active locale and calendar: "Today" and "Yesterday" where the

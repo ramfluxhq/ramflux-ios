@@ -25,7 +25,12 @@ public struct MessageOrder: Sendable, Equatable, Comparable {
     public let sequence: String
     public init(milliseconds: Int64, logical: Int64 = 0, sequence: String = "") { self.milliseconds = milliseconds; self.logical = logical; self.sequence = sequence }
     public static func < (lhs: Self, rhs: Self) -> Bool {
-        (lhs.milliseconds, lhs.logical, lhs.sequence) < (rhs.milliseconds, rhs.logical, rhs.sequence)
+        if lhs.milliseconds != rhs.milliseconds { return lhs.milliseconds < rhs.milliseconds }
+        if lhs.logical != rhs.logical { return lhs.logical < rhs.logical }
+        if let leftSeq = UInt64(lhs.sequence), let rightSeq = UInt64(rhs.sequence), leftSeq != rightSeq {
+            return leftSeq < rightSeq
+        }
+        return lhs.sequence < rhs.sequence
     }
 }
 /// Structured call summary details parsed from a `kind == "call"` timeline row.

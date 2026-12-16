@@ -670,7 +670,7 @@ public actor MlsGroupSession {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty else { return nil }
         let localID = makeID()
-        store.pending.append(MlsPendingPost(localID: localID, groupID: group, text: body, replyTo: replyTo, mentions: Array(mentions.prefix(50)), state: .submitting))
+        store.pending.append(MlsPendingPost(localID: localID, groupID: group, text: body, replyTo: replyTo, mentions: Array(mentions.prefix(50)), createdAt: nowMillis, state: .submitting))
         timelines[group] = store; changed()
         await submit(localID, group: group)
         return localID

@@ -64,8 +64,10 @@ public struct MlsPendingPost: Equatable, Sendable, Identifiable, CustomStringCon
     public let replyTo: String?
     public let mentions: [String]
     public var postID: String?
+    /// Unix milliseconds when the user sent (or the SDK recorded) this pending post; used to place it chronologically.
+    public let createdAt: Int64?
     public var state: State
-    public init(localID: String, groupID: String, text: String, replyTo: String?, mentions: [String], postID: String? = nil, state: State) { self.localID = localID; self.groupID = groupID; self.text = text; self.replyTo = replyTo; self.mentions = mentions; self.postID = postID; self.state = state }
+    public init(localID: String, groupID: String, text: String, replyTo: String?, mentions: [String], postID: String? = nil, createdAt: Int64? = nil, state: State) { self.localID = localID; self.groupID = groupID; self.text = text; self.replyTo = replyTo; self.mentions = mentions; self.postID = postID; self.createdAt = createdAt; self.state = state }
     public var description: String { "MlsPendingPost" }
     public var debugDescription: String { description }
     public var canRetry: Bool { if case .notSent = state { true } else { false } }
@@ -155,7 +157,7 @@ struct MlsTimelineStore {
             if byPostID[post.postID] == nil, !pending.contains(where: { $0.postID == post.postID }) {
                 var text = ""
                 if case .text(let value) = post.body { text = value }
-                pending.append(MlsPendingPost(localID: "post:" + post.postID, groupID: groupID, text: text, replyTo: post.replyTo, mentions: post.mentions, postID: post.postID, state: Self.pendingState(post.state)))
+                pending.append(MlsPendingPost(localID: "post:" + post.postID, groupID: groupID, text: text, replyTo: post.replyTo, mentions: post.mentions, postID: post.postID, createdAt: post.appendedAt, state: Self.pendingState(post.state)))
             }
             return false
         }
@@ -228,8 +230,28 @@ enum MlsTimelineProjection {
         func mark(_ line: MlsServiceLine, _ seq: Int64) -> MlsServiceLine {
             MlsServiceLine(id: line.id, kind: line.kind, logSeq: seq, voidable: seq == context.voidable, voided: voided.contains(seq), undoing: seq == context.undoing)
         }
+        let orderedPending = store.pending.enumerated().sorted { lhs, rhs in
+            let left = lhs.element.createdAt.flatMap { $0 > 0 ? $0 : nil }
+            let right = rhs.element.createdAt.flatMap { $0 > 0 ? $0 : nil }
+            switch (left, right) {
+            case (let a?, let b?): return a != b ? a < b : lhs.offset < rhs.offset
+            case (.some, nil): return true
+            case (nil, .some): return false
+            case (nil, nil): return lhs.offset < rhs.offset
+            }
+        }.map(\.element)
+        var pendingIndex = 0
         for seq in store.posts.keys.sorted() {
             guard let post = store.posts[seq] else { continue }
+            if let postTime = post.appendedAt, postTime > 0 {
+                while pendingIndex < orderedPending.count,
+                      let pendingTime = orderedPending[pendingIndex].createdAt,
+                      pendingTime > 0,
+                      pendingTime < postTime {
+                    out.append(.pending(orderedPending[pendingIndex]))
+                    pendingIndex += 1
+                }
+            }
             if let pending = placeholder, pending.from.map({ seq >= $0 }) ?? false {
                 out.append(.service(MlsServiceLine(id: "undecryptable", kind: .undecryptable(count: pending.count)))); placeholder = nil
             }
@@ -259,7 +281,10 @@ enum MlsTimelineProjection {
             }
         }
         if let pending = placeholder { out.append(.service(MlsServiceLine(id: "undecryptable", kind: .undecryptable(count: pending.count)))) }
-        for pending in store.pending { out.append(.pending(pending)) }
+        while pendingIndex < orderedPending.count {
+            out.append(.pending(orderedPending[pendingIndex]))
+            pendingIndex += 1
+        }
         return out
     }
 

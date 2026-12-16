@@ -308,7 +308,7 @@ public enum MlsGroupParsing {
         // Only service rows may lack an author (r4 item 11); a text, attachment or card row without one is malformed.
         guard author != nil || service || { if case .unknown = kind { true } else { false } }() else { return nil }
         let mentions = array(row["mentions"]).prefix(64).compactMap { text($0, limit: 2048) }
-        return MlsPost(logSeq: int(row["log_seq"]), postID: id, author: author, appendedAt: int(row["appended_at"]) ?? int(row["at"]), kind: kind, body: body(kind: kind, row: row), replyTo: text(row["reply_to"], limit: 512), mentions: mentions, state: postState(row["state"], params: row["params"], send: row["send"]), revision: max(1, Int(clamping: int(row["revision"]) ?? 1)), editedAt: int(row["edited_at"]), reactions: reactions(row["reactions"]), attachments: attachments(row["attachments"]))
+        return MlsPost(logSeq: int(row["log_seq"]), postID: id, author: author, appendedAt: int(row["appended_at"]) ?? int(row["at"]) ?? int(row["created_at"]), kind: kind, body: body(kind: kind, row: row), replyTo: text(row["reply_to"], limit: 512), mentions: mentions, state: postState(row["state"], params: row["params"], send: row["send"]), revision: max(1, Int(clamping: int(row["revision"]) ?? 1)), editedAt: int(row["edited_at"]), reactions: reactions(row["reactions"]), attachments: attachments(row["attachments"]))
     }
     public static func history(_ body: JSONValue) -> MlsHistoryPage {
         MlsHistoryPage(posts: array(body["posts"]).compactMap { post($0) }, floorLogSeq: int(body["floor_log_seq"]) ?? 0, lastLogSeq: int(body["last_log_seq"]) ?? 0, more: body["more"] == .bool(true))

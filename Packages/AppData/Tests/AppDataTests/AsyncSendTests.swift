@@ -514,4 +514,37 @@ private final class AsyncSendEventQueue: EventQueue {
         #expect(result == .deleted("n7TX9YtG", revokePending: false))
         #expect(deletedIDs.withLock { $0 } == ["n7TX9YtG"])
     }
+
+    @Test func flushOutboxReconcilesStaleAdmittedPendingViaSendStatusWithoutUnlock() async throws {
+        let completedStatus = try Self.decodeJSON(Self.statusCompletedJSON)
+        let failedStatus = try Self.decodeJSON(Self.statusFailedJSON)
+        let statusCalls = Mutex<[String]>([])
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "conversation.send.status":
+                let op = request.body["operation_id"]?.string ?? ""
+                statusCalls.withLock { $0.append(op) }
+                return op == "op-missed-done" ? completedStatus : failedStatus
+            default:
+                return .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: transport)
+        let updates = NativeUpdateSource(client: client)
+        let repo = NativeChatRepository(client: client, updates: updates, mediaRoot: nil, pause: { _ in })
+        await repo.media.openAccount("acc")
+
+        // Simulate two `.sending` entries whose `conversation.send.changed` events were missed.
+        await repo.queue.enqueue("acc", "dm:OXhDd7a", entry: OutboxEntry(operationID: "op-missed-done", text: "sent earlier", created: 100, createdMillis: 100_000, state: .sending, admittedPending: true, clientMessageID: "cm1"))
+        await repo.queue.enqueue("acc", "dm:OXhDd7a", entry: OutboxEntry(operationID: "op-missed-fail", text: "failed earlier", created: 101, createdMillis: 101_000, state: .sending, admittedPending: true, clientMessageID: "cm2"))
+
+        let outcomes = await repo.flushOutbox(account: "acc", conversation: "dm:OXhDd7a")
+        #expect(outcomes == [SendOutcome(messageID: "n7TX9YtG", state: .submitted)])
+        #expect(statusCalls.withLock { $0 } == ["op-missed-done", "op-missed-fail"])
+
+        let remaining = await repo.outbox(account: "acc", conversation: "dm:OXhDd7a")
+        #expect(remaining.map(\.operationID) == ["op-missed-fail"])
+        if case .failed = remaining.first?.state {} else { Issue.record("Expected op-missed-fail to transition to .failed") }
+        #expect(remaining.first?.admittedPending == false)
+    }
 }

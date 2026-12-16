@@ -15,6 +15,7 @@ struct ChatVaultSnapshot: Codable, Equatable, Sendable {
         var operationID: String
         var text: String
         var created: Int64
+        var createdMillis: Int64? = nil
         /// Nil while queued; otherwise the encoded failure (see `ChatVault.encode`).
         var failure: String?
         var groupID: String?
@@ -143,7 +144,7 @@ struct ChatVault: Sendable {
         case .failed(.offline): nil
         case .failed: "f"
         }
-        return ChatVaultSnapshot.Entry(operationID: entry.operationID, text: entry.text, created: entry.created, failure: failure, groupID: entry.groupID,
+        return ChatVaultSnapshot.Entry(operationID: entry.operationID, text: entry.text, created: entry.created, createdMillis: entry.createdMillis, failure: failure, groupID: entry.groupID,
                                        media: entry.media.map { ChatVaultSnapshot.Item(name: $0.file.lastPathComponent, fileName: $0.fileName, mime: $0.mime, metadata: $0.metadata) },
                                        paused: entry.paused ? true : nil, prepareIDs: entry.prepareIDs.isEmpty ? nil : entry.prepareIDs,
                                        prepareGenerations: entry.prepareGenerations.isEmpty ? nil : entry.prepareGenerations, sendBody: entry.sendBody, reprepared: entry.reprepared ? true : nil,
@@ -179,7 +180,7 @@ struct ChatVault: Sendable {
         // A delete still running when it was sealed goes on after unlock.
         if deleting, outcome == nil { state = .queued }
         let clientMessageID = entry.clientMessageID.flatMap { !$0.isEmpty && $0.utf8.count <= 256 ? $0 : nil }
-        var restored = OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, state: state, groupID: entry.groupID, media: media,
+        var restored = OutboxEntry(operationID: entry.operationID, text: entry.text, created: entry.created, createdMillis: entry.createdMillis, state: state, groupID: entry.groupID, media: media,
                            paused: entry.paused == true && state == .queued && !deleting, prepareIDs: Array(prepares),
                            prepareGenerations: generations.count == prepares.count ? Array(generations) : [], reprepared: entry.reprepared == true,
                            fencedProof: entry.fencedProof == true, deleting: deleting, deleteMessage: deleting || stopped ? message : nil, deleteOutcome: outcome,

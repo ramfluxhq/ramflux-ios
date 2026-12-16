@@ -308,6 +308,26 @@ struct MlsGroupSessionTests {
         snap = await s.timelineSnapshot("g")
         #expect(snap.mutationNotice == nil)
     }
+    @Test func olderPendingOrFailedPostStaysBeforeNewerConfirmedPosts() async {
+        let fake = FakeMls()
+        let first = MlsPost(logSeq: 1, postID: "p1", author: author("a"), appendedAt: 1_000_000, kind: .text, body: .text("first"), state: .sent)
+        fake.state.withLock {
+            $0.historyPages = [page([first])]
+            $0.sendResults = [.failure(.offline)]
+        }
+        let clock = Mutex<Int64>(1_005_000)
+        let s = MlsGroupSession(account: "a", repository: fake, now: { Date(timeIntervalSince1970: TimeInterval(clock.withLock { $0 }) / 1000) })
+        await s.open("g")
+        let failedID = await s.send("g", text: "older failed")
+        #expect(failedID != nil)
+
+        // Newer confirmed message arrives after the older send failed.
+        let newer = MlsPost(logSeq: 2, postID: "p2", author: author("me", me: true), appendedAt: 1_010_000, kind: .text, body: .text("newer ok"), state: .sent)
+        await s.handle(.post(groupID: "g", seq: 2, at: 1_010_000, post: newer))
+
+        let ids = await s.timelineSnapshot("g").entries.map(\.id)
+        #expect(ids == ["floor", "post:p1", "pending:\(failedID!)", "post:p2"])
+    }
 }
 
 private func ownPending(_ seq: Int64?, id: String) -> MlsPost {

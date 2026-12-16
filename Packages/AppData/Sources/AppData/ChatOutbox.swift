@@ -53,8 +53,10 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     public var id: String { operationID }
     public let operationID: String
     public let text: String
-    /// Unix seconds when the user pressed send; used for the local time label only.
+    /// Unix seconds when the user pressed send; used for the local time label and chronological fallback.
     public let created: Int64
+    /// Unix milliseconds when the user pressed send; aligns chronological timeline ordering with Core `hlc_ms`.
+    public let createdMillis: Int64?
     public var state: State
     /// Set for a group conversation's media send (`attachment.prepare.begin` kind `group`).
     public let groupID: String?
@@ -105,10 +107,10 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
         /// The message is known; the delete did not go through.
         case notDone
     }
-    public init(operationID: String, text: String, created: Int64, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil, paused: Bool = false, prepareIDs: [String] = [],
+    public init(operationID: String, text: String, created: Int64, createdMillis: Int64? = nil, state: State, groupID: String? = nil, media: [MediaUpload] = [], progress: Progress? = nil, paused: Bool = false, prepareIDs: [String] = [],
                 prepareGenerations: [UInt64] = [], reprepared: Bool = false, fencedProof: Bool = false, deleting: Bool = false, deleteMessage: String? = nil, deleteOutcome: DeleteOutcome? = nil,
                 admittedPending: Bool = false, clientMessageID: String? = nil) {
-        self.operationID = operationID; self.text = text; self.created = created; self.state = state; self.groupID = groupID; self.media = media; self.progress = progress
+        self.operationID = operationID; self.text = text; self.created = created; self.createdMillis = createdMillis; self.state = state; self.groupID = groupID; self.media = media; self.progress = progress
         self.paused = paused; self.prepareIDs = prepareIDs; self.prepareGenerations = prepareGenerations; self.sendBody = nil; self.reprepared = reprepared; self.fencedProof = fencedProof; self.deleting = deleting
         self.deleteMessage = deleteMessage; self.deleteOutcome = deleteOutcome; self.admittedPending = admittedPending; self.clientMessageID = clientMessageID
     }
@@ -564,9 +566,17 @@ actor ChatOutbox {
     /// duplicate pending/failed + sent bubbles until relaunch.
     func reconcileText(_ account: String, _ conversation: String, delivered: [MessageRecord], excludedByOperation: [String: Set<String>] = [:]) async -> [String] {
         guard let entries = await self.account(account)?.queues[conversation], !entries.isEmpty, !delivered.isEmpty else { return [] }
-        let ownTextRows: [(id: String, text: String, timestamp: Int64?)] = delivered.compactMap { record in
+        let ownTextRows: [(id: String, text: String, timestamp: Int64?, orderMs: Int64?, offset: Int)] = delivered.enumerated().compactMap { offset, record in
             guard record.isOwn == true, record.attachments.isEmpty, case .text(let body) = record.kind else { return nil }
-            return (record.id, body, record.timestamp)
+            let orderMs = record.order?.milliseconds ?? record.timestamp.map { $0 * 1000 }
+            return (record.id, body, record.timestamp, orderMs, offset)
+        }.sorted { lhs, rhs in
+            switch (lhs.orderMs, rhs.orderMs) {
+            case (let a?, let b?): return a != b ? a < b : lhs.offset < rhs.offset
+            case (.some, nil): return true
+            case (nil, .some): return false
+            case (nil, nil): return lhs.offset < rhs.offset
+            }
         }
         guard !ownTextRows.isEmpty else { return [] }
         let prefix = account + "\u{0}"
@@ -852,7 +862,7 @@ actor ChatOutbox {
 
     /// The same send under a new key, with no prepares and no request.
     private static func fresh(_ entry: OutboxEntry, reprepared: Bool) -> OutboxEntry {
-        OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, state: .queued, groupID: entry.groupID, media: entry.media, reprepared: reprepared)
+        OutboxEntry(operationID: UUID().uuidString, text: entry.text, created: entry.created, createdMillis: entry.createdMillis, state: .queued, groupID: entry.groupID, media: entry.media, reprepared: reprepared)
     }
 
     /// Replaces the entry of `old` with the same send under a new key, in one sealed write that

@@ -302,10 +302,11 @@ import FeatureCards
             runHeld { [repository, account, conversation] in await repository.reply(account: account, conversation: conversation, message: messageID, text: attempt.text, operationID: attempt.operationID) }
         case nil:
             let attempt = FrozenSend(operationID: UUID().uuidString, text: draftText)
+            let sentAt = now()
             baselineBeforeOutbox[attempt.operationID] = Set(timelineState.messages.map { MessageIdentifier.normalized($0.id) })
             // The text moves from the composer into a local outbox row at once (MOB-B08); it is
             // never drawn as a delivered message until the read model has it.
-            timelineState.outbox.append(OutboxEntry(operationID: attempt.operationID, text: attempt.text, created: Int64(now().timeIntervalSince1970), state: .sending))
+            timelineState.outbox.append(OutboxEntry(operationID: attempt.operationID, text: attempt.text, created: Int64(sentAt.timeIntervalSince1970), createdMillis: Int64(sentAt.timeIntervalSince1970 * 1000), state: .sending))
             composerDraft.text = ""; saveDraft(""); typing(active: false)
             let current = epoch
             outboxTask = Task { [weak self, repository, account, conversation] in

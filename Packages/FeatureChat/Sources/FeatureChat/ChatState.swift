@@ -92,7 +92,7 @@ public struct ChatState: Equatable, Sendable {
     public var conversationID = ""
     /// The bounded window of read-model rows, newest first.
     public var messages: [MessageRecord] = []
-    /// Sends the SDK has not admitted yet, oldest first; drawn below the messages.
+    /// Sends the SDK has not admitted yet, oldest first; merged chronologically into the timeline.
     public var outbox: [OutboxEntry] = []
     /// The first unread message; the timeline draws the unread divider above it. Nil while the
     /// SDK supplies no read position (the read model has none today).

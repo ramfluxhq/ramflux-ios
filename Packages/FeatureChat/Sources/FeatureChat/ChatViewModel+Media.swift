@@ -239,7 +239,8 @@ extension ChatViewModel {
         let groupID = self.groupID
         // The send shows as a local row at once; progress events fill in how far it is.
         if !state.outbox.contains(where: { $0.operationID == operationID }) {
-            state.outbox.append(OutboxEntry(operationID: operationID, text: caption, created: Int64(now().timeIntervalSince1970), state: .sending, groupID: groupID, media: uploads))
+            let sentAt = now()
+            state.outbox.append(OutboxEntry(operationID: operationID, text: caption, created: Int64(sentAt.timeIntervalSince1970), createdMillis: Int64(sentAt.timeIntervalSince1970 * 1000), state: .sending, groupID: groupID, media: uploads))
         }
         mediaTasks["queue:" + operationID] = Task { [weak self, repository, account, conversation] in
             let result = await repository.enqueueMedia(account: account, conversation: conversation, groupID: groupID, caption: caption, items: uploads, operationID: operationID)

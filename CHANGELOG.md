@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Fix chronological chat timeline ordering and stale pending outbox reconciliation across 1:1 DM and MLS group chats (`AppData`, `FeatureChat`):
+  - Merged local unsent/sending/failed outbox entries chronologically by creation timestamp (`createdMillis` with seconds-only fallback) in `TimelineProjection.items` and MLS pending posts (`MlsPendingPost.createdAt`) in `MlsTimelineProjection.entries` and `TimelineProjection.mlsItems`, instead of unconditionally appending them below all newer confirmed messages, while strictly preserving Core's authoritative `EventOrder` / `log_seq` order for confirmed messages and preventing duplicate day-chip identifiers.
+  - Added millisecond creation timestamps (`OutboxEntry.createdMillis`, persisted in `ChatVault`, and `MlsPendingPost.createdAt`) and numeric-aware `device_sequence` comparison in `MessageOrder` plus deterministic ID tie-breaking in `TimelineWindow.insert`.
+  - Fixed `ChatOutbox.reconcileText` (and default `ChatRepository.reconcileOutbox`) to match delivered own text rows in chronological oldest-first order rather than newest-first, and added `conversation.send.status` reconciliation for stale `admittedPending` sends inside `NativeChatRepository.flushOutbox` so missed `conversation.send.changed` events settle on chat reopen, refresh, or reconnect without requiring a lock/unlock cycle.
+
 - Detect the APNs sandbox vs production environment in `RouteRegistrar.defaultSandbox` from `embedded.mobileprovision` (`Entitlements.aps-environment`), falling back to `#if DEBUG` only when no provisioning profile is bundled (App Store / TestFlight / Simulator). Fixes `BadDeviceToken` rejections on Release archives signed with an Apple Development certificate (`aps-environment=development`).
 
 - Bump Core SDK contract and card fixture pin to `c08189f7fada` (`c08189f7fadae8964aecbb0fc86ee91c2787dbfe`, C ABI v2 minor 3, 307 bridge-callable operations; test-only core delta with identical C ABI and card fixtures).
