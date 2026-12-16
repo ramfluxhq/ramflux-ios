@@ -546,6 +546,18 @@ public extension DeviceProxy {
     func devicePairJoin(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.devicePairJoin, context: context, body: body, secrets: secrets)
     }
+    func devicePairJoinQr(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.devicePairJoinQr, context: context, body: body, secrets: secrets)
+    }
+    func devicePairJoinQrAccept(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.devicePairJoinQrAccept, context: context, body: body, secrets: secrets)
+    }
+    func devicePairJoinQrCancel(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.devicePairJoinQrCancel, context: context, body: body, secrets: secrets)
+    }
+    func devicePairJoinQrStatus(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
+        try await performSecretResponse(.devicePairJoinQrStatus, context: context, body: body)
+    }
     func devicePairStatus(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.devicePairStatus, context: context, body: body)
     }

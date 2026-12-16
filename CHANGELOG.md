@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Repin Core SDK contract and card fixtures to `d56126cc59e8` (`d56126cc59e8fa400406761d3bb17209510b1f81`, 318 policy-classified / 311 bridge-callable operations; Joiner-Initiated QR Rendezvous `device.pair.join_qr{,.accept,.cancel,.status}` and 318-method policy).
+
 - Repin Core SDK contract and card fixtures to `f1fe062e4ad9` (`f1fe062e4ad930cca9a34ab238c032c072131db1`; send-pending, manifest-demand, and same-NAT QUIC Retry fixes).
 
 - Implement Mobile Sponsor QR Scanner ("Scan Desktop QR") primary flow for linking a new device (`AppData`, `RFDesign`, `FeatureContacts`, `FeatureSettings`):
