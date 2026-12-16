@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Repin Core SDK contract and card fixtures to `f1fe062e4ad9` (`f1fe062e4ad930cca9a34ab238c032c072131db1`; send-pending, manifest-demand, and same-NAT QUIC Retry fixes).
+
 - Implement Mobile Sponsor QR Scanner ("Scan Desktop QR") primary flow for linking a new device (`AppData`, `RFDesign`, `FeatureContacts`, `FeatureSettings`):
   - Extended `PairingRepository.begin` (`ramflux.pairing.Begin.v2`) with optional `rendezvousQR: String?`, serializing `"rendezvous_qr"` only when non-nil so the existing phone-shows-QR sponsor flow stays identical.
   - Added pure `PairingRendezvousQR` validator (`ramflux-pair-qr-v2:<unpadded_base64url>` with closed `v: 2`, `o`, `nk`, `rid`, `jpk`, `exp` schema and non-leaking `description`/`debugDescription`) and `"NodeMismatch"` (`PairingIssue.nodeMismatch`) plus local `PairingIssue.invalidRendezvousQR` error mappings with localized copy across all 6 shipped locales (`en`, `es`, `ja`, `ko`, `zh-CN`, `zh-Hant`).
