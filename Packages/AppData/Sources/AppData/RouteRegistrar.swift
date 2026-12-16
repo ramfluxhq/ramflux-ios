@@ -7,7 +7,41 @@ import Push
 /// registered in both Debug (sandbox) and Release (production) builds. Core seals tokens when the
 /// push centre is configured, or sends them directly in direct-node setups. Log lines are codes only.
 public actor RouteRegistrar {
+    /// Determines whether APNs tokens come from the sandbox environment by inspecting the app's
+    /// embedded provisioning profile (`aps-environment`), falling back to `#if DEBUG` when no
+    /// provisioning profile is bundled (App Store / TestFlight / Simulator / unit tests).
     public static var defaultSandbox: Bool {
+        detectSandbox(profileURL: Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"))
+    }
+
+    static func detectSandbox(profileURL: URL?, fallbackDebug: Bool = compiledDebugDefault) -> Bool {
+        guard let profileURL, let data = try? Data(contentsOf: profileURL) else {
+            return fallbackDebug
+        }
+        return detectSandbox(provisioningData: data, fallbackDebug: fallbackDebug)
+    }
+
+    static func detectSandbox(provisioningData data: Data, fallbackDebug: Bool = compiledDebugDefault) -> Bool {
+        let startMarker = Data("<plist".utf8)
+        let endMarker = Data("</plist>".utf8)
+        guard let startRange = data.range(of: startMarker),
+              let endRange = data.range(of: endMarker, in: startRange.lowerBound..<data.endIndex) else {
+            return fallbackDebug
+        }
+        let plistData = data[startRange.lowerBound..<endRange.upperBound]
+        guard let root = try? PropertyListSerialization.propertyList(from: plistData, options: [], format: nil) as? [String: Any],
+              let entitlements = root["Entitlements"] as? [String: Any],
+              let apsEnv = entitlements["aps-environment"] as? String else {
+            return fallbackDebug
+        }
+        switch apsEnv.lowercased() {
+        case "development": return true
+        case "production": return false
+        default: return fallbackDebug
+        }
+    }
+
+    private static var compiledDebugDefault: Bool {
         #if DEBUG
         return true
         #else

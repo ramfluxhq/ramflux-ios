@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Detect the APNs sandbox vs production environment in `RouteRegistrar.defaultSandbox` from `embedded.mobileprovision` (`Entitlements.aps-environment`), falling back to `#if DEBUG` only when no provisioning profile is bundled (App Store / TestFlight / Simulator). Fixes `BadDeviceToken` rejections on Release archives signed with an Apple Development certificate (`aps-environment=development`).
+
 - Bump Core SDK contract and card fixture pin to `c08189f7fada` (`c08189f7fadae8964aecbb0fc86ee91c2787dbfe`, C ABI v2 minor 3, 307 bridge-callable operations; test-only core delta with identical C ABI and card fixtures).
 
 - Repin Core SDK contract and card fixtures to `afbdf059e7f9` (`afbdf059e7f964aed4b742766e4ed7e91356e538`, C ABI v2 minor 3, 307 bridge-callable operations) and wire `ramflux_v2_network_changed` end-to-end (`CUnavailableCore`, `RamfluxCore`, `AppData`, `App`):

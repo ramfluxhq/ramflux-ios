@@ -110,4 +110,26 @@ private actor RecordingPushRouteRepo: PushRouteRepository {
         #expect(sent[1].body["registration"]?["environment"] == .string("sandbox"))
         #expect(sent[1].body["registration"]?["app"] == .string("org.ramflux.ios"))
     }
+
+    @Test func detectsApnsEnvironmentFromEmbeddedProvisioningProfile() {
+        let cmsHeader = Data([0x30, 0x82, 0xff, 0xfe, 0x06, 0x09])
+        let cmsTrailer = Data([0xff, 0x00, 0xde, 0xad, 0xbe, 0xef])
+        func profile(_ apsEnv: String) -> Data {
+            let xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+            <plist version="1.0"><dict><key>Entitlements</key><dict><key>aps-environment</key><string>\(apsEnv)</string></dict></dict></plist>
+            """
+            return cmsHeader + Data(xml.utf8) + cmsTrailer
+        }
+
+        // Release builds signed with Apple Development carry aps-environment=development -> must register sandbox.
+        #expect(RouteRegistrar.detectSandbox(provisioningData: profile("development"), fallbackDebug: false) == true)
+        // Ad-hoc / Enterprise / Distribution builds carry aps-environment=production -> must register production.
+        #expect(RouteRegistrar.detectSandbox(provisioningData: profile("production"), fallbackDebug: true) == false)
+        // Missing or malformed profile falls back to compile-time configuration (App Store strips embedded.mobileprovision).
+        #expect(RouteRegistrar.detectSandbox(provisioningData: Data([0x01, 0x02, 0x03]), fallbackDebug: false) == false)
+        #expect(RouteRegistrar.detectSandbox(provisioningData: Data([0x01, 0x02, 0x03]), fallbackDebug: true) == true)
+        #expect(RouteRegistrar.detectSandbox(profileURL: nil, fallbackDebug: false) == false)
+    }
 }
