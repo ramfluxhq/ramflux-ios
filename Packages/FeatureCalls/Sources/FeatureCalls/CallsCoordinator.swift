@@ -8,10 +8,10 @@ import UIKit
 @MainActor public final class CallsCoordinator {
     public let viewModel: CallsViewModel
     private var settings: Task<Void, Never>?
-    public init(repository: any CallsRepository, microphone: any MicrophoneRepository, avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, mode: CallsMode = .history, preferVideo: Bool = false, dialPeerName: String? = nil,
+    public init(repository: any CallsRepository, microphone: any MicrophoneRepository, avatars: any AvatarRepository = UnavailableAvatarRepository(), account: String, mode: CallsMode = .history, preferVideo: Bool = false, dialPeerName: String? = nil, autoDial: Bool = false,
                 permissions: (any CallPermissionRequesting)? = nil, peerNames: (any CallPeerNames)? = nil, onOutgoing: @escaping (CallRecord) -> Void = { _ in }, onMuteChanged: @escaping (String, Bool) -> Void = { _, _ in }) {
         let relay = CallsSettingsRelay()
-        viewModel = CallsViewModel(repository: repository, microphone: microphone, avatars: avatars, account: account, state: CallsState(mode: mode, preferVideo: preferVideo, dialPeerName: dialPeerName), permissions: permissions, peerNames: peerNames) { relay.handle($0) }
+        viewModel = CallsViewModel(repository: repository, microphone: microphone, avatars: avatars, account: account, state: CallsState(mode: mode, preferVideo: preferVideo, dialPeerName: dialPeerName, autoDial: autoDial), permissions: permissions, peerNames: peerNames) { relay.handle($0) }
         relay.callback = { [weak self] in self?.openSettings() }
         relay.outgoing = onOutgoing
         relay.muteChanged = onMuteChanged

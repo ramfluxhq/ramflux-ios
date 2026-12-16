@@ -35,6 +35,7 @@ public struct CallsState: Equatable, Sendable {
     public var camera = false
     public var remoteVideo = false
     public var preferVideo = false
+    public var autoDial = false
     /// A device permission the user declined for the action they asked for (MOB-K04).
     public var permissionNeeded: DevicePermission?
     public var audioFailure: AppFailure? { media.failure }
@@ -61,5 +62,5 @@ public struct CallsState: Equatable, Sendable {
         case .unknown: return nil
         }
     }
-    public init(mode: CallsMode = .history, preferVideo: Bool = false, dialPeerName: String? = nil) { self.mode = mode; self.preferVideo = preferVideo; self.dialPeerName = dialPeerName }
+    public init(mode: CallsMode = .history, preferVideo: Bool = false, dialPeerName: String? = nil, autoDial: Bool = false) { self.mode = mode; self.preferVideo = preferVideo; self.dialPeerName = dialPeerName; self.autoDial = autoDial }
 }

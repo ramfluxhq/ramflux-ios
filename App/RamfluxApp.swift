@@ -56,12 +56,54 @@ import RFDesign
                     }
             }
         } else {
-            AppShellHost(coordinator: coordinator, tabContent: { tab, account in composition.tabContent(tab, account: account) }, lockPage: { account in composition.lockPage(for: account, pushed: false) }, tabUnreadCounts: { account in composition.tabUnreadCounts(account: account) }) { route in
-                shellDestination(route)
+            let showCallChrome = !coordinator.viewModel.state.appLocked && !coordinator.viewModel.state.privacyShield && session.activeAccountID != nil
+            let callSession = showCallChrome ? composition.activeCallSession : nil
+            let isExpandedCall = callSession?.minimized == false
+            ZStack {
+                VStack(spacing: 0) {
+                    if let callSession, callSession.minimized {
+                        ActiveCallReturnBar(
+                            state: callSession.coordinator.viewModel.state,
+                            onAction: callSession.coordinator.send,
+                            onExpand: { composition.restoreActiveCall() }
+                        )
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                    AppShellHost(coordinator: coordinator, tabContent: { tab, account in composition.tabContent(tab, account: account) }, lockPage: { account in composition.lockPage(for: account, pushed: false) }, tabUnreadCounts: { account in composition.tabUnreadCounts(account: account) }) { route in
+                        shellDestination(route)
+                    }
+                    .overlay {
+                        InAppBannerOverlay(banner: composition.banner, captured: captured, locked: coordinator.viewModel.state.privacyShield,
+                                           onOpen: { composition.openBanner($0) }, onDismiss: { composition.dismissBanner($0) })
+                    }
+                }
+                .accessibilityHidden(isExpandedCall)
+
+                if let callSession {
+                    CallsHost(
+                        coordinator: callSession.coordinator,
+                        retireOnDisappear: false,
+                        isMinimized: callSession.minimized,
+                        onMinimize: { composition.minimizeActiveCall() },
+                        onClose: { composition.endAndClearActiveCall(callID: callSession.coordinator.viewModel.state.selected?.id) },
+                        onDismissTerminal: { composition.endAndClearActiveCall(callID: callSession.coordinator.viewModel.state.selected?.id) }
+                    )
+                    .id(callSession.id)
+                    .opacity(callSession.minimized ? 0 : 1)
+                    .offset(y: callSession.minimized ? -24 : 0)
+                    .allowsHitTesting(!callSession.minimized)
+                    .accessibilityHidden(callSession.minimized)
+                    .accessibilityAddTraits(callSession.minimized ? [] : .isModal)
+                    .transition(.opacity)
+                    .zIndex(20)
+                }
             }
-            .overlay {
-                InAppBannerOverlay(banner: composition.banner, captured: captured, locked: coordinator.viewModel.state.privacyShield,
-                                   onOpen: { composition.openBanner($0) }, onDismiss: { composition.dismissBanner($0) })
+            .animation(.easeOut(duration: 0.25), value: callSession?.id)
+            .animation(.easeOut(duration: 0.22), value: callSession?.minimized)
+            .onChange(of: callSession?.coordinator.viewModel.state.stage) { _, stage in
+                if let callSession, callSession.minimized, stage == .ended {
+                    composition.endAndClearActiveCall(callID: callSession.coordinator.viewModel.state.selected?.id)
+                }
             }
         }
     }
@@ -83,10 +125,17 @@ import RFDesign
         case .systemPermissions: return AnyView(PermissionsHost(coordinator: composition.permissions))
         case .delivery: return AnyView(DeliveryHost(coordinator: composition.delivery))
         case .calls(let conversation):
-            if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(CallsHost(coordinator: composition.calls(account: account, conversation: conversation))) }
+            if let account = coordinator.viewModel.state.session.activeAccountID {
+                if conversation == nil {
+                    return AnyView(CallsHost(coordinator: composition.callsHistory(account: account), showsHistoryDetailForEnded: true, onStartCall: { conv, video in composition.openCall(account: account, conversation: conv, video: video) }))
+                }
+                return AnyView(CallsHost(coordinator: composition.activeCallSession?.coordinator ?? composition.callsHistory(account: account), onStartCall: { conv, video in composition.openCall(account: account, conversation: conv, video: video) }))
+            }
             else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
-        case .videoCall(let conversation):
-            if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(CallsHost(coordinator: composition.calls(account: account, conversation: conversation, video: true))) }
+        case .videoCall:
+            if let account = coordinator.viewModel.state.session.activeAccountID {
+                return AnyView(CallsHost(coordinator: composition.activeCallSession?.coordinator ?? composition.callsHistory(account: account), onStartCall: { conv, video in composition.openCall(account: account, conversation: conv, video: video) }))
+            }
             else { return composition.lockedScreen(message: RamfluxAppStrings.text("app.locked.conversationMessage")) }
         case .groupConversation(_, let group, _):
             if let account = coordinator.viewModel.state.session.activeAccountID { return AnyView(MlsGroupShellHost(coordinator: composition.mlsGroups(account: account), groupID: group).id(group)) }
@@ -206,7 +255,7 @@ import RFDesign
                     switch phase {
                     case .active: composition.notifier.setActive(true); composition.permissions.send(.foreground); composition.startPreferences(); coordinator.send(.sceneActive); composition.returnedToForeground()
                     case .inactive: composition.notifier.setActive(false); composition.permissions.send(.sceneInactive); coordinator.send(.sceneInactive)
-                    case .background: composition.notifier.setActive(false); composition.permissions.send(.sceneInactive); composition.clearLockRecovery(); runtime.enterBackground(coordinator)
+                    case .background: composition.notifier.setActive(false); composition.permissions.send(.sceneInactive); composition.clearLockRecovery(); composition.enterBackground(); runtime.enterBackground(coordinator)
                     @unknown default: composition.notifier.setActive(false); composition.permissions.send(.sceneInactive); coordinator.send(.sceneInactive)
                     }
                 }

@@ -4420,6 +4420,259 @@
           }
         }
       }
+    },
+    "calls.e2ee.pill": {
+      "comment": "Top security pill label on the active call screen indicating end-to-end encryption.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "End-to-end encrypted" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cifrado de extremo a extremo" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "エンドツーエンド暗号化" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "종단 간 암호화" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "端到端加密" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "端對端加密" } }
+      }
+    },
+    "calls.e2ee.compact": {
+      "comment": "Compact top security pill label on narrow call screens.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Encrypted" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cifrado" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "暗号化済み" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "암호화됨" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "已加密" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "已加密" } }
+      }
+    },
+    "calls.minimize": {
+      "comment": "Accessibility label for the top-left button that minimizes the active call screen.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Minimize call" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Minimizar llamada" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "通話を最小化" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "통화 최소화" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "最小化通话" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "最小化通話" } }
+      }
+    },
+    "calls.close": {
+      "comment": "Button label to close an ended, failed, or unavailable call screen.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Close" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cerrar" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "閉じる" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "닫기" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "关闭" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "關閉" } }
+      }
+    },
+    "calls.retry": {
+      "comment": "Button label to retry a failed or offline call.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try again" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reintentar" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "再試行" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "다시 시도" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "重试" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "重試" } }
+      }
+    },
+    "calls.ended.duration": {
+      "comment": "Terminal call status showing that the call ended and its final duration (%1$@).",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Call ended · %1$@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Llamada finalizada · %1$@" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "通話終了 · %1$@" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "통화 종료 · %1$@" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "通话结束 · %1$@" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "通話結束 · %1$@" } }
+      }
+    },
+    "calls.video.peerCameraOff": {
+      "comment": "Status pill shown over the peer's avatar when the peer turned their camera off during a video call.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Camera is off" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cámara apagada" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "カメラはオフです" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "카메라가 꺼져 있습니다" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "对方已关闭摄像头" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "對方已關閉攝影機" } }
+      }
+    },
+    "calls.video.voiceOnlyHint": {
+      "comment": "Accessibility hint explaining why the Video toggle is disabled on a voice-only call.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Video wasn't enabled for this call" } },
+        "es": { "stringUnit": { "state": "translated", "value": "El video no está activado en esta llamada" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "この通話は音声専用です" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "이 통화에서는 영상이 활성화되지 않았습니다" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "当前语音通话未启用视频" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "目前語音通話未啟用視訊" } }
+      }
+    },
+    "calls.audioOutput": {
+      "comment": "Title for audio output route selection.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Audio output" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Salida de audio" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "オーディオ出力" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "오디오 출력" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "音频输出" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "音訊輸出" } }
+      }
+    },
+    "calls.route.earpiece": {
+      "comment": "Audio route name for phone earpiece.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Earpiece" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Auricular" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "受話口" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "수화기" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "听筒" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "聽筒" } }
+      }
+    },
+    "calls.route.bluetooth": {
+      "comment": "Audio route caption when a Bluetooth audio device is active.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bluetooth" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bluetooth" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Bluetooth" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "블루투스" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "蓝牙" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "藍牙" } }
+      }
+    },
+    "calls.route.headphones": {
+      "comment": "Audio route caption when wired headphones are active.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Headphones" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Auriculares" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ヘッドホン" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "헤드폰" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "耳机" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "耳機" } }
+      }
+    },
+    "calls.control.video": {
+      "comment": "Short caption under the Video toggle button on the call dock.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Video" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Video" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ビデオ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "영상" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "视频" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "視訊" } }
+      }
+    },
+    "calls.control.end": {
+      "comment": "Short caption under the End button on the call dock.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "End" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Colgar" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "終了" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "종료" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "挂断" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "掛斷" } }
+      }
+    },
+    "calls.action.decline": {
+      "comment": "Short caption under the red circular Decline button on an incoming call.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Decline" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Rechazar" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "拒否" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "거절" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "拒绝" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "拒絕" } }
+      }
+    },
+    "calls.action.accept": {
+      "comment": "Short caption under the green circular Accept button on an incoming voice call.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Accept" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aceptar" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "応答" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "수락" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "接听" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "接聽" } }
+      }
+    },
+    "calls.action.acceptVideo": {
+      "comment": "Short caption under the green circular Accept video button on an incoming video call.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Accept video" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aceptar video" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ビデオで応答" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "영상 수락" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "视频接听" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "視訊接聽" } }
+      }
+    },
+    "calls.signal.good": {
+      "comment": "Accessibility label for the 4-bar call signal indicator when signal is strong.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Good signal" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Buena señal" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "電波状況は良好です" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "신호 양호" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "信号良好" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "訊號良好" } }
+      }
+    },
+    "calls.signal.connecting": {
+      "comment": "Accessibility label for the signal indicator while connecting.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connecting" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Conectando" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "接続中" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "연결 중" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "正在连接" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "正在連線" } }
+      }
+    },
+    "calls.signal.reconnecting": {
+      "comment": "Accessibility label for the signal indicator while reconnecting.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reconnecting" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reconectando" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "再接続中" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "다시 연결 중" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "正在重连" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "正在重新連線" } }
+      }
+    },
+    "calls.pip.label": {
+      "comment": "Accessibility label for the draggable local camera preview picture-in-picture.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Your camera preview" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Vista previa de tu cámara" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "自分のカメラプレビュー" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "내 카메라 미리보기" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "本地摄像头预览" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "本機攝影機預覽" } }
+      }
+    },
+    "calls.returnBar.time": {
+      "comment": "Minimized active-call return strip text with elapsed time or status (%1$@).",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Return to call · %1$@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Volver a la llamada · %1$@" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "通話に戻る · %1$@" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "통화로 돌아가기 · %1$@" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "返回通话 · %1$@" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "返回通話 · %1$@" } }
+      }
+    },
+    "calls.returnBar.peerTime": {
+      "comment": "Minimized active-call return strip text with peer name (%1$@) and elapsed time or status (%2$@).",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%1$@ · %2$@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%1$@ · %2$@" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "%1$@ · %2$@" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "%1$@ · %2$@" } },
+        "zh-CN": { "stringUnit": { "state": "translated", "value": "%1$@ · %2$@" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "%1$@ · %2$@" } }
+      }
     }
   }
 }

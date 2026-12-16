@@ -24,9 +24,14 @@ import RFLocalization
     private var surfacedIncoming: Set<String> = []
     private let audio: CallAudioSession?
     public var onIncomingCall: ((String, CallRecord) -> Void)?
+    public var onLiveCallObserved: ((String, CallRecord) -> Void)?
     /// True while any call is ringing, connecting, active, or a PushKit wake placeholder is live.
     public var hasActiveCall: Bool {
         rows.values.contains { $0.phase != .ended } || bridge.hasActiveCall
+    }
+    public func activeCall(for account: String) -> CallRecord? {
+        guard self.account == account else { return nil }
+        return rows.values.first { $0.phase != .ended }
     }
     public init(repository: any CallsRepository, provider: any CallSystemProvider, audio: CallAudioSession? = nil,
                 peerNames: (any CallPeerNames)? = nil, display: @escaping (CallRecord) -> String = { CallDisplay.handle($0) }) {
@@ -109,6 +114,9 @@ import RFLocalization
             if surfacedIncoming.insert(incoming.id).inserted {
                 onIncomingCall?(account, incoming)
             }
+        }
+        if let live = page.rows.first(where: { [.outgoingRinging, .connecting, .active].contains($0.phase) }) {
+            onLiveCallObserved?(account, live)
         }
         await bridge.update(page.rows)
         for row in page.rows where row.phase == .connecting || row.phase == .active { _ = await repository.connectMedia(account: account, call: row) }

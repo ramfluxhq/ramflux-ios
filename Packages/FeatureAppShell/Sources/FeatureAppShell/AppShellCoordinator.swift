@@ -9,6 +9,8 @@ import AppData
     public var sheet: AppShellSheet?
     public var shortcutOrder = ShellShortcuts.defaultOrder
     public var shortcutHidden = ""
+    /// Optional host hook that intercepts a route before pushing onto `path` (for example app-lifetime call overlays).
+    @ObservationIgnored public var interceptRoute: ((AppRoute) -> Bool)?
     private let repository: any SessionRepository
     @ObservationIgnored public lazy var viewModel = AppShellViewModel(repository: repository) { [weak self] event in self?.handle(event) }
     public init(repository: any SessionRepository) { self.repository = repository }
@@ -21,7 +23,11 @@ import AppData
     }
     private func handle(_ event: AppShellEvent) {
         switch event {
-        case .navigate(let route): sheet = nil; path.append(route)
+        case .navigate(let route):
+            sheet = nil
+            if interceptRoute?(route) != true {
+                path.append(route)
+            }
         case .showAccounts: sheet = .accounts
         case .accountSelected: path = []; sheet = nil
         case .showChatList: path = []; sheet = nil

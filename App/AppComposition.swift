@@ -23,7 +23,7 @@ import Push
 @Observable @MainActor final class AppComposition {
     let repositories: AppRepositories
     let shell: AppShellCoordinator
-    @ObservationIgnored lazy var devicePermissions = NativeDevicePermissionsRepository()
+    @ObservationIgnored private let devicePermissions: any DevicePermissionsRepository
     @ObservationIgnored lazy var permissions = PermissionsCoordinator(repository: devicePermissions) { [weak self] event in self?.permissionSettled(event) }
     @ObservationIgnored private var permissionWaiters: [DevicePermission: [@MainActor (Bool) -> Void]] = [:]
     /// Runs the permission explanation and system prompt for a feature and reports whether the
@@ -112,7 +112,8 @@ import Push
         currentChat?.3.send(.disappeared); currentChat = nil
         contactsPages.values.forEach { $0.send(.disappeared) }; contactsPages = [:]; contactsAccount = nil
         for module in mlsModules.values { module.stop(); module.reset() }; mlsModules = [:]
-        currentCalls?.3.send(.disappeared); currentCalls = nil
+        endAndClearActiveCall()
+        historyCalls?.1.send(.disappeared); historyCalls = nil
         currentAgents?.1.send(.disappeared); currentAgents = nil
         settingsPages.values.forEach(retireSettings); settingsPages = [:]; visibleSettingsRoutes = []; settingsAccount = nil
         directPeerHints = [:]
@@ -248,7 +249,7 @@ import Push
     /// The accounts whose feature coordinators are kept in memory (inbox, chat, contacts, groups, calls, agents and
     /// settings pages).
     var accountsWithScreens: Set<String> {
-        var accounts = Set([inbox?.0, currentChat?.0, currentCalls?.0, currentAgents?.0].compactMap { $0 })
+        var accounts = Set([inbox?.0, currentChat?.0, activeCallSession?.account, historyCalls?.0, currentAgents?.0].compactMap { $0 })
         if !contactsPages.isEmpty, let contactsAccount { accounts.insert(contactsAccount) }
         accounts.formUnion(mlsModules.keys)
         if !settingsPages.isEmpty, let settingsAccount { accounts.insert(settingsAccount) }
@@ -372,34 +373,152 @@ import Push
         if forget { mlsSessions[account] = nil; MlsGroupsCoordinator.purgeNoticeFlags(account: account) }
         await session?.clear()
     }
-    @ObservationIgnored private var currentCalls: (String, CallsMode, Bool, CallsCoordinator)?
-    func calls(account: String, conversation: String?, video: Bool = false) -> CallsCoordinator {
-        let mode: CallsMode = conversation.map { .dial($0) } ?? .history
-        if let currentCalls, currentCalls.0 == account, currentCalls.1 == mode, currentCalls.2 == video { return currentCalls.3 }
-        if let previous = currentCalls?.3 { Task { @MainActor in previous.send(.disappeared) } }
-        let dialPeerName: String? = conversation.flatMap { id in
-            if let currentChat, currentChat.0 == account, currentChat.1 == id {
-                let title = currentChat.3.viewModel.state.displayTitle
-                if !title.isEmpty && title != id { return title }
+    struct ActiveCallSession: Identifiable {
+        let id = UUID()
+        let account: String
+        let coordinator: CallsCoordinator
+        var minimized: Bool
+    }
+    var activeCallSession: ActiveCallSession?
+    @ObservationIgnored private var historyCalls: (String, CallsCoordinator)?
+    @ObservationIgnored private var suppressedLiveCallIDs: Set<String> = []
+
+    func callsHistory(account: String) -> CallsCoordinator {
+        if let historyCalls, historyCalls.0 == account { return historyCalls.1 }
+        if let previous = historyCalls?.1 { Task { @MainActor in previous.send(.disappeared) } }
+        let coordinator = makeCallsCoordinator(account: account, mode: .history, preferVideo: false, dialPeerName: nil, autoDial: false)
+        historyCalls = (account, coordinator)
+        return coordinator
+    }
+
+    func openCall(account: String, conversation: String, video: Bool = false) {
+        if let current = activeCallSession, current.account == account {
+            let state = current.coordinator.viewModel.state
+            let stage = state.stage
+            let sameConversation = state.mode == .dial(conversation) || state.selected?.conversationID == conversation
+            let isLive = stage.map { [.outgoing, .incoming, .connecting, .inCall, .connectionLost].contains($0) } ?? false
+            if sameConversation && stage != .ended && stage != .failed {
+                restoreActiveCall()
+                return
             }
-            if let inbox, inbox.0 == account, let row = inbox.2.viewModel.state.rows.first(where: { $0.id == id }), !row.title.isEmpty, row.title != id {
-                return row.title
+            if isLive {
+                restoreActiveCall()
+                return
             }
-            if let hint = directPeerHints[account + "\u{0}" + id], !hint.displayName.isEmpty {
-                return hint.displayName
-            }
-            return nil
+            current.coordinator.send(.disappeared)
+            activeCallSession = nil
         }
-        let coordinator = CallsCoordinator(repository: repositories.calls, microphone: repositories.microphone, avatars: repositories.avatars, account: account, mode: mode, preferVideo: video, dialPeerName: dialPeerName, permissions: self,
-                                           peerNames: ContactCallPeerNames(contacts: repositories.contacts),
-                                           onOutgoing: { [weak self] row in
-            guard let service = self?.callService else { return }
-            Task { await service.outgoingStarted(row) }
-        }, onMuteChanged: { [weak self] callID, muted in
-            guard let service = self?.callService else { return }
-            Task { await service.requestMute(callID: callID, muted: muted) }
-        })
-        currentCalls = (account, mode, video, coordinator); return coordinator
+        let coordinator = makeCallsCoordinator(
+            account: account,
+            mode: .dial(conversation),
+            preferVideo: video,
+            dialPeerName: resolvedDialPeerName(account: account, conversation: conversation),
+            autoDial: true
+        )
+        activeCallSession = ActiveCallSession(account: account, coordinator: coordinator, minimized: false)
+    }
+
+    func presentIncomingCall(account: String, row: CallRecord) {
+        suppressedLiveCallIDs.remove(row.id)
+        if let current = activeCallSession, current.account == account {
+            if current.coordinator.viewModel.state.selected?.id == row.id {
+                return
+            }
+            if let stage = current.coordinator.viewModel.state.stage,
+               [.outgoing, .incoming, .connecting, .inCall, .connectionLost].contains(stage) {
+                return
+            }
+            current.coordinator.send(.disappeared)
+            activeCallSession = nil
+        }
+        let coordinator = makeCallsCoordinator(
+            account: account,
+            mode: .detail(row.id),
+            preferVideo: row.videoNegotiated || row.videoOffered,
+            dialPeerName: resolvedDialPeerName(account: account, conversation: row.conversationID),
+            autoDial: false
+        )
+        activeCallSession = ActiveCallSession(account: account, coordinator: coordinator, minimized: false)
+    }
+
+    private func ensureLiveCallSession(account: String, row: CallRecord) {
+        guard activeCallSession == nil, !suppressedLiveCallIDs.contains(row.id) else { return }
+        let coordinator = makeCallsCoordinator(
+            account: account,
+            mode: .detail(row.id),
+            preferVideo: row.videoNegotiated || row.videoOffered,
+            dialPeerName: resolvedDialPeerName(account: account, conversation: row.conversationID),
+            autoDial: false
+        )
+        activeCallSession = ActiveCallSession(account: account, coordinator: coordinator, minimized: false)
+    }
+
+    func minimizeActiveCall() {
+        guard var session = activeCallSession else { return }
+        if session.coordinator.viewModel.state.camera {
+            session.coordinator.send(.control(.camera(false)))
+        }
+        session.minimized = true
+        activeCallSession = session
+    }
+
+    func restoreActiveCall() {
+        guard var session = activeCallSession else { return }
+        session.minimized = false
+        activeCallSession = session
+    }
+
+    func endAndClearActiveCall(callID: String? = nil) {
+        if let callID, !callID.isEmpty {
+            if suppressedLiveCallIDs.count > 32 { suppressedLiveCallIDs.removeAll() }
+            suppressedLiveCallIDs.insert(callID)
+        }
+        guard let session = activeCallSession else { return }
+        activeCallSession = nil
+        session.coordinator.send(.disappeared)
+    }
+
+    func enterBackground() {
+        if let session = activeCallSession, session.coordinator.viewModel.state.camera {
+            session.coordinator.send(.control(.camera(false)))
+        }
+    }
+
+    private func resolvedDialPeerName(account: String, conversation: String) -> String? {
+        if let currentChat, currentChat.0 == account, currentChat.1 == conversation {
+            let title = currentChat.3.viewModel.state.displayTitle
+            if !title.isEmpty && title != conversation { return title }
+        }
+        if let inbox, inbox.0 == account, let row = inbox.2.viewModel.state.rows.first(where: { $0.id == conversation }), !row.title.isEmpty, row.title != conversation {
+            return row.title
+        }
+        if let hint = directPeerHints[account + "\u{0}" + conversation], !hint.displayName.isEmpty {
+            return hint.displayName
+        }
+        return nil
+    }
+
+    private func makeCallsCoordinator(account: String, mode: CallsMode, preferVideo: Bool, dialPeerName: String?, autoDial: Bool) -> CallsCoordinator {
+        CallsCoordinator(
+            repository: repositories.calls,
+            microphone: repositories.microphone,
+            avatars: repositories.avatars,
+            account: account,
+            mode: mode,
+            preferVideo: preferVideo,
+            dialPeerName: dialPeerName,
+            autoDial: autoDial,
+            permissions: self,
+            peerNames: ContactCallPeerNames(contacts: repositories.contacts),
+            onOutgoing: { [weak self] row in
+                guard let service = self?.callService else { return }
+                Task { await service.outgoingStarted(row) }
+            },
+            onMuteChanged: { [weak self] callID, muted in
+                guard let service = self?.callService else { return }
+                Task { await service.requestMute(callID: callID, muted: muted) }
+            }
+        )
     }
     @ObservationIgnored private var currentAgents: (String, AgentsCoordinator)?
     func agents(account: String) -> AgentsCoordinator {
@@ -537,6 +656,9 @@ import Push
             rootOnboardingPath = []
         }
         if let active = session.activeAccountID {
+            if let existingCallAccount = activeCallSession?.account, existingCallAccount != active {
+                endAndClearActiveCall()
+            }
             if let existing = settingsAccount, existing != active {
                 let stale = Array(settingsPages.values)
                 settingsPages = [:]; visibleSettingsRoutes = []; settingsAccount = active
@@ -595,7 +717,8 @@ import Push
         currentChat?.3.send(.refresh)
         contactsPages.values.forEach { $0.send(.refresh) }
         for module in mlsModules.values { module.refresh() }
-        currentCalls?.3.send(.refresh)
+        activeCallSession?.coordinator.send(.refresh)
+        historyCalls?.1.send(.refresh)
         currentAgents?.1.send(.retry)
         for (route, page) in settingsPages where shell.path.contains(route) { page.send(SettingsAction.refresh) }
     }
@@ -614,10 +737,11 @@ import Push
         )
         service.onIncomingCall = { [weak self] account, row in
             guard let self, self.unlockedAccount == account, !self.shell.viewModel.state.privacyShield else { return }
-            let route: AppRoute = (row.videoNegotiated || row.videoOffered) ? .videoCall(row.conversationID) : .calls(row.conversationID)
-            if case .calls(let open) = self.shell.path.last, open == row.conversationID { return }
-            if case .videoCall(let open) = self.shell.path.last, open == row.conversationID { return }
-            self.shell.send(.open(route))
+            self.presentIncomingCall(account: account, row: row)
+        }
+        service.onLiveCallObserved = { [weak self] account, row in
+            guard let self, self.unlockedAccount == account, !self.shell.viewModel.state.privacyShield else { return }
+            self.ensureLiveCallSession(account: account, row: row)
         }
         return service
     }()
@@ -683,7 +807,7 @@ import Push
         if case .ringCall = output.result { await callWakeHandler.ring() }
     }
     #endif
-    private func accountLocked() { unlockedAccount = nil; banner = nil; callService.stop() }
+    private func accountLocked() { unlockedAccount = nil; banner = nil; callService.stop(); endAndClearActiveCall() }
     /// The device is locking (protected data becomes unavailable): the open accounts' app-lock deadlines are armed while the
     /// SDK still runs. Never blocks the main thread; failures are logged by the repository.
     func deviceLocked() {
@@ -795,7 +919,26 @@ import Push
     convenience init() { self.init(repositories: AppDataFactory.repositories(), installsSystemHooks: true) }
     /// `installsSystemHooks` false builds the composition without taking over the process-wide hooks (notification
     /// delegate and categories, remote wakes, push token changes, the window covers), for a composition that is not the app's.
-    init(repositories: AppRepositories, installsSystemHooks: Bool) { _ = DesignFonts.registered; self.repositories = repositories; shell = AppShellCoordinator(repository: repositories.session)
+    init(repositories: AppRepositories, permissionsRepository: (any DevicePermissionsRepository)? = nil, installsSystemHooks: Bool) {
+        _ = DesignFonts.registered
+        self.repositories = repositories
+        self.devicePermissions = permissionsRepository ?? NativeDevicePermissionsRepository()
+        shell = AppShellCoordinator(repository: repositories.session)
+        shell.interceptRoute = { [weak self] route in
+            guard let self else { return false }
+            switch route {
+            case .calls(let conversation?):
+                guard let account = self.shell.viewModel.state.session.activeAccountID else { return false }
+                self.openCall(account: account, conversation: conversation, video: false)
+                return true
+            case .videoCall(let conversation):
+                guard let account = self.shell.viewModel.state.session.activeAccountID else { return false }
+                self.openCall(account: account, conversation: conversation, video: true)
+                return true
+            default:
+                return false
+            }
+        }
         registerLifecycle()
         Task { [weak self, session = repositories.session] in
             await session.setActiveCallCheck { [weak self] in

@@ -4,6 +4,12 @@
 <dict>
 	<key>calls.account</key>
 	<string>アカウント</string>
+	<key>calls.action.accept</key>
+	<string>応答</string>
+	<key>calls.action.acceptVideo</key>
+	<string>ビデオで応答</string>
+	<key>calls.action.decline</key>
+	<string>拒否</string>
 	<key>calls.active</key>
 	<string>シグナリングは有効です</string>
 	<key>calls.answer</key>
@@ -18,6 +24,8 @@
 	<string>別のデバイスで応答済み</string>
 	<key>calls.applying</key>
 	<string>シグナリング操作を適用中</string>
+	<key>calls.audioOutput</key>
+	<string>オーディオ出力</string>
 	<key>calls.authority_refused</key>
 	<string>ID 認証機関が通話を拒否しました</string>
 	<key>calls.authority_unavailable</key>
@@ -30,6 +38,8 @@
 	<string>キャンセル</string>
 	<key>calls.cancelled</key>
 	<string>キャンセル済み</string>
+	<key>calls.close</key>
+	<string>閉じる</string>
 	<key>calls.completed</key>
 	<string>完了</string>
 	<key>calls.confirm</key>
@@ -44,6 +54,8 @@
 	<string>カメラ</string>
 	<key>calls.control.cameraOff</key>
 	<string>カメラをオフ</string>
+	<key>calls.control.end</key>
+	<string>終了</string>
 	<key>calls.control.mute</key>
 	<string>ミュート</string>
 	<key>calls.control.speaker</key>
@@ -54,6 +66,8 @@
 	<string>ミュート解除</string>
 	<key>calls.control.unsupported</key>
 	<string>このスマートフォンでは対応していません。</string>
+	<key>calls.control.video</key>
+	<string>ビデオ</string>
 	<key>calls.conversation</key>
 	<string>チャット</string>
 	<key>calls.created</key>
@@ -72,6 +86,10 @@
 	<string>完了</string>
 	<key>calls.duration</key>
 	<string>通話時間</string>
+	<key>calls.e2ee.compact</key>
+	<string>暗号化済み</string>
+	<key>calls.e2ee.pill</key>
+	<string>エンドツーエンド暗号化</string>
 	<key>calls.empty</key>
 	<string>通話記録はありません</string>
 	<key>calls.empty.message</key>
@@ -80,6 +98,8 @@
 	<string>終了の理由</string>
 	<key>calls.ended</key>
 	<string>通話終了</string>
+	<key>calls.ended.duration</key>
+	<string>通話終了 · %1$@</string>
 	<key>calls.endedAt</key>
 	<string>終了</string>
 	<key>calls.failed</key>
@@ -114,6 +134,8 @@
 	<string>メディアの認可の有効期限が切れました</string>
 	<key>calls.microphone</key>
 	<string>マイクへのアクセス</string>
+	<key>calls.minimize</key>
+	<string>通話を最小化</string>
 	<key>calls.missed</key>
 	<string>不在着信</string>
 	<key>calls.mute</key>
@@ -150,6 +172,8 @@
 	<string>権限の状態を取得できません</string>
 	<key>calls.permissions</key>
 	<string>システムの権限</string>
+	<key>calls.pip.label</key>
+	<string>自分のカメラプレビュー</string>
 	<key>calls.reasonUnknown</key>
 	<string>理由を取得できません</string>
 	<key>calls.reconcile</key>
@@ -158,8 +182,20 @@
 	<string>更新</string>
 	<key>calls.relay_unavailable</key>
 	<string>通話リレーに接続できませんでした。ネットワークを確認して、もう一度お試しください。</string>
+	<key>calls.retry</key>
+	<string>再試行</string>
+	<key>calls.returnBar.peerTime</key>
+	<string>%1$@ · %2$@</string>
+	<key>calls.returnBar.time</key>
+	<string>通話に戻る · %1$@</string>
 	<key>calls.review</key>
 	<string>シグナリング操作を確認</string>
+	<key>calls.route.bluetooth</key>
+	<string>Bluetooth</string>
+	<key>calls.route.earpiece</key>
+	<string>受話口</string>
+	<key>calls.route.headphones</key>
+	<string>ヘッドホン</string>
 	<key>calls.row.detail</key>
 	<string>%1$@・%2$@・%3$@</string>
 	<key>calls.row.summary</key>
@@ -170,6 +206,12 @@
 	<string>iOS の設定を開く</string>
 	<key>calls.share</key>
 	<string>画面を共有</string>
+	<key>calls.signal.connecting</key>
+	<string>接続中</string>
+	<key>calls.signal.good</key>
+	<string>電波状況は良好です</string>
+	<key>calls.signal.reconnecting</key>
+	<string>再接続中</string>
 	<key>calls.signaling_unavailable</key>
 	<string>シグナリングを利用できません</string>
 	<key>calls.speaker</key>
@@ -210,8 +252,12 @@
 	<string>未リクエスト</string>
 	<key>calls.unknown</key>
 	<string>通話の状態を取得できません</string>
+	<key>calls.video.peerCameraOff</key>
+	<string>カメラはオフです</string>
 	<key>calls.video.unavailable</key>
 	<string>ビデオ通話はまだ利用できません。</string>
+	<key>calls.video.voiceOnlyHint</key>
+	<string>この通話は音声専用です</string>
 	<key>calls.wake.caller</key>
 	<string>Ramflux の通話</string>
 </dict>

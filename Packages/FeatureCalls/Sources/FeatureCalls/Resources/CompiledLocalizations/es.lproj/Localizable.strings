@@ -4,6 +4,12 @@
 <dict>
 	<key>calls.account</key>
 	<string>Cuenta</string>
+	<key>calls.action.accept</key>
+	<string>Aceptar</string>
+	<key>calls.action.acceptVideo</key>
+	<string>Aceptar video</string>
+	<key>calls.action.decline</key>
+	<string>Rechazar</string>
 	<key>calls.active</key>
 	<string>Señalización activa</string>
 	<key>calls.answer</key>
@@ -18,6 +24,8 @@
 	<string>Respondida en otro dispositivo</string>
 	<key>calls.applying</key>
 	<string>Aplicando la acción de señalización</string>
+	<key>calls.audioOutput</key>
+	<string>Salida de audio</string>
 	<key>calls.authority_refused</key>
 	<string>La autoridad de identidad rechazó la llamada</string>
 	<key>calls.authority_unavailable</key>
@@ -30,6 +38,8 @@
 	<string>Cancelar</string>
 	<key>calls.cancelled</key>
 	<string>Cancelada</string>
+	<key>calls.close</key>
+	<string>Cerrar</string>
 	<key>calls.completed</key>
 	<string>Completada</string>
 	<key>calls.confirm</key>
@@ -44,6 +54,8 @@
 	<string>Cámara</string>
 	<key>calls.control.cameraOff</key>
 	<string>Cámara desactivada</string>
+	<key>calls.control.end</key>
+	<string>Colgar</string>
 	<key>calls.control.mute</key>
 	<string>Silenciar</string>
 	<key>calls.control.speaker</key>
@@ -54,6 +66,8 @@
 	<string>Activar micrófono</string>
 	<key>calls.control.unsupported</key>
 	<string>No compatible en este teléfono.</string>
+	<key>calls.control.video</key>
+	<string>Video</string>
 	<key>calls.conversation</key>
 	<string>Chat</string>
 	<key>calls.created</key>
@@ -72,6 +86,10 @@
 	<string>Listo</string>
 	<key>calls.duration</key>
 	<string>Duración</string>
+	<key>calls.e2ee.compact</key>
+	<string>Cifrado</string>
+	<key>calls.e2ee.pill</key>
+	<string>Cifrado de extremo a extremo</string>
 	<key>calls.empty</key>
 	<string>No hay registros de llamadas</string>
 	<key>calls.empty.message</key>
@@ -80,6 +98,8 @@
 	<string>Motivo de finalización</string>
 	<key>calls.ended</key>
 	<string>Llamada terminada</string>
+	<key>calls.ended.duration</key>
+	<string>Llamada finalizada · %1$@</string>
 	<key>calls.endedAt</key>
 	<string>Finalizada</string>
 	<key>calls.failed</key>
@@ -114,6 +134,8 @@
 	<string>La autorización de medios ha caducado</string>
 	<key>calls.microphone</key>
 	<string>Acceso al micrófono</string>
+	<key>calls.minimize</key>
+	<string>Minimizar llamada</string>
 	<key>calls.missed</key>
 	<string>Perdida</string>
 	<key>calls.mute</key>
@@ -150,6 +172,8 @@
 	<string>Estado del permiso no disponible</string>
 	<key>calls.permissions</key>
 	<string>Permisos del sistema</string>
+	<key>calls.pip.label</key>
+	<string>Vista previa de tu cámara</string>
 	<key>calls.reasonUnknown</key>
 	<string>Motivo no disponible</string>
 	<key>calls.reconcile</key>
@@ -158,8 +182,20 @@
 	<string>Actualizar</string>
 	<key>calls.relay_unavailable</key>
 	<string>No se pudo conectar a través del relé de llamadas. Comprueba tu red o vuelve a intentarlo.</string>
+	<key>calls.retry</key>
+	<string>Reintentar</string>
+	<key>calls.returnBar.peerTime</key>
+	<string>%1$@ · %2$@</string>
+	<key>calls.returnBar.time</key>
+	<string>Volver a la llamada · %1$@</string>
 	<key>calls.review</key>
 	<string>Revisar acción de señalización</string>
+	<key>calls.route.bluetooth</key>
+	<string>Bluetooth</string>
+	<key>calls.route.earpiece</key>
+	<string>Auricular</string>
+	<key>calls.route.headphones</key>
+	<string>Auriculares</string>
 	<key>calls.row.detail</key>
 	<string>%1$@ · %2$@ · %3$@</string>
 	<key>calls.row.summary</key>
@@ -170,6 +206,12 @@
 	<string>Abrir Ajustes de iOS</string>
 	<key>calls.share</key>
 	<string>Compartir pantalla</string>
+	<key>calls.signal.connecting</key>
+	<string>Conectando</string>
+	<key>calls.signal.good</key>
+	<string>Buena señal</string>
+	<key>calls.signal.reconnecting</key>
+	<string>Reconectando</string>
 	<key>calls.signaling_unavailable</key>
 	<string>Señalización no disponible</string>
 	<key>calls.speaker</key>
@@ -210,8 +252,12 @@
 	<string>No solicitado</string>
 	<key>calls.unknown</key>
 	<string>Estado de la llamada no disponible</string>
+	<key>calls.video.peerCameraOff</key>
+	<string>Cámara apagada</string>
 	<key>calls.video.unavailable</key>
 	<string>Las videollamadas todavía no están disponibles.</string>
+	<key>calls.video.voiceOnlyHint</key>
+	<string>El video no está activado en esta llamada</string>
 	<key>calls.wake.caller</key>
 	<string>Llamada de Ramflux</string>
 </dict>

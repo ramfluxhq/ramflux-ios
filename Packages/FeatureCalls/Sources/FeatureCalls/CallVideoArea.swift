@@ -11,47 +11,148 @@ struct CallVideoAttacher: Sendable {
 }
 extension EnvironmentValues { @Entry var callVideoAttacher = CallVideoAttacher.none }
 
-/// The remote video with the local preview in the trailing corner. When peer video is off,
-/// displays the peer avatar and voice state seamlessly while audio continues uninterrupted.
-struct CallVideoArea: View {
-    @Environment(\.rfTheme) private var theme
+/// Corners the draggable local camera PiP snaps to.
+enum CallPiPCorner: CaseIterable, Equatable {
+    case topLeading, topTrailing, bottomLeading, bottomTrailing
+}
+
+/// Draggable, 4-corner-snapping local camera preview that automatically avoids the top bar and
+/// bottom floating video HUD capsule.
+struct LocalPiPView: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let callID: String
-    let local: Bool
-    let remote: Bool
-    let peerLabel: String
-    let peerAvatar: Data?
-    let stageText: String
+    let hudVisible: Bool
+    let canSwitchCamera: Bool
+    let onSwitchCamera: () -> Void
+    let onInteraction: () -> Void
+
+    @State private var corner: CallPiPCorner = .topTrailing
+    @State private var dragOffset: CGSize = .zero
+
+    private var pipSize: CGSize {
+        horizontalSizeClass == .regular ? CallVisualTokens.pipTabletSize : CallVisualTokens.pipPhoneSize
+    }
+
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            if remote {
-                CallVideoView(slot: .remote, callID: callID)
-            } else {
-                ZStack {
-                    theme.surface
-                    VStack(spacing: theme.gap) {
-                        KitAvatar(String(peerLabel.prefix(1)), size: KitMetrics.conversation + theme.gap * 2, kind: .person, imageData: peerAvatar)
-                        Text(stageText).rfFont(.caption).foregroundStyle(theme.secondary)
-                    }
-                    .padding(theme.gap)
+        GeometryReader { proxy in
+            let size = pipSize
+            let topY: CGFloat = hudVisible ? (CallVisualTokens.topBarHeight + 56) : 16
+            let bottomClearance: CGFloat = hudVisible ? (CallVisualTokens.videoCapsuleHeight + 28) : 16
+            let bottomY = max(topY, proxy.size.height - bottomClearance - size.height)
+            let leadingX = CallVisualTokens.pipEdgeInset
+            let trailingX = max(leadingX, proxy.size.width - CallVisualTokens.pipEdgeInset - size.width)
+
+            let origin = cornerOrigin(
+                corner: corner,
+                leadingX: leadingX,
+                trailingX: trailingX,
+                topY: topY,
+                bottomY: bottomY
+            )
+            let center = CGPoint(
+                x: origin.x + size.width / 2 + dragOffset.width,
+                y: origin.y + size.height / 2 + dragOffset.height
+            )
+
+            CallVideoView(slot: .local, callID: callID)
+                .frame(width: size.width, height: size.height)
+                .background(CallVisualTokens.remoteOffCanvas)
+                .clipShape(RoundedRectangle(cornerRadius: CallVisualTokens.pipCornerRadius, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: CallVisualTokens.pipCornerRadius, style: .continuous)
+                        .strokeBorder(CallVisualTokens.pipBorder, lineWidth: 1)
                 }
-            }
-            if local {
-                CallVideoView(slot: .local, callID: callID)
-                    .frame(width: KitMetrics.conversation * 1.4, height: KitMetrics.conversation * 2)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.radius_card))
-                    .overlay(RoundedRectangle(cornerRadius: theme.radius_card).strokeBorder(theme.line, lineWidth: 1))
-                    .padding(theme.gap)
+                .shadow(color: CallVisualTokens.pipShadow, radius: 10, x: 0, y: 8)
+                .position(center)
+                .gesture(
+                    DragGesture(minimumDistance: 2)
+                        .onChanged { value in
+                            dragOffset = value.translation
+                            onInteraction()
+                        }
+                        .onEnded { value in
+                            let predicted = CGPoint(
+                                x: origin.x + value.predictedEndTranslation.width,
+                                y: origin.y + value.predictedEndTranslation.height
+                            )
+                            let target = nearestCorner(
+                                to: predicted,
+                                leadingX: leadingX,
+                                trailingX: trailingX,
+                                topY: topY,
+                                bottomY: bottomY
+                            )
+                            onInteraction()
+                            withAnimation(reduceMotion ? .none : .spring(response: 0.34, dampingFraction: 0.82)) {
+                                corner = target
+                                dragOffset = .zero
+                            }
+                        }
+                )
+                .animation(reduceMotion ? .none : .spring(response: 0.34, dampingFraction: 0.82), value: hudVisible)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(FeatureCallsStrings.text("calls.pip.label", locale: locale))
+                .accessibilityAction(named: FeatureCallsStrings.text("calls.control.switchCamera", locale: locale)) {
+                    if canSwitchCamera {
+                        onInteraction()
+                        onSwitchCamera()
+                    }
+                }
+                .accessibilityIdentifier("call-local-pip")
+        }
+    }
+
+    private func cornerOrigin(
+        corner: CallPiPCorner,
+        leadingX: CGFloat,
+        trailingX: CGFloat,
+        topY: CGFloat,
+        bottomY: CGFloat
+    ) -> CGPoint {
+        switch corner {
+        case .topLeading: CGPoint(x: leadingX, y: topY)
+        case .topTrailing: CGPoint(x: trailingX, y: topY)
+        case .bottomLeading: CGPoint(x: leadingX, y: bottomY)
+        case .bottomTrailing: CGPoint(x: trailingX, y: bottomY)
+        }
+    }
+
+    private func nearestCorner(
+        to point: CGPoint,
+        leadingX: CGFloat,
+        trailingX: CGFloat,
+        topY: CGFloat,
+        bottomY: CGFloat
+    ) -> CallPiPCorner {
+        var best = CallPiPCorner.topTrailing
+        var bestDistance = CGFloat.greatestFiniteMagnitude
+        for candidate in CallPiPCorner.allCases {
+            let anchor = cornerOrigin(
+                corner: candidate,
+                leadingX: leadingX,
+                trailingX: trailingX,
+                topY: topY,
+                bottomY: bottomY
+            )
+            let dx = point.x - anchor.x
+            let dy = point.y - anchor.y
+            let dist = dx * dx + dy * dy
+            if dist < bestDistance {
+                bestDistance = dist
+                best = candidate
             }
         }
-        .aspectRatio(3 / 4, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: theme.radius_card))
-        .accessibilityHidden(true)
+        return best
     }
 }
 
 #if os(iOS)
 import UIKit
 import QuartzCore
+
 final class CallVideoSurfaceView: UIView, CallVideoSurface {
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -72,21 +173,43 @@ final class CallVideoSurfaceView: UIView, CallVideoSurface {
         CATransaction.commit()
     }
 }
+
 struct CallVideoView: UIViewRepresentable {
     @Environment(\.callVideoAttacher) private var attacher
     let slot: CallVideoSlot
     let callID: String
-    final class Coordinator { var detach: (@MainActor () -> Void)? }
+
+    final class Coordinator {
+        var attachedCallID: String?
+        var detach: (@MainActor () -> Void)?
+    }
+
     func makeCoordinator() -> Coordinator { Coordinator() }
+
     func makeUIView(context: Context) -> CallVideoSurfaceView {
-        let view = CallVideoSurfaceView(); view.backgroundColor = .black; view.clipsToBounds = true; attacher.attach(view, slot, callID)
+        let view = CallVideoSurfaceView()
+        view.backgroundColor = .black
+        view.clipsToBounds = true
+        attacher.attach(view, slot, callID)
+        context.coordinator.attachedCallID = callID
         context.coordinator.detach = { [attacher, slot, callID] in attacher.attach(nil, slot, callID) }
         return view
     }
+
     func updateUIView(_ view: CallVideoSurfaceView, context: Context) {
+        if context.coordinator.attachedCallID != callID {
+            context.coordinator.detach?()
+            attacher.attach(view, slot, callID)
+            context.coordinator.attachedCallID = callID
+            context.coordinator.detach = { [attacher, slot, callID] in attacher.attach(nil, slot, callID) }
+        }
         view.setNeedsLayout()
     }
-    static func dismantleUIView(_ view: CallVideoSurfaceView, coordinator: Coordinator) { coordinator.detach?() }
+
+    static func dismantleUIView(_ view: CallVideoSurfaceView, coordinator: Coordinator) {
+        coordinator.detach?()
+        coordinator.attachedCallID = nil
+    }
 }
 #else
 struct CallVideoView: View {

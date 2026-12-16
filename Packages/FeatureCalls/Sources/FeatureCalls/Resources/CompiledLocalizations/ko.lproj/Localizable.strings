@@ -4,6 +4,12 @@
 <dict>
 	<key>calls.account</key>
 	<string>계정</string>
+	<key>calls.action.accept</key>
+	<string>수락</string>
+	<key>calls.action.acceptVideo</key>
+	<string>영상 수락</string>
+	<key>calls.action.decline</key>
+	<string>거절</string>
 	<key>calls.active</key>
 	<string>신호 활성</string>
 	<key>calls.answer</key>
@@ -18,6 +24,8 @@
 	<string>다른 기기에서 응답함</string>
 	<key>calls.applying</key>
 	<string>신호 동작 적용 중</string>
+	<key>calls.audioOutput</key>
+	<string>오디오 출력</string>
 	<key>calls.authority_refused</key>
 	<string>신원 기관이 통화를 거부함</string>
 	<key>calls.authority_unavailable</key>
@@ -30,6 +38,8 @@
 	<string>취소</string>
 	<key>calls.cancelled</key>
 	<string>발신자가 취소함</string>
+	<key>calls.close</key>
+	<string>닫기</string>
 	<key>calls.completed</key>
 	<string>완료됨</string>
 	<key>calls.confirm</key>
@@ -44,6 +54,8 @@
 	<string>카메라</string>
 	<key>calls.control.cameraOff</key>
 	<string>카메라 끄기</string>
+	<key>calls.control.end</key>
+	<string>종료</string>
 	<key>calls.control.mute</key>
 	<string>음소거</string>
 	<key>calls.control.speaker</key>
@@ -54,6 +66,8 @@
 	<string>음소거 해제</string>
 	<key>calls.control.unsupported</key>
 	<string>이 휴대폰에서는 지원되지 않습니다.</string>
+	<key>calls.control.video</key>
+	<string>영상</string>
 	<key>calls.conversation</key>
 	<string>채팅</string>
 	<key>calls.created</key>
@@ -72,6 +86,10 @@
 	<string>완료</string>
 	<key>calls.duration</key>
 	<string>길이</string>
+	<key>calls.e2ee.compact</key>
+	<string>암호화됨</string>
+	<key>calls.e2ee.pill</key>
+	<string>종단 간 암호화</string>
 	<key>calls.empty</key>
 	<string>통화 기록이 없습니다</string>
 	<key>calls.empty.message</key>
@@ -80,6 +98,8 @@
 	<string>종료 사유</string>
 	<key>calls.ended</key>
 	<string>통화 종료</string>
+	<key>calls.ended.duration</key>
+	<string>통화 종료 · %1$@</string>
 	<key>calls.endedAt</key>
 	<string>종료됨</string>
 	<key>calls.failed</key>
@@ -114,6 +134,8 @@
 	<string>미디어 승인이 만료됨</string>
 	<key>calls.microphone</key>
 	<string>마이크 접근</string>
+	<key>calls.minimize</key>
+	<string>통화 최소화</string>
 	<key>calls.missed</key>
 	<string>부재중</string>
 	<key>calls.mute</key>
@@ -150,6 +172,8 @@
 	<string>권한 상태를 사용할 수 없음</string>
 	<key>calls.permissions</key>
 	<string>시스템 권한</string>
+	<key>calls.pip.label</key>
+	<string>내 카메라 미리보기</string>
 	<key>calls.reasonUnknown</key>
 	<string>사유를 사용할 수 없음</string>
 	<key>calls.reconcile</key>
@@ -158,8 +182,20 @@
 	<string>새로 고침</string>
 	<key>calls.relay_unavailable</key>
 	<string>통화 중계 서버에 연결할 수 없습니다. 네트워크를 확인하거나 다시 시도하세요.</string>
+	<key>calls.retry</key>
+	<string>다시 시도</string>
+	<key>calls.returnBar.peerTime</key>
+	<string>%1$@ · %2$@</string>
+	<key>calls.returnBar.time</key>
+	<string>통화로 돌아가기 · %1$@</string>
 	<key>calls.review</key>
 	<string>신호 동작 검토</string>
+	<key>calls.route.bluetooth</key>
+	<string>블루투스</string>
+	<key>calls.route.earpiece</key>
+	<string>수화기</string>
+	<key>calls.route.headphones</key>
+	<string>헤드폰</string>
 	<key>calls.row.detail</key>
 	<string>%1$@ · %2$@ · %3$@</string>
 	<key>calls.row.summary</key>
@@ -170,6 +206,12 @@
 	<string>iOS 설정 열기</string>
 	<key>calls.share</key>
 	<string>화면 공유</string>
+	<key>calls.signal.connecting</key>
+	<string>연결 중</string>
+	<key>calls.signal.good</key>
+	<string>신호 양호</string>
+	<key>calls.signal.reconnecting</key>
+	<string>다시 연결 중</string>
 	<key>calls.signaling_unavailable</key>
 	<string>신호 서비스를 사용할 수 없음</string>
 	<key>calls.speaker</key>
@@ -210,8 +252,12 @@
 	<string>요청하지 않음</string>
 	<key>calls.unknown</key>
 	<string>통화 상태를 사용할 수 없음</string>
+	<key>calls.video.peerCameraOff</key>
+	<string>카메라가 꺼져 있습니다</string>
 	<key>calls.video.unavailable</key>
 	<string>영상 통화는 아직 사용할 수 없습니다.</string>
+	<key>calls.video.voiceOnlyHint</key>
+	<string>이 통화에서는 영상이 활성화되지 않았습니다</string>
 	<key>calls.wake.caller</key>
 	<string>Ramflux 통화</string>
 </dict>

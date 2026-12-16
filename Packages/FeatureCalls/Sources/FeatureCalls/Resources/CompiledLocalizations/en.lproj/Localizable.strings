@@ -4,6 +4,12 @@
 <dict>
 	<key>calls.account</key>
 	<string>Account</string>
+	<key>calls.action.accept</key>
+	<string>Accept</string>
+	<key>calls.action.acceptVideo</key>
+	<string>Accept video</string>
+	<key>calls.action.decline</key>
+	<string>Decline</string>
 	<key>calls.active</key>
 	<string>Signaling is active</string>
 	<key>calls.answer</key>
@@ -18,6 +24,8 @@
 	<string>Answered on another device</string>
 	<key>calls.applying</key>
 	<string>Applying signaling action</string>
+	<key>calls.audioOutput</key>
+	<string>Audio output</string>
 	<key>calls.authority_refused</key>
 	<string>Identity authority refused the call</string>
 	<key>calls.authority_unavailable</key>
@@ -30,6 +38,8 @@
 	<string>Cancel</string>
 	<key>calls.cancelled</key>
 	<string>Cancelled</string>
+	<key>calls.close</key>
+	<string>Close</string>
 	<key>calls.completed</key>
 	<string>Completed</string>
 	<key>calls.confirm</key>
@@ -44,6 +54,8 @@
 	<string>Camera</string>
 	<key>calls.control.cameraOff</key>
 	<string>Camera off</string>
+	<key>calls.control.end</key>
+	<string>End</string>
 	<key>calls.control.mute</key>
 	<string>Mute</string>
 	<key>calls.control.speaker</key>
@@ -54,6 +66,8 @@
 	<string>Unmute</string>
 	<key>calls.control.unsupported</key>
 	<string>Not supported on this phone.</string>
+	<key>calls.control.video</key>
+	<string>Video</string>
 	<key>calls.conversation</key>
 	<string>Chat</string>
 	<key>calls.created</key>
@@ -72,6 +86,10 @@
 	<string>Done</string>
 	<key>calls.duration</key>
 	<string>Duration</string>
+	<key>calls.e2ee.compact</key>
+	<string>Encrypted</string>
+	<key>calls.e2ee.pill</key>
+	<string>End-to-end encrypted</string>
 	<key>calls.empty</key>
 	<string>No call records</string>
 	<key>calls.empty.message</key>
@@ -80,6 +98,8 @@
 	<string>End reason</string>
 	<key>calls.ended</key>
 	<string>Call ended</string>
+	<key>calls.ended.duration</key>
+	<string>Call ended · %1$@</string>
 	<key>calls.endedAt</key>
 	<string>Ended</string>
 	<key>calls.failed</key>
@@ -114,6 +134,8 @@
 	<string>Media authorization expired</string>
 	<key>calls.microphone</key>
 	<string>Microphone access</string>
+	<key>calls.minimize</key>
+	<string>Minimize call</string>
 	<key>calls.missed</key>
 	<string>Missed</string>
 	<key>calls.mute</key>
@@ -150,6 +172,8 @@
 	<string>Permission status unavailable</string>
 	<key>calls.permissions</key>
 	<string>System permissions</string>
+	<key>calls.pip.label</key>
+	<string>Your camera preview</string>
 	<key>calls.reasonUnknown</key>
 	<string>Reason unavailable</string>
 	<key>calls.reconcile</key>
@@ -158,8 +182,20 @@
 	<string>Refresh</string>
 	<key>calls.relay_unavailable</key>
 	<string>Could not connect through the call relay. Check your network or try again.</string>
+	<key>calls.retry</key>
+	<string>Try again</string>
+	<key>calls.returnBar.peerTime</key>
+	<string>%1$@ · %2$@</string>
+	<key>calls.returnBar.time</key>
+	<string>Return to call · %1$@</string>
 	<key>calls.review</key>
 	<string>Review signaling action</string>
+	<key>calls.route.bluetooth</key>
+	<string>Bluetooth</string>
+	<key>calls.route.earpiece</key>
+	<string>Earpiece</string>
+	<key>calls.route.headphones</key>
+	<string>Headphones</string>
 	<key>calls.row.detail</key>
 	<string>%1$@ · %2$@ · %3$@</string>
 	<key>calls.row.summary</key>
@@ -170,6 +206,12 @@
 	<string>Open iOS Settings</string>
 	<key>calls.share</key>
 	<string>Share screen</string>
+	<key>calls.signal.connecting</key>
+	<string>Connecting</string>
+	<key>calls.signal.good</key>
+	<string>Good signal</string>
+	<key>calls.signal.reconnecting</key>
+	<string>Reconnecting</string>
 	<key>calls.signaling_unavailable</key>
 	<string>Signaling unavailable</string>
 	<key>calls.speaker</key>
@@ -210,8 +252,12 @@
 	<string>Not requested</string>
 	<key>calls.unknown</key>
 	<string>Call status unavailable</string>
+	<key>calls.video.peerCameraOff</key>
+	<string>Camera is off</string>
 	<key>calls.video.unavailable</key>
 	<string>Video calls are not available yet.</string>
+	<key>calls.video.voiceOnlyHint</key>
+	<string>Video wasn't enabled for this call</string>
 	<key>calls.wake.caller</key>
 	<string>Ramflux call</string>
 </dict>

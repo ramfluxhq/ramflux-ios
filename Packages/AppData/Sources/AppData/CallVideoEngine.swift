@@ -291,6 +291,10 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
                 connection.videoRotationAngle = 90
             }
             session.commitConfiguration()
+            DispatchQueue.main.async { [weak self] in
+                guard let connection = self?.previewLayer?.connection, connection.isVideoMirroringSupported else { return }
+                connection.automaticallyAdjustsVideoMirroring = true
+            }
         }
         return true
     }
@@ -404,6 +408,9 @@ public final class IOSCallVideoDriver: NSObject, CallVideoDriver, AVCaptureVideo
         previewLayer?.removeFromSuperlayer()
         let layer = AVCaptureVideoPreviewLayer(session: session)
         layer.videoGravity = .resizeAspectFill
+        if let connection = layer.connection, connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = true
+        }
         layer.bounds = view.bounds
         layer.position = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
         view.layer.addSublayer(layer)

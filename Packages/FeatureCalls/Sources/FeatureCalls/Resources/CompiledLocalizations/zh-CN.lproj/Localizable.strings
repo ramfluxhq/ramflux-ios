@@ -4,6 +4,12 @@
 <dict>
 	<key>calls.account</key>
 	<string>账户</string>
+	<key>calls.action.accept</key>
+	<string>接听</string>
+	<key>calls.action.acceptVideo</key>
+	<string>视频接听</string>
+	<key>calls.action.decline</key>
+	<string>拒绝</string>
 	<key>calls.active</key>
 	<string>信令连接已建立</string>
 	<key>calls.answer</key>
@@ -18,6 +24,8 @@
 	<string>已在其他设备接听</string>
 	<key>calls.applying</key>
 	<string>正在执行信令操作</string>
+	<key>calls.audioOutput</key>
+	<string>音频输出</string>
 	<key>calls.authority_refused</key>
 	<string>身份授权拒绝了通话</string>
 	<key>calls.authority_unavailable</key>
@@ -30,6 +38,8 @@
 	<string>取消</string>
 	<key>calls.cancelled</key>
 	<string>已取消</string>
+	<key>calls.close</key>
+	<string>关闭</string>
 	<key>calls.completed</key>
 	<string>已完成</string>
 	<key>calls.confirm</key>
@@ -44,6 +54,8 @@
 	<string>摄像头</string>
 	<key>calls.control.cameraOff</key>
 	<string>关闭摄像头</string>
+	<key>calls.control.end</key>
+	<string>挂断</string>
 	<key>calls.control.mute</key>
 	<string>静音</string>
 	<key>calls.control.speaker</key>
@@ -54,6 +66,8 @@
 	<string>取消静音</string>
 	<key>calls.control.unsupported</key>
 	<string>此手机不支持。</string>
+	<key>calls.control.video</key>
+	<string>视频</string>
 	<key>calls.conversation</key>
 	<string>聊天</string>
 	<key>calls.created</key>
@@ -72,6 +86,10 @@
 	<string>完成</string>
 	<key>calls.duration</key>
 	<string>时长</string>
+	<key>calls.e2ee.compact</key>
+	<string>已加密</string>
+	<key>calls.e2ee.pill</key>
+	<string>端到端加密</string>
 	<key>calls.empty</key>
 	<string>暂无通话记录</string>
 	<key>calls.empty.message</key>
@@ -80,6 +98,8 @@
 	<string>结束原因</string>
 	<key>calls.ended</key>
 	<string>通话已结束</string>
+	<key>calls.ended.duration</key>
+	<string>通话结束 · %1$@</string>
 	<key>calls.endedAt</key>
 	<string>结束时间</string>
 	<key>calls.failed</key>
@@ -114,6 +134,8 @@
 	<string>媒体授权已到期</string>
 	<key>calls.microphone</key>
 	<string>麦克风权限</string>
+	<key>calls.minimize</key>
+	<string>最小化通话</string>
 	<key>calls.missed</key>
 	<string>未接听</string>
 	<key>calls.mute</key>
@@ -150,6 +172,8 @@
 	<string>权限状态不可用</string>
 	<key>calls.permissions</key>
 	<string>系统权限</string>
+	<key>calls.pip.label</key>
+	<string>本地摄像头预览</string>
 	<key>calls.reasonUnknown</key>
 	<string>原因不可用</string>
 	<key>calls.reconcile</key>
@@ -158,8 +182,20 @@
 	<string>刷新</string>
 	<key>calls.relay_unavailable</key>
 	<string>无法通过通话中继连接。请检查网络后重试。</string>
+	<key>calls.retry</key>
+	<string>重试</string>
+	<key>calls.returnBar.peerTime</key>
+	<string>%1$@ · %2$@</string>
+	<key>calls.returnBar.time</key>
+	<string>返回通话 · %1$@</string>
 	<key>calls.review</key>
 	<string>审核信令操作</string>
+	<key>calls.route.bluetooth</key>
+	<string>蓝牙</string>
+	<key>calls.route.earpiece</key>
+	<string>听筒</string>
+	<key>calls.route.headphones</key>
+	<string>耳机</string>
 	<key>calls.row.detail</key>
 	<string>%1$@ · %2$@ · %3$@</string>
 	<key>calls.row.summary</key>
@@ -170,6 +206,12 @@
 	<string>打开 iOS 设置</string>
 	<key>calls.share</key>
 	<string>共享屏幕</string>
+	<key>calls.signal.connecting</key>
+	<string>正在连接</string>
+	<key>calls.signal.good</key>
+	<string>信号良好</string>
+	<key>calls.signal.reconnecting</key>
+	<string>正在重连</string>
 	<key>calls.signaling_unavailable</key>
 	<string>信令不可用</string>
 	<key>calls.speaker</key>
@@ -210,8 +252,12 @@
 	<string>尚未请求</string>
 	<key>calls.unknown</key>
 	<string>通话状态不可用</string>
+	<key>calls.video.peerCameraOff</key>
+	<string>对方已关闭摄像头</string>
 	<key>calls.video.unavailable</key>
 	<string>暂不支持视频通话。</string>
+	<key>calls.video.voiceOnlyHint</key>
+	<string>当前语音通话未启用视频</string>
 	<key>calls.wake.caller</key>
 	<string>Ramflux 来电</string>
 </dict>

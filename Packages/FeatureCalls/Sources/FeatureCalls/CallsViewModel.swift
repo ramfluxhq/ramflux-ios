@@ -21,6 +21,7 @@ import AppData
     @ObservationIgnored private var connecting: Task<Void, Never>?
     @ObservationIgnored private var epoch: UInt64 = 0
     @ObservationIgnored private var readID: UInt64 = 0
+    @ObservationIgnored private var mutationID: UInt64 = 0
     @ObservationIgnored private var watchID: UInt64 = 0
     @ObservationIgnored private var pendingRefresh = false
     @ObservationIgnored private var hasLoaded = false
@@ -74,6 +75,25 @@ import AppData
                         self.perform { await repository.start(account: account, conversation: conversation, video: false) }
                     }
                 }
+            }
+        case .retryCall:
+            guard !state.busy, state.pending == nil else { return }
+            if case .dial = state.mode {
+                state.failure = nil
+                state.permissionNeeded = nil
+                send(state.preferVideo ? .startVideo : .start)
+            } else if let row = state.selected, row.phase == .active, case .failed(.deviceUnavailable)? = state.mediaState {
+                state.failure = nil
+                connectedCalls.remove(row.id)
+                followMedia()
+            } else if let row = state.selected, row.phase == .ended, !row.conversationID.isEmpty {
+                let wantsVideo = state.preferVideo || row.videoOffered || row.videoNegotiated
+                state.failure = nil
+                state.permissionNeeded = nil
+                state.preferVideo = wantsVideo
+                state.mode = .dial(row.conversationID)
+                project()
+                send(wantsVideo ? .startVideo : .start)
             }
         case .answer:
             guard state.canAnswer, let selected = state.selected else {
@@ -227,7 +247,7 @@ import AppData
     }
     private func perform(clearVideoOptInOnFailure optInCallID: String? = nil, _ operation: @escaping @Sendable () async -> RepositoryResult<CallRecord>) {
         guard !state.busy else { return }
-        readID &+= 1; read?.cancel(); state.loading = false; state.busy = true; let current = epoch
+        readID &+= 1; mutationID &+= 1; read?.cancel(); state.loading = false; state.busy = true; let current = epoch
         mutation = Task { [weak self, repository, account] in
             let result = await operation(); let pending = await repository.pending(account: account)
             guard !Task.isCancelled, let self, self.epoch == current else { return }
@@ -301,6 +321,12 @@ import AppData
                 if failure == .locked { self.state.calls = [] }
             }
             self.project(); self.followMedia()
+            if self.state.autoDial {
+                self.state.autoDial = false
+                if case .dial = self.state.mode, self.state.failure == nil, self.state.pending == nil, !self.state.busy {
+                    self.send(self.state.preferVideo ? .startVideo : .start)
+                }
+            }
             if self.pendingRefresh { self.pendingRefresh = false; self.refresh() }
         }
     }
@@ -448,6 +474,16 @@ import AppData
     }
     /// Attaches a video view for the engine (not an action: views are not values).
     public func attachVideo(_ surface: (any CallVideoSurface)?, slot: CallVideoSlot, callID: String) { repository.attachVideo(surface, slot: slot, callID: callID) }
-    public func settle() async { await mutation?.value; while true { let id = readID; await read?.value; await more?.value; await connecting?.value; if id == readID { return } } }
+    public func settle() async {
+        while true {
+            let id = readID
+            let mID = mutationID
+            await mutation?.value
+            await read?.value
+            await more?.value
+            await connecting?.value
+            if id == readID, mID == mutationID { return }
+        }
+    }
     deinit { [read, more, mutation, observer, livePoll, mediaWatch, connecting].forEach { $0?.cancel() } }
 }
