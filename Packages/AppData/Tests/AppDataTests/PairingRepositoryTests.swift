@@ -38,6 +38,7 @@ private final class CapturedCode: Sendable { let value = Mutex<String?>(nil) }
         #expect(body["device_label"] == .string("iPhone") && body["platform"] == .string("ios"))
         #expect(body["capabilities"] == .array([.string("call"), .string("group"), .string("message"), .string("register"), .string("sync")]))
         #expect(body["lease_not_before"] == .unsigned(1_900_000_000) && body["lease_expires_at"] == .unsigned(1_902_592_000))
+        #expect(body["rendezvous_qr"] == nil)
         #expect(invitation.operation == PairingOperation(id: Self.operation, generation: 3))
         #expect(invitation.expiresAt == Date(timeIntervalSince1970: 1_900_000_300))
         let canonical = invitation.withToken { String(decoding: $0, as: UTF8.self) }
@@ -200,5 +201,113 @@ private final class CapturedCode: Sendable { let value = Mutex<String?>(nil) }
         }
         #expect(progress.phase == .sasPending && progress.canCompare)
         #expect(statusAttempts.withLock { $0 } == 2)
+    }
+
+    private static func makeRendezvousQR(json: String, prefix: String = PairingRendezvousQR.prefix, padded: Bool = false) -> String {
+        var encoded = Data(json.utf8).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+        if !padded {
+            encoded = encoded.replacingOccurrences(of: "=", with: "")
+        }
+        return prefix + encoded
+    }
+
+    static let sampleRendezvousJSON = #"{"exp":1765872000,"jpk":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE","nk":"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI","o":"https://node.ramflux.org","rid":"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM","v":2}"#
+
+    @Test func beginSerializesRendezvousQROnlyWhenProvidedAndRejectsInvalidLocally() async throws {
+        let validQR = Self.makeRendezvousQR(json: Self.sampleRendezvousJSON)
+        let transport = ProxyTransport { request in
+            #expect(request.method == "device.pair.begin")
+            return .object(["schema": .string("ramflux.pairing.LocalResult.v2"), "version": .number(2), "outcome": .object(["tag": .string("begin"), "value": .object([
+                "schema": .string("ramflux.pairing.BeginResult.v2"), "version": .number(2), "operation_id": .string(Self.operation), "generation": .number(1),
+                "expires_at": .number(1_900_000_300), "invite_token": Self.token])])])
+        }
+        let repository = NativePairingRepository(client: RamfluxClient(transport: transport), now: { Date(timeIntervalSince1970: 1_900_000_000) })
+
+        guard case .failure(.pairing(.invalidRendezvousQR)) = await repository.begin(account: "a", deviceName: "iPhone", operationID: "op-bad", rendezvousQR: "ramflux-card:not-pairing") else {
+            Issue.record("invalid rendezvous QR was not rejected locally"); return
+        }
+        #expect(transport.calls.withLock { $0.isEmpty })
+
+        guard case .success(let invitation) = await repository.begin(account: "a", deviceName: "iPhone", operationID: "op-qr", rendezvousQR: "  \(validQR)\n") else {
+            Issue.record("begin with rendezvous QR failed"); return
+        }
+        invitation.erase()
+        let body = try #require(transport.calls.withLock { $0.last?.body })
+        #expect(body["rendezvous_qr"] == .string(validQR))
+        #expect(body["display_name"] == .string("iPhone"))
+    }
+
+    @Test func rendezvousQRValidatorAcceptsValidAndRejectsMalformedOrWrongPrefix() throws {
+        let validQR = Self.makeRendezvousQR(json: Self.sampleRendezvousJSON)
+        let parsed = try #require(PairingRendezvousQR.parse(" \n\t\(validQR)  "))
+        #expect(parsed.rawPayload == validQR)
+        #expect(parsed.origin == "https://node.ramflux.org")
+        #expect(parsed.expiresAt == Date(timeIntervalSince1970: 1_765_872_000))
+        // Never leak the raw payload into logs or string interpolation.
+        #expect("\(parsed)" == "PairingRendezvousQR")
+        #expect(String(reflecting: parsed) == "PairingRendezvousQR")
+        #expect(!parsed.description.contains(validQR))
+
+        // Tolerate ramflux://pair-qr wrapper when carrying a valid payload.
+        let wrapped = try #require(PairingRendezvousQR.parse("ramflux://pair-qr?qr=\(validQR)"))
+        #expect(wrapped.rawPayload == validQR)
+
+        let invalidSamples: [String] = [
+            "",
+            "   ",
+            "ramflux-pair-qr-v2:",
+            "ramflux-pair-v2:" + validQR.dropFirst(PairingRendezvousQR.prefix.count),
+            "ramflux-card:abc123",
+            "https://node.ramflux.org",
+            Self.makeRendezvousQR(json: Self.sampleRendezvousJSON + " ", padded: true),
+            validQR + "=",
+            "ramflux-pair-qr-v2:not+valid/base64",
+            "ramflux-pair-qr-v2:!!!",
+            Self.makeRendezvousQR(json: "not json"),
+            Self.makeRendezvousQR(json: Self.sampleRendezvousJSON + " trailing"),
+            // Wrong version
+            Self.makeRendezvousQR(json: #"{"exp":1765872000,"jpk":"AQE","nk":"AgI","o":"https://node.ramflux.org","rid":"AwM","v":1}"#),
+            Self.makeRendezvousQR(json: #"{"exp":1765872000,"jpk":"AQE","nk":"AgI","o":"https://node.ramflux.org","rid":"AwM","v":true}"#),
+            // Missing required fields
+            Self.makeRendezvousQR(json: #"{"exp":1765872000,"jpk":"AQE","nk":"AgI","rid":"AwM","v":2}"#),
+            Self.makeRendezvousQR(json: #"{"exp":1765872000,"jpk":"AQE","o":"https://node.ramflux.org","rid":"AwM","v":2}"#),
+            Self.makeRendezvousQR(json: #"{"exp":1765872000,"nk":"AgI","o":"https://node.ramflux.org","rid":"AwM","v":2}"#),
+            Self.makeRendezvousQR(json: #"{"exp":1765872000,"jpk":"AQE","nk":"AgI","o":"https://node.ramflux.org","v":2}"#),
+            Self.makeRendezvousQR(json: #"{"jpk":"AQE","nk":"AgI","o":"https://node.ramflux.org","rid":"AwM","v":2}"#),
+            // Extra unknown field (closed schema)
+            Self.makeRendezvousQR(json: #"{"exp":1765872000,"extra":1,"jpk":"AQE","nk":"AgI","o":"https://node.ramflux.org","rid":"AwM","v":2}"#),
+            // Zero expiry or empty fields
+            Self.makeRendezvousQR(json: #"{"exp":0,"jpk":"AQE","nk":"AgI","o":"https://node.ramflux.org","rid":"AwM","v":2}"#),
+            Self.makeRendezvousQR(json: #"{"exp":1765872000,"jpk":"","nk":"AgI","o":"https://node.ramflux.org","rid":"AwM","v":2}"#),
+            Self.makeRendezvousQR(json: #"{"exp":1765872000,"jpk":"AQE","nk":"AgI","o":"","rid":"AwM","v":2}"#),
+        ]
+        for sample in invalidSamples {
+            #expect(PairingRendezvousQR.parse(sample) == nil, "unexpectedly accepted invalid rendezvous QR")
+        }
+    }
+
+    @Test func nodeMismatchMapsToTypedPairingIssueAndLocalizedCopy() async {
+        #expect(PairingIssue.sdk("NodeMismatch") == .nodeMismatch)
+        let byReason = CoreFailure(code: 16, effect: .refused, reasonCode: "NodeMismatch")
+        #expect(NativePairingRepository.failure(byReason) == .pairing(.nodeMismatch))
+        let byMessage = CoreFailure(code: 16, effect: .refused, response: .object(["error": .object(["message": .string("pairing NodeMismatch")])]))
+        #expect(NativePairingRepository.failure(byMessage) == .pairing(.nodeMismatch))
+
+        let transport = ProxyTransport { _ in
+            .object(["schema": .string("ramflux.pairing.LocalResult.v2"), "version": .number(2),
+                     "outcome": .object(["tag": .string("error"), "error": .object(["code": .string("NodeMismatch")])])])
+        }
+        let repository = NativePairingRepository(client: RamfluxClient(transport: transport))
+        let validQR = Self.makeRendezvousQR(json: Self.sampleRendezvousJSON)
+        guard case .failure(.pairing(.nodeMismatch)) = await repository.begin(account: "a", deviceName: "iPhone", operationID: "op-nm", rendezvousQR: validQR) else {
+            Issue.record("NodeMismatch outcome not mapped"); return
+        }
+
+        for localeID in ["en", "es", "ja", "ko", "zh-CN", "zh-Hant"] {
+            let text = AppFailure.pairing(.nodeMismatch).message(locale: Locale(identifier: localeID))
+            #expect(!text.isEmpty && text != "pairing.failure.NodeMismatch", "missing NodeMismatch copy for \(localeID)")
+        }
     }
 }

@@ -62,7 +62,7 @@ public enum PairingIssue: String, CaseIterable, Equatable, Error, Sendable {
     case busy = "Busy", invalidInput = "InvalidInput", expired = "Expired", retired = "Retired", wrongRole = "WrongRole"
     case wrongContext = "WrongContext", replay = "Replay", headChanged = "HeadChanged", primaryRequired = "PrimaryRequired"
     case sasMismatch = "SasMismatch", publicationPending = "PublicationPending", updateRequired = "UpdateRequired"
-    case vaultUnavailable = "VaultUnavailable", notFound = "NotFound"
+    case vaultUnavailable = "VaultUnavailable", notFound = "NotFound", nodeMismatch = "NodeMismatch"
     case transferCapacity = "TransferCapacity", transferFloorsTooLarge = "TransferFloorsTooLarge"
     /// The provider cancelled or refused the pairing or local credential input (`credential_input_refused`).
     case credentialInputRefused = "credential_input_refused"
@@ -72,6 +72,8 @@ public enum PairingIssue: String, CaseIterable, Equatable, Error, Sendable {
     case invitationTooLarge = "local.invitationTooLarge"
     /// The status changed between showing the seven symbols and confirming them (local).
     case comparisonChanged = "local.comparisonChanged"
+    /// The scanned QR code is not a valid Ramflux device-linking QR code (local).
+    case invalidRendezvousQR = "local.invalidRendezvousQR"
     /// Any other result the SDK reports.
     case other = "local.other"
     public static func sdk(_ code: String?) -> Self? {
@@ -83,6 +85,7 @@ public enum PairingIssue: String, CaseIterable, Equatable, Error, Sendable {
         case .deviceName: "pairing.failure.deviceName"
         case .invitationTooLarge: "pairing.failure.invitationTooLarge"
         case .comparisonChanged: "pairing.failure.comparisonChanged"
+        case .invalidRendezvousQR: "pairing.failure.invalidRendezvousQR"
         case .other: "pairing.failure.other"
         default: "pairing.failure." + rawValue
         }

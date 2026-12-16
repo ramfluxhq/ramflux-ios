@@ -68,6 +68,8 @@
 	<string>Shown in your device list.</string>
 	<key>pairing.name.placeholder</key>
 	<string>For example: Office laptop</string>
+	<key>pairing.name.scanInstead</key>
+	<string>Scan QR code instead</string>
 	<key>pairing.restart</key>
 	<string>Start again</string>
 	<key>pairing.review.approve</key>
@@ -94,6 +96,30 @@
 	<string>Register with the node</string>
 	<key>pairing.right.sync</key>
 	<string>Sync with your devices</string>
+	<key>pairing.scan.allowCamera</key>
+	<string>Allow Camera</string>
+	<key>pairing.scan.back</key>
+	<string>Back</string>
+	<key>pairing.scan.cameraUnavailable</key>
+	<string>Camera is not available on this device. You can show a QR code instead.</string>
+	<key>pairing.scan.connecting</key>
+	<string>Connecting to device…</string>
+	<key>pairing.scan.deniedMessage</key>
+	<string>Camera access is turned off. Open System Settings to enable it, or show a QR code on this device instead.</string>
+	<key>pairing.scan.openSettings</key>
+	<string>Open Settings</string>
+	<key>pairing.scan.permissionMessage</key>
+	<string>Allow camera access to scan the QR code shown on your computer, or show a QR code on this device instead.</string>
+	<key>pairing.scan.permissionTitle</key>
+	<string>Camera access needed</string>
+	<key>pairing.scan.prompt</key>
+	<string>Scan the QR code shown on your computer</string>
+	<key>pairing.scan.showQrInstead</key>
+	<string>Show QR code instead</string>
+	<key>pairing.scan.torch</key>
+	<string>Flashlight</string>
+	<key>pairing.scan.tryAgain</key>
+	<string>Scan again</string>
 	<key>pairing.title</key>
 	<string>Link new device</string>
 	<key>pairing.waiting.install</key>

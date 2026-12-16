@@ -70,6 +70,14 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
             else { resumePersistedIfAny() }
         case .covered(let value): state.covered = value
         case .disappeared: abandon()
+        case .scannedQR(let raw): scan(raw)
+        case .clearScanFailure: if case .scan = state.step { state.failure = nil }
+        case .showSponsorQR:
+            guard case .scan = state.step, !state.busy else { return }
+            state.failure = nil; state.step = .name
+        case .showScanner:
+            guard case .name = state.step, !state.busy else { return }
+            state.failure = nil; state.step = .scan
         case .setName(let name): if case .name = state.step { state.deviceName = name }
         case .begin: begin()
         case .symbolsMatch(let matches):
@@ -95,15 +103,22 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
         }
     }
 
-    private func begin() {
-        guard case .name = state.step, let account = state.account, !state.busy else { return }
-        state.busy = true; state.failure = nil; let name = state.deviceName, current = epoch, delay = busyRetryDelay
-        work = Task { [weak self, repository, render] in
-            var result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString)
+    private func scan(_ raw: String) {
+        guard case .scan = state.step, !state.busy else { return }
+        guard let parsed = PairingRendezvousQR.parse(raw) else {
+            state.failure = .pairing(.invalidRendezvousQR)
+            return
+        }
+        guard let account = state.account else { return }
+        state.busy = true; state.failure = nil
+        let name = NativePairingRepository.validName(state.deviceName) ?? NativePairingRepository.defaultDeviceLabel()
+        let qr = parsed.rawPayload, current = epoch, delay = busyRetryDelay
+        work = Task { [weak self, repository] in
+            var result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: qr)
             if case .failure(.pairing(.busy)) = result, !Task.isCancelled {
                 try? await Task.sleep(for: delay)
                 if !Task.isCancelled {
-                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString)
+                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: qr)
                 }
             }
             if case .failure(.pairing(.busy)) = result, !Task.isCancelled, let saved = self?.operationStore.load(account: account) {
@@ -116,10 +131,55 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
                     return
                 case .success:
                     self?.operationStore.clear(account: account)
-                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString)
+                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: qr)
                 case .failure(.pairing(.notFound)), .failure(.pairing(.expired)), .failure(.pairing(.retired)):
                     self?.operationStore.clear(account: account)
-                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString)
+                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: qr)
+                case .failure:
+                    break
+                }
+            }
+            guard case .success(let invitation) = result else {
+                guard let self, self.epoch == current, case .failure(let failure) = result else { return }
+                self.state.busy = false; self.state.failure = failure; return
+            }
+            // The sealed invitation was delivered to the joining device via rendezvous; erase the local copy immediately.
+            invitation.erase()
+            guard let self, self.epoch == current, !Task.isCancelled else {
+                _ = await repository.cancel(account: account, operation: invitation.operation, operationID: UUID().uuidString); return
+            }
+            self.operationStore.save(invitation.operation, account: account)
+            self.state.busy = false
+            self.state.step = .waiting(PairingProgress(operation: invitation.operation, phase: .invited, expiresAt: invitation.expiresAt))
+            self.schedulePoll(immediately: true)
+        }
+    }
+
+    private func begin() {
+        guard case .name = state.step, let account = state.account, !state.busy else { return }
+        state.busy = true; state.failure = nil; let name = state.deviceName, current = epoch, delay = busyRetryDelay
+        work = Task { [weak self, repository, render] in
+            var result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: nil)
+            if case .failure(.pairing(.busy)) = result, !Task.isCancelled {
+                try? await Task.sleep(for: delay)
+                if !Task.isCancelled {
+                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: nil)
+                }
+            }
+            if case .failure(.pairing(.busy)) = result, !Task.isCancelled, let saved = self?.operationStore.load(account: account) {
+                switch await repository.status(account: account, operation: saved) {
+                case .success(let progress) where !progress.phase.isTerminal:
+                    guard let self, self.epoch == current, !Task.isCancelled else { return }
+                    self.state.busy = false; self.state.failure = nil
+                    self.state.step = .waiting(progress)
+                    self.apply(progress)
+                    return
+                case .success:
+                    self?.operationStore.clear(account: account)
+                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: nil)
+                case .failure(.pairing(.notFound)), .failure(.pairing(.expired)), .failure(.pairing(.retired)):
+                    self?.operationStore.clear(account: account)
+                    result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: nil)
                 case .failure:
                     break
                 }
@@ -145,7 +205,7 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
         }
     }
     private func resumePersistedIfAny() {
-        guard case .name = state.step, let account = state.account, !state.busy,
+        guard (state.step == .scan || state.step == .name), let account = state.account, !state.busy,
               let saved = operationStore.load(account: account) else { return }
         state.busy = true; state.failure = nil; let current = epoch
         work = Task { [weak self, repository, operationStore] in

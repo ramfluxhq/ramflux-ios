@@ -18,15 +18,20 @@ private func progress(_ phase: PairingPhase, transcript: String? = nil, emoji: [
 private actor PairingFake: PairingRepository {
     var statuses: [RepositoryResult<PairingProgress>]
     var beginResults: [RepositoryResult<PairingInvitation>]
+    var beginDelay: Duration = .zero
     private(set) var invitation: PairingInvitation?
     private(set) var log: [String] = []
-    init(statuses: [RepositoryResult<PairingProgress>], expiresAt: Date = .distantFuture, beginResults: [RepositoryResult<PairingInvitation>]? = nil) {
+    private(set) var receivedRendezvousQRs: [String?] = []
+    init(statuses: [RepositoryResult<PairingProgress>], expiresAt: Date = .distantFuture, beginResults: [RepositoryResult<PairingInvitation>]? = nil, beginDelay: Duration = .zero) {
         self.statuses = statuses
+        self.beginDelay = beginDelay
         let invitation = PairingInvitation(operation: operation, expiresAt: expiresAt, token: Array("TOKEN".utf8))
         self.invitation = invitation; self.beginResults = beginResults ?? [.success(invitation)]
     }
-    func begin(account: String, deviceName: String, operationID: String) -> RepositoryResult<PairingInvitation> {
+    func begin(account: String, deviceName: String, operationID: String, rendezvousQR: String?) async -> RepositoryResult<PairingInvitation> {
         log.append("begin:" + deviceName)
+        receivedRendezvousQRs.append(rendezvousQR)
+        if beginDelay > .zero { try? await Task.sleep(for: beginDelay) }
         if beginResults.count > 1 { return beginResults.removeFirst() }
         return beginResults.first ?? .failure(.failed)
     }
@@ -47,6 +52,15 @@ private actor PairingFake: PairingRepository {
     func setStatuses(_ values: [RepositoryResult<PairingProgress>]) { statuses = values }
 }
 
+private let sampleDesktopQR: String = {
+    let json = #"{"exp":1765872000,"jpk":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE","nk":"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI","o":"https://node.ramflux.org","rid":"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM","v":2}"#
+    let b64 = Data(json.utf8).base64EncodedString()
+        .replacingOccurrences(of: "+", with: "-")
+        .replacingOccurrences(of: "/", with: "_")
+        .replacingOccurrences(of: "=", with: "")
+    return "ramflux-pair-qr-v2:" + b64
+}()
+
 private let image: CGImage = {
     let context = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
     return context!.makeImage()!
@@ -62,7 +76,7 @@ private let image: CGImage = {
         let fake = PairingFake(statuses: [.success(progress(.invited)), .success(sas)])
         let renders = Mutex(0)
         let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(1), render: { bytes in renders.withLock { $0 += 1 }; return bytes.count == 5 ? image : nil })
-        model.send(.setName("Office Mac")); model.send(.begin)
+        model.send(.showSponsorQR); model.send(.setName("Office Mac")); model.send(.begin)
         await until { if case .invitation = model.state.step { true } else { false } }
         #expect(renders.withLock { $0 } == 1)
         #expect(await fake.invitation?.isErased == true, "token buffer kept after rendering")
@@ -88,7 +102,7 @@ private let image: CGImage = {
     @Test func mismatchEndsTheCeremony() async {
         let fake = PairingFake(statuses: [.success(progress(.sasPending, transcript: "TH", emoji: [0, 0, 0, 0, 0, 0, 0]))])
         let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(1), render: { _ in image })
-        model.send(.setName("Mac")); model.send(.begin)
+        model.send(.showSponsorQR); model.send(.setName("Mac")); model.send(.begin)
         await until { if case .compare = model.state.step { true } else { false } }
         model.send(.symbolsMatch(false))
         await until { if case .finished = model.state.step { true } else { false } }
@@ -98,27 +112,27 @@ private let image: CGImage = {
     @Test func declineAndCancelAndLeavingTheScreen() async {
         let fake = PairingFake(statuses: [.success(progress(.proposalPending, transcript: "TH", proposal: "PH"))])
         let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(1), render: { _ in image })
-        model.send(.setName("Mac")); model.send(.begin)
+        model.send(.showSponsorQR); model.send(.setName("Mac")); model.send(.begin)
         await until { if case .review = model.state.step { true } else { false } }
         model.send(.decline)
         await until { if case .finished = model.state.step { true } else { false } }
         #expect(await fake.log.contains("approve:false"))
-        model.send(.restart); #expect(model.state.step == .name && model.state.deviceName.isEmpty)
+        model.send(.restart); #expect(model.state.step == .scan && model.state.deviceName.isEmpty)
 
         let waiting = PairingFake(statuses: [.success(progress(.invited))])
         let other = PairingViewModel(repository: waiting, account: "acc", pollInterval: .milliseconds(5), render: { _ in image })
-        other.send(.setName("Mac")); other.send(.begin)
+        other.send(.showSponsorQR); other.send(.setName("Mac")); other.send(.begin)
         await until { other.state.operation != nil }
         other.send(.covered(true)); #expect(other.state.covered)
         other.send(.disappeared)
-        #expect(other.state.step == .name)
+        #expect(other.state.step == .scan)
         await until { false }
         #expect(await waiting.log.contains("cancel"), "leaving the screen kept the ceremony running")
     }
     @Test func expiryDropsTheCodeAndCancels() async {
         let fake = PairingFake(statuses: [.success(progress(.invited))], expiresAt: Date(timeIntervalSince1970: 100))
         let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(1), now: { Date(timeIntervalSince1970: 200) }, render: { _ in image })
-        model.send(.setName("Mac")); model.send(.begin)
+        model.send(.showSponsorQR); model.send(.setName("Mac")); model.send(.begin)
         await until { if case .finished = model.state.step { true } else { false } }
         guard case .finished(let end) = model.state.step else { Issue.record("not expired"); return }
         #expect(end.phase == .expired)
@@ -128,7 +142,7 @@ private let image: CGImage = {
     @Test func unrenderableInvitationIsCancelledAndReported() async {
         let fake = PairingFake(statuses: [])
         let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(1), render: { _ in nil })
-        model.send(.setName("Mac")); model.send(.begin)
+        model.send(.showSponsorQR); model.send(.setName("Mac")); model.send(.begin)
         await until { model.state.failure != nil }
         #expect(model.state.failure == .pairing(.invitationTooLarge) && model.state.step == .name)
         await until { false }
@@ -137,7 +151,7 @@ private let image: CGImage = {
     @Test func anSDKPairingCodeStopsFollowingWhileOfflineKeepsPolling() async {
         let fake = PairingFake(statuses: [.failure(.offline), .failure(.pairing(.notFound))])
         let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(1), render: { _ in image })
-        model.send(.setName("Mac")); model.send(.begin)
+        model.send(.showSponsorQR); model.send(.setName("Mac")); model.send(.begin)
         await until { if case .stopped = model.state.step { true } else { false } }
         #expect(model.state.step == .stopped(.pairing(.notFound)))
         #expect(await fake.log.filter { $0 == "status" }.count >= 2)
@@ -150,7 +164,8 @@ private let image: CGImage = {
     @Test func noAccountNeverBegins() async {
         let fake = PairingFake(statuses: [])
         let model = PairingViewModel(repository: fake, account: nil, render: { _ in image })
-        model.send(.setName("Mac")); model.send(.begin)
+        model.send(.scannedQR(sampleDesktopQR))
+        model.send(.showSponsorQR); model.send(.setName("Mac")); model.send(.begin)
         await until { false }
         #expect(await fake.log.isEmpty)
     }
@@ -158,7 +173,7 @@ private let image: CGImage = {
         let invitation = PairingInvitation(operation: operation, expiresAt: .distantFuture, token: Array("TOKEN".utf8))
         let fake = PairingFake(statuses: [.success(progress(.invited))], beginResults: [.failure(.pairing(.busy)), .success(invitation)])
         let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(5), busyRetryDelay: .milliseconds(1), render: { _ in image })
-        model.send(.setName("Mac")); model.send(.begin)
+        model.send(.showSponsorQR); model.send(.setName("Mac")); model.send(.begin)
         await until { if case .invitation = model.state.step { true } else { false } }
         #expect(model.state.failure == nil)
         #expect(await fake.log.filter { $0 == "begin:Mac" }.count == 2)
@@ -166,7 +181,7 @@ private let image: CGImage = {
     @Test func finalizingStepIgnoresCancelAndDoesNotCancelOnDisappear() async {
         let fake = PairingFake(statuses: [.success(progress(.prepared, transcript: "TH"))])
         let model = PairingViewModel(repository: fake, account: "acc", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image })
-        model.send(.setName("Mac")); model.send(.begin)
+        model.send(.showSponsorQR); model.send(.setName("Mac")); model.send(.begin)
         await until { if case .waiting(let p) = model.state.step { p.isFinalizing } else { false } }
         model.send(.cancel)
         model.send(.disappeared)
@@ -200,11 +215,122 @@ private let image: CGImage = {
         let sas = progress(.sasPending, transcript: "TH", emoji: [0, 1, 2, 3, 4, 5, 6])
         let fake = PairingFake(statuses: [.success(sas)], beginResults: [.failure(.pairing(.busy)), .failure(.pairing(.busy))])
         let model = PairingViewModel(repository: fake, account: "acc-busy", pollInterval: .seconds(60), busyRetryDelay: .milliseconds(1), render: { _ in image }, operationStore: store)
+        model.send(.showSponsorQR)
         model.send(.setName("New iPhone"))
         model.send(.begin)
         await until { if case .compare = model.state.step { true } else { false } }
         #expect(model.state.failure == nil)
         guard case .compare(let resumed) = model.state.step else { Issue.record("did not recover from Busy"); return }
         #expect(resumed.operation == operation)
+    }
+
+    @Test func scannerIsPrimaryEntryAndValidScanTransitionsDirectlyToSasAndApprove() async {
+        let store = InMemoryPairingOperationStore()
+        let sas = progress(.sasPending, transcript: "TH", emoji: [1, 2, 3, 4, 5, 6, 7])
+        let fake = PairingFake(statuses: [.success(sas)])
+        let renders = Mutex(0)
+        let model = PairingViewModel(repository: fake, account: "acc-scan", pollInterval: .milliseconds(1), render: { _ in renders.withLock { $0 += 1 }; return image }, operationStore: store)
+        #expect(model.state.step == .scan)
+
+        model.send(.scannedQR("  \(sampleDesktopQR)\n"))
+        await until { if case .compare = model.state.step { true } else { false } }
+        #expect(renders.withLock { $0 } == 0, "scanning desktop QR should not render a sponsor QR image")
+        #expect(await fake.invitation?.isErased == true, "invitation token must be erased immediately")
+        #expect(await fake.receivedRendezvousQRs == [sampleDesktopQR])
+        #expect(store.load(account: "acc-scan") == operation)
+
+        model.send(.symbolsMatch(true))
+        await until { if case .waiting = model.state.step { true } else { false } }
+        await fake.setStatuses([.success(progress(.proposalPending, transcript: "TH", proposal: "PH"))])
+        await until { if case .review = model.state.step { true } else { false } }
+        model.send(.requestApprove)
+        await fake.setStatuses([.success(progress(.completed))])
+        model.send(.confirmApprove)
+        await until { if case .finished = model.state.step { true } else { false } }
+        guard case .finished(let done) = model.state.step else { Issue.record("not finished"); return }
+        #expect(done.phase == .completed)
+        #expect(store.load(account: "acc-scan") == nil)
+    }
+
+    @Test func invalidQRShowsInlineErrorOnScannerAndAllowsRescan() async {
+        let sas = progress(.sasPending, transcript: "TH", emoji: [0, 1, 2, 3, 4, 5, 6])
+        let fake = PairingFake(statuses: [.success(sas)])
+        let model = PairingViewModel(repository: fake, account: "acc-invalid", pollInterval: .milliseconds(1), render: { _ in image })
+
+        model.send(.scannedQR("ramflux-card:some-contact-card"))
+        #expect(model.state.step == .scan)
+        #expect(model.state.failure == .pairing(.invalidRendezvousQR))
+        #expect(!model.state.busy)
+        #expect(await fake.log.isEmpty)
+
+        model.send(.clearScanFailure)
+        #expect(model.state.failure == nil)
+
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { if case .compare = model.state.step { true } else { false } }
+        #expect(model.state.failure == nil)
+    }
+
+    @Test func nodeMismatchExpiredReplayAndNotFoundStayRetryableOnScanner() async {
+        let invitation = PairingInvitation(operation: operation, expiresAt: .distantFuture, token: Array("TOKEN".utf8))
+        let sas = progress(.sasPending, transcript: "TH", emoji: [0, 1, 2, 3, 4, 5, 6])
+        let fake = PairingFake(
+            statuses: [.success(sas)],
+            beginResults: [
+                .failure(.pairing(.nodeMismatch)),
+                .failure(.pairing(.expired)),
+                .failure(.pairing(.replay)),
+                .failure(.pairing(.notFound)),
+                .success(invitation),
+            ]
+        )
+        let model = PairingViewModel(repository: fake, account: "acc-errors", pollInterval: .milliseconds(1), render: { _ in image })
+
+        for expected in [PairingIssue.nodeMismatch, .expired, .replay, .notFound] {
+            model.send(.scannedQR(sampleDesktopQR))
+            await until { !model.state.busy && model.state.failure == .pairing(expected) }
+            #expect(model.state.step == .scan, "error \(expected) must keep user on scanner for retry")
+            #expect(model.state.failure == .pairing(expected))
+        }
+
+        // Next valid scan succeeds and advances into SAS comparison.
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { if case .compare = model.state.step { true } else { false } }
+        #expect(model.state.failure == nil)
+    }
+
+    @Test func duplicateRapidScanWhileBusyIsIgnored() async {
+        let sas = progress(.sasPending, transcript: "TH", emoji: [0, 1, 2, 3, 4, 5, 6])
+        let fake = PairingFake(statuses: [.success(sas)], beginDelay: .milliseconds(30))
+        let model = PairingViewModel(repository: fake, account: "acc-dup", pollInterval: .milliseconds(1), render: { _ in image })
+
+        model.send(.scannedQR(sampleDesktopQR))
+        #expect(model.state.busy)
+        model.send(.scannedQR(sampleDesktopQR))
+        model.send(.scannedQR("ramflux-card:ignored-while-busy"))
+        await until { if case .compare = model.state.step { true } else { false } }
+        #expect(await fake.receivedRendezvousQRs.count == 1)
+    }
+
+    @Test func showQrInsteadSwitchesToSponsorFlowAndBackToScanner() async {
+        let fake = PairingFake(statuses: [.success(progress(.invited))])
+        let model = PairingViewModel(repository: fake, account: "acc-fallback", pollInterval: .seconds(60), render: { _ in image })
+        #expect(model.state.step == .scan)
+
+        model.send(.scannedQR("not-a-pairing-qr"))
+        #expect(model.state.failure == .pairing(.invalidRendezvousQR))
+
+        model.send(.showSponsorQR)
+        #expect(model.state.step == .name)
+        #expect(model.state.failure == nil)
+
+        model.send(.showScanner)
+        #expect(model.state.step == .scan)
+
+        model.send(.showSponsorQR)
+        model.send(.setName("Second Phone"))
+        model.send(.begin)
+        await until { if case .invitation = model.state.step { true } else { false } }
+        #expect(await fake.receivedRendezvousQRs == [nil])
     }
 }

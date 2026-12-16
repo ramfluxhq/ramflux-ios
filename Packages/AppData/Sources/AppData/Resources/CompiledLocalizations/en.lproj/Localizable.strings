@@ -242,6 +242,8 @@
 	<string>The account's device list changed while linking. Start again.</string>
 	<key>pairing.failure.InvalidInput</key>
 	<string>The linking request was not valid. Start again.</string>
+	<key>pairing.failure.NodeMismatch</key>
+	<string>The other device is connected to a different node. Switch it to this account’s node and scan again.</string>
 	<key>pairing.failure.NotFound</key>
 	<string>Linking is not available on this node, or this linking session no longer exists.</string>
 	<key>pairing.failure.PrimaryRequired</key>
@@ -272,6 +274,8 @@
 	<string>Input was cancelled or refused; try again.</string>
 	<key>pairing.failure.deviceName</key>
 	<string>Enter a valid device name.</string>
+	<key>pairing.failure.invalidRendezvousQR</key>
+	<string>Not a Ramflux device-linking QR code. Scan the QR code shown on your other device.</string>
 	<key>pairing.failure.invitationTooLarge</key>
 	<string>The invitation is too large to show as a QR code, so linking was cancelled.</string>
 	<key>pairing.failure.other</key>

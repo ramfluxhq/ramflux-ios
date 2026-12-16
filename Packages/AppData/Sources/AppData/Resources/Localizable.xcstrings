@@ -9493,6 +9493,88 @@
           }
         }
       }
+    },
+    "pairing.failure.NodeMismatch": {
+      "comment": "Error while linking a device by scanning its QR code: the other device is pointed at a different node.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The other device is connected to a different node. Switch it to this account’s node and scan again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El otro dispositivo está conectado a un nodo diferente. Cámbialo al nodo de esta cuenta y vuelve a escanear."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手のデバイスは別のノードに接続されています。このアカウントのノードに切り替えてから、もう一度スキャンしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 기기가 다른 노드에 연결되어 있습니다. 이 계정의 노드로 전환한 뒤 다시 스캔하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一台设备连接到了不同的节点。请先将其切换到此账户所在的节点，然后再重新扫描。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一部裝置連線至不同的節點。請先將其切換到此帳號所在的節點，然後再重新掃描。"
+          }
+        }
+      }
+    },
+    "pairing.failure.invalidRendezvousQR": {
+      "comment": "Inline scanner error when the user scans a QR code that is not a Ramflux device-linking QR code.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a Ramflux device-linking QR code. Scan the QR code shown on your other device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es un código QR de vinculación de dispositivos de Ramflux. Escanea el código QR que aparece en tu otro dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux のデバイスリンク用 QR コードではありません。もう一台のデバイスに表示されている QR コードをスキャンしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ramflux 기기 연결 QR 코드가 아닙니다. 다른 기기에 표시된 QR 코드를 스캔하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是 Ramflux 设备关联二维码。请扫描另一台设备上显示的二维码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不是 Ramflux 裝置連結 QR 碼。請掃描另一部裝置上顯示的 QR 碼。"
+          }
+        }
+      }
     }
   }
 }

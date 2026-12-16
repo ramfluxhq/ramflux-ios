@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Implement Mobile Sponsor QR Scanner ("Scan Desktop QR") primary flow for linking a new device (`AppData`, `RFDesign`, `FeatureContacts`, `FeatureSettings`):
+  - Extended `PairingRepository.begin` (`ramflux.pairing.Begin.v2`) with optional `rendezvousQR: String?`, serializing `"rendezvous_qr"` only when non-nil so the existing phone-shows-QR sponsor flow stays identical.
+  - Added pure `PairingRendezvousQR` validator (`ramflux-pair-qr-v2:<unpadded_base64url>` with closed `v: 2`, `o`, `nk`, `rid`, `jpk`, `exp` schema and non-leaking `description`/`debugDescription`) and `"NodeMismatch"` (`PairingIssue.nodeMismatch`) plus local `PairingIssue.invalidRendezvousQR` error mappings with localized copy across all 6 shipped locales (`en`, `es`, `ja`, `ko`, `zh-CN`, `zh-Hant`).
+  - Extracted shared camera QR preview, viewfinder corner brackets, and `AVCaptureSession` controller into `RFDesign` (`KitQrScanner`), reused by both `ContactQrScannerSheet` and `PairingQrScannerView`.
+  - Updated `PairingScreen` / `PairingViewModel` so tapping "Link a device" opens the live camera QR scanner first with permission handling, duplicate-scan suppression, inline retryable error feedback (`NodeMismatch`, `Expired`, `Replay`, `NotFound`, invalid QR), immediate transition into the 7-symbol SAS compare & approve flow on valid scan, and a secondary "Show QR code instead" fallback into the existing phone-generates-QR flow.
+  - Added unit test coverage in `PairingRepositoryTests` and `PairingViewModelTests`.
+
 - Harden `NetworkReachability` active-route change detection and same-label coalescing (`AppData`):
   - Replaced raw `NWPath.availableInterfaces` + `isExpensive` + `isConstrained` signature hashing with `NetworkReachability.routeSignature(for:)` / `PathInterface`, scoping Core `.changed` triggers strictly to the active primary transport / VPN route (`interfaceLabel(for:)`) and active primary/overlay interface identity while still updating `MediaPolicy.Network` (`current`) for Low Power Mode, Low Data Mode, and hotspot flags.
   - Added monotonic `ContinuousClock` same-label coalescing (`defaultSameLabelDebounceInterval = 1s`) across `recordPath` and `coreNetworkSnapshot` so rapid consecutive identical-label interface oscillations or post-resume callbacks never fire spurious `ramflux_v2_network_changed(CHANGED)` aborts into Core while genuine transport, VPN, and offline/online transitions still emit immediately.

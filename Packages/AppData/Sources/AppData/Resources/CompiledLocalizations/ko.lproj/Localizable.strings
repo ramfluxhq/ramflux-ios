@@ -242,6 +242,8 @@
 	<string>연결하는 동안 계정의 기기 목록이 바뀌었습니다. 다시 시작하세요.</string>
 	<key>pairing.failure.InvalidInput</key>
 	<string>연결 요청이 올바르지 않습니다. 다시 시작하세요.</string>
+	<key>pairing.failure.NodeMismatch</key>
+	<string>다른 기기가 다른 노드에 연결되어 있습니다. 이 계정의 노드로 전환한 뒤 다시 스캔하세요.</string>
 	<key>pairing.failure.NotFound</key>
 	<string>이 노드에서는 연결을 사용할 수 없거나 이 연결 세션이 더 이상 없습니다.</string>
 	<key>pairing.failure.PrimaryRequired</key>
@@ -272,6 +274,8 @@
 	<string>입력이 취소되었거나 거부되었습니다. 다시 시도하세요.</string>
 	<key>pairing.failure.deviceName</key>
 	<string>유효한 기기 이름을 입력하세요.</string>
+	<key>pairing.failure.invalidRendezvousQR</key>
+	<string>Ramflux 기기 연결 QR 코드가 아닙니다. 다른 기기에 표시된 QR 코드를 스캔하세요.</string>
 	<key>pairing.failure.invitationTooLarge</key>
 	<string>초대가 QR 코드로 표시하기에 너무 커서 연결이 취소되었습니다.</string>
 	<key>pairing.failure.other</key>

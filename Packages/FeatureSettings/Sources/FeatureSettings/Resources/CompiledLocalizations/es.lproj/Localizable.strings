@@ -68,6 +68,8 @@
 	<string>Se muestra en tu lista de dispositivos.</string>
 	<key>pairing.name.placeholder</key>
 	<string>Por ejemplo: portátil de la oficina</string>
+	<key>pairing.name.scanInstead</key>
+	<string>Escanear código QR en su lugar</string>
 	<key>pairing.restart</key>
 	<string>Empezar de nuevo</string>
 	<key>pairing.review.approve</key>
@@ -94,6 +96,30 @@
 	<string>Registrarse en el nodo</string>
 	<key>pairing.right.sync</key>
 	<string>Sincronizar con tus dispositivos</string>
+	<key>pairing.scan.allowCamera</key>
+	<string>Permitir cámara</string>
+	<key>pairing.scan.back</key>
+	<string>Atrás</string>
+	<key>pairing.scan.cameraUnavailable</key>
+	<string>La cámara no está disponible en este dispositivo. Puedes mostrar un código QR en su lugar.</string>
+	<key>pairing.scan.connecting</key>
+	<string>Conectando con el dispositivo…</string>
+	<key>pairing.scan.deniedMessage</key>
+	<string>El acceso a la cámara está desactivado. Abre los ajustes del sistema para activarlo o muestra un código QR en este dispositivo.</string>
+	<key>pairing.scan.openSettings</key>
+	<string>Abrir ajustes</string>
+	<key>pairing.scan.permissionMessage</key>
+	<string>Permite el acceso a la cámara para escanear el código QR de tu ordenador, o muestra un código QR en este dispositivo.</string>
+	<key>pairing.scan.permissionTitle</key>
+	<string>Se necesita acceso a la cámara</string>
+	<key>pairing.scan.prompt</key>
+	<string>Escanea el código QR que aparece en tu ordenador</string>
+	<key>pairing.scan.showQrInstead</key>
+	<string>Mostrar código QR en su lugar</string>
+	<key>pairing.scan.torch</key>
+	<string>Linterna</string>
+	<key>pairing.scan.tryAgain</key>
+	<string>Escanear de nuevo</string>
 	<key>pairing.title</key>
 	<string>Vincular nuevo dispositivo</string>
 	<key>pairing.waiting.install</key>

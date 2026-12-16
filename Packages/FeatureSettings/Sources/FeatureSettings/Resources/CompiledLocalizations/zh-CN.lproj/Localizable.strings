@@ -68,6 +68,8 @@
 	<string>显示在你的设备列表中。</string>
 	<key>pairing.name.placeholder</key>
 	<string>例如：办公室笔记本</string>
+	<key>pairing.name.scanInstead</key>
+	<string>改用扫描二维码</string>
 	<key>pairing.restart</key>
 	<string>重新开始</string>
 	<key>pairing.review.approve</key>
@@ -94,6 +96,30 @@
 	<string>向节点注册</string>
 	<key>pairing.right.sync</key>
 	<string>与你的设备同步</string>
+	<key>pairing.scan.allowCamera</key>
+	<string>允许使用相机</string>
+	<key>pairing.scan.back</key>
+	<string>返回</string>
+	<key>pairing.scan.cameraUnavailable</key>
+	<string>此设备无法使用相机。你可以改用本机出示二维码。</string>
+	<key>pairing.scan.connecting</key>
+	<string>正在连接设备…</string>
+	<key>pairing.scan.deniedMessage</key>
+	<string>相机权限已关闭。请前往系统设置开启，或改用本机出示二维码。</string>
+	<key>pairing.scan.openSettings</key>
+	<string>打开设置</string>
+	<key>pairing.scan.permissionMessage</key>
+	<string>允许相机权限即可扫描电脑屏幕上的二维码，也可以改用本机出示二维码。</string>
+	<key>pairing.scan.permissionTitle</key>
+	<string>需要相机权限</string>
+	<key>pairing.scan.prompt</key>
+	<string>扫描电脑屏幕上显示的二维码</string>
+	<key>pairing.scan.showQrInstead</key>
+	<string>改用本机出示二维码</string>
+	<key>pairing.scan.torch</key>
+	<string>手电筒</string>
+	<key>pairing.scan.tryAgain</key>
+	<string>重新扫描</string>
 	<key>pairing.title</key>
 	<string>关联新设备</string>
 	<key>pairing.waiting.install</key>

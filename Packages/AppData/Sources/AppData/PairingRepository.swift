@@ -10,8 +10,9 @@ import UIKit
 /// Device pairing for both the inviting primary device (`device.pair.begin`, `status`, `confirm`, `approve`, `cancel`)
 /// and the joining new device (`device.pair.join` with attended account-code setup, followed by `status`, `confirm`, `cancel`).
 public protocol PairingRepository: Sendable {
-    /// Starts a ceremony for a new device labelled `deviceName`. The invitation is a show-once secret.
-    func begin(account: String, deviceName: String, operationID: String) async -> RepositoryResult<PairingInvitation>
+    /// Starts a ceremony for a new device labelled `deviceName`. When `rendezvousQR` is provided, delivers the
+    /// sealed invitation to the joining device's rendezvous slot instead of showing a sponsor QR code.
+    func begin(account: String, deviceName: String, operationID: String, rendezvousQR: String?) async -> RepositoryResult<PairingInvitation>
     /// Joins an existing account using a parsed invitation (`PairingJoinInput`) and the new local six-digit
     /// account code (`SensitiveSubmission`), erasing both inputs on every path.
     func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress>
@@ -25,6 +26,9 @@ public protocol PairingRepository: Sendable {
 }
 
 public extension PairingRepository {
+    func begin(account: String, deviceName: String, operationID: String) async -> RepositoryResult<PairingInvitation> {
+        await begin(account: account, deviceName: deviceName, operationID: operationID, rendezvousQR: nil)
+    }
     func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress> {
         invitation.erase(); submission.erase()
         return .failure(.sdkUnavailable)
@@ -50,16 +54,27 @@ public struct NativePairingRepository: PairingRepository {
         #endif
     }
 
-    public func begin(account: String, deviceName: String, operationID: String) async -> RepositoryResult<PairingInvitation> {
+    public func begin(account: String, deviceName: String, operationID: String, rendezvousQR: String? = nil) async -> RepositoryResult<PairingInvitation> {
         guard let name = Self.validName(deviceName) else { return .failure(.pairing(.deviceName)) }
+        let validatedQR: String?
+        if let rendezvousQR {
+            guard let parsed = PairingRendezvousQR.parse(rendezvousQR) else { return .failure(.pairing(.invalidRendezvousQR)) }
+            validatedQR = parsed.rawPayload
+        } else {
+            validatedQR = nil
+        }
         let start = UInt64(max(0, now().timeIntervalSince1970))
         let label = Self.validName(deviceLabel()) ?? "iPhone"
-        let body: JSONValue = .object([
+        var fields: [String: JSONValue] = [
             "schema": .string("ramflux.pairing.Begin.v2"), "version": .number(2), "display_name": .string(name),
             "device_label": .string(label), "platform": .string("ios"),
             "capabilities": .array(Self.capabilities.sorted().map(JSONValue.string)),
             "lease_not_before": .unsigned(start), "lease_expires_at": .unsigned(start + Self.leaseSeconds),
-        ])
+        ]
+        if let validatedQR {
+            fields["rendezvous_qr"] = .string(validatedQR)
+        }
+        let body: JSONValue = .object(fields)
         do {
             let context = try gateway.context(.devicePairBegin, account: account, operationID: operationID)
             let frame = try await gateway.proxy.performSecretRequestResponse(.devicePairBegin, context: context, body: body, secrets: [:])
@@ -188,7 +203,7 @@ public struct NativePairingRepository: PairingRepository {
 
 public struct UnavailablePairingRepository: PairingRepository {
     public init() {}
-    public func begin(account: String, deviceName: String, operationID: String) async -> RepositoryResult<PairingInvitation> { .failure(.sdkUnavailable) }
+    public func begin(account: String, deviceName: String, operationID: String, rendezvousQR: String? = nil) async -> RepositoryResult<PairingInvitation> { .failure(.sdkUnavailable) }
     public func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress> { invitation.erase(); submission.erase(); return .failure(.sdkUnavailable) }
     public func status(account: String, operation: PairingOperation) async -> RepositoryResult<PairingProgress> { .failure(.sdkUnavailable) }
     public func confirm(account: String, shown: PairingProgress, matches: Bool, operationID: String) async -> RepositoryResult<PairingProgress> { .failure(.sdkUnavailable) }

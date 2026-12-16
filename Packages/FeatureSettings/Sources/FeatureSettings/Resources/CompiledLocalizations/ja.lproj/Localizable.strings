@@ -68,6 +68,8 @@
 	<string>デバイスリストに表示されます。</string>
 	<key>pairing.name.placeholder</key>
 	<string>例: 会社のノートパソコン</string>
+	<key>pairing.name.scanInstead</key>
+	<string>代わりに QR コードをスキャン</string>
 	<key>pairing.restart</key>
 	<string>最初からやり直す</string>
 	<key>pairing.review.approve</key>
@@ -94,6 +96,30 @@
 	<string>ノードへの登録</string>
 	<key>pairing.right.sync</key>
 	<string>デバイス間の同期</string>
+	<key>pairing.scan.allowCamera</key>
+	<string>カメラを許可</string>
+	<key>pairing.scan.back</key>
+	<string>戻る</string>
+	<key>pairing.scan.cameraUnavailable</key>
+	<string>このデバイスではカメラを利用できません。代わりに QR コードを表示できます。</string>
+	<key>pairing.scan.connecting</key>
+	<string>デバイスに接続中…</string>
+	<key>pairing.scan.deniedMessage</key>
+	<string>カメラへのアクセスがオフになっています。システム設定を開いて有効にするか、代わりにこのデバイスに QR コードを表示してください。</string>
+	<key>pairing.scan.openSettings</key>
+	<string>設定を開く</string>
+	<key>pairing.scan.permissionMessage</key>
+	<string>パソコンに表示された QR コードをスキャンするにはカメラへのアクセスを許可してください。または、このデバイスに QR コードを表示することもできます。</string>
+	<key>pairing.scan.permissionTitle</key>
+	<string>カメラへのアクセスが必要です</string>
+	<key>pairing.scan.prompt</key>
+	<string>パソコンに表示されている QR コードをスキャンしてください</string>
+	<key>pairing.scan.showQrInstead</key>
+	<string>代わりに QR コードを表示</string>
+	<key>pairing.scan.torch</key>
+	<string>フラッシュライト</string>
+	<key>pairing.scan.tryAgain</key>
+	<string>もう一度スキャン</string>
 	<key>pairing.title</key>
 	<string>新しいデバイスをリンク</string>
 	<key>pairing.waiting.install</key>

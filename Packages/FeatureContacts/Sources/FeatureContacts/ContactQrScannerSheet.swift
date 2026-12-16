@@ -141,7 +141,7 @@ public struct ContactQrScannerSheet: View {
 
     private var liveCameraContent: some View {
         ZStack {
-            QrCameraPreviewView(session: model.cameraController.session)
+            KitQrCameraPreviewView(session: model.cameraController.session)
                 .ignoresSafeArea()
 
             // Dark smoked scrim with crisp rounded-square cutout.
@@ -167,7 +167,7 @@ public struct ContactQrScannerSheet: View {
                             .padding(8)
                     }
 
-                    QrCornerBracketsShape(cornerRadius: Self.cutoutCornerRadius, armLength: 28)
+                    KitQrCornerBracketsShape(cornerRadius: Self.cutoutCornerRadius, armLength: 28)
                         .stroke(
                             RFDesign.dark.primary,
                             style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round)
@@ -346,105 +346,6 @@ private struct QrPhotoPickerLabel: View {
     }
 }
 
-/// Four precision Titanium corner brackets aligned to the rounded-square viewfinder cutout.
-private struct QrCornerBracketsShape: Shape {
-    let cornerRadius: CGFloat
-    let armLength: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let r = min(cornerRadius, min(rect.width, rect.height) / 4)
-        let arm = max(armLength, r + 4)
-
-        // Top-left
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + arm))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
-        path.addQuadCurve(
-            to: CGPoint(x: rect.minX + r, y: rect.minY),
-            control: CGPoint(x: rect.minX, y: rect.minY)
-        )
-        path.addLine(to: CGPoint(x: rect.minX + arm, y: rect.minY))
-
-        // Top-right
-        path.move(to: CGPoint(x: rect.maxX - arm, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
-        path.addQuadCurve(
-            to: CGPoint(x: rect.maxX, y: rect.minY + r),
-            control: CGPoint(x: rect.maxX, y: rect.minY)
-        )
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + arm))
-
-        // Bottom-right
-        path.move(to: CGPoint(x: rect.maxX, y: rect.maxY - arm))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
-        path.addQuadCurve(
-            to: CGPoint(x: rect.maxX - r, y: rect.maxY),
-            control: CGPoint(x: rect.maxX, y: rect.maxY)
-        )
-        path.addLine(to: CGPoint(x: rect.maxX - arm, y: rect.maxY))
-
-        // Bottom-left
-        path.move(to: CGPoint(x: rect.minX + arm, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
-        path.addQuadCurve(
-            to: CGPoint(x: rect.minX, y: rect.maxY - r),
-            control: CGPoint(x: rect.minX, y: rect.maxY)
-        )
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - arm))
-
-        return path
-    }
-}
-
-/// UIKit preview host backed directly by `AVCaptureVideoPreviewLayer` for glitch-free rotation and resize.
-private struct QrCameraPreviewView: UIViewRepresentable {
-    let session: AVCaptureSession
-
-    func makeUIView(context: Context) -> QrPreviewContainerView {
-        let view = QrPreviewContainerView()
-        view.previewLayer.videoGravity = .resizeAspectFill
-        view.previewLayer.session = session
-        return view
-    }
-
-    func updateUIView(_ uiView: QrPreviewContainerView, context: Context) {
-        if uiView.previewLayer.session !== session {
-            uiView.previewLayer.session = session
-        }
-        uiView.updateVideoRotation()
-    }
-}
-
-private final class QrPreviewContainerView: UIView {
-    override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
-
-    var previewLayer: AVCaptureVideoPreviewLayer {
-        guard let preview = layer as? AVCaptureVideoPreviewLayer else {
-            fatalError("Expected AVCaptureVideoPreviewLayer")
-        }
-        return preview
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        updateVideoRotation()
-    }
-
-    func updateVideoRotation() {
-        guard let connection = previewLayer.connection else { return }
-        let angle: CGFloat
-        switch window?.windowScene?.interfaceOrientation {
-        case .landscapeLeft: angle = 180
-        case .landscapeRight: angle = 0
-        case .portraitUpsideDown: angle = 270
-        default: angle = 90
-        }
-        if connection.isVideoRotationAngleSupported(angle) {
-            connection.videoRotationAngle = angle
-        }
-    }
-}
-
 @Observable @MainActor
 private final class QrScannerModel {
     var authorizationStatus: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
@@ -454,7 +355,7 @@ private final class QrScannerModel {
     var decodingPhoto = false
     var errorBannerKey: String?
 
-    @ObservationIgnored let cameraController = QrCameraSessionController()
+    @ObservationIgnored let cameraController = KitQrCameraSessionController(queueLabel: "org.ramflux.contact-qr-scanner.session", stopOnValidCode: true)
     @ObservationIgnored private var onDelivered: ((String) -> Void)?
     @ObservationIgnored private var delivered = false
     @ObservationIgnored private var errorResetTask: Task<Void, Never>?
@@ -468,6 +369,7 @@ private final class QrScannerModel {
         authorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
 
         cameraController.installCallbacks(
+            parse: { ContactQrParser.parse($0) },
             onValidCode: { [weak self] parsed in
                 Task { @MainActor [weak self] in
                     self?.deliverValidCode(parsed)
@@ -608,164 +510,6 @@ private final class QrScannerModel {
             try? await Task.sleep(for: .seconds(2.8))
             guard !Task.isCancelled, let self else { return }
             self.errorBannerKey = nil
-        }
-    }
-}
-
-/// Manages `AVCaptureSession` configuration, metadata scanning, and torch state strictly on a serial queue.
-private final class QrCameraSessionController: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchecked Sendable {
-    private static let sessionQueueName = "org.ramflux.contact-qr-scanner.session"
-
-    let session = AVCaptureSession()
-    private let sessionQueue = DispatchQueue(label: QrCameraSessionController.sessionQueueName, qos: .userInitiated)
-    private var configured = false
-    private var hasCameraInput = false
-    private var activeDevice: AVCaptureDevice?
-    private var didDeliverValidCode = false
-    private var onValidCode: (@Sendable (String) -> Void)?
-    private var onInvalidCode: (@Sendable () -> Void)?
-    private var onTorchAvailability: (@Sendable (Bool) -> Void)?
-    private var onCameraUnavailable: (@Sendable () -> Void)?
-
-    func installCallbacks(
-        onValidCode: @escaping @Sendable (String) -> Void,
-        onInvalidCode: @escaping @Sendable () -> Void,
-        onTorchAvailability: @escaping @Sendable (Bool) -> Void,
-        onCameraUnavailable: @escaping @Sendable () -> Void
-    ) {
-        sessionQueue.async {
-            self.onValidCode = onValidCode
-            self.onInvalidCode = onInvalidCode
-            self.onTorchAvailability = onTorchAvailability
-            self.onCameraUnavailable = onCameraUnavailable
-        }
-    }
-
-    func start() {
-        sessionQueue.async {
-            self.configureIfNeeded()
-            self.didDeliverValidCode = false
-            guard self.hasCameraInput else { return }
-            if !self.session.isRunning {
-                self.session.startRunning()
-            }
-        }
-    }
-
-    func stop() {
-        sessionQueue.async {
-            self.setTorchLocked(false)
-            if self.session.isRunning {
-                self.session.stopRunning()
-            }
-        }
-    }
-
-    func setTorch(_ enabled: Bool, completion: @escaping @Sendable (Bool) -> Void) {
-        sessionQueue.async {
-            let actual = self.setTorchLocked(enabled)
-            completion(actual)
-        }
-    }
-
-    private func configureIfNeeded() {
-        guard !configured else { return }
-        configured = true
-
-        session.beginConfiguration()
-        defer { session.commitConfiguration() }
-
-        if session.canSetSessionPreset(.high) {
-            session.sessionPreset = .high
-        }
-
-        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
-            ?? AVCaptureDevice.default(for: .video)
-        else {
-            hasCameraInput = false
-            onCameraUnavailable?()
-            return
-        }
-
-        do {
-            let input = try AVCaptureDeviceInput(device: device)
-            guard session.canAddInput(input) else {
-                hasCameraInput = false
-                onCameraUnavailable?()
-                return
-            }
-            session.addInput(input)
-            activeDevice = device
-            hasCameraInput = true
-
-            if (try? device.lockForConfiguration()) != nil {
-                if device.isFocusModeSupported(.continuousAutoFocus) {
-                    device.focusMode = .continuousAutoFocus
-                }
-                if device.isAutoFocusRangeRestrictionSupported {
-                    device.autoFocusRangeRestriction = .near
-                }
-                device.unlockForConfiguration()
-            }
-
-            let output = AVCaptureMetadataOutput()
-            guard session.canAddOutput(output) else {
-                hasCameraInput = false
-                onCameraUnavailable?()
-                return
-            }
-            session.addOutput(output)
-            output.setMetadataObjectsDelegate(self, queue: sessionQueue)
-            if output.availableMetadataObjectTypes.contains(.qr) {
-                output.metadataObjectTypes = [.qr]
-            }
-
-            onTorchAvailability?(device.hasTorch && device.isTorchAvailable)
-        } catch {
-            hasCameraInput = false
-            onCameraUnavailable?()
-        }
-    }
-
-    @discardableResult
-    private func setTorchLocked(_ enabled: Bool) -> Bool {
-        guard let device = activeDevice, device.hasTorch, device.isTorchAvailable else { return false }
-        do {
-            try device.lockForConfiguration()
-            defer { device.unlockForConfiguration() }
-            device.torchMode = enabled ? .on : .off
-            return device.torchMode == .on
-        } catch {
-            return false
-        }
-    }
-
-    func metadataOutput(
-        _ output: AVCaptureMetadataOutput,
-        didOutput metadataObjects: [AVMetadataObject],
-        from connection: AVCaptureConnection
-    ) {
-        guard !didDeliverValidCode else { return }
-        var sawQr = false
-        for object in metadataObjects {
-            guard let readable = object as? AVMetadataMachineReadableCodeObject,
-                  readable.type == .qr,
-                  let raw = readable.stringValue,
-                  !raw.isEmpty
-            else { continue }
-            sawQr = true
-            if let parsed = ContactQrParser.parse(raw) {
-                didDeliverValidCode = true
-                setTorchLocked(false)
-                if session.isRunning {
-                    session.stopRunning()
-                }
-                onValidCode?(parsed)
-                return
-            }
-        }
-        if sawQr {
-            onInvalidCode?()
         }
     }
 }

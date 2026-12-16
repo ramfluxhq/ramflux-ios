@@ -15,15 +15,21 @@ public struct PairingScreen: View {
     public let onAction: (PairingAction) -> Void
     public init(state: PairingState, onAction: @escaping (PairingAction) -> Void) { self.state = state; self.onAction = onAction }
     public var body: some View {
-        RFPage { VStack(spacing: 0) {
-            KitPageHeader(copy("pairing.title"), onBack: { dismiss() }, tag: "pairing-header")
-            ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-                content
-                if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-            }.padding(.horizontal, theme.gap).padding(.vertical, theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
-            .scrollDismissesKeyboard(.interactively)
-            actions.padding(theme.gap).frame(maxWidth: theme.column_max)
-        } }
+        Group {
+            if case .scan = state.step {
+                PairingQrScannerView(state: state, onAction: onAction, onBack: { dismiss() })
+            } else {
+                RFPage { VStack(spacing: 0) {
+                    KitPageHeader(copy("pairing.title"), onBack: { dismiss() }, tag: "pairing-header")
+                    ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+                        content
+                        if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+                    }.padding(.horizontal, theme.gap).padding(.vertical, theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
+                    .scrollDismissesKeyboard(.interactively)
+                    actions.padding(theme.gap).frame(maxWidth: theme.column_max)
+                } }
+            }
+        }
         .privacySensitive().rfHidesNavigationBar()
         .overlay { if state.covered, case .invitation = state.step { cover } }
         .sheet(isPresented: Binding(get: { state.confirmingApproval }, set: { if !$0 { onAction(.cancelApprove) } })) {
@@ -56,6 +62,8 @@ public struct PairingScreen: View {
     }
     @ViewBuilder private var content: some View {
         switch state.step {
+        case .scan:
+            EmptyView()
         case .name:
             Text(copy("pairing.name.body")).foregroundStyle(theme.secondary)
             KitTextField(value: Binding(get: { state.deviceName }, set: { onAction(.setName($0)) }), label: copy("pairing.name.label"), placeholder: copy("pairing.name.placeholder"),
@@ -94,11 +102,15 @@ public struct PairingScreen: View {
     }
     @ViewBuilder private var actions: some View {
         switch state.step {
+        case .scan:
+            EmptyView()
         case .name:
             VStack(spacing: theme.gap / 2) {
                 KitButton(copy("pairing.name.create"), action: { onAction(.begin) }, enabled: !state.busy && !state.deviceName.trimmingCharacters(in: .whitespaces).isEmpty, loading: state.busy, tag: "pairing-create")
                 if state.busy {
                     KitButton(copy("pairing.cancel"), action: { onAction(.cancel) }, kind: .secondary, tag: "pairing-cancel")
+                } else {
+                    KitButton(copy("pairing.name.scanInstead"), action: { onAction(.showScanner) }, kind: .secondary, tag: "pairing-scan-instead")
                 }
             }
         case .invitation:

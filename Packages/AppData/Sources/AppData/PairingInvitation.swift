@@ -115,6 +115,115 @@ public final class PairingJoinInput: Sendable, CustomStringConvertible, CustomDe
     }
 }
 
+/// A validated joiner-initiated QR rendezvous payload (`ramflux-pair-qr-v2:<unpadded_base64url>`).
+/// Never exposes the raw payload in `description` or `debugDescription` so QR contents never leak into logs.
+public struct PairingRendezvousQR: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible {
+    public static let prefix = "ramflux-pair-qr-v2:"
+    public static let maxPayloadBytes = 4_096
+    private static let requiredKeys: Set<String> = ["v", "o", "nk", "rid", "jpk", "exp"]
+
+    /// Trimmed canonical `ramflux-pair-qr-v2:<unpadded_base64url>` string passed to `device.pair.begin`.
+    public let rawPayload: String
+    public let origin: String
+    public let expiresAt: Date
+
+    public var description: String { "PairingRendezvousQR" }
+    public var debugDescription: String { description }
+
+    /// Validates a scanned `ramflux-pair-qr-v2:<unpadded_base64url>` string (or `ramflux://pair-qr?...` wrapper).
+    /// Returns `nil` for any non-matching, malformed, oversized, or incomplete QR payload.
+    public static func parse(_ raw: String) -> PairingRendezvousQR? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.utf8.count <= maxPayloadBytes else { return nil }
+
+        let canonicalString: String
+        if trimmed.hasPrefix(prefix) {
+            canonicalString = trimmed
+        } else if let unwrapped = unwrapPairQRURI(trimmed) {
+            canonicalString = unwrapped
+        } else {
+            return nil
+        }
+
+        guard canonicalString.utf8.count <= maxPayloadBytes, canonicalString.hasPrefix(prefix) else { return nil }
+        let encoded = String(canonicalString.dropFirst(prefix.count))
+        guard isUnpaddedBase64URL(encoded), let jsonBytes = decodeUnpaddedBase64URL(encoded),
+              jsonBytes.count >= 2, jsonBytes.count <= maxPayloadBytes else { return nil }
+
+        do {
+            let parsed: (origin: String, expiresSeconds: UInt64) = try jsonBytes.withUnsafeBufferPointer { buffer in
+                let reader = SealedPairingFrame.Reader(bytes: buffer)
+                let root = try reader.value(at: 0)
+                // Reject trailing non-whitespace bytes after the root JSON object.
+                for idx in root.upperBound..<buffer.count {
+                    guard [UInt8(9), 10, 13, 32].contains(buffer[idx]) else { throw AppFailure.invalidData }
+                }
+                let members = try reader.members(root)
+                guard members.count == requiredKeys.count else { throw AppFailure.invalidData }
+                var keys: Set<String> = []
+                for member in members {
+                    let key = String(decoding: UnsafeBufferPointer(rebasing: buffer[member.key]), as: UTF8.self)
+                    keys.insert(key)
+                }
+                guard keys == requiredKeys else { throw AppFailure.invalidData }
+
+                guard try reader.integer(reader.member(root, "v")) == 2,
+                      let origin = try reader.text(reader.member(root, "o")),
+                      !origin.isEmpty, !origin.contains(where: \.isWhitespace),
+                      let nodeKey = try reader.text(reader.member(root, "nk")), isUnpaddedBase64URL(nodeKey),
+                      let rendezvousID = try reader.text(reader.member(root, "rid")), isUnpaddedBase64URL(rendezvousID),
+                      let joinerPubKey = try reader.text(reader.member(root, "jpk")), isUnpaddedBase64URL(joinerPubKey),
+                      let expires = try reader.integer(reader.member(root, "exp")), expires > 0 else {
+                    throw AppFailure.invalidData
+                }
+                return (origin, expires)
+            }
+            return PairingRendezvousQR(
+                rawPayload: canonicalString,
+                origin: parsed.origin,
+                expiresAt: Date(timeIntervalSince1970: TimeInterval(parsed.expiresSeconds))
+            )
+        } catch {
+            return nil
+        }
+    }
+
+    private static func unwrapPairQRURI(_ raw: String) -> String? {
+        guard let components = URLComponents(string: raw),
+              components.scheme?.lowercased() == "ramflux",
+              components.host?.lowercased() == "pair-qr",
+              let items = components.queryItems else { return nil }
+        let preferred = ["qr", "payload", "code", "data"]
+        for name in preferred {
+            if let value = items.first(where: { $0.name.lowercased() == name })?.value?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !value.isEmpty {
+                return value.hasPrefix(prefix) ? value : prefix + value
+            }
+        }
+        if let first = items.first?.value?.trimmingCharacters(in: .whitespacesAndNewlines), !first.isEmpty {
+            return first.hasPrefix(prefix) ? first : prefix + first
+        }
+        return nil
+    }
+
+    static func isUnpaddedBase64URL(_ input: String) -> Bool {
+        let utf8 = input.utf8
+        guard !utf8.isEmpty, utf8.count % 4 != 1 else { return false }
+        return utf8.allSatisfy { byte in
+            (65...90).contains(byte) || (97...122).contains(byte) || (48...57).contains(byte) || byte == 45 || byte == 95
+        }
+    }
+
+    private static func decodeUnpaddedBase64URL(_ input: String) -> [UInt8]? {
+        guard isUnpaddedBase64URL(input) else { return nil }
+        var standard = input.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        let remainder = standard.count % 4
+        if remainder > 0 { standard += String(repeating: "=", count: 4 - remainder) }
+        guard let data = Data(base64Encoded: standard) else { return nil }
+        return Array(data)
+    }
+}
+
 /// Reads the sealed `device.pair.begin` frame by byte ranges. Only the non-secret fields are decoded into
 /// values; the invitation token is re-encoded canonically (sorted object keys, no whitespace, scalars copied
 /// verbatim) straight from the sealed buffer into the invitation's own buffer.

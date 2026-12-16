@@ -68,6 +68,8 @@
 	<string>기기 목록에 표시됩니다.</string>
 	<key>pairing.name.placeholder</key>
 	<string>예: 사무실 노트북</string>
+	<key>pairing.name.scanInstead</key>
+	<string>대신 QR 코드 스캔</string>
 	<key>pairing.restart</key>
 	<string>다시 시작</string>
 	<key>pairing.review.approve</key>
@@ -94,6 +96,30 @@
 	<string>노드에 등록</string>
 	<key>pairing.right.sync</key>
 	<string>기기와 동기화</string>
+	<key>pairing.scan.allowCamera</key>
+	<string>카메라 허용</string>
+	<key>pairing.scan.back</key>
+	<string>뒤로</string>
+	<key>pairing.scan.cameraUnavailable</key>
+	<string>이 기기에서는 카메라를 사용할 수 없습니다. 대신 QR 코드를 표시할 수 있습니다.</string>
+	<key>pairing.scan.connecting</key>
+	<string>기기에 연결하는 중…</string>
+	<key>pairing.scan.deniedMessage</key>
+	<string>카메라 접근이 꺼져 있습니다. 시스템 설정에서 켜거나, 대신 이 기기에 QR 코드를 표시하세요.</string>
+	<key>pairing.scan.openSettings</key>
+	<string>설정 열기</string>
+	<key>pairing.scan.permissionMessage</key>
+	<string>컴퓨터에 표시된 QR 코드를 스캔하려면 카메라 접근을 허용하세요. 또는 이 기기에 QR 코드를 표시할 수도 있습니다.</string>
+	<key>pairing.scan.permissionTitle</key>
+	<string>카메라 접근 권한 필요</string>
+	<key>pairing.scan.prompt</key>
+	<string>컴퓨터 화면에 표시된 QR 코드를 스캔하세요</string>
+	<key>pairing.scan.showQrInstead</key>
+	<string>대신 QR 코드 표시</string>
+	<key>pairing.scan.torch</key>
+	<string>손전등</string>
+	<key>pairing.scan.tryAgain</key>
+	<string>다시 스캔</string>
 	<key>pairing.title</key>
 	<string>새 기기 연결</string>
 	<key>pairing.waiting.install</key>

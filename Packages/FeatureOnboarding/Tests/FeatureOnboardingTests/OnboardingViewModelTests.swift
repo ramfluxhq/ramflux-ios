@@ -542,7 +542,7 @@ private actor LinkPairingFake: PairingRepository {
     init(joinResult: RepositoryResult<PairingProgress>, confirmResult: RepositoryResult<PairingProgress>, statusResults: [RepositoryResult<PairingProgress>]) {
         self.joinResult = joinResult; self.confirmResult = confirmResult; self.statusResults = statusResults
     }
-    func begin(account: String, deviceName: String, operationID: String) async -> RepositoryResult<PairingInvitation> { .failure(.sdkUnavailable) }
+    func begin(account: String, deviceName: String, operationID: String, rendezvousQR: String?) async -> RepositoryResult<PairingInvitation> { .failure(.sdkUnavailable) }
     func join(account: String, invitation: PairingJoinInput, submission: SensitiveSubmission, deviceName: String, operationID: String) async -> RepositoryResult<PairingProgress> {
         invitation.erase(); submission.erase(); joinCalls += 1; return joinResult
     }

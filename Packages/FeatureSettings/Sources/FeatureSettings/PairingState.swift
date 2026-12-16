@@ -19,7 +19,9 @@ public final class PairingCodeImage: @unchecked Sendable, Equatable, CustomStrin
 /// Linking another device from this phone as the primary (boards MOB-G24, MOB-P02/P02S, states after MOB-P04/P05).
 public struct PairingState: Equatable, Sendable {
     public enum Step: Equatable, Sendable {
-        /// Name the new device and create the invitation.
+        /// Primary flow: scan the QR code displayed on the new device (e.g. Desktop).
+        case scan
+        /// Fallback sponsor flow: name the new device and create an invitation QR code on this phone.
         case name
         /// The invitation QR code is on screen; the other device has not joined yet.
         case invitation(PairingCodeImage)
@@ -35,7 +37,7 @@ public struct PairingState: Equatable, Sendable {
         case stopped(AppFailure)
     }
     public let account: String?
-    public var step: Step = .name
+    public var step: Step = .scan
     public var deviceName = ""
     public var busy = false
     public var failure: AppFailure?
@@ -49,16 +51,18 @@ public struct PairingState: Equatable, Sendable {
         switch step {
         case .invitation(let code): code.operation
         case .compare(let progress), .waiting(let progress), .review(let progress): progress.operation
-        case .name, .finished, .stopped: nil
+        case .scan, .name, .finished, .stopped: nil
         }
     }
 }
 
-public enum PairingAction: Equatable, Sendable, CustomStringConvertible {
+public enum PairingAction: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible {
     case appeared, disappeared, covered(Bool)
+    case scannedQR(String), clearScanFailure, showSponsorQR, showScanner
     case setName(String), begin
     case symbolsMatch(Bool)
     case requestApprove, confirmApprove, cancelApprove, decline
     case cancel, restart, done
     public var description: String { "PairingAction" }
+    public var debugDescription: String { description }
 }

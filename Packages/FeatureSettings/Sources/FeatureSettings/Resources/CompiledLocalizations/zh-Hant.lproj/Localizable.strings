@@ -68,6 +68,8 @@
 	<string>會顯示在你的裝置列表中。</string>
 	<key>pairing.name.placeholder</key>
 	<string>例如：辦公室筆電</string>
+	<key>pairing.name.scanInstead</key>
+	<string>改用掃描 QR 碼</string>
 	<key>pairing.restart</key>
 	<string>重新開始</string>
 	<key>pairing.review.approve</key>
@@ -94,6 +96,30 @@
 	<string>向節點註冊</string>
 	<key>pairing.right.sync</key>
 	<string>與你的裝置同步</string>
+	<key>pairing.scan.allowCamera</key>
+	<string>允許使用相機</string>
+	<key>pairing.scan.back</key>
+	<string>返回</string>
+	<key>pairing.scan.cameraUnavailable</key>
+	<string>此裝置無法使用相機。你可以改由本機顯示 QR 碼。</string>
+	<key>pairing.scan.connecting</key>
+	<string>正在連線到裝置…</string>
+	<key>pairing.scan.deniedMessage</key>
+	<string>相機權限已關閉。請前往系統設定開啟，或改由本機顯示 QR 碼。</string>
+	<key>pairing.scan.openSettings</key>
+	<string>開啟設定</string>
+	<key>pairing.scan.permissionMessage</key>
+	<string>允許相機權限即可掃描電腦螢幕上的 QR 碼，也可以改由本機顯示 QR 碼。</string>
+	<key>pairing.scan.permissionTitle</key>
+	<string>需要相機權限</string>
+	<key>pairing.scan.prompt</key>
+	<string>掃描電腦螢幕上顯示的 QR 碼</string>
+	<key>pairing.scan.showQrInstead</key>
+	<string>改由本機顯示 QR 碼</string>
+	<key>pairing.scan.torch</key>
+	<string>手電筒</string>
+	<key>pairing.scan.tryAgain</key>
+	<string>重新掃描</string>
 	<key>pairing.title</key>
 	<string>連結新裝置</string>
 	<key>pairing.waiting.install</key>

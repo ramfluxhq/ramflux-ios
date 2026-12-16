@@ -242,6 +242,8 @@
 	<string>連結期間帳號的裝置清單已變更。請重新開始。</string>
 	<key>pairing.failure.InvalidInput</key>
 	<string>連結請求無效。請重新開始。</string>
+	<key>pairing.failure.NodeMismatch</key>
+	<string>另一部裝置連線至不同的節點。請先將其切換到此帳號所在的節點，然後再重新掃描。</string>
 	<key>pairing.failure.NotFound</key>
 	<string>此節點未提供連結功能，或此連結流程已不存在。</string>
 	<key>pairing.failure.PrimaryRequired</key>
@@ -272,6 +274,8 @@
 	<string>輸入已取消或遭拒絕，請再試一次。</string>
 	<key>pairing.failure.deviceName</key>
 	<string>請輸入有效的裝置名稱。</string>
+	<key>pairing.failure.invalidRendezvousQR</key>
+	<string>這不是 Ramflux 裝置連結 QR 碼。請掃描另一部裝置上顯示的 QR 碼。</string>
 	<key>pairing.failure.invitationTooLarge</key>
 	<string>邀請過大，無法顯示為 QR Code，已取消連結。</string>
 	<key>pairing.failure.other</key>

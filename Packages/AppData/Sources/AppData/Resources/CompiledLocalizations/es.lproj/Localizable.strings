@@ -242,6 +242,8 @@
 	<string>La lista de dispositivos de la cuenta cambió durante la vinculación. Empieza de nuevo.</string>
 	<key>pairing.failure.InvalidInput</key>
 	<string>La solicitud de vinculación no es válida. Empieza de nuevo.</string>
+	<key>pairing.failure.NodeMismatch</key>
+	<string>El otro dispositivo está conectado a un nodo diferente. Cámbialo al nodo de esta cuenta y vuelve a escanear.</string>
 	<key>pairing.failure.NotFound</key>
 	<string>La vinculación no está disponible en este nodo, o esta sesión ya no existe.</string>
 	<key>pairing.failure.PrimaryRequired</key>
@@ -272,6 +274,8 @@
 	<string>La entrada se canceló o se rechazó; inténtalo de nuevo.</string>
 	<key>pairing.failure.deviceName</key>
 	<string>Introduce un nombre de dispositivo válido.</string>
+	<key>pairing.failure.invalidRendezvousQR</key>
+	<string>No es un código QR de vinculación de dispositivos de Ramflux. Escanea el código QR que aparece en tu otro dispositivo.</string>
 	<key>pairing.failure.invitationTooLarge</key>
 	<string>La invitación es demasiado grande para mostrarla como código QR, así que la vinculación se ha cancelado.</string>
 	<key>pairing.failure.other</key>
