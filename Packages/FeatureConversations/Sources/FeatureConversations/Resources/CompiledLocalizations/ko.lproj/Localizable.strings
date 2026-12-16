@@ -2,16 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>common.tab.contacts</key>
-	<string>연락처</string>
 	<key>common.tab.messages</key>
 	<string>채팅</string>
 	<key>contacts.strangers.title</key>
 	<string>모르는 사람</string>
 	<key>conversations.account.subtitle</key>
 	<string>%@ · 현재 계정</string>
-	<key>conversations.action.more</key>
-	<string>더보기</string>
 	<key>conversations.action.new</key>
 	<string>새 채팅</string>
 	<key>conversations.empty.action</key>

@@ -16,18 +16,7 @@ public struct ConversationsScreen: View {
                 FeatureConversationsStrings.text("common.tab.messages", locale: locale),
                 large: true,
                 subtitle: accountSubtitle,
-                actions: [
-                    KitHeaderAction(icon: "square-pen", label: FeatureConversationsStrings.text("conversations.action.new", locale: locale), action: { onAction(.newConversation) }),
-                    KitHeaderAction.menu(
-                        icon: "ellipsis",
-                        label: FeatureConversationsStrings.text("conversations.action.more", locale: locale),
-                        tag: "messages-header-more",
-                        items: [
-                            KitHeaderMenuItem(FeatureConversationsStrings.text("contacts.strangers.title", locale: locale), icon: "user-round", tag: "messages-menu-strangers") { onAction(.strangers) },
-                            KitHeaderMenuItem(FeatureConversationsStrings.text("common.tab.contacts", locale: locale), icon: "users", tag: "messages-menu-contacts") { onAction(.contacts) },
-                        ]
-                    ),
-                ],
+                actions: headerActions(locale: locale),
                 tag: "messages-header"
             )
             switch content {
@@ -49,6 +38,17 @@ public struct ConversationsScreen: View {
         } }
         .rfHidesNavigationBar()
         .privacySensitive()
+    }
+    /// Single trailing header action: the three-dots button opens the new-chat contact picker directly.
+    func headerActions(locale: Locale) -> [KitHeaderAction] {
+        [
+            KitHeaderAction(
+                icon: "ellipsis",
+                label: FeatureConversationsStrings.text("conversations.action.new", locale: locale),
+                tag: "messages-header-new",
+                action: { onAction(.newConversation) }
+            ),
+        ]
     }
     /// What the area under the header shows. Skeleton and centred states only replace an empty list;
     /// once rows are loaded a refresh or a failure keeps them visible.

@@ -53,6 +53,29 @@ private actor DirectoryFake: ConversationsRepository {
         let model = ConversationsViewModel(repository: DirectoryFake(), account: "a", emit: { events.append($0) })
         model.send(.addContact); #expect(events == [.navigate(.contacts)])
     }
+    @Test func singleHeaderEllipsisActionNavigatesDirectlyWithoutPopupMenu() {
+        var actions: [ConversationsAction] = []
+        var events: [ConversationsEvent] = []
+        let model = ConversationsViewModel(repository: DirectoryFake(), account: "a", emit: { events.append($0) })
+        let screen = ConversationsScreen(state: ConversationsState()) { action in
+            actions.append(action)
+            model.send(action)
+        }
+        let en = Locale(identifier: "en")
+        let zh = Locale(identifier: "zh-CN")
+        let headerActions = screen.headerActions(locale: en)
+        #expect(headerActions.count == 1)
+        let primary = headerActions[0]
+        #expect(primary.icon == "ellipsis")
+        #expect(primary.menuItems == nil)
+        #expect(primary.tag == "messages-header-new")
+        #expect(primary.label == FeatureConversationsStrings.text("conversations.action.new", locale: en))
+        #expect(screen.headerActions(locale: zh).first?.label == FeatureConversationsStrings.text("conversations.action.new", locale: zh))
+
+        primary.action()
+        #expect(actions == [.newConversation])
+        #expect(events == [.navigate(.contacts)])
+    }
     @Test func forwardPickerListsOtherConversationsWithTheirGroupIDs() async {
         let model = ForwardTargetsViewModel(repository: DirectoryFake(), account: "a", excluding: "thread")
         model.appeared(locale: .init(identifier: "en")); await model.settle()

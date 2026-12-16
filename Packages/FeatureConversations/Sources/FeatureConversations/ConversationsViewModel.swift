@@ -66,7 +66,7 @@ import AppData
         case .open(let id):
             guard let row = state.rows.first(where: { $0.id == id }) else { return }
             emit(.navigate(row.route))
-        case .contacts, .newConversation, .addContact: emit(.navigate(.contacts))
+        case .newConversation, .addContact: emit(.navigate(.contacts))
         case .strangers: emit(.navigate(.strangers))
         case .tabHidden:
             presenters = max(0, presenters - 1)
