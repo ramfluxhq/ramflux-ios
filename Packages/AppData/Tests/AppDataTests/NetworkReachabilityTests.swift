@@ -153,4 +153,41 @@ import RamfluxCore
         )
         #expect(transport.networkChanges.withLock { $0.count } == 4)
     }
+
+    @Test func coreNetworkSnapshotHandlesColdStartWarmResumeAndOfflineStates() {
+        let reachability = NetworkReachability(startMonitor: false)
+        // Before any path is observed, cold start (`requireObserved: true`) returns nil,
+        // while warm resume (`requireObserved: false`) reports online `.available`/`.changed`.
+        #expect(!reachability.hasObservedPath)
+        #expect(reachability.coreNetworkSnapshot(preferChanged: false, requireObserved: true) == nil)
+        let warmDefault = reachability.coreNetworkSnapshot(preferChanged: false, requireObserved: false)
+        #expect(warmDefault?.kind == .available && warmDefault?.label == nil)
+        let frozenDefault = reachability.coreNetworkSnapshot(preferChanged: true, requireObserved: false)
+        #expect(frozenDefault?.kind == .changed && frozenDefault?.label == nil)
+
+        // Observed Wi-Fi reports `.available("wifi")` for resume and `.changed("wifi")` for already-running reconnect.
+        reachability.recordPath(
+            satisfied: true,
+            expensive: false,
+            constrained: false,
+            interfaceSignature: "wifi:en0|label=wifi|exp=false|con=false",
+            interfaceLabel: "wifi"
+        )
+        #expect(reachability.hasObservedPath)
+        let coldWifi = reachability.coreNetworkSnapshot(preferChanged: false, requireObserved: true)
+        #expect(coldWifi?.kind == .available && coldWifi?.label == "wifi")
+        let reconnectWifi = reachability.coreNetworkSnapshot(preferChanged: true, requireObserved: false)
+        #expect(reconnectWifi?.kind == .changed && reconnectWifi?.label == "wifi")
+
+        // Observed offline always reports `.lost(nil)`.
+        reachability.recordPath(
+            satisfied: false,
+            expensive: false,
+            constrained: true,
+            interfaceSignature: "|label=|exp=false|con=true",
+            interfaceLabel: nil
+        )
+        let lost = reachability.coreNetworkSnapshot(preferChanged: true, requireObserved: false)
+        #expect(lost?.kind == .lost && lost?.label == nil)
+    }
 }

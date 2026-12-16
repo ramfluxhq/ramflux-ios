@@ -187,7 +187,7 @@ import RFDesign
                     ForwardTargetsScreen(repository: composition.repositories.conversations, avatars: composition.repositories.avatars, mlsGroups: composition.repositories.mlsGroups, account: request.account, excluding: request.conversation,
                                          onPick: { composition.forwardChosen($0) }, onCancel: { composition.forwardChosen(nil) })
                 }
-                .onAppear { composition.permissions.send(phase == .active ? .foreground : .sceneInactive); composition.startPreferences(); coordinator.send(phase == .active ? .appeared : .sceneInactive) }
+                .onAppear { composition.notifier.setActive(phase == .active); composition.permissions.send(phase == .active ? .foreground : .sceneInactive); composition.startPreferences(); coordinator.send(phase == .active ? .appeared : .sceneInactive) }
                 .onDisappear { coordinator.send(.disappeared) }
                 .onOpenURL { coordinator.send(.deepLink($0)) }
                 // The device locked: the app-lock lifecycle `device_locked` (background and foreground follow the scene phase below).

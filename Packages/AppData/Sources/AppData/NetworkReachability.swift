@@ -131,6 +131,41 @@ public final class NetworkReachability: Sendable {
     public var isOffline: Bool { state.withLock { !$0.online } }
     public var isOnline: Bool { state.withLock { $0.online } }
     public var currentInterfaceLabel: String? { state.withLock { $0.interfaceLabel } }
+    public var hasObservedPath: Bool { state.withLock { $0.hasObservedPath } }
+
+    /// Reads the live `NWPathMonitor.currentPath` when available and returns the corresponding Core
+    /// `ramflux_v2_network_changed` input for foreground/startup resynchronization.
+    /// When `requireObserved` is true (cold start), returns `nil` if no OS path has been observed yet.
+    /// When `preferChanged` is true (foreground resume without an intervening Core suspend), an
+    /// online path reports `.changed` so Core retires any OS-frozen socket and reconnects immediately.
+    public func coreNetworkSnapshot(preferChanged: Bool, requireObserved: Bool = false) -> (kind: NetworkChangeKind, label: String?)? {
+        if let monitor {
+            let path = monitor.currentPath
+            let satisfied = path.status == .satisfied
+            let label = Self.interfaceLabel(for: path)
+            let expensive = path.isExpensive
+            let constrained = path.isConstrained || ProcessInfo.processInfo.isLowPowerModeEnabled
+            let signature = path.availableInterfaces
+                .map { "\($0.type):\($0.name)" }
+                .sorted()
+                .joined(separator: ",") + "|label=\(label ?? "")|exp=\(expensive)|con=\(constrained)"
+            let network: MediaPolicy.Network = !satisfied || constrained ? .constrained : (expensive ? .cellular : .wifi)
+            let resolvedLabel: String? = satisfied ? (label?.isEmpty == false ? label : nil) : nil
+            state.withLock { state in
+                guard satisfied || state.hasObservedPath else { return }
+                state.hasObservedPath = true
+                state.online = satisfied
+                state.network = network
+                state.interfaceSignature = signature
+                state.interfaceLabel = resolvedLabel
+            }
+        }
+        return state.withLock { state -> (kind: NetworkChangeKind, label: String?)? in
+            if requireObserved, !state.hasObservedPath { return nil }
+            guard state.online else { return (.lost, nil) }
+            return (preferChanged ? .changed : .available, state.interfaceLabel)
+        }
+    }
 
     /// Registers a non-blocking handler invoked synchronously on the path callback thread whenever
     /// connectivity transitions (`.available`, `.changed`, or `.lost`).

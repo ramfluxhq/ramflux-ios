@@ -658,7 +658,16 @@ import Push
         #if RAMFLUX_DEBUG_WAKE
         if let mode = DebugWakeInjector.mode(userInfo: userInfo) { await runDebugWake(mode, payload: WakePayload(userInfo: userInfo)); return .newData }
         #endif
-        let output = await WakeHost.processor().process(payload: WakePayload(userInfo: userInfo), original: nil, source: .remoteNotification)
+        let payload = WakePayload(userInfo: userInfo)
+        // While the app is active in the foreground, the full Core client already owns the data root
+        // and receives messages directly; skip wake-fetch lock contention and only refresh MLS.
+        if UIApplication.shared.applicationState == .active, payload.wakeClass == .message {
+            if let account = unlockedAccount {
+                Task { [mls = mlsSession(account: account)] in await mls.refreshAll() }
+            }
+            return .noData
+        }
+        let output = await WakeHost.processor().process(payload: payload, original: nil, source: .remoteNotification)
         if let account = unlockedAccount, case .showGeneric(.message) = output.result {
             Task { [mls = mlsSession(account: account)] in await mls.refreshAll() }
         }
@@ -682,13 +691,20 @@ import Push
     }
     /// The scene is active again: the SDK resumed without asking for anything and the account stayed
     /// unlocked, so a send the suspension interrupted (it completes as suspended and stays queued) is
-    /// flushed again with its operation id once the session is back.
+    /// flushed again with its operation id once the session is back, and any open inbox/chat refreshes
+    /// and reconciles pending async sends.
     func returnedToForeground() {
-        Task { [weak self, chat = repositories.chat, routeRegistrar] in
+        Task { [weak self, chat = repositories.chat, session = repositories.session, routeRegistrar] in
             await self?.shell.viewModel.settle()
-            guard let self, let account = self.unlockedAccount else { return }
+            guard let self else { return }
+            await session.networkRecovered()
+            guard !self.shell.viewModel.state.appLocked,
+                  let account = self.unlockedAccount,
+                  self.shell.viewModel.state.session.activeAccountID == account else { return }
             self.chatLifecycle.unlock(account: account, chat: chat)
             await self.mlsSession(account: account).refreshAll()
+            self.inbox?.2.send(.refresh)
+            self.currentChat?.3.send(.refresh)
             await routeRegistrar.register(account: account)
         }
     }
@@ -753,11 +769,21 @@ import Push
         guard let account = notifier.account(for: token) else { return }
         shell.send(.selectTab(.messages))
         shell.send(.openWhenReady(nil, account: account))
+        ensureSessionActiveForNotificationOpen()
     }
     private func openRemoteNotification(routeTag: String) {
         guard let account = RouteRegistry()?.account(for: routeTag) else { return }
         shell.send(.selectTab(.messages))
         shell.send(.openWhenReady(nil, account: account))
+        ensureSessionActiveForNotificationOpen()
+    }
+    private func ensureSessionActiveForNotificationOpen() {
+        switch shell.viewModel.state.session.phase {
+        case .stopped, .failed:
+            if !shell.viewModel.state.busy { shell.send(.retry) }
+        default:
+            break
+        }
     }
     func startPreferences() {
         preferenceTask?.cancel()

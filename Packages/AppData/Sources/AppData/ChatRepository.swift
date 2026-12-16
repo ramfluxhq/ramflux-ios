@@ -642,7 +642,7 @@ public struct NativeChatRepository: ChatRepository {
         await ensureSendChangedFeed()
         guard await media.claimUnlockPass(account, epoch) else {
             await runPendingNewKeys(account: account, epoch: epoch)
-            for conversation in await queue.pendingConversations(account) where await media.isOpen(account, epoch) { admitted += await flushOutbox(account: account, conversation: conversation) }
+            for conversation in await queue.flushOrReconcileConversations(account) where await media.isOpen(account, epoch) { admitted += await flushOutbox(account: account, conversation: conversation) }
             return admitted
         }
         await queue.applyDeferred(account)
@@ -942,7 +942,7 @@ public struct NativeChatRepository: ChatRepository {
     public func notifyHistoryErased() async { await HistoryErasedNotification.post() }
     public func flushPendingOutbox(account: String) async -> [SendOutcome] {
         var admitted: [SendOutcome] = []
-        for conversation in await queue.pendingConversations(account) {
+        for conversation in await queue.flushOrReconcileConversations(account) {
             admitted += await flushOutbox(account: account, conversation: conversation)
         }
         return admitted

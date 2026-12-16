@@ -25,9 +25,15 @@ public actor NativeSessionRepository: SessionRepository {
     private let names: AccountNameMemory
     private let defaultActiveCallCheck: (@Sendable () async -> Bool)?
     private var activeCallCheck: (@Sendable () async -> Bool)?
+    /// Returns the host's live network state (`ramflux_v2_network_changed` inputs) on startup and
+    /// foreground resume so Core never remains stuck in a stale `.lost` state or on a frozen socket.
+    public typealias NetworkSnapshotProvider = @Sendable (_ preferChanged: Bool, _ requireObserved: Bool) -> (kind: NetworkChangeKind, label: String?)?
+    private let networkSnapshot: NetworkSnapshotProvider?
     public init(client: RamfluxClient, dataRoot: URL, updates: NativeUpdateSource? = nil, cards: CardSessionRegistry? = nil,
-                hasActiveCall: (@Sendable () async -> Bool)? = nil) {
+                hasActiveCall: (@Sendable () async -> Bool)? = nil,
+                networkSnapshot: NetworkSnapshotProvider? = nil) {
         self.client = client; self.updates = updates; self.cards = cards; self.defaultActiveCallCheck = hasActiveCall
+        self.networkSnapshot = networkSnapshot
         proxy = SDKProxy(client: client); lifecycle = PhoneLifecycle(client: client, dataRoot: dataRoot)
         appLock = AppLockService(gateway: ProxyGateway(proxy: proxy), stream: updates)
         names = AccountNameMemory()
@@ -111,8 +117,33 @@ public actor NativeSessionRepository: SessionRepository {
         revision &+= 1; let epoch = revision
         if current.phase != .ready { publish(SessionSnapshot(phase: .opening, appLockEnabled: current.appLockEnabled)) }
         do {
+            let previousState = await lifecycle.state
+            guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
+            // Resync Core's NetworkMonitor BEFORE resuming a suspended client so a stale `.lost`
+            // recorded during background sleep cannot block `start_connection()` in `wait_for_network`.
+            if previousState == .suspended, let snapshot = networkSnapshot?(false, false) {
+                client.notifyNetworkChanged(kind: snapshot.kind, label: snapshot.label)
+            }
             try await lifecycle.foreground()
+            guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
+            if previousState == .stopped {
+                // On cold start, replay any OS network state observed before the native handle opened.
+                if let snapshot = networkSnapshot?(false, true) {
+                    client.notifyNetworkChanged(kind: snapshot.kind, label: snapshot.label)
+                }
+            } else if previousState == .running {
+                // Returning to foreground while Core stayed `.running` (e.g., iOS froze the app
+                // before suspend completed or suspend hit AccountBusy): unless an active call owns
+                // the live transport, signal `.changed` so Core retires any frozen socket / backoff
+                // and reconnects immediately.
+                let liveCall = await hasLiveCall()
+                guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
+                if !liveCall, let snapshot = networkSnapshot?(true, false) {
+                    client.notifyNetworkChanged(kind: snapshot.kind, label: snapshot.label)
+                }
+            }
             await updates?.resumeAfterBackground()
+            guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
             var snapshot = try await accounts()
             // The silent reopen runs inside the SDK after open; wait for it boundedly before showing a
             // locked account that is about to open by itself.
@@ -321,6 +352,7 @@ public actor NativeSessionRepository: SessionRepository {
         if await hasLiveCall() {
             return .success(())
         }
+        guard epoch == revision else { return .failure(.busy) }
         // The other open accounts too: the SDK suspend arms them as well, but a suspend refused as busy (a live call) does not.
         if epoch == revision { await otherAccounts(.background, in: current.accounts, except: current.activeAccountID) }
         guard epoch == revision else { return .failure(.busy) }
@@ -333,7 +365,14 @@ public actor NativeSessionRepository: SessionRepository {
         if await hasLiveCall() {
             return .success(())
         }
+        // Re-check revision after actor reentrancy so a concurrent foreground activate() is never
+        // suspended after returning.
+        guard epoch == revision else { return .failure(.busy) }
         await updates?.suspendForBackground()
+        guard epoch == revision else {
+            await updates?.resumeAfterBackground()
+            return .failure(.busy)
+        }
         let outcome: RepositoryResult<Void>
         do { try await lifecycle.background(); outcome = .success(()) }
         catch { let failure = AppFailure.map(error); if epoch == revision { publish(SessionSnapshot(phase: .failed(failure))) }; outcome = .failure(failure) }

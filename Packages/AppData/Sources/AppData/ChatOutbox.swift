@@ -616,6 +616,18 @@ actor ChatOutbox {
         await self.account(account)?.queues.filter { $0.value.contains { $0.state == .queued && !$0.paused && !$0.deleting } }.keys.sorted() ?? []
     }
 
+    /// Conversations with either queued sends or asynchronously admitted pending sends (`admittedPending`)
+    /// that need status reconciliation after background resume or network recovery.
+    func flushOrReconcileConversations(_ account: String) async -> [String] {
+        await self.account(account)?.queues.filter {
+            $0.value.contains { entry in
+                guard !entry.deleting else { return false }
+                if entry.state == .queued && !entry.paused { return true }
+                return entry.admittedPending && (entry.state == .sending || entry.state == .queued)
+            }
+        }.keys.sorted() ?? []
+    }
+
     /// Conversations with a delete for everyone waiting to be finished.
     func deletionConversations(_ account: String) async -> [String] {
         await self.account(account)?.queues.filter { $0.value.contains { $0.deletingNow } }.keys.sorted() ?? []

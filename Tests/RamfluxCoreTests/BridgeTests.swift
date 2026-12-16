@@ -759,4 +759,29 @@ extension BridgeTests {
         #expect(rf_fixture_network_changes() == 7)
         #expect(rf_fixture_live_buffers() == 0)
     }
+
+    @Test func failedSubscriptionCloseOrOpenNeverWedgesStreamOpenedGuard() async throws {
+        rf_fixture_reset()
+        let (core, client) = try await open()
+        let filter = try SubscriptionFilter(accountID: "account", topics: ["conversation.send.changed"])
+
+        // 1. If releasing the native subscription operation fails after all retries (`code: 15`),
+        // `NativeEventQueue.finish()` must still clear `streamOpened` via `finishSubscription` so
+        // `resetEvents()` and a subsequent `subscribe()` succeed.
+        let first = try core.subscribe(filter)
+        rf_fixture_set_release_busy(5)
+        #expect(throws: CoreFailure.self) { try first.finish() }
+        rf_fixture_set_release_busy(0)
+        try core.resetEvents()
+
+        // 2. If `bus.subscribe` fails with `suspended` (30), `streamOpened` must still be cleared
+        // so a later `subscribe()` after recovery does not fail with `BridgeError.invalidInput`.
+        rf_fixture_set_terminal("{\"code\":30,\"effects\":\"none\"}")
+        #expect(throws: CoreFailure.self) { _ = try core.subscribe(filter) }
+        rf_fixture_set_terminal("{\"code\":0,\"response\":{\"body\":{}}}")
+        let recovered = try core.subscribe(filter)
+        try recovered.finish()
+        try await client.close()
+        #expect(rf_fixture_live_buffers() == 0)
+    }
 }

@@ -650,6 +650,10 @@ public actor NativeUpdateSource {
         guard let failure else { return .closed }
         if (failure as? BridgeError) == .resyncRequired || (failure as? CoreFailure)?.code == .resyncRequired { return .resync }
         if (failure as? BridgeError) == .closed || (failure as? CoreFailure)?.code == .closed { return .closed }
+        if let code = (failure as? CoreFailure)?.code,
+           code == .suspended || code == .accountBusy || code == .rateLimited || code == .transportUnavailable {
+            return .closed
+        }
         return .failed
     }
     private func broadcastSignal(_ signal: UpdateSignal) {

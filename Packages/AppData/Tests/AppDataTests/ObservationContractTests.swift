@@ -192,7 +192,40 @@ private func waitFor(_ condition: @Sendable () -> Bool) async {
         #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.closed.rawValue)) == .closed)
         #expect(NativeUpdateSource.ending(BridgeError.resyncRequired) == .resync)
         #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.resyncRequired.rawValue)) == .resync)
+        #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.suspended.rawValue)) == .closed)
+        #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.accountBusy.rawValue)) == .closed)
+        #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.rateLimited.rawValue)) == .closed)
+        #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.transportUnavailable.rawValue)) == .closed)
         #expect(NativeUpdateSource.ending(CoreFailure(code: CoreErrorCode.timeout.rawValue)) == .failed)
+    }
+
+    @Test func transientSuspendedFailureOnOpenPreservesObserversAndRecoversOnResume() async {
+        let factory = QueueFactory()
+        let failFirst = Mutex(true)
+        let transport = ProxyTransport(onSubscribe: { _ in
+            let shouldFail = failFirst.withLock { flag -> Bool in
+                guard flag else { return false }
+                flag = false
+                return true
+            }
+            if shouldFail { throw CoreFailure(code: CoreErrorCode.suspended.rawValue, effect: .none) }
+            return factory.make()
+        }) { _ in .object([:]) }
+        let source = NativeUpdateSource(client: RamfluxClient(transport: transport), backoff: { _ in .seconds(30) })
+        let obs = await source.observe(account: "A")
+        var iter = obs.stream.makeAsyncIterator()
+
+        // First open failed with `.suspended` (30): observer must stay registered (not wiped)
+        // and reconnect immediately once foreground resume / networkRecovered fires.
+        #expect(await source.observerCount == 1)
+        #expect(factory.count == 0)
+
+        await source.resumeAfterBackground()
+        await waitFor { factory.count == 1 }
+        #expect(await iter.next() == .invalidated)
+        factory.last?.push([changed])
+        #expect(await iter.next() == .invalidated)
+        await obs.stop()
     }
     @Test func aBacklogOverflowLagNoticeReopensLikeALag() async {
         let factory = QueueFactory(), resets = Mutex(0)

@@ -547,4 +547,43 @@ private final class AsyncSendEventQueue: EventQueue {
         if case .failed = remaining.first?.state {} else { Issue.record("Expected op-missed-fail to transition to .failed") }
         #expect(remaining.first?.admittedPending == false)
     }
+
+    @Test func foregroundReturnAndNetworkRecoveryReconcileAdmittedPendingSends() async throws {
+        let completedStatus = try Self.decodeJSON(Self.statusCompletedJSON)
+        let statusCalls = Mutex<[String]>([])
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "attachment.transfer.list": return .object(["transfers": .array([])])
+            case "conversation.send.pending": return .object(["sends": .array([]), "next_cursor": .null])
+            case "conversation.send.status":
+                if let op = request.body["operation_id"]?.string {
+                    statusCalls.withLock { $0.append(op) }
+                }
+                return completedStatus
+            default:
+                return .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: transport)
+        let updates = NativeUpdateSource(client: client)
+        let repo = NativeChatRepository(client: client, updates: updates, mediaRoot: nil, pause: { _ in })
+
+        // First unlock pass runs once (establishing open epoch).
+        let epoch = try #require(await repo.openForUnlock(account: "acc"))
+        _ = await repo.continueUnlock(account: "acc", epoch: epoch)
+
+        // 1. Subsequent foreground return (`claimUnlockPass == false`) with an `admittedPending`
+        // `.sending` row (no `.queued` rows) must still reconcile via `conversation.send.status`.
+        await repo.queue.enqueue("acc", "dm:OXhDd7a", entry: OutboxEntry(operationID: "op-fg-pending", text: "after wake", created: 200, createdMillis: 200_000, state: .sending, admittedPending: true, clientMessageID: "cm-fg"))
+        let fgOutcomes = await repo.continueUnlock(account: "acc", epoch: epoch)
+        #expect(fgOutcomes == [SendOutcome(messageID: "n7TX9YtG", state: .submitted)])
+        #expect(await repo.outbox(account: "acc", conversation: "dm:OXhDd7a").isEmpty)
+
+        // 2. Network recovery (`flushPendingOutbox`) must also reconcile `admittedPending` `.sending` rows.
+        await repo.queue.enqueue("acc", "dm:OXhDd7a", entry: OutboxEntry(operationID: "op-net-pending", text: "after net", created: 201, createdMillis: 201_000, state: .sending, admittedPending: true, clientMessageID: "cm-net"))
+        let netOutcomes = await repo.flushPendingOutbox(account: "acc")
+        #expect(netOutcomes == [SendOutcome(messageID: "n7TX9YtG", state: .submitted)])
+        #expect(await repo.outbox(account: "acc", conversation: "dm:OXhDd7a").isEmpty)
+        #expect(statusCalls.withLock { $0 } == ["op-fg-pending", "op-net-pending"])
+    }
 }

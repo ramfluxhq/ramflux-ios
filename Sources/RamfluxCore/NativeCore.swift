@@ -356,13 +356,13 @@ public final class NativeCore: CoreTransport {
         guard code == 0 || code == 26 else { throw BridgeError.lockStillHeld }
     }
     func finishSubscription(client: UInt64) throws {
+        defer { subscriptionEnded(client: client) }
         guard try currentHandle() == client else { throw BridgeError.closed }
         let deadline = UInt64(Date().timeIntervalSince1970 * 1000) + 5_000
         for attempt in 0..<3 {
             let request = try CoreRequest(method: "subscription.close", sdkAPI: "subscription", body: .object([:]), deadlineUnixMilliseconds: deadline)
             do {
                 _ = try execute(request, cancellation: NativeCancellation())
-                subscriptionEnded(client: client)
                 return
             } catch let error as CoreFailure where error.rawCode == 15 && error.effect == .none && attempt < 2 {
                 usleep(20_000)

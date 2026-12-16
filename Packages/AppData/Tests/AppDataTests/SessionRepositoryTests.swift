@@ -202,4 +202,324 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
         #expect(snapshot.accounts.isEmpty)
         #endif
     }
+
+    @Test func foregroundResumeResyncsNetworkBeforeResumeAndReconnectsFrozenRunningSession() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let reachability = NetworkReachability(startMonitor: false)
+        // Simulate NWPathMonitor reporting Wi-Fi before NativeCore.start() runs.
+        reachability.recordPath(
+            satisfied: true,
+            expensive: false,
+            constrained: false,
+            interfaceSignature: "wifi:en0|label=wifi|exp=false|con=false",
+            interfaceLabel: "wifi"
+        )
+
+        final class RecordingTransport: CoreTransport {
+            private struct NoCancel: CancellationHandle { func cancel() {} }
+            let timeline = Mutex<[String]>([])
+            func newCancellation() throws -> any CancellationHandle { NoCancel() }
+            func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue {
+                if request.method.hasPrefix("account.app_lock.") {
+                    return .object(["ok": .bool(true), "body": .object(["enabled": .bool(false), "timeout_ms": .number(0), "state": .string("unlocked")])])
+                }
+                return .object(["ok": .bool(true), "body": .object([:])])
+            }
+            func executeSecret(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> JSONValue { .object(["ok": .bool(true), "body": .object([:])]) }
+            func executeSecretResponse(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> SecretBytes {
+                try seal(.object(["accounts": .array([.object(["id": .string("a"), "display_name": .string("Alice"), "locked": .bool(false)])]), "active_account_id": .string("a")]))
+            }
+            func executeSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> SecretBytes { throw BridgeError.invalidInput }
+            func start() throws { timeline.withLock { $0.append("start") } }
+            func suspend() throws -> JSONValue { timeline.withLock { $0.append("suspend") }; return .object(["data_root_lock_released": .bool(true)]) }
+            func resume() throws { timeline.withLock { $0.append("resume") } }
+            func close() throws {}
+            func resetEvents() throws {}
+            func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { throw BridgeError.invalidInput }
+            func notifyNetworkChanged(kind: NetworkChangeKind, label: String?) {
+                timeline.withLock { $0.append("net:\(kind.rawValue):\(label ?? "nil")") }
+            }
+        }
+
+        let transport = RecordingTransport()
+        let client = RamfluxClient(transport: transport)
+        let liveCall = Mutex(false)
+        let repository = NativeSessionRepository(
+            client: client,
+            dataRoot: root,
+            hasActiveCall: { liveCall.withLock { $0 } },
+            networkSnapshot: { preferChanged, requireObserved in
+                reachability.coreNetworkSnapshot(preferChanged: preferChanged, requireObserved: requireObserved)
+            }
+        )
+
+        // 1. Cold start replays observed Wi-Fi path immediately after start().
+        guard case .success = await repository.activate() else { Issue.record("Cold start failed"); return }
+        #expect(transport.timeline.withLock { $0 } == ["start", "net:0:wifi"])
+
+        // 2. Background suspend, then offline -> online transition while asleep.
+        guard case .success = await repository.suspend() else { Issue.record("Suspend failed"); return }
+        reachability.recordPath(
+            satisfied: false,
+            expensive: false,
+            constrained: true,
+            interfaceSignature: "|label=|exp=false|con=true",
+            interfaceLabel: nil
+        )
+        reachability.recordPath(
+            satisfied: true,
+            expensive: true,
+            constrained: false,
+            interfaceSignature: "cellular:pdp_ip0|label=cellular|exp=true|con=false",
+            interfaceLabel: "cellular"
+        )
+        transport.timeline.withLock { $0.removeAll() }
+
+        // Warm resume MUST notify Core of `.available("cellular")` BEFORE `resume()` so Core's
+        // `start_connection()` never wakes into a stale `.lost` state.
+        guard case .success = await repository.activate() else { Issue.record("Warm resume failed"); return }
+        #expect(transport.timeline.withLock { $0 } == ["net:0:cellular", "resume"])
+
+        // 3. Foreground activate while already `.running` (e.g., frozen without suspend) sends
+        // `.changed("cellular")` so Core retires any frozen socket and reconnects immediately.
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.activate() else { Issue.record("Running resume failed"); return }
+        #expect(transport.timeline.withLock { $0 } == ["net:1:cellular"])
+
+        // 4. While a live call owns the transport, returning to foreground while `.running` must
+        // NOT fire a disruptive `.changed` notification.
+        liveCall.withLock { $0 = true }
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.activate() else { Issue.record("Live-call resume failed"); return }
+        #expect(transport.timeline.withLock { $0 }.isEmpty)
+    }
+
+    @Test func concurrentSuspendAndForegroundActivateNeverLeavesCoreSuspendedOrSubscriptionPaused() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        final class LiveQueue: EventQueue {
+            let initialSnapshot: JSONValue = .object([:])
+            private let pending = Mutex<[[JSONValue]]>([])
+            private let closed = Mutex(false)
+            private let signal = DispatchSemaphore(value: 0)
+            func push(_ frames: [JSONValue]) { pending.withLock { $0.append(frames) }; signal.signal() }
+            func poll() throws -> [JSONValue] {
+                while true {
+                    if closed.withLock({ $0 }) { throw BridgeError.closed }
+                    if let next = pending.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { return next }
+                    _ = signal.wait(timeout: .now() + 0.02)
+                }
+            }
+            func cancel() { closed.withLock { $0 = true }; signal.signal() }
+            func finish() throws {}
+        }
+
+        let suspendCalls = Mutex(0)
+        let queues = Mutex<[LiveQueue]>([])
+        let transport = ProxyTransport(
+            onSubscribe: { _ in
+                let q = LiveQueue()
+                queues.withLock { $0.append(q) }
+                return q
+            },
+            onSuspend: {
+                suspendCalls.withLock { $0 += 1 }
+                return .object(["data_root_lock_released": .bool(true)])
+            }
+        ) { request in
+            if request.method.hasPrefix("account.app_lock.") {
+                return .object(["enabled": .bool(false), "timeout_ms": .number(0), "state": .string("unlocked")])
+            }
+            if request.method == "account.list" {
+                return .object([
+                    "accounts": .array([.object(["id": .string("a"), "display_name": .string("Alice"), "locked": .bool(false)])]),
+                    "active_account_id": .string("a"),
+                ])
+            }
+            return .object([:])
+        }
+        let client = RamfluxClient(transport: transport)
+        let updates = NativeUpdateSource(client: client)
+
+        // Pause `suspend()` on its second `hasActiveCall()` check (right before suspending updates
+        // and calling `lifecycle.background()`), then run foreground `activate()` concurrently.
+        let checkCount = Mutex(0)
+        let secondCheckEntered = AsyncStream<Void>.makeStream()
+        let releaseSecondCheck = AsyncStream<Void>.makeStream()
+        let repository = NativeSessionRepository(
+            client: client,
+            dataRoot: root,
+            updates: updates,
+            hasActiveCall: {
+                let n = checkCount.withLock { count -> Int in count += 1; return count }
+                if n == 2 {
+                    secondCheckEntered.continuation.yield(())
+                    var iter = releaseSecondCheck.stream.makeAsyncIterator()
+                    _ = await iter.next()
+                }
+                return false
+            }
+        )
+
+        guard case .success = await repository.activate() else { Issue.record("Initial activate failed"); return }
+        let obs = await updates.observe(account: "a")
+        var obsIter = obs.stream.makeAsyncIterator()
+        #expect(await obsIter.next() == .invalidated)
+
+        let suspendTask = Task { await repository.suspend() }
+        var enteredIter = secondCheckEntered.stream.makeAsyncIterator()
+        _ = await enteredIter.next()
+
+        // User taps offline notification -> foreground activate supersedes in-flight suspend.
+        let activateResult = await repository.activate()
+        guard case .success = activateResult else { Issue.record("Concurrent activate failed"); return }
+
+        // Now let the stale suspend resume past `hasLiveCall()`: it MUST bail out without
+        // pausing updates or suspending Core.
+        releaseSecondCheck.continuation.yield(())
+        let suspendResult = await suspendTask.value
+        guard case .failure(.busy) = suspendResult else { Issue.record("Expected stale suspend to return .busy"); return }
+        #expect(suspendCalls.withLock { $0 } == 0)
+
+        // Event stream must still be live and deliver incoming frames.
+        queues.withLock { $0.last }?.push([.object(["kind": .string("event"), "method": .string("conversation.changed"), "body": .object(["conversation_id": .string("dm:1")])])])
+        #expect(await obsIter.next() == .invalidated)
+        await obs.stop()
+    }
+
+    @Test func sendingImmediatelyAfterNotificationResumeCompletesCleanlyInsteadOfStickingInSending() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        final class WakeEventQueue: EventQueue {
+            let initialSnapshot: JSONValue = .object([:])
+            private let pending = Mutex<[[JSONValue]]>([])
+            private let closed = Mutex(false)
+            private let signal = DispatchSemaphore(value: 0)
+            func push(_ frames: [JSONValue]) { pending.withLock { $0.append(frames) }; signal.signal() }
+            func poll() throws -> [JSONValue] {
+                while true {
+                    if closed.withLock({ $0 }) { throw BridgeError.closed }
+                    if let next = pending.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { return next }
+                    _ = signal.wait(timeout: .now() + 0.02)
+                }
+            }
+            func cancel() { closed.withLock { $0 = true }; signal.signal() }
+            func finish() throws {}
+        }
+
+        let queues = Mutex<[WakeEventQueue]>([])
+        let reachability = NetworkReachability(startMonitor: false)
+        reachability.recordPath(
+            satisfied: true,
+            expensive: false,
+            constrained: false,
+            interfaceSignature: "wifi:en0|label=wifi|exp=false|con=false",
+            interfaceLabel: "wifi"
+        )
+        let transport = ProxyTransport(
+            onSubscribe: { _ in
+                let q = WakeEventQueue()
+                queues.withLock { $0.append(q) }
+                return q
+            }
+        ) { request in
+            switch request.method {
+            case let m where m.hasPrefix("account.app_lock."):
+                return .object(["enabled": .bool(false), "timeout_ms": .number(0), "state": .string("unlocked")])
+            case "account.list":
+                return .object([
+                    "accounts": .array([.object(["id": .string("a"), "display_name": .string("Alice"), "locked": .bool(false)])]),
+                    "active_account_id": .string("a"),
+                ])
+            case "conversation.send":
+                return .object([
+                    "conversation_id": .string("dm:peer"),
+                    "delivery_state": .string("pending"),
+                    "client_message_id": .string("cm-wake-1"),
+                    "message_id": .null,
+                    "reason": .string("submitting"),
+                    "deliveries": .array([]),
+                ])
+            default:
+                return .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: transport)
+        let updates = NativeUpdateSource(client: client)
+        let session = NativeSessionRepository(
+            client: client,
+            dataRoot: root,
+            updates: updates,
+            networkSnapshot: { preferChanged, requireObserved in
+                reachability.coreNetworkSnapshot(preferChanged: preferChanged, requireObserved: requireObserved)
+            }
+        )
+        let chat = NativeChatRepository(client: client, updates: updates, mediaRoot: nil, pause: { _ in })
+
+        // 1. Initial launch + open chat.
+        guard case .success = await session.activate() else { Issue.record("Initial activate failed"); return }
+        _ = await chat.openForUnlock(account: "a")
+        let obs = await chat.observe(account: "a", conversation: "dm:peer")
+        var obsIter = obs.stream.makeAsyncIterator()
+        #expect(await obsIter.next() == .invalidated)
+        var progress = await chat.sendProgress(account: "a", conversation: "dm:peer").makeAsyncIterator()
+
+        // 2. App backgrounds (suspends Core + pauses subscription), network drops while locked.
+        guard case .success = await session.suspend() else { Issue.record("Suspend failed"); return }
+        reachability.recordPath(
+            satisfied: false,
+            expensive: false,
+            constrained: true,
+            interfaceSignature: "|label=|exp=false|con=true",
+            interfaceLabel: nil
+        )
+        session.notifyNetworkChanged(kind: .lost, label: nil)
+
+        // 3. Phone wakes on Wi-Fi and user taps offline notification -> foreground activate resumes
+        // Core with `.available("wifi")` and reopens the event subscription.
+        reachability.recordPath(
+            satisfied: true,
+            expensive: false,
+            constrained: false,
+            interfaceSignature: "wifi:en0|label=wifi|exp=false|con=false",
+            interfaceLabel: "wifi"
+        )
+        guard case .success = await session.activate() else { Issue.record("Resume activate failed"); return }
+        #expect(await obsIter.next() == .invalidated)
+        #expect(queues.withLock { $0.count } == 2)
+        #expect(transport.networkChanges.withLock { $0.last }?.0 == .available)
+        #expect(transport.networkChanges.withLock { $0.last }?.1 == "wifi")
+
+        // 4. User sends a message immediately after resume; async `pending` settles cleanly via
+        // `conversation.send.changed` on the reopened subscription.
+        let enqueueResult = await chat.enqueue(account: "a", conversation: "dm:peer", text: "Hi after wake", operationID: "op-wake-1")
+        #expect(enqueueResult == .success([]))
+        #expect(await chat.outbox(account: "a", conversation: "dm:peer").first?.state == .sending)
+
+        queues.withLock { $0.last }?.push([.object([
+            "kind": .string("event"),
+            "method": .string("conversation.send.changed"),
+            "body": .object([
+                "operation_id": .string("op-wake-1"),
+                "client_message_id": .string("cm-wake-1"),
+                "conversation_id": .string("dm:peer"),
+                "delivery_state": .string("submitted"),
+                "message_id": .string("msg-wake-1"),
+            ]),
+        ])])
+        let end = await progress.next()
+        #expect(end?.isEnd == true)
+        #expect(end?.operationID == "op-wake-1")
+        #expect(end?.ended?.state == .submitted)
+        #expect(end?.ended?.messageID == "msg-wake-1")
+        #expect(await chat.outbox(account: "a", conversation: "dm:peer").isEmpty)
+        await obs.stop()
+    }
 }

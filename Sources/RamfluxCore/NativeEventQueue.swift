@@ -60,12 +60,25 @@ final class NativeEventQueue: EventQueue {
     }
     func finish() throws {
         cancel()
+        var releaseFailure: (any Error)?
         for attempt in 0..<3 {
             let code = operation.finish()
-            if code == 0 { try core.finishSubscription(client: operation.client); return }
-            guard code == 15, attempt < 2 else { throw CoreFailure(code: code, effect: .none) }
-            usleep(20_000)
+            if code == 0 {
+                try core.finishSubscription(client: operation.client)
+                return
+            }
+            if code == 15, attempt < 2 {
+                usleep(20_000)
+                continue
+            }
+            releaseFailure = CoreFailure(code: code, effect: .none)
+            break
         }
+        // Always release the single-subscription guard even when operation cleanup failed
+        // (e.g. client suspended or closed), so a later resume can open a fresh subscription.
+        do { try core.finishSubscription(client: operation.client) }
+        catch { if releaseFailure == nil { releaseFailure = error } }
+        if let releaseFailure { throw releaseFailure }
     }
     deinit { cancel() }
 }
