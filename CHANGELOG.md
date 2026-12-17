@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Repin Core SDK contract and card fixtures to `8db42d97012d` (`8db42d97012d74c245cad5935fee56afd2f71fa9`, 318 policy-classified operations; composite hybrid custody signatures, pairing cancel cleanup, and hybrid wire/pending-join field budgets).
+
 - Fix sealed `device.pair.begin` and `device.pair.join` error extraction and transient QR-delivery recovery (`CRamflux`, `RamfluxCore`, `AppData`, `FeatureSettings`):
   - Extended `rf_completion_refusal_reason` in `Sources/CRamflux/refusal.c` with the closed pairing refusal allowlist (`Busy`, `InvalidInput`, `Expired`, `Retired`, `WrongRole`, `WrongContext`, `Replay`, `HeadChanged`, `PrimaryRequired`, `SasMismatch`, `PublicationPending`, `UpdateRequired`, `VaultUnavailable`, `NotFound`, `NodeMismatch`, `TransferCapacity`, `TransferFloorsTooLarge`, `ResumeRequired`, `UntrustedPeer`, `credential_input_refused`), reading safely without copies from `response.error.reason_code`, root `reason_code`, `response.error.code`, `response.error.details.pairing`, and `"pairing <Code>"` messages while preserving static-literal allowlist guarantees and nested-reason precedence; added `rf_completion_effects` so `NativeCore.sealedCompletion` preserves explicit pre-admission `"effects"` tokens (`none` / `refused` / `unknown`).
   - Updated `NativePairingRepository.failure(_:)` and added zero-copy `SealedPairingFrame.refusalFailure(_:)` fallback so sealed pairing completions map directly to typed `PairingIssue` errors, `.offline` (`ResumeRequired`), and `.nodeKeyMismatch` (`UntrustedPeer`) instead of falling through to `.outcomeUnknown`, while leaving `sealedResponse` intact for `AccountCodeIssue` throttle wait (`retry_after_ms`) decoding.
