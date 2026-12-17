@@ -23,6 +23,51 @@ struct RefusalMetadataTests {
         }
         #expect(reason(#"{"code":1,"response":{"error":{"reason_code":"unlock_retry_later_by_peer"}}}"#) == nil)
     }
+    @Test func borrowedScannerExtractsAllowlistedPairingCodesAndRejectsUnknowns() {
+        let closedPairingTokens = [
+            "Busy", "InvalidInput", "Expired", "Retired", "WrongRole", "WrongContext", "Replay",
+            "HeadChanged", "PrimaryRequired", "SasMismatch", "PublicationPending", "UpdateRequired",
+            "VaultUnavailable", "NotFound", "NodeMismatch", "TransferCapacity",
+            "TransferFloorsTooLarge", "ResumeRequired", "UntrustedPeer", "credential_input_refused",
+        ]
+        for token in closedPairingTokens {
+            // Exact Core C ABI v2 completion shape (top-level + response.error reason_code).
+            #expect(reason(#"{"code":28,"name":""# + token + #"","reason":""# + token + #"","reason_code":""# + token + #"","response":{"kind":"error","error":{"code":""# + token + #"","name":""# + token + #"","reason":""# + token + #"","reason_code":""# + token + #"","details":{}}}}"#) == token)
+            // Top-level completion root reason_code fallback (no nested response.error).
+            #expect(reason(#"{"code":29,"name":""# + token + #"","reason_code":""# + token + #""}"#) == token)
+            // Unprojected error.code without reason_code.
+            #expect(reason(#"{"code":28,"response":{"kind":"error","error":{"code":""# + token + #""}}}"#) == token)
+            // Nested details.pairing token (e.g. ResumeRequired / UntrustedPeer / credential_input_refused).
+            #expect(reason(#"{"code":9,"response":{"kind":"error","error":{"code":"PairingCode","details":{"pairing":""# + token + #""}}}}"#) == token)
+            // Bus prose fallback "pairing <Code>".
+            #expect(reason(#"{"code":28,"response":{"kind":"error","error":{"message":"pairing "# + token + #""}}}"#) == token)
+        }
+        // Reject unknown / peer-controlled / malformed / non-error frames.
+        #expect(reason(#"{"code":0,"response":{"error":{"code":"Busy","reason_code":"Busy"}}}"#) == nil)
+        #expect(reason(#"{"code":28,"reason_code":"Busy","response":{"error":{"reason_code":"peer-controlled"}}}"#) == nil)
+        #expect(reason(#"{"code":28,"response":{"error":{"code":"UnknownPairingToken"}}}"#) == nil)
+        #expect(reason(#"{"code":28,"response":{"error":{"details":{"pairing":"UnknownPairingToken"}}}}"#) == nil)
+        #expect(reason(#"{"code":28,"response":{"error":{"message":"pairing UnknownPairingToken"}}}"#) == nil)
+        #expect(reason(#"{"code":28,"response":{"error":{"message":"pairing Busy extra"}}}"#) == nil)
+        #expect(reason(#"{"code":28,"response":{"error":{"message":"pairing "}}}"#) == nil)
+        #expect(reason(#"{"code":28,"response":{"error":{"code":"Busy","code":"Expired"}}}"#) == nil)
+        #expect(reason(#"{"code":28,"response":{"error":{"code":"Busy"}}"#) == nil)
+    }
+    private func effects(_ frame: String) -> String? {
+        var data = Array(frame.utf8)
+        return data.withUnsafeMutableBufferPointer { bytes in
+            var buffer = RamfluxBuffer(ptr: bytes.baseAddress, len: bytes.count)
+            return rf_completion_effects(&buffer).map { String(cString: $0) }
+        }
+    }
+    @Test func completionEffectsReadsOnlyClosedEffectTokens() {
+        #expect(effects(#"{"code":10,"effects":"none"}"#) == "none")
+        #expect(effects(#"{"code":28,"effects":"refused"}"#) == "refused")
+        #expect(effects(#"{"code":30,"effects":"unknown"}"#) == "unknown")
+        #expect(effects(#"{"code":0,"effects":"none"}"#) == nil)
+        #expect(effects(#"{"code":28,"effects":"peer-controlled"}"#) == nil)
+        #expect(effects(#"{"code":28,"response":{"error":{"code":"Busy"}}}"#) == nil)
+    }
     private func typedName(_ frame: String) -> String? {
         var data = Array(frame.utf8)
         return data.withUnsafeMutableBufferPointer { bytes in

@@ -257,6 +257,43 @@ enum SealedPairingFrame {
         }
     }
 
+    /// Reads only closed, allowlisted pairing refusal tokens from a failed sealed completion without copying
+    /// the frame or retaining peer-controlled text. Consumes and zeroes `frame`.
+    static func refusalFailure(_ frame: SecretBytes) -> AppFailure? {
+        (try? frame.consume { raw -> AppFailure? in
+            let bytes = raw.bindMemory(to: UInt8.self)
+            let reader = Reader(bytes: bytes)
+            guard let root = try? reader.value(at: 0) else { return nil }
+            for index in root.upperBound..<bytes.count {
+                guard [UInt8(9), 10, 13, 32].contains(bytes[index]) else { return nil }
+            }
+            if let codeRange = try? reader.member(root, "code"), (try? reader.integer(codeRange)) == 0 {
+                return nil
+            }
+            let response = try? reader.member(root, "response")
+            let errorObject = (try? reader.member(response, "error")) ?? (try? reader.member(root, "error"))
+            func token(_ range: Range<Int>?) -> AppFailure? {
+                guard let range, let text = try? reader.text(range) else { return nil }
+                return NativePairingRepository.mapPairingToken(text)
+            }
+            if let nestedReason = try? reader.member(errorObject, "reason_code") {
+                if let mapped = token(nestedReason) { return mapped }
+            } else if let mapped = token(try? reader.member(root, "reason_code")) ?? token(try? reader.member(root, "reason")) {
+                return mapped
+            }
+            if let mapped = token(try? reader.member(errorObject, "code")) { return mapped }
+            if let details = try? reader.member(errorObject, "details"),
+               let mapped = token(try? reader.member(details, "pairing")) { return mapped }
+            if let messageRange = try? reader.member(errorObject, "message"),
+               let message = try? reader.text(messageRange),
+               message.hasPrefix("pairing "),
+               let mapped = NativePairingRepository.mapPairingToken(String(message.dropFirst(8))) {
+                return mapped
+            }
+            return nil
+        }) ?? nil
+    }
+
     /// A bounded, allocation-light JSON reader over a byte buffer. Values are byte ranges.
     struct Reader {
         let bytes: UnsafeBufferPointer<UInt8>

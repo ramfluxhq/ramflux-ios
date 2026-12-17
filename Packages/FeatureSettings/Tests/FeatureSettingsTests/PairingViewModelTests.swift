@@ -333,4 +333,53 @@ private let image: CGImage = {
         await until { if case .invitation = model.state.step { true } else { false } }
         #expect(await fake.receivedRendezvousQRs == [nil])
     }
+
+    @Test func scanAutoRetriesOnceOnTransientOfflineAndRecovers() async {
+        let invitation = PairingInvitation(operation: operation, expiresAt: .distantFuture, token: Array("TOKEN".utf8))
+        let sas = progress(.sasPending, transcript: "TH", emoji: [1, 2, 3, 4, 5, 6, 7])
+        let fake = PairingFake(
+            statuses: [.success(sas)],
+            beginResults: [.failure(.offline), .success(invitation)]
+        )
+        let model = PairingViewModel(repository: fake, account: "acc-retry-offline", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image })
+
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { if case .compare = model.state.step { true } else { false } }
+        #expect(model.state.failure == nil)
+        #expect(await fake.receivedRendezvousQRs == [sampleDesktopQR, sampleDesktopQR])
+    }
+
+    @Test func scanSurfacesOfflineAfterSingleRetryAndNodeMismatchWithoutOutcomeUnknown() async {
+        let fake = PairingFake(
+            statuses: [],
+            beginResults: [
+                .failure(.offline),
+                .failure(.offline),
+                .failure(.pairing(.nodeMismatch)),
+                .failure(.nodeKeyMismatch),
+            ]
+        )
+        let model = PairingViewModel(repository: fake, account: "acc-scan-refusals", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image })
+
+        // Two consecutive .offline (ResumeRequired) failures stop after a single retry and show retryable .offline.
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { !model.state.busy && model.state.failure == .offline }
+        #expect(model.state.step == .scan)
+        #expect(model.state.failure == .offline)
+        #expect(model.state.failure?.canRetry == true)
+        #expect(await fake.receivedRendezvousQRs.count == 2)
+
+        // Definite pairing refusals (.pairing(.nodeMismatch) and .nodeKeyMismatch) surface immediately without spurious retry or .outcomeUnknown.
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { !model.state.busy && model.state.failure == .pairing(.nodeMismatch) }
+        #expect(model.state.step == .scan)
+        #expect(model.state.failure == .pairing(.nodeMismatch))
+        #expect(await fake.receivedRendezvousQRs.count == 3)
+
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { !model.state.busy && model.state.failure == .nodeKeyMismatch }
+        #expect(model.state.step == .scan)
+        #expect(model.state.failure == .nodeKeyMismatch)
+        #expect(await fake.receivedRendezvousQRs.count == 4)
+    }
 }

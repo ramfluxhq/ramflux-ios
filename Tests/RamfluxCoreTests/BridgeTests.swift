@@ -254,6 +254,62 @@ struct BridgeTests {
             try await client.close()
         }
     }
+    @Test func sealedNativeCompletionExtractsAllowlistedPairingRefusalsAndEffects() async throws {
+        let cases: [(Int32, String, String)] = [
+            (28, "Busy", #"{"code":28,"name":"Busy","reason":"Busy","reason_code":"Busy","response":{"kind":"error","error":{"code":"Busy","name":"Busy","reason":"Busy","reason_code":"Busy","details":{}}}}"#),
+            (28, "NodeMismatch", #"{"code":28,"name":"NodeMismatch","reason":"NodeMismatch","reason_code":"NodeMismatch","response":{"kind":"error","error":{"code":"NodeMismatch","name":"NodeMismatch","reason":"NodeMismatch","reason_code":"NodeMismatch","details":{}}}}"#),
+            (29, "Expired", #"{"code":29,"name":"Expired","reason":"Expired","reason_code":"Expired","response":{"kind":"error","error":{"code":"Expired","name":"Expired","reason":"Expired","reason_code":"Expired","details":{}}}}"#),
+            (9, "ResumeRequired", #"{"code":9,"name":"ResumeRequired","reason":"ResumeRequired","reason_code":"ResumeRequired","response":{"kind":"error","error":{"code":"ResumeRequired","name":"ResumeRequired","reason":"ResumeRequired","reason_code":"ResumeRequired","details":{"pairing":"ResumeRequired"}}}}"#),
+            (28, "UntrustedPeer", #"{"code":28,"name":"UntrustedPeer","reason":"UntrustedPeer","reason_code":"UntrustedPeer","response":{"kind":"error","error":{"code":"UntrustedPeer","name":"UntrustedPeer","reason":"UntrustedPeer","reason_code":"UntrustedPeer","details":{"pairing":"UntrustedPeer"}}}}"#),
+            (28, "credential_input_refused", #"{"code":28,"name":"credential_input_refused","reason":"credential_input_refused","reason_code":"credential_input_refused","response":{"kind":"error","error":{"code":"credential_input_refused","details":{"pairing":"credential_input_refused"},"message":"private-prose"}}}"#),
+        ]
+        for (statusCode, expectedReason, terminal) in cases {
+            rf_fixture_reset()
+            rf_fixture_set_terminal(terminal)
+            let (_, client) = try await open()
+            do {
+                _ = try await SDKProxy(client: client).performSecretRequestResponse(
+                    .devicePairBegin,
+                    context: context(mutation: true),
+                    body: .object(["schema": .string("ramflux.pairing.Begin.v2"), "version": .number(2)]),
+                    secrets: [:]
+                )
+                Issue.record("Expected sealed pairing refusal for \(expectedReason)")
+            } catch let failure as CoreFailure {
+                #expect(failure.rawCode == statusCode)
+                #expect(failure.reasonCode == expectedReason)
+                #expect(failure.effect == .unknown)
+                #expect(failure.operationID == "stable-operation")
+                #expect(failure.response == nil)
+                #expect(failure.sealedResponse != nil)
+                #expect(!String(describing: failure).contains("private-prose"))
+                failure.sealedResponse?.erase()
+            }
+            #expect(rf_fixture_live_buffers() == 0)
+            try await client.close()
+        }
+
+        // Pre-admission `"effects":"none"` is preserved on sealed completions too.
+        rf_fixture_reset()
+        rf_fixture_set_terminal(#"{"code":10,"effects":"none"}"#)
+        let (_, client) = try await open()
+        do {
+            _ = try await SDKProxy(client: client).performSecretRequestResponse(
+                .devicePairBegin,
+                context: context(mutation: true),
+                body: .object(["schema": .string("ramflux.pairing.Begin.v2"), "version": .number(2)]),
+                secrets: [:]
+            )
+            Issue.record("Expected sealed timeout refusal")
+        } catch let failure as CoreFailure {
+            #expect(failure.rawCode == 10)
+            #expect(failure.effect == .none)
+            #expect(failure.reasonCode == nil)
+            failure.sealedResponse?.erase()
+        }
+        #expect(rf_fixture_live_buffers() == 0)
+        try await client.close()
+    }
     @Test func businessFailurePreservesSDKErrorFrame() async throws {
         rf_fixture_reset()
         rf_fixture_set_terminal("{\"code\":23,\"response\":{\"error\":{\"reason_code\":\"schema_reset_required\",\"details\":{\"generation\":\"18446744073709551615\"}}}}")

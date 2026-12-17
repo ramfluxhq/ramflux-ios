@@ -115,7 +115,7 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
         let qr = parsed.rawPayload, current = epoch, delay = busyRetryDelay
         work = Task { [weak self, repository] in
             var result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: qr)
-            if case .failure(.pairing(.busy)) = result, !Task.isCancelled {
+            if case .failure(let firstFailure) = result, firstFailure == .pairing(.busy) || firstFailure == .offline, !Task.isCancelled {
                 try? await Task.sleep(for: delay)
                 if !Task.isCancelled {
                     result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: qr)

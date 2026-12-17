@@ -310,4 +310,87 @@ private final class CapturedCode: Sendable { let value = Mutex<String?>(nil) }
             #expect(!text.isEmpty && text != "pairing.failure.NodeMismatch", "missing NodeMismatch copy for \(localeID)")
         }
     }
+
+    private static func secretBytes(_ json: String) throws -> SecretBytes {
+        let bytes = Array(json.utf8)
+        return try bytes.withUnsafeBytes { try SecretBytes(copying: $0) }
+    }
+
+    @Test func sealedCoreFailuresMapPairingTokensInsteadOfOutcomeUnknown() async throws {
+        // 1. Direct reasonCode extracted by CRamflux on sealed CoreFailure (effect: .unknown, operationID != nil, response: nil).
+        let reasonCases: [(Int32, String, AppFailure)] = [
+            (28, "Busy", .pairing(.busy)),
+            (28, "NodeMismatch", .pairing(.nodeMismatch)),
+            (29, "Expired", .pairing(.expired)),
+            (9, "ResumeRequired", .offline),
+            (28, "UntrustedPeer", .nodeKeyMismatch),
+            (28, "credential_input_refused", .pairing(.credentialInputRefused)),
+        ]
+        for (code, token, expected) in reasonCases {
+            let sealed = try Self.secretBytes(#"{"code":\#(code),"reason_code":"\#(token)","response":{"error":{"code":"\#(token)","reason_code":"\#(token)"}}}"#)
+            let failure = CoreFailure(code: code, effect: .unknown, operationID: "op-sealed", reasonCode: token, response: nil, sealedResponse: sealed)
+            #expect(NativePairingRepository.failure(failure) == expected, "token \(token) should map to \(expected)")
+            sealed.erase()
+        }
+
+        // 2. Fallback extraction from sealedResponse when reasonCode is nil and response is nil.
+        let sealedFrameCases: [(Int32, String, AppFailure)] = [
+            (28, #"{"code":28,"response":{"kind":"error","error":{"code":"Busy"}}}"#, .pairing(.busy)),
+            (28, #"{"code":28,"response":{"kind":"error","error":{"code":"NodeMismatch"}}}"#, .pairing(.nodeMismatch)),
+            (29, #"{"code":29,"reason_code":"Expired"}"#, .pairing(.expired)),
+            (9, #"{"code":9,"response":{"kind":"error","error":{"code":"PairingCode","details":{"pairing":"ResumeRequired"}}}}"#, .offline),
+            (28, #"{"code":28,"response":{"kind":"error","error":{"code":"PairingCode","details":{"pairing":"UntrustedPeer"}}}}"#, .nodeKeyMismatch),
+            (28, #"{"code":28,"response":{"kind":"error","error":{"message":"pairing credential_input_refused"}}}"#, .pairing(.credentialInputRefused)),
+        ]
+        for (code, json, expected) in sealedFrameCases {
+            let sealed = try Self.secretBytes(json)
+            let failure = CoreFailure(code: code, effect: .unknown, operationID: "op-sealed-fallback", reasonCode: nil, response: nil, sealedResponse: sealed)
+            #expect(NativePairingRepository.failure(failure) == expected, "sealed frame should map to \(expected)")
+            #expect(throws: BridgeError.secretConsumed) { try sealed.consume { _ in () } }
+        }
+
+        // 3. Unknown peer-controlled sealed error still maps to .outcomeUnknown without leaking, and consumes/erases secret bytes.
+        let unknownSealed = try Self.secretBytes(#"{"code":16,"response":{"error":{"code":"UnknownPeerError","message":"secret-peer-prose"}}}"#)
+        let unknownFailure = CoreFailure(code: 16, effect: .unknown, operationID: "op-unknown", reasonCode: nil, response: nil, sealedResponse: unknownSealed)
+        #expect(NativePairingRepository.failure(unknownFailure) == .outcomeUnknown)
+        #expect(throws: BridgeError.secretConsumed) { try unknownSealed.consume { _ in () } }
+
+        // 4. Sealed AccountCodeIssue throttle wait (`unlock_retry_later`) keeps sealedResponse intact for AppFailure.map to read `retry_after_ms`.
+        let throttleSealed = try Self.secretBytes(#"{"code":15,"reason_code":"unlock_retry_later","response":{"error":{"reason_code":"unlock_retry_later","retry_after_ms":12000}}}"#)
+        let throttleFailure = CoreFailure(code: 15, effect: .unknown, operationID: "op-throttle", reasonCode: "unlock_retry_later", response: nil, sealedResponse: throttleSealed)
+        if case .accountCodeWait(let seconds, _) = NativePairingRepository.failure(throttleFailure) {
+            #expect(seconds == 12)
+        } else {
+            Issue.record("expected .accountCodeWait preserving retry_after_ms from sealedResponse")
+        }
+
+        // 5. End-to-end repository.begin with rendezvousQR throwing sealed CoreFailure surfaces .pairing(.nodeMismatch) and .offline cleanly.
+        let validQR = Self.makeRendezvousQR(json: Self.sampleRendezvousJSON)
+        let mismatchTransport = ProxyTransport { _ in
+            throw CoreFailure(code: 28, effect: .unknown, operationID: "op-nm", reasonCode: "NodeMismatch", response: nil, sealedResponse: try Self.secretBytes(#"{"code":28,"reason_code":"NodeMismatch"}"#))
+        }
+        let mismatchRepo = NativePairingRepository(client: RamfluxClient(transport: mismatchTransport))
+        guard case .failure(.pairing(.nodeMismatch)) = await mismatchRepo.begin(account: "a", deviceName: "iPhone", operationID: "op-nm", rendezvousQR: validQR) else {
+            Issue.record("sealed NodeMismatch on begin was swallowed"); return
+        }
+
+        let resumeTransport = ProxyTransport { _ in
+            throw CoreFailure(code: 9, effect: .unknown, operationID: "op-resume", reasonCode: "ResumeRequired", response: nil, sealedResponse: try Self.secretBytes(#"{"code":9,"reason_code":"ResumeRequired"}"#))
+        }
+        let resumeRepo = NativePairingRepository(client: RamfluxClient(transport: resumeTransport))
+        guard case .failure(.offline) = await resumeRepo.begin(account: "a", deviceName: "iPhone", operationID: "op-resume", rendezvousQR: validQR) else {
+            Issue.record("sealed ResumeRequired on begin was swallowed"); return
+        }
+
+        // 6. Both .offline (ResumeRequired) and .nodeKeyMismatch (UntrustedPeer) are retryable and localized across all 6 shipped locales.
+        #expect(AppFailure.offline.canRetry)
+        #expect(AppFailure.nodeKeyMismatch.canRetry)
+        for localeID in ["en", "es", "ja", "ko", "zh-CN", "zh-Hant"] {
+            let locale = Locale(identifier: localeID)
+            let offlineMessage = AppFailure.offline.message(locale: locale)
+            let untrustedMessage = AppFailure.nodeKeyMismatch.message(locale: locale)
+            #expect(!offlineMessage.isEmpty && offlineMessage != "failure.offline.message")
+            #expect(!untrustedMessage.isEmpty && untrustedMessage != "onboarding.nodeKeyMismatch")
+        }
+    }
 }

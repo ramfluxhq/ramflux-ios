@@ -188,14 +188,45 @@ public struct NativePairingRepository: PairingRepository {
     private static func unsigned(_ value: JSONValue?) -> UInt64? {
         switch value { case .unsigned(let v): v; case .number(let v): v >= 0 && v == v.rounded() ? UInt64(exactly: v) : nil; case .string(let v): UInt64(v); default: nil }
     }
+    static func mapPairingToken(_ token: String?) -> AppFailure? {
+        guard let token else { return nil }
+        switch token {
+        case "ResumeRequired": return .offline
+        case "UntrustedPeer": return .nodeKeyMismatch
+        default: return PairingIssue.sdk(token).map(AppFailure.pairing)
+        }
+    }
+    private static func mapPairingFrame(_ frame: JSONValue?) -> AppFailure? {
+        guard let frame else { return nil }
+        let errorObject = frame["error"] ?? frame["response"]?["error"]
+        if let nestedReason = errorObject?["reason_code"] {
+            if let mapped = mapPairingToken(nestedReason.string) { return mapped }
+        } else if let mapped = mapPairingToken(frame["reason_code"]?.string) ?? mapPairingToken(frame["reason"]?.string) {
+            return mapped
+        }
+        if let mapped = mapPairingToken(errorObject?["code"]?.string)
+            ?? mapPairingToken(errorObject?["details"]?["pairing"]?.string) {
+            return mapped
+        }
+        // The bus reports `SdkError::PairingCode` as "pairing <Code>".
+        if let message = errorObject?["message"]?.string, message.hasPrefix("pairing "),
+           let mapped = mapPairingToken(String(message.dropFirst(8))) {
+            return mapped
+        }
+        return nil
+    }
     static func failure(_ error: any Error) -> AppFailure {
         if let failure = error as? AppFailure { return failure }
         if let failure = error as? CoreFailure {
-            let error = failure.response?["error"]
-            if let issue = PairingIssue.sdk(failure.reasonCode) ?? PairingIssue.sdk(error?["code"]?.string) { return .pairing(issue) }
+            if let mapped = mapPairingToken(failure.reasonCode) ?? mapPairingToken(failure.reason) { return mapped }
+            if let mapped = mapPairingFrame(failure.response) { return mapped }
             if AppFailure.credentialInputRefused(failure) { return .pairing(.credentialInputRefused) }
-            // The bus reports `SdkError::PairingCode` as "pairing <Code>".
-            if let message = error?["message"]?.string, message.hasPrefix("pairing "), let issue = PairingIssue.sdk(String(message.dropFirst(8))) { return .pairing(issue) }
+            // Sealed error fallback: preserve sealedResponse for AccountCodeIssue throttle waits (`retry_after_ms`),
+            // and extract only closed allowlisted pairing tokens otherwise.
+            if AccountCodeIssue.sdk(failure.reasonCode) == nil, let sealed = failure.sealedResponse,
+               let mapped = SealedPairingFrame.refusalFailure(sealed) {
+                return mapped
+            }
         }
         return AppFailure.map(error)
     }

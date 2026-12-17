@@ -4,6 +4,7 @@
 #define RF_SECURE_BUFFER_H
 #include "ramflux_sdk.h"
 const char *rf_completion_refusal_reason(const struct RamfluxBuffer *buffer);
+const char *rf_completion_effects(const struct RamfluxBuffer *buffer);
 const char *rf_completion_typed_name(const struct RamfluxBuffer *buffer);
 const char *rf_completion_directory_reason(const struct RamfluxBuffer *buffer);
 int rf_completion_code(const struct RamfluxBuffer *buffer, int32_t *code);

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Fix sealed `device.pair.begin` and `device.pair.join` error extraction and transient QR-delivery recovery (`CRamflux`, `RamfluxCore`, `AppData`, `FeatureSettings`):
+  - Extended `rf_completion_refusal_reason` in `Sources/CRamflux/refusal.c` with the closed pairing refusal allowlist (`Busy`, `InvalidInput`, `Expired`, `Retired`, `WrongRole`, `WrongContext`, `Replay`, `HeadChanged`, `PrimaryRequired`, `SasMismatch`, `PublicationPending`, `UpdateRequired`, `VaultUnavailable`, `NotFound`, `NodeMismatch`, `TransferCapacity`, `TransferFloorsTooLarge`, `ResumeRequired`, `UntrustedPeer`, `credential_input_refused`), reading safely without copies from `response.error.reason_code`, root `reason_code`, `response.error.code`, `response.error.details.pairing`, and `"pairing <Code>"` messages while preserving static-literal allowlist guarantees and nested-reason precedence; added `rf_completion_effects` so `NativeCore.sealedCompletion` preserves explicit pre-admission `"effects"` tokens (`none` / `refused` / `unknown`).
+  - Updated `NativePairingRepository.failure(_:)` and added zero-copy `SealedPairingFrame.refusalFailure(_:)` fallback so sealed pairing completions map directly to typed `PairingIssue` errors, `.offline` (`ResumeRequired`), and `.nodeKeyMismatch` (`UntrustedPeer`) instead of falling through to `.outcomeUnknown`, while leaving `sealedResponse` intact for `AccountCodeIssue` throttle wait (`retry_after_ms`) decoding.
+  - Updated `PairingViewModel.scan(_:)` to auto-retry once after `busyRetryDelay` on transient `.offline` (e.g. `ResumeRequired` timeout during rendezvous QR delivery) in addition to `.pairing(.busy)`.
+  - Added regression coverage in `RefusalMetadataTests`, `BridgeTests`, `PairingRepositoryTests`, and `PairingViewModelTests`.
+
 - Repin Core SDK contract and card fixtures to `fd43e0b357a0` (`fd43e0b357a05fa686bc06b024d16379ace8ed33`, 318 policy-classified operations; cross-node 1:1 call support, post-terminal control drain, and mid-call video upgrade).
 
 - Support mid-call voice-to-video upgrade on active 1:1 calls (`AppData`, `FeatureCalls`, `AppDataTests`, `FeatureCallsTests`):
