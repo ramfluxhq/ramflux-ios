@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Repin Core SDK contract and card fixtures to `198aa612325f` (`198aa612325fee9e8c1032c3246aa2e99f946b0c`, 321 policy-classified / 314 bridge-callable operations; zero ABI/method changes, fast-forwarded for idle media tick gating, Born-PQ notify control cap, and secondary sync hardening).
+
 - Repin Core SDK contract and card fixtures to `06703b968731` (`06703b968731829ddb0895de4bd2959f181de7d9`, 321 policy-classified / 314 bridge-callable operations; mobile-only self-service account deletion `account.delete` / `account.delete_with_recovery`, secondary self-unlink `device.unlink_self`, and account deletion capability fields).
 
 - Implement mobile self-service account deletion, secondary device self-unlink, strict post-`Ok` local cleanup, and App Store compliance/security fixes (`CRamflux`, `RamfluxCore`, `AppData`, `FeatureSettings`, `FeatureOnboarding`, `FeatureMlsGroups`, `FeatureCalls`, `App`):
