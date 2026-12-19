@@ -39,7 +39,7 @@ import Photos
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
         XCTAssertEqual(Set(info.keys.filter { $0.hasSuffix("UsageDescription") }), Set(["NSMicrophoneUsageDescription", "NSCameraUsageDescription", "NSPhotoLibraryAddUsageDescription", "NSFaceIDUsageDescription"]))
         XCTAssertEqual(info["UIBackgroundModes"] as? [String], ["remote-notification", "audio", "voip"])
-        for (language, camera) in [("en", "Ramflux uses the camera only while taking a photo or scanning a QR code."), ("zh-CN", "Ramflux 仅在拍照或扫描二维码时使用相机。")] {
+        for (language, camera) in [("en", "Ramflux uses the camera only during 1:1 video calls, taking a photo, or scanning a QR code."), ("zh-CN", "Ramflux 仅在一对一视频通话、拍照或扫描二维码时使用相机。")] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
             let localized = try XCTUnwrap(Bundle(path: path))
             XCTAssertEqual(localized.localizedString(forKey: "NSCameraUsageDescription", value: nil, table: "InfoPlist"), camera)
