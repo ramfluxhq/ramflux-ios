@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Repin Core SDK contract and card fixtures to `d8cdd3926de4` (`d8cdd3926de4422d2043133c15a8f5457c8ee9b7`, 321 policy-classified / 314 bridge-callable operations; zero ABI/method changes, fast-forwarded for gateway delete close-frame delivery, deleted-anchor directory/tombstone convergence, idempotent recovery delete, and `account.session.changed` ordering ahead of terminal `stream.lagged` in LocalBus and C-ABI v2).
+
 - Align onboarding Terms of Use, Community Safety, Privacy Policy, and minimum age attestation (`16+` EEA / `13+` elsewhere, unchecked by default) with non-blocking legal links on Welcome, Link, and Recover screens, and add persistent Privacy Policy, Terms of Use, and Support links in `Settings -> About` across all 6 shipped beta locales (`FeatureOnboarding`, `FeatureSettings`).
 
 - Repin Core SDK contract and card fixtures to `198aa612325f` (`198aa612325fee9e8c1032c3246aa2e99f946b0c`, 321 policy-classified / 314 bridge-callable operations; zero ABI/method changes, fast-forwarded for idle media tick gating, Born-PQ notify control cap, and secondary sync hardening).
