@@ -363,7 +363,7 @@
 	<key>onboarding.stage.verifying</key>
 	<string>Verificando el nodo</string>
 	<key>onboarding.terms.accept</key>
-	<string>Acepto los Términos de uso y las normas de seguridad comunitaria, incluida la tolerancia cero ante contenido abusivo o ilegal.</string>
+	<string>Acepto los Términos de uso y las normas de seguridad comunitaria (tolerancia cero ante contenido abusivo o ilegal), reconozco la Política de privacidad y confirmo que cumplo la edad mínima requerida (16 años o más en el EEE; 13 años o más en el resto de regiones).</string>
 	<key>onboarding.terms.link</key>
 	<string>Términos de uso</string>
 	<key>onboarding.unlock.action</key>

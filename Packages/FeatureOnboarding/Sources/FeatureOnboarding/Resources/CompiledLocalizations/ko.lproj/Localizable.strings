@@ -363,7 +363,7 @@
 	<key>onboarding.stage.verifying</key>
 	<string>노드를 확인하는 중</string>
 	<key>onboarding.terms.accept</key>
-	<string>이용약관 및 커뮤니티 안전 가이드라인(악용 및 불법 콘텐츠 무관용 원칙 포함)에 동의합니다.</string>
+	<string>이용약관 및 커뮤니티 안전 가이드라인(악용 및 불법 콘텐츠 무관용 원칙 포함)에 동의하고, 개인정보 처리방침을 확인했으며, 최소 이용 연령(EEA 만 16세 이상, 그 외 지역 만 13세 이상)을 충족함을 확인합니다.</string>
 	<key>onboarding.terms.link</key>
 	<string>이용약관</string>
 	<key>onboarding.unlock.action</key>

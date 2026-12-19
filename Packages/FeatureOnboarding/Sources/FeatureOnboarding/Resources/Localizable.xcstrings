@@ -7379,42 +7379,42 @@
       }
     },
     "onboarding.terms.accept": {
-      "comment": "Checkbox label on account creation confirming acceptance of the Terms of Use and Community Safety guidelines (zero tolerance for abuse or illegal content).",
+      "comment": "Checkbox label on account creation confirming acceptance of the Terms of Use and Community Safety guidelines (zero tolerance for abusive or illegal content), acknowledgment of the Privacy Policy, and minimum age attestation (16+ in the EEA, 13+ elsewhere).",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I agree to the Terms of Use and Community Safety guidelines, including zero tolerance for abusive or illegal content."
+            "value": "I agree to the Terms of Use and Community Safety guidelines (zero tolerance for abusive or illegal content), acknowledge the Privacy Policy, and confirm I meet the minimum age requirement (16+ in the EEA, 13+ elsewhere)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acepto los Términos de uso y las normas de seguridad comunitaria, incluida la tolerancia cero ante contenido abusivo o ilegal."
+            "value": "Acepto los Términos de uso y las normas de seguridad comunitaria (tolerancia cero ante contenido abusivo o ilegal), reconozco la Política de privacidad y confirmo que cumplo la edad mínima requerida (16 años o más en el EEE; 13 años o más en el resto de regiones)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "利用規約およびコミュニティ安全ガイドライン（悪用や違法コンテンツへの厳格な禁止を含む）に同意します。"
+            "value": "利用規約およびコミュニティ安全ガイドライン（悪用や違法コンテンツへの厳格な禁止を含む）に同意し、プライバシーポリシーを確認したうえで、最低利用年齢（EEA では 16 歳以上、その他の地域では 13 歳以上）を満たしていることを確認します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이용약관 및 커뮤니티 안전 가이드라인(악용 및 불법 콘텐츠 무관용 원칙 포함)에 동의합니다."
+            "value": "이용약관 및 커뮤니티 안전 가이드라인(악용 및 불법 콘텐츠 무관용 원칙 포함)에 동의하고, 개인정보 처리방침을 확인했으며, 최소 이용 연령(EEA 만 16세 이상, 그 외 지역 만 13세 이상)을 충족함을 확인합니다."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "我同意《使用条款》与《社区安全准则》，并遵守对滥用及违法内容零容忍的规定。"
+            "value": "我同意《使用条款》与《社区安全准则》（对滥用及违法内容零容忍），已知悉《隐私政策》，并确认自己符合最低使用年龄要求（欧洲经济区年满 16 周岁，其他地区年满 13 周岁）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "我同意《使用條款》與《社群安全準則》，並遵守對濫用及違法內容零容忍的規定。"
+            "value": "我同意《使用條款》與《社群安全準則》（對濫用及違法內容零容忍），已知悉《隱私權政策》，並確認自己符合最低使用年齡要求（歐洲經濟區年滿 16 歲，其他地區年滿 13 歲）。"
           }
         }
       }

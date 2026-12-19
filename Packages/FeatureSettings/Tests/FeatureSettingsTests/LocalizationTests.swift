@@ -37,4 +37,24 @@ struct LocalizationTests {
             #expect(!chinese.contains("归档") && !chinese.contains("密码"), "\(key)")
         }
     }
+
+    @Test func aboutLegalAndSupportLinksResolveAcrossAllBetaLocales() {
+        let keys = [
+            "settings.about.legal",
+            "settings.about.privacyPolicy",
+            "settings.about.termsOfUse",
+            "settings.about.support",
+        ]
+        let locales = ["en", "es", "ja", "ko", "zh-CN", "zh-Hant"]
+        for identifier in locales {
+            let locale = Locale(identifier: identifier)
+            for key in keys {
+                let text = FeatureSettingsStrings.text(key, locale: locale)
+                #expect(!text.isEmpty && text != key, "\(identifier): \(key)")
+            }
+        }
+        #expect(SettingsScreen.privacyPolicyURL.absoluteString == "https://ramflux.org/privacy.html")
+        #expect(SettingsScreen.termsOfUseURL.absoluteString == "https://ramflux.org/terms.html")
+        #expect(SettingsScreen.supportURL.absoluteString == "https://ramflux.org/support.html")
+    }
 }

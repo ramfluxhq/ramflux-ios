@@ -134,10 +134,18 @@
 	<string>请求批准方式：%@</string>
 	<key>settings.about.exportDiagnostics</key>
 	<string>导出脱敏诊断信息</string>
+	<key>settings.about.legal</key>
+	<string>法律与支持</string>
 	<key>settings.about.license</key>
 	<string>AGPL-3.0-or-later（附 App Store 例外条款）</string>
 	<key>settings.about.notificationPrivacy</key>
 	<string>通知仅包含通用提醒，不通过推送发送消息预览。</string>
+	<key>settings.about.privacyPolicy</key>
+	<string>隐私政策</string>
+	<key>settings.about.support</key>
+	<string>支持</string>
+	<key>settings.about.termsOfUse</key>
+	<string>使用条款</string>
 	<key>settings.about.title</key>
 	<string>关于与诊断</string>
 	<key>settings.account.changeCode</key>

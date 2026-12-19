@@ -363,7 +363,7 @@
 	<key>onboarding.stage.verifying</key>
 	<string>ノードを検証中</string>
 	<key>onboarding.terms.accept</key>
-	<string>利用規約およびコミュニティ安全ガイドライン（悪用や違法コンテンツへの厳格な禁止を含む）に同意します。</string>
+	<string>利用規約およびコミュニティ安全ガイドライン（悪用や違法コンテンツへの厳格な禁止を含む）に同意し、プライバシーポリシーを確認したうえで、最低利用年齢（EEA では 16 歳以上、その他の地域では 13 歳以上）を満たしていることを確認します。</string>
 	<key>onboarding.terms.link</key>
 	<string>利用規約</string>
 	<key>onboarding.unlock.action</key>

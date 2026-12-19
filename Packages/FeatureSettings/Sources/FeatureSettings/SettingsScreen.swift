@@ -18,6 +18,7 @@ public struct SettingsScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     #if RAMFLUX_MLS_GALLERY
     @Environment(\.mlsGalleryDestination) private var mlsGalleryDestination
     #endif
@@ -130,6 +131,9 @@ public struct SettingsScreen: View {
     }
     private static var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-" }
     private static var appBuild: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-" }
+    static let privacyPolicyURL = URL(string: "https://ramflux.org/privacy.html")!
+    static let termsOfUseURL = URL(string: "https://ramflux.org/terms.html")!
+    static let supportURL = URL(string: "https://ramflux.org/support.html")!
     private var modal: SettingsModal? {
         if let device = state.pendingRevoke { return .revoke(device) }
         if state.codePrompt { return .appLockCode }
@@ -495,6 +499,11 @@ public struct SettingsScreen: View {
                     tag: "about-version"
                 )
             }
+            group(copy("settings.about.legal"), [
+                KitRow(copy("settings.about.privacyPolicy"), action: { openURL(Self.privacyPolicyURL) }, icon: "shield", tag: "about-privacy-policy"),
+                KitRow(copy("settings.about.termsOfUse"), action: { openURL(Self.termsOfUseURL) }, icon: "file-text", tag: "about-terms-of-use"),
+                KitRow(copy("settings.about.support"), action: { openURL(Self.supportURL) }, icon: "globe", tag: "about-support"),
+            ])
             KitSectionCard {
                 Text(copy("settings.about.notificationPrivacy"))
                     .rfFont(.caption)

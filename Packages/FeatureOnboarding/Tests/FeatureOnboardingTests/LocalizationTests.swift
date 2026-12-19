@@ -11,4 +11,20 @@ struct LocalizationTests {
         let expanded = FeatureOnboardingStrings.text(key, locale: Locale(identifier: "en-XA"))
         #expect(english != key); #expect(chinese != key); #expect(chinese != english); #expect(expanded.count > english.count)
     }
+
+    @Test func onboardingTermsAcceptIncludesPrivacyAndMinimumAgeAcrossAllBetaLocales() {
+        #expect(OnboardingState().termsAccepted == false)
+        let locales = ["en", "es", "ja", "ko", "zh-CN", "zh-Hant"]
+        for identifier in locales {
+            let locale = Locale(identifier: identifier)
+            let accept = FeatureOnboardingStrings.text("onboarding.terms.accept", locale: locale)
+            #expect(accept != "onboarding.terms.accept", "\(identifier)")
+            #expect(accept.contains("16"), "\(identifier) must state 16+ EEA minimum age")
+            #expect(accept.contains("13"), "\(identifier) must state 13+ global minimum age")
+        }
+        let en = FeatureOnboardingStrings.text("onboarding.terms.accept", locale: Locale(identifier: "en"))
+        #expect(en.contains("Terms of Use"))
+        #expect(en.contains("Privacy Policy"))
+        #expect(en.contains("Community Safety"))
+    }
 }

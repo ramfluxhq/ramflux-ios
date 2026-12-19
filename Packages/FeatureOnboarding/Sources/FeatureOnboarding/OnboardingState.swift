@@ -113,7 +113,7 @@ public struct OnboardingState: Equatable, Sendable {
     /// The recovery of an account restored from a backup on this phone whose networking is pending: `recoveryAccount` is that
     /// account and cannot change, as in the lock cover, but it is an ordinary page outside the cover.
     public var recoversRestoredAccount = false
-    /// True after the user has explicitly accepted the Terms of Use and Community Safety guidelines on account creation.
+    /// True after the user has explicitly accepted the Terms of Use and Community Safety guidelines, acknowledged the Privacy Policy, and confirmed the minimum age requirement on account creation (never pre-ticked).
     public var termsAccepted = false
     /// Selected home node id for pre-auth `account.delete_with_recovery` (defaults to selected/built-in node).
     public var recoveryDeleteNodeID: String?

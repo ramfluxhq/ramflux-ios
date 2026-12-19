@@ -134,10 +134,18 @@
 	<string>請求核准方式：%@</string>
 	<key>settings.about.exportDiagnostics</key>
 	<string>匯出已去識別化的診斷資料</string>
+	<key>settings.about.legal</key>
+	<string>法律與支援</string>
 	<key>settings.about.license</key>
 	<string>AGPL-3.0-or-later（附 App Store 例外條款）</string>
 	<key>settings.about.notificationPrivacy</key>
 	<string>通知僅包含通用提醒。不會透過推播傳送訊息預覽。</string>
+	<key>settings.about.privacyPolicy</key>
+	<string>隱私權政策</string>
+	<key>settings.about.support</key>
+	<string>支援</string>
+	<key>settings.about.termsOfUse</key>
+	<string>使用條款</string>
 	<key>settings.about.title</key>
 	<string>關於與診斷</string>
 	<key>settings.account.changeCode</key>

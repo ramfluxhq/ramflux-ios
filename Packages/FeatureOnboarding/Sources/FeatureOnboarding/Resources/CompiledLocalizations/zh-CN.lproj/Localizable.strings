@@ -363,7 +363,7 @@
 	<key>onboarding.stage.verifying</key>
 	<string>正在验证节点</string>
 	<key>onboarding.terms.accept</key>
-	<string>我同意《使用条款》与《社区安全准则》，并遵守对滥用及违法内容零容忍的规定。</string>
+	<string>我同意《使用条款》与《社区安全准则》（对滥用及违法内容零容忍），已知悉《隐私政策》，并确认自己符合最低使用年龄要求（欧洲经济区年满 16 周岁，其他地区年满 13 周岁）。</string>
 	<key>onboarding.terms.link</key>
 	<string>使用条款</string>
 	<key>onboarding.unlock.action</key>

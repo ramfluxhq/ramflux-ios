@@ -134,10 +134,18 @@
 	<string>Solicitar aprobación: %@</string>
 	<key>settings.about.exportDiagnostics</key>
 	<string>Exportar diagnósticos depurados</string>
+	<key>settings.about.legal</key>
+	<string>Legal y soporte</string>
 	<key>settings.about.license</key>
 	<string>AGPL-3.0-or-later con excepción de App Store</string>
 	<key>settings.about.notificationPrivacy</key>
 	<string>Las notificaciones contienen solo una alerta genérica. No se envía ninguna vista previa del mensaje por push.</string>
+	<key>settings.about.privacyPolicy</key>
+	<string>Política de privacidad</string>
+	<key>settings.about.support</key>
+	<string>Soporte</string>
+	<key>settings.about.termsOfUse</key>
+	<string>Términos de uso</string>
 	<key>settings.about.title</key>
 	<string>Acerca de y diagnósticos</string>
 	<key>settings.account.changeCode</key>

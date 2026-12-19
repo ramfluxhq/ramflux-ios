@@ -363,7 +363,7 @@
 	<key>onboarding.stage.verifying</key>
 	<string>Verifying the node</string>
 	<key>onboarding.terms.accept</key>
-	<string>I agree to the Terms of Use and Community Safety guidelines, including zero tolerance for abusive or illegal content.</string>
+	<string>I agree to the Terms of Use and Community Safety guidelines (zero tolerance for abusive or illegal content), acknowledge the Privacy Policy, and confirm I meet the minimum age requirement (16+ in the EEA, 13+ elsewhere).</string>
 	<key>onboarding.terms.link</key>
 	<string>Terms of Use</string>
 	<key>onboarding.unlock.action</key>

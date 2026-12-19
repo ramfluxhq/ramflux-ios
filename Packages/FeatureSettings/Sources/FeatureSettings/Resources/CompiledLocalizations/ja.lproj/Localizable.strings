@@ -134,10 +134,18 @@
 	<string>リクエストの承認: %@</string>
 	<key>settings.about.exportDiagnostics</key>
 	<string>匿名化した診断情報を書き出す</string>
+	<key>settings.about.legal</key>
+	<string>法的情報とサポート</string>
 	<key>settings.about.license</key>
 	<string>AGPL-3.0-or-later（App Store 例外付き）</string>
 	<key>settings.about.notificationPrivacy</key>
 	<string>通知には汎用のお知らせのみが含まれます。プッシュ通知でメッセージのプレビューが送信されることはありません。</string>
+	<key>settings.about.privacyPolicy</key>
+	<string>プライバシーポリシー</string>
+	<key>settings.about.support</key>
+	<string>サポート</string>
+	<key>settings.about.termsOfUse</key>
+	<string>利用規約</string>
 	<key>settings.about.title</key>
 	<string>情報と診断</string>
 	<key>settings.account.changeCode</key>

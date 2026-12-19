@@ -134,10 +134,18 @@
 	<string>요청 승인: %@</string>
 	<key>settings.about.exportDiagnostics</key>
 	<string>정리된 진단 정보 내보내기</string>
+	<key>settings.about.legal</key>
+	<string>법적 고지 및 지원</string>
 	<key>settings.about.license</key>
 	<string>AGPL-3.0-or-later (App Store 예외 적용)</string>
 	<key>settings.about.notificationPrivacy</key>
 	<string>알림에는 일반 경고만 포함됩니다. 푸시로 메시지 미리보기는 전송되지 않습니다.</string>
+	<key>settings.about.privacyPolicy</key>
+	<string>개인정보 처리방침</string>
+	<key>settings.about.support</key>
+	<string>지원</string>
+	<key>settings.about.termsOfUse</key>
+	<string>이용약관</string>
 	<key>settings.about.title</key>
 	<string>정보 및 진단</string>
 	<key>settings.account.changeCode</key>

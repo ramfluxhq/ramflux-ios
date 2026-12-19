@@ -710,7 +710,13 @@ public struct OnboardingScreen: View {
                     KitButton(copy("onboarding.biometric.useCode"), action: { onAction(.chooseManualAccountCode(true)) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-use-manual-code")
                 }
             }
-        case .recover: if state.metadata == nil { KitButton(copy("onboarding.continue"), action: { onAction(.beginRecovery) }, enabled: !state.busy, tag: "onboarding-recover-continue") }
+        case .recover:
+            VStack(spacing: KitMetrics.headerGap) {
+                if state.metadata == nil {
+                    KitButton(copy("onboarding.continue"), action: { onAction(.beginRecovery) }, enabled: !state.busy, tag: "onboarding-recover-continue")
+                }
+                legalLinksRow
+            }
         case .complete: primary(copy("onboarding.complete.continue"), .done)
         case .link: linkFooter
         case .deleteWithRecovery:
@@ -1168,27 +1174,30 @@ public struct OnboardingScreen: View {
     }
 
     @ViewBuilder private var linkFooter: some View {
-        switch state.link.step {
-        case .enterInvitation:
-            let ready = !state.busy
-                && !state.link.invitationCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                && !state.link.deviceName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            KitButton(copy("onboarding.continue"), action: { onAction(.linkContinueInvitation) }, enabled: ready, tag: "onboarding-link-continue")
-        case .setAccountCode:
-            KitButton(copy("onboarding.link.restart"), action: { onAction(.linkRestart) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-restart")
-        case .joining:
-            EmptyView()
-        case .compare:
-            VStack(spacing: KitMetrics.headerGap) {
-                KitButton(copy("onboarding.link.compare.match"), action: { onAction(.linkSymbolsMatch(true)) }, enabled: !state.busy, loading: state.busy, tag: "onboarding-link-match")
-                KitButton(copy("onboarding.link.compare.mismatch"), action: { onAction(.linkSymbolsMatch(false)) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-mismatch")
+        VStack(spacing: KitMetrics.headerGap) {
+            switch state.link.step {
+            case .enterInvitation:
+                let ready = !state.busy
+                    && !state.link.invitationCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && !state.link.deviceName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                KitButton(copy("onboarding.continue"), action: { onAction(.linkContinueInvitation) }, enabled: ready, tag: "onboarding-link-continue")
+            case .setAccountCode:
+                KitButton(copy("onboarding.link.restart"), action: { onAction(.linkRestart) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-restart")
+            case .joining:
+                EmptyView()
+            case .compare:
+                VStack(spacing: KitMetrics.headerGap) {
+                    KitButton(copy("onboarding.link.compare.match"), action: { onAction(.linkSymbolsMatch(true)) }, enabled: !state.busy, loading: state.busy, tag: "onboarding-link-match")
+                    KitButton(copy("onboarding.link.compare.mismatch"), action: { onAction(.linkSymbolsMatch(false)) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-mismatch")
+                }
+            case .waiting(let progress):
+                if !progress.isFinalizing {
+                    KitButton(copy("onboarding.link.cancel"), action: { onAction(.linkCancel) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-cancel")
+                }
+            case .failed:
+                KitButton(copy("onboarding.link.tryAgain"), action: { onAction(.linkRestart) }, enabled: !state.busy, tag: "onboarding-link-retry")
             }
-        case .waiting(let progress):
-            if !progress.isFinalizing {
-                KitButton(copy("onboarding.link.cancel"), action: { onAction(.linkCancel) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-link-cancel")
-            }
-        case .failed:
-            KitButton(copy("onboarding.link.tryAgain"), action: { onAction(.linkRestart) }, enabled: !state.busy, tag: "onboarding-link-retry")
+            legalLinksRow
         }
     }
 

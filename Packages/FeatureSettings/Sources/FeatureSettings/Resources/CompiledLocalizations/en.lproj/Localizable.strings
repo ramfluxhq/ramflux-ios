@@ -134,10 +134,18 @@
 	<string>Request approval: %@</string>
 	<key>settings.about.exportDiagnostics</key>
 	<string>Export sanitized diagnostics</string>
+	<key>settings.about.legal</key>
+	<string>Legal and support</string>
 	<key>settings.about.license</key>
 	<string>AGPL-3.0-or-later with App Store Exception</string>
 	<key>settings.about.notificationPrivacy</key>
 	<string>Notifications contain a generic alert. No message preview is sent through push.</string>
+	<key>settings.about.privacyPolicy</key>
+	<string>Privacy Policy</string>
+	<key>settings.about.support</key>
+	<string>Support</string>
+	<key>settings.about.termsOfUse</key>
+	<string>Terms of Use</string>
 	<key>settings.about.title</key>
 	<string>About and diagnostics</string>
 	<key>settings.account.changeCode</key>
