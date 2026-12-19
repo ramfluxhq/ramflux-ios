@@ -394,8 +394,8 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
         #expect(model.state.failure == .nodeRequired); #expect(model.state.completedAccount == nil)
     }
     @Test func everyScreenHasStableIdentityAndSecretActionsAreRedacted() {
-        #expect(OnboardingPreviews.states.count == 25)
-        #expect(Set(OnboardingPreviews.states.map(\.stage.board)).count == 25)
+        #expect(OnboardingPreviews.states.count == OnboardingStage.allCases.count)
+        #expect(Set(OnboardingPreviews.states.map(\.stage.board)).count == OnboardingStage.allCases.count)
         #expect(String(describing: OnboardingAction.submit(SensitiveSubmission(values: ["phrase":"private"]))) == "submit")
         #expect(String(describing: OnboardingAction.linkInvitationChanged("ramflux-pair-v2:secret")) == "linkInvitationChanged")
     }

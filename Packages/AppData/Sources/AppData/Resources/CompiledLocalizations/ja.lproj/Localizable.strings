@@ -288,6 +288,14 @@
 	<string>復旧フレーズがこのアカウントと一致しません。</string>
 	<key>recovery.failure.title</key>
 	<string>このアカウントを復旧</string>
+	<key>refusal.account_delete_mobile_primary_required</key>
+	<string>アカウントの完全削除はモバイル端末からのみ実行できます。</string>
+	<key>refusal.account_delete_mobile_primary_required.title</key>
+	<string>モバイル端末が必要です</string>
+	<key>refusal.account_deleted</key>
+	<string>このアカウントはすでに完全に削除されています。</string>
+	<key>refusal.account_deleted.title</key>
+	<string>アカウントは削除されました</string>
 	<key>refusal.already_contact</key>
 	<string>このアカウントはすでに連絡先に登録されています。カードは適用されませんでした。</string>
 	<key>refusal.already_contact.title</key>
@@ -296,6 +304,10 @@
 	<string>有効なカードが多すぎます。しばらくしてからもう一度お試しください。</string>
 	<key>refusal.card_limit_exceeded.title</key>
 	<string>カード</string>
+	<key>refusal.confirmation_required</key>
+	<string>アカウントの確認情報が一致しませんでした。もう一度お試しください。</string>
+	<key>refusal.confirmation_required.title</key>
+	<string>確認が必要です</string>
 	<key>refusal.crypto_failure</key>
 	<string>このメッセージを保護できませんでした。</string>
 	<key>refusal.crypto_failure.title</key>
@@ -308,6 +320,10 @@
 	<string>消えるメッセージはここでは利用できません。</string>
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>利用できません</string>
+	<key>refusal.home_node_unreachable</key>
+	<string>ホームノードに接続できませんでした。端末内のアカウントデータは保持されています。接続を確認してもう一度お試しください。</string>
+	<key>refusal.home_node_unreachable.title</key>
+	<string>ホームノードに接続できません</string>
 	<key>refusal.home_unpinned</key>
 	<string>この連絡先のホームノードがまだ固定されていません。先に相手の連絡先カードを追加してから、もう一度送信してください。</string>
 	<key>refusal.home_unpinned.title</key>
@@ -328,6 +344,10 @@
 	<string>そのメッセージを読み取れませんでした。</string>
 	<key>refusal.invalid_json.title</key>
 	<string>メッセージを読み取れません</string>
+	<key>refusal.invalid_recovery_phrase</key>
+	<string>24語すべてのリカバリーフレーズをスペース区切りで入力し、もう一度お試しください。</string>
+	<key>refusal.invalid_recovery_phrase.title</key>
+	<string>無効なリカバリーフレーズ</string>
 	<key>refusal.not_authorized</key>
 	<string>そのメッセージは変更できません。</string>
 	<key>refusal.not_authorized.title</key>
@@ -344,6 +364,14 @@
 	<string>続行するには、相手側のアプリを新しいバージョンにする必要があります。</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>アップデートが必要です</string>
+	<key>refusal.primary_device_cannot_unlink_self</key>
+	<string>この端末はメインのモバイル端末のためリンク解除できません。アカウントを削除するか、先にメイン端末の権限を移行してください。</string>
+	<key>refusal.primary_device_cannot_unlink_self.title</key>
+	<string>メイン端末はリンク解除できません</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required</key>
+	<string>メインのスマートフォンから削除するか、24語のリカバリーフレーズで所有者確認を行ってください。</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required.title</key>
+	<string>24語のリカバリーフレーズが必要です</string>
 	<key>refusal.prx_field_invalid</key>
 	<string>PRX が値の 1 つを拒否しました。</string>
 	<key>refusal.prx_field_invalid_avatar</key>
@@ -358,6 +386,10 @@
 	<string>試行回数が多すぎます。しばらく待ってからもう一度お試しください。</string>
 	<key>refusal.rate_limited.title</key>
 	<string>試行回数が多すぎます</string>
+	<key>refusal.recovery_anchor_not_found</key>
+	<string>選択したホームノードにこのリカバリーフレーズと一致するアカウントが見つかりませんでした。ノードと24語を確認してください。</string>
+	<key>refusal.recovery_anchor_not_found.title</key>
+	<string>アカウントが見つかりません</string>
 	<key>refusal.resync_required</key>
 	<string>このチャットを再度同期する必要があります。</string>
 	<key>refusal.resync_required.title</key>
@@ -368,6 +400,10 @@
 	<string>リセットが必要です</string>
 	<key>refusal.sdkReason</key>
 	<string>問題が発生しました。もう一度お試しください。変更は行われていません。</string>
+	<key>refusal.stale_authority_epoch</key>
+	<string>別の端末でこのアカウントが復元されたため、この端末ではアカウントコードで削除できません。代わりに24語のリカバリーフレーズを使用してください。</string>
+	<key>refusal.stale_authority_epoch.title</key>
+	<string>端末の権限が古くなっています</string>
 	<key>refusal.storage_capacity</key>
 	<string>保存するための空き容量が足りません。</string>
 	<key>refusal.storage_capacity.title</key>

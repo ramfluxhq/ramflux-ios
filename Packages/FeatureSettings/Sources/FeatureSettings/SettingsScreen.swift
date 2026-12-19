@@ -89,6 +89,8 @@ public struct SettingsScreen: View {
         case .signOut: copy("settings.account.signOut.confirm.title")
         case .recoverNetworking: copy("settings.networkingRecovery.confirm.title")
         case .removeLocal: copy("settings.account.removeLocal.title")
+        case .deleteAccount: copy("settings.account.delete.title")
+        case .unlinkSelf: copy("settings.account.unlinkSelf.title")
         }
     }
     private func dismissModal(_ modal: SettingsModal) {
@@ -96,6 +98,8 @@ public struct SettingsScreen: View {
         case .appLockCode: onAction(.cancelAccountCode)
         case .changeCode: onAction(.cancelChangeCode)
         case .claimUsername: onAction(.cancelClaimUsername)
+        case .deleteAccount: onAction(.cancelDeleteAccount)
+        case .unlinkSelf: onAction(.cancelUnlinkSelf)
         case .revoke, .signOut, .recoverNetworking, .removeLocal: onAction(.dismissModal)
         }
     }
@@ -132,6 +136,8 @@ public struct SettingsScreen: View {
         if state.changingCode { return .changeCode }
         if state.confirmingSignOut { return .signOut }
         if state.confirmingNetworkingRecovery { return .recoverNetworking }
+        if state.deleteAccount != nil, let account = state.snapshot.accountID { return .deleteAccount(account) }
+        if state.confirmingUnlinkSelf, let account = state.snapshot.accountID { return .unlinkSelf(account) }
         if state.confirmingRemoval, let account = state.snapshot.accountID { return .removeLocal(account) }
         if state.claim != nil { return .claimUsername }
         return nil
@@ -373,10 +379,29 @@ public struct SettingsScreen: View {
                     KitRow(copy("settings.privacy.title"), action: { onAction(.open(.privacy)) }, icon: "shield", value: copy("settings.index.privacy.detail"), tag: "settings-privacy"),
                     KitRow(copy("settings.details.title"), action: { onAction(.open(.accountDetails)) }, icon: "info", tag: "settings-account-details"),
                 ])
-                group(copy("settings.account.thisPhone"), [
-                    KitRow(copy("settings.account.signOut"), action: { onAction(.requestSignOut) }, icon: "user-lock", value: copy("settings.account.signOut.detail"), trailing: .none, enabled: !state.busy && !state.unknownMutation, tag: "settings-sign-out"),
-                    KitRow(copy("settings.account.removeLocal"), action: { onAction(.requestRemoveLocal) }, icon: "trash-2", value: copy("settings.account.removeLocal.detail"), trailing: .none, enabled: !state.busy && !state.unknownMutation, tag: "settings-remove-local"),
-                ])
+                group(copy("settings.account.thisPhone"), {
+                    var rows: [KitRow] = [
+                        KitRow(copy("settings.account.signOut"), action: { onAction(.requestSignOut) }, icon: "user-lock", value: copy("settings.account.signOut.detail"), trailing: .none, enabled: !state.busy && !state.unknownMutation, tag: "settings-sign-out"),
+                        KitRow(copy("settings.account.removeLocal"), action: { onAction(.requestRemoveLocal) }, icon: "trash-2", value: copy("settings.account.removeLocal.detail"), trailing: .none, enabled: !state.busy && !state.unknownMutation, tag: "settings-remove-local"),
+                    ]
+                    if !state.snapshot.localDeviceIsPrimary {
+                        rows.append(
+                            KitRow(copy("settings.account.unlinkSelf"), action: { onAction(.requestUnlinkSelf) }, icon: "unlink", value: copy("settings.account.unlinkSelf.detail"), trailing: .none, enabled: !state.busy && !state.unknownMutation, tag: "settings-unlink-self")
+                        )
+                    }
+                    rows.append(
+                        KitRow(
+                            copy("settings.account.delete"),
+                            action: { onAction(.requestDeleteAccount) },
+                            icon: "user-x",
+                            value: state.snapshot.canDeleteAccount ? copy("settings.account.delete.detail") : copy("settings.account.delete.unavailableDetail"),
+                            trailing: .none,
+                            enabled: state.snapshot.canDeleteAccount && !state.busy && !state.unknownMutation,
+                            tag: "settings-delete-account"
+                        )
+                    )
+                    return rows
+                }())
                 if state.codeChanged { KitTipBar(copy("settings.account.changeCode.done"), icon: "circle-check", tag: "settings-code-changed") }
             } else { KitButton(copy("settings.account.openOrCreate"), action: { onAction(.open(.onboarding)) }) }
             let retentionValues: [Int64] = [3600, 86400, 604800]
@@ -656,6 +681,122 @@ public struct SettingsScreen: View {
                 .accessibilityIdentifier("settings-remove-ack")
             }
             RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.account.removeLocal.summary", [.untrusted(record.title(locale: locale))], locale: locale), confirmLabel: copy("settings.account.removeLocal.confirm"), enabled: state.removalAcknowledged && !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, destructive: true, confirm: { onAction(.confirmRemoveLocal) }, cancel: { onAction(.dismissModal) }).id(account)
+        case .deleteAccount(let account):
+            if let deleteState = state.deleteAccount {
+                let displayName = (state.account?.displayName.isEmpty == false ? state.account?.displayName : nil) ?? state.snapshot.displayName ?? ""
+                let record = AccountRecord(id: account, displayName: displayName, isLocked: state.account?.isLocked ?? false)
+                KitSectionCard {
+                    VStack(alignment: .leading, spacing: theme.gap) {
+                        KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-delete-account-row")
+                        Text(copy("settings.account.delete.facts.heading")).rfFont(.body, weight: .semibold).foregroundStyle(theme.danger)
+                        VStack(alignment: .leading, spacing: theme.gap / 2) {
+                            Text(copy("settings.account.delete.facts.permanent")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                            Text(copy("settings.account.delete.facts.username")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                            Text(copy("settings.account.delete.facts.agents")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                            Text(copy("settings.account.delete.facts.devices")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                            Text(copy("settings.account.delete.facts.local")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                        }
+                    }
+                    .padding(theme.gap)
+                }
+                if deleteState.flow == .primaryReauth {
+                    if deleteState.askingAccountCode {
+                        KitSectionCard {
+                            VStack(alignment: .leading, spacing: theme.gap) {
+                                Text(copy("settings.account.delete.code.prompt")).foregroundStyle(theme.secondary)
+                                #if os(iOS)
+                                RFSecureEntryForm(
+                                    fields: [RFSecureEntryField(id: "passphrase", label: copy("settings.appLock.code.field"), kind: .accountCode)],
+                                    submitLabel: copy("settings.account.delete.confirm"),
+                                    enabled: deleteState.askingAccountCode
+                                ) {
+                                    onAction(.submitDeleteAccountCode(SensitiveSubmission(values: $0, accountCode: .existing)))
+                                }
+                                #endif
+                            }
+                            .padding(theme.gap)
+                        }
+                        KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelDeleteAccount) }, kind: .secondary, enabled: true, tag: "settings-delete-account-cancel")
+                    } else {
+                        // Single-tap destructive Delete Account with Cancel equal or first (no hold-to-confirm, no countdown).
+                        KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelDeleteAccount) }, kind: .secondary, enabled: !state.busy, tag: "settings-delete-account-cancel")
+                        KitButton(
+                            copy("settings.account.delete.confirm"),
+                            action: { onAction(.confirmDeleteAccountPrimary(biometricPrompt: copy("settings.account.delete.biometricPrompt"))) },
+                            kind: .destructive,
+                            enabled: !state.busy && !state.unknownMutation,
+                            loading: state.busy,
+                            tag: "settings-delete-account-confirm"
+                        )
+                    }
+                    KitButton(
+                        copy("settings.account.delete.useRecoveryPhrase"),
+                        action: { onAction(.switchDeleteAuthFlow(.recoveryPhrase)) },
+                        kind: deleteState.recommendRecoveryPhraseFallback ? .secondary : .text,
+                        enabled: !state.busy || deleteState.askingAccountCode,
+                        tag: "settings-delete-account-use-phrase"
+                    )
+                } else {
+                    if !state.snapshot.localDeviceIsPrimary {
+                        KitTipBar(copy("settings.account.delete.secondaryNotice"), icon: "info", tag: "settings-delete-secondary-notice")
+                    }
+                    KitSectionCard {
+                        VStack(alignment: .leading, spacing: theme.gap) {
+                            Text(copy("settings.account.delete.phrase.heading")).rfFont(.body, weight: .semibold)
+                            Text(copy("settings.account.delete.phrase.note")).foregroundStyle(theme.secondary)
+                            #if os(iOS)
+                            RFSecureEntryForm(
+                                fields: [RFSecureEntryField(id: "phrase", label: copy("settings.account.delete.phrase.field"))],
+                                submitLabel: copy("settings.account.delete.confirm"),
+                                enabled: !state.busy
+                            ) {
+                                onAction(.submitDeleteAccountPhrase(SensitiveSubmission(values: $0)))
+                            }
+                            #endif
+                        }
+                        .padding(theme.gap)
+                    }
+                    KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelDeleteAccount) }, kind: .secondary, enabled: !state.busy, tag: "settings-delete-account-cancel")
+                    if state.snapshot.accountDeleteMode == .primaryReauth {
+                        KitButton(
+                            copy("settings.account.delete.useAccountCode"),
+                            action: { onAction(.switchDeleteAuthFlow(.primaryReauth)) },
+                            kind: .text,
+                            enabled: !state.busy,
+                            tag: "settings-delete-account-use-code"
+                        )
+                    }
+                }
+            }
+        case .unlinkSelf(let account):
+            let displayName = (state.account?.displayName.isEmpty == false ? state.account?.displayName : nil) ?? state.snapshot.displayName ?? ""
+            let record = AccountRecord(id: account, displayName: displayName, isLocked: state.account?.isLocked ?? false)
+            KitSectionCard {
+                VStack(alignment: .leading, spacing: theme.gap) {
+                    KitAccountRow(name: record.title(locale: locale), initial: record.initial(locale: locale), shortID: record.shortID, tag: "settings-unlink-self-row")
+                    Text(copy("settings.account.unlinkSelf.fact")).foregroundStyle(theme.secondary)
+                }
+                .padding(theme.gap)
+            }
+            KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelUnlinkSelf) }, kind: .secondary, enabled: !state.busy, tag: "settings-unlink-self-cancel")
+            KitButton(
+                copy("settings.account.unlinkSelf.confirm"),
+                action: { onAction(.confirmUnlinkSelf(allowOfflineForceLocal: false)) },
+                kind: .destructive,
+                enabled: !state.busy && !state.unknownMutation,
+                loading: state.busy,
+                tag: "settings-unlink-self-confirm"
+            )
+            if state.unlinkSelfOfflineForceOffered {
+                KitTipBar(copy("settings.account.unlinkSelf.offlineNotice"), icon: "triangle-alert", tag: "settings-unlink-self-offline-notice")
+                KitButton(
+                    copy("settings.account.unlinkSelf.forceLocal"),
+                    action: { onAction(.confirmUnlinkSelf(allowOfflineForceLocal: true)) },
+                    kind: .destructive,
+                    enabled: !state.busy,
+                    tag: "settings-unlink-self-force-local"
+                )
+            }
         }
     }
     private func copy(_ key: String) -> String { FeatureSettingsStrings.text(key, locale: locale) }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Ramflux usa la cámara solo durante videollamadas 1:1, al tomar una foto o al escanear un código QR.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Ramflux usa Face ID para desbloquear tu cuenta y guardar tu frase de recuperación.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ramflux usa el micrófono solo durante llamadas de voz y videollamadas 1:1.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Ramflux puede añadir las imágenes que elijas a Fotos sin ver tu fototeca.</string>
+</dict>
+</plist>

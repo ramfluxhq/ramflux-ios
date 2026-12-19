@@ -135,7 +135,7 @@
 	<key>settings.about.exportDiagnostics</key>
 	<string>정리된 진단 정보 내보내기</string>
 	<key>settings.about.license</key>
-	<string>AGPL-3.0-or-later with App Store Exception</string>
+	<string>AGPL-3.0-or-later (App Store 예외 적용)</string>
 	<key>settings.about.notificationPrivacy</key>
 	<string>알림에는 일반 경고만 포함됩니다. 푸시로 메시지 미리보기는 전송되지 않습니다.</string>
 	<key>settings.about.title</key>
@@ -156,6 +156,44 @@
 	<string>새 계정 코드</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>새 계정 코드 다시 입력</string>
+	<key>settings.account.delete</key>
+	<string>계정 삭제</string>
+	<key>settings.account.delete.biometricPrompt</key>
+	<string>이 Ramflux 계정을 영구 삭제하려면 본인 확인이 필요합니다.</string>
+	<key>settings.account.delete.code.prompt</key>
+	<string>영구 삭제를 확인하려면 6자리 계정 코드를 입력하세요.</string>
+	<key>settings.account.delete.confirm</key>
+	<string>계정 삭제</string>
+	<key>settings.account.delete.detail</key>
+	<string>계정을 영구 삭제하고 사용자 이름을 해제하며 모든 데이터를 지웁니다</string>
+	<key>settings.account.delete.facts.agents</key>
+	<string>• 이 계정이 소유한 모든 에이전트가 종료됩니다.</string>
+	<key>settings.account.delete.facts.devices</key>
+	<string>• 연결된 모든 기기의 연결이 해제됩니다.</string>
+	<key>settings.account.delete.facts.heading</key>
+	<string>이 작업은 되돌릴 수 없습니다:</string>
+	<key>settings.account.delete.facts.local</key>
+	<string>• 이 휴대폰의 로컬 키와 메시지 기록이 모두 삭제됩니다.</string>
+	<key>settings.account.delete.facts.permanent</key>
+	<string>• 계정이 홈 노드에서 영구적으로 삭제됩니다.</string>
+	<key>settings.account.delete.facts.username</key>
+	<string>• 사용자 이름이 해제되며 재사용 전 30일간 보류됩니다.</string>
+	<key>settings.account.delete.phrase.field</key>
+	<string>24단어 복구 문구</string>
+	<key>settings.account.delete.phrase.heading</key>
+	<string>24단어 복구 문구로 확인</string>
+	<key>settings.account.delete.phrase.note</key>
+	<string>24개 단어를 공백으로 구분해 모두 입력하세요. 문구는 기기에서 확인되며 저장되지 않습니다.</string>
+	<key>settings.account.delete.secondaryNotice</key>
+	<string>기본 휴대폰에서 삭제하거나 24단어 복구 문구로 소유권을 확인하세요.</string>
+	<key>settings.account.delete.title</key>
+	<string>계정 삭제</string>
+	<key>settings.account.delete.unavailableDetail</key>
+	<string>이 기기에서는 이 계정을 삭제할 수 없습니다</string>
+	<key>settings.account.delete.useAccountCode</key>
+	<string>대신 Face ID 또는 계정 코드 사용</string>
+	<key>settings.account.delete.useRecoveryPhrase</key>
+	<string>계정 코드를 확인할 수 없나요? 24단어 복구 문구 사용</string>
 	<key>settings.account.myCard</key>
 	<string>내 연락처 카드</string>
 	<key>settings.account.myCard.detail</key>
@@ -200,6 +238,20 @@
 	<string>이 기기</string>
 	<key>settings.account.title</key>
 	<string>계정 및 보안</string>
+	<key>settings.account.unlinkSelf</key>
+	<string>이 기기 연결 해제</string>
+	<key>settings.account.unlinkSelf.confirm</key>
+	<string>이 기기 연결 해제</string>
+	<key>settings.account.unlinkSelf.detail</key>
+	<string>이 보조 휴대폰의 연결을 해제하고 로컬 사본을 지웁니다</string>
+	<key>settings.account.unlinkSelf.fact</key>
+	<string>이 휴대폰은 계정의 연결된 기기에서 제거되고 로컬 데이터가 삭제됩니다. 계정과 기본 휴대폰은 계속 유지됩니다.</string>
+	<key>settings.account.unlinkSelf.forceLocal</key>
+	<string>로컬에서 강제 제거</string>
+	<key>settings.account.unlinkSelf.offlineNotice</key>
+	<string>홈 노드에 연결할 수 없습니다. 온라인 상태에서 다시 시도하거나 지금 이 기기에서만 제거한 뒤 나중에 기본 휴대폰에서 해지할 수 있습니다.</string>
+	<key>settings.account.unlinkSelf.title</key>
+	<string>이 기기 연결 해제</string>
 	<key>settings.appLock.biometric</key>
 	<string>Face ID로 잠금 해제</string>
 	<key>settings.appLock.biometric.detail</key>

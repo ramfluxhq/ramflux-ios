@@ -174,6 +174,17 @@ public final class SensitiveSubmission: Sendable, Equatable, CustomStringConvert
         guard case .text(let secret)? = code, let copy = try? secret.consume({ try SecretBytes(copying: $0) }) else { return nil }
         return copy
     }
+    /// The 24-word recovery phrase this submission carries, handed over once as its own copy.
+    /// Other fields are erased immediately. Nil when absent or already taken.
+    public func takeRecoveryPhrase() -> SecretBytes? {
+        guard var fields = take() else { return nil }
+        let phrase = fields.removeValue(forKey: "phrase")
+        for field in fields.values {
+            switch field { case .text(let secret), .rawJSON(let secret): secret.erase(); case .words(let words): words.forEach { $0.erase() } }
+        }
+        guard case .text(let secret)? = phrase, let copy = try? secret.consume({ try SecretBytes(copying: $0) }) else { return nil }
+        return copy
+    }
     public func erase() { buffers.forEach { $0.erase() }; used.withLock { $0 = true } }
     deinit { buffers.forEach { $0.erase() } }
 }

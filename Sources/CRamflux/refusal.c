@@ -93,7 +93,13 @@ static const char *allow_reason(struct span value) {
         "card_limit_exceeded", "app_locked", "reauth_required", "CustodyConfirmationFailed", "CustodySetupInvalid", "CustodyExpired",
         "CustodyConfirmRejected", "operation_id",
         // The task refusals a card approval answers (`task.resolve`, `grant.approve|deny` are sealed on the C ABI).
-        "stale_revision", "decision_consumed", "decision_mismatch", "terminal", "not_found"};
+        "stale_revision", "decision_consumed", "decision_mismatch", "terminal", "not_found",
+        // Mobile-only account deletion & secondary self-unlink refusals.
+        "mobile_client_required", "account_delete_mobile_primary_required", "primary_device_cannot_unlink_self",
+        "primary_mobile_or_recovery_phrase_required", "confirmation_required", "invalid_recovery_phrase",
+        "recovery_anchor_not_found", "stale_authority_epoch", "home_node_unreachable", "account_deleted",
+        "account_busy", "credential_unavailable", "node_key_changed", "rate_limited",
+        "agent_account_requires_owner", "invalid_argument"};
     for (size_t i = 0; i < sizeof(allowed) / sizeof(allowed[0]); ++i) if (equal(value, allowed[i])) return allowed[i];
     return allow_pairing(value);
 }

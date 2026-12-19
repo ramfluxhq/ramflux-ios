@@ -28,7 +28,7 @@ final class AccountNameMemory: @unchecked Sendable {
         let ids = Set(rows.map(\.id))
         names = names.filter { ids.contains($0.key) }
         return rows.map { row in
-            row.displayName.isEmpty ? AccountRecord(id: row.id, displayName: names[row.id] ?? "", isLocked: row.isLocked, networking: row.networking) : row
+            row.displayName.isEmpty ? row.updating(displayName: names[row.id] ?? "") : row
         }
     }
 }

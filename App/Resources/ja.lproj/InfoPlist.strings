@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Ramflux は1対1のビデオ通話、写真撮影、QRコードのスキャン時のみカメラを使用します。</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Ramflux はアカウントのロック解除とリカバリーフレーズの保存に Face ID を使用します。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ramflux は1対1の音声通話およびビデオ通話中のみマイクを使用します。</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Ramflux は写真ライブラリを閲覧せずに、選択した画像のみを写真に追加できます。</string>
+</dict>
+</plist>

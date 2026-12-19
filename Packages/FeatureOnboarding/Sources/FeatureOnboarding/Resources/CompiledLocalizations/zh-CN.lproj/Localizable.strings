@@ -174,6 +174,22 @@
 	<string>创建账户</string>
 	<key>onboarding.create.title</key>
 	<string>创建账户</string>
+	<key>onboarding.deleteRecovery.body</key>
+	<string>此操作将从所选主节点永久删除你的账号、释放用户名进入 30 天保留期、停用所属智能体并断开所有已关联设备，且不可撤销。</string>
+	<key>onboarding.deleteRecovery.confirm</key>
+	<string>删除账号</string>
+	<key>onboarding.deleteRecovery.done</key>
+	<string>完成</string>
+	<key>onboarding.deleteRecovery.doneBody</key>
+	<string>你的账号已从主节点永久删除，用户名已进入释放流程，已关联设备也将断开连接。</string>
+	<key>onboarding.deleteRecovery.doneTitle</key>
+	<string>账号已永久删除</string>
+	<key>onboarding.deleteRecovery.heading</key>
+	<string>永久删除账号</string>
+	<key>onboarding.deleteRecovery.phraseNote</key>
+	<string>请输入以空格分隔的 24 词恢复短语以确认永久删除。</string>
+	<key>onboarding.deleteRecovery.title</key>
+	<string>删除账号</string>
 	<key>onboarding.link.accountCode.instructions</key>
 	<string>请设置六位账户码，用于保护此手机上的账户。</string>
 	<key>onboarding.link.cancel</key>
@@ -270,6 +286,8 @@
 	<string>请确认周围无人注视你的屏幕。</string>
 	<key>onboarding.phrase.writtenDown</key>
 	<string>我已抄写备份</string>
+	<key>onboarding.privacy.link</key>
+	<string>隐私政策</string>
 	<key>onboarding.recover.accountID</key>
 	<string>现有本地账户 ID</string>
 	<key>onboarding.recover.action</key>
@@ -344,8 +362,14 @@
 	<string>节点验证失败</string>
 	<key>onboarding.stage.verifying</key>
 	<string>正在验证节点</string>
+	<key>onboarding.terms.accept</key>
+	<string>我同意《使用条款》与《社区安全准则》，并遵守对滥用及违法内容零容忍的规定。</string>
+	<key>onboarding.terms.link</key>
+	<string>使用条款</string>
 	<key>onboarding.unlock.action</key>
 	<string>解锁</string>
+	<key>onboarding.welcome.deleteWithRecovery</key>
+	<string>主手机丢失？使用恢复短语删除账号</string>
 	<key>onboarding.welcome.headline.first</key>
 	<string>让聊天与协作</string>
 	<key>onboarding.welcome.headline.second</key>

@@ -91,17 +91,21 @@ public struct OnboardingScreen: View {
         }
     }
 
-    /// MOB-S18: the brand and the three account choices; restoring a backup stays one tap away.
+    /// MOB-S18: the brand and the three account choices; restoring a backup and recovery deletion stay one tap away.
     private var welcome: some View {
         start(top: OnboardingMetrics.welcomeTop, signature: 40, purpose: copy("onboarding.welcome.primaryDevice"), footerBottom: OnboardingMetrics.welcomeFooterBottom) {
             // Not on the board, which has no backup entry; kept in the board's empty middle so the choices stay in place.
-            KitButton(copy("onboarding.welcome.restoreBackup"), action: { onAction(.restoreBackup) }, kind: .text, size: .compact, enabled: !state.busy, tag: "s18-restore-backup")
+            VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                KitButton(copy("onboarding.welcome.restoreBackup"), action: { onAction(.restoreBackup) }, kind: .text, size: .compact, enabled: !state.busy, tag: "s18-restore-backup")
+                KitButton(copy("onboarding.welcome.deleteWithRecovery"), action: { onAction(.deleteAccountWithRecovery) }, kind: .text, size: .compact, enabled: !state.busy, tag: "s18-delete-recovery")
+            }
         } footer: {
             VStack(spacing: KitMetrics.headerGap) {
                 KitButton(copy("onboarding.create.title"), action: { onAction(.create) }, enabled: !state.busy, tag: "s18-create")
                 KitButton(copy("onboarding.link.title"), action: { onAction(.link) }, kind: .secondary, enabled: !state.busy, tag: "s18-link")
                 KitButton(copy("onboarding.s18.existing"), action: { onAction(.existingAccount) }, kind: .secondary, enabled: !state.busy, tag: "s18-existing")
                 KitButton(copy("onboarding.s18.recover"), action: { onAction(.recover) }, kind: .text, enabled: !state.busy, tag: "s18-recover")
+                legalLinksRow
             }
         }
     }
@@ -185,9 +189,9 @@ public struct OnboardingScreen: View {
         }
     }
 
-    /// MOB-N01: the display name, the selected node and the one-time phrase notice.
+    /// MOB-N01: the display name, the selected node, Terms & Community Safety acceptance, and the one-time phrase notice.
     private var createAccount: some View {
-        let ready = !state.busy && !state.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedNode?.canCreateAccount == true
+        let ready = !state.busy && state.termsAccepted && !state.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedNode?.canCreateAccount == true
         return page(title: copy("onboarding.n01.header"), heading: nil, contentTop: OnboardingMetrics.sectionGap, spacing: theme.gap, footerBottom: OnboardingMetrics.createFooterBottom) {
             KitTextField(
                 value: Binding(get: { state.name }, set: { onAction(.nameChanged($0)) }),
@@ -199,9 +203,56 @@ public struct OnboardingScreen: View {
             Text(copy("onboarding.n01.node")).rfFont(.size(theme.size_secondary), weight: .semibold).foregroundStyle(theme.secondary)
             nodeCard
             KitTipBar(copy("onboarding.n01.phrase"), icon: "pencil-line", tag: "n01-phrase")
+            card {
+                VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                    Button {
+                        if !state.busy { onAction(.setTermsAccepted(!state.termsAccepted)) }
+                    } label: {
+                        HStack(alignment: .top, spacing: theme.gap) {
+                            KitCheckbox(checked: state.termsAccepted, onChecked: { onAction(.setTermsAccepted($0)) }, enabled: !state.busy, label: copy("onboarding.terms.accept"))
+                            Text(copy("onboarding.terms.accept"))
+                                .rfFont(.size(theme.size_secondary))
+                                .foregroundStyle(theme.text)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(state.busy)
+                    .accessibilityIdentifier("n01-terms-accept")
+                    legalLinksRow
+                }
+                .padding(KitMetrics.gutter)
+            }
         } footer: {
             KitButton(copy("onboarding.n01.create"), action: { onAction(.beginCreation) }, enabled: ready, tag: "n01-create")
         }
+    }
+
+    private var legalLinksRow: some View {
+        HStack(spacing: theme.gap) {
+            if let termsURL = URL(string: "https://ramflux.org/terms.html") {
+                Link(destination: termsURL) {
+                    Text(copy("onboarding.terms.link"))
+                        .rfFont(.caption, weight: .medium)
+                        .foregroundStyle(theme.primary)
+                        .underline()
+                }
+                .accessibilityIdentifier("onboarding-terms-link")
+            }
+            if let privacyURL = URL(string: "https://ramflux.org/privacy.html") {
+                Link(destination: privacyURL) {
+                    Text(copy("onboarding.privacy.link"))
+                        .rfFont(.caption, weight: .medium)
+                        .foregroundStyle(theme.primary)
+                        .underline()
+                }
+                .accessibilityIdentifier("onboarding-privacy-link")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Frames
@@ -409,6 +460,84 @@ public struct OnboardingScreen: View {
         else { ProgressView().controlSize(.small) }
     }
     private var selectedNode: NodeRecord? { state.nodes.first { $0.id == state.selectedNodeID } }
+    private var recoveryDeleteNodeLabel: String? {
+        let targetID = state.recoveryDeleteNodeID ?? state.selectedNodeID
+        if let saved = state.nodes.first(where: { $0.id == targetID }) ?? state.nodes.first(where: \.isDefault) ?? state.nodes.first {
+            return saved.origin
+        }
+        return state.builtinNodes.first(where: { $0.id == targetID })?.address ?? state.builtinNodes.first?.address
+    }
+
+    /// Pre-auth `account.delete_with_recovery` step for users who lost their primary phone.
+    @ViewBuilder private var deleteWithRecoveryContent: some View {
+        if state.recoveryDeleteDone {
+            VStack(spacing: theme.gap) {
+                KitStatusHero(icon: "circle-check")
+                Text(copy("onboarding.deleteRecovery.doneTitle")).rfFont(.page, weight: .semibold)
+                Text(copy("onboarding.deleteRecovery.doneBody"))
+                    .rfFont(.size(theme.size_body))
+                    .foregroundStyle(theme.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, theme.gap)
+            .accessibilityIdentifier("onboarding-delete-recovery-completed")
+        } else {
+            card {
+                VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                    Text(copy("onboarding.deleteRecovery.heading")).rfFont(.body, weight: .semibold).foregroundStyle(theme.danger)
+                    Text(copy("onboarding.deleteRecovery.body"))
+                        .rfFont(.size(theme.size_secondary))
+                        .foregroundStyle(theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(KitMetrics.gutter)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if !state.nodes.isEmpty {
+                card {
+                    ForEach(state.nodes) { node in
+                        KitRow(
+                            RFUntrustedText.clean(node.origin),
+                            action: { onAction(.recoveryDeleteNodeSelected(node.id)) },
+                            icon: "server",
+                            trailing: (state.recoveryDeleteNodeID ?? state.selectedNodeID) == node.id ? .check : .none,
+                            enabled: !state.busy,
+                            tag: "onboarding-delete-recovery-node-" + node.id
+                        )
+                    }
+                }
+            } else if let origin = recoveryDeleteNodeLabel {
+                card {
+                    VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                        Text(copy("onboarding.n01.node")).rfFont(.size(theme.size_meta)).foregroundStyle(theme.secondary)
+                        Text(untrusted: origin).rfFont(.size(theme.size_mobile_body), weight: .semibold)
+                    }
+                    .padding(KitMetrics.gutter)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            card {
+                VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                    Text(copy("onboarding.deleteRecovery.phraseNote"))
+                        .rfFont(.size(theme.size_secondary))
+                        .foregroundStyle(theme.secondary)
+                    #if os(iOS)
+                    RFSecureEntryForm(
+                        fields: [RFSecureEntryField(id: "phrase", label: copy("onboarding.recover.phrase"))],
+                        submitLabel: copy("onboarding.deleteRecovery.confirm"),
+                        enabled: !state.busy
+                    ) {
+                        onAction(.submitRecoveryDelete(SensitiveSubmission(values: $0)))
+                    }
+                    #else
+                    Text(copy("common.secureInput.hostRequired"))
+                    #endif
+                }
+                .padding(KitMetrics.gutter)
+            }
+        }
+    }
     @ViewBuilder private var nodeCard: some View {
         if let node = selectedNode, node.canCreateAccount {
             HStack(spacing: KitMetrics.rowGap) {
@@ -531,6 +660,8 @@ public struct OnboardingScreen: View {
             }
         case .link:
             linkContent
+        case .deleteWithRecovery:
+            deleteWithRecoveryContent
         case .verifying, .restoring, .saving: ProgressView(state.stage.title(locale: locale))
         case .connectionFailed, .verificationFailed, .saveFailed, .configuration, .offline:
             KitTipBar(copy("onboarding.connection.preserved"), icon: "info", tag: "onboarding-connection-preserved")
@@ -582,6 +713,12 @@ public struct OnboardingScreen: View {
         case .recover: if state.metadata == nil { KitButton(copy("onboarding.continue"), action: { onAction(.beginRecovery) }, enabled: !state.busy, tag: "onboarding-recover-continue") }
         case .complete: primary(copy("onboarding.complete.continue"), .done)
         case .link: linkFooter
+        case .deleteWithRecovery:
+            if state.recoveryDeleteDone {
+                KitButton(copy("onboarding.deleteRecovery.done"), action: { onAction(.cancel) }, kind: .primary, tag: "onboarding-delete-recovery-done")
+            } else {
+                KitButton(copy("onboarding.link.cancel"), action: { onAction(.cancel) }, kind: .secondary, enabled: !state.busy, tag: "onboarding-delete-recovery-cancel")
+            }
         case .connectionFailed, .verificationFailed, .saveFailed, .configuration, .offline: primary(copy("onboarding.connection.editAddress"), .customNode)
         default: EmptyView()
         }

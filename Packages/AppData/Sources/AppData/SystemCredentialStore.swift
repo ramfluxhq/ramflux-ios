@@ -279,10 +279,13 @@ public final class SystemCredentialStore: SystemCredentialStoring {
             }
         }
         // On simulator or devices without a passcode set, Keychain items can still be stored/retrieved without blocking.
-        if let laError = error as? LAError, laError.code == .passcodeNotSet {
-            return .success(())
+        if let laError = error as? LAError {
+            if laError.code == .passcodeNotSet {
+                return .success(())
+            }
+            return .failure(Self.mapLAError(laError))
         }
-        return .success(())
+        return .failure(.authenticationFailed)
     }
 
     private static func mapLAError(_ error: LAError) -> SystemCredentialError {

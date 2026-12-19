@@ -4,29 +4,46 @@ import Foundation
 import Synchronization
 import CRamflux
 
-/// The attended request core makes during one call: `unlock` (existing account code) or `setup` (new account code
-/// during `device.pair.join`, copied into both output and confirmation buffers).
-public enum CredentialAction: String, Sendable { case unlock, setup }
+/// The attended request core makes during one call: `unlock` (existing account code), `setup` (new account code
+/// during `device.pair.join`, copied into both output and confirmation buffers), or `phrase` (24-word recovery
+/// phrase during `account.delete` or `account.delete_with_recovery`).
+public enum CredentialAction: String, Sendable { case unlock, setup, phrase }
 
-/// Asks the host for the account code of one attended call. Nil means the host refused (dismissed, backgrounded,
-/// or no answer). The SDK copies the answer once and the bridge erases its copy on every path.
+/// Asks the host for the account code or recovery phrase of one attended call. Nil means the host refused (dismissed,
+/// backgrounded, or no answer). The SDK copies the answer once and the bridge erases its copy on every path.
 public typealias CredentialAsk = @Sendable (CredentialAction) async -> SecretBytes?
 
 /// One attended call's exchange. The SDK callback thread waits here (at most 60 s) while the host answers.
 /// An answer that arrives after the wait has ended is erased, never delivered.
 final class CredentialExchange: Sendable {
     private struct State: Sendable { var answer: SecretBytes?; var delivered = false; var abandoned = false }
+    /// Synthetic `local_account_id` emitted by Core for pre-auth `account.delete_with_recovery` (`account_id == nil`).
+    static let recoveryDeleteAccount = "recovery-account-delete"
     static let waitSeconds: Double = 60
     static let codeCapacity = 1024
     private let state = Mutex(State())
     private let signal = DispatchSemaphore(value: 0)
     /// The account the attended call was issued for. A prompt for any other account is refused.
     private let accountID: String?
+    /// True only for `account.delete_with_recovery`, which carries `account_id == nil` and expects
+    /// `action == .phrase` with `local_account_id == recoveryDeleteAccount`.
+    private let allowRecoveryDeleteSentinel: Bool
     private let ask: CredentialAsk
-    init(accountID: String?, ask: @escaping CredentialAsk) { self.accountID = accountID; self.ask = ask }
-    /// Asks the host for the code of `account` (the prompt's `local_account_id`). Nil when that is not the configured account.
+    init(accountID: String?, allowRecoveryDeleteSentinel: Bool = false, ask: @escaping CredentialAsk) {
+        self.accountID = accountID
+        self.allowRecoveryDeleteSentinel = allowRecoveryDeleteSentinel
+        self.ask = ask
+    }
+    /// Asks the host for the credential of `account` (the prompt's `local_account_id`). Nil when that is not the configured account.
     func request(account: String, action: CredentialAction = .unlock) -> SecretBytes? {
-        guard let accountID, accountID == account else { return nil }
+        let matched: Bool = if allowRecoveryDeleteSentinel {
+            accountID == nil && action == .phrase && account == Self.recoveryDeleteAccount
+        } else if let accountID {
+            accountID == account
+        } else {
+            false
+        }
+        guard matched else { return nil }
         Task.detached { [self] in deliver(await ask(action)) }
         _ = signal.wait(timeout: .now() + Self.waitSeconds)
         return state.withLock { state in

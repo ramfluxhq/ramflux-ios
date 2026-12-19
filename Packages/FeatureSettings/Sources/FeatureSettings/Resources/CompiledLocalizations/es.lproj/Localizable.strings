@@ -135,7 +135,7 @@
 	<key>settings.about.exportDiagnostics</key>
 	<string>Exportar diagnósticos depurados</string>
 	<key>settings.about.license</key>
-	<string>AGPL-3.0-or-later with App Store Exception</string>
+	<string>AGPL-3.0-or-later con excepción de App Store</string>
 	<key>settings.about.notificationPrivacy</key>
 	<string>Las notificaciones contienen solo una alerta genérica. No se envía ninguna vista previa del mensaje por push.</string>
 	<key>settings.about.title</key>
@@ -156,6 +156,44 @@
 	<string>Nuevo código de cuenta</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>Repetir nuevo código de cuenta</string>
+	<key>settings.account.delete</key>
+	<string>Eliminar cuenta</string>
+	<key>settings.account.delete.biometricPrompt</key>
+	<string>Confirma tu identidad para eliminar permanentemente esta cuenta de Ramflux.</string>
+	<key>settings.account.delete.code.prompt</key>
+	<string>Introduce tu código de cuenta de 6 dígitos para confirmar la eliminación permanente.</string>
+	<key>settings.account.delete.confirm</key>
+	<string>Eliminar cuenta</string>
+	<key>settings.account.delete.detail</key>
+	<string>Elimina permanentemente tu cuenta, libera el nombre de usuario y borra los datos</string>
+	<key>settings.account.delete.facts.agents</key>
+	<string>• Se retirarán todos los agentes propiedad de esta cuenta.</string>
+	<key>settings.account.delete.facts.devices</key>
+	<string>• Se desconectarán todos los dispositivos vinculados.</string>
+	<key>settings.account.delete.facts.heading</key>
+	<string>Esta acción no se puede deshacer:</string>
+	<key>settings.account.delete.facts.local</key>
+	<string>• Se borrarán las claves locales y el historial de mensajes de este teléfono.</string>
+	<key>settings.account.delete.facts.permanent</key>
+	<string>• Tu cuenta se eliminará permanentemente de tu nodo principal.</string>
+	<key>settings.account.delete.facts.username</key>
+	<string>• Tu nombre de usuario se liberará y quedará reservado durante 30 días.</string>
+	<key>settings.account.delete.phrase.field</key>
+	<string>Frase de recuperación de 24 palabras</string>
+	<key>settings.account.delete.phrase.heading</key>
+	<string>Verifica con tu frase de recuperación de 24 palabras</string>
+	<key>settings.account.delete.phrase.note</key>
+	<string>Introduce las 24 palabras separadas por espacios. Tu frase se verifica localmente y nunca se guarda.</string>
+	<key>settings.account.delete.secondaryNotice</key>
+	<string>Elimina la cuenta desde tu teléfono principal o verifica la propiedad con tu frase de recuperación de 24 palabras.</string>
+	<key>settings.account.delete.title</key>
+	<string>Eliminar cuenta</string>
+	<key>settings.account.delete.unavailableDetail</key>
+	<string>No disponible para esta cuenta en este dispositivo</string>
+	<key>settings.account.delete.useAccountCode</key>
+	<string>Usar Face ID o el código de cuenta en su lugar</string>
+	<key>settings.account.delete.useRecoveryPhrase</key>
+	<string>¿No puedes verificar el código de cuenta? Usa la frase de recuperación de 24 palabras</string>
 	<key>settings.account.myCard</key>
 	<string>Mi tarjeta de contacto</string>
 	<key>settings.account.myCard.detail</key>
@@ -200,6 +238,20 @@
 	<string>En este dispositivo</string>
 	<key>settings.account.title</key>
 	<string>Cuenta y seguridad</string>
+	<key>settings.account.unlinkSelf</key>
+	<string>Desvincular este dispositivo</string>
+	<key>settings.account.unlinkSelf.confirm</key>
+	<string>Desvincular este dispositivo</string>
+	<key>settings.account.unlinkSelf.detail</key>
+	<string>Desconecta este teléfono secundario y borra su copia local</string>
+	<key>settings.account.unlinkSelf.fact</key>
+	<string>Este teléfono se eliminará de los dispositivos vinculados de tu cuenta y se borrarán sus datos locales. Tu cuenta y tu teléfono principal seguirán activos.</string>
+	<key>settings.account.unlinkSelf.forceLocal</key>
+	<string>Eliminar localmente de todos modos</string>
+	<key>settings.account.unlinkSelf.offlineNotice</key>
+	<string>No se pudo conectar con tu nodo principal. Puedes reintentarlo cuando tengas conexión o eliminar este dispositivo localmente ahora y revocarlo después desde tu teléfono principal.</string>
+	<key>settings.account.unlinkSelf.title</key>
+	<string>Desvincular este dispositivo</string>
 	<key>settings.appLock.biometric</key>
 	<string>Desbloquear con Face ID</string>
 	<key>settings.appLock.biometric.detail</key>

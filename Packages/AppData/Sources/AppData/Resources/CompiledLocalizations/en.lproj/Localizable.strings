@@ -288,6 +288,14 @@
 	<string>The recovery phrase does not match this account.</string>
 	<key>recovery.failure.title</key>
 	<string>Recover this account</string>
+	<key>refusal.account_delete_mobile_primary_required</key>
+	<string>Permanent account deletion is only available from a mobile device.</string>
+	<key>refusal.account_delete_mobile_primary_required.title</key>
+	<string>Mobile device required</string>
+	<key>refusal.account_deleted</key>
+	<string>This account has already been permanently deleted.</string>
+	<key>refusal.account_deleted.title</key>
+	<string>Account deleted</string>
 	<key>refusal.already_contact</key>
 	<string>This account is already one of your contacts. Its card was not applied.</string>
 	<key>refusal.already_contact.title</key>
@@ -296,6 +304,10 @@
 	<string>Too many cards are active. Try again in a moment.</string>
 	<key>refusal.card_limit_exceeded.title</key>
 	<string>Cards</string>
+	<key>refusal.confirmation_required</key>
+	<string>Account confirmation did not match. Try again.</string>
+	<key>refusal.confirmation_required.title</key>
+	<string>Confirmation required</string>
 	<key>refusal.crypto_failure</key>
 	<string>This message could not be protected.</string>
 	<key>refusal.crypto_failure.title</key>
@@ -308,6 +320,10 @@
 	<string>Disappearing messages are not available here.</string>
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>Not available</string>
+	<key>refusal.home_node_unreachable</key>
+	<string>Could not reach your home node. Your local account data was not changed—check your connection and try again.</string>
+	<key>refusal.home_node_unreachable.title</key>
+	<string>Home node unreachable</string>
 	<key>refusal.home_unpinned</key>
 	<string>This contact has no pinned home node yet. Add their contact card first, then try sending again.</string>
 	<key>refusal.home_unpinned.title</key>
@@ -328,6 +344,10 @@
 	<string>That message could not be read.</string>
 	<key>refusal.invalid_json.title</key>
 	<string>Message not read</string>
+	<key>refusal.invalid_recovery_phrase</key>
+	<string>Enter all 24 words of your recovery phrase separated by spaces, then try again.</string>
+	<key>refusal.invalid_recovery_phrase.title</key>
+	<string>Invalid recovery phrase</string>
 	<key>refusal.not_authorized</key>
 	<string>You cannot change that message.</string>
 	<key>refusal.not_authorized.title</key>
@@ -344,6 +364,14 @@
 	<string>The other side needs a newer app before this can continue.</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>Update required</string>
+	<key>refusal.primary_device_cannot_unlink_self</key>
+	<string>This is your primary mobile device and cannot unlink itself. Delete the account or transfer primary custody first.</string>
+	<key>refusal.primary_device_cannot_unlink_self.title</key>
+	<string>Primary device cannot unlink</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required</key>
+	<string>Delete from your primary phone, or verify ownership with your 24-word recovery phrase.</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required.title</key>
+	<string>Recovery phrase required</string>
 	<key>refusal.prx_field_invalid</key>
 	<string>PRX rejected one of the values.</string>
 	<key>refusal.prx_field_invalid_avatar</key>
@@ -358,6 +386,10 @@
 	<string>Too many attempts. Wait and try again.</string>
 	<key>refusal.rate_limited.title</key>
 	<string>Too many attempts</string>
+	<key>refusal.recovery_anchor_not_found</key>
+	<string>No account matching this recovery phrase was found on the selected home node. Check the node and your 24 words.</string>
+	<key>refusal.recovery_anchor_not_found.title</key>
+	<string>Account not found</string>
 	<key>refusal.resync_required</key>
 	<string>This chat needs to sync again.</string>
 	<key>refusal.resync_required.title</key>
@@ -368,6 +400,10 @@
 	<string>Reset required</string>
 	<key>refusal.sdkReason</key>
 	<string>Something went wrong. Try again. Nothing was changed.</string>
+	<key>refusal.stale_authority_epoch</key>
+	<string>Another device recovered this account, so this phone can no longer delete it with the account code. Use your 24-word recovery phrase instead.</string>
+	<key>refusal.stale_authority_epoch.title</key>
+	<string>Device authority out of date</string>
 	<key>refusal.storage_capacity</key>
 	<string>There is not enough room to save this.</string>
 	<key>refusal.storage_capacity.title</key>

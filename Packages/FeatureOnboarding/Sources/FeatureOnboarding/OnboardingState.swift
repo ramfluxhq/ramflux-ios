@@ -113,6 +113,12 @@ public struct OnboardingState: Equatable, Sendable {
     /// The recovery of an account restored from a backup on this phone whose networking is pending: `recoveryAccount` is that
     /// account and cannot change, as in the lock cover, but it is an ordinary page outside the cover.
     public var recoversRestoredAccount = false
+    /// True after the user has explicitly accepted the Terms of Use and Community Safety guidelines on account creation.
+    public var termsAccepted = false
+    /// Selected home node id for pre-auth `account.delete_with_recovery` (defaults to selected/built-in node).
+    public var recoveryDeleteNodeID: String?
+    /// True once `account.delete_with_recovery` returns `Ok` so the confirmation view is shown.
+    public var recoveryDeleteDone = false
     /// The account being recovered is fixed by the host: no id field and no other onboarding entry.
     public var recoveryAccountFixed: Bool { recoversLockedAccount || recoversRestoredAccount }
     public init(stage: OnboardingStage = .connection) { self.stage = stage }

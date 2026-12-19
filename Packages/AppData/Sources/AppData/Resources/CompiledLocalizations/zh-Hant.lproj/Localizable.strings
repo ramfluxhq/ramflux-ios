@@ -288,6 +288,14 @@
 	<string>復原詞組與此帳號不符。</string>
 	<key>recovery.failure.title</key>
 	<string>復原此帳號</string>
+	<key>refusal.account_delete_mobile_primary_required</key>
+	<string>永久刪除帳號僅支援在行動裝置上操作。</string>
+	<key>refusal.account_delete_mobile_primary_required.title</key>
+	<string>需要使用行動裝置</string>
+	<key>refusal.account_deleted</key>
+	<string>此帳號已被永久刪除。</string>
+	<key>refusal.account_deleted.title</key>
+	<string>帳號已刪除</string>
 	<key>refusal.already_contact</key>
 	<string>此帳號已是你的聯絡人，未套用其名片。</string>
 	<key>refusal.already_contact.title</key>
@@ -296,6 +304,10 @@
 	<string>啟用中的卡片過多。請稍後再試。</string>
 	<key>refusal.card_limit_exceeded.title</key>
 	<string>卡片</string>
+	<key>refusal.confirmation_required</key>
+	<string>帳號確認資訊不相符，請重試。</string>
+	<key>refusal.confirmation_required.title</key>
+	<string>需要確認</string>
 	<key>refusal.crypto_failure</key>
 	<string>無法保護這則訊息。</string>
 	<key>refusal.crypto_failure.title</key>
@@ -308,6 +320,10 @@
 	<string>此處無法使用自動銷毀訊息。</string>
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>無法使用</string>
+	<key>refusal.home_node_unreachable</key>
+	<string>無法連線到你的主節點。本機帳號資料未受影響，請檢查網路後重試。</string>
+	<key>refusal.home_node_unreachable.title</key>
+	<string>無法連線主節點</string>
 	<key>refusal.home_unpinned</key>
 	<string>此聯絡人尚未固定主節點。請先加入對方的名片，然後再試。</string>
 	<key>refusal.home_unpinned.title</key>
@@ -328,6 +344,10 @@
 	<string>無法讀取這則訊息。</string>
 	<key>refusal.invalid_json.title</key>
 	<string>訊息無法讀取</string>
+	<key>refusal.invalid_recovery_phrase</key>
+	<string>請輸入以空格分隔的完整 24 個恢復詞，然後重試。</string>
+	<key>refusal.invalid_recovery_phrase.title</key>
+	<string>恢復短語無效</string>
 	<key>refusal.not_authorized</key>
 	<string>你無法變更這則訊息。</string>
 	<key>refusal.not_authorized.title</key>
@@ -344,6 +364,14 @@
 	<string>對方需要更新 App 後才能繼續。</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>需要更新</string>
+	<key>refusal.primary_device_cannot_unlink_self</key>
+	<string>目前手機為主裝置，無法自行解除關聯。請先轉移主裝置權限或刪除帳號。</string>
+	<key>refusal.primary_device_cannot_unlink_self.title</key>
+	<string>主裝置無法解除關聯</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required</key>
+	<string>請從主手機刪除帳號，或使用 24 詞恢復短語驗證身分。</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required.title</key>
+	<string>需要 24 詞恢復短語</string>
 	<key>refusal.prx_field_invalid</key>
 	<string>PRX 拒絕了其中一個值。</string>
 	<key>refusal.prx_field_invalid_avatar</key>
@@ -358,6 +386,10 @@
 	<string>嘗試次數過多。請稍後再試。</string>
 	<key>refusal.rate_limited.title</key>
 	<string>嘗試次數過多</string>
+	<key>refusal.recovery_anchor_not_found</key>
+	<string>所選主節點上找不到與此恢復短語相符的帳號。請檢查節點位址與 24 個恢復詞。</string>
+	<key>refusal.recovery_anchor_not_found.title</key>
+	<string>找不到帳號</string>
 	<key>refusal.resync_required</key>
 	<string>此聊天需要重新同步。</string>
 	<key>refusal.resync_required.title</key>
@@ -368,6 +400,10 @@
 	<string>需要重設</string>
 	<key>refusal.sdkReason</key>
 	<string>發生問題，請再試一次。未做任何變更。</string>
+	<key>refusal.stale_authority_epoch</key>
+	<string>另一台裝置已恢復此帳號，本機無法再透過帳號密碼刪除。請改用 24 詞恢復短語。</string>
+	<key>refusal.stale_authority_epoch.title</key>
+	<string>裝置權限已過期</string>
 	<key>refusal.storage_capacity</key>
 	<string>沒有足夠的空間可儲存。</string>
 	<key>refusal.storage_capacity.title</key>

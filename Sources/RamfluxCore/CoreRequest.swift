@@ -23,7 +23,7 @@ public struct CoreRequest: Sendable, CustomStringConvertible, CustomDebugStringC
     public let deadlineUnixMilliseconds: UInt64
     func envelope() -> JSONValue {
         var fields: [String: JSONValue] = ["method": .string(method), "sdk_api": .string(sdkAPI),
-            "body": body, "deadline_ms": .number(Double(deadlineUnixMilliseconds))]
+            "body": body, "deadline_ms": .unsigned(deadlineUnixMilliseconds)]
         if let accountID { fields["account_id"] = .string(accountID) }
         if let operationID { fields["operation_id"] = .string(operationID.rawValue) }
         return .object(fields)

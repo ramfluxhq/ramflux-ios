@@ -84,4 +84,19 @@ struct RefusalMetadataTests {
         #expect(typedName(#"{"code":0,"response":{"body":{"name":"edit_conflict"}}}"#) == nil)
         #expect(!frame.contains("diagnostic prose") || typedName(frame) == "edit_conflict")
     }
+    @Test func borrowedScannerExtractsAccountDeleteAndUnlinkRefusals() {
+        let tokens = [
+            "mobile_client_required", "account_delete_mobile_primary_required",
+            "primary_device_cannot_unlink_self", "primary_mobile_or_recovery_phrase_required",
+            "confirmation_required", "invalid_recovery_phrase", "recovery_anchor_not_found",
+            "stale_authority_epoch", "home_node_unreachable", "unlock_retry_later",
+            "unlock_attempts_exhausted", "account_deleted", "account_busy",
+            "credential_unavailable", "node_key_changed", "rate_limited",
+            "agent_account_requires_owner", "invalid_argument",
+        ]
+        for token in tokens {
+            #expect(reason(#"{"code":28,"reason_code":""# + token + #"","response":{"kind":"error","error":{"reason_code":""# + token + #""}}}"#) == token)
+        }
+        #expect(reason(#"{"code":28,"response":{"error":{"reason_code":"unlisted_delete_token"}}}"#) == nil)
+    }
 }

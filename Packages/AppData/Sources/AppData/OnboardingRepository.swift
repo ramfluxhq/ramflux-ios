@@ -20,9 +20,13 @@ public protocol OnboardingRepository: Sendable {
     func cancel() async -> RepositoryResult<Void>
     /// The account's networking state as the SDK reports it now (`account.status`).
     func networking(accountID: String) async -> RepositoryResult<AccountNetworking>
+    /// Pre-auth self-service account deletion using a 24-word recovery phrase (`account.delete_with_recovery`).
+    /// Sent with `account_id: nil`; phrase flows strictly via the C ABI credential provider (`action: "phrase"`).
+    func deleteAccountWithRecovery(homeNodeID: String, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AccountDeleteReceipt>
 }
 public extension OnboardingRepository {
     func networking(accountID: String) async -> RepositoryResult<AccountNetworking> { .failure(.unsupported) }
+    func deleteAccountWithRecovery(homeNodeID: String, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AccountDeleteReceipt> { .failure(.unsupported) }
 }
 public actor NativeOnboardingRepository: OnboardingRepository {
     private let proxy: SDKProxy
@@ -145,6 +149,30 @@ public actor NativeOnboardingRepository: OnboardingRepository {
             guard let value = status["networking"]?.string else { throw AppFailure.invalidData }
             return .success(value == AccountNetworking.live.rawValue ? .live : .networkingPending)
         } catch { return .failure(AppFailure.map(error)) }
+    }
+    public func deleteAccountWithRecovery(homeNodeID: String, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AccountDeleteReceipt> {
+        let trimmed = homeNodeID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.utf8.count <= 253 else { return .failure(.invalidInput) }
+        do {
+            let body: JSONValue = .object([
+                "home_node_id": .string(trimmed),
+                "release_username": .bool(true),
+                "retire_owned_agents": .bool(true),
+            ])
+            let reply = try await gateway.callAttendedSecret(
+                .accountDeleteWithRecovery,
+                account: nil,
+                body: body,
+                operationID: operationID,
+                secrets: [:],
+                deadline: ProxyGateway.accountDeleteDeadlineMilliseconds,
+                credentials: credentials
+            )
+            let receipt = try NativeSettingsRepository.parseDeleteReceipt(reply, fallbackOperationID: operationID)
+            return .success(receipt)
+        } catch {
+            return .failure(AppFailure.mapAccountDelete(error))
+        }
     }
     public func cancel() async -> RepositoryResult<Void> {
         display?.erase(); display = nil

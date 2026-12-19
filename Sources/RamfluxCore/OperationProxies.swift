@@ -78,6 +78,12 @@ public extension AccountProxy {
     func accountCustodyShowOnce(context: RequestContext, body: JSONValue = .object([:])) async throws -> SecretBytes {
         try await performSecretResponse(.accountCustodyShowOnce, context: context, body: body)
     }
+    func accountDelete(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.accountDelete, context: context, body: body, secrets: secrets)
+    }
+    func accountDeleteWithRecovery(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.accountDeleteWithRecovery, context: context, body: body, secrets: secrets)
+    }
     func accountExportAgentCredentials(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.accountExportAgentCredentials, context: context, body: body, secrets: secrets)
     }
@@ -605,6 +611,9 @@ public extension DeviceProxy {
     }
     func deviceTransferTailAbandon(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
         try await performSecretRequestResponse(.deviceTransferTailAbandon, context: context, body: body, secrets: secrets)
+    }
+    func deviceUnlinkSelf(context: RequestContext, body: JSONValue = .object([:]), secrets: [String: SecretField] = [:]) async throws -> SecretBytes {
+        try await performSecretRequestResponse(.deviceUnlinkSelf, context: context, body: body, secrets: secrets)
     }
 }
 public protocol DiagProxy: SDKProxyProtocol {}

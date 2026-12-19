@@ -174,6 +174,22 @@
 	<string>建立帳號</string>
 	<key>onboarding.create.title</key>
 	<string>建立帳號</string>
+	<key>onboarding.deleteRecovery.body</key>
+	<string>此操作將從所選主節點永久刪除你的帳號、釋放使用者名稱進入 30 天保留期、停用所屬智能體並中斷所有已關聯裝置，且無法復原。</string>
+	<key>onboarding.deleteRecovery.confirm</key>
+	<string>刪除帳號</string>
+	<key>onboarding.deleteRecovery.done</key>
+	<string>完成</string>
+	<key>onboarding.deleteRecovery.doneBody</key>
+	<string>你的帳號已從主節點永久刪除，使用者名稱已進入釋放流程，已關聯裝置也將中斷連線。</string>
+	<key>onboarding.deleteRecovery.doneTitle</key>
+	<string>帳號已永久刪除</string>
+	<key>onboarding.deleteRecovery.heading</key>
+	<string>永久刪除帳號</string>
+	<key>onboarding.deleteRecovery.phraseNote</key>
+	<string>請輸入以空格分隔的 24 詞恢復短語以確認永久刪除。</string>
+	<key>onboarding.deleteRecovery.title</key>
+	<string>刪除帳號</string>
 	<key>onboarding.link.accountCode.instructions</key>
 	<string>請設定六位帳號碼，用於保護此手機上的帳號。</string>
 	<key>onboarding.link.cancel</key>
@@ -270,6 +286,8 @@
 	<string>請確認周圍無人注視你的螢幕。</string>
 	<key>onboarding.phrase.writtenDown</key>
 	<string>我已抄寫備份</string>
+	<key>onboarding.privacy.link</key>
+	<string>隱私權政策</string>
 	<key>onboarding.recover.accountID</key>
 	<string>現有本機帳號 ID</string>
 	<key>onboarding.recover.action</key>
@@ -344,8 +362,14 @@
 	<string>節點驗證失敗</string>
 	<key>onboarding.stage.verifying</key>
 	<string>正在驗證節點</string>
+	<key>onboarding.terms.accept</key>
+	<string>我同意《使用條款》與《社群安全準則》，並遵守對濫用及違法內容零容忍的規定。</string>
+	<key>onboarding.terms.link</key>
+	<string>使用條款</string>
 	<key>onboarding.unlock.action</key>
 	<string>解鎖</string>
+	<key>onboarding.welcome.deleteWithRecovery</key>
+	<string>主手機遺失？使用恢復短語刪除帳號</string>
 	<key>onboarding.welcome.headline.first</key>
 	<string>讓聊天</string>
 	<key>onboarding.welcome.headline.second</key>

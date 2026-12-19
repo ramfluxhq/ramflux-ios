@@ -174,6 +174,22 @@
 	<string>Create account</string>
 	<key>onboarding.create.title</key>
 	<string>Create an account</string>
+	<key>onboarding.deleteRecovery.body</key>
+	<string>This permanently deletes your account from the selected home node, releases your username into a 30-day hold, retires owned agents, and disconnects all linked devices. This cannot be undone.</string>
+	<key>onboarding.deleteRecovery.confirm</key>
+	<string>Delete Account</string>
+	<key>onboarding.deleteRecovery.done</key>
+	<string>Done</string>
+	<key>onboarding.deleteRecovery.doneBody</key>
+	<string>Your account has been permanently deleted from its home node. Your username has been released and linked devices will be disconnected.</string>
+	<key>onboarding.deleteRecovery.doneTitle</key>
+	<string>Account deleted</string>
+	<key>onboarding.deleteRecovery.heading</key>
+	<string>Permanent account deletion</string>
+	<key>onboarding.deleteRecovery.phraseNote</key>
+	<string>Enter your 24-word recovery phrase separated by spaces to confirm permanent deletion.</string>
+	<key>onboarding.deleteRecovery.title</key>
+	<string>Delete Account</string>
 	<key>onboarding.link.accountCode.instructions</key>
 	<string>Set a six-digit account code to protect this account on this phone.</string>
 	<key>onboarding.link.cancel</key>
@@ -270,6 +286,8 @@
 	<string>Make sure nobody is watching your screen.</string>
 	<key>onboarding.phrase.writtenDown</key>
 	<string>I've Written It Down</string>
+	<key>onboarding.privacy.link</key>
+	<string>Privacy Policy</string>
 	<key>onboarding.recover.accountID</key>
 	<string>Existing local account ID</string>
 	<key>onboarding.recover.action</key>
@@ -344,8 +362,14 @@
 	<string>Node verification failed</string>
 	<key>onboarding.stage.verifying</key>
 	<string>Verifying the node</string>
+	<key>onboarding.terms.accept</key>
+	<string>I agree to the Terms of Use and Community Safety guidelines, including zero tolerance for abusive or illegal content.</string>
+	<key>onboarding.terms.link</key>
+	<string>Terms of Use</string>
 	<key>onboarding.unlock.action</key>
 	<string>Unlock</string>
+	<key>onboarding.welcome.deleteWithRecovery</key>
+	<string>Lost your primary phone? Delete account with recovery phrase</string>
 	<key>onboarding.welcome.headline.first</key>
 	<string>Keep chats</string>
 	<key>onboarding.welcome.headline.second</key>

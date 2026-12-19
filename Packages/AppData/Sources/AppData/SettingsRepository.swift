@@ -15,12 +15,23 @@ public struct SettingsSnapshot: Equatable, Sendable {
     /// This device may act for the account (`account.status` `local_device_authorized`). A restored account starts without
     /// that authority: its content is local, and the recovery ceremony brings it back to its node.
     public let localDeviceAuthorized: Bool?
+    /// True when this mobile device is the roster primary device (`account.status` `local_device_is_primary`).
+    public let localDeviceIsPrimary: Bool
+    /// True when self-service account deletion is available from this device (`account.status` `can_delete_account`).
+    public let canDeleteAccount: Bool
+    /// Account deletion authentication mode advertised by Core (`account.status` `account_delete_mode`).
+    public let accountDeleteMode: AccountDeleteMode
+    /// Optional machine-readable reason when primary reauth or deletion is unavailable (`account.status` `account_delete_unavailable_reason`).
+    public let accountDeleteUnavailableReason: String?
     /// The account was restored here and waits for its node: the recovery ceremony is the way to reconnect it.
     public var needsNetworkingRecovery: Bool { accountID != nil && networking == .networkingPending && localDeviceAuthorized == false }
     public init(accountID: String? = nil, displayName: String? = nil, networking: AccountNetworking? = nil, devices: [DeviceRecord] = [], nodes: [NodeRecord] = [], retentionSeconds: Int64? = nil, requestPolicy: String? = nil, nodesWithheldByAppLock: Bool = false,
-                localDeviceAuthorized: Bool? = nil) {
+                localDeviceAuthorized: Bool? = nil, localDeviceIsPrimary: Bool = false, canDeleteAccount: Bool = false,
+                accountDeleteMode: AccountDeleteMode = .unavailable, accountDeleteUnavailableReason: String? = nil) {
         self.accountID = accountID; self.displayName = displayName; self.networking = networking; self.devices = devices; self.nodes = nodes; self.retentionSeconds = retentionSeconds; self.requestPolicy = requestPolicy
         self.nodesWithheldByAppLock = nodesWithheldByAppLock; self.localDeviceAuthorized = localDeviceAuthorized
+        self.localDeviceIsPrimary = localDeviceIsPrimary; self.canDeleteAccount = canDeleteAccount
+        self.accountDeleteMode = accountDeleteMode; self.accountDeleteUnavailableReason = accountDeleteUnavailableReason
     }
 }
 public enum SettingsUnavailable: Sendable, Equatable { case openAccount, pairing, connectedServices, diagnosticExport }
@@ -58,6 +69,13 @@ public protocol SettingsRepository: Sendable {
     func callAlwaysRelay(account: String) async -> RepositoryResult<Bool>
     /// Updates the relay-only call transport setting (`call.settings.set`).
     func setCallAlwaysRelay(account: String, alwaysRelay: Bool, operationID: String) async -> RepositoryResult<Bool>
+    /// Permanently deletes `account` (`account.delete`) using either `reauth` (primary mobile unlock code via
+    /// `credentials`) or `recovery_phrase` (24-word phrase via `credentials`). Local client state is purged ONLY
+    /// AFTER the SDK returns `Ok` (never before).
+    func deleteAccount(account: String, authMode: AccountDeleteAuthMode, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AccountDeleteReceipt>
+    /// Unlinks this secondary mobile device from `account` (`device.unlink_self`). Local client state is purged
+    /// ONLY AFTER the SDK returns `Ok` (never before).
+    func unlinkSelf(account: String, allowOfflineForceLocal: Bool, operationID: String) async -> RepositoryResult<Void>
 }
 public extension SettingsRepository {
     func username(account: String, operationID: String?) async -> RepositoryResult<UsernameStatus> { .failure(.unsupported) }
@@ -71,6 +89,8 @@ public extension SettingsRepository {
     func setAccountReach(account: String, mode: AccountReachMode, expectedRevision: UInt64, operationID: String) async -> RepositoryResult<AccountReachState> { .failure(.unsupported) }
     func callAlwaysRelay(account: String) async -> RepositoryResult<Bool> { .failure(.unsupported) }
     func setCallAlwaysRelay(account: String, alwaysRelay: Bool, operationID: String) async -> RepositoryResult<Bool> { .failure(.unsupported) }
+    func deleteAccount(account: String, authMode: AccountDeleteAuthMode, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AccountDeleteReceipt> { .failure(.unsupported) }
+    func unlinkSelf(account: String, allowOfflineForceLocal: Bool, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
 }
 public struct NativeSettingsRepository: SettingsRepository {
     private let gateway: ProxyGateway
@@ -136,6 +156,71 @@ public struct NativeSettingsRepository: SettingsRepository {
             return .success(stored)
         } catch { return .failure(AppFailure.map(error)) }
     }
+    /// Permanently deletes `account` via `account.delete`. Credentials flow strictly via the C ABI credential
+    /// provider (`action: "unlock"` or `"phrase"`). NEVER purges local state or push routes before the SDK returns `Ok`.
+    public func deleteAccount(account: String, authMode: AccountDeleteAuthMode, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AccountDeleteReceipt> {
+        do {
+            let body: JSONValue = .object([
+                "confirmation": .string(account),
+                "auth_mode": .string(authMode.rawValue),
+                "release_username": .bool(true),
+                "retire_owned_agents": .bool(true),
+            ])
+            let reply = try await gateway.callAttendedSecret(
+                .accountDelete,
+                account: account,
+                body: body,
+                operationID: operationID,
+                secrets: [:],
+                deadline: ProxyGateway.accountDeleteDeadlineMilliseconds,
+                credentials: credentials
+            )
+            let receipt = try Self.parseDeleteReceipt(reply, fallbackOperationID: operationID)
+            guard receipt.deleted else { return .failure(.outcomeUnknown) }
+            // Strictly post-Ok local-only cleanup (never calls `device.push_route.set(null)`).
+            await lifecycle.notify(.didDeleteOrUnlink(account: account))
+            return .success(receipt)
+        } catch {
+            return .failure(AppFailure.mapAccountDelete(error))
+        }
+    }
+    /// Unlinks this secondary mobile device via `device.unlink_self`. NEVER purges local state or push routes
+    /// before the SDK returns `Ok`.
+    public func unlinkSelf(account: String, allowOfflineForceLocal: Bool, operationID: String) async -> RepositoryResult<Void> {
+        do {
+            let body: JSONValue = .object([
+                "confirmation": .string(account),
+                "allow_offline_force_local": .bool(allowOfflineForceLocal),
+            ])
+            _ = try await gateway.call(
+                .deviceUnlinkSelf,
+                account: account,
+                body: body,
+                operationID: operationID,
+                deadline: ProxyGateway.unlinkSelfDeadlineMilliseconds
+            )
+            // Strictly post-Ok local-only cleanup (never calls `device.push_route.set(null)`).
+            await lifecycle.notify(.didDeleteOrUnlink(account: account))
+            return .success(())
+        } catch {
+            return .failure(AppFailure.mapAccountDelete(error))
+        }
+    }
+    static func parseDeleteReceipt(_ body: JSONValue, fallbackOperationID: String) throws -> AccountDeleteReceipt {
+        let deleted = body["deleted"]?.bool ?? false
+        guard deleted else { throw AppFailure.outcomeUnknown }
+        return AccountDeleteReceipt(
+            accountID: body["account_id"]?.string,
+            accountAnchor: body["account_anchor"]?.string,
+            operationID: body["operation_id"]?.string ?? fallbackOperationID,
+            deleted: deleted,
+            nodeDeleted: body["node_deleted"]?.bool ?? true,
+            centralSyncState: body["central_sync_state"]?.string ?? "completed",
+            usernameVacated: body["username_vacated"]?.bool ?? false,
+            cooldownUntil: ProxyGateway.integer(body["cooldown_until"]),
+            localErased: body["local_erased"]?.bool ?? false
+        )
+    }
     public func snapshot(account: String?) async -> RepositoryResult<SettingsSnapshot> {
         let savedNodes: [NodeRecord], withheld: Bool
         switch await nodes.listUnlessAppLocked() {
@@ -156,13 +241,19 @@ public struct NativeSettingsRepository: SettingsRepository {
             let policy = try await gateway.call(.contactRequestsPolicyGet, account: account)
             let devices = try ProxyGateway.rows(directory, "devices").map { row in
                 guard let local = row["is_local"]?.bool else { throw AppFailure.invalidData }
+                let primary = row["is_primary"]?.bool ?? false
                 let capabilities = try ProxyGateway.rows(row, "capability_scope").map { value -> String in guard let value = value.string else { throw AppFailure.invalidData }; return value }
-                return DeviceRecord(id: try ProxyGateway.text(row, "device_id"), isLocal: local, capabilities: capabilities)
+                return DeviceRecord(id: try ProxyGateway.text(row, "device_id"), isLocal: local, capabilities: capabilities, isPrimary: primary)
             }
             guard Set(devices.map(\.id)).count == devices.count else { throw AppFailure.invalidData }
+            let localDeviceIsPrimary = status["local_device_is_primary"]?.bool ?? devices.first(where: \.isLocal)?.isPrimary ?? false
+            let canDeleteAccount = status["can_delete_account"]?.bool ?? false
+            let accountDeleteMode = status["account_delete_mode"]?.string.flatMap(AccountDeleteMode.init(rawValue:)) ?? .unavailable
+            let accountDeleteUnavailableReason = status["account_delete_unavailable_reason"]?.string
             return .success(SettingsSnapshot(accountID: account, displayName: status["display_name"]?.string, networking: status["networking"]?.string.flatMap(AccountNetworking.init(rawValue:)), devices: devices, nodes: savedNodes,
                 retentionSeconds: ProxyGateway.integer(config["offline_retention_secs"]), requestPolicy: policy["contact_requests"]?.string, nodesWithheldByAppLock: withheld,
-                localDeviceAuthorized: status["local_device_authorized"]?.bool))
+                localDeviceAuthorized: status["local_device_authorized"]?.bool, localDeviceIsPrimary: localDeviceIsPrimary, canDeleteAccount: canDeleteAccount,
+                accountDeleteMode: accountDeleteMode, accountDeleteUnavailableReason: accountDeleteUnavailableReason))
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func pending(account: String?) async -> PendingSettingsMutation? {

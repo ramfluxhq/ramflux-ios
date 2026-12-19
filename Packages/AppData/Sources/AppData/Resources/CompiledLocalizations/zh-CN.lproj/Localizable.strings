@@ -288,6 +288,14 @@
 	<string>恢复短语与此账户不匹配。</string>
 	<key>recovery.failure.title</key>
 	<string>恢复此账户</string>
+	<key>refusal.account_delete_mobile_primary_required</key>
+	<string>永久删除账号仅支持在移动设备上操作。</string>
+	<key>refusal.account_delete_mobile_primary_required.title</key>
+	<string>需要使用移动设备</string>
+	<key>refusal.account_deleted</key>
+	<string>此账号已被永久删除。</string>
+	<key>refusal.account_deleted.title</key>
+	<string>账号已删除</string>
 	<key>refusal.already_contact</key>
 	<string>此账户已是你的联系人，未应用其名片。</string>
 	<key>refusal.already_contact.title</key>
@@ -296,6 +304,10 @@
 	<string>活动的卡片过多。请稍后再试。</string>
 	<key>refusal.card_limit_exceeded.title</key>
 	<string>卡片</string>
+	<key>refusal.confirmation_required</key>
+	<string>账号确认信息不匹配，请重试。</string>
+	<key>refusal.confirmation_required.title</key>
+	<string>需要确认</string>
 	<key>refusal.crypto_failure</key>
 	<string>无法保护这条消息。</string>
 	<key>refusal.crypto_failure.title</key>
@@ -308,6 +320,10 @@
 	<string>此处无法使用阅后即焚。</string>
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>不可用</string>
+	<key>refusal.home_node_unreachable</key>
+	<string>无法连接到你的主节点。本地账号数据未受影响，请检查网络后重试。</string>
+	<key>refusal.home_node_unreachable.title</key>
+	<string>无法连接主节点</string>
 	<key>refusal.home_unpinned</key>
 	<string>此联系人尚未固定主节点。请先添加对方的名片，然后再试。</string>
 	<key>refusal.home_unpinned.title</key>
@@ -328,6 +344,10 @@
 	<string>这条消息无法读取。</string>
 	<key>refusal.invalid_json.title</key>
 	<string>消息未读取</string>
+	<key>refusal.invalid_recovery_phrase</key>
+	<string>请输入以空格分隔的完整 24 个恢复词，然后重试。</string>
+	<key>refusal.invalid_recovery_phrase.title</key>
+	<string>恢复短语无效</string>
 	<key>refusal.not_authorized</key>
 	<string>你无法更改这条消息。</string>
 	<key>refusal.not_authorized.title</key>
@@ -344,6 +364,14 @@
 	<string>对方需要更新应用后才能继续。</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>需要更新</string>
+	<key>refusal.primary_device_cannot_unlink_self</key>
+	<string>当前手机是主设备，无法自行解除关联。请先转移主设备权限或删除账号。</string>
+	<key>refusal.primary_device_cannot_unlink_self.title</key>
+	<string>主设备无法解除关联</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required</key>
+	<string>请从主手机删除账号，或使用 24 词恢复短语验证身份。</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required.title</key>
+	<string>需要 24 词恢复短语</string>
 	<key>refusal.prx_field_invalid</key>
 	<string>PRX 拒绝了其中一个值。</string>
 	<key>refusal.prx_field_invalid_avatar</key>
@@ -358,6 +386,10 @@
 	<string>尝试次数过多，请稍后再试。</string>
 	<key>refusal.rate_limited.title</key>
 	<string>尝试过多</string>
+	<key>refusal.recovery_anchor_not_found</key>
+	<string>所选主节点上未找到与此恢复短语匹配的账号。请检查节点地址与 24 个恢复词。</string>
+	<key>refusal.recovery_anchor_not_found.title</key>
+	<string>未找到账号</string>
 	<key>refusal.resync_required</key>
 	<string>此聊天需要重新同步。</string>
 	<key>refusal.resync_required.title</key>
@@ -368,6 +400,10 @@
 	<string>需要重置</string>
 	<key>refusal.sdkReason</key>
 	<string>出了点问题，请重试。未做任何更改。</string>
+	<key>refusal.stale_authority_epoch</key>
+	<string>另一台设备已恢复此账号，本机无法再通过账号密码删除。请改用 24 词恢复短语。</string>
+	<key>refusal.stale_authority_epoch.title</key>
+	<string>设备权限已过期</string>
 	<key>refusal.storage_capacity</key>
 	<string>没有足够的空间保存。</string>
 	<key>refusal.storage_capacity.title</key>

@@ -174,8 +174,6 @@
 	<string>加入</string>
 	<key>group.join.title</key>
 	<string>加入群組</string>
-	<key>group.leave</key>
-	<string>`{group_id}` → `{state: committed, log_seq}`</string>
 	<key>group.leave.body</key>
 	<string>你將不再收到此群組的訊息。需要新的邀請才能再次加入。</string>
 	<key>group.leave.confirm</key>
@@ -216,8 +214,12 @@
 	<string>設為管理員</string>
 	<key>group.member.action.makeMember</key>
 	<string>設為一般成員</string>
+	<key>group.member.action.muteLocal</key>
+	<string>封鎖並靜音此成員</string>
 	<key>group.member.action.remove</key>
 	<string>移出群組</string>
+	<key>group.member.action.unmuteLocal</key>
+	<string>取消封鎖此成員</string>
 	<key>group.member.action.updating</key>
 	<string>正在更新…</string>
 	<key>group.member.adminConfirm.body</key>
@@ -242,6 +244,12 @@
 	<string>要將 %1$@ 設為 %2$@ 的一般成員嗎？</string>
 	<key>group.member.menu</key>
 	<string>成員操作</string>
+	<key>group.member.muteLocal.confirm.body</key>
+	<string>此成員在本群組傳送的訊息將在你的裝置上隱藏。你隨時可以在成員列表中取消封鎖。</string>
+	<key>group.member.muteLocal.confirm.title</key>
+	<string>封鎖並靜音此成員？</string>
+	<key>group.member.mutedBadge</key>
+	<string>已封鎖</string>
 	<key>group.member.removeConfirm.body</key>
 	<string>對方只能透過新的邀請重新加入。</string>
 	<key>group.member.removeConfirm.confirm</key>
@@ -266,8 +274,6 @@
 	<string>群主</string>
 	<key>group.members.title</key>
 	<string>成員</string>
-	<key>group.message.delete</key>
-	<string>`{group_id, post_id}` → `{state: committed, log_seq}` (assumed, Q10)</string>
 	<key>group.notice.hostIp.body</key>
 	<string>群組節點（%1$@）可以看到你的網路位址。訊息仍保持端對端加密。</string>
 	<key>group.notice.hostIp.ok</key>

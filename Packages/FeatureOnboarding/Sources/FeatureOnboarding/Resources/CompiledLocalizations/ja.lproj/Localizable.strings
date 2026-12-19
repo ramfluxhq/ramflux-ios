@@ -174,6 +174,22 @@
 	<string>アカウントを作成</string>
 	<key>onboarding.create.title</key>
 	<string>アカウントを作成</string>
+	<key>onboarding.deleteRecovery.body</key>
+	<string>選択したホームノードからアカウントを完全に削除し、ユーザー名を30日間保留の上で解放し、所有エージェントを終了してリンク済み端末をすべて切断します。この操作は取り消せません。</string>
+	<key>onboarding.deleteRecovery.confirm</key>
+	<string>アカウントを削除</string>
+	<key>onboarding.deleteRecovery.done</key>
+	<string>完了</string>
+	<key>onboarding.deleteRecovery.doneBody</key>
+	<string>アカウントはホームノードから完全に削除されました。ユーザー名は解放され、リンク済みの端末は切断されます。</string>
+	<key>onboarding.deleteRecovery.doneTitle</key>
+	<string>アカウントを削除しました</string>
+	<key>onboarding.deleteRecovery.heading</key>
+	<string>アカウントの完全削除</string>
+	<key>onboarding.deleteRecovery.phraseNote</key>
+	<string>完全削除を確定するため、24語のリカバリーフレーズをスペース区切りで入力してください。</string>
+	<key>onboarding.deleteRecovery.title</key>
+	<string>アカウントを削除</string>
 	<key>onboarding.link.accountCode.instructions</key>
 	<string>この端末でアカウントを保護するための6桁のアカウントコードを設定してください。</string>
 	<key>onboarding.link.cancel</key>
@@ -270,6 +286,8 @@
 	<string>画面を覗き見られていないことを確認してください。</string>
 	<key>onboarding.phrase.writtenDown</key>
 	<string>書き留めました</string>
+	<key>onboarding.privacy.link</key>
+	<string>プライバシーポリシー</string>
 	<key>onboarding.recover.accountID</key>
 	<string>既存のローカルアカウント ID</string>
 	<key>onboarding.recover.action</key>
@@ -344,8 +362,14 @@
 	<string>ノードの検証に失敗しました</string>
 	<key>onboarding.stage.verifying</key>
 	<string>ノードを検証中</string>
+	<key>onboarding.terms.accept</key>
+	<string>利用規約およびコミュニティ安全ガイドライン（悪用や違法コンテンツへの厳格な禁止を含む）に同意します。</string>
+	<key>onboarding.terms.link</key>
+	<string>利用規約</string>
 	<key>onboarding.unlock.action</key>
 	<string>ロック解除</string>
+	<key>onboarding.welcome.deleteWithRecovery</key>
+	<string>メイン端末を紛失しましたか？リカバリーフレーズでアカウントを削除</string>
 	<key>onboarding.welcome.headline.first</key>
 	<string>チャットとコラボレーションを</string>
 	<key>onboarding.welcome.headline.second</key>

@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Ramflux uses the camera only while taking a photo or scanning a QR code.</string>
+	<string>Ramflux uses the camera only during 1:1 video calls, taking a photo, or scanning a QR code.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Ramflux uses Face ID to unlock your account and save your recovery phrase.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Ramflux uses the microphone only during voice calls.</string>
+	<string>Ramflux uses the microphone only during 1:1 voice and video calls.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Ramflux can add images you choose to Photos, without viewing your library.</string>
 </dict>

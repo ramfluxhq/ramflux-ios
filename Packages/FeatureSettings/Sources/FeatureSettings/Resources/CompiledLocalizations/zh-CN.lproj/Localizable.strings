@@ -156,6 +156,44 @@
 	<string>新账户码</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>再次输入新账户码</string>
+	<key>settings.account.delete</key>
+	<string>删除账号</string>
+	<key>settings.account.delete.biometricPrompt</key>
+	<string>验证你的身份以永久删除此 Ramflux 账号。</string>
+	<key>settings.account.delete.code.prompt</key>
+	<string>请输入 6 位账号密码以确认永久删除。</string>
+	<key>settings.account.delete.confirm</key>
+	<string>删除账号</string>
+	<key>settings.account.delete.detail</key>
+	<string>永久删除账号、释放用户名并清除所有数据</string>
+	<key>settings.account.delete.facts.agents</key>
+	<string>• 此账号拥有的所有智能体都将被停用。</string>
+	<key>settings.account.delete.facts.devices</key>
+	<string>• 所有已关联设备都将被断开连接。</string>
+	<key>settings.account.delete.facts.heading</key>
+	<string>此操作不可撤销：</string>
+	<key>settings.account.delete.facts.local</key>
+	<string>• 本机上的密钥与消息历史记录将被彻底清除。</string>
+	<key>settings.account.delete.facts.permanent</key>
+	<string>• 你的账号将从主节点永久删除。</string>
+	<key>settings.account.delete.facts.username</key>
+	<string>• 你的用户名将被释放并进入 30 天保留期。</string>
+	<key>settings.account.delete.phrase.field</key>
+	<string>24 词恢复短语</string>
+	<key>settings.account.delete.phrase.heading</key>
+	<string>使用 24 词恢复短语验证</string>
+	<key>settings.account.delete.phrase.note</key>
+	<string>请输入以空格分隔的全部 24 个词。短语仅在本地验证，绝不保存。</string>
+	<key>settings.account.delete.secondaryNotice</key>
+	<string>请从主手机删除账号，或使用 24 词恢复短语验证所有权。</string>
+	<key>settings.account.delete.title</key>
+	<string>删除账号</string>
+	<key>settings.account.delete.unavailableDetail</key>
+	<string>此设备暂不支持删除该账号</string>
+	<key>settings.account.delete.useAccountCode</key>
+	<string>改用面容 ID 或账号密码验证</string>
+	<key>settings.account.delete.useRecoveryPhrase</key>
+	<string>无法验证账号密码？改用 24 词恢复短语</string>
 	<key>settings.account.myCard</key>
 	<string>我的联系人名片</string>
 	<key>settings.account.myCard.detail</key>
@@ -200,6 +238,20 @@
 	<string>在此设备上</string>
 	<key>settings.account.title</key>
 	<string>账户与安全</string>
+	<key>settings.account.unlinkSelf</key>
+	<string>解除关联此设备</string>
+	<key>settings.account.unlinkSelf.confirm</key>
+	<string>解除关联此设备</string>
+	<key>settings.account.unlinkSelf.detail</key>
+	<string>断开此副设备的关联并清除本地副本</string>
+	<key>settings.account.unlinkSelf.fact</key>
+	<string>此手机将从账号的已关联设备中移除，且本地数据将被清除。你的账号与主手机不受影响。</string>
+	<key>settings.account.unlinkSelf.forceLocal</key>
+	<string>仍然在本地移除</string>
+	<key>settings.account.unlinkSelf.offlineNotice</key>
+	<string>无法连接到主节点。你可以等待联网后重试，或立即仅在本地移除此设备，之后再从主手机撤销它。</string>
+	<key>settings.account.unlinkSelf.title</key>
+	<string>解除关联此设备</string>
 	<key>settings.appLock.biometric</key>
 	<string>使用面容 ID 解锁</string>
 	<key>settings.appLock.biometric.detail</key>

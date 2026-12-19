@@ -20,6 +20,8 @@ public protocol SessionRepository: Sendable {
     /// check failed). The shell reads the session again for such an account so its lock screen shows; the subscription
     /// itself opens afresh only after that account is unlocked.
     func subscriptionTerminations() async -> AsyncStream<String>
+    /// Typed `account.session.changed` stream (used to converge on `deleted`, `remote_deleted`, and `unlinked`).
+    func sessionChangedEvents() async -> AsyncStream<NativeUpdateSource.AccountSessionChangedEvent>
     /// Installs an active-call predicate checked before backgrounding so an active/ringing call
     /// skips `suspendForBackground` and `lifecycle.background()` with zero event blackout.
     func setActiveCallCheck(_ check: @escaping @Sendable () async -> Bool) async
@@ -36,6 +38,7 @@ public extension SessionRepository {
     /// Fails closed: a repository that cannot leave the cover keeps it up.
     func leaveAppLock(account: String) async -> RepositoryResult<SessionSnapshot> { .failure(.locked) }
     func subscriptionTerminations() async -> AsyncStream<String> { AsyncStream { $0.finish() } }
+    func sessionChangedEvents() async -> AsyncStream<NativeUpdateSource.AccountSessionChangedEvent> { AsyncStream { $0.finish() } }
     func setActiveCallCheck(_ check: @escaping @Sendable () async -> Bool) async {}
     func networkRecovered() async {}
     nonisolated func notifyNetworkChanged(kind: NetworkChangeKind, label: String?) {}

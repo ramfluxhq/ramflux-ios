@@ -21,7 +21,7 @@ public enum AppDataFactory {
             lifecycle.register { event in if case .willLeave(let account) = event { await cardSessions.closeAccount(account) } }
             lifecycle.register { event in
                 switch event {
-                case .willLock(let account), .willAppLock(let account): await cardSessions.forgetAccount(account)
+                case .willLock(let account), .willAppLock(let account), .didDeleteOrUnlink(let account): await cardSessions.forgetAccount(account)
                 default: break
                 }
             }

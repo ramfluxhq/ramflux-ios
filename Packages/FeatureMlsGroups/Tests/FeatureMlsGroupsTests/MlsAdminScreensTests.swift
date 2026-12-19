@@ -8,17 +8,18 @@ import AppData
 struct MlsAdminScreensTests {
     private func row(_ anchor: String, _ role: MlsRole, me: Bool = false) -> MlsMemberRow { MlsMemberRow(anchor: anchor, display: anchor, role: role, isMe: me) }
 
-    @Test func theMemberMenuFollowsTheViewersRoleAndNeverOffersTheOwnerOrOwnRow() {
+    @Test func theMemberMenuFollowsTheViewersRoleAndOffersLocalMuteToAllNonSelfMembers() {
         typealias A = MlsMemberActions
-        #expect(A.entries(for: row("m", .member), viewer: .owner, readOnly: false) == [.makeAdmin, .remove, .ban])
-        #expect(A.entries(for: row("a", .admin), viewer: .owner, readOnly: false) == [.makeMember, .remove, .ban])
-        #expect(A.entries(for: row("o", .owner), viewer: .owner, readOnly: false).isEmpty)
+        #expect(A.entries(for: row("m", .member), viewer: .owner, readOnly: false) == [.makeAdmin, .remove, .ban, .muteLocal])
+        #expect(A.entries(for: row("a", .admin), viewer: .owner, readOnly: false) == [.makeMember, .remove, .ban, .muteLocal])
+        #expect(A.entries(for: row("o", .owner), viewer: .owner, readOnly: false) == [.muteLocal])
         #expect(A.entries(for: row("me", .member, me: true), viewer: .owner, readOnly: false).isEmpty)
-        #expect(A.entries(for: row("m", .member), viewer: .admin, readOnly: false) == [.remove, .ban])
-        #expect(A.entries(for: row("a", .admin), viewer: .admin, readOnly: false).isEmpty)
-        #expect(A.entries(for: row("o", .owner), viewer: .admin, readOnly: false).isEmpty)
-        #expect(A.entries(for: row("m", .member), viewer: .member, readOnly: false).isEmpty)
-        #expect(A.entries(for: row("m", .member), viewer: .owner, readOnly: true).isEmpty)
+        #expect(A.entries(for: row("m", .member), viewer: .admin, readOnly: false) == [.remove, .ban, .muteLocal])
+        #expect(A.entries(for: row("a", .admin), viewer: .admin, readOnly: false) == [.muteLocal])
+        #expect(A.entries(for: row("o", .owner), viewer: .admin, readOnly: false) == [.muteLocal])
+        #expect(A.entries(for: row("m", .member), viewer: .member, readOnly: false) == [.muteLocal])
+        #expect(A.entries(for: row("m", .member), viewer: .member, readOnly: false, isLocallyMuted: true) == [.unmuteLocal])
+        #expect(A.entries(for: row("m", .member), viewer: .owner, readOnly: true) == [.muteLocal])
     }
     @Test func aConfirmationNamesTheMemberAndTheGroupAndNeverTheAnchor() {
         let en = Locale(identifier: "en")

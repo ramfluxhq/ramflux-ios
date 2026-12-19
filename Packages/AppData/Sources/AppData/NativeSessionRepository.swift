@@ -251,7 +251,7 @@ public actor NativeSessionRepository: SessionRepository {
         case .cover(let id):
             // The covered account is the active one of the shell (its lock page binds to it); its row reads open so the shell
             // does not also offer it as a locked row behind the cover.
-            let rows = value.accounts.map { $0.id == id ? AccountRecord(id: $0.id, displayName: $0.displayName, isLocked: false) : $0 }
+            let rows = value.accounts.map { $0.id == id ? $0.updating(isLocked: false) : $0 }
             return SessionSnapshot(phase: value.phase, accounts: rows, activeAccountID: id, appLocked: true, appLockEnabled: true)
         case .open(let id):
             return SessionSnapshot(phase: value.phase, accounts: value.accounts, activeAccountID: id, appLocked: false, appLockEnabled: enabled)
@@ -276,7 +276,7 @@ public actor NativeSessionRepository: SessionRepository {
     }
     /// `value` with `account` listed as a locked row and no longer the active account.
     static func leaving(_ value: SessionSnapshot, account: String) -> SessionSnapshot {
-        let rows = value.accounts.map { $0.id == account ? AccountRecord(id: $0.id, displayName: $0.displayName, isLocked: true, networking: $0.networking) : $0 }
+        let rows = value.accounts.map { $0.id == account ? $0.updating(isLocked: true) : $0 }
         return SessionSnapshot(phase: value.phase, accounts: rows, activeAccountID: value.activeAccountID == account ? nil : value.activeAccountID)
     }
     /// The user left the cover of `account` for the account list: no account is presented, and the covered account is listed
@@ -306,7 +306,7 @@ public actor NativeSessionRepository: SessionRepository {
         for index in listed.indices where listed[index].isLocked && listed[index].displayName.isEmpty && !names.knows(listed[index].id) {
             let row = listed[index]
             guard let name = await lockedName(row.id) else { continue }
-            listed[index] = AccountRecord(id: row.id, displayName: name, isLocked: row.isLocked, networking: row.networking)
+            listed[index] = row.updating(displayName: name)
         }
         let rows = names.remember(listed)
         let value = SessionSnapshot(phase: list.value.phase, accounts: rows, activeAccountID: list.value.activeAccountID)
@@ -389,6 +389,10 @@ public actor NativeSessionRepository: SessionRepository {
         guard let updates else { return AsyncStream { $0.finish() } }
         return await updates.terminations()
     }
+    public func sessionChangedEvents() async -> AsyncStream<NativeUpdateSource.AccountSessionChangedEvent> {
+        guard let updates else { return AsyncStream { $0.finish() } }
+        return await updates.sessionChangedEvents()
+    }
     /// The app lock of the active account was configured in Settings: the flag the shell reads follows at once.
     public func appLockConfigured(enabled: Bool) async {
         publish(SessionSnapshot(phase: current.phase, accounts: current.accounts, activeAccountID: current.activeAccountID, appLocked: current.appLocked, appLockEnabled: enabled))
@@ -421,16 +425,39 @@ public actor NativeSessionRepository: SessionRepository {
             // `active_account_id` names an open account. Right after a cold start the SDK's silent reopen can
             // finish between the two halves of one `account.list` answer, so the picker row may still say
             // locked; the active account is open either way.
+            var detailByID: [String: JSONValue] = [:]
+            var pending = false
+            if case .array(let details) = body["account_details"] {
+                for row in details {
+                    if row["state"]?.string == "restore_pending" { pending = true }
+                    if let key = row["local_account_id"]?.string ?? row["id"]?.string, !key.isEmpty {
+                        detailByID[key] = row
+                    }
+                }
+            }
             let active = body["active_account_id"]?.string
             let accounts = try values.map { value in
                 guard let id = value["id"]?.string, !id.isEmpty, id.utf8.count <= 256, let locked = value["locked"]?.bool else { throw AppFailure.invalidData }
                 let name = value["display_name"]?.string.flatMap { $0.isEmpty || $0.utf8.count > 1024 ? nil : $0 } ?? ""
-                return AccountRecord(id: id, displayName: name, isLocked: locked && id != active)
+                let detail = detailByID[id]
+                let networking = detail?["networking"]?.string.flatMap(AccountNetworking.init(rawValue:))
+                let localDeviceIsPrimary = detail?["local_device_is_primary"]?.bool ?? false
+                let canDeleteAccount = detail?["can_delete_account"]?.bool ?? false
+                let deleteMode = detail?["account_delete_mode"]?.string.flatMap(AccountDeleteMode.init(rawValue:)) ?? .unavailable
+                let unavailableReason = detail?["account_delete_unavailable_reason"]?.string
+                return AccountRecord(
+                    id: id,
+                    displayName: name,
+                    isLocked: locked && id != active,
+                    networking: networking,
+                    localDeviceIsPrimary: localDeviceIsPrimary,
+                    canDeleteAccount: canDeleteAccount,
+                    accountDeleteMode: deleteMode,
+                    accountDeleteUnavailableReason: unavailableReason
+                )
             }
             guard Set(accounts.map(\.id)).count == accounts.count else { throw AppFailure.invalidData }
             guard active == nil || accounts.contains(where: { $0.id == active && !$0.isLocked }) else { throw AppFailure.invalidData }
-            var pending = false
-            if case .array(let details) = body["account_details"] { pending = details.contains { $0["state"]?.string == "restore_pending" } }
             return (SessionSnapshot(phase: .ready, accounts: accounts, activeAccountID: active), pending)
         }
     }

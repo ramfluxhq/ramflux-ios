@@ -247,7 +247,18 @@ import RFMedia
         let named = info?.name
         let admin = await session.adminSnapshot(groupID)
         var mls = state.mls ?? MlsChatState()
-        mls.entries = snapshot.entries; mls.readOnly = snapshot.readOnly; mls.composerOffUntil = snapshot.composerOffUntil
+        let locallyMuted = MlsLocalMemberMuteStore.shared.mutedAnchors(for: groupID)
+        if locallyMuted.isEmpty {
+            mls.entries = snapshot.entries
+        } else {
+            mls.entries = snapshot.entries.filter { entry in
+                if case .post(let row) = entry, !row.isMine, let anchor = row.post.author?.anchor, locallyMuted.contains(anchor) {
+                    return false
+                }
+                return true
+            }
+        }
+        mls.readOnly = snapshot.readOnly; mls.composerOffUntil = snapshot.composerOffUntil
         mls.mentionCandidates = candidates
         // M3: banners, the quota line and the privacy ETA come from the session's snapshots; a read-only group shows none.
         let nowMillis = Int64(now().timeIntervalSince1970 * 1000)

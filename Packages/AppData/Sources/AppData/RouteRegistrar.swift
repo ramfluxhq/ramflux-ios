@@ -129,4 +129,11 @@ public actor RouteRegistrar {
         }
         registry?.remove(account: account); store?.forget(account: account)
     }
+    /// Purges local App Group route & delivery state after the SDK has already deleted or unlinked the account.
+    /// Does NOT issue `device.push_route.set(null)` to the node.
+    public func forgetLocal(account: String) {
+        attempted.remove(account)
+        registry?.remove(account: account)
+        store?.forget(account: account)
+    }
 }

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
 import Observation
+import Synchronization
 import AppData
 import RamfluxCore
 @Observable @MainActor public final class SettingsViewModel {
@@ -11,6 +12,8 @@ import RamfluxCore
     private let nodes: any NodeRepository
     private let preferences: any PreferencesRepository
     private let avatars: any AvatarRepository
+    private let credentials: any SystemCredentialStoring
+    private let beforeDestructiveAccountAction: @MainActor () async -> Void
     private let emit: (SettingsEvent) -> Void
     @ObservationIgnored private var read: Task<Void, Never>?
     @ObservationIgnored private var avatarTask: Task<Void, Never>?
@@ -36,10 +39,17 @@ import RamfluxCore
     @ObservationIgnored private var codeTimer: Task<Void, Never>?
     /// The user closed the code sheet (or the screen left): a refusal that follows is not shown as an error.
     @ObservationIgnored private var userDismissedCode = false
+    /// Manual 6-digit code continuation opened during primary `account.delete` when Route A biometric
+    /// unseal is unavailable, declined, or failed.
+    @ObservationIgnored private var deleteCodeAnswer: CheckedContinuation<SecretBytes?, Never>?
+    @ObservationIgnored private var deleteCodeTimer: Task<Void, Never>?
+    @ObservationIgnored private var userDismissedDeleteCode = false
     public init(repository: any SettingsRepository, nodes: any NodeRepository, preferences: any PreferencesRepository,
                 avatars: any AvatarRepository = UnavailableAvatarRepository(),
+                credentials: any SystemCredentialStoring = UnavailableSystemCredentialStore(),
+                beforeDestructiveAccountAction: @escaping @MainActor () async -> Void = {},
                 account: String?, state: SettingsState = SettingsState(), emit: @escaping (SettingsEvent) -> Void) {
-        self.repository = repository; self.nodes = nodes; self.preferences = preferences; self.avatars = avatars; self.account = account; self.state = state; self.emit = emit
+        self.repository = repository; self.nodes = nodes; self.preferences = preferences; self.avatars = avatars; self.credentials = credentials; self.beforeDestructiveAccountAction = beforeDestructiveAccountAction; self.account = account; self.state = state; self.emit = emit
         self.state.accountOpen = account != nil
     }
     /// Syncs the account record (e.g. display name) when the shell's account list refreshes after the page opened.
@@ -173,6 +183,171 @@ import RamfluxCore
             guard account != nil, state.confirmingRemoval, state.removalAcknowledged else { return }
             clearUsername()
             dispatch(PendingSettingsMutation(change: .removeLocal, operationID: UUID().uuidString))
+        case .requestDeleteAccount:
+            guard account != nil, !state.busy, !state.unknownMutation, state.snapshot.canDeleteAccount else { return }
+            state.failure = nil
+            let initialFlow: DeleteAccountModalState.AuthFlow = state.snapshot.accountDeleteMode == .primaryReauth ? .primaryReauth : .recoveryPhrase
+            state.deleteAccount = DeleteAccountModalState(flow: initialFlow)
+        case .switchDeleteAuthFlow(let flow):
+            guard var modal = state.deleteAccount, !state.busy || modal.askingAccountCode else { return }
+            if modal.askingAccountCode {
+                userDismissedDeleteCode = true
+                finishDeleteAccountCode(nil)
+            }
+            modal.flow = flow
+            modal.askingAccountCode = false
+            modal.operationID = UUID().uuidString
+            state.deleteAccount = modal
+            state.failure = nil
+        case .confirmDeleteAccountPrimary(let biometricPrompt):
+            guard let account, let modal = state.deleteAccount, modal.flow == .primaryReauth, !state.busy else { return }
+            clearUsername()
+            let deletedName = (state.account ?? AccountRecord(id: account, displayName: state.snapshot.displayName ?? "", isLocked: false)).title()
+            let opID = modal.operationID
+            state.busy = true; state.failure = nil; userDismissedDeleteCode = false
+            let current = epoch
+            mutation = Task { [weak self, repository, credentials, beforeDestructiveAccountAction] in
+                // Hang up / block any active CallKit call BEFORE calling SDK; NEVER purge push routes, media, or biometrics before Ok!
+                await beforeDestructiveAccountAction()
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                let result = await repository.deleteAccount(
+                    account: account,
+                    authMode: .reauth,
+                    credentials: { [weak self] action in
+                        guard action == .unlock else { return nil }
+                        // Route A: try hardware biometric unseal first; fall back to manual 6-digit keypad.
+                        if credentials.hasBiometricUnlock(accountID: account) {
+                            let bio = await credentials.loadBiometricUnlockCode(accountID: account, prompt: biometricPrompt)
+                            switch bio {
+                            case .success(let code):
+                                return code
+                            case .failure(let error):
+                                if error == .authenticationFailed || error == .notFound {
+                                    await MainActor.run { [weak self] in
+                                        self?.state.deleteAccount?.recommendRecoveryPhraseFallback = true
+                                    }
+                                }
+                            }
+                        }
+                        return await self?.answerDeleteAccountCode()
+                    },
+                    operationID: opID
+                )
+                guard !Task.isCancelled, self.epoch == current else { return }
+                self.state.busy = false
+                self.state.deleteAccount?.askingAccountCode = false
+                switch result {
+                case .success:
+                    self.state.deleteAccount = nil
+                    self.emit(.deleted(deletedName))
+                case .failure(let failure):
+                    if failure == .pairing(.credentialInputRefused), self.userDismissedDeleteCode {
+                        self.state.failure = nil
+                    } else {
+                        self.state.failure = failure
+                    }
+                    if failure == .accountCode(.attemptsExhausted)
+                        || failure == .accountCode(.deviceUnlockUnavailable)
+                        || failure == .typedRefusal("stale_authority_epoch") {
+                        self.state.deleteAccount?.recommendRecoveryPhraseFallback = true
+                    } else if failure == .typedRefusal("primary_mobile_or_recovery_phrase_required") {
+                        self.state.deleteAccount?.flow = .recoveryPhrase
+                        self.state.deleteAccount?.recommendRecoveryPhraseFallback = true
+                    }
+                    self.state.deleteAccount?.operationID = UUID().uuidString
+                }
+            }
+        case .submitDeleteAccountCode(let input):
+            guard state.deleteAccount?.askingAccountCode == true, deleteCodeAnswer != nil else { input.erase(); return }
+            if let issue = input.accountCodeIssue { input.erase(); state.failure = .accountCode(issue); return }
+            guard let code = input.takeAccountCode() else { input.erase(); return }
+            state.failure = nil
+            finishDeleteAccountCode(code)
+        case .submitDeleteAccountPhrase(let input):
+            guard let account, let modal = state.deleteAccount, modal.flow == .recoveryPhrase, !state.busy else { input.erase(); return }
+            guard let phrase = input.takeRecoveryPhrase() else {
+                input.erase()
+                state.failure = .typedRefusal("invalid_recovery_phrase")
+                return
+            }
+            clearUsername()
+            let deletedName = (state.account ?? AccountRecord(id: account, displayName: state.snapshot.displayName ?? "", isLocked: false)).title()
+            let opID = modal.operationID
+            let holder = Mutex<SecretBytes?>(phrase)
+            state.busy = true; state.failure = nil
+            let current = epoch
+            mutation = Task { [weak self, repository, beforeDestructiveAccountAction] in
+                defer { holder.withLock { secret in secret?.erase(); secret = nil } }
+                await beforeDestructiveAccountAction()
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                let result = await repository.deleteAccount(
+                    account: account,
+                    authMode: .recoveryPhrase,
+                    credentials: { action in
+                        guard action == .phrase else { return nil }
+                        return holder.withLock { secret in
+                            let taken = secret
+                            secret = nil
+                            return taken
+                        }
+                    },
+                    operationID: opID
+                )
+                guard !Task.isCancelled, self.epoch == current else { return }
+                self.state.busy = false
+                switch result {
+                case .success:
+                    self.state.deleteAccount = nil
+                    self.emit(.deleted(deletedName))
+                case .failure(let failure):
+                    self.state.failure = failure
+                    self.state.deleteAccount?.operationID = UUID().uuidString
+                }
+            }
+        case .cancelDeleteAccount:
+            if state.deleteAccount?.askingAccountCode == true {
+                userDismissedDeleteCode = true
+                finishDeleteAccountCode(nil)
+            }
+            if !state.busy {
+                state.deleteAccount = nil
+                state.failure = nil
+            }
+        case .requestUnlinkSelf:
+            guard account != nil, !state.busy, !state.unknownMutation, !state.snapshot.localDeviceIsPrimary else { return }
+            state.failure = nil
+            state.confirmingUnlinkSelf = true
+            state.unlinkSelfOfflineForceOffered = false
+        case .confirmUnlinkSelf(let allowOfflineForceLocal):
+            guard let account, state.confirmingUnlinkSelf, !state.busy else { return }
+            clearUsername()
+            let unlinkedName = (state.account ?? AccountRecord(id: account, displayName: state.snapshot.displayName ?? "", isLocked: false)).title()
+            state.busy = true; state.failure = nil
+            let current = epoch
+            mutation = Task { [weak self, repository, beforeDestructiveAccountAction] in
+                await beforeDestructiveAccountAction()
+                guard !Task.isCancelled, let self, self.epoch == current else { return }
+                let result = await repository.unlinkSelf(account: account, allowOfflineForceLocal: allowOfflineForceLocal, operationID: UUID().uuidString)
+                guard !Task.isCancelled, self.epoch == current else { return }
+                self.state.busy = false
+                switch result {
+                case .success:
+                    self.state.confirmingUnlinkSelf = false
+                    self.state.unlinkSelfOfflineForceOffered = false
+                    self.emit(.unlinked(unlinkedName))
+                case .failure(let failure):
+                    self.state.failure = failure
+                    if failure == .typedRefusal("home_node_unreachable") {
+                        self.state.unlinkSelfOfflineForceOffered = true
+                    }
+                }
+            }
+        case .cancelUnlinkSelf:
+            if !state.busy {
+                state.confirmingUnlinkSelf = false
+                state.unlinkSelfOfflineForceOffered = false
+                state.failure = nil
+            }
         case .setDefault(let id):
             // A node whose key changed is never made the default: only an operator key moves it on (onboarding's trust step).
             guard let node = state.snapshot.nodes.first(where: { $0.id == id }), node.enabled, !node.keyChanged else { return }
@@ -180,7 +355,8 @@ import RamfluxCore
         case .unavailable(let capability): state.failure = repository.unavailable(capability)
         case .dismissModal:
             if state.codePrompt { userDismissedCode = true; finishAccountCode(nil) }
-            state.pendingRevoke = nil; state.confirmingNetworkingRecovery = false; if !state.busy { state.confirmingSignOut = false; state.changingCode = false; state.confirmingRemoval = false; state.removalAcknowledged = false; state.claim = nil }
+            if state.deleteAccount?.askingAccountCode == true { userDismissedDeleteCode = true; finishDeleteAccountCode(nil) }
+            state.pendingRevoke = nil; state.confirmingNetworkingRecovery = false; if !state.busy { state.confirmingSignOut = false; state.changingCode = false; state.confirmingRemoval = false; state.removalAcknowledged = false; state.deleteAccount = nil; state.confirmingUnlinkSelf = false; state.unlinkSelfOfflineForceOffered = false; state.claim = nil }
         case .startClaimUsername:
             guard account != nil, !state.busy else { return }
             state.failure = nil; state.claim = UsernameClaim()
@@ -193,8 +369,13 @@ import RamfluxCore
         case .cancelClaimUsername:
             if !state.busy { state.claim = nil; state.failure = nil }
         case .conceal:
-            // Leaving the active scene closes the claim sheet (dropping it erases the phrase field) and cancels a claim in flight, even while busy.
+            // Leaving the active scene closes sensitive sheets (erasing phrase/code inputs) and cancels in-flight claims.
             if state.codePrompt { userDismissedCode = true; finishAccountCode(nil) }
+            if state.deleteAccount != nil {
+                userDismissedDeleteCode = true
+                finishDeleteAccountCode(nil)
+                if !state.busy { state.deleteAccount = nil }
+            }
             guard state.claim != nil else { return }
             abandonClaim(); state.claim = nil; state.failure = nil
         case .submitClaimUsername(let input):
@@ -247,6 +428,7 @@ import RamfluxCore
             avatarTask?.cancel(); avatarTask = nil; pendingAvatarImage = nil; pendingAvatarRemove = false
             sideTask?.cancel()
             userDismissedCode = true; finishAccountCode(nil)
+            userDismissedDeleteCode = true; finishDeleteAccountCode(nil)
             epoch &+= 1; readID &+= 1; watchID &+= 1; read?.cancel(); mutation?.cancel(); observer?.cancel(); observer = nil; pendingRefresh = false
             clearUsername()
             let unknown = state.unknownMutation || state.busy, route = state.route, appearance = state.appearance
@@ -332,6 +514,28 @@ import RamfluxCore
         state.codePrompt = false
         guard let continuation = codeAnswer else { secret?.erase(); return }
         codeAnswer = nil
+        continuation.resume(returning: secret)
+    }
+    /// Opens the manual 6-digit account code keypad inside the Delete Account modal when Route A biometric
+    /// unseal is unavailable, declined, or failed.
+    private func answerDeleteAccountCode() async -> SecretBytes? {
+        guard account != nil, state.deleteAccount != nil, deleteCodeAnswer == nil else { return nil }
+        return await withCheckedContinuation { continuation in
+            deleteCodeAnswer = continuation
+            state.deleteAccount?.askingAccountCode = true
+            deleteCodeTimer = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(60))
+                guard !Task.isCancelled else { return }
+                self?.finishDeleteAccountCode(nil)
+            }
+        }
+    }
+    /// Closes the manual delete-account code prompt and resumes Core's credential callback once.
+    private func finishDeleteAccountCode(_ secret: SecretBytes?) {
+        deleteCodeTimer?.cancel(); deleteCodeTimer = nil
+        state.deleteAccount?.askingAccountCode = false
+        guard let continuation = deleteCodeAnswer else { secret?.erase(); return }
+        deleteCodeAnswer = nil
         continuation.resume(returning: secret)
     }
     /// The username row asks the username directory (`username.status`): the claimed name, or the

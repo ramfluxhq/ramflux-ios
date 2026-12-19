@@ -18,6 +18,10 @@ public enum AccountLifecycleEvent: Equatable, Sendable {
     /// The account is about to sign out or be removed, while the SDK still has it open: cancel its
     /// transfers and imports and erase its media.
     case willPurgeMedia(account: String)
+    /// The SDK already confirmed permanent deletion (`account.delete`), passive remote deletion (`remote_deleted`),
+    /// or secondary self-unlink (`device.unlink_self`). Purge all local client state without issuing any
+    /// further node/SDK calls (never call `device.push_route.set(null)`).
+    case didDeleteOrUnlink(account: String)
 }
 
 /// Registry of account lifecycle handlers. Handlers run in registration order and are awaited before

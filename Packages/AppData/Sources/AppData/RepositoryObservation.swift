@@ -193,10 +193,58 @@ public actor NativeUpdateSource {
         var accountID: String? { if case .account(let id) = self { id } else { nil } }
         var topics: [String] { self == .backupJobs ? [NativeUpdateSource.backupJobTopic] : NativeUpdateSource.topics }
     }
+    /// Account-scoped session lifecycle transition emitted on `account.session.changed`.
+    public struct AccountSessionChangedEvent: Equatable, Sendable {
+        public enum State: String, Equatable, Sendable {
+            case unlocked
+            case locked
+            case removed
+            case deleted
+            case remoteDeleted = "remote_deleted"
+            case unlinked
+            /// True when the account has been permanently deleted or this device has been unlinked.
+            public var requiresPostDeleteCleanup: Bool {
+                self == .deleted || self == .remoteDeleted || self == .unlinked
+            }
+        }
+        public enum Reason: String, Equatable, Sendable {
+            case lock
+            case signOut = "sign_out"
+            case unlock
+            case `switch`
+            case created
+            case restored
+            case removed
+            case appLock = "app_lock"
+            case accountDeleted = "account_deleted"
+            case selfUnlinked = "self_unlinked"
+        }
+        public let accountID: String
+        public let state: State
+        public let reason: Reason?
+        public init(accountID: String, state: State, reason: Reason? = nil) {
+            self.accountID = accountID
+            self.state = state
+            self.reason = reason
+        }
+        public static func parse(_ frame: JSONValue, fallbackAccount: String? = nil) -> AccountSessionChangedEvent? {
+            let body = frame["body"]
+            guard let rawState = body?["state"]?.string, let state = State(rawValue: rawState) else { return nil }
+            let account = body?["local_account_id"]?.string
+                ?? body?["account_id"]?.string
+                ?? frame["account_id"]?.string
+                ?? fallbackAccount
+            guard let account, !account.isEmpty, account.utf8.count <= 256 else { return nil }
+            let reason = body?["reason"]?.string.flatMap(Reason.init(rawValue:))
+            return AccountSessionChangedEvent(accountID: account, state: state, reason: reason)
+        }
+    }
     /// `message.received` is what the SDK journal emits for an inbound row (`bus/journal/project.rs`); without it a new
     /// message reached an open chat only through `conversation.changed`. Every MLS group change is one `group.event`
     /// (posts, post states, membership, settings, read marks); the SDK delivers it on the account journal even unasked.
-    static let topics = ["conversation.changed", sendChangedTopic, "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", callMediaChangedTopic, "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", profileAvatarChangedTopic, "account.state", transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic, welcomeStateTopic]
+    static let topics = ["conversation.changed", sendChangedTopic, "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", callMediaChangedTopic, "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", profileAvatarChangedTopic, "account.state", accountSessionChangedTopic, transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic, welcomeStateTopic]
+    /// Account session transitions (`unlocked`, `locked`, `removed`, `deleted`, `remote_deleted`, `unlinked`).
+    static let accountSessionChangedTopic = "account.session.changed"
     /// Async `conversation.send` delivery state transitions. Never logged.
     static let sendChangedTopic = "conversation.send.changed"
     /// Whole `M` row updates for an in-process voice call (`call.media.changed`). Routed to the media engine only; never logged.
@@ -270,6 +318,8 @@ public actor NativeUpdateSource {
     private var terminated: Termination?
     /// Readers of terminal closes; each receives the id of the account to show locked.
     private var terminationReaders: [UUID: AsyncStream<String>.Continuation] = [:]
+    /// Readers of `account.session.changed` events (deleted, remote_deleted, unlinked, locked, etc.).
+    private var sessionChangedReaders: [UUID: AsyncStream<AccountSessionChangedEvent>.Continuation] = [:]
     public init(client: RamfluxClient, backoff: @escaping @Sendable (Int) -> Duration = NativeUpdateSource.reconnectBackoff(attempt:)) {
         self.client = client
         self.backoff = backoff
@@ -415,6 +465,16 @@ public actor NativeUpdateSource {
         return pair.stream
     }
     private func dropTerminationReader(_ id: UUID) { terminationReaders[id] = nil }
+    /// Stream of typed `account.session.changed` events (`deleted`, `remote_deleted`, `unlinked`, etc.).
+    /// Reading does not open a subscription; the stream ends when the caller stops reading.
+    public func sessionChangedEvents() -> AsyncStream<AccountSessionChangedEvent> {
+        let id = UUID()
+        let pair = AsyncStream<AccountSessionChangedEvent>.makeStream(bufferingPolicy: .bufferingNewest(16))
+        pair.continuation.onTermination = { [weak self] _ in Task { await self?.dropSessionChangedReader(id) } }
+        sessionChangedReaders[id] = pair.continuation
+        return pair.stream
+    }
+    private func dropSessionChangedReader(_ id: UUID) { sessionChangedReaders[id] = nil }
     /// `account` was unlocked: a subscription the core closed for good because of that account is opened afresh (new
     /// subscription, nothing carried over from the closed one), which tells every observer to reload. Any other
     /// unlock leaves a terminated scope closed. Nothing happens when no termination is held.
@@ -575,6 +635,12 @@ public actor NativeUpdateSource {
         if topic == Self.profileAvatarChangedTopic {
             if let body = frame["body"], case .object = body { for continuation in avatarReaders.values { continuation.yield(body) } }
             broadcastSignal(.avatars); return
+        }
+        if topic == Self.accountSessionChangedTopic {
+            if let event = AccountSessionChangedEvent.parse(frame, fallbackAccount: scope?.accountID) {
+                for continuation in sessionChangedReaders.values { continuation.yield(event) }
+            }
+            broadcastSignal(.resyncAll); return
         }
         if let topic, Self.payloadTopics.contains(topic) {
             if !eventSinks.isEmpty, let body = frame["body"], let bytes = try? JSONEncoder().encode(body), bytes.count <= 65_536 {

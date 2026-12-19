@@ -154,8 +154,31 @@ import Push
         accountLocked(); shell.path = []; shell.send(.retry)
         landAfterRemoval()
     }
+    /// An account was permanently deleted from Settings (`account.delete`).
+    private func accountDeletedFromSettings(_ name: String) {
+        showNotice(key: "app.deleted.notice", name: name)
+        retireAccountScreens()
+        accountLocked(); rootOnboardingPath = []; shell.path = []; shell.send(.retry)
+        landAfterRemoval()
+    }
+    /// This secondary mobile device was unlinked from Settings (`device.unlink_self`).
+    private func accountUnlinkedFromSettings(_ name: String) {
+        showNotice(key: "app.unlinked.notice", name: name)
+        retireAccountScreens()
+        accountLocked(); rootOnboardingPath = []; shell.path = []; shell.send(.retry)
+        landAfterRemoval()
+    }
+    /// Hangs up any active CallKit call cleanly BEFORE `account.delete` or `device.unlink_self` starts,
+    /// without touching push routes, media caches, or biometric Keychain entries prior to SDK `Ok`.
+    private func prepareForDestructiveAccountAction() {
+        endAndClearActiveCall()
+        callService.stop()
+    }
     private func showRemovedNotice(_ name: String) {
-        removedNotice = RFSentence.compose(RamfluxAppStrings.text("app.removed.notice"), [.untrusted(name)], locale: .current)
+        showNotice(key: "app.removed.notice", name: name)
+    }
+    private func showNotice(key: String, name: String) {
+        removedNotice = RFSentence.compose(RamfluxAppStrings.text(key), [.untrusted(name)], locale: .current)
         removedNoticeTask?.cancel()
         removedNoticeTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(6))
@@ -552,7 +575,9 @@ import Push
         let owner = account ?? settingsAccount
         let accountRecord = shell.viewModel.state.session.accounts.first { $0.id == owner }
         let coordinator = SettingsCoordinator(repository: repositories.settings, backup: repositories.backup, pairing: repositories.pairing, nodes: repositories.nodes,
-            preferences: repositories.preferences, avatars: repositories.avatars, account: owner, accountRecord: accountRecord, route: route) { [weak self] event in
+            preferences: repositories.preferences, avatars: repositories.avatars, credentials: repositories.credentials,
+            beforeDestructiveAccountAction: { [weak self] in self?.prepareForDestructiveAccountAction() },
+            account: owner, accountRecord: accountRecord, route: route) { [weak self] event in
             switch event {
             case .navigate(let route):
                 guard let self else { return }
@@ -579,6 +604,8 @@ import Push
                     self.shell.send(.open(.recoverNetworking(account)))
                 }
             case .removed(let name): self?.accountRemovedFromSettings(name)
+            case .deleted(let name): self?.accountDeletedFromSettings(name)
+            case .unlinked(let name): self?.accountUnlinkedFromSettings(name)
             case .openSystemSettings: if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
         }
@@ -620,6 +647,7 @@ import Push
     #endif
     @ObservationIgnored private var networkTask: Task<Void, Never>?
     @ObservationIgnored private var networkBinding: NetworkChangeBinding?
+    @ObservationIgnored private var sessionEventsTask: Task<Void, Never>?
     /// The Settings delivery page for the active account.
     @ObservationIgnored private(set) lazy var delivery = DeliveryCoordinator(repository: repositories.delivery, account: { [weak self] in self?.shell.viewModel.state.session.activeAccountID })
     /// Registers the unlocked account's APNs and PushKit VoIP push routes in both Debug and Release.
@@ -763,19 +791,26 @@ import Push
         }
     }
     /// Wakes a suspended or cold-launched session so Core reconnects and delivers the real
-    /// `incomingRinging` row that adopts the PushKit CallKit placeholder.
+    /// `incomingRinging` row that adopts the PushKit CallKit placeholder. If activation fails or the
+    /// account is locked / unavailable, ends the placeholder immediately so CallKit never hangs.
     private func wakeSessionForIncomingCall(routeTag: String) async {
         let sessionState = shell.viewModel.state.session
         if sessionState.phase != .ready {
-            _ = await repositories.session.activate()
+            let result = await repositories.session.activate()
+            if case .failure = result {
+                callWakeHandler.cancelPlaceholder()
+                return
+            }
         } else {
             await repositories.session.networkRecovered()
         }
-        if let account = unlockedAccount ?? RouteRegistry()?.account(for: routeTag),
-           shell.viewModel.state.session.activeAccountID == account,
-           !shell.viewModel.state.appLocked {
-            callService.start(account: account)
+        guard let account = unlockedAccount ?? RouteRegistry()?.account(for: routeTag),
+              shell.viewModel.state.session.activeAccountID == account,
+              !shell.viewModel.state.appLocked else {
+            callWakeHandler.cancelPlaceholder()
+            return
         }
+        callService.start(account: account)
     }
     /// A remote notification delivered to the app process (clears, debug wakes). Returns what the system is told.
     func handleRemoteWake(_ userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
@@ -886,6 +921,56 @@ import Push
                 await chat.purgeAccount(account: account)
                 ImagePipeline.shared.purge()
                 KitAvatarCache.shared.purge()
+            case .didDeleteOrUnlink(let account):
+                // Strictly post-Ok local-only cleanup (never calls `device.push_route.set(null)`).
+                await self?.routeRegistrar.forgetLocal(account: account)
+                self?.repositories.credentials.deleteBiometricUnlockCode(accountID: account)
+                let slotIdentifier = AccountSlots.localIdentifier(account: account)
+                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [slotIdentifier])
+                AccountSlots.remove(account: account)
+                UserDefaultsPairingOperationStore().clear(account: account)
+                await self?.clearMlsSession(account, forget: true)
+                await chat.purgeAccount(account: account)
+                ImagePipeline.shared.purge()
+                KitAvatarCache.shared.purge()
+                await MainActor.run {
+                    self?.appLockScreens[account] = nil
+                    if self?.lockRecovery?.account == account { self?.clearLockRecovery() }
+                    self?.accountLocked()
+                }
+            }
+        }
+    }
+    /// Observes `account.session.changed` so passive `remote_deleted` or external `deleted`/`unlinked`
+    /// transitions run full post-delete local-only cleanup, inform the user, and land cleanly.
+    private func startSessionEventObservation() {
+        sessionEventsTask?.cancel()
+        sessionEventsTask = Task { [weak self, session = repositories.session, lifecycle = repositories.lifecycle] in
+            let stream = await session.sessionChangedEvents()
+            for await event in stream {
+                guard !Task.isCancelled, let self else { break }
+                guard event.state.requiresPostDeleteCleanup else { continue }
+                let accountName = await MainActor.run { () -> String in
+                    let record = self.appLockScreens[event.accountID]?.account
+                        ?? self.shell.viewModel.state.session.accounts.first { $0.id == event.accountID }
+                    return (record ?? AccountRecord(id: event.accountID, displayName: "", isLocked: false)).title()
+                }
+                await lifecycle.notify(.didDeleteOrUnlink(account: event.accountID))
+                await MainActor.run {
+                    let key: String = switch event.state {
+                    case .remoteDeleted: "app.remoteDeleted.notice"
+                    case .unlinked: "app.unlinked.notice"
+                    default: "app.deleted.notice"
+                    }
+                    if self.removedNotice == nil {
+                        self.showNotice(key: key, name: accountName)
+                    }
+                    self.retireAccountScreens()
+                    self.rootOnboardingPath = []
+                    self.shell.path = []
+                    self.shell.send(.retry)
+                    self.landAfterRemoval()
+                }
             }
         }
     }
@@ -915,7 +1000,7 @@ import Push
             let mode = await preferences.appearance(); guard !Task.isCancelled else { return }; self?.appearance = mode
         }
     }
-    deinit { preferenceTask?.cancel(); networkTask?.cancel(); networkBinding?.cancel() }
+    deinit { preferenceTask?.cancel(); networkTask?.cancel(); networkBinding?.cancel(); sessionEventsTask?.cancel() }
     convenience init() { self.init(repositories: AppDataFactory.repositories(), installsSystemHooks: true) }
     /// `installsSystemHooks` false builds the composition without taking over the process-wide hooks (notification
     /// delegate and categories, remote wakes, push token changes, the window covers), for a composition that is not the app's.
@@ -940,6 +1025,7 @@ import Push
             }
         }
         registerLifecycle()
+        startSessionEventObservation()
         Task { [weak self, session = repositories.session] in
             await session.setActiveCallCheck { [weak self] in
                 await MainActor.run { self?.callService.hasActiveCall ?? false }

@@ -11,10 +11,10 @@ assert {key for key in info if key.endswith('UsageDescription')} == EXPECTED, 'U
 # audio is required for active 1:1 voice calls to continue in the background and on the lock screen;
 # voip is required for PushKit VoIP pushes that wake CallKit for lockscreen / killed-app incoming calls.
 assert info.get('UIBackgroundModes') == ['remote-notification', 'audio', 'voip'], 'Unexpected background mode'
-for language in ['en', 'zh-CN']:
+for language in ['en', 'es', 'ja', 'ko', 'zh-CN', 'zh-Hant']:
     localized = plistlib.loads((ROOT / f'App/Resources/{language}.lproj/InfoPlist.strings').read_bytes())
-    assert set(localized) == EXPECTED, 'Usage descriptions must match the exact permission allowlist'
-    assert all(isinstance(value, str) and value.strip() for value in localized.values()), 'Empty usage description'
+    assert set(localized) == EXPECTED, f'{language}: Usage descriptions must match the exact permission allowlist'
+    assert all(isinstance(value, str) and value.strip() for value in localized.values()), f'{language}: Empty usage description'
 extension = plistlib.loads((ROOT / 'build/NotificationService-Info.plist').read_bytes())
 assert extension['NSExtension']['NSExtensionPointIdentifier'] == 'com.apple.usernotifications.service', 'Unexpected extension point'
 assert not {key for key in extension if key.endswith('UsageDescription')}, 'The notification extension declares no usage description'

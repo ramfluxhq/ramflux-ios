@@ -13,4 +13,8 @@ public enum SettingsEvent: Equatable, Sendable { case navigate(AppRoute), locked
     case appLockChanged(Bool)
     /// The account was removed from this device; the name was read before the call, for the toast.
     case removed(String)
+    /// The account was permanently deleted (`account.delete`); the name was read before the call, for the notice.
+    case deleted(String)
+    /// This secondary mobile device was unlinked (`device.unlink_self`); the name was read before the call, for the notice.
+    case unlinked(String)
 }

@@ -288,6 +288,14 @@
 	<string>복구 구문이 이 계정의 것이 아닙니다.</string>
 	<key>recovery.failure.title</key>
 	<string>이 계정 복구</string>
+	<key>refusal.account_delete_mobile_primary_required</key>
+	<string>계정 영구 삭제는 모바일 기기에서만 사용할 수 있습니다.</string>
+	<key>refusal.account_delete_mobile_primary_required.title</key>
+	<string>모바일 기기가 필요합니다</string>
+	<key>refusal.account_deleted</key>
+	<string>이 계정은 이미 영구적으로 삭제되었습니다.</string>
+	<key>refusal.account_deleted.title</key>
+	<string>계정이 삭제되었습니다</string>
 	<key>refusal.already_contact</key>
 	<string>이 계정은 이미 연락처입니다. 카드는 적용되지 않았습니다.</string>
 	<key>refusal.already_contact.title</key>
@@ -296,6 +304,10 @@
 	<string>활성 카드가 너무 많습니다. 잠시 후 다시 시도하세요.</string>
 	<key>refusal.card_limit_exceeded.title</key>
 	<string>카드</string>
+	<key>refusal.confirmation_required</key>
+	<string>계정 확인 정보가 일치하지 않습니다. 다시 시도하세요.</string>
+	<key>refusal.confirmation_required.title</key>
+	<string>확인이 필요합니다</string>
 	<key>refusal.crypto_failure</key>
 	<string>이 메시지를 보호할 수 없었습니다.</string>
 	<key>refusal.crypto_failure.title</key>
@@ -308,6 +320,10 @@
 	<string>이곳에서는 자동 삭제 메시지를 사용할 수 없습니다.</string>
 	<key>refusal.ephemeral_unavailable.title</key>
 	<string>사용할 수 없음</string>
+	<key>refusal.home_node_unreachable</key>
+	<string>홈 노드에 연결할 수 없습니다. 로컬 계정 데이터는 보존되었습니다. 연결을 확인하고 다시 시도하세요.</string>
+	<key>refusal.home_node_unreachable.title</key>
+	<string>홈 노드에 연결할 수 없습니다</string>
 	<key>refusal.home_unpinned</key>
 	<string>이 연락처의 홈 노드가 아직 고정되지 않았습니다. 먼저 상대방의 연락처 카드를 추가한 뒤 다시 보내 보세요.</string>
 	<key>refusal.home_unpinned.title</key>
@@ -328,6 +344,10 @@
 	<string>이 메시지를 읽을 수 없습니다.</string>
 	<key>refusal.invalid_json.title</key>
 	<string>메시지를 읽지 않음</string>
+	<key>refusal.invalid_recovery_phrase</key>
+	<string>24개 복구 단어를 공백으로 구분해 모두 입력한 뒤 다시 시도하세요.</string>
+	<key>refusal.invalid_recovery_phrase.title</key>
+	<string>올바르지 않은 복구 문구</string>
 	<key>refusal.not_authorized</key>
 	<string>그 메시지는 변경할 수 없습니다.</string>
 	<key>refusal.not_authorized.title</key>
@@ -344,6 +364,14 @@
 	<string>상대방은 계속하려면 더 새로운 앱이 필요합니다.</string>
 	<key>refusal.peer_upgrade_required.title</key>
 	<string>업데이트 필요</string>
+	<key>refusal.primary_device_cannot_unlink_self</key>
+	<string>이 기기는 기본 모바일 기기이므로 스스로 연결을 해제할 수 없습니다. 계정을 삭제하거나 먼저 기본 기기 권한을 이전하세요.</string>
+	<key>refusal.primary_device_cannot_unlink_self.title</key>
+	<string>기본 기기는 연결 해제할 수 없습니다</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required</key>
+	<string>기본 휴대폰에서 삭제하거나 24단어 복구 문구로 소유권을 확인하세요.</string>
+	<key>refusal.primary_mobile_or_recovery_phrase_required.title</key>
+	<string>24단어 복구 문구가 필요합니다</string>
 	<key>refusal.prx_field_invalid</key>
 	<string>PRX가 값 중 하나를 거부했습니다.</string>
 	<key>refusal.prx_field_invalid_avatar</key>
@@ -358,6 +386,10 @@
 	<string>시도 횟수가 너무 많습니다. 기다렸다가 다시 시도하세요.</string>
 	<key>refusal.rate_limited.title</key>
 	<string>시도 횟수가 너무 많음</string>
+	<key>refusal.recovery_anchor_not_found</key>
+	<string>선택한 홈 노드에서 이 복구 문구와 일치하는 계정을 찾을 수 없습니다. 노드와 24개 단어를 확인하세요.</string>
+	<key>refusal.recovery_anchor_not_found.title</key>
+	<string>계정을 찾을 수 없습니다</string>
 	<key>refusal.resync_required</key>
 	<string>이 채팅을 다시 동기화해야 합니다.</string>
 	<key>refusal.resync_required.title</key>
@@ -368,6 +400,10 @@
 	<string>초기화 필요</string>
 	<key>refusal.sdkReason</key>
 	<string>문제가 발생했습니다. 다시 시도하세요. 아무것도 변경되지 않았습니다.</string>
+	<key>refusal.stale_authority_epoch</key>
+	<string>다른 기기에서 이 계정을 복구하여 이 휴대폰에서는 계정 코드로 삭제할 수 없습니다. 대신 24단어 복구 문구를 사용하세요.</string>
+	<key>refusal.stale_authority_epoch.title</key>
+	<string>기기 권한이 만료되었습니다</string>
 	<key>refusal.storage_capacity</key>
 	<string>이것을 저장할 공간이 충분하지 않습니다.</string>
 	<key>refusal.storage_capacity.title</key>

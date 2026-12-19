@@ -174,8 +174,6 @@
 	<string>Unirse</string>
 	<key>group.join.title</key>
 	<string>Unirse a un grupo</string>
-	<key>group.leave</key>
-	<string>`{group_id}` → `{state: committed, log_seq}`</string>
 	<key>group.leave.body</key>
 	<string>Dejarás de recibir mensajes de este grupo. Necesitarás una nueva invitación para volver a unirte.</string>
 	<key>group.leave.confirm</key>
@@ -216,8 +214,12 @@
 	<string>Hacer administrador</string>
 	<key>group.member.action.makeMember</key>
 	<string>Hacer miembro normal</string>
+	<key>group.member.action.muteLocal</key>
+	<string>Bloquear y silenciar miembro</string>
 	<key>group.member.action.remove</key>
 	<string>Eliminar del grupo</string>
+	<key>group.member.action.unmuteLocal</key>
+	<string>Desbloquear y reactivar miembro</string>
 	<key>group.member.action.updating</key>
 	<string>Actualizando…</string>
 	<key>group.member.adminConfirm.body</key>
@@ -242,6 +244,12 @@
 	<string>¿Hacer a %1$@ miembro normal de %2$@?</string>
 	<key>group.member.menu</key>
 	<string>Acciones del miembro</string>
+	<key>group.member.muteLocal.confirm.body</key>
+	<string>Los mensajes de este miembro se ocultarán en este grupo en tu dispositivo. Puedes desbloquearlo en cualquier momento desde la lista de miembros.</string>
+	<key>group.member.muteLocal.confirm.title</key>
+	<string>¿Bloquear y silenciar a este miembro?</string>
+	<key>group.member.mutedBadge</key>
+	<string>Silenciado</string>
 	<key>group.member.removeConfirm.body</key>
 	<string>Solo podrá volver con una nueva invitación.</string>
 	<key>group.member.removeConfirm.confirm</key>
@@ -266,8 +274,6 @@
 	<string>Propietario</string>
 	<key>group.members.title</key>
 	<string>Miembros</string>
-	<key>group.message.delete</key>
-	<string>`{group_id, post_id}` → `{state: committed, log_seq}` (assumed, Q10)</string>
 	<key>group.notice.hostIp.body</key>
 	<string>El nodo del grupo (%1$@) puede ver tu dirección de red. Los mensajes siguen cifrados de extremo a extremo.</string>
 	<key>group.notice.hostIp.ok</key>

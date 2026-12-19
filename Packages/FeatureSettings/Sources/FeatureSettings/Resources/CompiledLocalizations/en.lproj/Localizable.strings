@@ -156,6 +156,44 @@
 	<string>New account code</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>Repeat new account code</string>
+	<key>settings.account.delete</key>
+	<string>Delete Account</string>
+	<key>settings.account.delete.biometricPrompt</key>
+	<string>Confirm your identity to permanently delete this Ramflux account.</string>
+	<key>settings.account.delete.code.prompt</key>
+	<string>Enter your 6-digit account code to confirm permanent deletion.</string>
+	<key>settings.account.delete.confirm</key>
+	<string>Delete Account</string>
+	<key>settings.account.delete.detail</key>
+	<string>Permanently delete your account, release username, and erase data</string>
+	<key>settings.account.delete.facts.agents</key>
+	<string>• Any agents owned by this account will be retired.</string>
+	<key>settings.account.delete.facts.devices</key>
+	<string>• All linked devices will be disconnected.</string>
+	<key>settings.account.delete.facts.heading</key>
+	<string>This action cannot be undone:</string>
+	<key>settings.account.delete.facts.local</key>
+	<string>• Local keys and message history on this phone will be erased.</string>
+	<key>settings.account.delete.facts.permanent</key>
+	<string>• Your account will be permanently deleted from your home node.</string>
+	<key>settings.account.delete.facts.username</key>
+	<string>• Your username will be released and held for 30 days before reuse.</string>
+	<key>settings.account.delete.phrase.field</key>
+	<string>24-word recovery phrase</string>
+	<key>settings.account.delete.phrase.heading</key>
+	<string>Verify with your 24-word recovery phrase</string>
+	<key>settings.account.delete.phrase.note</key>
+	<string>Enter all 24 words separated by spaces. Your phrase is verified locally and never stored.</string>
+	<key>settings.account.delete.secondaryNotice</key>
+	<string>Delete from your primary phone, or verify ownership with your 24-word recovery phrase.</string>
+	<key>settings.account.delete.title</key>
+	<string>Delete Account</string>
+	<key>settings.account.delete.unavailableDetail</key>
+	<string>Unavailable for this account on this device</string>
+	<key>settings.account.delete.useAccountCode</key>
+	<string>Use Face ID or account code instead</string>
+	<key>settings.account.delete.useRecoveryPhrase</key>
+	<string>Can't verify account code? Use 24-word recovery phrase</string>
 	<key>settings.account.myCard</key>
 	<string>My contact card</string>
 	<key>settings.account.myCard.detail</key>
@@ -200,6 +238,20 @@
 	<string>On this device</string>
 	<key>settings.account.title</key>
 	<string>Account and security</string>
+	<key>settings.account.unlinkSelf</key>
+	<string>Unlink This Device</string>
+	<key>settings.account.unlinkSelf.confirm</key>
+	<string>Unlink This Device</string>
+	<key>settings.account.unlinkSelf.detail</key>
+	<string>Disconnect this secondary phone and erase its local copy</string>
+	<key>settings.account.unlinkSelf.fact</key>
+	<string>This phone will be removed from your account's linked devices and its local data will be erased. Your account and primary phone remain active.</string>
+	<key>settings.account.unlinkSelf.forceLocal</key>
+	<string>Remove locally anyway</string>
+	<key>settings.account.unlinkSelf.offlineNotice</key>
+	<string>Your home node could not be reached. You can retry when online, or remove this device locally now and revoke it later from your primary phone.</string>
+	<key>settings.account.unlinkSelf.title</key>
+	<string>Unlink This Device</string>
 	<key>settings.appLock.biometric</key>
 	<string>Unlock with Face ID</string>
 	<key>settings.appLock.biometric.detail</key>

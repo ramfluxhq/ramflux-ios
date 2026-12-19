@@ -174,8 +174,6 @@
 	<string>Join</string>
 	<key>group.join.title</key>
 	<string>Join a group</string>
-	<key>group.leave</key>
-	<string>`{group_id}` → `{state: committed, log_seq}`</string>
 	<key>group.leave.body</key>
 	<string>You'll stop getting messages from this group. You need a new invite to join again.</string>
 	<key>group.leave.confirm</key>
@@ -216,8 +214,12 @@
 	<string>Make admin</string>
 	<key>group.member.action.makeMember</key>
 	<string>Make regular member</string>
+	<key>group.member.action.muteLocal</key>
+	<string>Block &amp; mute member</string>
 	<key>group.member.action.remove</key>
 	<string>Remove from group</string>
+	<key>group.member.action.unmuteLocal</key>
+	<string>Unblock &amp; unmute member</string>
 	<key>group.member.action.updating</key>
 	<string>Updating…</string>
 	<key>group.member.adminConfirm.body</key>
@@ -242,6 +244,12 @@
 	<string>Make %1$@ a regular member of %2$@?</string>
 	<key>group.member.menu</key>
 	<string>Member actions</string>
+	<key>group.member.muteLocal.confirm.body</key>
+	<string>Messages from this member will be hidden in this group on your device. You can unblock them from the members list at any time.</string>
+	<key>group.member.muteLocal.confirm.title</key>
+	<string>Block &amp; mute this member?</string>
+	<key>group.member.mutedBadge</key>
+	<string>Muted</string>
 	<key>group.member.removeConfirm.body</key>
 	<string>They can come back only with a new invite.</string>
 	<key>group.member.removeConfirm.confirm</key>
@@ -266,8 +274,6 @@
 	<string>Owner</string>
 	<key>group.members.title</key>
 	<string>Members</string>
-	<key>group.message.delete</key>
-	<string>`{group_id, post_id}` → `{state: committed, log_seq}` (assumed, Q10)</string>
 	<key>group.notice.hostIp.body</key>
 	<string>The group's node (%1$@) can see your network address. Messages stay end-to-end encrypted.</string>
 	<key>group.notice.hostIp.ok</key>

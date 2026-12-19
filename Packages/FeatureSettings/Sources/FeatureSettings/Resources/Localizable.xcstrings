@@ -1354,6 +1354,47 @@
         }
       }
     },
+    "pairing.name.scanInstead": {
+      "comment": "Secondary button on the manual device-naming screen to return to the QR scanner.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan QR code instead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear código QR en su lugar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに QR コードをスキャン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 QR 코드 스캔"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用扫描二维码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用掃描 QR 碼"
+          }
+        }
+      }
+    },
     "pairing.restart": {
       "comment": "Button that starts linking again after it ended.",
       "localizations": {
@@ -1887,6 +1928,498 @@
         }
       }
     },
+    "pairing.scan.allowCamera": {
+      "comment": "Primary button to request camera access on the device-linking QR scanner.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Camera"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir cámara"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラを許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 허용"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许使用相机"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許使用相機"
+          }
+        }
+      }
+    },
+    "pairing.scan.back": {
+      "comment": "Accessibility label for the back button on the device-linking QR scanner.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrás"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뒤로"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
+        }
+      }
+    },
+    "pairing.scan.cameraUnavailable": {
+      "comment": "Message shown when no camera is available on the device while trying to scan a device-linking QR code.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera is not available on this device. You can show a QR code instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara no está disponible en este dispositivo. Puedes mostrar un código QR en su lugar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスではカメラを利用できません。代わりに QR コードを表示できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서는 카메라를 사용할 수 없습니다. 대신 QR 코드를 표시할 수 있습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备无法使用相机。你可以改用本机出示二维码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置無法使用相機。你可以改由本機顯示 QR 碼。"
+          }
+        }
+      }
+    },
+    "pairing.scan.connecting": {
+      "comment": "Progress label shown inside the QR viewfinder while delivering the pairing invitation to the scanned device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to device…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando con el dispositivo…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスに接続中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기에 연결하는 중…"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在连接设备…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在連線到裝置…"
+          }
+        }
+      }
+    },
+    "pairing.scan.deniedMessage": {
+      "comment": "Message shown when camera permission was previously denied on the device-linking QR scanner.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera access is turned off. Open System Settings to enable it, or show a QR code on this device instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acceso a la cámara está desactivado. Abre los ajustes del sistema para activarlo o muestra un código QR en este dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラへのアクセスがオフになっています。システム設定を開いて有効にするか、代わりにこのデバイスに QR コードを表示してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 접근이 꺼져 있습니다. 시스템 설정에서 켜거나, 대신 이 기기에 QR 코드를 표시하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相机权限已关闭。请前往系统设置开启，或改用本机出示二维码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相機權限已關閉。請前往系統設定開啟，或改由本機顯示 QR 碼。"
+          }
+        }
+      }
+    },
+    "pairing.scan.openSettings": {
+      "comment": "Primary button that opens iOS Settings when camera access is denied.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ajustes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 열기"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟設定"
+          }
+        }
+      }
+    },
+    "pairing.scan.permissionMessage": {
+      "comment": "Explanation shown before requesting camera permission on the device-linking QR scanner.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow camera access to scan the QR code shown on your computer, or show a QR code on this device instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite el acceso a la cámara para escanear el código QR de tu ordenador, o muestra un código QR en este dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンに表示された QR コードをスキャンするにはカメラへのアクセスを許可してください。または、このデバイスに QR コードを表示することもできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터에 표시된 QR 코드를 스캔하려면 카메라 접근을 허용하세요. 또는 이 기기에 QR 코드를 표시할 수도 있습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许相机权限即可扫描电脑屏幕上的二维码，也可以改用本机出示二维码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許相機權限即可掃描電腦螢幕上的 QR 碼，也可以改由本機顯示 QR 碼。"
+          }
+        }
+      }
+    },
+    "pairing.scan.permissionTitle": {
+      "comment": "Heading shown when camera permission is required to scan a device-linking QR code.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera access needed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se necesita acceso a la cámara"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラへのアクセスが必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 접근 권한 필요"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要相机权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要相機權限"
+          }
+        }
+      }
+    },
+    "pairing.scan.prompt": {
+      "comment": "Primary instruction shown below the viewfinder when linking a computer or other device by scanning its QR code.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the QR code shown on your computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea el código QR que aparece en tu ordenador"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンに表示されている QR コードをスキャンしてください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터 화면에 표시된 QR 코드를 스캔하세요"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描电脑屏幕上显示的二维码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描電腦螢幕上顯示的 QR 碼"
+          }
+        }
+      }
+    },
+    "pairing.scan.showQrInstead": {
+      "comment": "Secondary button on the device-linking QR scanner that switches to showing a QR code on this phone instead.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show QR code instead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar código QR en su lugar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに QR コードを表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 QR 코드 표시"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用本机出示二维码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改由本機顯示 QR 碼"
+          }
+        }
+      }
+    },
+    "pairing.scan.torch": {
+      "comment": "Accessibility label for the flashlight toggle on the device-linking QR scanner.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flashlight"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linterna"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フラッシュライト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손전등"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手电筒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手電筒"
+          }
+        }
+      }
+    },
+    "pairing.scan.tryAgain": {
+      "comment": "Button in the inline scanner error banner to dismiss the error and scan a QR code again.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear de nuevo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度スキャン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 스캔"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新扫描"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新掃描"
+          }
+        }
+      }
+    },
     "pairing.title": {
       "comment": "Page title: link a new device (computer or tablet) to this account from this phone.",
       "localizations": {
@@ -2186,7 +2719,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "AGPL-3.0-or-later with App Store Exception"
+            "value": "AGPL-3.0-or-later con excepción de App Store"
           }
         },
         "ja": {
@@ -2198,7 +2731,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "AGPL-3.0-or-later with App Store Exception"
+            "value": "AGPL-3.0-or-later (App Store 예외 적용)"
           }
         },
         "zh-CN": {
@@ -2621,6 +3154,785 @@
           "stringUnit": {
             "state": "translated",
             "value": "再次輸入新的帳號代碼"
+          }
+        }
+      }
+    },
+    "settings.account.delete": {
+      "comment": "Row title in Settings > Account and security to permanently delete the user's account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar cuenta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 삭제"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除账号"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除帳號"
+          }
+        }
+      }
+    },
+    "settings.account.delete.biometricPrompt": {
+      "comment": "OS Face ID / Touch ID prompt reason shown when verifying ownership to delete the account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm your identity to permanently delete this Ramflux account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma tu identidad para eliminar permanentemente esta cuenta de Ramflux."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Ramflux アカウントを完全に削除するため本人確認を行います。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Ramflux 계정을 영구 삭제하려면 본인 확인이 필요합니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证你的身份以永久删除此 Ramflux 账号。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證你的身分以永久刪除此 Ramflux 帳號。"
+          }
+        }
+      }
+    },
+    "settings.account.delete.code.prompt": {
+      "comment": "Prompt shown above the 6-digit account code keypad during Delete Account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your 6-digit account code to confirm permanent deletion."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce tu código de cuenta de 6 dígitos para confirmar la eliminación permanente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全削除を確定するため、6桁のアカウントコードを入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영구 삭제를 확인하려면 6자리 계정 코드를 입력하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入 6 位账号密码以确认永久删除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入 6 位帳號密碼以確認永久刪除。"
+          }
+        }
+      }
+    },
+    "settings.account.delete.confirm": {
+      "comment": "Destructive single-tap confirmation button label to permanently delete the account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar cuenta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 삭제"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除账号"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除帳號"
+          }
+        }
+      }
+    },
+    "settings.account.delete.detail": {
+      "comment": "Row subtitle describing permanent self-service account deletion.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permanently delete your account, release username, and erase data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina permanentemente tu cuenta, libera el nombre de usuario y borra los datos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを完全に削除し、ユーザー名を解放してデータを消去します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정을 영구 삭제하고 사용자 이름을 해제하며 모든 데이터를 지웁니다"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久删除账号、释放用户名并清除所有数据"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久刪除帳號、釋放使用者名稱並清除所有資料"
+          }
+        }
+      }
+    },
+    "settings.account.delete.facts.agents": {
+      "comment": "Consequence bullet: owned AI agents retired.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Any agents owned by this account will be retired."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Se retirarán todos los agentes propiedad de esta cuenta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• このアカウントが所有するエージェントはすべて終了されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 이 계정이 소유한 모든 에이전트가 종료됩니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 此账号拥有的所有智能体都将被停用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 此帳號擁有的所有智能體都將被停用。"
+          }
+        }
+      }
+    },
+    "settings.account.delete.facts.devices": {
+      "comment": "Consequence bullet: linked devices disconnected.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• All linked devices will be disconnected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Se desconectarán todos los dispositivos vinculados."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• リンクされているすべての端末が切断されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 연결된 모든 기기의 연결이 해제됩니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 所有已关联设备都将被断开连接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 所有已關聯裝置都將被中斷連線。"
+          }
+        }
+      }
+    },
+    "settings.account.delete.facts.heading": {
+      "comment": "Heading above the irreversible consequences list in the Delete Account sheet.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This action cannot be undone:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta acción no se puede deshacer:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この操作は取り消せません："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 작업은 되돌릴 수 없습니다:"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此操作不可撤销："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此操作無法復原："
+          }
+        }
+      }
+    },
+    "settings.account.delete.facts.local": {
+      "comment": "Consequence bullet: local keys and message history erased.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Local keys and message history on this phone will be erased."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Se borrarán las claves locales y el historial de mensajes de este teléfono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• この端末上の鍵とメッセージ履歴が消去されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 이 휴대폰의 로컬 키와 메시지 기록이 모두 삭제됩니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 本机上的密钥与消息历史记录将被彻底清除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 本機上的金鑰與訊息歷史記錄將被徹底清除。"
+          }
+        }
+      }
+    },
+    "settings.account.delete.facts.permanent": {
+      "comment": "Consequence bullet: account permanently deleted from the home node.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Your account will be permanently deleted from your home node."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Tu cuenta se eliminará permanentemente de tu nodo principal."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• アカウントはホームノードから完全に削除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 계정이 홈 노드에서 영구적으로 삭제됩니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 你的账号将从主节点永久删除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 你的帳號將從主節點永久刪除。"
+          }
+        }
+      }
+    },
+    "settings.account.delete.facts.username": {
+      "comment": "Consequence bullet: username released into a 30-day hold.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Your username will be released and held for 30 days before reuse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Tu nombre de usuario se liberará y quedará reservado durante 30 días."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• ユーザー名は解放され、30日間の保留期間に入ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 사용자 이름이 해제되며 재사용 전 30일간 보류됩니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 你的用户名将被释放并进入 30 天保留期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 你的使用者名稱將被釋放並進入 30 天保留期。"
+          }
+        }
+      }
+    },
+    "settings.account.delete.phrase.field": {
+      "comment": "Label for the 24-word recovery phrase text field in Delete Account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24-word recovery phrase"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frase de recuperación de 24 palabras"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24語のリカバリーフレーズ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24단어 복구 문구"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24 词恢复短语"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24 詞恢復短語"
+          }
+        }
+      }
+    },
+    "settings.account.delete.phrase.heading": {
+      "comment": "Heading above the 24-word recovery phrase input inside Delete Account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify with your 24-word recovery phrase"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica con tu frase de recuperación de 24 palabras"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24語のリカバリーフレーズで確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24단어 복구 문구로 확인"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 24 词恢复短语验证"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 24 詞恢復短語驗證"
+          }
+        }
+      }
+    },
+    "settings.account.delete.phrase.note": {
+      "comment": "Helper text explaining how to enter the 24-word recovery phrase for deletion.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter all 24 words separated by spaces. Your phrase is verified locally and never stored."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce las 24 palabras separadas por espacios. Tu frase se verifica localmente y nunca se guarda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24語すべてをスペース区切りで入力してください。フレーズは端末内で検証され、保存されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24개 단어를 공백으로 구분해 모두 입력하세요. 문구는 기기에서 확인되며 저장되지 않습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入以空格分隔的全部 24 个词。短语仅在本地验证，绝不保存。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入以空格分隔的全部 24 個詞。短語僅在本機驗證，絕不儲存。"
+          }
+        }
+      }
+    },
+    "settings.account.delete.secondaryNotice": {
+      "comment": "Notice shown on a secondary mobile device explaining that account deletion requires the primary phone or 24-word recovery phrase.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete from your primary phone, or verify ownership with your 24-word recovery phrase."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina la cuenta desde tu teléfono principal o verifica la propiedad con tu frase de recuperación de 24 palabras."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メインのスマートフォンから削除するか、24語のリカバリーフレーズで所有者確認を行ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 휴대폰에서 삭제하거나 24단어 복구 문구로 소유권을 확인하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请从主手机删除账号，或使用 24 词恢复短语验证所有权。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請從主手機刪除帳號，或使用 24 詞恢復短語驗證所有權。"
+          }
+        }
+      }
+    },
+    "settings.account.delete.title": {
+      "comment": "Modal sheet header title for Delete Account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar cuenta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 삭제"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除账号"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除帳號"
+          }
+        }
+      }
+    },
+    "settings.account.delete.unavailableDetail": {
+      "comment": "Row subtitle when account deletion is unavailable on this device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable for this account on this device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible para esta cuenta en este dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末ではこのアカウントを削除できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서는 이 계정을 삭제할 수 없습니다"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备暂不支持删除该账号"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置暫不支援刪除此帳號"
+          }
+        }
+      }
+    },
+    "settings.account.delete.useAccountCode": {
+      "comment": "Button to switch back from recovery phrase entry to account code verification on primary mobile.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Face ID or account code instead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar Face ID o el código de cuenta en su lugar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに Face ID またはアカウントコードを使う"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 Face ID 또는 계정 코드 사용"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用面容 ID 或账号密码验证"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用 Face ID 或帳號密碼驗證"
+          }
+        }
+      }
+    },
+    "settings.account.delete.useRecoveryPhrase": {
+      "comment": "Fallback button allowing a primary user to verify account deletion with their 24-word recovery phrase.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't verify account code? Use 24-word recovery phrase"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No puedes verificar el código de cuenta? Usa la frase de recuperación de 24 palabras"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントコードを確認できませんか？24語のリカバリーフレーズを使う"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 코드를 확인할 수 없나요? 24단어 복구 문구 사용"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法验证账号密码？改用 24 词恢复短语"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法驗證帳號密碼？改用 24 詞恢復短語"
           }
         }
       }
@@ -3523,6 +4835,293 @@
           "stringUnit": {
             "state": "translated",
             "value": "帳號與安全性"
+          }
+        }
+      }
+    },
+    "settings.account.unlinkSelf": {
+      "comment": "Row title in Settings > Account and security on a secondary mobile device to unlink this device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlink This Device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desvincular este dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末のリンクを解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기 연결 해제"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除关联此设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除關聯此裝置"
+          }
+        }
+      }
+    },
+    "settings.account.unlinkSelf.confirm": {
+      "comment": "Destructive confirmation button label for Unlink This Device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlink This Device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desvincular este dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末のリンクを解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기 연결 해제"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除关联此设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除關聯此裝置"
+          }
+        }
+      }
+    },
+    "settings.account.unlinkSelf.detail": {
+      "comment": "Row subtitle describing unlinking a secondary mobile device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect this secondary phone and erase its local copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconecta este teléfono secundario y borra su copia local"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサブ端末のリンクを解除し、端末内のデータを消去します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 보조 휴대폰의 연결을 해제하고 로컬 사본을 지웁니다"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开此副设备的关联并清除本地副本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中斷此副裝置的關聯並清除本機副本"
+          }
+        }
+      }
+    },
+    "settings.account.unlinkSelf.fact": {
+      "comment": "Explanation shown in the Unlink This Device confirmation modal.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This phone will be removed from your account's linked devices and its local data will be erased. Your account and primary phone remain active."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este teléfono se eliminará de los dispositivos vinculados de tu cuenta y se borrarán sus datos locales. Tu cuenta y tu teléfono principal seguirán activos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末はアカウントのリンク済み端末から削除され、端末内のデータは消去されます。アカウントとメイン端末はそのまま利用できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰은 계정의 연결된 기기에서 제거되고 로컬 데이터가 삭제됩니다. 계정과 기본 휴대폰은 계속 유지됩니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手机将从账号的已关联设备中移除，且本地数据将被清除。你的账号与主手机不受影响。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此手機將從帳號的已關聯裝置中移除，且本機資料將被清除。你的帳號與主手機不受影響。"
+          }
+        }
+      }
+    },
+    "settings.account.unlinkSelf.forceLocal": {
+      "comment": "Secondary destructive button to force local unlink when the home node is unreachable.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove locally anyway"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar localmente de todos modos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このまま端末から削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬에서 강제 제거"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然在本地移除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然在本機移除"
+          }
+        }
+      }
+    },
+    "settings.account.unlinkSelf.offlineNotice": {
+      "comment": "Notice shown when device.unlink_self failed because the home node is unreachable, offering offline local removal.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your home node could not be reached. You can retry when online, or remove this device locally now and revoke it later from your primary phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar con tu nodo principal. Puedes reintentarlo cuando tengas conexión o eliminar este dispositivo localmente ahora y revocarlo después desde tu teléfono principal."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームノードに接続できませんでした。オンラインになってから再試行するか、今すぐこの端末からローカル削除して後でメイン端末から取り消すことができます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 노드에 연결할 수 없습니다. 온라인 상태에서 다시 시도하거나 지금 이 기기에서만 제거한 뒤 나중에 기본 휴대폰에서 해지할 수 있습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接到主节点。你可以等待联网后重试，或立即仅在本地移除此设备，之后再从主手机撤销它。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線到主節點。你可以等待聯網後重試，或立即僅在本機移除此裝置，之後再從主手機撤銷它。"
+          }
+        }
+      }
+    },
+    "settings.account.unlinkSelf.title": {
+      "comment": "Modal title for unlinking this secondary mobile device.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlink This Device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desvincular este dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末のリンクを解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기 연결 해제"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除关联此设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除關聯此裝置"
           }
         }
       }
@@ -6117,6 +7716,88 @@
         }
       }
     },
+    "settings.backup.delete.confirm.message": {
+      "comment": "Confirmation dialog message explaining that deleting removes the local backup file from this phone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the local backup file from this phone. Make sure you have saved a copy elsewhere if you still need it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto elimina el archivo de copia de seguridad local de este teléfono. Asegúrate de haber guardado una copia en otro lugar si aún la necesitas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末からローカルのバックアップファイルが削除されます。必要な場合は別の場所にコピーを保存してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 로컬 백업 파일이 삭제됩니다. 계속 필요하다면 다른 곳에 사본을 저장해 두세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这会从此手机移除本地备份文件。如果还需要它，请确认已在其他位置保存副本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這會從此手機移除本機備份檔案。如果還需要它，請確認已在其他位置保存副本。"
+          }
+        }
+      }
+    },
+    "settings.backup.delete.confirm.title": {
+      "comment": "Confirmation dialog title before deleting a local backup archive from this phone.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete backup from this phone?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar la copia de seguridad de este teléfono?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末からバックアップを削除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 백업을 삭제할까요?"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要从此手机删除备份吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要從此手機刪除備份嗎？"
+          }
+        }
+      }
+    },
     "settings.backup.install.code.action": {
       "comment": "Button that restores the account from the archive with the new account code.",
       "localizations": {
@@ -8245,6 +9926,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "帳號 ID"
+          }
+        }
+      }
+    },
+    "settings.details.copied": {
+      "comment": "Transient state after copying an identifier or username.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiado"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーしました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복사됨"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製"
           }
         }
       }
@@ -11127,6 +12849,7 @@
       }
     },
     "settings.reconcile": {
+      "comment": "Button that checks the result of a settings action whose outcome is unknown.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11134,10 +12857,22 @@
             "value": "Check pending action"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar acción pendiente"
+          }
+        },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "保留中の操作を確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중인 작업 확인"
           }
         },
         "zh-CN": {
@@ -11151,21 +12886,8 @@
             "state": "translated",
             "value": "檢查待處理操作"
           }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "대기 중인 작업 확인"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprobar acción pendiente"
-          }
         }
-      },
-      "comment": "Button that checks the result of a settings action whose outcome is unknown."
+      }
     },
     "settings.section.accountDevices": {
       "comment": "Settings section label: account and devices.",
@@ -12228,662 +13950,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "任務"
-          }
-        }
-      }
-    },
-    "settings.backup.delete.confirm.title": {
-      "comment": "Confirmation dialog title before deleting a local backup archive from this phone.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete backup from this phone?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Eliminar la copia de seguridad de este teléfono?"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この端末からバックアップを削除しますか？"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 기기에서 백업을 삭제할까요?"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要从此手机删除备份吗？"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要從此手機刪除備份嗎？"
-          }
-        }
-      }
-    },
-    "settings.backup.delete.confirm.message": {
-      "comment": "Confirmation dialog message explaining that deleting removes the local backup file from this phone.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This removes the local backup file from this phone. Make sure you have saved a copy elsewhere if you still need it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esto elimina el archivo de copia de seguridad local de este teléfono. Asegúrate de haber guardado una copia en otro lugar si aún la necesitas."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この端末からローカルのバックアップファイルが削除されます。必要な場合は別の場所にコピーを保存してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 기기에서 로컬 백업 파일이 삭제됩니다. 계속 필요하다면 다른 곳에 사본을 저장해 두세요."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这会从此手机移除本地备份文件。如果还需要它，请确认已在其他位置保存副本。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "這會從此手機移除本機備份檔案。如果還需要它，請確認已在其他位置保存副本。"
-          }
-        }
-      }
-    },
-    "settings.details.copied": {
-      "comment": "Transient state after copying an identifier or username.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copied"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コピーしました"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已复制"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已複製"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "복사됨"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiado"
-          }
-        }
-      }
-    },
-    "pairing.scan.back": {
-      "comment": "Accessibility label for the back button on the device-linking QR scanner.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Atrás"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "戻る"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "뒤로"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "返回"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "返回"
-          }
-        }
-      }
-    },
-    "pairing.scan.torch": {
-      "comment": "Accessibility label for the flashlight toggle on the device-linking QR scanner.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flashlight"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Linterna"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フラッシュライト"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "손전등"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手电筒"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手電筒"
-          }
-        }
-      }
-    },
-    "pairing.scan.prompt": {
-      "comment": "Primary instruction shown below the viewfinder when linking a computer or other device by scanning its QR code.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan the QR code shown on your computer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanea el código QR que aparece en tu ordenador"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "パソコンに表示されている QR コードをスキャンしてください"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "컴퓨터 화면에 표시된 QR 코드를 스캔하세요"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "扫描电脑屏幕上显示的二维码"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "掃描電腦螢幕上顯示的 QR 碼"
-          }
-        }
-      }
-    },
-    "pairing.scan.connecting": {
-      "comment": "Progress label shown inside the QR viewfinder while delivering the pairing invitation to the scanned device.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connecting to device…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectando con el dispositivo…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "デバイスに接続中…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기기에 연결하는 중…"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在连接设备…"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在連線到裝置…"
-          }
-        }
-      }
-    },
-    "pairing.scan.showQrInstead": {
-      "comment": "Secondary button on the device-linking QR scanner that switches to showing a QR code on this phone instead.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show QR code instead"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar código QR en su lugar"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "代わりに QR コードを表示"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "대신 QR 코드 표시"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "改用本机出示二维码"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "改由本機顯示 QR 碼"
-          }
-        }
-      }
-    },
-    "pairing.scan.tryAgain": {
-      "comment": "Button in the inline scanner error banner to dismiss the error and scan a QR code again.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan again"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear de nuevo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "もう一度スキャン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다시 스캔"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新扫描"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新掃描"
-          }
-        }
-      }
-    },
-    "pairing.scan.permissionTitle": {
-      "comment": "Heading shown when camera permission is required to scan a device-linking QR code.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camera access needed"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se necesita acceso a la cámara"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カメラへのアクセスが必要です"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "카메라 접근 권한 필요"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "需要相机权限"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "需要相機權限"
-          }
-        }
-      }
-    },
-    "pairing.scan.permissionMessage": {
-      "comment": "Explanation shown before requesting camera permission on the device-linking QR scanner.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow camera access to scan the QR code shown on your computer, or show a QR code on this device instead."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permite el acceso a la cámara para escanear el código QR de tu ordenador, o muestra un código QR en este dispositivo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "パソコンに表示された QR コードをスキャンするにはカメラへのアクセスを許可してください。または、このデバイスに QR コードを表示することもできます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "컴퓨터에 표시된 QR 코드를 스캔하려면 카메라 접근을 허용하세요. 또는 이 기기에 QR 코드를 표시할 수도 있습니다."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允许相机权限即可扫描电脑屏幕上的二维码，也可以改用本机出示二维码。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允許相機權限即可掃描電腦螢幕上的 QR 碼，也可以改由本機顯示 QR 碼。"
-          }
-        }
-      }
-    },
-    "pairing.scan.allowCamera": {
-      "comment": "Primary button to request camera access on the device-linking QR scanner.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow Camera"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permitir cámara"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カメラを許可"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "카메라 허용"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允许使用相机"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允許使用相機"
-          }
-        }
-      }
-    },
-    "pairing.scan.deniedMessage": {
-      "comment": "Message shown when camera permission was previously denied on the device-linking QR scanner.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camera access is turned off. Open System Settings to enable it, or show a QR code on this device instead."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El acceso a la cámara está desactivado. Abre los ajustes del sistema para activarlo o muestra un código QR en este dispositivo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カメラへのアクセスがオフになっています。システム設定を開いて有効にするか、代わりにこのデバイスに QR コードを表示してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "카메라 접근이 꺼져 있습니다. 시스템 설정에서 켜거나, 대신 이 기기에 QR 코드를 표시하세요."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "相机权限已关闭。请前往系统设置开启，或改用本机出示二维码。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "相機權限已關閉。請前往系統設定開啟，或改由本機顯示 QR 碼。"
-          }
-        }
-      }
-    },
-    "pairing.scan.openSettings": {
-      "comment": "Primary button that opens iOS Settings when camera access is denied.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Settings"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir ajustes"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定を開く"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설정 열기"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开设置"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開啟設定"
-          }
-        }
-      }
-    },
-    "pairing.scan.cameraUnavailable": {
-      "comment": "Message shown when no camera is available on the device while trying to scan a device-linking QR code.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camera is not available on this device. You can show a QR code instead."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La cámara no está disponible en este dispositivo. Puedes mostrar un código QR en su lugar."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このデバイスではカメラを利用できません。代わりに QR コードを表示できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 기기에서는 카메라를 사용할 수 없습니다. 대신 QR 코드를 표시할 수 있습니다."
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此设备无法使用相机。你可以改用本机出示二维码。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此裝置無法使用相機。你可以改由本機顯示 QR 碼。"
-          }
-        }
-      }
-    },
-    "pairing.name.scanInstead": {
-      "comment": "Secondary button on the manual device-naming screen to return to the QR scanner.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan QR code instead"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear código QR en su lugar"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "代わりに QR コードをスキャン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "대신 QR 코드 스캔"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "改用扫描二维码"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "改用掃描 QR 碼"
           }
         }
       }

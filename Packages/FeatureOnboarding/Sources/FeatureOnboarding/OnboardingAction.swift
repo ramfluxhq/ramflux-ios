@@ -28,9 +28,14 @@ public enum OnboardingAction: Equatable, Sendable, CustomStringConvertible, Cust
     case builtinNode(String)
     /// Joining an existing account (`device.pair.join`): device name, pasted invitation code, SAS confirmation, cancel, restart.
     case linkDeviceNameChanged(String), linkInvitationChanged(String), linkContinueInvitation, linkSymbolsMatch(Bool), linkCancel, linkRestart
+    /// Acceptance of Terms of Use and Community Safety guidelines during onboarding.
+    case setTermsAccepted(Bool)
+    /// Pre-auth recovery account deletion (`account.delete_with_recovery`) from the welcome screen.
+    case deleteAccountWithRecovery, recoveryDeleteNodeSelected(String), submitRecoveryDelete(SensitiveSubmission)
     public var description: String {
         switch self {
         case .submit: "submit"
+        case .submitRecoveryDelete: "submitRecoveryDelete"
         case .linkInvitationChanged: "linkInvitationChanged"
         default: "OnboardingAction"
         }

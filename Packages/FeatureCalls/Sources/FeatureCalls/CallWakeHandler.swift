@@ -42,6 +42,13 @@ import Push
     public func reportInvalidPushSync(completion: @escaping @MainActor () -> Void) {
         bridge.reportInvalidWakeAndEnd(handle: FeatureCallsStrings.text("calls.wake.caller"), completion: completion)
     }
+    /// Cancels an active CallKit wake placeholder immediately (e.g., when session activation failed
+    /// or the target account is app-locked and cannot adopt the incoming call).
+    public func cancelPlaceholder(reason: CallSystemEndReason = .failed) {
+        timer?.cancel()
+        timer = nil
+        bridge.endWake(reason: reason)
+    }
     private func armMissedTimer() {
         timer?.cancel()
         timer = Task { [weak self, timeout, missed] in

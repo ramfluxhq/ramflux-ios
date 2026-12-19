@@ -2,6 +2,27 @@
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
 import AppData
+
+/// State for the self-service Delete Account modal (`account.delete`).
+public struct DeleteAccountModalState: Equatable, Sendable {
+    public enum AuthFlow: Equatable, Sendable {
+        case primaryReauth
+        case recoveryPhrase
+    }
+    public var flow: AuthFlow
+    /// True while Core has asked for the 6-digit account code via the credential provider (after biometrics
+    /// were unavailable, declined, or failed).
+    public var askingAccountCode = false
+    /// True after `unlock_attempts_exhausted`, `device_unlock_unavailable`, `stale_authority_epoch`, or
+    /// invalidated biometrics so the 24-word recovery phrase fallback is prominently offered.
+    public var recommendRecoveryPhraseFallback = false
+    public var operationID: String
+    public init(flow: AuthFlow, operationID: String = UUID().uuidString) {
+        self.flow = flow
+        self.operationID = operationID
+    }
+}
+
 public struct SettingsState: Equatable, Sendable {
     public var route: AppRoute
     public var snapshot = SettingsSnapshot()
@@ -28,6 +49,12 @@ public struct SettingsState: Equatable, Sendable {
     public var confirmingRemoval = false
     /// The "I understand" switch of that confirmation; the red Remove stays disabled until it is on.
     public var removalAcknowledged = false
+    /// The self-service Delete Account modal (`account.delete`); nil while closed.
+    public var deleteAccount: DeleteAccountModalState?
+    /// The confirmation for unlinking this secondary mobile device (`device.unlink_self`) is open.
+    public var confirmingUnlinkSelf = false
+    /// True after `device.unlink_self` returned `home_node_unreachable` so offline local force-unlink is offered.
+    public var unlinkSelfOfflineForceOffered = false
     /// The change-code sheet is open; `codeChanged` confirms a finished change.
     public var changingCode = false
     public var codeChanged = false

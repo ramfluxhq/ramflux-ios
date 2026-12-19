@@ -156,6 +156,44 @@
 	<string>新的帳號代碼</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>再次輸入新的帳號代碼</string>
+	<key>settings.account.delete</key>
+	<string>刪除帳號</string>
+	<key>settings.account.delete.biometricPrompt</key>
+	<string>驗證你的身分以永久刪除此 Ramflux 帳號。</string>
+	<key>settings.account.delete.code.prompt</key>
+	<string>請輸入 6 位帳號密碼以確認永久刪除。</string>
+	<key>settings.account.delete.confirm</key>
+	<string>刪除帳號</string>
+	<key>settings.account.delete.detail</key>
+	<string>永久刪除帳號、釋放使用者名稱並清除所有資料</string>
+	<key>settings.account.delete.facts.agents</key>
+	<string>• 此帳號擁有的所有智能體都將被停用。</string>
+	<key>settings.account.delete.facts.devices</key>
+	<string>• 所有已關聯裝置都將被中斷連線。</string>
+	<key>settings.account.delete.facts.heading</key>
+	<string>此操作無法復原：</string>
+	<key>settings.account.delete.facts.local</key>
+	<string>• 本機上的金鑰與訊息歷史記錄將被徹底清除。</string>
+	<key>settings.account.delete.facts.permanent</key>
+	<string>• 你的帳號將從主節點永久刪除。</string>
+	<key>settings.account.delete.facts.username</key>
+	<string>• 你的使用者名稱將被釋放並進入 30 天保留期。</string>
+	<key>settings.account.delete.phrase.field</key>
+	<string>24 詞恢復短語</string>
+	<key>settings.account.delete.phrase.heading</key>
+	<string>使用 24 詞恢復短語驗證</string>
+	<key>settings.account.delete.phrase.note</key>
+	<string>請輸入以空格分隔的全部 24 個詞。短語僅在本機驗證，絕不儲存。</string>
+	<key>settings.account.delete.secondaryNotice</key>
+	<string>請從主手機刪除帳號，或使用 24 詞恢復短語驗證所有權。</string>
+	<key>settings.account.delete.title</key>
+	<string>刪除帳號</string>
+	<key>settings.account.delete.unavailableDetail</key>
+	<string>此裝置暫不支援刪除此帳號</string>
+	<key>settings.account.delete.useAccountCode</key>
+	<string>改用 Face ID 或帳號密碼驗證</string>
+	<key>settings.account.delete.useRecoveryPhrase</key>
+	<string>無法驗證帳號密碼？改用 24 詞恢復短語</string>
 	<key>settings.account.myCard</key>
 	<string>我的聯絡人名片</string>
 	<key>settings.account.myCard.detail</key>
@@ -200,6 +238,20 @@
 	<string>在此裝置上</string>
 	<key>settings.account.title</key>
 	<string>帳號與安全性</string>
+	<key>settings.account.unlinkSelf</key>
+	<string>解除關聯此裝置</string>
+	<key>settings.account.unlinkSelf.confirm</key>
+	<string>解除關聯此裝置</string>
+	<key>settings.account.unlinkSelf.detail</key>
+	<string>中斷此副裝置的關聯並清除本機副本</string>
+	<key>settings.account.unlinkSelf.fact</key>
+	<string>此手機將從帳號的已關聯裝置中移除，且本機資料將被清除。你的帳號與主手機不受影響。</string>
+	<key>settings.account.unlinkSelf.forceLocal</key>
+	<string>仍然在本機移除</string>
+	<key>settings.account.unlinkSelf.offlineNotice</key>
+	<string>無法連線到主節點。你可以等待聯網後重試，或立即僅在本機移除此裝置，之後再從主手機撤銷它。</string>
+	<key>settings.account.unlinkSelf.title</key>
+	<string>解除關聯此裝置</string>
 	<key>settings.appLock.biometric</key>
 	<string>使用 Face ID 解鎖</string>
 	<key>settings.appLock.biometric.detail</key>

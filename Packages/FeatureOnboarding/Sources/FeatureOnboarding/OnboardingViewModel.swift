@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
 import Observation
+import Synchronization
 import RamfluxCore
 import AppData
 
@@ -65,7 +66,11 @@ import AppData
         case .expired: cleanup(dismiss: false); state.failure = .unavailableResource("onboarding.failure.setupExpired"); return
         default: break
         }
-        guard !state.busy else { if case .submit(let input) = action { input.erase() }; return }
+        guard !state.busy else {
+            if case .submit(let input) = action { input.erase() }
+            if case .submitRecoveryDelete(let input) = action { input.erase() }
+            return
+        }
         state.failure = nil
         switch action {
         case .appeared:
@@ -97,6 +102,53 @@ import AppData
         case .existingAccount: state.creatingAccount = false; state.stage = .start
         case .unlockInfo(let visible): state.showingUnlockInfo = visible
         case .create: state.creatingAccount = true; state.unlockingSavedAccount = false; state.stage = .create
+        case .setTermsAccepted(let accepted): state.termsAccepted = accepted
+        case .deleteAccountWithRecovery:
+            state.creatingAccount = false
+            state.unlockingSavedAccount = false
+            state.recoveryDeleteDone = false
+            state.recoveryDeleteNodeID = state.selectedNodeID
+                ?? state.nodes.first(where: \.isDefault)?.id
+                ?? state.nodes.first?.id
+                ?? state.builtinNodes.first?.id
+            state.stage = .deleteWithRecovery
+        case .recoveryDeleteNodeSelected(let id):
+            state.recoveryDeleteNodeID = id
+        case .submitRecoveryDelete(let input):
+            guard state.stage == .deleteWithRecovery else { input.erase(); return }
+            let homeNodeID = state.recoveryDeleteNodeID
+                ?? state.selectedNodeID
+                ?? state.nodes.first(where: \.isDefault)?.id
+                ?? state.nodes.first?.id
+                ?? state.builtinNodes.first?.id
+            guard let homeNodeID, !homeNodeID.isEmpty else {
+                input.erase()
+                state.failure = .nodeRequired
+                return
+            }
+            guard let phrase = input.takeRecoveryPhrase() else {
+                input.erase()
+                state.failure = .typedRefusal("invalid_recovery_phrase")
+                return
+            }
+            let holder = Mutex<SecretBytes?>(phrase)
+            let opID = UUID().uuidString
+            run { [repository] in
+                defer { holder.withLock { secret in secret?.erase(); secret = nil } }
+                let result = await repository.deleteAccountWithRecovery(
+                    homeNodeID: homeNodeID,
+                    credentials: { action in
+                        guard action == .phrase else { return nil }
+                        return holder.withLock { secret in
+                            let taken = secret
+                            secret = nil
+                            return taken
+                        }
+                    },
+                    operationID: opID
+                )
+                return .recoveryDeleted(result)
+            }
         case .recover:
             secureSlot.clearRecoveryPhrase()
             state.recoveryPhraseLoadedFromKeychain = false
@@ -450,6 +502,7 @@ import AppData
         case linkJoined(RepositoryResult<PairingProgress>)
         case linkUpdated(RepositoryResult<PairingProgress>, confirmedTranscript: String?)
         case linkCancelled(RepositoryResult<PairingProgress>)
+        case recoveryDeleted(RepositoryResult<AccountDeleteReceipt>)
     }
 
     private func run(_ operation: @escaping @Sendable () async -> Completion) {
@@ -618,6 +671,11 @@ import AppData
             failLink(error)
         case .linkCancelled:
             resetLinkState()
+        case .recoveryDeleted(.success):
+            state.recoveryDeleteDone = true
+            state.failure = nil
+        case .recoveryDeleted(.failure(let error)):
+            state.failure = error
         case .nodes(.failure(let error)), .node(.failure(let error)), .saved(.failure(let error), _), .defaultSet(.failure(let error)), .began(.failure(let error)), .display(.failure(let error)), .challenge(.failure(let error)), .recovery(.failure(let error)), .confirmed(.failure(let error)):
             state.awaitingSystemAuth = false
             state.confirmingAccountKey = false

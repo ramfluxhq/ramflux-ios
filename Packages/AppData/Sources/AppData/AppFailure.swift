@@ -160,6 +160,46 @@ public enum AppFailure: Error, Sendable, Equatable {
         default: return map(error)
         }
     }
+    /// Account deletion (`account.delete`, `account.delete_with_recovery`) and self-unlink (`device.unlink_self`)
+    /// refusal mapper. Surfaces typed reasons clearly without claiming local erasure on failure.
+    public static func mapAccountDelete(_ error: any Error) -> Self {
+        guard let failure = error as? CoreFailure else { return map(error) }
+        let token = failure.reasonCode ?? failure.reason ?? failure.response?["error"]?["reason_code"]?.string ?? failure.response?["error"]?["code"]?.string
+        switch token {
+        case "mobile_client_required", "account_delete_mobile_primary_required":
+            return .typedRefusal("account_delete_mobile_primary_required")
+        case "primary_device_cannot_unlink_self":
+            return .typedRefusal("primary_device_cannot_unlink_self")
+        case "primary_mobile_or_recovery_phrase_required":
+            return .typedRefusal("primary_mobile_or_recovery_phrase_required")
+        case "confirmation_required":
+            return .typedRefusal("confirmation_required")
+        case "invalid_recovery_phrase":
+            return .typedRefusal("invalid_recovery_phrase")
+        case "recovery_anchor_not_found":
+            return .typedRefusal("recovery_anchor_not_found")
+        case "stale_authority_epoch":
+            return .typedRefusal("stale_authority_epoch")
+        case "home_node_unreachable":
+            return .typedRefusal("home_node_unreachable")
+        case "account_deleted":
+            return .typedRefusal("account_deleted")
+        case "account_busy":
+            return .busy
+        case "credential_unavailable":
+            return .pairing(.credentialInputRefused)
+        case "node_key_changed":
+            return .nodeKeyMismatch
+        case "unlock_attempts_exhausted":
+            return .accountCode(.attemptsExhausted)
+        case "unlock_retry_later":
+            return map(error)
+        case "wrong_passphrase":
+            return .accountCode(.wrong)
+        default:
+            return map(error)
+        }
+    }
     private static func milliseconds(_ value: JSONValue?) -> Double? {
         switch value {
         case .number(let number)?: number >= 0 ? number : nil
@@ -309,6 +349,15 @@ public enum AppFailure: Error, Sendable, Equatable {
         case "already_contact": "refusal.already_contact.title"
         case "card_limit_exceeded": "refusal.card_limit_exceeded.title"
         case "home_unpinned": "refusal.home_unpinned.title"
+        case "account_delete_mobile_primary_required": "refusal.account_delete_mobile_primary_required.title"
+        case "primary_device_cannot_unlink_self": "refusal.primary_device_cannot_unlink_self.title"
+        case "primary_mobile_or_recovery_phrase_required": "refusal.primary_mobile_or_recovery_phrase_required.title"
+        case "confirmation_required": "refusal.confirmation_required.title"
+        case "invalid_recovery_phrase": "refusal.invalid_recovery_phrase.title"
+        case "recovery_anchor_not_found": "refusal.recovery_anchor_not_found.title"
+        case "stale_authority_epoch": "refusal.stale_authority_epoch.title"
+        case "home_node_unreachable": "refusal.home_node_unreachable.title"
+        case "account_deleted": "refusal.account_deleted.title"
         default: "request.refusal.title"
         }
     }
@@ -338,6 +387,15 @@ public enum AppFailure: Error, Sendable, Equatable {
         case "prx_field_invalid_system_prompt": "refusal.prx_field_invalid_system_prompt"
         case "prx_field_invalid": "refusal.prx_field_invalid"
         case "home_unpinned": "refusal.home_unpinned"
+        case "account_delete_mobile_primary_required": "refusal.account_delete_mobile_primary_required"
+        case "primary_device_cannot_unlink_self": "refusal.primary_device_cannot_unlink_self"
+        case "primary_mobile_or_recovery_phrase_required": "refusal.primary_mobile_or_recovery_phrase_required"
+        case "confirmation_required": "refusal.confirmation_required"
+        case "invalid_recovery_phrase": "refusal.invalid_recovery_phrase"
+        case "recovery_anchor_not_found": "refusal.recovery_anchor_not_found"
+        case "stale_authority_epoch": "refusal.stale_authority_epoch"
+        case "home_node_unreachable": "refusal.home_node_unreachable"
+        case "account_deleted": "refusal.account_deleted"
         default: "request.localFailure"
         }
     }

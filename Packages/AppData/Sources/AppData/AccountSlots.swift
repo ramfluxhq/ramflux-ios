@@ -11,6 +11,13 @@ public enum AccountSlots {
     public static func localIdentifier(account: String, defaults: UserDefaults = .standard) -> String {
         MessageNotificationSlot.localIdentifier(slot: index(for: account, defaults: defaults))
     }
+    /// Removes the local notification slot mapping for an account that has been deleted or unlinked.
+    public static func remove(account: String, defaults: UserDefaults = .standard) {
+        lock.lock(); defer { lock.unlock() }
+        var slots = defaults.dictionary(forKey: key) as? [String: Int] ?? [:]
+        guard slots.removeValue(forKey: account) != nil else { return }
+        defaults.set(slots, forKey: key)
+    }
     static func index(for account: String, defaults: UserDefaults) -> Int {
         lock.lock(); defer { lock.unlock() }
         var slots = defaults.dictionary(forKey: key) as? [String: Int] ?? [:]

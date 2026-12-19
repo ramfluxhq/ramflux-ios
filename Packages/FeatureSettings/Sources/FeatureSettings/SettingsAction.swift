@@ -14,6 +14,10 @@ public enum SettingsAction: Equatable, Sendable, CustomStringConvertible {
     case submitAccountCode(SensitiveSubmission), cancelAccountCode
     /// `requestSignOut` opens the sign-out confirmation; `signOut` (its confirm button) closes the account on this phone. Removal asks for confirmation first.
     case requestSignOut, signOut, requestRemoveLocal, acknowledgeRemoveLocal(Bool), confirmRemoveLocal
+    /// Self-service permanent account deletion (`account.delete`) and secondary mobile self-unlink (`device.unlink_self`).
+    case requestDeleteAccount, switchDeleteAuthFlow(DeleteAccountModalState.AuthFlow)
+    case confirmDeleteAccountPrimary(biometricPrompt: String), submitDeleteAccountCode(SensitiveSubmission), submitDeleteAccountPhrase(SensitiveSubmission), cancelDeleteAccount
+    case requestUnlinkSelf, confirmUnlinkSelf(allowOfflineForceLocal: Bool), cancelUnlinkSelf
     /// Username page: open the claim sheet, edit its name, continue to the recovery phrase, submit the phrase, cancel, re-read.
     case startClaimUsername, claimNameChanged(String), continueClaimUsername, submitClaimUsername(SensitiveSubmission), cancelClaimUsername, refreshUsername
     /// The scene leaves `.active`: the claim sheet closes (its phrase field is erased) and a claim in flight is cancelled.

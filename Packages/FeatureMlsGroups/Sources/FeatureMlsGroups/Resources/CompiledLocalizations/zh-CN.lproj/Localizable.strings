@@ -174,8 +174,6 @@
 	<string>加入</string>
 	<key>group.join.title</key>
 	<string>加入群组</string>
-	<key>group.leave</key>
-	<string>The confirmation must be accepted first. On `committed`: the group becomes read-only ("You left this group") and the composer is removed. The group leaves the list on the `membership` event `left` for `is_me`, or on the next list refresh that no longer contains it (Q13).</string>
 	<key>group.leave.body</key>
 	<string>你将不再收到此群组的消息。再次加入需要新的邀请。</string>
 	<key>group.leave.confirm</key>
@@ -216,8 +214,12 @@
 	<string>设为管理员</string>
 	<key>group.member.action.makeMember</key>
 	<string>设为普通成员</string>
+	<key>group.member.action.muteLocal</key>
+	<string>屏蔽并静音此成员</string>
 	<key>group.member.action.remove</key>
 	<string>移出群组</string>
+	<key>group.member.action.unmuteLocal</key>
+	<string>取消屏蔽此成员</string>
 	<key>group.member.action.updating</key>
 	<string>正在更新…</string>
 	<key>group.member.adminConfirm.body</key>
@@ -242,6 +244,12 @@
 	<string>将 %1$@ 设为 %2$@ 的普通成员？</string>
 	<key>group.member.menu</key>
 	<string>成员操作</string>
+	<key>group.member.muteLocal.confirm.body</key>
+	<string>此成员在本群发送的消息将在你的设备上隐藏。你随时可以在成员列表中取消屏蔽。</string>
+	<key>group.member.muteLocal.confirm.title</key>
+	<string>屏蔽并静音此成员？</string>
+	<key>group.member.mutedBadge</key>
+	<string>已屏蔽</string>
 	<key>group.member.removeConfirm.body</key>
 	<string>对方只能通过新的邀请重新加入。</string>
 	<key>group.member.removeConfirm.confirm</key>
@@ -266,8 +274,6 @@
 	<string>群主</string>
 	<key>group.members.title</key>
 	<string>成员</string>
-	<key>group.message.delete</key>
-	<string>Own posts with a `log_seq` only. The confirmation must be accepted first. While the call runs the row shows "Deleting…". The tombstone appears on the success reply or on `post_deleted`, whichever comes first.</string>
 	<key>group.notice.hostIp.body</key>
 	<string>群组节点（%1$@）可以看到你的网络地址。消息仍保持端到端加密。</string>
 	<key>group.notice.hostIp.ok</key>

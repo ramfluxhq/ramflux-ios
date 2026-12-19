@@ -361,7 +361,7 @@ public final class NativeAvatarRepository: AvatarRepository {
                 await cache.dropMemory(account: account)
             case .willAppLock:
                 await cache.dropMemory(account: nil)
-            case .willLeave(let account), .willPurgeMedia(let account), .willRemove(let account):
+            case .willLeave(let account), .willPurgeMedia(let account), .willRemove(let account), .didDeleteOrUnlink(let account):
                 await cache.purgeAccount(account)
             }
         }

@@ -174,6 +174,22 @@
 	<string>Crear cuenta</string>
 	<key>onboarding.create.title</key>
 	<string>Crear cuenta</string>
+	<key>onboarding.deleteRecovery.body</key>
+	<string>Esto elimina permanentemente tu cuenta del nodo principal seleccionado, libera tu nombre de usuario con una retención de 30 días, retira los agentes propios y desconecta todos los dispositivos vinculados. Esta acción no se puede deshacer.</string>
+	<key>onboarding.deleteRecovery.confirm</key>
+	<string>Eliminar cuenta</string>
+	<key>onboarding.deleteRecovery.done</key>
+	<string>Listo</string>
+	<key>onboarding.deleteRecovery.doneBody</key>
+	<string>Tu cuenta se ha eliminado permanentemente de su nodo principal. Tu nombre de usuario ha sido liberado y los dispositivos vinculados se desconectarán.</string>
+	<key>onboarding.deleteRecovery.doneTitle</key>
+	<string>Cuenta eliminada</string>
+	<key>onboarding.deleteRecovery.heading</key>
+	<string>Eliminación permanente de la cuenta</string>
+	<key>onboarding.deleteRecovery.phraseNote</key>
+	<string>Introduce tu frase de recuperación de 24 palabras separadas por espacios para confirmar la eliminación permanente.</string>
+	<key>onboarding.deleteRecovery.title</key>
+	<string>Eliminar cuenta</string>
 	<key>onboarding.link.accountCode.instructions</key>
 	<string>Establece un código de cuenta de seis dígitos para proteger esta cuenta en este teléfono.</string>
 	<key>onboarding.link.cancel</key>
@@ -270,6 +286,8 @@
 	<string>Asegúrate de que nadie esté mirando tu pantalla.</string>
 	<key>onboarding.phrase.writtenDown</key>
 	<string>Ya la he anotado</string>
+	<key>onboarding.privacy.link</key>
+	<string>Política de privacidad</string>
 	<key>onboarding.recover.accountID</key>
 	<string>ID de cuenta local existente</string>
 	<key>onboarding.recover.action</key>
@@ -344,8 +362,14 @@
 	<string>Falló la verificación del nodo</string>
 	<key>onboarding.stage.verifying</key>
 	<string>Verificando el nodo</string>
+	<key>onboarding.terms.accept</key>
+	<string>Acepto los Términos de uso y las normas de seguridad comunitaria, incluida la tolerancia cero ante contenido abusivo o ilegal.</string>
+	<key>onboarding.terms.link</key>
+	<string>Términos de uso</string>
 	<key>onboarding.unlock.action</key>
 	<string>Desbloquear</string>
+	<key>onboarding.welcome.deleteWithRecovery</key>
+	<string>¿Perdiste tu teléfono principal? Elimina la cuenta con la frase de recuperación</string>
 	<key>onboarding.welcome.headline.first</key>
 	<string>Mantén tus chats</string>
 	<key>onboarding.welcome.headline.second</key>

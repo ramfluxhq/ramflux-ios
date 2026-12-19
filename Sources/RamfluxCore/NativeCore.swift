@@ -163,10 +163,20 @@ public final class NativeCore: CoreTransport {
             try requestResult($0, request: request, cancellation: cancellation) { try self.jsonCompletion($0, request: request) }.response
         }
     }
-    /// `device.pair.join` only. Registers the attended credential provider (for account-code `setup` / `unlock`)
-    /// for this single call and clears it once terminal.
+    /// Attended secret request/response (`device.pair.join`, `account.delete`, `account.delete_with_recovery`).
+    /// Registers the attended credential provider for this single call and clears it once terminal.
     public func executeAttendedSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle, credentials: @escaping CredentialAsk) throws -> SecretBytes {
-        guard request.request.method == SDKOperation.devicePairJoin.rawValue else { throw BridgeError.invalidInput }
+        let method = request.request.method
+        let isRecoveryDelete = method == SDKOperation.accountDeleteWithRecovery.rawValue
+        let allowed = method == SDKOperation.devicePairJoin.rawValue
+            || method == SDKOperation.accountDelete.rawValue
+            || isRecoveryDelete
+        guard allowed else { throw BridgeError.invalidInput }
+        if isRecoveryDelete {
+            guard request.request.accountID == nil else { throw BridgeError.invalidInput }
+        } else {
+            guard request.request.accountID != nil else { throw BridgeError.invalidInput }
+        }
         let claimed = attendedInFlight.withLock { inFlight -> Bool in
             guard !inFlight else { return false }
             inFlight = true; return true
@@ -174,7 +184,7 @@ public final class NativeCore: CoreTransport {
         guard claimed else { throw CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none, operationID: request.request.operationID?.rawValue, reasonCode: "attended_busy") }
         defer { attendedInFlight.withLock { $0 = false } }
         let client = try currentHandle()
-        let exchange = Unmanaged.passRetained(CredentialExchange(accountID: request.request.accountID, ask: credentials))
+        let exchange = Unmanaged.passRetained(CredentialExchange(accountID: request.request.accountID, allowRecoveryDeleteSentinel: isRecoveryDelete, ask: credentials))
         defer { exchange.release() }
         guard ramflux_v2_set_credential_provider(client, credentialProviderCallback, exchange.toOpaque()) == 0 else {
             throw CoreFailure(code: 16, effect: .none, operationID: request.request.operationID?.rawValue)

@@ -14,6 +14,8 @@ public struct MlsMembersScreen: View {
     @Bindable var model: MlsGroupModel
     @State private var confirmation: MlsAdminConfirmation?
     @State private var resetAgentTarget: MlsMemberRow?
+    @State private var pendingLocalMute: MlsMemberRow?
+    private let muteStore: MlsLocalMemberMuteStore = .shared
     @ScaledMetric(relativeTo: .body) private var avatarSize: CGFloat = 36
     public init(model: MlsGroupModel) { self.model = model }
     public var body: some View {
@@ -68,6 +70,23 @@ public struct MlsMembersScreen: View {
                 onCancel: { resetAgentTarget = nil }
             )
         }
+        .confirmationDialog(
+            FeatureMlsGroupsStrings.text("group.member.muteLocal.confirm.title", locale: locale),
+            isPresented: Binding(get: { pendingLocalMute != nil }, set: { if !$0 { pendingLocalMute = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button(FeatureMlsGroupsStrings.text("group.member.action.muteLocal", locale: locale), role: .destructive) {
+                if let target = pendingLocalMute {
+                    muteStore.setMuted(true, groupID: model.groupID, anchor: target.anchor)
+                }
+                pendingLocalMute = nil
+            }
+            Button(FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale), role: .cancel) {
+                pendingLocalMute = nil
+            }
+        } message: {
+            Text(FeatureMlsGroupsStrings.text("group.member.muteLocal.confirm.body", locale: locale))
+        }
     }
     /// A refusal that names a member shows under that member's row; any other shows above the list.
     private func noticeIsAtRow(_ notice: MlsAdminNotice) -> Bool {
@@ -107,6 +126,12 @@ public struct MlsMembersScreen: View {
                     else if let display = member.display, !display.isEmpty { Text(untrusted: display).rfFont(.body, weight: .medium) }
                     else { Text(FeatureChatStrings.text("group.member.unnamed", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary) }
                     if member.aiFlag { KitAIMarker(tag: "mls-member-ai") }
+                    if !member.isMe, muteStore.isMuted(groupID: model.groupID, anchor: member.anchor) {
+                        Text(FeatureMlsGroupsStrings.text("group.member.mutedBadge", locale: locale))
+                            .rfFont(.caption)
+                            .foregroundStyle(theme.secondary)
+                            .accessibilityIdentifier("mls-member-muted-badge")
+                    }
                 }
                 Text(FeatureMlsGroupsStrings.format("group.members.devices", member.devices, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
             }
@@ -114,7 +139,15 @@ public struct MlsMembersScreen: View {
             if member.aiFlag, model.isAdmin, model.readOnly == nil {
                 KitButton(FeatureMlsGroupsStrings.text("group.agent.reset.button", locale: locale), action: { resetAgentTarget = member }, kind: .secondary, size: .compact, tag: "mls-agent-reset-" + member.anchor)
             }
-            if let index = shownOrder.firstIndex(where: { $0.anchor == member.anchor }) { MlsMemberMenu(member: member, index: index, model: model) { confirmation = $0 } }
+            if let index = shownOrder.firstIndex(where: { $0.anchor == member.anchor }) {
+                MlsMemberMenu(member: member, index: index, model: model, muteStore: muteStore, onPick: { confirmation = $0 }) { target, mute in
+                    if mute {
+                        pendingLocalMute = target
+                    } else {
+                        muteStore.setMuted(false, groupID: model.groupID, anchor: target.anchor)
+                    }
+                }
+            }
         }
         .padding(.horizontal, KitMetrics.gutter)
         .padding(.vertical, KitMetrics.summaryGap)

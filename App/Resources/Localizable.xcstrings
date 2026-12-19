@@ -1,171 +1,6 @@
 {
   "sourceLanguage": "en",
-  "version": "1.0",
   "strings": {
-    "app.locked.contactsMessage": {
-      "comment": "Message under the locked placeholder: contacts can only be read after the account is opened (unlocked).",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open this account before reading contacts."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連絡先を表示するには、先にこのアカウントを開いてください。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请先打开此账户，再查看联系人。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請先開啟此帳號，再查看聯絡人。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "연락처를 읽으려면 먼저 이 계정을 여세요."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre esta cuenta antes de leer los contactos."
-          }
-        }
-      }
-    },
-    "app.background.releaseStorageTask": {
-      "comment": "Name of the short background task that closes account storage when the app leaves the screen. Appears only in system diagnostics.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Release account storage"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アカウントストレージの解放"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "释放账户存储"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "釋放帳號儲存空間"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "계정 저장소 해제"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liberar almacenamiento de la cuenta"
-          }
-        }
-      }
-    },
-    "app.locked.conversationMessage": {
-      "comment": "Message under the locked placeholder: a conversation can only be read after the account is opened (unlocked).",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open this account before reading a chat."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "チャットを表示するには、先にこのアカウントを開いてください。"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请先打开此账户，再查看聊天。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請先開啟此帳號，再查看聊天。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "채팅을 읽으려면 먼저 이 계정을 여세요."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre esta cuenta antes de leer un chat."
-          }
-        }
-      }
-    },
-    "RF_PUSH_MESSAGE": {
-      "comment": "Body of a push notification for a new message, resolved by the system from the push's localization key. It names no sender and shows no message text; keep it generic.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New message"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新着メッセージ"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新消息"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新訊息"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새 메시지"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mensaje nuevo"
-          }
-        }
-      }
-    },
     "RF_PUSH_CALL": {
       "comment": "Body of a push notification for an incoming call, resolved by the system from the push's localization key. It names no caller; keep it generic.",
       "localizations": {
@@ -175,10 +10,22 @@
             "value": "Incoming call"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamada entrante"
+          }
+        },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "着信"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수신 전화"
           }
         },
         "zh-CN": {
@@ -192,17 +39,46 @@
             "state": "translated",
             "value": "來電"
           }
-        },
-        "ko": {
+        }
+      }
+    },
+    "RF_PUSH_MESSAGE": {
+      "comment": "Body of a push notification for a new message, resolved by the system from the push's localization key. It names no sender and shows no message text; keep it generic.",
+      "localizations": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "수신 전화"
+            "value": "New message"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llamada entrante"
+            "value": "Mensaje nuevo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新着メッセージ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 메시지"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新消息"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新訊息"
           }
         }
       }
@@ -216,10 +92,22 @@
             "value": "Test notification"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificación de prueba"
+          }
+        },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "テスト通知"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "테스트 알림"
           }
         },
         "zh-CN": {
@@ -233,23 +121,219 @@
             "state": "translated",
             "value": "測試通知"
           }
-        },
-        "ko": {
+        }
+      }
+    },
+    "app.background.releaseStorageTask": {
+      "comment": "Name of the short background task that closes account storage when the app leaves the screen. Appears only in system diagnostics.",
+      "localizations": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "테스트 알림"
+            "value": "Release account storage"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notificación de prueba"
+            "value": "Liberar almacenamiento de la cuenta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントストレージの解放"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 저장소 해제"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "释放账户存储"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "釋放帳號儲存空間"
+          }
+        }
+      }
+    },
+    "app.deleted.notice": {
+      "comment": "Toast after an account was permanently deleted. %@ is the account name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ was permanently deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha eliminado permanentemente %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を完全に削除しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 계정이 영구 삭제되었습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已永久删除 %@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已永久刪除 %@。"
+          }
+        }
+      }
+    },
+    "app.locked.contactsMessage": {
+      "comment": "Message under the locked placeholder: contacts can only be read after the account is opened (unlocked).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open this account before reading contacts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre esta cuenta antes de leer los contactos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先を表示するには、先にこのアカウントを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처를 읽으려면 먼저 이 계정을 여세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先打开此账户，再查看联系人。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先開啟此帳號，再查看聯絡人。"
+          }
+        }
+      }
+    },
+    "app.locked.conversationMessage": {
+      "comment": "Message under the locked placeholder: a conversation can only be read after the account is opened (unlocked).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open this account before reading a chat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre esta cuenta antes de leer un chat."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットを表示するには、先にこのアカウントを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅을 읽으려면 먼저 이 계정을 여세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先打开此账户，再查看聊天。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先開啟此帳號，再查看聊天。"
+          }
+        }
+      }
+    },
+    "app.remoteDeleted.notice": {
+      "comment": "Toast after an account was permanently deleted from another device and cleared here. %@ is the account name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ was deleted from another device and removed here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se eliminó desde otro dispositivo y se ha borrado de aquí."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は別の端末から削除されたため、この端末からも消去されました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 계정이 다른 기기에서 삭제되어 이 기기에서도 제거되었습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已在其他设备上删除，并已从此设备清除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已在其他裝置上刪除，並已從此裝置清除。"
           }
         }
       }
     },
     "app.removed.notice": {
       "comment": "Toast after an account was removed. %@ is the account name.",
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -257,10 +341,22 @@
             "value": "%@ was removed from this device."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha eliminado %@ de este dispositivo."
+          }
+        },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ をこのデバイスから削除しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 이 기기에서 삭제되었습니다."
           }
         },
         "zh-CN": {
@@ -274,21 +370,51 @@
             "state": "translated",
             "value": "已從此裝置移除 %@。"
           }
-        },
-        "ko": {
+        }
+      }
+    },
+    "app.unlinked.notice": {
+      "comment": "Toast after this secondary mobile device was unlinked from an account. %@ is the account name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@이(가) 이 기기에서 삭제되었습니다."
+            "value": "This device was unlinked from %@."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se ha eliminado %@ de este dispositivo."
+            "value": "Este dispositivo se ha desvinculado de %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末の %@ とのリンクを解除しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기가 %@에서 연결 해제되었습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备已与 %@ 解除关联。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置已與 %@ 解除關聯。"
           }
         }
-      },
-      "extractionState": "manual"
+      }
     }
-  }
+  },
+  "version": "1.0"
 }

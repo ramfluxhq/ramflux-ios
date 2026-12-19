@@ -156,6 +156,44 @@
 	<string>新しいアカウントコード</string>
 	<key>settings.account.changeCode.repeat</key>
 	<string>新しいアカウントコードを再入力</string>
+	<key>settings.account.delete</key>
+	<string>アカウントを削除</string>
+	<key>settings.account.delete.biometricPrompt</key>
+	<string>この Ramflux アカウントを完全に削除するため本人確認を行います。</string>
+	<key>settings.account.delete.code.prompt</key>
+	<string>完全削除を確定するため、6桁のアカウントコードを入力してください。</string>
+	<key>settings.account.delete.confirm</key>
+	<string>アカウントを削除</string>
+	<key>settings.account.delete.detail</key>
+	<string>アカウントを完全に削除し、ユーザー名を解放してデータを消去します</string>
+	<key>settings.account.delete.facts.agents</key>
+	<string>• このアカウントが所有するエージェントはすべて終了されます。</string>
+	<key>settings.account.delete.facts.devices</key>
+	<string>• リンクされているすべての端末が切断されます。</string>
+	<key>settings.account.delete.facts.heading</key>
+	<string>この操作は取り消せません：</string>
+	<key>settings.account.delete.facts.local</key>
+	<string>• この端末上の鍵とメッセージ履歴が消去されます。</string>
+	<key>settings.account.delete.facts.permanent</key>
+	<string>• アカウントはホームノードから完全に削除されます。</string>
+	<key>settings.account.delete.facts.username</key>
+	<string>• ユーザー名は解放され、30日間の保留期間に入ります。</string>
+	<key>settings.account.delete.phrase.field</key>
+	<string>24語のリカバリーフレーズ</string>
+	<key>settings.account.delete.phrase.heading</key>
+	<string>24語のリカバリーフレーズで確認</string>
+	<key>settings.account.delete.phrase.note</key>
+	<string>24語すべてをスペース区切りで入力してください。フレーズは端末内で検証され、保存されません。</string>
+	<key>settings.account.delete.secondaryNotice</key>
+	<string>メインのスマートフォンから削除するか、24語のリカバリーフレーズで所有者確認を行ってください。</string>
+	<key>settings.account.delete.title</key>
+	<string>アカウントを削除</string>
+	<key>settings.account.delete.unavailableDetail</key>
+	<string>この端末ではこのアカウントを削除できません</string>
+	<key>settings.account.delete.useAccountCode</key>
+	<string>代わりに Face ID またはアカウントコードを使う</string>
+	<key>settings.account.delete.useRecoveryPhrase</key>
+	<string>アカウントコードを確認できませんか？24語のリカバリーフレーズを使う</string>
 	<key>settings.account.myCard</key>
 	<string>自分の連絡先カード</string>
 	<key>settings.account.myCard.detail</key>
@@ -200,6 +238,20 @@
 	<string>このデバイス上</string>
 	<key>settings.account.title</key>
 	<string>アカウントとセキュリティ</string>
+	<key>settings.account.unlinkSelf</key>
+	<string>この端末のリンクを解除</string>
+	<key>settings.account.unlinkSelf.confirm</key>
+	<string>この端末のリンクを解除</string>
+	<key>settings.account.unlinkSelf.detail</key>
+	<string>このサブ端末のリンクを解除し、端末内のデータを消去します</string>
+	<key>settings.account.unlinkSelf.fact</key>
+	<string>この端末はアカウントのリンク済み端末から削除され、端末内のデータは消去されます。アカウントとメイン端末はそのまま利用できます。</string>
+	<key>settings.account.unlinkSelf.forceLocal</key>
+	<string>このまま端末から削除</string>
+	<key>settings.account.unlinkSelf.offlineNotice</key>
+	<string>ホームノードに接続できませんでした。オンラインになってから再試行するか、今すぐこの端末からローカル削除して後でメイン端末から取り消すことができます。</string>
+	<key>settings.account.unlinkSelf.title</key>
+	<string>この端末のリンクを解除</string>
 	<key>settings.appLock.biometric</key>
 	<string>Face ID でロック解除</string>
 	<key>settings.appLock.biometric.detail</key>

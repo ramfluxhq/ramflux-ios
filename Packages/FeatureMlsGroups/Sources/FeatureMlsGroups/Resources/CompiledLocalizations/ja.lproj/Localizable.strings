@@ -174,8 +174,6 @@
 	<string>参加</string>
 	<key>group.join.title</key>
 	<string>グループに参加</string>
-	<key>group.leave</key>
-	<string>`{group_id}` → `{state: committed, log_seq}`</string>
 	<key>group.leave.body</key>
 	<string>このグループからのメッセージを受信しなくなります。再参加するには新しい招待が必要です。</string>
 	<key>group.leave.confirm</key>
@@ -216,8 +214,12 @@
 	<string>管理者に設定</string>
 	<key>group.member.action.makeMember</key>
 	<string>一般メンバーにする</string>
+	<key>group.member.action.muteLocal</key>
+	<string>メンバーをブロックしてミュート</string>
 	<key>group.member.action.remove</key>
 	<string>グループから削除</string>
+	<key>group.member.action.unmuteLocal</key>
+	<string>ブロックとミュートを解除</string>
 	<key>group.member.action.updating</key>
 	<string>更新中…</string>
 	<key>group.member.adminConfirm.body</key>
@@ -242,6 +244,12 @@
 	<string>%1$@ さんを %2$@ の一般メンバーにしますか？</string>
 	<key>group.member.menu</key>
 	<string>メンバー操作</string>
+	<key>group.member.muteLocal.confirm.body</key>
+	<string>このグループでのこのメンバーからのメッセージがこの端末で非表示になります。メンバー一覧からいつでも解除できます。</string>
+	<key>group.member.muteLocal.confirm.title</key>
+	<string>このメンバーをブロックしてミュートしますか？</string>
+	<key>group.member.mutedBadge</key>
+	<string>ミュート中</string>
 	<key>group.member.removeConfirm.body</key>
 	<string>新しい招待がない限り戻れません。</string>
 	<key>group.member.removeConfirm.confirm</key>
@@ -266,8 +274,6 @@
 	<string>オーナー</string>
 	<key>group.members.title</key>
 	<string>メンバー</string>
-	<key>group.message.delete</key>
-	<string>`{group_id, post_id}` → `{state: committed, log_seq}` (assumed, Q10)</string>
 	<key>group.notice.hostIp.body</key>
 	<string>グループのノード（%1$@）はあなたのネットワークアドレスを確認できます。メッセージは引き続きエンドツーエンドで暗号化されます。</string>
 	<key>group.notice.hostIp.ok</key>
