@@ -123,11 +123,20 @@ struct BridgeTests {
         let next = try await client.events(filter)
         await next.stop(); try await client.close()
     }
+    private func runOnWorkerThread(_ work: @escaping @Sendable () throws -> Void) -> Task<Void, any Error> {
+        Task {
+            try await withCheckedThrowingContinuation { continuation in
+                DispatchQueue(label: "org.ramflux.test.bridge-worker").async {
+                    continuation.resume(with: Result { try work() })
+                }
+            }
+        }
+    }
     @Test func blockingOpenAndCloseDoNotHoldStateMutex() async throws {
         rf_fixture_reset()
         let core = try NativeCore(dataRoot: URL(fileURLWithPath: "/unused-fixture-root"))
         rf_fixture_set_block_open(1)
-        let opening = Task.detached { try core.start() }
+        let opening = runOnWorkerThread { try core.start() }
         try await awaitFixture { rf_fixture_io_entered() == 1 }
         #expect(throws: BridgeError.closed) { try core.currentHandle() }
         #expect(throws: BridgeError.closed) { try core.start() }
@@ -135,7 +144,7 @@ struct BridgeTests {
         rf_fixture_unblock_io(); try await opening.value
         let queue = try core.subscribe(SubscriptionFilter(topics: ["message"]))
         rf_fixture_set_block_close(1)
-        let closing = Task.detached { try core.close() }
+        let closing = runOnWorkerThread { try core.close() }
         try await awaitFixture { rf_fixture_closes() > 0 }
         queue.cancel()
         #expect(throws: BridgeError.closed) { try core.currentHandle() }

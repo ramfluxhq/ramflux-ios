@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Fix GitHub CI test deadlock and board verification baselines (`RamfluxCore`, `RamfluxCoreTests`, `shell-previews`):
+  - Enforced single-use claiming in `CredentialExchange.request` before spawning `Task.detached` and blocking on `DispatchSemaphore`, and updated `CredentialProviderTests` and `BridgeTests.blockingOpenAndCloseDoNotHoldStateMutex` to invoke blocking C callbacks and fixture condvar waits on dedicated non-cooperative GCD worker threads so concurrent test runs never starve the Swift Concurrency cooperative pool on 3-core CI runners; added a 32-way concurrent worker callback regression test.
+  - Updated `shell-previews/expected-deviations.json` for `MOB-N01-zh-CN-light`, `MOB-S18-zh-CN-light`, `MOB-B02E-zh-CN-light`, and `MOB-B02-zh-CN-dark` from reviewed Xcode 26.6 / iOS 26.5 CI captures to reflect the onboarding legal/age attestation card, welcome recovery-delete and legal links, full-height empty-chat overlay, and 8 pt timeline bottom breathing-room inset.
+
 - Repin Core SDK contract and card fixtures to `d8cdd3926de4` (`d8cdd3926de4422d2043133c15a8f5457c8ee9b7`, 321 policy-classified / 314 bridge-callable operations; zero ABI/method changes, fast-forwarded for gateway delete close-frame delivery, deleted-anchor directory/tombstone convergence, idempotent recovery delete, and `account.session.changed` ordering ahead of terminal `stream.lagged` in LocalBus and C-ABI v2).
 
 - Align onboarding Terms of Use, Community Safety, Privacy Policy, and minimum age attestation (`16+` EEA / `13+` elsewhere, unchecked by default) with non-blocking legal links on Welcome, Link, and Recover screens, and add persistent Privacy Policy, Terms of Use, and Support links in `Settings -> About` across all 6 shipped beta locales (`FeatureOnboarding`, `FeatureSettings`).

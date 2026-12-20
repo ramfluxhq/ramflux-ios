@@ -16,7 +16,7 @@ public typealias CredentialAsk = @Sendable (CredentialAction) async -> SecretByt
 /// One attended call's exchange. The SDK callback thread waits here (at most 60 s) while the host answers.
 /// An answer that arrives after the wait has ended is erased, never delivered.
 final class CredentialExchange: Sendable {
-    private struct State: Sendable { var answer: SecretBytes?; var delivered = false; var abandoned = false }
+    private struct State: Sendable { var answer: SecretBytes?; var started = false; var delivered = false; var abandoned = false }
     /// Synthetic `local_account_id` emitted by Core for pre-auth `account.delete_with_recovery` (`account_id == nil`).
     static let recoveryDeleteAccount = "recovery-account-delete"
     static let waitSeconds: Double = 60
@@ -34,7 +34,10 @@ final class CredentialExchange: Sendable {
         self.allowRecoveryDeleteSentinel = allowRecoveryDeleteSentinel
         self.ask = ask
     }
-    /// Asks the host for the credential of `account` (the prompt's `local_account_id`). Nil when that is not the configured account.
+    /// Asks the host for the credential of `account` (the prompt's `local_account_id`). Nil when that is not the
+    /// configured account or this single-use exchange has already run.
+    /// Must be invoked from a non-cooperative OS thread (as Core's `spawn_blocking` callback does), never on the
+    /// Swift Concurrency cooperative thread pool.
     func request(account: String, action: CredentialAction = .unlock) -> SecretBytes? {
         let matched: Bool = if allowRecoveryDeleteSentinel {
             accountID == nil && action == .phrase && account == Self.recoveryDeleteAccount
@@ -44,6 +47,12 @@ final class CredentialExchange: Sendable {
             false
         }
         guard matched else { return nil }
+        let claimed = state.withLock { state -> Bool in
+            guard !state.started, !state.abandoned else { return false }
+            state.started = true
+            return true
+        }
+        guard claimed else { return nil }
         Task.detached { [self] in deliver(await ask(action)) }
         _ = signal.wait(timeout: .now() + Self.waitSeconds)
         return state.withLock { state in

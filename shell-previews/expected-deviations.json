@@ -1099,13 +1099,13 @@
     },
     "MOB-B02-zh-CN-dark": {
       "status": "deviates",
-      "reason": "Dark proof MOB-DK01. Same deviations as MOB-B02 light; the own bubble is near-black in the app and dark grey (#3A3A38-like) in the design. Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; re-reviewed 2026-12-01 for the media UI fixes: every message row has a 4 pt gap above and below (10 pt between bubbles, as in the design), and the fixture's file is not yet downloaded, so the card shows the download glyph, the state in the meta line and a Download action and is 31 pt taller; with the bottom-anchored timeline the date chip and the rows above the file sit about 50 pt higher than the design; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar. Wave 5 (1:1 video calls): DM header adds the Video call button beside the Voice call button.",
+      "reason": "Dark proof MOB-DK01. Same deviations as MOB-B02 light; the own bubble is near-black in the app and dark grey (#3A3A38-like) in the design. Re-reviewed for the wave-2 direct chat (2026-11-23): the timeline is now anchored to the bottom above the composer, so the messages sit at the design's height; the attachment is the Kit file card (icon tile, name, 'PDF 10:24'); the own message shows the delivered ticks from structured receipts. Remaining: the '以下为未读消息' unread divider is not drawn because the read model returns no read position (the rows from y 600 down sit 24 pt higher than the design); bubbles wrap at 0.78 of the content width (282 pt) where the design uses the 300 pt maximum, so the first and own messages wrap one character earlier and the own bubble is two lines; re-reviewed 2026-12-01 for the media UI fixes: every message row has a 4 pt gap above and below (10 pt between bubbles, as in the design), and the fixture's file is not yet downloaded, so the card shows the download glyph, the state in the meta line and a Download action and is 31 pt taller; with the bottom-anchored timeline the date chip and the rows above the file sit about 50 pt higher than the design; composer placeholder '消息' vs '输入消息…'; header avatar and title offsets; status bar glyphs and the home indicator differ from the design status bar. Wave 5 (1:1 video calls): DM header adds the Video call button beside the Voice call button. Timeline layout update (2026-12-19, re-reviewed on Xcode 26.6 / iOS 26.5): TimelineController added an 8 pt bottom breathing-room inset above the composer, shifting the bottom-anchored date chip 8 pt higher into [183, 412, 27, 15] and the message stack top edge into [26, 458, 353, 286].",
       "regions": [
         {
           "rect": [
-            344,
+            298,
             20,
-            26,
+            72,
             19
           ]
         },
@@ -1119,10 +1119,10 @@
         },
         {
           "rect": [
-            298,
-            21,
-            37,
-            17
+            290,
+            76,
+            25,
+            25
           ]
         },
         {
@@ -1135,26 +1135,18 @@
         },
         {
           "rect": [
-            290,
-            77,
-            25,
-            24
-          ]
-        },
-        {
-          "rect": [
-            77,
-            79,
-            18,
-            20
-          ]
-        },
-        {
-          "rect": [
             111,
-            79,
+            78,
             37,
-            21
+            22
+          ]
+        },
+        {
+          "rect": [
+            77,
+            79,
+            19,
+            19
           ]
         },
         {
@@ -1176,7 +1168,7 @@
         {
           "rect": [
             183,
-            420,
+            412,
             27,
             15
           ]
@@ -1184,9 +1176,9 @@
         {
           "rect": [
             26,
-            462,
+            458,
             353,
-            282
+            286
           ]
         },
         {
@@ -1200,9 +1192,9 @@
         {
           "rect": [
             20,
-            777,
+            778,
             20,
-            25
+            24
           ]
         },
         {
@@ -1335,13 +1327,13 @@
     },
     "MOB-B02E-zh-CN-light": {
       "status": "deviates",
-      "reason": "The design shows a centred small message-circle icon, title '会话还没有消息' and '发送第一条消息开始交流。'. The app shows a left-aligned unavailable view with a large icon tile ('暂无消息'). Composer placeholder as MOB-B02. Status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator differ from the design status bar. Wave 5 (1:1 video calls): DM header adds the Video call button beside the Voice call button.",
+      "reason": "The design shows a centred small message-circle icon, title '会话还没有消息' and '发送第一条消息开始交流。'. The app shows a left-aligned unavailable view with a large icon tile ('暂无消息'). Composer placeholder as MOB-B02. Status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator differ from the design status bar. Wave 5 (1:1 video calls): DM header adds the Video call button beside the Voice call button. Timeline layout update (2026-12-19, re-reviewed on Xcode 26.6 / iOS 26.5): moved RFUnavailableView inside the full-height timeline ZStack so keyboard transitions preserve timeline bounds, shifting the left-aligned unavailable view from y 205..351 (resolved) to vertically centered over the timeline at [15, 382, 42, 41] and [0, 438, 279, 73].",
       "regions": [
         {
           "rect": [
-            344,
+            298,
             20,
-            26,
+            72,
             19
           ]
         },
@@ -1351,14 +1343,6 @@
             21,
             33,
             17
-          ]
-        },
-        {
-          "rect": [
-            298,
-            21,
-            37,
-            18
           ]
         },
         {
@@ -1387,18 +1371,18 @@
         },
         {
           "rect": [
-            77,
+            76,
             79,
-            19,
-            19
+            20,
+            20
           ]
         },
         {
           "rect": [
             32,
-            81,
-            11,
-            17
+            80,
+            12,
+            18
           ]
         },
         {
@@ -1406,31 +1390,15 @@
             346,
             85,
             19,
-            9
+            8
           ]
         },
         {
           "rect": [
-            0,
-            205,
-            76,
-            75
-          ]
-        },
-        {
-          "rect": [
-            0,
-            297,
-            71,
-            21
-          ]
-        },
-        {
-          "rect": [
-            0,
-            336,
-            139,
-            15
+            15,
+            382,
+            42,
+            41
           ]
         },
         {
@@ -1443,18 +1411,10 @@
         },
         {
           "rect": [
-            136,
+            0,
             438,
-            121,
-            21
-          ]
-        },
-        {
-          "rect": [
-            105,
-            471,
-            174,
-            18
+            279,
+            73
           ]
         },
         {
@@ -3175,7 +3135,7 @@
     },
     "MOB-N01-zh-CN-light": {
       "status": "deviates",
-      "reason": "Wave 2 pass 4: the create-account page now uses the shared onboarding page frame; layout unchanged from pass 3 (header, display name field with note, node label, selected node card, phrase tip, pinned create button). Residuals: the field label, note and node label run 2-4 pt from the design (Kit text field metrics), the node card keeps a dimmed chevron the board does not show, and the tip text wraps 1 pt differently. Common to every board: the status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator are the capture frame's, not the design's; the Kit button label face and size (shared with every other board) differ slightly from the design's 17 pt Noto Sans SC, so the pinned button region is listed.",
+      "reason": "Wave 2 pass 4: the create-account page now uses the shared onboarding page frame; layout unchanged from pass 3 (header, display name field with note, node label, selected node card, phrase tip, pinned create button). Residuals: the field label, note and node label run 2-4 pt from the design (Kit text field metrics), the node card keeps a dimmed chevron the board does not show, and the tip text wraps 1 pt differently. Common to every board: the status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator are the capture frame's, not the design's; the Kit button label face and size (shared with every other board) differ slightly from the design's 17 pt Noto Sans SC, so the pinned button region is listed. Legal compliance update (2026-12-19, re-reviewed on Xcode 26.6 / iOS 26.5): added the required age/terms/privacy attestation checkbox card and Terms/Privacy links below the phrase tip card ([30, 443, 28, 29], [71, 447, 288, 73], [30, 530, 48, 15], [90, 530, 48, 15]).",
       "regions": [
         {
           "rect": [
@@ -3187,9 +3147,9 @@
         },
         {
           "rect": [
-            23,
+            22,
             21,
-            33,
+            34,
             17
           ]
         },
@@ -3227,9 +3187,9 @@
         },
         {
           "rect": [
-            74,
+            73,
             292,
-            138,
+            139,
             42
           ]
         },
@@ -3238,30 +3198,62 @@
             36,
             301,
             22,
-            22
+            23
           ]
         },
         {
           "rect": [
-            27,
+            28,
             366,
-            328,
+            327,
             38
           ]
         },
         {
           "rect": [
-            14,
-            755,
-            365,
-            57
+            30,
+            443,
+            28,
+            29
           ]
         },
         {
           "rect": [
-            135,
+            71,
+            447,
+            288,
+            73
+          ]
+        },
+        {
+          "rect": [
+            30,
+            530,
+            48,
+            15
+          ]
+        },
+        {
+          "rect": [
+            90,
+            530,
+            48,
+            15
+          ]
+        },
+        {
+          "rect": [
+            14,
+            756,
+            365,
+            56
+          ]
+        },
+        {
+          "rect": [
+            134,
             833,
-            124,
+            125,
             9
           ]
         }
@@ -3527,13 +3519,13 @@
     },
     "MOB-S18-zh-CN-light": {
       "status": "deviates",
-      "reason": "Wave 2 pass 4: redrawn to the welcome board (wordmark, signature, two-line headline, 'this phone can be your primary device', pinned create / continue with an existing account / recover with recovery phrase). Residuals: 'Restore from a backup' (the new-install restore entry, not on the board) is a text button in the board's empty middle at y 403; the headline line spacing moves the explanation 3 pt down; the three footer buttons are within 1-3 pt. Common to every board: the status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator are the capture frame's, not the design's; the Kit button label face and size (shared with every other board) differ slightly from the design's 17 pt Noto Sans SC, so the pinned button region is listed. Device linking update (2026-12-07): added the secondary '关联现有账户' (device.pair.join) button above '关联已有账户', shifting the primary '创建账户' button up 60 pt into [13, 575, 367, 178].",
+      "reason": "Wave 2 pass 4: redrawn to the welcome board (wordmark, signature, two-line headline, 'this phone can be your primary device', pinned create / continue with an existing account / recover with recovery phrase). Residuals: 'Restore from a backup' (the new-install restore entry, not on the board) is a text button in the board's empty middle at y 403; the headline line spacing moves the explanation 3 pt down; the three footer buttons are within 1-3 pt. Common to every board: the status bar glyphs (time weight, signal, wi-fi, battery) and the home indicator are the capture frame's, not the design's; the Kit button label face and size (shared with every other board) differ slightly from the design's 17 pt Noto Sans SC, so the pinned button region is listed. Device linking update (2026-12-07): added the secondary '关联现有账户' (device.pair.join) button above '关联已有账户', shifting the primary '创建账户' button up 60 pt into [13, 575, 367, 178]. Account deletion & legal compliance update (2026-12-19, re-reviewed on Xcode 26.6 / iOS 26.5): added the recovery-phrase account deletion entry in the middle area ([59, 448, 275, 20]) and the Terms/Privacy legal links row at the bottom of the footer, shifting the footer button stack up 24 pt into [13, 551, 367, 252].",
       "regions": [
         {
           "rect": [
-            344,
+            298,
             20,
-            26,
+            72,
             19
           ]
         },
@@ -3543,14 +3535,6 @@
             21,
             33,
             17
-          ]
-        },
-        {
-          "rect": [
-            298,
-            21,
-            37,
-            18
           ]
         },
         {
@@ -3571,10 +3555,10 @@
         },
         {
           "rect": [
-            17,
-            239,
-            25,
-            14
+            23,
+            243,
+            19,
+            10
           ]
         },
         {
@@ -3597,31 +3581,31 @@
           "rect": [
             152,
             403,
-            89,
+            88,
+            20
+          ]
+        },
+        {
+          "rect": [
+            59,
+            448,
+            275,
             20
           ]
         },
         {
           "rect": [
             13,
-            575,
+            551,
             367,
-            178
+            252
           ]
         },
         {
           "rect": [
-            136,
-            769,
-            122,
-            22
-          ]
-        },
-        {
-          "rect": [
-            134,
+            135,
             833,
-            125,
+            124,
             9
           ]
         }
