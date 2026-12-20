@@ -30,6 +30,10 @@ public protocol SessionRepository: Sendable {
     /// Non-blocking host default-network notification forwarded to Core (`ramflux_v2_network_changed`).
     /// Safe to invoke from any OS network callback thread, before start, or while suspended.
     nonisolated func notifyNetworkChanged(kind: NetworkChangeKind, label: String?)
+    /// Records synchronously that the app entered `.background`, so even if the OS freezes the
+    /// process before `suspend()` reaches `lifecycle.background()`, the next foreground `activate()`
+    /// knows a background transition occurred (unlike cold-start double activation or `.inactive -> .active`).
+    nonisolated func noteBackgroundTransition()
 }
 
 public extension SessionRepository {
@@ -42,4 +46,5 @@ public extension SessionRepository {
     func setActiveCallCheck(_ check: @escaping @Sendable () async -> Bool) async {}
     func networkRecovered() async {}
     nonisolated func notifyNetworkChanged(kind: NetworkChangeKind, label: String?) {}
+    nonisolated func noteBackgroundTransition() {}
 }

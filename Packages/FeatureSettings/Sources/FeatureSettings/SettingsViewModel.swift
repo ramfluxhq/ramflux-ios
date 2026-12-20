@@ -20,6 +20,7 @@ import RamfluxCore
     @ObservationIgnored private var pendingAvatarImage: Data?
     @ObservationIgnored private var pendingAvatarRemove = false
     @ObservationIgnored private var sideTask: Task<Void, Never>?
+    @ObservationIgnored private var diagnosticExportTask: Task<Void, Never>?
     @ObservationIgnored private var mutation: Task<Void, Never>?
     @ObservationIgnored private var observer: Task<Void, Never>?
     @ObservationIgnored private var epoch: UInt64 = 0
@@ -139,6 +140,28 @@ import RamfluxCore
                     self.readCallAlwaysRelay(clearFailure: false)
                 }
             }
+        case .exportDiagnostics:
+            guard !state.exportingDiagnostics else { return }
+            state.exportingDiagnostics = true
+            state.failure = nil
+            let currentEpoch = epoch
+            let targetAccount = account ?? state.snapshot.accountID
+            diagnosticExportTask?.cancel()
+            diagnosticExportTask = Task { [weak self, repository] in
+                let result = await repository.exportSanitizedDiagnostics(account: targetAccount)
+                guard !Task.isCancelled, let self, self.epoch == currentEpoch else { return }
+                self.diagnosticExportTask = nil
+                self.state.exportingDiagnostics = false
+                switch result {
+                case .success(let url):
+                    self.state.diagnosticExportURL = url
+                case .failure(let failure):
+                    self.state.diagnosticExportURL = nil
+                    self.state.failure = failure
+                }
+            }
+        case .dismissDiagnosticExport:
+            state.diagnosticExportURL = nil
         case .startChangeCode: guard account != nil, !state.busy else { return }; state.failure = nil; state.codeChanged = false; state.changingCode = true
         case .cancelChangeCode: if !state.busy { state.changingCode = false }
         case .submitChangeCode(let input):
@@ -426,6 +449,7 @@ import RamfluxCore
             }
         case .disappeared:
             avatarTask?.cancel(); avatarTask = nil; pendingAvatarImage = nil; pendingAvatarRemove = false
+            diagnosticExportTask?.cancel(); diagnosticExportTask = nil
             sideTask?.cancel()
             userDismissedCode = true; finishAccountCode(nil)
             userDismissedDeleteCode = true; finishDeleteAccountCode(nil)
@@ -646,8 +670,8 @@ import RamfluxCore
             await observation.stop(); if let self, self.watchID == current { self.observer = nil; self.state.attended = false }
         }
     }
-    public func settle() async { await mutation?.value; await read?.value; await avatarTask?.value }
-    deinit { read?.cancel(); mutation?.cancel(); observer?.cancel(); avatarTask?.cancel() }
+    public func settle() async { await mutation?.value; await read?.value; await avatarTask?.value; await diagnosticExportTask?.value }
+    deinit { read?.cancel(); mutation?.cancel(); observer?.cancel(); avatarTask?.cancel(); diagnosticExportTask?.cancel() }
 
     private func readOwnAvatar() {
         guard let account else { return }

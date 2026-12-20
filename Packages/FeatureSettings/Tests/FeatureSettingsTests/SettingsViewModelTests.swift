@@ -23,6 +23,9 @@ private actor SettingsFake: SettingsRepository {
     private(set) var locks = 0
     private(set) var alwaysRelay = false
     private(set) var failAlwaysRelaySet = false
+    private var diagnosticResult: RepositoryResult<URL>?
+    private var diagnosticCalls = 0
+    private var lastDiagnosticAccount: String?
     func lock(account: String) -> RepositoryResult<Void> { locks += 1; return .success(()) }
     func callAlwaysRelay(account: String) -> RepositoryResult<Bool> { .success(alwaysRelay) }
     func setCallAlwaysRelay(account: String, alwaysRelay: Bool, operationID: String) -> RepositoryResult<Bool> {
@@ -31,6 +34,13 @@ private actor SettingsFake: SettingsRepository {
         return .success(alwaysRelay)
     }
     func setFailAlwaysRelaySet(_ value: Bool) { failAlwaysRelaySet = value }
+    func setDiagnosticResult(_ value: RepositoryResult<URL>?) { diagnosticResult = value }
+    func exportDiagnosticCalls() -> (count: Int, account: String?) { (diagnosticCalls, lastDiagnosticAccount) }
+    func exportSanitizedDiagnostics(account: String?) async -> RepositoryResult<URL> {
+        diagnosticCalls += 1
+        lastDiagnosticAccount = account
+        return diagnosticResult ?? .failure(unavailable(.diagnosticExport))
+    }
     func retention(account: String, seconds: Int64, operationID: String) -> RepositoryResult<Void> { .success(()) }
     func setRequestPolicy(account: String, autoAccept: Bool, operationID: String) -> RepositoryResult<Void> { .success(()) }
     func changeCode(account: String, credentials: SensitiveSubmission, operationID: String) -> RepositoryResult<Void> { credentials.erase(); return .success(()) }
@@ -206,5 +216,44 @@ private actor SettingsFake: SettingsRepository {
                 #expect(!value.isEmpty && value != key, "Missing \(key) for \(localeID)")
             }
         }
+    }
+    @Test func diagnosticExportPresentsTemporaryURLDismissesCleanlyAndSurfacesFailure() async {
+        let fake = SettingsFake()
+        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("ramflux-diagnostics-ios-test.json")
+        await fake.setDiagnosticResult(.success(tempURL))
+        let vm = model(fake, state: SettingsState(route: .about))
+
+        vm.send(.exportDiagnostics)
+        #expect(vm.state.exportingDiagnostics)
+        await vm.settle()
+        #expect(!vm.state.exportingDiagnostics)
+        #expect(vm.state.diagnosticExportURL == tempURL)
+        #expect(vm.state.failure == nil)
+        let recorded = await fake.exportDiagnosticCalls()
+        #expect(recorded.count == 1)
+        #expect(recorded.account == "account")
+
+        // System share sheet can momentarily move the scene to `.inactive` (`.conceal`): URL must remain presented.
+        vm.send(.conceal)
+        #expect(vm.state.diagnosticExportURL == tempURL)
+
+        // Dismissing the share sheet clears the presented URL.
+        vm.send(.dismissDiagnosticExport)
+        #expect(vm.state.diagnosticExportURL == nil)
+
+        // Negative control: repository refusal surfaces failure and never presents a stale URL.
+        await fake.setDiagnosticResult(.failure(.unavailableResource("settings.unavailable.diagnosticExport")))
+        vm.send(.exportDiagnostics)
+        await vm.settle()
+        #expect(!vm.state.exportingDiagnostics)
+        #expect(vm.state.diagnosticExportURL == nil)
+        #expect(vm.state.failure == .unavailableResource("settings.unavailable.diagnosticExport"))
+
+        // Verify localization key exists across all 6 shipped beta locales.
+        for localeID in ["en", "es", "ja", "ko", "zh-CN", "zh-Hant"] {
+            let value = FeatureSettingsStrings.text("settings.about.exportDiagnostics", locale: Locale(identifier: localeID))
+            #expect(!value.isEmpty && value != "settings.about.exportDiagnostics", "Missing settings.about.exportDiagnostics for \(localeID)")
+        }
+        vm.send(.disappeared)
     }
 }

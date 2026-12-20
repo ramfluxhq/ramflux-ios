@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
+import Synchronization
 import RamfluxCore
 
 /// Native session and its projection mapper. Never passes SDK frames into feature modules.
@@ -29,12 +30,22 @@ public actor NativeSessionRepository: SessionRepository {
     /// foreground resume so Core never remains stuck in a stale `.lost` state or on a frozen socket.
     public typealias NetworkSnapshotProvider = @Sendable (_ preferChanged: Bool, _ requireObserved: Bool) -> (kind: NetworkChangeKind, label: String?)?
     private let networkSnapshot: NetworkSnapshotProvider?
+    /// Tracks whether the app entered `.background` since the last foreground transition completed.
+    /// Cold-start double activation and transient `.inactive -> .active` transitions never advance
+    /// `recorded`, so they must not send a disruptive `.changed` to a healthy live session.
+    private let backgroundTransitionState = Mutex<(recorded: UInt64, handled: UInt64)>((0, 0))
     public init(client: RamfluxClient, dataRoot: URL, updates: NativeUpdateSource? = nil, cards: CardSessionRegistry? = nil,
                 hasActiveCall: (@Sendable () async -> Bool)? = nil,
-                networkSnapshot: NetworkSnapshotProvider? = nil) {
+                networkSnapshot: NetworkSnapshotProvider? = nil,
+                lifecyclePause: (@Sendable (Int) async -> Void)? = nil) {
         self.client = client; self.updates = updates; self.cards = cards; self.defaultActiveCallCheck = hasActiveCall
         self.networkSnapshot = networkSnapshot
-        proxy = SDKProxy(client: client); lifecycle = PhoneLifecycle(client: client, dataRoot: dataRoot)
+        proxy = SDKProxy(client: client)
+        lifecycle = if let lifecyclePause {
+            PhoneLifecycle(client: client, dataRoot: dataRoot, pause: lifecyclePause)
+        } else {
+            PhoneLifecycle(client: client, dataRoot: dataRoot)
+        }
         appLock = AppLockService(gateway: ProxyGateway(proxy: proxy), stream: updates)
         names = AccountNameMemory()
     }
@@ -46,6 +57,9 @@ public actor NativeSessionRepository: SessionRepository {
     }
     public nonisolated func notifyNetworkChanged(kind: NetworkChangeKind, label: String?) {
         client.notifyNetworkChanged(kind: kind, label: label)
+    }
+    public nonisolated func noteBackgroundTransition() {
+        backgroundTransitionState.withLock { $0.recorded &+= 1 }
     }
     private func hasLiveCall() async -> Bool {
         if let activeCallCheck, await activeCallCheck() { return true }
@@ -117,6 +131,7 @@ public actor NativeSessionRepository: SessionRepository {
         revision &+= 1; let epoch = revision
         if current.phase != .ready { publish(SessionSnapshot(phase: .opening, appLockEnabled: current.appLockEnabled)) }
         do {
+            let observedBackground = backgroundTransitionState.withLock { $0.recorded }
             let previousState = await lifecycle.state
             guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
             // Resync Core's NetworkMonitor BEFORE resuming a suspended client so a stale `.lost`
@@ -125,6 +140,11 @@ public actor NativeSessionRepository: SessionRepository {
                 client.notifyNetworkChanged(kind: snapshot.kind, label: snapshot.label)
             }
             try await lifecycle.foreground()
+            if previousState != .running {
+                backgroundTransitionState.withLock { state in
+                    if observedBackground > state.handled { state.handled = observedBackground }
+                }
+            }
             guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
             if previousState == .stopped {
                 // On cold start, replay any OS network state observed before the native handle opened.
@@ -132,13 +152,20 @@ public actor NativeSessionRepository: SessionRepository {
                     client.notifyNetworkChanged(kind: snapshot.kind, label: snapshot.label)
                 }
             } else if previousState == .running {
-                // Returning to foreground while Core stayed `.running` (e.g., iOS froze the app
-                // before suspend completed or suspend hit AccountBusy): unless an active call owns
-                // the live transport, signal `.changed` so Core retires any frozen socket / backoff
-                // and reconnects immediately.
+                // Returning to foreground after a background transition while Core stayed `.running`
+                // (e.g., iOS froze the app before suspend completed, suspend skipped for a call that
+                // has since ended, or suspend hit AccountBusy): unless an active call owns the live
+                // transport, signal `.changed` so Core retires any frozen socket / backoff and
+                // reconnects immediately. Cold-start double activation and transient `.inactive -> .active`
+                // transitions never enter `.background` and must not tear down a healthy live session.
                 let liveCall = await hasLiveCall()
                 guard epoch == revision, !Task.isCancelled else { return .failure(.busy) }
-                if !liveCall, let snapshot = networkSnapshot?(true, false) {
+                let wasBackgrounded = backgroundTransitionState.withLock { state -> Bool in
+                    guard observedBackground > state.handled else { return false }
+                    state.handled = observedBackground
+                    return true
+                }
+                if wasBackgrounded, !liveCall, let snapshot = networkSnapshot?(true, false) {
                     client.notifyNetworkChanged(kind: snapshot.kind, label: snapshot.label)
                 }
             }
@@ -324,7 +351,9 @@ public actor NativeSessionRepository: SessionRepository {
     /// The app went to the background: live updates pause (observers stay registered) and the SDK
     /// suspends. The session snapshot is kept, so nothing is torn down or asked for on return.
     public func suspend() async -> RepositoryResult<Void> {
+        guard !Task.isCancelled else { return .failure(.busy) }
         revision &+= 1; let epoch = revision
+        noteBackgroundTransition()
         // Best effort while the SDK is still running: the lifecycle arms the deadline of an enabled app lock, and the
         // enabled flag is published so the shell covers the next return until the lock is read. The SDK arms the
         // deadline on suspend as well, so a refusal here (for instance an already suspended core) is not fatal.

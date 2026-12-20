@@ -260,6 +260,12 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
         guard case .success = await repository.activate() else { Issue.record("Cold start failed"); return }
         #expect(transport.timeline.withLock { $0 } == ["start", "net:0:wifi"])
 
+        // 1b. Immediate second activate() on cold start (`.appeared` + `.sceneActive`) with NO
+        // intervening background transition must NOT emit `.changed`.
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.activate() else { Issue.record("Cold-start second activate failed"); return }
+        #expect(transport.timeline.withLock { $0 }.isEmpty)
+
         // 2. Background suspend, then offline -> online transition while asleep.
         guard case .success = await repository.suspend() else { Issue.record("Suspend failed"); return }
         reachability.recordPath(
@@ -278,23 +284,139 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
         )
         transport.timeline.withLock { $0.removeAll() }
 
-        // Warm resume MUST notify Core of `.available("cellular")` BEFORE `resume()` so Core's
-        // `start_connection()` never wakes into a stale `.lost` state.
+        // Warm resume MUST notify Core of `.available("cellular")` BEFORE `resume()` and must NOT
+        // emit `.changed` after.
         guard case .success = await repository.activate() else { Issue.record("Warm resume failed"); return }
         #expect(transport.timeline.withLock { $0 } == ["net:0:cellular", "resume"])
 
-        // 3. Foreground activate while already `.running` (e.g., frozen without suspend) sends
-        // `.changed("cellular")` so Core retires any frozen socket and reconnects immediately.
+        // 3. Transient `.inactive -> .active` (`.running` with no intervening background transition)
+        // must NOT emit `.changed`.
         transport.timeline.withLock { $0.removeAll() }
-        guard case .success = await repository.activate() else { Issue.record("Running resume failed"); return }
+        guard case .success = await repository.activate() else { Issue.record("Transient inactive->active failed"); return }
+        #expect(transport.timeline.withLock { $0 }.isEmpty)
+
+        // 4. Intervening OS-interrupted background transition (`noteBackgroundTransition()` while
+        // Core stays `.running`) MUST emit `.changed("cellular")` on return when no live call owns
+        // the transport, and a subsequent foreground activate without another background stays silent.
+        repository.noteBackgroundTransition()
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.activate() else { Issue.record("Frozen running resume failed"); return }
         #expect(transport.timeline.withLock { $0 } == ["net:1:cellular"])
 
-        // 4. While a live call owns the transport, returning to foreground while `.running` must
-        // NOT fire a disruptive `.changed` notification.
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.activate() else { Issue.record("Follow-up activate failed"); return }
+        #expect(transport.timeline.withLock { $0 }.isEmpty)
+
+        // 5. While a live call owns the transport, returning to foreground after background while
+        // `.running` must NOT fire a disruptive `.changed` notification.
         liveCall.withLock { $0 = true }
+        guard case .success = await repository.suspend() else { Issue.record("Live-call suspend failed"); return }
         transport.timeline.withLock { $0.removeAll() }
         guard case .success = await repository.activate() else { Issue.record("Live-call resume failed"); return }
         #expect(transport.timeline.withLock { $0 }.isEmpty)
+    }
+
+    @Test func backgroundLeavingCoreRunningTriggersChangedOnReturnOnlyWhenNotInLiveCall() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let reachability = NetworkReachability(startMonitor: false)
+        reachability.recordPath(
+            satisfied: true,
+            expensive: false,
+            constrained: false,
+            interfaceSignature: "wifi:en0|label=wifi|exp=false|con=false",
+            interfaceLabel: "wifi"
+        )
+
+        final class BusySuspendTransport: CoreTransport {
+            private struct NoCancel: CancellationHandle { func cancel() {} }
+            let timeline = Mutex<[String]>([])
+            let rejectSuspendAsBusy = Mutex(false)
+            func newCancellation() throws -> any CancellationHandle { NoCancel() }
+            func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue {
+                if request.method.hasPrefix("account.app_lock.") {
+                    return .object(["ok": .bool(true), "body": .object(["enabled": .bool(false), "timeout_ms": .number(0), "state": .string("unlocked")])])
+                }
+                return .object(["ok": .bool(true), "body": .object([:])])
+            }
+            func executeSecret(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> JSONValue { .object(["ok": .bool(true), "body": .object([:])]) }
+            func executeSecretResponse(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> SecretBytes {
+                try seal(.object(["accounts": .array([.object(["id": .string("a"), "display_name": .string("Alice"), "locked": .bool(false)])]), "active_account_id": .string("a")]))
+            }
+            func executeSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> SecretBytes { throw BridgeError.invalidInput }
+            func start() throws { timeline.withLock { $0.append("start") } }
+            func suspend() throws -> JSONValue {
+                if rejectSuspendAsBusy.withLock({ $0 }) {
+                    timeline.withLock { $0.append("suspend:busy") }
+                    throw CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none)
+                }
+                timeline.withLock { $0.append("suspend:ok") }
+                return .object(["data_root_lock_released": .bool(true)])
+            }
+            func resume() throws { timeline.withLock { $0.append("resume") } }
+            func close() throws {}
+            func resetEvents() throws {}
+            func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { throw BridgeError.invalidInput }
+            func notifyNetworkChanged(kind: NetworkChangeKind, label: String?) {
+                timeline.withLock { $0.append("net:\(kind.rawValue):\(label ?? "nil")") }
+            }
+        }
+
+        let transport = BusySuspendTransport()
+        let liveCall = Mutex(false)
+        let repository = NativeSessionRepository(
+            client: RamfluxClient(transport: transport),
+            dataRoot: root,
+            hasActiveCall: { liveCall.withLock { $0 } },
+            networkSnapshot: { preferChanged, requireObserved in
+                reachability.coreNetworkSnapshot(preferChanged: preferChanged, requireObserved: requireObserved)
+            },
+            lifecyclePause: { _ in }
+        )
+
+        // Cold start -> `.running`.
+        guard case .success = await repository.activate() else { Issue.record("Cold start failed"); return }
+        #expect(transport.timeline.withLock { $0 } == ["start", "net:0:wifi"])
+
+        // Case A: `suspend()` exhausts `AccountBusy` retries, leaving Core `.running`.
+        // Subsequent foreground `activate()` MUST emit `.changed("wifi")`.
+        transport.rejectSuspendAsBusy.withLock { $0 = true }
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.suspend() else { Issue.record("AccountBusy suspend failed"); return }
+        #expect(transport.timeline.withLock { $0 }.allSatisfy { $0 == "suspend:busy" })
+        #expect(transport.timeline.withLock { $0.count } == PhoneLifecycle.busySuspendRetries.count + 1)
+
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.activate() else { Issue.record("Return after busy suspend failed"); return }
+        #expect(transport.timeline.withLock { $0 } == ["net:1:wifi"])
+
+        // Immediate transient `.inactive -> .active` after recovery must NOT re-emit `.changed`.
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.activate() else { Issue.record("Post-recovery activate failed"); return }
+        #expect(transport.timeline.withLock { $0 }.isEmpty)
+
+        // Case B: `suspend()` skipped because a live call was active at background entry, then the
+        // call ends before returning to foreground -> subsequent `activate()` MUST emit `.changed("wifi")`.
+        transport.rejectSuspendAsBusy.withLock { $0 = false }
+        liveCall.withLock { $0 = true }
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.suspend() else { Issue.record("Skipped call suspend failed"); return }
+        #expect(transport.timeline.withLock { $0 }.isEmpty)
+
+        liveCall.withLock { $0 = false }
+        guard case .success = await repository.activate() else { Issue.record("Return after ended call failed"); return }
+        #expect(transport.timeline.withLock { $0 } == ["net:1:wifi"])
+
+        // Case C: Normal `.suspended -> activate()` emits `.available` BEFORE `resume()` and never `.changed`.
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.suspend() else { Issue.record("Normal suspend failed"); return }
+        #expect(transport.timeline.withLock { $0 } == ["suspend:ok"])
+
+        transport.timeline.withLock { $0.removeAll() }
+        guard case .success = await repository.activate() else { Issue.record("Normal resume failed"); return }
+        #expect(transport.timeline.withLock { $0 } == ["net:0:wifi", "resume"])
     }
 
     @Test func concurrentSuspendAndForegroundActivateNeverLeavesCoreSuspendedOrSubscriptionPaused() async throws {

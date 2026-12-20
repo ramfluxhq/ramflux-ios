@@ -31,5 +31,7 @@ public enum SettingsAction: Equatable, Sendable, CustomStringConvertible {
     case setAccountReach(open: Bool)
     /// Toggles relay-only call transport (`call.settings.set`).
     case setCallAlwaysRelay(Bool)
+    /// Exports sanitized diagnostics to a temporary JSON file for the system Share Sheet, and dismisses the presented URL.
+    case exportDiagnostics, dismissDiagnosticExport
     public var description: String { "SettingsAction" }
 }

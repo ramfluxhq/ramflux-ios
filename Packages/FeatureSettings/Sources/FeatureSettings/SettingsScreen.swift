@@ -504,6 +504,19 @@ public struct SettingsScreen: View {
                 KitRow(copy("settings.about.termsOfUse"), action: { openURL(Self.termsOfUseURL) }, icon: "file-text", tag: "about-terms-of-use"),
                 KitRow(copy("settings.about.support"), action: { openURL(Self.supportURL) }, icon: "globe", tag: "about-support"),
             ])
+            KitButton(
+                copy("settings.about.exportDiagnostics"),
+                action: { onAction(.exportDiagnostics) },
+                kind: .secondary,
+                enabled: !state.exportingDiagnostics,
+                loading: state.exportingDiagnostics,
+                tag: "about-export-diagnostics"
+            )
+            .sheet(isPresented: Binding(get: { state.diagnosticExportURL != nil }, set: { if !$0 { onAction(.dismissDiagnosticExport) } })) {
+                if let file = state.diagnosticExportURL {
+                    DiagnosticShareSheet(file: file) { onAction(.dismissDiagnosticExport) }.ignoresSafeArea()
+                }
+            }
             KitSectionCard {
                 Text(copy("settings.about.notificationPrivacy"))
                     .rfFont(.caption)
@@ -1000,3 +1013,23 @@ private struct SettingsAvatarChangeLabel: View {
         .overlay { RoundedRectangle(cornerRadius: theme.radius_button).strokeBorder(theme.line, lineWidth: KitMetrics.hairline) }
     }
 }
+
+#if os(iOS)
+/// System share sheet for a sanitized temporary diagnostic bundle JSON file.
+private struct DiagnosticShareSheet: UIViewControllerRepresentable {
+    let file: URL
+    let onFinish: () -> Void
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, _, _, _ in onFinish() }
+        return controller
+    }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+#else
+private struct DiagnosticShareSheet: View {
+    let file: URL
+    let onFinish: () -> Void
+    var body: some View { ShareLink(item: file).onDisappear(perform: onFinish) }
+}
+#endif

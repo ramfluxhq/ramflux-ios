@@ -76,6 +76,9 @@ public protocol SettingsRepository: Sendable {
     /// Unlinks this secondary mobile device from `account` (`device.unlink_self`). Local client state is purged
     /// ONLY AFTER the SDK returns `Ok` (never before).
     func unlinkSelf(account: String, allowOfflineForceLocal: Bool, operationID: String) async -> RepositoryResult<Void>
+    /// Exports a sanitized diagnostic bundle (`diag.snapshot`, `diag.export`, validated `diag/*.ndjson`
+    /// files, and allowlisted networking/receive telemetry from `account.status`) to a temporary JSON file.
+    func exportSanitizedDiagnostics(account: String?) async -> RepositoryResult<URL>
 }
 public extension SettingsRepository {
     func username(account: String, operationID: String?) async -> RepositoryResult<UsernameStatus> { .failure(.unsupported) }
@@ -91,6 +94,7 @@ public extension SettingsRepository {
     func setCallAlwaysRelay(account: String, alwaysRelay: Bool, operationID: String) async -> RepositoryResult<Bool> { .failure(.unsupported) }
     func deleteAccount(account: String, authMode: AccountDeleteAuthMode, credentials: @escaping CredentialAsk, operationID: String) async -> RepositoryResult<AccountDeleteReceipt> { .failure(.unsupported) }
     func unlinkSelf(account: String, allowOfflineForceLocal: Bool, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+    func exportSanitizedDiagnostics(account: String?) async -> RepositoryResult<URL> { .failure(unavailable(.diagnosticExport)) }
 }
 public struct NativeSettingsRepository: SettingsRepository {
     private let gateway: ProxyGateway
@@ -99,9 +103,16 @@ public struct NativeSettingsRepository: SettingsRepository {
     private let updates: NativeUpdateSource
     /// Whether the build carries a username directory pin. Without one, a directory refusal means "not set up", not "unreachable".
     private let usernameConfigured: Bool
+    private let dataRoot: URL?
+    private let diagnosticExportDirectory: URL?
+    private let diagnosticMaxBundleBytes: Int
     private let journal = RetainedMutation<SettingsMutation, Void>()
-    public init(client: RamfluxClient, nodes: any NodeRepository, updates: NativeUpdateSource, lifecycle: AccountLifecycleHooks = AccountLifecycleHooks(), usernameConfigured: Bool = false) {
+    public init(client: RamfluxClient, nodes: any NodeRepository, updates: NativeUpdateSource, lifecycle: AccountLifecycleHooks = AccountLifecycleHooks(), usernameConfigured: Bool = false, dataRoot: URL? = nil) {
+        self.init(client: client, nodes: nodes, updates: updates, lifecycle: lifecycle, usernameConfigured: usernameConfigured, dataRoot: dataRoot, diagnosticExportDirectory: nil, diagnosticMaxBundleBytes: SanitizedDiagnosticsExporter.maxBundleBytes)
+    }
+    init(client: RamfluxClient, nodes: any NodeRepository, updates: NativeUpdateSource, lifecycle: AccountLifecycleHooks = AccountLifecycleHooks(), usernameConfigured: Bool = false, dataRoot: URL?, diagnosticExportDirectory: URL?, diagnosticMaxBundleBytes: Int = SanitizedDiagnosticsExporter.maxBundleBytes) {
         gateway = ProxyGateway(proxy: SDKProxy(client: client)); self.nodes = nodes; self.updates = updates; self.lifecycle = lifecycle; self.usernameConfigured = usernameConfigured
+        self.dataRoot = dataRoot; self.diagnosticExportDirectory = diagnosticExportDirectory; self.diagnosticMaxBundleBytes = diagnosticMaxBundleBytes
     }
     private func usernameFailure(_ error: any Error, claiming: Bool) -> AppFailure {
         let failure = AppFailure.mapUsername(error, claiming: claiming)
@@ -372,6 +383,24 @@ public struct NativeSettingsRepository: SettingsRepository {
     public func lock(account: String) async -> RepositoryResult<Void> { await mutate(account: account, change: .lock, operationID: await pending(account: account)?.operationID ?? UUID().uuidString) }
     public func observe(account: String) async -> RepositoryObservation {
         await updates.observe(account: account, filter: ObservationFilter(domains: [.account, .avatars]))
+    }
+    public func exportSanitizedDiagnostics(account: String?) async -> RepositoryResult<URL> {
+        guard let dataRoot else { return .failure(unavailable(.diagnosticExport)) }
+        do {
+            let fileURL = try await SanitizedDiagnosticsExporter.export(
+                gateway: gateway,
+                dataRoot: dataRoot,
+                account: account,
+                exportDirectory: diagnosticExportDirectory ?? SanitizedDiagnosticsExporter.defaultExportDirectory(),
+                maxBundleBytes: diagnosticMaxBundleBytes
+            )
+            return .success(fileURL)
+        } catch let failure as AppFailure {
+            return .failure(failure)
+        } catch {
+            EventDiagnostics.failed("diag.export", error)
+            return .failure(AppFailure.map(error))
+        }
     }
     public func unavailable(_ capability: SettingsUnavailable) -> AppFailure { Self.refusal(capability) }
     static func refusal(_ capability: SettingsUnavailable) -> AppFailure {

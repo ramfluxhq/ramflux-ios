@@ -98,5 +98,9 @@ public struct SettingsState: Equatable, Sendable {
     public var callAlwaysRelayBusy = false
     /// Inline failure for a call relay setting update.
     public var callAlwaysRelayFailure: AppFailure?
+    /// True while sanitized diagnostic export is running.
+    public var exportingDiagnostics = false
+    /// Temporary JSON file URL exported by sanitized diagnostics; non-nil presents the Share Sheet.
+    public var diagnosticExportURL: URL?
     public init(route: AppRoute = .settings) { self.route = route }
 }

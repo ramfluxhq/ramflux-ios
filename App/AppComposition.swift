@@ -502,6 +502,7 @@ import Push
     }
 
     func enterBackground() {
+        repositories.session.noteBackgroundTransition()
         if let session = activeCallSession, session.coordinator.viewModel.state.camera {
             session.coordinator.send(.control(.camera(false)))
         }
