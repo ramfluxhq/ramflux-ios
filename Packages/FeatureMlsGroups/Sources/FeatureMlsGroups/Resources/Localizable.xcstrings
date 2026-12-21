@@ -1327,42 +1327,42 @@
       }
     },
     "group.info.approvalOn": {
-      "comment": "MLS groups (group info). English: \"New members need approval\"",
+      "comment": "MLS groups (group info approval value when approval is enabled). English: \"On\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New members need approval"
+            "value": "On"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los nuevos miembros necesitan aprobación"
+            "value": "Activado"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新しいメンバーに承認が必要"
+            "value": "オン"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "새 구성원 참여 시 승인 필요"
+            "value": "켜짐"
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "新成员需要审批"
+            "value": "开启"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "新成員需要審核"
+            "value": "開啟"
           }
         }
       }
@@ -7280,6 +7280,47 @@
         }
       }
     },
+    "group.requests.displayWithDevice": {
+      "comment": "MLS join request title showing both account display name (%1$@) and requesting device label (%2$@).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "group.requests.empty": {
       "comment": "MLS groups (admin screens). English: \"No pending requests\"",
       "localizations": {
@@ -7699,6 +7740,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "重試"
+          }
+        }
+      }
+    },
+    "group.requests.siblingDevice": {
+      "comment": "Subtitle on a join request row indicating the request came from another device on the user's own account.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another device on your account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro dispositivo de tu cuenta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのアカウントの別のデバイス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 계정의 다른 기기"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你账户上的另一台设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你帳戶上的另一台裝置"
           }
         }
       }

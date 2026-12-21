@@ -63,7 +63,7 @@
 	<key>group.info.approvalOff</key>
 	<string>Anyone with the link can join</string>
 	<key>group.info.approvalOn</key>
-	<string>New members need approval</string>
+	<string>On</string>
 	<key>group.info.invitesEntry</key>
 	<string>Invite links</string>
 	<key>group.info.leave</key>
@@ -320,6 +320,8 @@
 	<string>Decline %@'s request?</string>
 	<key>group.requests.declining</key>
 	<string>Declining…</string>
+	<key>group.requests.displayWithDevice</key>
+	<string>%1$@ · %2$@</string>
 	<key>group.requests.empty</key>
 	<string>No pending requests</string>
 	<key>group.requests.entryMore</key>
@@ -336,6 +338,8 @@
 	<string>Asked %@</string>
 	<key>group.requests.retry</key>
 	<string>Try again</string>
+	<key>group.requests.siblingDevice</key>
+	<string>Another device on your account</string>
 	<key>group.requests.title</key>
 	<string>Join requests</string>
 	<key>group.restore.connecting</key>

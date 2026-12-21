@@ -136,7 +136,7 @@ public struct MlsMembersScreen: View {
                 Text(FeatureMlsGroupsStrings.format("group.members.devices", member.devices, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
             }
             Spacer(minLength: 0)
-            if member.aiFlag, model.isAdmin, model.readOnly == nil {
+            if model.canResetAgent(member) {
                 KitButton(FeatureMlsGroupsStrings.text("group.agent.reset.button", locale: locale), action: { resetAgentTarget = member }, kind: .secondary, size: .compact, tag: "mls-agent-reset-" + member.anchor)
             }
             if let index = shownOrder.firstIndex(where: { $0.anchor == member.anchor }) {

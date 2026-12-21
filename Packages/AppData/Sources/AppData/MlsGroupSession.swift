@@ -205,7 +205,7 @@ public actor MlsGroupSession {
     public func membersSnapshot(_ group: String) -> MlsMembersSnapshot {
         var snapshot = members[group] ?? MlsMembersSnapshot()
         let ai = aiAnchors[group] ?? [], me = myAnchor
-        snapshot.rows = snapshot.rows.map { row in MlsMemberRow(anchor: row.anchor, display: row.display, role: row.role, aiFlag: row.aiFlag || ai.contains(row.anchor), devices: row.devices, isMe: row.isMe || row.anchor == me) }
+        snapshot.rows = snapshot.rows.map { row in MlsMemberRow(anchor: row.anchor, display: row.display, role: row.role, aiFlag: row.aiFlag || ai.contains(row.anchor), devices: row.devices, deviceIDs: row.deviceIDs, isMe: row.isMe || row.anchor == me) }
         return snapshot
     }
     public func isReadOnly(_ group: String) -> MlsReadOnly? { timelines[group]?.readOnly }

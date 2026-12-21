@@ -63,7 +63,7 @@
 	<key>group.info.approvalOff</key>
 	<string>링크가 있는 누구나 참여 가능</string>
 	<key>group.info.approvalOn</key>
-	<string>새 구성원 참여 시 승인 필요</string>
+	<string>켜짐</string>
 	<key>group.info.invitesEntry</key>
 	<string>초대 링크</string>
 	<key>group.info.leave</key>
@@ -320,6 +320,8 @@
 	<string>%@ 님의 요청을 거절할까요?</string>
 	<key>group.requests.declining</key>
 	<string>거절 중…</string>
+	<key>group.requests.displayWithDevice</key>
+	<string>%1$@ · %2$@</string>
 	<key>group.requests.empty</key>
 	<string>대기 중인 요청 없음</string>
 	<key>group.requests.entryMore</key>
@@ -336,6 +338,8 @@
 	<string>%@ 요청함</string>
 	<key>group.requests.retry</key>
 	<string>다시 시도</string>
+	<key>group.requests.siblingDevice</key>
+	<string>내 계정의 다른 기기</string>
 	<key>group.requests.title</key>
 	<string>참여 요청</string>
 	<key>group.restore.connecting</key>

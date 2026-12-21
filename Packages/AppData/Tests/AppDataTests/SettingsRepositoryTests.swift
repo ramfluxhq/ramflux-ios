@@ -89,6 +89,35 @@ import RamfluxCore
         #expect(recorded.map(\.method) == ["call.settings.get", "call.settings.set"])
         #expect(recorded.last?.body == .object(["always_relay": .bool(true)]))
     }
+
+    @Test func deviceListMapsRealDeviceLabelsAndPlatformsWithWhitespaceFallback() async {
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "device.list":
+                .object(["devices": .array([
+                    .object(["device_id": .string("d-ios"), "is_local": .bool(true), "is_primary": .bool(true), "capability_scope": .array([]), "label": .string("Alice Phone"), "platform": .string("ios")]),
+                    .object(["device_id": .string("d-desk"), "is_local": .bool(false), "is_primary": .bool(false), "capability_scope": .array([]), "label": .string("Workstation"), "platform": .string("macos")]),
+                    .object(["device_id": .string("d-fallback"), "is_local": .bool(false), "capability_scope": .array([]), "device_name": .string("Travel Phone")]),
+                    .object(["device_id": .string("d-blank"), "is_local": .bool(false), "capability_scope": .array([]), "label": .string("   \n  ")]),
+                ])])
+            case "account.config.get": .object(["offline_retention_secs": .number(86_400)])
+            default: .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: ProxyTransport { _ in .object([:]) })
+        let nodes = NativeNodeRepository(client: RamfluxClient(transport: ProxyTransport { _ in .object(["nodes": .array([])]) }))
+        let repository = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: nodes, updates: NativeUpdateSource(client: client))
+        guard case .success(let snapshot) = await repository.snapshot(account: "acc-1") else { Issue.record("snapshot failed"); return }
+        #expect(snapshot.devices.count == 4)
+        #expect(snapshot.devices[0].cleanLabel == "Alice Phone")
+        #expect(snapshot.devices[0].platform == "ios")
+        #expect(snapshot.devices[1].cleanLabel == "Workstation")
+        #expect(snapshot.devices[1].platform == "macos")
+        #expect(snapshot.devices[2].cleanLabel == "Travel Phone")
+        // Negative control: whitespace-only label normalizes to nil rather than rendering blank text.
+        #expect(snapshot.devices[3].label == nil)
+        #expect(snapshot.devices[3].cleanLabel == nil)
+    }
 }
 
 private struct RefusedNodes: NodeRepository {

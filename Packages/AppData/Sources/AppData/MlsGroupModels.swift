@@ -333,8 +333,17 @@ public struct MlsMemberRow: Equatable, Sendable, Identifiable {
     public let role: MlsRole
     public let aiFlag: Bool
     public let devices: Int
+    public let deviceIDs: [String]
     public let isMe: Bool
-    public init(anchor: String, display: String? = nil, role: MlsRole = .member, aiFlag: Bool = false, devices: Int = 1, isMe: Bool = false) { self.anchor = anchor; self.display = display; self.role = role; self.aiFlag = aiFlag; self.devices = devices; self.isMe = isMe }
+    public init(anchor: String, display: String? = nil, role: MlsRole = .member, aiFlag: Bool = false, devices: Int = 1, deviceIDs: [String] = [], isMe: Bool = false) {
+        self.anchor = anchor
+        self.display = display
+        self.role = role
+        self.aiFlag = aiFlag
+        self.devices = devices
+        self.deviceIDs = deviceIDs
+        self.isMe = isMe
+    }
 }
 
 public struct MlsMemberPage: Equatable, Sendable {
@@ -657,10 +666,23 @@ public struct MlsJoinRequest: Equatable, Sendable, Identifiable, CustomStringCon
     public let anchor: String
     /// Nil for a non-contact: the screen shows "Member", never the anchor.
     public let display: String?
+    /// Optional requesting device label when provided by the SDK.
+    public let deviceLabel: String?
+    /// Optional requesting device identifier when provided by the SDK (never logged or printed).
+    public let deviceID: String?
     public let aiFlag: Bool
     public let requestedAt: Int64
     public let expiresAt: Int64
-    public init(requestID: String, anchor: String, display: String? = nil, aiFlag: Bool = false, requestedAt: Int64 = 0, expiresAt: Int64 = 0) { self.requestID = requestID; self.anchor = anchor; self.display = display; self.aiFlag = aiFlag; self.requestedAt = requestedAt; self.expiresAt = expiresAt }
+    public init(requestID: String, anchor: String, display: String? = nil, deviceLabel: String? = nil, deviceID: String? = nil, aiFlag: Bool = false, requestedAt: Int64 = 0, expiresAt: Int64 = 0) {
+        self.requestID = requestID
+        self.anchor = anchor
+        self.display = display
+        self.deviceLabel = deviceLabel
+        self.deviceID = deviceID
+        self.aiFlag = aiFlag
+        self.requestedAt = requestedAt
+        self.expiresAt = expiresAt
+    }
     public var description: String { "MlsJoinRequest" }
     public var debugDescription: String { description }
     public var customMirror: Mirror { Mirror(self, children: ["aiFlag": aiFlag, "requestedAt": requestedAt, "expiresAt": expiresAt], displayStyle: .struct) }

@@ -63,7 +63,7 @@
 	<key>group.info.approvalOff</key>
 	<string>Cualquiera con el enlace puede unirse</string>
 	<key>group.info.approvalOn</key>
-	<string>Los nuevos miembros necesitan aprobación</string>
+	<string>Activado</string>
 	<key>group.info.invitesEntry</key>
 	<string>Enlaces de invitación</string>
 	<key>group.info.leave</key>
@@ -320,6 +320,8 @@
 	<string>¿Rechazar la solicitud de %@?</string>
 	<key>group.requests.declining</key>
 	<string>Rechazando…</string>
+	<key>group.requests.displayWithDevice</key>
+	<string>%1$@ · %2$@</string>
 	<key>group.requests.empty</key>
 	<string>No hay solicitudes pendientes</string>
 	<key>group.requests.entryMore</key>
@@ -336,6 +338,8 @@
 	<string>Solicitado %@</string>
 	<key>group.requests.retry</key>
 	<string>Inténtalo de nuevo</string>
+	<key>group.requests.siblingDevice</key>
+	<string>Otro dispositivo de tu cuenta</string>
 	<key>group.requests.title</key>
 	<string>Solicitudes de unión</string>
 	<key>group.restore.connecting</key>

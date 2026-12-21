@@ -48,6 +48,22 @@ public struct OnboardingScreen: View {
         .privacySensitive()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(state.stage.board)
+        .confirmationDialog(
+            copy("onboarding.confirmPhrase.discardTitle"),
+            isPresented: Binding(get: { state.confirmingDiscardCeremony }, set: { if !$0 { onAction(.confirmDiscardCeremony(false)) } }),
+            titleVisibility: .visible
+        ) {
+            Button(copy("onboarding.confirmPhrase.discardConfirm"), role: .destructive) {
+                onAction(.confirmDiscardCeremony(true))
+            }
+            .accessibilityIdentifier("onboarding-discard-ceremony-confirm")
+            Button(copy("onboarding.confirmPhrase.discardKeep"), role: .cancel) {
+                onAction(.confirmDiscardCeremony(false))
+            }
+            .accessibilityIdentifier("onboarding-discard-ceremony-keep")
+        } message: {
+            Text(copy("onboarding.confirmPhrase.discardBody"))
+        }
         #if os(iOS)
         // Steps with a Kit header carry their own back control; the system one would be a second.
         .navigationBarBackButtonHidden(Self.drawsOwnBack(state, canDismiss: canDismiss))
@@ -300,7 +316,13 @@ public struct OnboardingScreen: View {
         let pinned = Self.pinsFooter(state.stage, accessibilitySize: typeSize.isAccessibilitySize)
         return VStack(spacing: 0) {
             // "Account is ready" has no back: the account exists, and going back into the code or word steps means nothing.
-            KitPageHeader(title, onBack: state.stage == .complete ? nil : back ?? { onAction(.cancel) }, tag: "onboarding-header")
+            KitPageHeader(title, onBack: state.stage == .complete ? nil : back ?? {
+                switch state.stage {
+                case .confirmPhrase: onAction(.backFromConfirmPhrase)
+                case .address, .defaultNode: onAction(.backFromCustomNode)
+                default: onAction(.cancel)
+                }
+            }, tag: "onboarding-header")
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: spacing) {
@@ -432,14 +454,21 @@ public struct OnboardingScreen: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("a07-" + icon)
     }
+    /// True only for a built-in official node (`builtin` pin or matching `builtin-nodes.json`), never a custom node even when set as default.
+    public static func isOfficialNode(_ node: NodeRecord, builtinNodes: [BuiltinNode] = BuiltinNodes.bundled) -> Bool {
+        node.pinSource == "builtin" || builtinNodes.contains { $0.address == node.origin }
+    }
+    private func isOfficialNode(_ node: NodeRecord) -> Bool { Self.isOfficialNode(node, builtinNodes: state.builtinNodes) }
+
     /// The selected node on S02: the official node or the confirmed origin, with its check mark.
     @ViewBuilder private var selectedNodeCard: some View {
         HStack(spacing: KitMetrics.rowGap) {
             VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
                 if let node = selectedNode {
-                    if node.isDefault { Text(copy("onboarding.s02.official")).rfFont(.size(theme.size_mobile_body), weight: .semibold) }
+                    let official = isOfficialNode(node)
+                    if official { Text(copy("onboarding.s02.official")).rfFont(.size(theme.size_mobile_body), weight: .semibold) }
                     else { Text(untrusted: node.origin).rfFont(.size(theme.size_mobile_body), weight: .semibold).lineLimit(2) }
-                    Text(copy(node.isDefault ? "onboarding.s02.official.detail" : "onboarding.n01.node.selected")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
+                    Text(copy(official && node.isDefault ? "onboarding.s02.official.detail" : "onboarding.n01.node.selected")).rfFont(.size(theme.size_secondary)).foregroundStyle(theme.secondary)
                 } else {
                     noNodeLine
                 }
@@ -540,25 +569,30 @@ public struct OnboardingScreen: View {
     }
     @ViewBuilder private var nodeCard: some View {
         if let node = selectedNode, node.canCreateAccount {
-            HStack(spacing: KitMetrics.rowGap) {
-                KitIconTile(icon: "server")
-                VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
-                    Text(node.isDefault ? copy("onboarding.n01.node.official") : node.origin)
-                        .rfFont(.size(theme.size_mobile_body))
-                        .foregroundStyle(theme.text)
-                        .lineLimit(3)
-                    Text(copy("onboarding.n01.node.selected"))
-                        .rfFont(.size(theme.size_secondary))
-                        .foregroundStyle(theme.secondary)
+            Button { onAction(.customNode) } label: {
+                HStack(spacing: KitMetrics.rowGap) {
+                    KitIconTile(icon: "server")
+                    VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                        Text(isOfficialNode(node) ? copy("onboarding.n01.node.official") : node.origin)
+                            .rfFont(.size(theme.size_mobile_body))
+                            .foregroundStyle(theme.text)
+                            .lineLimit(3)
+                        Text(copy("onboarding.n01.node.selected"))
+                            .rfFont(.size(theme.size_secondary))
+                            .foregroundStyle(theme.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, KitMetrics.gutter)
+                // The row height is a minimum: at the largest text sizes the address and its line grow the card instead of spilling over the note.
+                .padding(.vertical, KitMetrics.summaryGap)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: KitMetrics.row)
+                .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, KitMetrics.gutter)
-            // The row height is a minimum: at the largest text sizes the address and its line grow the card instead of spilling over the note.
-            .padding(.vertical, KitMetrics.summaryGap)
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: KitMetrics.row)
-            .background(theme.surface_white, in: RoundedRectangle(cornerRadius: theme.radius_card))
+            .buttonStyle(.plain)
+            .disabled(state.busy)
             .accessibilityIdentifier("n01-node")
         } else {
             nodeChoices
@@ -573,6 +607,7 @@ public struct OnboardingScreen: View {
         case .welcome, .launch, .start, .connection, .create:
             EmptyView()
         case .address, .defaultNode:
+            savedNodeChoices
             builtinChoices
             Text(copy("onboarding.address.instructions")).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary)
             KitTextField(value: Binding(get: { state.address }, set: { onAction(.addressChanged($0)) }), label: copy("onboarding.address.field"), note: copy("onboarding.address.example"), enabled: !state.busy, tag: "onboarding-address")
@@ -693,7 +728,7 @@ public struct OnboardingScreen: View {
         case .savePhrase:
             VStack(spacing: KitMetrics.headerGap) {
                 KitButton(copy("onboarding.phrase.saveICloud"), action: { onAction(.savePhraseToKeychain(prompt: copy("onboarding.phrase.saveICloud.prompt"))) }, kind: .primary, enabled: !state.busy, tag: "onboarding-phrase-icloud")
-                KitButton(copy("onboarding.phrase.writtenDown"), action: { onAction(.hidePhrase) }, kind: .secondary, enabled: !state.busy && state.displayID != nil, tag: "onboarding-phrase-written")
+                KitButton(copy("onboarding.phrase.writtenDown"), action: { onAction(.hidePhrase) }, kind: .secondary, enabled: !state.busy && (state.displayID != nil || state.hasPhraseSnapshot), tag: "onboarding-phrase-written")
             }
         case .confirmPhrase:
             if state.chipPoolCount > 0 {
@@ -732,7 +767,7 @@ public struct OnboardingScreen: View {
     /// imToken-style 2x12 numbered recovery phrase card with default-on interactive privacy veil.
     @ViewBuilder private var savePhraseCard: some View {
         VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
-            if state.displayID != nil, state.phraseRevealed {
+            if (state.displayID != nil || state.hasPhraseSnapshot), state.phraseRevealed {
                 HStack {
                     Text(copy("onboarding.phrase.gridTitle"))
                         .rfFont(.size(theme.size_secondary), weight: .semibold)
@@ -1017,7 +1052,7 @@ public struct OnboardingScreen: View {
         let host = URLComponents(string: candidate.origin)?.host ?? candidate.origin
         card {
             VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
-                Text(untrusted: candidate.isDefault ? copy("onboarding.s02.official") : host).rfFont(.page, weight: .semibold).lineLimit(2)
+                Text(untrusted: isOfficialNode(candidate) ? copy("onboarding.s02.official") : host).rfFont(.page, weight: .semibold).lineLimit(2)
                 Text(untrusted: candidate.origin).rfFont(.size(theme.size_body)).foregroundStyle(theme.secondary).lineLimit(1).textSelection(.enabled)
             }
             .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
@@ -1064,6 +1099,41 @@ public struct OnboardingScreen: View {
                     }
                 }
                 .padding(KitMetrics.gutter).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+    /// Nodes already saved/trusted on this device: shown on `MOB-S04` so returning to custom node never forgets them.
+    @ViewBuilder private var savedNodeChoices: some View {
+        if !state.nodes.isEmpty {
+            VStack(alignment: .leading, spacing: KitMetrics.labelGap) {
+                Text(copy("onboarding.node.savedSection"))
+                    .rfFont(.size(theme.size_secondary), weight: .semibold)
+                    .foregroundStyle(theme.secondary)
+                    .accessibilityIdentifier("onboarding-saved-nodes-header")
+                card {
+                    ForEach(state.nodes) { node in
+                        let detail: String? = node.keyChanged
+                            ? copy("node.keyChanged.row")
+                            : (node.isDefault ? copy("onboarding.node.defaultBadge") : nil)
+                        KitRow(
+                            RFUntrustedText.clean(node.origin),
+                            action: { onAction(.selectSavedNode(node.id)) },
+                            icon: node.keyChanged ? "shield-alert" : "server",
+                            value: detail,
+                            trailing: state.selectedNodeID == node.id ? .check : .none,
+                            enabled: node.canCreateAccount && !state.busy,
+                            tag: "onboarding-saved-node-" + node.id
+                        )
+                    }
+                }
+                ForEach(state.nodes.filter(\.keyChanged)) { node in
+                    VStack(alignment: .leading, spacing: KitMetrics.headerGap) {
+                        KitSecurityWarning(copy("node.keyChanged.title"), body: FeatureOnboardingStrings.sentence("node.keyChanged.listed", [.untrusted(node.origin)], locale: locale),
+                                           tone: .danger, icon: "shield-alert", tag: "onboarding-saved-node-key-changed")
+                        KitButton(copy("node.editOperatorKey"), action: { onAction(.enterOperatorKey(nodeID: node.id)) }, kind: .secondary, enabled: !state.busy,
+                                  tag: "onboarding-saved-node-operator-key")
+                    }
+                }
             }
         }
     }

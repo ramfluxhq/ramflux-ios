@@ -16,6 +16,7 @@ import RFDesign
     var cellFill = UIColor(RFTheme.light.surface)
     var cellBorder = UIColor(RFTheme.light.line)
     var display: RecoveryDisplay?
+    var snapshotSlot: SecureRecoverySlot?
     private(set) var pointSize: CGFloat = 17
     private(set) var fontName = ""
 
@@ -23,8 +24,9 @@ import RFDesign
     static let rowGap: CGFloat = 8
     static let cellCornerRadius: CGFloat = 10
 
-    func present(display: RecoveryDisplay, label: String, ink: UIColor, secondaryInk: UIColor, cellFill: UIColor, cellBorder: UIColor, fontName: String, pointSize: CGFloat) {
+    func present(display: RecoveryDisplay?, slot: SecureRecoverySlot? = nil, label: String, ink: UIColor, secondaryInk: UIColor, cellFill: UIColor, cellBorder: UIColor, fontName: String, pointSize: CGFloat) {
         self.display = display
+        self.snapshotSlot = slot
         accessibilityLabel = label
         self.ink = ink
         self.secondaryInk = secondaryInk
@@ -35,7 +37,13 @@ import RFDesign
         invalidateIntrinsicContentSize()
         setNeedsDisplay()
         #if DEBUG
-        exposeForRealRun(display)
+        if let display {
+            exposeForRealRun(display)
+        } else if let slot {
+            exposeForRealRun(slot)
+        } else {
+            accessibilityValue = nil
+        }
         #endif
     }
 
@@ -60,10 +68,18 @@ import RFDesign
         accessibilityValue = String(decoding: bytes, as: UTF8.self)
         bytes.withUnsafeMutableBytes { $0.initializeMemory(as: UInt8.self, repeating: 0) }
     }
+    private func exposeForRealRun(_ slot: SecureRecoverySlot) {
+        guard UserDefaults.standard.bool(forKey: "RFRealRunPhraseAccess") else { accessibilityValue = nil; return }
+        var bytes = [UInt8]()
+        slot.withVolatilePhraseBytes { bytes = Array($0) }
+        accessibilityValue = bytes.isEmpty ? nil : String(decoding: bytes, as: UTF8.self)
+        bytes.withUnsafeMutableBytes { $0.initializeMemory(as: UInt8.self, repeating: 0) }
+    }
     #endif
 
-    init(display: RecoveryDisplay) {
+    init(display: RecoveryDisplay? = nil, slot: SecureRecoverySlot? = nil) {
         self.display = display
+        self.snapshotSlot = slot
         super.init(frame: .zero)
         backgroundColor = .clear
         isAccessibilityElement = true
@@ -142,7 +158,8 @@ import RFDesign
 
         // Draw the 24 recovery words strictly from the borrowed byte buffer.
         context.setFillColor(ink.cgColor)
-        display?.withDrawingBytes { raw in
+        let viewHeight = bounds.height
+        let drawWords: (UnsafeRawBufferPointer) -> Void = { raw in
             var advanceX: CGFloat = 0
             var wordIndex = 0
             for byte in raw {
@@ -155,7 +172,7 @@ import RFDesign
                 let col = wordIndex % metrics.columns
                 let row = wordIndex / metrics.columns
                 let cellX = CGFloat(col) * (cellWidth + Self.columnGap)
-                let cellTopFromBottom = bounds.height - CGFloat(row) * (metrics.cellHeight + Self.rowGap)
+                let cellTopFromBottom = viewHeight - CGFloat(row) * (metrics.cellHeight + Self.rowGap)
                 let baselineY = cellTopFromBottom - (metrics.cellHeight + wordAscent - wordDescent) / 2
                 var character = UniChar(byte), glyph = CGGlyph(0)
                 _ = CTFontGetGlyphsForCharacters(wordFont, &character, &glyph, 1)
@@ -165,6 +182,11 @@ import RFDesign
                 _ = CTFontGetAdvancesForGlyphs(wordFont, .horizontal, &glyph, &advance, 1)
                 advanceX += advance.width
             }
+        }
+        if let display {
+            display.withDrawingBytes(drawWords)
+        } else {
+            snapshotSlot?.withVolatilePhraseBytes(drawWords)
         }
     }
 }

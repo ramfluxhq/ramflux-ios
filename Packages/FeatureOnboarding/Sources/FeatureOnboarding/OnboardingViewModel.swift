@@ -31,6 +31,8 @@ import AppData
     @ObservationIgnored var pairingBusyRetryDelay: Duration = .milliseconds(500)
     @ObservationIgnored private var unresolvedConfirmation = false
     @ObservationIgnored private var generation: UInt64 = 0
+    /// Stage to return to after picking a saved node or stepping back from the custom node screen (`MOB-S04`).
+    @ObservationIgnored private var nodeReturnStage: OnboardingStage?
     /// The state a cleanup returns to: the plain start, or the unlock step of a known account.
     @ObservationIgnored private let base: OnboardingState
 
@@ -200,7 +202,26 @@ import AppData
         case .linkRestart:
             guard state.stage == .link else { return }
             resetLinkState()
-        case .customNode: state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.builtinPin = nil; state.stage = .address
+        case .customNode:
+            if [.connection, .start, .create].contains(state.stage) { nodeReturnStage = state.stage }
+            state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.builtinPin = nil; state.stage = .address
+        case .selectSavedNode(let id):
+            guard state.nodes.contains(where: { $0.id == id && $0.canCreateAccount }) else { return }
+            state.selectedNodeID = id
+            state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.builtinPin = nil; state.normalized = nil
+            let target = nodeReturnStage ?? .connection
+            nodeReturnStage = nil
+            state.stage = target
+        case .backFromCustomNode:
+            state.reviewedNode = nil; state.candidate = nil; state.expectedNodeKey = ""; state.builtinPin = nil; state.normalized = nil
+            if let target = nodeReturnStage {
+                nodeReturnStage = nil
+                state.stage = target
+            } else if state.nodes.contains(where: \.canCreateAccount) {
+                state.stage = .connection
+            } else {
+                cleanup(dismiss: true)
+            }
         case .builtinNode(let address):
             guard let node = state.builtinNodes.first(where: { $0.address == address }), let normalized = try? NodeAddress(node.address) else { return }
             state.reviewedNode = nil; state.candidate = nil; state.address = node.address; state.normalized = normalized; state.builtinPin = node.operatorPin
@@ -260,7 +281,7 @@ import AppData
             run { [repository] in .display(await repository.showPhrase()) }
         case .revealPhrase:
             guard state.stage == .savePhrase else { return }
-            if state.displayID != nil {
+            if state.displayID != nil || (state.hasPhraseSnapshot && secureSlot.hasVolatileSnapshot) {
                 state.phraseRevealed = true
             } else {
                 run { [repository] in .display(await repository.showPhrase()) }
@@ -271,14 +292,19 @@ import AppData
             guard state.stage == .savePhrase else { return }
             let accountName = state.name
             if state.displayID != nil {
-                _ = secureSlot.snapshotFromDisplay()
+                let snapshotted = secureSlot.snapshotFromDisplay()
+                if snapshotted { state.hasPhraseSnapshot = true }
             }
             let existingPhrase = secureSlot.copyDisplayPhraseBytes()
+            let existingPositions = state.positions
             state.awaitingSystemAuth = true
             run { [repository, credentials] in
                 if let existingPhrase {
                     let saved = await credentials.saveRecoveryPhrase(existingPhrase, accountName: accountName, prompt: prompt)
                     if case .failure(let credErr) = saved { return .keychainSaveRefused(credErr, fetchedDisplay: nil) }
+                    if existingPositions.count == 3 {
+                        return .keychainSaved(.success(existingPositions), phraseSnapshot: nil)
+                    }
                     return .keychainSaved(await repository.hideAndChallenge(), phraseSnapshot: nil)
                 }
                 switch await repository.showPhrase() {
@@ -298,8 +324,25 @@ import AppData
                 }
             }
         case .hidePhrase:
+            if state.positions.count == 3, secureSlot.hasVolatileSnapshot {
+                // Returning to the phrase challenge after stepping back to review the phrase:
+                // reuse the active Core ceremony and its challenge positions without calling `hideAndChallenge` again.
+                secureSlot.revokeDisplayOnly()
+                state.displayID = nil
+                state.phraseRevealed = false
+                state.hasPhraseSnapshot = true
+                state.chipPoolCount = secureSlot.buildChipPool(targetPositions: state.positions)
+                state.selectedChipSlots = [nil, nil, nil]
+                state.activeChallengeSlot = 0
+                state.mismatchedSlots = []
+                state.chipMismatchError = false
+                state.confirmingDiscardCeremony = false
+                state.stage = .confirmPhrase
+                return
+            }
             // Snapshot the 24 words strictly into the erasable volatile buffer before revoking the display and calling Core.
             let hadSnapshot = secureSlot.snapshotFromDisplay()
+            state.hasPhraseSnapshot = hadSnapshot
             if hadSnapshot {
                 secureSlot.revokeDisplayOnly()
             } else {
@@ -308,6 +351,23 @@ import AppData
             state.displayID = nil
             state.phraseRevealed = false
             run { [repository] in .challenge(await repository.hideAndChallenge()) }
+        case .backFromConfirmPhrase:
+            guard state.stage == .confirmPhrase else { return }
+            if secureSlot.hasVolatileSnapshot {
+                state.selectedChipSlots = [nil, nil, nil]
+                state.activeChallengeSlot = 0
+                state.mismatchedSlots = []
+                state.chipMismatchError = false
+                state.confirmingDiscardCeremony = false
+                state.phraseRevealed = false
+                state.hasPhraseSnapshot = true
+                state.stage = .savePhrase
+            } else {
+                state.confirmingDiscardCeremony = true
+            }
+        case .confirmDiscardCeremony(let confirmed):
+            state.confirmingDiscardCeremony = false
+            if confirmed { cleanup(dismiss: true) }
         case .selectChip(let chipIndex):
             guard state.stage == .confirmPhrase, chipIndex >= 0, chipIndex < state.chipPoolCount else { return }
             state.chipMismatchError = false
@@ -348,6 +408,7 @@ import AppData
                 return
             }
             state.verifiedWordsReady = true
+            state.hasPhraseSnapshot = false
             state.chipPoolCount = 0
             state.selectedChipSlots = [nil, nil, nil]
             state.mismatchedSlots = []
@@ -528,9 +589,13 @@ import AppData
         switch completion {
         case .nodes(.success(let nodes)):
             state.nodes = nodes; state.nodesLoaded = true
-            // The default node when it can take an account, otherwise the first trusted one: trusting a node pins it without
-            // making it the default, so after a relaunch a trusted node is still offered instead of "no confirmed node".
-            state.selectedNodeID = (nodes.first(where: { $0.isDefault && $0.canCreateAccount }) ?? nodes.first(where: \.canCreateAccount))?.id
+            // Preserve an already-selected usable node (such as a custom node just trusted or chosen in this session);
+            // otherwise select the default node when usable, or the first trusted node.
+            if let current = state.selectedNodeID, nodes.contains(where: { $0.id == current && $0.canCreateAccount }) {
+                // Keep current selection.
+            } else {
+                state.selectedNodeID = (nodes.first(where: { $0.isDefault && $0.canCreateAccount }) ?? nodes.first(where: \.canCreateAccount))?.id
+            }
             // No node at all (a first run, or a removal that took the last one): the welcome asks for the node address, not an error card.
             if nodes.isEmpty, state.stage == .connection { state.stage = .address }
         // A built-in node arrives with the operator key from the build's list, so trusting it pins `operator`; a key that
@@ -538,18 +603,34 @@ import AppData
         case .node(.success(let node)): state.reviewedNode = nil; state.expectedNodeKey = state.builtinPin ?? ""; state.builtinPin = nil; state.candidate = node; state.stage = .identity
         case .saved(.success, let pinSource):
             if let candidate = state.candidate {
+                let wasDefault = state.nodes.first(where: { $0.id == candidate.id })?.isDefault ?? candidate.isDefault
                 let confirmed = NodeRecord(id: candidate.id, origin: candidate.origin, fingerprint: candidate.fingerprint,
-                    publicKey: candidate.publicKey, isDefault: candidate.isDefault, enabled: candidate.enabled,
+                    publicKey: candidate.publicKey, isDefault: wasDefault, enabled: candidate.enabled,
                     isConfirmed: true, pinSource: pinSource)
                 state.candidate = confirmed; state.nodes.removeAll { $0.id == confirmed.id }; state.nodes.append(confirmed)
                 state.selectedNodeID = confirmed.id
             }
             state.stage = .saved
-        case .defaultSet(.success): state.selectedNodeID = state.candidate?.id; state.stage = .saved
+        case .defaultSet(.success):
+            if let id = state.candidate?.id {
+                state.nodes = state.nodes.map { node in
+                    NodeRecord(id: node.id, origin: node.origin, fingerprint: node.fingerprint,
+                               publicKey: node.publicKey, isDefault: node.id == id, enabled: node.enabled,
+                               isConfirmed: node.isConfirmed, pinSource: node.pinSource, safetyWarnings: node.safetyWarnings)
+                }
+                if let updated = state.nodes.first(where: { $0.id == id }) {
+                    state.candidate = updated
+                }
+                state.selectedNodeID = id
+            }
+            state.stage = .saved
         case .began(.success(let metadata)):
             state.metadata = metadata
             state.phraseRevealed = false
+            state.hasPhraseSnapshot = false
+            state.confirmingDiscardCeremony = false
             state.phraseBackedUpInKeychain = false
+            state.positions = []
             state.chipPoolCount = 0
             state.selectedChipSlots = [nil, nil, nil]
             state.activeChallengeSlot = 0
@@ -592,6 +673,7 @@ import AppData
             secureSlot.revokeDisplayOnly()
             state.displayID = nil
             state.phraseRevealed = false
+            state.hasPhraseSnapshot = false
             let extracted: Bool
             if let phraseSnapshot {
                 extracted = secureSlot.installVerifiedWords(from: phraseSnapshot, targetPositions: positions)
@@ -609,6 +691,7 @@ import AppData
             secureSlot.revoke()
             state.displayID = nil
             state.phraseRevealed = false
+            state.hasPhraseSnapshot = false
             state.failure = (error == .failed || error == .invalidData) ? .onboardingProtocol : error
         case .biometricAuthenticated(.success):
             state.awaitingSystemAuth = false
@@ -814,11 +897,25 @@ import AppData
             return (accountID, operation)
         }()
         linkAccountID = nil; linkConfirmedTranscript = nil
+        nodeReturnStage = nil
         generation &+= 1; let epoch = generation
         secureSlot.revoke()
         emit(.revokeRecovery); expiry?.cancel(); expiry = nil
         let previous = work; previous?.cancel()
+        // Preserve non-secret device node records & selection so cancelling a step never forgets saved/trusted custom nodes.
+        let preservedNodes = state.nodes
+        let preservedNodesLoaded = state.nodesLoaded
+        let preservedSelectedNodeID = state.selectedNodeID
         state = base
+        if !preservedNodes.isEmpty || preservedNodesLoaded {
+            state.nodes = preservedNodes
+            state.nodesLoaded = preservedNodesLoaded
+            if let preservedSelectedNodeID, preservedNodes.contains(where: { $0.id == preservedSelectedNodeID && $0.canCreateAccount }) {
+                state.selectedNodeID = preservedSelectedNodeID
+            } else {
+                state.selectedNodeID = (preservedNodes.first(where: { $0.isDefault && $0.canCreateAccount }) ?? preservedNodes.first(where: \.canCreateAccount))?.id
+            }
+        }
         refreshBiometricState(resetManualChoice: true)
         state.busy = true
         work = Task { [weak self, repository, pairing] in

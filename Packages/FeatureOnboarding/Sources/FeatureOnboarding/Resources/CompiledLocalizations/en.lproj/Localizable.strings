@@ -154,6 +154,14 @@
 	<string>Word option %@</string>
 	<key>onboarding.confirmPhrase.chipsInstructions</key>
 	<string>Select the words matching each position to verify your backup.</string>
+	<key>onboarding.confirmPhrase.discardBody</key>
+	<string>Going back will discard this recovery phrase and end account setup.</string>
+	<key>onboarding.confirmPhrase.discardConfirm</key>
+	<string>Discard setup</string>
+	<key>onboarding.confirmPhrase.discardKeep</key>
+	<string>Continue verifying</string>
+	<key>onboarding.confirmPhrase.discardTitle</key>
+	<string>Cancel account setup?</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>Next, enter the words at these positions in order:</string>
 	<key>onboarding.confirmPhrase.mismatch</key>
@@ -248,6 +256,8 @@
 	<string>The recovery phrase is created on this phone and shown only once. Have pen and paper ready.</string>
 	<key>onboarding.node.choose</key>
 	<string>Choose a node</string>
+	<key>onboarding.node.defaultBadge</key>
+	<string>Default</string>
 	<key>onboarding.node.httpsRequired</key>
 	<string>Use an https address.</string>
 	<key>onboarding.node.noneConfirmed</key>
@@ -256,6 +266,8 @@
 	<string>Other node</string>
 	<key>onboarding.node.saved.message</key>
 	<string>This node is saved on this device.</string>
+	<key>onboarding.node.savedSection</key>
+	<string>Saved nodes</string>
 	<key>onboarding.node.useAsDefault</key>
 	<string>Use as default node</string>
 	<key>onboarding.phrase.accessibility</key>

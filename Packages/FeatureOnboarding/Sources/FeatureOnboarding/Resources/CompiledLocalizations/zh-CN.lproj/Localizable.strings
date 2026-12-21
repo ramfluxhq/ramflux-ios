@@ -154,6 +154,14 @@
 	<string>候选词 %@</string>
 	<key>onboarding.confirmPhrase.chipsInstructions</key>
 	<string>请按序号依次点选对应的恢复短语词以验证备份。</string>
+	<key>onboarding.confirmPhrase.discardBody</key>
+	<string>返回将丢弃此恢复短语并结束账户设置。</string>
+	<key>onboarding.confirmPhrase.discardConfirm</key>
+	<string>放弃设置</string>
+	<key>onboarding.confirmPhrase.discardKeep</key>
+	<string>继续验证</string>
+	<key>onboarding.confirmPhrase.discardTitle</key>
+	<string>取消账户设置？</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>接下来，请按顺序输入恢复短语中以下位置的词：</string>
 	<key>onboarding.confirmPhrase.mismatch</key>
@@ -248,6 +256,8 @@
 	<string>恢复短语在这部手机上生成，并且只显示一次。请先准备好纸和笔。</string>
 	<key>onboarding.node.choose</key>
 	<string>选择节点</string>
+	<key>onboarding.node.defaultBadge</key>
+	<string>默认</string>
 	<key>onboarding.node.httpsRequired</key>
 	<string>请使用 https 地址。</string>
 	<key>onboarding.node.noneConfirmed</key>
@@ -256,6 +266,8 @@
 	<string>其他节点</string>
 	<key>onboarding.node.saved.message</key>
 	<string>此节点已保存在本设备上。</string>
+	<key>onboarding.node.savedSection</key>
+	<string>已保存的节点</string>
 	<key>onboarding.node.useAsDefault</key>
 	<string>设为默认节点</string>
 	<key>onboarding.phrase.accessibility</key>

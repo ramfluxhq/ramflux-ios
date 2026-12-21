@@ -26,20 +26,34 @@ import AppData
     public private(set) var governanceBusy = false
     public private(set) var governanceError: MlsGroupError?
     public private(set) var pendingTransferAnchor: String?
+    /// Active agent anchors owned/custodied by the signed-in account (loaded from `agent.list`).
+    public private(set) var ownedAgentAnchors: Set<String> = []
+    /// Active devices of the signed-in account (loaded from `device.list`), used to label sibling-device join requests.
+    public private(set) var accountDevices: [DeviceRecord] = []
     @ObservationIgnored private var pendingTransferOpID: String?
     @ObservationIgnored private var pendingDissolveOpID: String?
     public var search = ""
     @ObservationIgnored private let session: MlsGroupSession
+    @ObservationIgnored private let agents: (any AgentsRepository)?
+    @ObservationIgnored private let settings: (any SettingsRepository)?
     @ObservationIgnored private var observer: Task<Void, Never>?
+    @ObservationIgnored private var ownedAgentsTask: Task<Void, Never>?
+    @ObservationIgnored private var accountDevicesTask: Task<Void, Never>?
     /// The screens that share this model each call `start()` and `stop()`. The observer lives while any of them is showing:
     /// a pushed screen starts before the screen below it disappears and stops it, so one `stop()` must not end the observer of
     /// the screen that is now on top.
     @ObservationIgnored private var holders = 0
 
-    public init(session: MlsGroupSession, groupID: String) { self.session = session; self.groupID = groupID }
+    public init(session: MlsGroupSession, groupID: String, agents: (any AgentsRepository)? = nil, settings: (any SettingsRepository)? = nil) {
+        self.session = session
+        self.groupID = groupID
+        self.agents = agents
+        self.settings = settings
+    }
 
     public func start() {
         holders += 1
+        loadOwnedAgents()
         guard observer == nil else { Task { [weak self] in await self?.reload() }; return }
         observer = Task { [weak self] in
             guard let session = self?.session else { return }
@@ -54,6 +68,8 @@ import AppData
         holders = max(0, holders - 1)
         guard holders == 0 else { return }
         observer?.cancel(); observer = nil
+        ownedAgentsTask?.cancel(); ownedAgentsTask = nil
+        accountDevicesTask?.cancel(); accountDevicesTask = nil
     }
     private func reload() async {
         info = await session.group(groupID)
@@ -82,7 +98,63 @@ import AppData
     public func revoke(_ inviteID: String) { Task { [session, groupID] in await session.revokeInvite(groupID, inviteID: inviteID) } }
 
     // Members
-    public func openMembers() { Task { [session, groupID] in await session.openMembers(groupID) } }
+    public func openMembers() {
+        loadOwnedAgents()
+        Task { [session, groupID] in await session.openMembers(groupID) }
+    }
+
+    /// Loads active agent anchors owned by the signed-in account so hosted-agent custodians can reset their agents via `/new`.
+    public func loadOwnedAgents() {
+        guard agents != nil else { return }
+        ownedAgentsTask?.cancel()
+        ownedAgentsTask = Task { [weak self] in
+            await self?.refreshOwnedAgents()
+        }
+    }
+
+    public func refreshOwnedAgents() async {
+        guard let agents else { return }
+        var collected: Set<String> = []
+        var cursor: String?
+        var seenCursors: Set<String> = []
+        for _ in 0..<20 {
+            guard !Task.isCancelled else { return }
+            switch await agents.page(account: session.account, cursor: cursor, limit: 100) {
+            case .failure:
+                return
+            case .success(let result):
+                for record in result.page.rows {
+                    let retired = record.lifecycle == "X" || record.lifecycle.caseInsensitiveCompare("retired") == .orderedSame
+                    if !retired, !record.id.isEmpty {
+                        collected.insert(record.id)
+                    }
+                }
+                guard let next = result.page.nextCursor, !next.isEmpty, seenCursors.insert(next).inserted else {
+                    if !Task.isCancelled { ownedAgentAnchors = collected }
+                    return
+                }
+                cursor = next
+            }
+        }
+        if !Task.isCancelled { ownedAgentAnchors = collected }
+    }
+
+    /// Loads the signed-in account's active device labels for sibling-device join request identification.
+    public func loadAccountDevices() {
+        guard settings != nil else { return }
+        accountDevicesTask?.cancel()
+        accountDevicesTask = Task { [weak self] in
+            await self?.refreshAccountDevices()
+        }
+    }
+
+    public func refreshAccountDevices() async {
+        guard let settings else { return }
+        guard !Task.isCancelled else { return }
+        if case .success(let snapshot) = await settings.snapshot(account: session.account), !Task.isCancelled {
+            accountDevices = snapshot.devices
+        }
+    }
     public func memberAppeared(_ anchor: String) {
         guard let index = members.rows.firstIndex(where: { $0.anchor == anchor }), index >= members.rows.count - 20, members.hasMore, members.phase == .done else { return }
         Task { [session, groupID] in await session.loadMoreMembers(groupID) }
@@ -236,12 +308,49 @@ extension MlsGroupModel {
             }
         }
     }
+    /// True when the viewer may trigger `/new` history reset on `member`: group owner, group admin, or the agent's custodian.
+    public func canResetAgent(_ member: MlsMemberRow) -> Bool {
+        guard member.aiFlag, readOnly == nil, info?.state != .dissolved else { return false }
+        return isAdmin || ownedAgentAnchors.contains(member.anchor)
+    }
+
     public func resetGroupAgent(_ anchor: String) {
-        guard isAdmin else { return }
+        guard readOnly == nil, info?.state != .dissolved, isAdmin || ownedAgentAnchors.contains(anchor) else { return }
         Task { [session, groupID] in _ = await session.resetGroupAgent(groupID, agentAnchor: anchor) }
     }
 
-    public func openRequests() { Task { [session, groupID] in await session.openRequests(groupID) } }
+    /// True when `request` originates from the signed-in user's own account (a sibling device joining this group).
+    public func isOwnSiblingRequest(_ request: MlsJoinRequest) -> Bool {
+        guard let me = members.rows.first(where: \.isMe) else { return false }
+        return request.anchor == me.anchor
+    }
+
+    /// Resolves the requesting device label when available without guessing:
+    /// 1. Explicit `device_label`/`device_name` supplied by Core on the join request;
+    /// 2. Explicit `device_id` matched against `device.list`;
+    /// 3. Unambiguous own-account sibling device (exactly one non-local active device not yet in `me.deviceIDs`,
+    ///    and only one pending request for our own anchor).
+    public func requestDeviceLabel(for request: MlsJoinRequest) -> String? {
+        if let explicit = request.deviceLabel?.trimmingCharacters(in: .whitespacesAndNewlines), !explicit.isEmpty {
+            return explicit
+        }
+        if let deviceID = request.deviceID,
+           let matched = accountDevices.first(where: { $0.id == deviceID })?.cleanLabel {
+            return matched
+        }
+        guard let me = members.rows.first(where: \.isMe), request.anchor == me.anchor else { return nil }
+        let joinedDeviceIDs = Set(me.deviceIDs)
+        let unjoined = accountDevices.filter { !$0.isLocal && !joinedDeviceIDs.contains($0.id) }
+        let ownPendingCount = admin.requests.rows.filter { $0.request.anchor == me.anchor }.count
+        guard unjoined.count == 1, ownPendingCount <= 1 else { return nil }
+        return unjoined[0].cleanLabel
+    }
+
+    public func openRequests() {
+        loadAccountDevices()
+        if members.rows.isEmpty { openMembers() }
+        Task { [session, groupID] in await session.openRequests(groupID) }
+    }
     public func retryRequests() { Task { [session, groupID] in await session.retryRequests(groupID) } }
     /// Pages in when the row is within 20 rows of the end.
     public func requestRowAppeared(index: Int) {

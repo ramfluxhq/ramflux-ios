@@ -29,6 +29,7 @@ private actor PolishOnboardingRepo: OnboardingRepository, NodeRepository {
     private(set) var lastRecoveryHadPhrase = false
     private(set) var showCalls = 0
     private(set) var hideCalls = 0
+    private(set) var cancelCalls = 0
 
     init(positions: [Int] = [4, 12, 19]) { self.positions = positions }
 
@@ -70,7 +71,10 @@ private actor PolishOnboardingRepo: OnboardingRepository, NodeRepository {
         submission.erase()
         return .success(AccountRecord(id: accountID, displayName: "Ada", isLocked: false, networking: .live))
     }
-    func cancel() -> RepositoryResult<Void> { .success(()) }
+    func cancel() -> RepositoryResult<Void> {
+        cancelCalls += 1
+        return .success(())
+    }
 }
 
 private final class PolishCredentialStore: SystemCredentialStoring {
@@ -409,5 +413,102 @@ struct OnboardingPolishTests {
         #expect(manualModel.state.stage == .complete)
         #expect(await manualRepo.confirmCalls == 1)
         #expect(manualStore.hasBiometricUnlock(accountID: "acct-created-1"))
+    }
+
+    @Test func backOnConfirmPhraseReturnsToPhraseWithoutDroppingCeremonyAndCompletesCleanly() async throws {
+        let repo = PolishOnboardingRepo(positions: [4, 12, 19])
+        let slot = SecureRecoverySlot()
+        let store = PolishCredentialStore(kind: .none)
+        let model = OnboardingViewModel(repository: repo, nodes: repo, credentials: store, secureSlot: slot, emit: { _ in })
+
+        model.send(.appeared); await model.settle()
+        model.send(.create); model.send(.nameChanged("Ada")); model.send(.beginCreation); await model.settle()
+        model.send(.revealPhrase); await model.settle()
+        model.send(.hidePhrase); await model.settle()
+        #expect(model.state.stage == .confirmPhrase)
+        #expect(model.state.chipPoolCount == 12)
+        #expect(await repo.showCalls == 1)
+        #expect(await repo.hideCalls == 1)
+
+        // Pressing Back on MOB-S21 returns to .savePhrase (veiled) without cancelling the Core ceremony!
+        model.send(.backFromConfirmPhrase)
+        #expect(model.state.stage == .savePhrase)
+        #expect(!model.state.phraseRevealed)
+        #expect(model.state.hasPhraseSnapshot)
+        #expect(!model.state.confirmingDiscardCeremony)
+        #expect(slot.hasVolatileSnapshot)
+        #expect(model.state.name == "Ada")
+        #expect(model.state.positions == [4, 12, 19])
+        #expect(await repo.cancelCalls == 0)
+
+        // Re-revealing phrase uses the volatile snapshot and NEVER calls Core show_once a second time.
+        model.send(.revealPhrase)
+        #expect(model.state.phraseRevealed)
+        #expect(await repo.showCalls == 1)
+        var rendered = ""
+        slot.withVolatilePhraseBytes { raw in rendered = String(decoding: raw, as: UTF8.self) }
+        #expect(rendered == sampleWords.joined(separator: " "))
+
+        // Returning to .confirmPhrase reuses active Core challenge without calling hideAndChallenge again.
+        model.send(.hidePhrase)
+        #expect(model.state.stage == .confirmPhrase)
+        #expect(model.state.chipPoolCount == 12)
+        #expect(await repo.hideCalls == 1)
+        #expect(await repo.cancelCalls == 0)
+
+        // Completing verification and account code still finishes onboarding cleanly.
+        var chipWords: [Int: String] = [:]
+        for idx in 0..<12 {
+            slot.withChipWordBytes(at: idx) { raw in chipWords[idx] = String(decoding: raw, as: UTF8.self) }
+        }
+        let idx1 = try #require(chipWords.first(where: { $0.value == sampleWords[3] })?.key)
+        let idx2 = try #require(chipWords.first(where: { $0.value == sampleWords[11] })?.key)
+        let idx3 = try #require(chipWords.first(where: { $0.value == sampleWords[18] })?.key)
+        model.send(.selectChip(idx1)); model.send(.selectChip(idx2)); model.send(.selectChip(idx3))
+        model.send(.verifyPhraseChips)
+        #expect(model.state.stage == .localUnlock)
+        #expect(!model.state.hasPhraseSnapshot)
+        #expect(!slot.hasVolatileSnapshot)
+
+        model.send(.submit(SensitiveSubmission(values: ["passphrase": "482915", "passphraseRepeat": "482915"], accountCode: .new)))
+        await model.settle()
+        #expect(model.state.stage == .complete)
+        #expect(await repo.confirmCalls == 1)
+        #expect(await repo.lastConfirmHadWords)
+    }
+
+    @Test func backOnConfirmPhraseWithoutVolatileSnapshotConfirmsBeforeDiscarding() async {
+        let repo = PolishOnboardingRepo(positions: [4, 12, 19])
+        let slot = SecureRecoverySlot()
+        let store = PolishCredentialStore(kind: .none)
+        var dismissed = false
+        var initial = OnboardingState(stage: .confirmPhrase)
+        initial.positions = [4, 12, 19]
+        initial.metadata = CeremonyMetadata(id: "ceremony-1", expiresInMilliseconds: 60_000)
+        let model = OnboardingViewModel(repository: repo, nodes: repo, credentials: store, secureSlot: slot, state: initial) { event in
+            if case .dismissed = event { dismissed = true }
+        }
+
+        // Negative control: without a volatile snapshot, Back prompts confirmation instead of dropping the ceremony.
+        model.send(.backFromConfirmPhrase)
+        #expect(model.state.stage == .confirmPhrase)
+        #expect(model.state.confirmingDiscardCeremony)
+        #expect(await repo.cancelCalls == 0)
+        #expect(!dismissed)
+
+        // Declining the confirmation preserves the ceremony intact.
+        model.send(.confirmDiscardCeremony(false))
+        #expect(model.state.stage == .confirmPhrase)
+        #expect(!model.state.confirmingDiscardCeremony)
+        #expect(await repo.cancelCalls == 0)
+        #expect(!dismissed)
+
+        // Explicitly confirming discard cancels cleanly.
+        model.send(.backFromConfirmPhrase)
+        model.send(.confirmDiscardCeremony(true))
+        await model.settle()
+        #expect(!model.state.confirmingDiscardCeremony)
+        #expect(await repo.cancelCalls == 1)
+        #expect(dismissed)
     }
 }

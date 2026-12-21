@@ -244,4 +244,23 @@ struct MlsGroupParsingTests {
         let refused = MlsGroupParsing.event(json(#"{"seq":42,"group_id":"g","kind":"mutation_refused","body":{"post_id":"p1","operation_id":"op-1","reason":"edit_conflict"}}"#))
         #expect(refused == .mutationRefused(groupID: "g", seq: 42, postID: "p1", operationID: "op-1", reason: "edit_conflict"))
     }
+
+    @Test func memberDeviceIDsAndJoinRequestDeviceFieldsParseAndRedactSecretIDs() {
+        let member = MlsGroupParsing.member(json(#"{"anchor":"a-me","display":"Alice","role":"owner","ai_flag":false,"devices":["dev-ios","dev-desk"],"is_me":true}"#))
+        #expect(member?.devices == 2)
+        #expect(member?.deviceIDs == ["dev-ios", "dev-desk"])
+
+        let withLabel = MlsGroupParsing.joinRequest(json(#"{"request_id":"req-secret","anchor":"anchor-secret","display":"Alice","device_label":"Workstation","device_id":"dev-secret","ai_flag":false,"requested_at":100,"expires_at":200}"#))
+        #expect(withLabel?.deviceLabel == "Workstation")
+        #expect(withLabel?.deviceID == "dev-secret")
+        let mirrored = String(reflecting: withLabel!)
+        #expect(!mirrored.contains("req-secret"))
+        #expect(!mirrored.contains("anchor-secret"))
+        #expect(!mirrored.contains("dev-secret"))
+
+        // Negative control: whitespace-only device_label parses as nil.
+        let blankLabel = MlsGroupParsing.joinRequest(json(#"{"request_id":"req-2","anchor":"a2","display":"Bob","device_label":"   ","ai_flag":false}"#))
+        #expect(blankLabel?.deviceLabel == nil)
+        #expect(blankLabel?.deviceID == nil)
+    }
 }

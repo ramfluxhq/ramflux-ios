@@ -122,6 +122,22 @@ import AppData
         return pool.count
     }
 
+    /// Borrows the 24-word volatile snapshot as space-separated UTF-8 bytes for direct CoreText drawing
+    /// after returning from `.confirmPhrase` to `.savePhrase`. The temporary contiguous buffer is zeroized immediately.
+    public func withVolatilePhraseBytes(_ draw: (UnsafeRawBufferPointer) -> Void) {
+        guard volatileWords.count == 24 else { return }
+        var joined: [UInt8] = []
+        joined.reserveCapacity(256)
+        defer { Self.zero(&joined) }
+        for (index, word) in volatileWords.enumerated() {
+            if index > 0 { joined.append(32) }
+            joined.append(contentsOf: word)
+        }
+        joined.withUnsafeBytes { raw in
+            if !raw.isEmpty { draw(raw) }
+        }
+    }
+
     /// Borrows the raw UTF-8 bytes of candidate chip `chipIndex` (`0..<12`) for direct CoreText drawing.
     public func withChipWordBytes(at chipIndex: Int, _ draw: (UnsafeRawBufferPointer) -> Void) {
         guard chipPoolIndices.indices.contains(chipIndex) else { return }

@@ -63,7 +63,7 @@
 	<key>notifications.off</key>
 	<string>Notifications are off. You will not be alerted to new messages.</string>
 	<key>notifications.scope</key>
-	<string>An alert says only “New message”, without the sender or message content.</string>
+	<string>An alert says only "New message", without the sender or message content.</string>
 	<key>notifications.title</key>
 	<string>Turn on notifications?</string>
 	<key>notifications.why</key>

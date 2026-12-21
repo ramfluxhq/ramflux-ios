@@ -83,17 +83,25 @@ public struct MlsRequestsScreen: View {
     }
     private func requestRow(_ row: MlsRequestRow, index: Int) -> some View {
         let request = row.request
-        let name = request.display.flatMap { $0.isEmpty ? nil : $0 }
+        let deviceLabel = model.requestDeviceLabel(for: request)
+        let formattedTitle = Self.requestTitle(display: request.display, deviceLabel: deviceLabel, locale: locale)
+        let avatarLetter = String((formattedTitle ?? FeatureChatStrings.text("group.member.unnamed", locale: locale)).prefix(1))
         let idle = row.state == .idle && !row.expired
         let blocked = model.entriesBlocked()
         return KitSectionCard {
             VStack(alignment: .leading, spacing: theme.gap / 2) {
                 HStack(spacing: theme.gap) {
-                    KitAvatar(String((name ?? FeatureChatStrings.text("group.member.unnamed", locale: locale)).prefix(1)), size: avatarSize, kind: request.aiFlag ? .agent : .person)
+                    KitAvatar(avatarLetter, size: avatarSize, kind: request.aiFlag ? .agent : .person)
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: theme.gap / 2) {
-                            if let name { Text(untrusted: name).rfFont(.body, weight: .medium) } else { Text(FeatureChatStrings.text("group.member.unnamed", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary) }
+                            if let formattedTitle { Text(untrusted: formattedTitle).rfFont(.body, weight: .medium) } else { Text(FeatureChatStrings.text("group.member.unnamed", locale: locale)).rfFont(.body).foregroundStyle(theme.secondary) }
                             if request.aiFlag { KitAIMarker(tag: "mls-request-ai") }
+                        }
+                        if deviceLabel == nil, model.isOwnSiblingRequest(request) {
+                            Text(FeatureMlsGroupsStrings.text("group.requests.siblingDevice", locale: locale))
+                                .rfFont(.caption)
+                                .foregroundStyle(theme.secondary)
+                                .accessibilityIdentifier(mlsRowTag("mls-request-sibling-", index: index, fixtureID: request.requestID))
                         }
                         Text(FeatureMlsGroupsStrings.format("group.requests.requested", MlsGroupsText.dateTime(request.requestedAt, locale: locale), locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
                         if row.expired { Text(FeatureMlsGroupsStrings.text("group.requests.expired", locale: locale)).rfFont(.caption).foregroundStyle(theme.danger).accessibilityIdentifier(mlsRowTag("mls-request-expired-", index: index, fixtureID: request.requestID)) }
@@ -129,8 +137,22 @@ public struct MlsRequestsScreen: View {
         if case .request(let id)? = notice.target, !notice.isToast { return requests.rows.contains { $0.id == id } }
         return false
     }
+    /// Formats the join-request title, combining account display name and device label when both are available.
+    public static func requestTitle(display: String?, deviceLabel: String?, locale: Locale) -> String? {
+        let cleanDisplay = display?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanDevice = deviceLabel?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasDisplay = cleanDisplay?.isEmpty == false
+        let hasDevice = cleanDevice?.isEmpty == false
+        if hasDisplay, hasDevice, let cleanDisplay, let cleanDevice {
+            return FeatureMlsGroupsStrings.sentence("group.requests.displayWithDevice", [.untrusted(cleanDisplay), .untrusted(cleanDevice)], locale: locale)
+        }
+        if hasDisplay, let cleanDisplay { return cleanDisplay }
+        if hasDevice, let cleanDevice { return cleanDevice }
+        return nil
+    }
     private func confirm(_ kind: MlsAdminConfirmation.Kind, _ row: MlsRequestRow) -> MlsAdminConfirmation {
-        MlsAdminConfirmation(kind: kind, display: row.request.display, aiFlag: row.request.aiFlag, groupName: model.info?.name ?? "", expiresAt: row.request.expiresAt)
+        let title = Self.requestTitle(display: row.request.display, deviceLabel: model.requestDeviceLabel(for: row.request), locale: locale)
+        return MlsAdminConfirmation(kind: kind, display: title, aiFlag: row.request.aiFlag, groupName: model.info?.name ?? "", expiresAt: row.request.expiresAt)
     }
     private func progressText(_ state: MlsRequestRowState) -> String? {
         switch state {

@@ -740,7 +740,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An alert says only “New message”, without the sender or message content."
+            "value": "An alert says only \"New message\", without the sender or message content."
           }
         },
         "ja": {

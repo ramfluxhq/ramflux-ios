@@ -42,6 +42,13 @@ public struct MlsGroupInfoScreen: View {
     public init(model: MlsGroupModel, onMembers: @escaping () -> Void, onInvites: @escaping () -> Void, onRequests: @escaping () -> Void = {}, onSettings: @escaping () -> Void = {}, onBans: @escaping () -> Void = {}, onTransferOwner: @escaping () -> Void = {}) {
         self.model = model; self.onMembers = onMembers; self.onInvites = onInvites; self.onRequests = onRequests; self.onSettings = onSettings; self.onBans = onBans; self.onTransferOwner = onTransferOwner
     }
+    /// Title and value for the Group Info approval row, ensuring the value never repeats the row's label.
+    public static func approvalRowTexts(approval: Bool, locale: Locale) -> (title: String, value: String) {
+        (
+            title: FeatureMlsGroupsStrings.text("group.settings.approval", locale: locale),
+            value: FeatureMlsGroupsStrings.text(approval ? "group.info.approvalOn" : "group.info.approvalOff", locale: locale)
+        )
+    }
     public var body: some View {
         RFPage { VStack(spacing: 0) {
             KitPageHeader(FeatureMlsGroupsStrings.text("group.info.title", locale: locale), onBack: { dismiss() }, tag: "mls-info-header")
@@ -104,9 +111,10 @@ public struct MlsGroupInfoScreen: View {
                 KitSectionCard(
                     footer: MlsPrivacyRule.showsInfo(info.privacyDelay) ? MlsChatText.privacyInfo(locale: locale) : nil
                 ) {
+                    let approvalRow = Self.approvalRowTexts(approval: info.approval, locale: locale)
                     KitKeyValueRow(
-                        FeatureMlsGroupsStrings.text("group.settings.approval", locale: locale),
-                        value: FeatureMlsGroupsStrings.text(info.approval ? "group.info.approvalOn" : "group.info.approvalOff", locale: locale),
+                        approvalRow.title,
+                        value: approvalRow.value,
                         icon: "shield"
                     )
                     KitRow(FeatureMlsGroupsStrings.text("group.info.membersEntry", locale: locale), action: onMembers, icon: "users", value: String(info.members), tag: "mls-info-members")

@@ -63,7 +63,7 @@
 	<key>group.info.approvalOff</key>
 	<string>任何持有連結的人都可以加入</string>
 	<key>group.info.approvalOn</key>
-	<string>新成員需要審核</string>
+	<string>開啟</string>
 	<key>group.info.invitesEntry</key>
 	<string>邀請連結</string>
 	<key>group.info.leave</key>
@@ -320,6 +320,8 @@
 	<string>要拒絕 %@ 的申請嗎？</string>
 	<key>group.requests.declining</key>
 	<string>正在拒絕…</string>
+	<key>group.requests.displayWithDevice</key>
+	<string>%1$@ · %2$@</string>
 	<key>group.requests.empty</key>
 	<string>沒有待處理的申請</string>
 	<key>group.requests.entryMore</key>
@@ -336,6 +338,8 @@
 	<string>於 %@ 申請</string>
 	<key>group.requests.retry</key>
 	<string>重試</string>
+	<key>group.requests.siblingDevice</key>
+	<string>你帳戶上的另一台裝置</string>
 	<key>group.requests.title</key>
 	<string>加入申請</string>
 	<key>group.restore.connecting</key>

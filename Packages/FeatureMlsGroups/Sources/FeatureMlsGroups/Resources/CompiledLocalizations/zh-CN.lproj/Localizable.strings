@@ -63,7 +63,7 @@
 	<key>group.info.approvalOff</key>
 	<string>任何持有链接的人都可以加入</string>
 	<key>group.info.approvalOn</key>
-	<string>新成员需要审批</string>
+	<string>开启</string>
 	<key>group.info.invitesEntry</key>
 	<string>邀请链接</string>
 	<key>group.info.leave</key>
@@ -320,6 +320,8 @@
 	<string>拒绝 %@ 的申请？</string>
 	<key>group.requests.declining</key>
 	<string>正在拒绝…</string>
+	<key>group.requests.displayWithDevice</key>
+	<string>%1$@ · %2$@</string>
 	<key>group.requests.empty</key>
 	<string>没有待处理的申请</string>
 	<key>group.requests.entryMore</key>
@@ -336,6 +338,8 @@
 	<string>%@ 申请</string>
 	<key>group.requests.retry</key>
 	<string>重试</string>
+	<key>group.requests.siblingDevice</key>
+	<string>你账户上的另一台设备</string>
 	<key>group.requests.title</key>
 	<string>加入申请</string>
 	<key>group.restore.connecting</key>

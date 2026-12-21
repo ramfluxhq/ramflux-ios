@@ -203,8 +203,16 @@ public enum MlsGroupParsing {
     // MARK: group.members
     public static func member(_ row: JSONValue) -> MlsMemberRow? {
         guard let anchor = text(row["anchor"], limit: 2048) else { return nil }
-        let deviceCount: Int = if case .array(let devices)? = row["devices"] { max(1, devices.count) } else { max(1, count(row["devices"])) }
-        return MlsMemberRow(anchor: anchor, display: clipped(row["display"], limit: maxDisplay), role: MlsRole(raw: row["role"]?.string), aiFlag: row["ai_flag"] == .bool(true), devices: deviceCount, isMe: row["is_me"] == .bool(true))
+        let deviceIDs: [String]
+        let deviceCount: Int
+        if case .array(let devices)? = row["devices"] {
+            deviceIDs = devices.compactMap(\.string).filter { !$0.isEmpty }
+            deviceCount = max(1, devices.count)
+        } else {
+            deviceIDs = []
+            deviceCount = max(1, count(row["devices"]))
+        }
+        return MlsMemberRow(anchor: anchor, display: clipped(row["display"], limit: maxDisplay), role: MlsRole(raw: row["role"]?.string), aiFlag: row["ai_flag"] == .bool(true), devices: deviceCount, deviceIDs: deviceIDs, isMe: row["is_me"] == .bool(true))
     }
     public static func members(_ body: JSONValue) -> MlsMemberPage { MlsMemberPage(rows: array(body["rows"]).compactMap(member), cursor: text(body["cursor"], limit: 512)) }
 
@@ -393,7 +401,10 @@ public enum MlsGroupParsing {
     /// A `group.requests.list` row, or the body of a `pending_join` event.
     public static func joinRequest(_ row: JSONValue?) -> MlsJoinRequest? {
         guard let row, object(row) != nil, let id = text(row["request_id"], limit: 512), let anchor = text(row["anchor"], limit: 2048) else { return nil }
-        return MlsJoinRequest(requestID: id, anchor: anchor, display: clipped(row["display"], limit: maxDisplay), aiFlag: row["ai_flag"] == .bool(true), requestedAt: int(row["requested_at"]) ?? 0, expiresAt: int(row["expires_at"]) ?? 0)
+        let rawDeviceLabel = clipped(row["device_label"] ?? row["device_name"], limit: maxDisplay)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let deviceLabel = rawDeviceLabel?.isEmpty == false ? rawDeviceLabel : nil
+        let deviceID = text(row["device_id"], limit: 512)
+        return MlsJoinRequest(requestID: id, anchor: anchor, display: clipped(row["display"], limit: maxDisplay), deviceLabel: deviceLabel, deviceID: deviceID, aiFlag: row["ai_flag"] == .bool(true), requestedAt: int(row["requested_at"]) ?? 0, expiresAt: int(row["expires_at"]) ?? 0)
     }
     /// `{requests[], cursor?}` (Q2).
     public static func requests(_ body: JSONValue) -> MlsRequestsPage {

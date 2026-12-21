@@ -226,7 +226,7 @@ extension MlsGroupSession {
             if let slot, slot.kind == .approve, slot.target == .request(request.requestID) {
                 if case .pending = slot.phase { rowState = .adding } else { rowState = .approving }
             }
-            let merged = MlsJoinRequest(requestID: request.requestID, anchor: request.anchor, display: request.display, aiFlag: request.aiFlag || ai.contains(request.anchor), requestedAt: request.requestedAt, expiresAt: request.expiresAt)
+            let merged = MlsJoinRequest(requestID: request.requestID, anchor: request.anchor, display: request.display, deviceLabel: request.deviceLabel, deviceID: request.deviceID, aiFlag: request.aiFlag || ai.contains(request.anchor), requestedAt: request.requestedAt, expiresAt: request.expiresAt)
             return MlsRequestRow(request: merged, state: rowState, expired: request.isExpired(now: now))
         }
         snapshot.phase = state.phase; snapshot.more = state.cursor != nil
@@ -291,7 +291,7 @@ extension MlsGroupSession {
             case .removed, .banned: members[group]?.rows.removeAll { $0.anchor == anchor }
             case .roleChanged:
                 if let role = change.role, let at = members[group]?.rows.firstIndex(where: { $0.anchor == anchor }), let row = members[group]?.rows[at] {
-                    members[group]?.rows[at] = MlsMemberRow(anchor: row.anchor, display: row.display, role: role, aiFlag: row.aiFlag, devices: row.devices, isMe: row.isMe)
+                    members[group]?.rows[at] = MlsMemberRow(anchor: row.anchor, display: row.display, role: role, aiFlag: row.aiFlag, devices: row.devices, deviceIDs: row.deviceIDs, isMe: row.isMe)
                 }
             default: break
             }
@@ -608,7 +608,8 @@ extension MlsGroupSession {
     }
     /// Resets a hosted agent's shared group history (`/new` contract, admin/owner/agent-owner only).
     @discardableResult public func resetGroupAgent(_ group: String, agentAnchor: String) async -> String? {
-        await send(group, text: "/new", replyTo: nil, mentions: [agentAnchor])
+        if timelines[group] == nil { await open(group) }
+        return await send(group, text: "/new", replyTo: nil, mentions: [agentAnchor])
     }
     /// Joins or removes a hosted agent from a group (custodian owner-only).
     public func agentGroupJoin(agentID: String, invite: String, operationID: String) async -> Result<Void, MlsGroupError> {

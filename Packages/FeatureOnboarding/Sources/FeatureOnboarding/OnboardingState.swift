@@ -67,6 +67,10 @@ public struct OnboardingState: Equatable, Sendable {
     public var displayID: UUID?
     /// Whether the 24-word recovery phrase is currently unveiled on `.savePhrase` (default veiled on entry).
     public var phraseRevealed = false
+    /// Opaque flag indicating `SecureRecoverySlot` holds the volatile 24-word snapshot (allows returning from `.confirmPhrase` to `.savePhrase` without discarding the ceremony).
+    public var hasPhraseSnapshot = false
+    /// True when pressing Back on `.confirmPhrase` cannot return to the phrase and asks confirmation before discarding the ceremony.
+    public var confirmingDiscardCeremony = false
     /// True after OS confirmed saving the recovery phrase to iCloud Keychain (Route B).
     public var phraseBackedUpInKeychain = false
     public var positions: [Int] = []

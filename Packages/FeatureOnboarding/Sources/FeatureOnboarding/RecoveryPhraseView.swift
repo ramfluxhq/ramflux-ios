@@ -10,14 +10,17 @@ import RFDesign
 public struct RecoveryPhraseView: UIViewRepresentable {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
-    public let display: RecoveryDisplay
-    public init(display: RecoveryDisplay) { self.display = display }
-    public func makeUIView(context: Context) -> RecoveryGlyphView { RecoveryGlyphView(display: display) }
+    public let display: RecoveryDisplay?
+    public let slot: SecureRecoverySlot?
+    public init(display: RecoveryDisplay) { self.display = display; self.slot = nil }
+    public init(slot: SecureRecoverySlot) { self.display = nil; self.slot = slot }
+    public func makeUIView(context: Context) -> RecoveryGlyphView { RecoveryGlyphView(display: display, slot: slot) }
     public func updateUIView(_ view: RecoveryGlyphView, context: Context) {
         let fontName = DesignFonts.face(for: theme.font_mono)
         let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: theme.size_body)
         view.present(
             display: display,
+            slot: slot,
             label: FeatureOnboardingStrings.text("onboarding.phrase.accessibility", locale: locale),
             ink: UIColor(theme.text),
             secondaryInk: UIColor(theme.secondary),
@@ -36,6 +39,7 @@ public struct RecoveryPhraseView: UIViewRepresentable {
     }
     public static func dismantleUIView(_ view: RecoveryGlyphView, coordinator: ()) {
         view.display = nil
+        view.snapshotSlot = nil
         view.accessibilityValue = nil
         view.setNeedsDisplay()
     }

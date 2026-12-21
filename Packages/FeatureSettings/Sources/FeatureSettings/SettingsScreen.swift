@@ -14,6 +14,7 @@ import FeatureCards
 #endif
 import RFDesign
 import RFLocalization
+import RFLocalization
 public struct SettingsScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
@@ -162,7 +163,7 @@ public struct SettingsScreen: View {
             if !state.snapshot.devices.isEmpty {
                 KitSectionCard {
                     ForEach(Array(state.snapshot.devices.enumerated()), id: \.element.id) { index, device in
-                        KitRow(deviceLabel(device), action: { onAction(.open(.device(device.id))) }, icon: "smartphone", tag: "settings-device-\(index)")
+                        KitRow(deviceLabel(device), action: { onAction(.open(.device(device.id))) }, icon: "smartphone", value: deviceSubtitle(device), tag: "settings-device-\(index)")
                     }
                 }
             }
@@ -592,15 +593,17 @@ public struct SettingsScreen: View {
             if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
             KitButton(copy("settings.account.changeCode.cancel"), action: { onAction(.cancelAccountCode) }, kind: .text, enabled: true, tag: "settings-app-lock-code-cancel")
         case .revoke(let device):
+            let label = deviceLabel(device)
+            let summaryArg: RFTextArgument = device.cleanLabel != nil ? .untrusted(label) : .localized(label)
             KitSectionCard {
                 VStack(alignment: .leading, spacing: theme.gap / 2) {
-                    Text(deviceLabel(device)).rfFont(.body, weight: .semibold)
+                    Text(label).rfFont(.body, weight: .semibold)
                     if let origin = device.webOrigin { Text(untrusted: origin).rfFont(.caption).textSelection(.enabled) }
                     Text(copy("settings.devices.revoke.fact")).foregroundStyle(theme.secondary)
                 }
                 .padding(theme.gap)
             }
-            RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.devices.revoke.summary", [.localized(deviceLabel(device))], locale: locale), enabled: !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, destructive: true, confirm: { onAction(.confirmRevoke(device.id)) }, cancel: { onAction(.dismissModal) }).id(device.id)
+            RFHostConfirmationActions(summary: FeatureSettingsStrings.sentence("settings.devices.revoke.summary", [summaryArg], locale: locale), enabled: !state.busy && !state.unknownMutation, cancelEnabled: !state.busy, destructive: true, confirm: { onAction(.confirmRevoke(device.id)) }, cancel: { onAction(.dismissModal) }).id(device.id)
         case .changeCode:
             KitSectionCard {
                 VStack(alignment: .leading, spacing: theme.gap) {
@@ -965,7 +968,22 @@ public struct SettingsScreen: View {
             }
         }
     }
-    private func deviceLabel(_ device: DeviceRecord) -> String { copy(device.isLocal ? "settings.devices.thisDevice" : "settings.devices.otherDevice") }
+    /// Resolves the visible label for a device row: prefers its real private label from `device.list`,
+    /// falling back to "This device" / "Other device" only when unset or blank.
+    public static func deviceLabel(_ device: DeviceRecord, locale: Locale) -> String {
+        if let label = device.cleanLabel {
+            let cleaned = RFUntrustedText.clean(label)
+            if !cleaned.isEmpty { return cleaned }
+        }
+        return FeatureSettingsStrings.text(device.isLocal ? "settings.devices.thisDevice" : "settings.devices.otherDevice", locale: locale)
+    }
+    /// Secondary badge on My Devices rows so a labeled local device still marks itself as "This device".
+    public static func deviceSubtitle(_ device: DeviceRecord, locale: Locale) -> String? {
+        guard device.isLocal, let label = device.cleanLabel, !RFUntrustedText.clean(label).isEmpty else { return nil }
+        return FeatureSettingsStrings.text("settings.devices.thisDevice", locale: locale)
+    }
+    private func deviceLabel(_ device: DeviceRecord) -> String { Self.deviceLabel(device, locale: locale) }
+    private func deviceSubtitle(_ device: DeviceRecord) -> String? { Self.deviceSubtitle(device, locale: locale) }
     /// Copies a value to the pasteboard of this device only (no handoff to other devices).
     @ViewBuilder private func copyButton(_ value: String, tag: String) -> some View {
         #if canImport(UIKit)

@@ -530,6 +530,81 @@ private actor LockedRecoveryFake: OnboardingRepository, NodeRepository {
         await model.settle()
         #expect(dismissed)
     }
+
+    /// MOB-S04 preserves and exposes saved/trusted custom nodes, setDefault updates default flags in state,
+    /// MOB-S19 preserves the selected custom node without resetting to the built-in official node, and
+    /// negative controls reject untrusted/key-changed/disabled/plain-HTTP TOFU saved nodes.
+    @Test func customNodePreservesSavedTrustedNodesAndSelectionAcrossS04AndS19() async {
+        let official = NodeRecord(id: "official", origin: "https://node.ramflux.org", publicKey: "official-key", isDefault: true, enabled: true, isConfirmed: true, pinSource: "builtin")
+        let custom = NodeRecord(id: "custom-node", origin: "https://custom.example.org:8443", publicKey: "custom-key", isDefault: false, enabled: true, isConfirmed: true, pinSource: "tofu")
+        let keyChanged = NodeRecord(id: "changed", origin: "https://changed.example.org", publicKey: "k", isConfirmed: true, pinSource: "tofu", safetyWarnings: ["key_changed"])
+        let unconfirmed = NodeRecord(id: "unconfirmed", origin: "https://pending.example.org", isConfirmed: false)
+        let disabled = NodeRecord(id: "disabled", origin: "https://disabled.example.org", publicKey: "k", enabled: false, isConfirmed: true, pinSource: "operator")
+        let plainHTTP = NodeRecord(id: "http-tofu", origin: "http://plain.example.org", publicKey: "k", isConfirmed: true, pinSource: "tofu")
+
+        let repo = FlowFake()
+        let nodesRepo = ListedNodes(nodes: [official, custom, keyChanged, unconfirmed, disabled, plainHTTP])
+        let model = OnboardingViewModel(repository: repo, nodes: nodesRepo, emit: { _ in })
+
+        model.send(.appeared); await model.settle()
+        #expect(model.state.nodes.count == 6)
+        #expect(model.state.selectedNodeID == official.id)
+
+        // Open MOB-S19 (create), type a name, then tap node card to open MOB-S04: saved nodes stay visible!
+        model.send(.getStarted)
+        model.send(.create)
+        model.send(.nameChanged("Ada"))
+        model.send(.customNode)
+        #expect(model.state.stage == .address)
+        #expect(model.state.nodes.contains(where: { $0.id == custom.id }))
+
+        // Negative controls: selecting keyChanged, unconfirmed, disabled, or plain-HTTP TOFU saved node is refused.
+        for badID in [keyChanged.id, unconfirmed.id, disabled.id, plainHTTP.id] {
+            model.send(.selectSavedNode(badID))
+            #expect(model.state.stage == .address)
+            #expect(model.state.selectedNodeID == official.id)
+        }
+
+        // Selecting the saved custom node switches selection and returns to MOB-S19 preserving typed display name.
+        model.send(.selectSavedNode(custom.id))
+        #expect(model.state.stage == .create)
+        #expect(model.state.selectedNodeID == custom.id)
+        #expect(model.state.name == "Ada")
+
+        // Re-appearing (refreshing node list from SDK) MUST NOT overwrite the selected custom node back to official!
+        model.send(.appeared); await model.settle()
+        #expect(model.state.selectedNodeID == custom.id)
+
+        // Returning to MOB-S04 and pressing Back preserves saved nodes, custom selection, and typed name.
+        model.send(.customNode)
+        #expect(model.state.stage == .address)
+        #expect(model.state.nodes.contains(where: { $0.id == custom.id }))
+        model.send(.backFromCustomNode)
+        #expect(model.state.stage == .create)
+        #expect(model.state.selectedNodeID == custom.id)
+        #expect(model.state.name == "Ada")
+
+        // Cancelling a step (cleanup) preserves saved device nodes and custom node selection instead of forgetting them.
+        model.send(.cancel); await model.settle()
+        #expect(model.state.nodes.contains(where: { $0.id == custom.id }))
+        #expect(model.state.selectedNodeID == custom.id)
+
+        // Adding a brand-new custom node and calling setDefault updates isDefault accurately,
+        // and custom default nodes are NEVER mislabelled as the built-in official node.
+        let freshModel = OnboardingViewModel(repository: repo, nodes: repo, emit: { _ in })
+        freshModel.send(.customNode)
+        freshModel.send(.addressChanged("https://custom-default.example.org:8443"))
+        freshModel.send(.checkAddress)
+        freshModel.send(.inspectOrigin); await freshModel.settle()
+        freshModel.send(.trustNode); await freshModel.settle()
+        #expect(freshModel.state.stage == .saved)
+        #expect(freshModel.state.selectedNodeID == "node")
+        freshModel.send(.setDefault); await freshModel.settle()
+        let savedCustom = freshModel.state.nodes.first(where: { $0.id == "node" })
+        #expect(savedCustom?.isDefault == true)
+        #expect(savedCustom.map { OnboardingScreen.isOfficialNode($0) } == false)
+        #expect(OnboardingScreen.isOfficialNode(official))
+    }
 }
 
 private actor LinkPairingFake: PairingRepository {

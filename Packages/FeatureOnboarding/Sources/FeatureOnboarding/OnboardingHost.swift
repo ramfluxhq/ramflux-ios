@@ -11,7 +11,12 @@ public struct OnboardingHost: View {
     public init(coordinator: OnboardingCoordinator, canDismiss: Bool = false) { self.coordinator = coordinator; self.canDismiss = canDismiss }
     private var securePresentation: AnyView? {
         #if os(iOS)
-        if let id = coordinator.viewModel.state.displayID, let display = coordinator.secureSlot.presentation(for: id) { return AnyView(RecoveryPhraseView(display: display)) }
+        if let id = coordinator.viewModel.state.displayID, let display = coordinator.secureSlot.presentation(for: id) {
+            return AnyView(RecoveryPhraseView(display: display))
+        }
+        if coordinator.viewModel.state.stage == .savePhrase, coordinator.viewModel.state.hasPhraseSnapshot, coordinator.secureSlot.hasVolatileSnapshot {
+            return AnyView(RecoveryPhraseView(slot: coordinator.secureSlot))
+        }
         #endif
         return nil
     }

@@ -63,7 +63,7 @@
 	<key>group.info.approvalOff</key>
 	<string>リンクを知っている人は誰でも参加可能</string>
 	<key>group.info.approvalOn</key>
-	<string>新しいメンバーに承認が必要</string>
+	<string>オン</string>
 	<key>group.info.invitesEntry</key>
 	<string>招待リンク</string>
 	<key>group.info.leave</key>
@@ -320,6 +320,8 @@
 	<string>%@ さんのリクエストを拒否しますか？</string>
 	<key>group.requests.declining</key>
 	<string>拒否中…</string>
+	<key>group.requests.displayWithDevice</key>
+	<string>%1$@ · %2$@</string>
 	<key>group.requests.empty</key>
 	<string>保留中のリクエストはありません</string>
 	<key>group.requests.entryMore</key>
@@ -336,6 +338,8 @@
 	<string>%@ にリクエスト</string>
 	<key>group.requests.retry</key>
 	<string>再試行</string>
+	<key>group.requests.siblingDevice</key>
+	<string>あなたのアカウントの別のデバイス</string>
 	<key>group.requests.title</key>
 	<string>参加リクエスト</string>
 	<key>group.restore.connecting</key>

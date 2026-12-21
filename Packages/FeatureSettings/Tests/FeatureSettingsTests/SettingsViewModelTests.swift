@@ -256,4 +256,26 @@ private actor SettingsFake: SettingsRepository {
         }
         vm.send(.disappeared)
     }
+
+    @Test func myDevicesShowsRealDeviceLabelAndFallsBackCleanlyWhenUnlabeled() {
+        let en = Locale(identifier: "en")
+        let desktop = DeviceRecord(id: "dev-desk", isLocal: false, capabilities: [], label: "Workstation", platform: "macos")
+        let localLabeled = DeviceRecord(id: "dev-ios", isLocal: true, capabilities: [], label: "Alice Phone", platform: "ios")
+        let remoteUnlabeled = DeviceRecord(id: "dev-other", isLocal: false, capabilities: [], label: nil)
+        let remoteBlank = DeviceRecord(id: "dev-blank", isLocal: false, capabilities: [], label: "  \n ")
+        let localUnlabeled = DeviceRecord(id: "dev-local", isLocal: true, capabilities: [], label: nil)
+        let remoteBidi = DeviceRecord(id: "dev-bidi", isLocal: false, capabilities: [], label: "Work\u{202E}station")
+
+        #expect(SettingsScreen.deviceLabel(desktop, locale: en) == "Workstation")
+        #expect(SettingsScreen.deviceSubtitle(desktop, locale: en) == nil)
+        #expect(SettingsScreen.deviceLabel(localLabeled, locale: en) == "Alice Phone")
+        #expect(SettingsScreen.deviceSubtitle(localLabeled, locale: en) == "This device")
+
+        // Negative controls: unlabeled or whitespace-only devices fall back cleanly; bidi control chars are stripped.
+        #expect(SettingsScreen.deviceLabel(remoteUnlabeled, locale: en) == "Other device")
+        #expect(SettingsScreen.deviceLabel(remoteBlank, locale: en) == "Other device")
+        #expect(SettingsScreen.deviceLabel(localUnlabeled, locale: en) == "This device")
+        #expect(SettingsScreen.deviceSubtitle(localUnlabeled, locale: en) == nil)
+        #expect(!SettingsScreen.deviceLabel(remoteBidi, locale: en).contains("\u{202E}"))
+    }
 }

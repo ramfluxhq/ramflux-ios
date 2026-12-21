@@ -154,6 +154,14 @@
 	<string>候選詞 %@</string>
 	<key>onboarding.confirmPhrase.chipsInstructions</key>
 	<string>請按序號依序點選對應的恢復短語詞以驗證備份。</string>
+	<key>onboarding.confirmPhrase.discardBody</key>
+	<string>返回將捨棄此恢復短語並結束帳戶設定。</string>
+	<key>onboarding.confirmPhrase.discardConfirm</key>
+	<string>放棄設定</string>
+	<key>onboarding.confirmPhrase.discardKeep</key>
+	<string>繼續驗證</string>
+	<key>onboarding.confirmPhrase.discardTitle</key>
+	<string>取消帳戶設定？</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>接下來，請依序輸入復原詞組中以下位置的詞語：</string>
 	<key>onboarding.confirmPhrase.mismatch</key>
@@ -248,6 +256,8 @@
 	<string>復原詞組會在這支手機上產生，且只會顯示一次。請先準備好紙和筆。</string>
 	<key>onboarding.node.choose</key>
 	<string>選擇節點</string>
+	<key>onboarding.node.defaultBadge</key>
+	<string>預設</string>
 	<key>onboarding.node.httpsRequired</key>
 	<string>請使用 https 位址。</string>
 	<key>onboarding.node.noneConfirmed</key>
@@ -256,6 +266,8 @@
 	<string>其他節點</string>
 	<key>onboarding.node.saved.message</key>
 	<string>此節點已儲存在此裝置上。</string>
+	<key>onboarding.node.savedSection</key>
+	<string>已儲存的節點</string>
 	<key>onboarding.node.useAsDefault</key>
 	<string>設為預設節點</string>
 	<key>onboarding.phrase.accessibility</key>

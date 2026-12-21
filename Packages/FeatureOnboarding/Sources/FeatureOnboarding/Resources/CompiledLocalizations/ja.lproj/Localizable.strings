@@ -154,6 +154,14 @@
 	<string>候補ワード %@</string>
 	<key>onboarding.confirmPhrase.chipsInstructions</key>
 	<string>バックアップを確認するため、各番号に一致する単語を選択してください。</string>
+	<key>onboarding.confirmPhrase.discardBody</key>
+	<string>戻るとこのリカバリーフレーズが破棄され、アカウント設定が終了します。</string>
+	<key>onboarding.confirmPhrase.discardConfirm</key>
+	<string>設定を破棄</string>
+	<key>onboarding.confirmPhrase.discardKeep</key>
+	<string>確認を続ける</string>
+	<key>onboarding.confirmPhrase.discardTitle</key>
+	<string>アカウント設定をキャンセルしますか？</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>次に、これらの位置の単語を順番に入力してください:</string>
 	<key>onboarding.confirmPhrase.mismatch</key>
@@ -248,6 +256,8 @@
 	<string>復旧フレーズはこのスマートフォンで作成され、一度だけ表示されます。ペンと紙を用意してください。</string>
 	<key>onboarding.node.choose</key>
 	<string>ノードを選択</string>
+	<key>onboarding.node.defaultBadge</key>
+	<string>デフォルト</string>
 	<key>onboarding.node.httpsRequired</key>
 	<string>https のアドレスを使用してください。</string>
 	<key>onboarding.node.noneConfirmed</key>
@@ -256,6 +266,8 @@
 	<string>別のノード</string>
 	<key>onboarding.node.saved.message</key>
 	<string>このノードはこのデバイスに保存されました。</string>
+	<key>onboarding.node.savedSection</key>
+	<string>保存済みのノード</string>
 	<key>onboarding.node.useAsDefault</key>
 	<string>デフォルトのノードとして使用</string>
 	<key>onboarding.phrase.accessibility</key>

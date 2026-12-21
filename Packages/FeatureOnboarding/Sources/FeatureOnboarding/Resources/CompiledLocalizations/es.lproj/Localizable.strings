@@ -154,6 +154,14 @@
 	<string>Opción de palabra %@</string>
 	<key>onboarding.confirmPhrase.chipsInstructions</key>
 	<string>Selecciona las palabras que corresponden a cada posición para verificar tu copia.</string>
+	<key>onboarding.confirmPhrase.discardBody</key>
+	<string>Si vuelves atrás, se descartará esta frase de recuperación y terminará la configuración de la cuenta.</string>
+	<key>onboarding.confirmPhrase.discardConfirm</key>
+	<string>Descartar configuración</string>
+	<key>onboarding.confirmPhrase.discardKeep</key>
+	<string>Seguir verificando</string>
+	<key>onboarding.confirmPhrase.discardTitle</key>
+	<string>¿Cancelar la configuración de la cuenta?</string>
 	<key>onboarding.confirmPhrase.instructions</key>
 	<string>Ahora introduce las palabras de estas posiciones, en orden:</string>
 	<key>onboarding.confirmPhrase.mismatch</key>
@@ -248,6 +256,8 @@
 	<string>La frase de recuperación se crea en este teléfono y solo se muestra una vez. Ten a mano papel y bolígrafo.</string>
 	<key>onboarding.node.choose</key>
 	<string>Elegir un nodo</string>
+	<key>onboarding.node.defaultBadge</key>
+	<string>Predeterminado</string>
 	<key>onboarding.node.httpsRequired</key>
 	<string>Usa una dirección https.</string>
 	<key>onboarding.node.noneConfirmed</key>
@@ -256,6 +266,8 @@
 	<string>Otro nodo</string>
 	<key>onboarding.node.saved.message</key>
 	<string>Este nodo se ha guardado en este dispositivo.</string>
+	<key>onboarding.node.savedSection</key>
+	<string>Nodos guardados</string>
 	<key>onboarding.node.useAsDefault</key>
 	<string>Usar como nodo predeterminado</string>
 	<key>onboarding.phrase.accessibility</key>

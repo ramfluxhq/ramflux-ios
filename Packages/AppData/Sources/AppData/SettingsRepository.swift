@@ -254,7 +254,17 @@ public struct NativeSettingsRepository: SettingsRepository {
                 guard let local = row["is_local"]?.bool else { throw AppFailure.invalidData }
                 let primary = row["is_primary"]?.bool ?? false
                 let capabilities = try ProxyGateway.rows(row, "capability_scope").map { value -> String in guard let value = value.string else { throw AppFailure.invalidData }; return value }
-                return DeviceRecord(id: try ProxyGateway.text(row, "device_id"), isLocal: local, capabilities: capabilities, isPrimary: primary)
+                let rawLabel = row["label"]?.string ?? row["device_label"]?.string ?? row["device_name"]?.string
+                let label = rawLabel?.trimmingCharacters(in: .whitespacesAndNewlines)
+                let platform = row["platform"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines)
+                return DeviceRecord(
+                    id: try ProxyGateway.text(row, "device_id"),
+                    isLocal: local,
+                    capabilities: capabilities,
+                    isPrimary: primary,
+                    label: label?.isEmpty == false ? label : nil,
+                    platform: platform?.isEmpty == false ? platform : nil
+                )
             }
             guard Set(devices.map(\.id)).count == devices.count else { throw AppFailure.invalidData }
             let localDeviceIsPrimary = status["local_device_is_primary"]?.bool ?? devices.first(where: \.isLocal)?.isPrimary ?? false
