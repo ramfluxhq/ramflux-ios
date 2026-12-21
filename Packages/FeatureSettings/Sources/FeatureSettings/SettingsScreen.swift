@@ -14,7 +14,6 @@ import FeatureCards
 #endif
 import RFDesign
 import RFLocalization
-import RFLocalization
 public struct SettingsScreen: View {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
