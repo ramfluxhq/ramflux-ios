@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Repin Core SDK contract and card fixtures to `85704d3f318e` (`85704d3f318eb1bc1ff3c1a61286833bc588e29a`, 321 policy-classified / 314 bridge-callable operations; zero ABI/method changes, fast-forwarded for expired sibling isolation and own-copy target pruning, stale key-package filtering, group log replay on join approval, and cached-authority own-copy material request deduplication).
+
 - Repin Core SDK contract and card fixtures to `c90730c1e0c5` (`c90730c1e0c5a4785391bde438051b7233c30eb0`, 321 policy-classified / 314 bridge-callable operations; zero ABI/method changes, fast-forwarded for orphaned self-group recovery, terminal agent plan settlement, approved group join commits, reserved agent name rejection, and persisted plan `issued_at` skew bounds).
 
 - Repin Core SDK contract and card fixtures to `e0abb0c35b75` (`e0abb0c35b7585bbd8410624840d0b7c8f5d0936`, 321 policy-classified / 314 bridge-callable operations; zero ABI/method changes, fast-forwarded for same-node contact pin self-healing, Born-PQ username cap alignment, foreign contact home pin sync, DM and reconnect latency improvements, and multidevice agent inbox/pairing actor fixes), and remove duplicate `import RFLocalization` in `FeatureSettings/SettingsScreen.swift`.
