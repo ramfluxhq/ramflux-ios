@@ -184,10 +184,21 @@ import RamfluxCore
             state.confirmingNetworkingRecovery = false
             if state.snapshot.needsNetworkingRecovery, let account = state.snapshot.accountID { emit(.recoverNetworking(account)) }
         case .requestRevoke(let id):
-            guard !state.busy, !state.unknownMutation, let device = state.snapshot.devices.first(where: { $0.id == id && !$0.isLocal }) else { return }; state.pendingRevoke = device
+            guard !state.busy, !state.unknownMutation,
+                  let device = state.snapshot.devices.first(where: { $0.id == id }),
+                  state.canRevoke(device) else { return }
+            state.failure = nil
+            state.pendingRevoke = device
         case .confirmRevoke(let id):
-            guard account != nil, let device = state.pendingRevoke, device.id == id else { return }
-            dispatch(PendingSettingsMutation(change: .revoke(device), operationID: UUID().uuidString))
+            guard account != nil,
+                  let device = state.pendingRevoke,
+                  device.id == id,
+                  let current = state.snapshot.devices.first(where: { $0.id == id }),
+                  state.canRevoke(current) else {
+                if state.pendingRevoke?.id == id { state.pendingRevoke = nil }
+                return
+            }
+            dispatch(PendingSettingsMutation(change: .revoke(current), operationID: UUID().uuidString))
         case .cancelRevoke: if !state.busy { state.pendingRevoke = nil }
         case .lock:
             // "Lock now" exists only while the app lock is on and usable; the core refuses it otherwise (`app_lock_disabled`).
@@ -607,9 +618,23 @@ import RamfluxCore
             self.state.busy = false; self.state.pendingMutation = pending; self.state.unknownMutation = pending != nil
             switch result {
             case .success:
+                self.state.failure = nil
                 self.state.pendingRevoke = nil; self.state.confirmingSignOut = false; self.state.confirmingRemoval = false; self.state.removalAcknowledged = false
-                if attempt.change == .removeLocal { self.emit(.removed(removedName)) }
-                else if [.lock, .signOut].contains(attempt.change) { self.emit(.locked) } else { self.refresh() }
+                switch attempt.change {
+                case .removeLocal:
+                    self.emit(.removed(removedName))
+                case .lock, .signOut:
+                    self.emit(.locked)
+                case .revoke(let device):
+                    let leavingRoute = self.state.route == .device(device.id) || self.state.route == .deviceDetails(device.id)
+                    if leavingRoute {
+                        self.observer?.cancel(); self.observer = nil; self.state.attended = false; self.pendingRefresh = false
+                    }
+                    self.emit(.deviceRevoked(device.id))
+                    if !leavingRoute { self.refresh() }
+                case .retention, .setDefault, .requestPolicy:
+                    self.refresh()
+                }
             case .failure(let failure): self.state.failure = failure; self.state.unknownMutation = pending != nil || failure == .outcomeUnknown || failure == .offline
             }
         }
@@ -645,7 +670,17 @@ import RamfluxCore
             guard !Task.isCancelled, let self, self.readID == current else { return }
             self.state.loading = false; self.state.refreshing = false; self.state.hasLoaded = true
             self.state.appearance = appearance; self.state.pendingMutation = pending; self.state.unknownMutation = pending != nil
-            switch snapshot { case .success(let value): self.state.snapshot = value; self.state.retentionSeconds = value.retentionSeconds ?? self.state.retentionSeconds
+            switch snapshot {
+            case .success(let value):
+                self.state.snapshot = value
+                self.state.retentionSeconds = value.retentionSeconds ?? self.state.retentionSeconds
+                if let pendingRevoke = self.state.pendingRevoke {
+                    if let current = value.devices.first(where: { $0.id == pendingRevoke.id }), self.state.canRevoke(current) {
+                        self.state.pendingRevoke = current
+                    } else {
+                        self.state.pendingRevoke = nil
+                    }
+                }
             case .failure(let failure): self.state.failure = failure; if failure == .locked { self.state.snapshot = SettingsSnapshot() } }
 
             if self.pendingRefresh { self.pendingRefresh = false; self.refresh() }

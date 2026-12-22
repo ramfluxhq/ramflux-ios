@@ -168,6 +168,12 @@ import Push
         accountLocked(); rootOnboardingPath = []; shell.path = []; shell.send(.retry)
         landAfterRemoval()
     }
+    /// A peer device was revoked from Settings (`device.revoke`): return to `.devices` and refresh its list.
+    private func deviceRevokedFromSettings(_ deviceID: String) {
+        if shell.popRevokedDevice(deviceID) {
+            settingsPages[.devices]?.send(SettingsAction.refresh)
+        }
+    }
     /// Hangs up any active CallKit call cleanly BEFORE `account.delete` or `device.unlink_self` starts,
     /// without touching push routes, media caches, or biometric Keychain entries prior to SDK `Ok`.
     private func prepareForDestructiveAccountAction() {
@@ -607,6 +613,7 @@ import Push
             case .removed(let name): self?.accountRemovedFromSettings(name)
             case .deleted(let name): self?.accountDeletedFromSettings(name)
             case .unlinked(let name): self?.accountUnlinkedFromSettings(name)
+            case .deviceRevoked(let deviceID): self?.deviceRevokedFromSettings(deviceID)
             case .openSystemSettings: if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
         }

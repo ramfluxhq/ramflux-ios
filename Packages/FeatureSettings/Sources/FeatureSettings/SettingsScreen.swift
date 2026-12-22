@@ -184,7 +184,7 @@ public struct SettingsScreen: View {
                     KitTipBar(copy("settings.devices.webOriginWarning"), icon: "triangle-alert", tag: "settings-device-web-origin-warning")
                 }
                 group(copy("settings.details.section"), [KitRow(copy("settings.details.title"), action: { onAction(.open(.deviceDetails(device.id))) }, icon: "info", tag: "settings-device-details")])
-                if !device.isLocal { KitButton(FeatureSettingsStrings.text("settings.devices.revoke", locale: locale), action: { onAction(.requestRevoke(device.id)) }, kind: .destructive, enabled: !state.busy && !state.unknownMutation, tag: "settings-device-revoke") }
+                if state.canRevoke(device) { KitButton(FeatureSettingsStrings.text("settings.devices.revoke", locale: locale), action: { onAction(.requestRevoke(device.id)) }, kind: .destructive, enabled: !state.busy && !state.unknownMutation, tag: "settings-device-revoke") }
             } else {
                 VStack(spacing: theme.gap) {
                     KitStatusHero(icon: "smartphone")

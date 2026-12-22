@@ -288,7 +288,7 @@ public struct NativeSettingsRepository: SettingsRepository {
                 guard let account else { return .failure(.invalidInput) }
                 switch change {
                 case .revoke(let device):
-                    guard !device.isLocal else { return .failure(.invalidInput) }
+                    guard !device.isLocal, !device.isPrimary else { return .failure(.invalidInput) }
                     _ = try await gateway.call(.deviceRevoke, account: account, body: .object(["device_id": .string(device.id)]), operationID: operationID)
                 case .retention(let seconds):
                     guard (3600...604800).contains(seconds) else { return .failure(.invalidInput) }

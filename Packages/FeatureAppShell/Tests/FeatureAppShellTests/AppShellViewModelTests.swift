@@ -143,4 +143,44 @@ private actor SessionFake: SessionRepository {
         #expect(!model.state.privacyShield)
         model.send(.disappeared); await model.settle()
     }
+    @Test func popRevokedDeviceUnwindsDetailRoutesToDevicesAndLeavesUnrelatedPathsIntact() {
+        let coordinator = AppShellCoordinator(repository: SessionFake())
+
+        // Standard Settings -> Devices -> Device
+        coordinator.path = [.settings, .devices, .device("peer-1")]
+        #expect(coordinator.popRevokedDevice("peer-1"))
+        #expect(coordinator.path == [.settings, .devices])
+
+        // Nested Settings -> Devices -> Device -> Device details
+        coordinator.path = [.settings, .devices, .device("peer-1"), .deviceDetails("peer-1")]
+        #expect(coordinator.popRevokedDevice("peer-1"))
+        #expect(coordinator.path == [.settings, .devices])
+
+        // Direct Devices -> Device (without Settings root)
+        coordinator.path = [.devices, .device("peer-1")]
+        #expect(coordinator.popRevokedDevice("peer-1"))
+        #expect(coordinator.path == [.devices])
+
+        // Deep-linked device route without `.devices` underneath lands on `.devices`
+        coordinator.path = [.settings, .device("peer-1")]
+        #expect(coordinator.popRevokedDevice("peer-1"))
+        #expect(coordinator.path == [.settings, .devices])
+
+        coordinator.path = [.device("peer-1")]
+        #expect(coordinator.popRevokedDevice("peer-1"))
+        #expect(coordinator.path == [.devices])
+
+        // Negative controls: unrelated device ID or route is never mutated
+        coordinator.path = [.settings, .devices, .device("peer-2")]
+        #expect(!coordinator.popRevokedDevice("peer-1"))
+        #expect(coordinator.path == [.settings, .devices, .device("peer-2")])
+
+        coordinator.path = [.settings, .account]
+        #expect(!coordinator.popRevokedDevice("peer-1"))
+        #expect(coordinator.path == [.settings, .account])
+
+        coordinator.path = []
+        #expect(!coordinator.popRevokedDevice("peer-1"))
+        #expect(coordinator.path.isEmpty)
+    }
 }

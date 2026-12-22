@@ -102,5 +102,13 @@ public struct SettingsState: Equatable, Sendable {
     public var exportingDiagnostics = false
     /// Temporary JSON file URL exported by sanitized diagnostics; non-nil presents the Share Sheet.
     public var diagnosticExportURL: URL?
+    /// True when the local device in `snapshot.devices` is the roster primary device.
+    public var localIsPrimary: Bool {
+        snapshot.devices.contains(where: { $0.isLocal && $0.isPrimary })
+    }
+    /// Core allows only the primary device to revoke non-local, non-primary peer devices.
+    public func canRevoke(_ device: DeviceRecord) -> Bool {
+        localIsPrimary && !device.isLocal && !device.isPrimary
+    }
     public init(route: AppRoute = .settings) { self.route = route }
 }

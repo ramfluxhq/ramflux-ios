@@ -21,6 +21,23 @@ import AppData
         sheet = nil
         path = []
     }
+    /// Pops `.device(deviceID)` and `.deviceDetails(deviceID)` back to `.devices` after a successful
+    /// revocation, leaving unrelated routes untouched.
+    @discardableResult
+    public func popRevokedDevice(_ deviceID: String) -> Bool {
+        guard let targetIndex = path.firstIndex(where: { route in
+            route == .device(deviceID) || route == .deviceDetails(deviceID)
+        }) else { return false }
+        if let devicesIndex = path[..<targetIndex].lastIndex(of: .devices) {
+            path.removeSubrange((devicesIndex + 1)...)
+        } else {
+            path.removeSubrange(targetIndex...)
+            if path.last != .devices {
+                path.append(.devices)
+            }
+        }
+        return true
+    }
     private func handle(_ event: AppShellEvent) {
         switch event {
         case .navigate(let route):

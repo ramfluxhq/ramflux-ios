@@ -10,8 +10,12 @@ import RamfluxCore
         let transport = ProxyTransport { _ in .object([:]) }, client = RamfluxClient(transport: ProxyTransport { _ in .object([:]) })
         let repository = NativeSettingsRepository(client: RamfluxClient(transport: transport), nodes: UnavailableNodeRepository(), updates: NativeUpdateSource(client: client))
         guard case .failure(.invalidInput) = await repository.revoke(account: "a", device: DeviceRecord(id: "local", isLocal: true, capabilities: []), operationID: "key") else { Issue.record("Local device revoke was not refused"); return }
+        guard case .failure(.invalidInput) = await repository.revoke(account: "a", device: DeviceRecord(id: "primary", isLocal: false, capabilities: [], isPrimary: true), operationID: "key-primary") else { Issue.record("Primary device revoke was not refused"); return }
         guard case .failure(.invalidInput) = await repository.retention(account: "a", seconds: 1, operationID: "key") else { Issue.record("Invalid retention was not refused"); return }
         #expect(transport.calls.withLock { $0.isEmpty })
+        guard case .success = await repository.revoke(account: "a", device: DeviceRecord(id: "secondary-peer", isLocal: false, capabilities: [], isPrimary: false), operationID: "key-peer") else { Issue.record("Secondary peer revoke was refused"); return }
+        #expect(transport.calls.withLock { $0.last?.method } == "device.revoke")
+        #expect(transport.calls.withLock { $0.last?.body["device_id"] } == .string("secondary-peer"))
         _ = await repository.setRequestPolicy(account: "a", autoAccept: false, operationID: "manual")
         #expect(transport.calls.withLock { $0.last?.body["contact_requests"] } == .string("manual"))
         _ = await repository.setRequestPolicy(account: "a", autoAccept: true, operationID: "auto")

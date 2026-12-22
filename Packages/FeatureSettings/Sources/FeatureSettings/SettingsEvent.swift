@@ -17,4 +17,6 @@ public enum SettingsEvent: Equatable, Sendable { case navigate(AppRoute), locked
     case deleted(String)
     /// This secondary mobile device was unlinked (`device.unlink_self`); the name was read before the call, for the notice.
     case unlinked(String)
+    /// A peer device was revoked (`device.revoke`); pop any open detail route for this device back to `.devices`.
+    case deviceRevoked(String)
 }

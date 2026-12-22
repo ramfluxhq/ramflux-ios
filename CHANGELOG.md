@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Enforce primary-device revocation guards and pop back to My Devices after device revocation (`AppData`, `FeatureSettings`, `FeatureAppShell`, `App`, `AppDataTests`, `FeatureSettingsTests`, `FeatureAppShellTests`, `AppTests`):
+  - Added `SettingsState.localIsPrimary` and `SettingsState.canRevoke(_:)` requiring the local device to be the roster primary and the target device to be neither local nor primary (`localIsPrimary && !device.isLocal && !device.isPrimary`), gating both the destructive `Revoke` button in `SettingsScreen` and `.requestRevoke` / `.confirmRevoke` in `SettingsViewModel`, with matching `!device.isLocal && !device.isPrimary` defense-in-depth in `NativeSettingsRepository.mutate` and stale `pendingRevoke` cleanup on snapshot refresh.
+  - Added `SettingsEvent.deviceRevoked(String)` and `AppShellCoordinator.popRevokedDevice(_:)` wired in `AppComposition` so a successful `device.revoke` dismisses the confirmation sheet, pops `.device(id)` and `.deviceDetails(id)` cleanly back to `.devices` without flashing `"settings.devices.missing"`, and refreshes the `.devices` list while failed revocations remain on the detail screen showing the error.
+  - Added positive and negative-control regression tests in `SettingsRepositoryTests`, `SettingsViewModelTests`, `AppShellViewModelTests`, and `SettingsNavigationObservationTests`.
+
 - Remove MLS group daily posting, commit, and first-day quota UI while keeping wire parsing resilient (`AppData`, `FeatureChat`, `FeatureMlsGroups`, `AppDataTests`, `FeatureChatTests`, `FeatureMlsGroupsTests`):
   - Removed the post-quota line (`mls-quota-line`) above the group chat composer (`ChatScreen`, `MlsChatState`, `MlsGroupChatModel`), the commit-quota line (`mls-info-quota-commit`) from `MlsGroupInfoScreen`, `MlsQuotaRule`, `MlsChatText.postQuota`, and `MlsChatText.commitQuota`, leaving privacy-delay ETA and Group Info privacy rows intact.
   - Replaced legacy daily-limit and first-day rate-limit strings in `FeatureChat` (`group.send.rateLimited`, `group.send.rateLimited.noReset`, `group.error.rateLimited`) with neutral temporary-busy wording across all 6 shipped beta locales (`en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, `es`), removed unused `group.quota.*` and `group.send.rateLimited.firstDay` entries, and regenerated `CompiledLocalizations/*.lproj/`.

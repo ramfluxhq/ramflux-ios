@@ -101,4 +101,86 @@ private actor StaticSession: SessionRepository {
         let full = composition.settings(account: "acc-1", route: .backup)
         XCTAssertFalse(full.backup.state.restoreOnly)
     }
+
+    func testDeviceRevocationPopsBackToDevicesListAndRefreshesWhileFailureStaysOnDetail() async {
+        let localPrimary = DeviceRecord(id: "dev-local", isLocal: true, capabilities: [], isPrimary: true, label: "Primary Phone")
+        let peer = DeviceRecord(id: "dev-peer", isLocal: false, capabilities: [], isPrimary: false, label: "Desktop")
+        let settingsRepo = RevokeCompositionSettingsFake(devices: [localPrimary, peer])
+        let composition = AppComposition(
+            repositories: AppRepositories(
+                session: StaticSession(Self.ready),
+                nodes: UnavailableNodeRepository(),
+                onboarding: UnavailableOnboardingRepository(),
+                settings: settingsRepo,
+                delivery: UnavailableDeliveryRepository()
+            ),
+            installsSystemHooks: false
+        )
+        composition.shell.send(.appeared)
+        await composition.shell.viewModel.settle()
+        composition.sessionChanged(composition.shell.viewModel.state.session)
+
+        composition.shell.path = [.settings, .devices, .device(peer.id)]
+        let devicesPage = composition.settings(account: "acc-1", route: .devices)
+        let detailPage = composition.settings(account: "acc-1", route: .device(peer.id))
+        composition.settingsDidAppear(route: .device(peer.id))
+        devicesPage.send(SettingsAction.appeared); await devicesPage.viewModel.settle()
+        detailPage.send(SettingsAction.appeared); await detailPage.viewModel.settle()
+
+        // Negative control: failed revocation stays on `.device(peer.id)` and surfaces the failure.
+        await settingsRepo.setRevokeFailure(.offline)
+        detailPage.send(SettingsAction.requestRevoke(peer.id))
+        detailPage.send(SettingsAction.confirmRevoke(peer.id))
+        await detailPage.viewModel.settle()
+        XCTAssertEqual(composition.shell.path, [.settings, .devices, .device(peer.id)])
+        XCTAssertEqual(detailPage.viewModel.state.failure, .offline)
+
+        // Reset error state and verify successful revocation pops back to `.devices` and refreshes `.devices`.
+        await settingsRepo.setRevokeFailure(nil)
+        detailPage.send(SettingsAction.dismissModal)
+        detailPage.send(SettingsAction.refresh); await detailPage.viewModel.settle()
+        detailPage.send(SettingsAction.requestRevoke(peer.id))
+        detailPage.send(SettingsAction.confirmRevoke(peer.id))
+        await detailPage.viewModel.settle()
+        await devicesPage.viewModel.settle()
+
+        XCTAssertEqual(composition.shell.path, [.settings, .devices])
+        XCTAssertEqual(devicesPage.viewModel.state.snapshot.devices.map(\.id), [localPrimary.id])
+
+        composition.settingsDidDisappear(route: .device(peer.id), coordinator: detailPage)
+        composition.shell.send(.disappeared)
+        await composition.shell.viewModel.settle()
+    }
+}
+
+private actor RevokeCompositionSettingsFake: SettingsRepository {
+    private var devices: [DeviceRecord]
+    private var revokeFailure: AppFailure?
+    init(devices: [DeviceRecord]) { self.devices = devices }
+    func setRevokeFailure(_ failure: AppFailure?) { revokeFailure = failure }
+    func pending(account: String?) -> PendingSettingsMutation? { nil }
+    func mutate(account: String?, change: SettingsMutation, operationID: String) async -> RepositoryResult<Void> {
+        switch change {
+        case .revoke(let device):
+            guard let account else { return .failure(.invalidInput) }
+            return revoke(account: account, device: device, operationID: operationID)
+        default:
+            return .failure(.unsupported)
+        }
+    }
+    func snapshot(account: String?) -> RepositoryResult<SettingsSnapshot> {
+        let localPrimary = devices.contains(where: { $0.isLocal && $0.isPrimary })
+        return .success(SettingsSnapshot(accountID: account, devices: devices, localDeviceIsPrimary: localPrimary))
+    }
+    func revoke(account: String, device: DeviceRecord, operationID: String) -> RepositoryResult<Void> {
+        if let revokeFailure { return .failure(revokeFailure) }
+        devices.removeAll { $0.id == device.id }
+        return .success(())
+    }
+    func lock(account: String) -> RepositoryResult<Void> { .failure(.unsupported) }
+    func retention(account: String, seconds: Int64, operationID: String) -> RepositoryResult<Void> { .failure(.unsupported) }
+    func setRequestPolicy(account: String, autoAccept: Bool, operationID: String) -> RepositoryResult<Void> { .failure(.unsupported) }
+    func changeCode(account: String, credentials: SensitiveSubmission, operationID: String) -> RepositoryResult<Void> { credentials.erase(); return .failure(.unsupported) }
+    func observe(account: String) -> RepositoryObservation { RepositoryObservation(stream: AsyncStream { $0.finish() }) }
+    nonisolated func unavailable(_ capability: SettingsUnavailable) -> AppFailure { .unsupported }
 }

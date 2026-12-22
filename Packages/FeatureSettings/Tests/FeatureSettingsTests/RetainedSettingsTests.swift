@@ -12,7 +12,12 @@ private actor RetainedSettingsFake: SettingsRepository {
     func pending(account: String?) async -> PendingSettingsMutation? { guard let entry = await journal.snapshot(scope: account ?? "device"), entry.unresolved else { return nil }; return PendingSettingsMutation(change: entry.arguments, operationID: entry.operationID) }
     func mutate(account: String?, change: SettingsMutation, operationID: String) async -> RepositoryResult<Void> { await journal.run(scope: account ?? "device", arguments: change, operationID: operationID) { await self.perform(change, operationID) } }
     func perform(_ change: SettingsMutation, _ key: String) async -> RepositoryResult<Void> { attempts.append(PendingSettingsMutation(change: change, operationID: key)); await gate.wait(); return .failure(.outcomeUnknown) }
-    func snapshot(account: String?) -> RepositoryResult<SettingsSnapshot> { .success(SettingsSnapshot(accountID: account, devices: [DeviceRecord(id: "peer", isLocal: false, capabilities: [])])) }
+    func snapshot(account: String?) -> RepositoryResult<SettingsSnapshot> {
+        .success(SettingsSnapshot(accountID: account, devices: [
+            DeviceRecord(id: "local", isLocal: true, capabilities: [], isPrimary: true),
+            DeviceRecord(id: "peer", isLocal: false, capabilities: []),
+        ], localDeviceIsPrimary: true))
+    }
     func revoke(account: String, device: DeviceRecord, operationID: String) async -> RepositoryResult<Void> { await mutate(account: account, change: .revoke(device), operationID: operationID) }
     func lock(account: String) -> RepositoryResult<Void> { .failure(.unsupported) }
     func retention(account: String, seconds: Int64, operationID: String) -> RepositoryResult<Void> { .failure(.unsupported) }

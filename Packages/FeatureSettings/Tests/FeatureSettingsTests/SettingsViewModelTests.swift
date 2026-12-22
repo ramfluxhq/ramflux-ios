@@ -7,19 +7,43 @@ import AppData
 
 private actor SettingsFake: SettingsRepository {
     private(set) var revoked: [String] = []
+    private(set) var snapshotCalls = 0
+    private var devices: [DeviceRecord]
+    private var revokeFailure: AppFailure?
+    private var pendingMutationValue: PendingSettingsMutation?
     let unknown: Bool
     let allowSignOut: Bool
-    init(unknown: Bool = false, allowSignOut: Bool = false) { self.unknown = unknown; self.allowSignOut = allowSignOut }
+    init(unknown: Bool = false, allowSignOut: Bool = false, devices: [DeviceRecord] = [], revokeFailure: AppFailure? = nil, pendingMutation: PendingSettingsMutation? = nil) {
+        self.unknown = unknown
+        self.allowSignOut = allowSignOut
+        self.devices = devices
+        self.revokeFailure = revokeFailure
+        self.pendingMutationValue = pendingMutation
+    }
+    func setRevokeFailure(_ failure: AppFailure?) { revokeFailure = failure }
+    func setDevices(_ devices: [DeviceRecord]) { self.devices = devices }
+    func pending(account: String?) -> PendingSettingsMutation? { pendingMutationValue }
     func mutate(account: String?, change: SettingsMutation, operationID: String) async -> RepositoryResult<Void> {
         switch change {
         case .signOut where allowSignOut: return .success(())
-        case .revoke(let device): guard let account else { return .failure(.invalidInput) }; return await revoke(account: account, device: device, operationID: operationID)
-        case .lock: guard let account else { return .failure(.invalidInput) }; return await lock(account: account)
+        case .revoke(let device): guard let account else { return .failure(.invalidInput) }; return revoke(account: account, device: device, operationID: operationID)
+        case .lock: guard let account else { return .failure(.invalidInput) }; return lock(account: account)
         default: return .failure(.unsupported)
         }
     }
-    func snapshot(account: String?) -> RepositoryResult<SettingsSnapshot> { .success(SettingsSnapshot(accountID: account)) }
-    func revoke(account: String, device: DeviceRecord, operationID: String) -> RepositoryResult<Void> { revoked.append(device.id); return unknown ? .failure(.outcomeUnknown) : .success(()) }
+    func snapshot(account: String?) -> RepositoryResult<SettingsSnapshot> {
+        snapshotCalls += 1
+        let localPrimary = devices.contains(where: { $0.isLocal && $0.isPrimary })
+        return .success(SettingsSnapshot(accountID: account, devices: devices, localDeviceIsPrimary: localPrimary))
+    }
+    func revoke(account: String, device: DeviceRecord, operationID: String) -> RepositoryResult<Void> {
+        revoked.append(device.id)
+        if let revokeFailure { return .failure(revokeFailure) }
+        if unknown { return .failure(.outcomeUnknown) }
+        pendingMutationValue = nil
+        devices.removeAll { $0.id == device.id }
+        return .success(())
+    }
     private(set) var locks = 0
     private(set) var alwaysRelay = false
     private(set) var failAlwaysRelaySet = false
@@ -53,7 +77,10 @@ private actor SettingsFake: SettingsRepository {
     }
     @Test func revocationRequiresSelectedNonlocalDeviceAndExactConfirmation() async {
         let fake = SettingsFake(); var state = SettingsState()
-        state.snapshot = SettingsSnapshot(devices: [DeviceRecord(id: "local", isLocal: true, capabilities: []), DeviceRecord(id: "peer", isLocal: false, capabilities: [])])
+        state.snapshot = SettingsSnapshot(devices: [
+            DeviceRecord(id: "local", isLocal: true, capabilities: [], isPrimary: true),
+            DeviceRecord(id: "peer", isLocal: false, capabilities: []),
+        ], localDeviceIsPrimary: true)
         let vm = model(fake, state: state)
         vm.send(.requestRevoke("local")); #expect(vm.state.pendingRevoke == nil)
         vm.send(.confirmRevoke("peer")); await vm.settle(); #expect(await fake.revoked.isEmpty)
@@ -138,7 +165,10 @@ private actor SettingsFake: SettingsRepository {
     }
     @Test func unknownMutationSurvivesConcealmentAndPreventsAnotherRevocation() async {
         let fake = SettingsFake(unknown: true); var state = SettingsState()
-        state.snapshot = SettingsSnapshot(devices: [DeviceRecord(id: "peer", isLocal: false, capabilities: [])])
+        state.snapshot = SettingsSnapshot(devices: [
+            DeviceRecord(id: "local", isLocal: true, capabilities: [], isPrimary: true),
+            DeviceRecord(id: "peer", isLocal: false, capabilities: []),
+        ], localDeviceIsPrimary: true)
         let vm = model(fake, state: state)
         vm.send(.requestRevoke("peer")); vm.send(.confirmRevoke("peer")); await vm.settle()
         #expect(vm.state.unknownMutation); vm.send(.confirmRevoke("peer")); await vm.settle()
@@ -277,5 +307,203 @@ private actor SettingsFake: SettingsRepository {
         #expect(SettingsScreen.deviceLabel(localUnlabeled, locale: en) == "This device")
         #expect(SettingsScreen.deviceSubtitle(localUnlabeled, locale: en) == nil)
         #expect(!SettingsScreen.deviceLabel(remoteBidi, locale: en).contains("\u{202E}"))
+    }
+
+    @Test func primaryLocalDeviceRevokesOnlyNonPrimaryPeers() async {
+        let localPrimary = DeviceRecord(id: "local-primary", isLocal: true, capabilities: [], isPrimary: true, label: "Primary Phone")
+        let otherPrimary = DeviceRecord(id: "other-primary", isLocal: false, capabilities: [], isPrimary: true, label: "Unexpected Primary")
+        let secondaryPeer = DeviceRecord(id: "peer-secondary", isLocal: false, capabilities: [], isPrimary: false, label: "Desktop")
+        let fake = SettingsFake(devices: [localPrimary, otherPrimary, secondaryPeer])
+        var state = SettingsState(route: .device(secondaryPeer.id))
+        state.snapshot = SettingsSnapshot(accountID: "account", devices: [localPrimary, otherPrimary, secondaryPeer], localDeviceIsPrimary: true)
+
+        #expect(state.localIsPrimary)
+        #expect(!state.canRevoke(localPrimary))
+        #expect(!state.canRevoke(otherPrimary))
+        #expect(state.canRevoke(secondaryPeer))
+
+        var events: [SettingsEvent] = []
+        let vm = SettingsViewModel(
+            repository: fake,
+            nodes: UnavailableNodeRepository(),
+            preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+            account: "account",
+            state: state,
+            emit: { events.append($0) }
+        )
+
+        // Local and primary devices cannot be requested or confirmed for revocation.
+        vm.send(.requestRevoke(localPrimary.id))
+        #expect(vm.state.pendingRevoke == nil)
+        vm.send(.requestRevoke(otherPrimary.id))
+        #expect(vm.state.pendingRevoke == nil)
+
+        // Forged pendingRevoke on a primary device is rejected and cleared on confirm.
+        var forgedState = state
+        forgedState.pendingRevoke = otherPrimary
+        let forgedVM = model(fake, state: forgedState)
+        forgedVM.send(.confirmRevoke(otherPrimary.id)); await forgedVM.settle()
+        #expect(forgedVM.state.pendingRevoke == nil)
+        #expect(await fake.revoked.isEmpty)
+
+        // Secondary peer can be requested and confirmed by the primary local device.
+        vm.send(.requestRevoke(secondaryPeer.id))
+        #expect(vm.state.pendingRevoke == secondaryPeer)
+        vm.send(.confirmRevoke(secondaryPeer.id))
+        await vm.settle()
+        #expect(await fake.revoked == [secondaryPeer.id])
+        #expect(vm.state.pendingRevoke == nil)
+        #expect(vm.state.failure == nil)
+        #expect(events == [.deviceRevoked(secondaryPeer.id)])
+        vm.send(.disappeared)
+    }
+
+    @Test func secondaryLocalDeviceCannotRevokeAnyDevice() async {
+        let localSecondary = DeviceRecord(id: "local-sec", isLocal: true, capabilities: [], isPrimary: false, label: "iPad")
+        let primaryPeer = DeviceRecord(id: "peer-primary", isLocal: false, capabilities: [], isPrimary: true, label: "Primary Phone")
+        let secondaryPeer = DeviceRecord(id: "peer-sec", isLocal: false, capabilities: [], isPrimary: false, label: "Desktop")
+        let devices = [localSecondary, primaryPeer, secondaryPeer]
+        let fake = SettingsFake(devices: devices)
+        var state = SettingsState(route: .device(secondaryPeer.id))
+        state.snapshot = SettingsSnapshot(accountID: "account", devices: devices, localDeviceIsPrimary: false)
+
+        #expect(!state.localIsPrimary)
+        #expect(!state.canRevoke(localSecondary))
+        #expect(!state.canRevoke(primaryPeer))
+        #expect(!state.canRevoke(secondaryPeer))
+
+        var events: [SettingsEvent] = []
+        let vm = SettingsViewModel(
+            repository: fake,
+            nodes: UnavailableNodeRepository(),
+            preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+            account: "account",
+            state: state,
+            emit: { events.append($0) }
+        )
+
+        for target in devices {
+            vm.send(.requestRevoke(target.id))
+            #expect(vm.state.pendingRevoke == nil)
+            vm.send(.confirmRevoke(target.id))
+            await vm.settle()
+        }
+
+        // Negative control: even with a pre-populated pendingRevoke, confirmRevoke refuses on a secondary device.
+        for target in [primaryPeer, secondaryPeer] {
+            var forged = state
+            forged.pendingRevoke = target
+            let forgedVM = SettingsViewModel(
+                repository: fake,
+                nodes: UnavailableNodeRepository(),
+                preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+                account: "account",
+                state: forged,
+                emit: { events.append($0) }
+            )
+            forgedVM.send(.confirmRevoke(target.id))
+            await forgedVM.settle()
+            #expect(forgedVM.state.pendingRevoke == nil)
+            forgedVM.send(.disappeared)
+        }
+
+        #expect(await fake.revoked.isEmpty)
+        #expect(events.isEmpty)
+        vm.send(.disappeared)
+    }
+
+    @Test func revokeNavigationEventFiresOnSuccessAndStaysPutOnFailure() async {
+        let localPrimary = DeviceRecord(id: "local", isLocal: true, capabilities: [], isPrimary: true)
+        let peer = DeviceRecord(id: "peer", isLocal: false, capabilities: [], isPrimary: false)
+        let devices = [localPrimary, peer]
+
+        // 1. Failure on `.device(peer.id)` stays on the screen, displays error, and never emits `.deviceRevoked`.
+        let failingFake = SettingsFake(devices: devices, revokeFailure: .offline)
+        var failState = SettingsState(route: .device(peer.id))
+        failState.snapshot = SettingsSnapshot(accountID: "account", devices: devices, localDeviceIsPrimary: true)
+        var failEvents: [SettingsEvent] = []
+        let failVM = SettingsViewModel(
+            repository: failingFake,
+            nodes: UnavailableNodeRepository(),
+            preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+            account: "account",
+            state: failState,
+            emit: { failEvents.append($0) }
+        )
+        failVM.send(.requestRevoke(peer.id))
+        failVM.send(.confirmRevoke(peer.id))
+        await failVM.settle()
+        #expect(failVM.state.failure == .offline)
+        #expect(failEvents.isEmpty)
+        failVM.send(.disappeared)
+
+        // 2. Success on `.device(peer.id)` emits `.deviceRevoked(peer.id)` and avoids refreshing the popping detail route.
+        let okFake = SettingsFake(devices: devices)
+        var okState = SettingsState(route: .device(peer.id))
+        okState.snapshot = SettingsSnapshot(accountID: "account", devices: devices, localDeviceIsPrimary: true)
+        var okEvents: [SettingsEvent] = []
+        let okVM = SettingsViewModel(
+            repository: okFake,
+            nodes: UnavailableNodeRepository(),
+            preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+            account: "account",
+            state: okState,
+            emit: { okEvents.append($0) }
+        )
+        okVM.send(.requestRevoke(peer.id))
+        okVM.send(.confirmRevoke(peer.id))
+        await okVM.settle()
+        #expect(okEvents == [.deviceRevoked(peer.id)])
+        #expect(okVM.state.pendingRevoke == nil)
+        #expect(okVM.state.failure == nil)
+        #expect(await okFake.snapshotCalls == 0, "Popping device detail view should not flash missing-device state via refresh")
+        okVM.send(.disappeared)
+
+        // 3. Reconciling a pending revoke on `.deviceDetails(peer.id)` also emits `.deviceRevoked(peer.id)` without flashing missing state.
+        let pending = PendingSettingsMutation(change: .revoke(peer), operationID: "op-reconcile-details")
+        let detailsFake = SettingsFake(devices: devices, pendingMutation: pending)
+        var detailsState = SettingsState(route: .deviceDetails(peer.id))
+        detailsState.snapshot = SettingsSnapshot(accountID: "account", devices: devices, localDeviceIsPrimary: true)
+        detailsState.pendingMutation = pending
+        detailsState.unknownMutation = true
+        var detailsEvents: [SettingsEvent] = []
+        let detailsVM = SettingsViewModel(
+            repository: detailsFake,
+            nodes: UnavailableNodeRepository(),
+            preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+            account: "account",
+            state: detailsState,
+            emit: { detailsEvents.append($0) }
+        )
+        detailsVM.send(.reconcileOriginal(pending.operationID))
+        await detailsVM.settle()
+        #expect(detailsEvents == [.deviceRevoked(peer.id)])
+        #expect(detailsVM.state.pendingMutation == nil)
+        #expect(!detailsVM.state.unknownMutation)
+        #expect(await detailsFake.snapshotCalls == 0)
+        detailsVM.send(.disappeared)
+
+        // 4. Reconciling a pending revoke from `.devices` refreshes the staying `.devices` screen.
+        let stayPending = PendingSettingsMutation(change: .revoke(peer), operationID: "op-reconcile-list")
+        let stayFake = SettingsFake(devices: devices, pendingMutation: stayPending)
+        var stayState = SettingsState(route: .devices)
+        stayState.snapshot = SettingsSnapshot(accountID: "account", devices: devices, localDeviceIsPrimary: true)
+        stayState.pendingMutation = stayPending
+        stayState.unknownMutation = true
+        var stayEvents: [SettingsEvent] = []
+        let stayVM = SettingsViewModel(
+            repository: stayFake,
+            nodes: UnavailableNodeRepository(),
+            preferences: NativePreferencesRepository(suite: "settings-tests-" + UUID().uuidString),
+            account: "account",
+            state: stayState,
+            emit: { stayEvents.append($0) }
+        )
+        stayVM.send(.reconcileOriginal(stayPending.operationID))
+        await stayVM.settle()
+        #expect(stayEvents == [.deviceRevoked(peer.id)])
+        #expect(await stayFake.snapshotCalls == 1)
+        #expect(stayVM.state.snapshot.devices.map(\.id) == [localPrimary.id])
+        stayVM.send(.disappeared)
     }
 }

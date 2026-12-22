@@ -7,7 +7,7 @@ import RFDesign
 public enum SettingsPreviews {
     public static var states: [SettingsState] { [AppRoute.settings, .account, .devices, .device("web"), .nodes, .node("node"), .appearance, .privacy, .permissions, .about].map { route in
         var state = SettingsState(route: route)
-        state.snapshot = SettingsSnapshot(accountID: "preview-account", devices: [DeviceRecord(id: "phone", isLocal: true, capabilities: ["Messages"]), DeviceRecord(id: "web", isLocal: false, capabilities: ["Messages"], webOrigin: "https://example.org")], nodes: [NodeRecord(id: "node", origin: "https://example.org", publicKey: "preview-key", isDefault: true)], retentionSeconds: 604800, requestPolicy: "manual")
+        state.snapshot = SettingsSnapshot(accountID: "preview-account", devices: [DeviceRecord(id: "phone", isLocal: true, capabilities: ["Messages"], isPrimary: true), DeviceRecord(id: "web", isLocal: false, capabilities: ["Messages"], webOrigin: "https://example.org")], nodes: [NodeRecord(id: "node", origin: "https://example.org", publicKey: "preview-key", isDefault: true)], retentionSeconds: 604800, requestPolicy: "manual", localDeviceIsPrimary: true)
         return state
     } }
 }
