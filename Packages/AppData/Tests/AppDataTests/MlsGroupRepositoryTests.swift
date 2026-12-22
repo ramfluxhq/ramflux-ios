@@ -466,4 +466,104 @@ import RamfluxCore
         #expect(await repo.prepareGroupUpload(account: "acc-lock", groupID: "g1", fileName: "a.jpg", mime: "image/jpeg", data: Data([1]), operationID: "op-3") == .success("prep-after-unlock"))
         #expect(transport.calls.withLock { $0.map(\.method) } == ["attachment.enable", "attachment.enable", "attachment.enable", "attachment.prepare.begin"])
     }
+
+    @Test func sendAttachmentUsesDistinctBusOperationIDsAcrossPrepareAndGroupSend() async throws {
+        let seenBusOps = Mutex<[String: String]>([:])
+        let prepCounter = Mutex(0)
+        let seqCounter = Mutex<Int64>(0)
+        let (repo, transport, _, _) = makeRepo { request in
+            // Mirror Core's C ABI operation journal invariant: reusing the same bus operation_id across
+            // different methods fails with OperationReconciliationRequired / invalid_argument.
+            if let opID = request.operationID?.rawValue {
+                let conflict: String? = seenBusOps.withLock { seen in
+                    if let existing = seen[opID], existing != request.method { return existing }
+                    seen[opID] = request.method
+                    return nil
+                }
+                if conflict != nil {
+                    throw CoreFailure(code: 1, effect: .refused, reasonCode: "invalid_argument")
+                }
+            }
+            switch request.method {
+            case "attachment.enable":
+                return .object(["source": .string("node")])
+            case "attachment.prepare.begin":
+                let n = prepCounter.withLock { v in v += 1; return v }
+                return .object(["prepare_id": .string("prep-\(n)"), "generation": .number(1), "state": .string("accepting")])
+            case "attachment.prepare.chunk":
+                return .object(["accepted_through": .number(16)])
+            case "attachment.prepare.finish":
+                return .object(["state": .string("staged")])
+            case "group.send":
+                let seq = seqCounter.withLock { v in v += 1; return v }
+                return .object(["post_id": .string("post-\(seq)"), "state": .string("sent"), "log_seq": .number(Double(seq))])
+            case "group.history":
+                return .object(["posts": .array([]), "floor_log_seq": .number(0), "last_log_seq": .number(1), "more": .bool(false)])
+            case "group.info":
+                return .object(["group_id": .string("g1"), "name": .string("Team"), "my_role": .string("owner")])
+            default:
+                Issue.record("unexpected \(request.method)")
+                return .object([:])
+            }
+        }
+
+        let session = MlsGroupSession(account: "acc-op", repository: repo)
+        await session.admit()
+
+        // Positive control 1: single-item sendAttachment must never collide attachment.prepare.begin with group.send.
+        let payload = Data("single-photo-bytes".utf8)
+        let singleOutcome = await session.sendAttachment("g1", fileName: "photo.jpg", mime: "image/jpeg", data: payload, caption: "one")
+        guard case .success(let receipt) = singleOutcome else {
+            Issue.record("single-item sendAttachment failed: \(singleOutcome)")
+            return
+        }
+        #expect(receipt.postID == "post-1")
+
+        let callsAfterSingle = transport.calls.withLock { $0 }
+        let singleMethods = callsAfterSingle.filter { $0.method.hasPrefix("attachment.prepare.") || $0.method == "group.send" }
+        #expect(singleMethods.map(\.method) == [
+            "attachment.prepare.begin", "attachment.prepare.chunk", "attachment.prepare.finish", "group.send"
+        ])
+        let beginReq = try #require(singleMethods.first { $0.method == "attachment.prepare.begin" })
+        let chunkReq = try #require(singleMethods.first { $0.method == "attachment.prepare.chunk" })
+        let finishReq = try #require(singleMethods.first { $0.method == "attachment.prepare.finish" })
+        let sendReq = try #require(singleMethods.first { $0.method == "group.send" })
+
+        let sendOp = try #require(sendReq.operationID?.rawValue)
+        let bodyOp = try #require(beginReq.body["operation_id"]?.string)
+        #expect(bodyOp == "\(sendOp)-a0")
+        #expect(beginReq.operationID?.rawValue == "\(bodyOp):b")
+        #expect(chunkReq.operationID?.rawValue == "\(bodyOp):c0")
+        #expect(finishReq.operationID?.rawValue == "\(bodyOp):f")
+        #expect(beginReq.operationID?.rawValue != sendOp)
+
+        let singleBusOps = singleMethods.compactMap { $0.operationID?.rawValue }
+        #expect(singleBusOps.count == 4)
+        #expect(Set(singleBusOps).count == singleBusOps.count, "duplicate bus operationID in single-item group media send")
+
+        // Positive control 2: multi-item sendAttachments keeps every item and group.send bus operationID distinct.
+        let multiOutcome = await session.sendAttachments("g1", items: [
+            MlsUploadItem(fileName: "a.pdf", mime: "application/pdf", data: Data("%PDF-a".utf8)),
+            MlsUploadItem(fileName: "b.pdf", mime: "application/pdf", data: Data("%PDF-b".utf8)),
+        ], caption: "two")
+        guard case .success = multiOutcome else {
+            Issue.record("multi-item sendAttachments failed: \(multiOutcome)")
+            return
+        }
+        let allOpIDs = transport.calls.withLock { $0 }.compactMap { $0.operationID?.rawValue }
+        #expect(Set(allOpIDs).count == allOpIDs.count, "every bus operationID across single and multi-item sends must be unique")
+
+        // Negative control: verify the mock itself rejects a reused bus operation_id across different methods.
+        let collided = await repo.send(
+            account: "acc-op",
+            groupID: "g1",
+            text: "collide",
+            prepares: [],
+            cardJSON: nil,
+            replyTo: nil,
+            mentions: [],
+            operationID: beginReq.operationID?.rawValue
+        )
+        #expect(collided == .failure(.generic("invalid_argument")))
+    }
 }

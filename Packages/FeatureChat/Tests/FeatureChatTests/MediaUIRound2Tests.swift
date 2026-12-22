@@ -190,4 +190,82 @@ struct MediaUIRound2Tests {
         }
         #expect(unboundedLeakedLeft > 0, "negative control expected unbounded aspect-fill ZStack to overflow leading padding")
     }
+
+    @Test func quickLookSheetRendersThemedHeaderWithDoneButtonAndSanitizesTitle() throws {
+        // Preferred attachment name overrides hashed/UUID temp filenames, falls back to lastPathComponent, and strips bidi overrides.
+        let hashedURL = URL(fileURLWithPath: "/tmp/9f86d081884c7d65-0")
+        let pdfURL = URL(fileURLWithPath: "/tmp/Quarterly report.pdf")
+        #expect(QuickLookSheet.displayTitle(for: hashedURL, preferred: "Quarterly report.pdf") == "Quarterly report.pdf")
+        #expect(QuickLookSheet.displayTitle(for: pdfURL, preferred: nil) == "Quarterly report.pdf")
+        #expect(QuickLookSheet.displayTitle(for: pdfURL, preferred: "   ") == "Quarterly report.pdf")
+        let sanitized = QuickLookSheet.displayTitle(for: pdfURL, preferred: "re\u{202E}fdp.exe")
+        #expect(!sanitized.contains("\u{202E}"))
+        #expect(sanitized == "refdp.exe")
+
+        // Close/Done header button copy exists across all 6 shipped beta locales.
+        for code in ["en", "zh-CN", "zh-Hant", "ja", "ko", "es"] {
+            let localized = FeatureChatStrings.text("chat.details.close", locale: Locale(identifier: code))
+            #expect(!localized.isEmpty && localized != "chat.details.close", "missing chat.details.close for \(code)")
+        }
+
+        // Render QuickLookSheet in both light and dark themes and verify themed background + visible top header.
+        let cs = CGColorSpaceCreateDeviceRGB()
+        func render(_ theme: RFTheme) throws -> ([UInt8], Int, Int) {
+            let sheet = QuickLookSheet(file: pdfURL, title: "Quarterly report.pdf", onClose: {})
+                .frame(width: 393, height: 320)
+                .environment(\.rfTheme, theme)
+                .environment(\.locale, Self.en)
+            let renderer = ImageRenderer(content: sheet)
+            renderer.scale = 1
+            renderer.isOpaque = true
+            let cg = try #require(renderer.cgImage)
+            var rgba = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
+            guard let ctx = CGContext(
+                data: &rgba,
+                width: cg.width,
+                height: cg.height,
+                bitsPerComponent: 8,
+                bytesPerRow: cg.width * 4,
+                space: cs,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else {
+                Issue.record("failed to allocate readback CGContext")
+                return ([], 0, 0)
+            }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            return (rgba, cg.width, cg.height)
+        }
+
+        for (name, theme, expectDarkBody) in [("light", RFDesign.light, false), ("dark", RFDesign.dark, true)] {
+            let (rgba, width, height) = try render(theme)
+            #expect(width == 393 && height == 320)
+
+            // Sample body pixel below the 60 pt header bar to prove RFPage/theme.bg fills the sheet.
+            let bodyOffset = (200 * width + 196) * 4
+            let bgR = rgba[bodyOffset], bgG = rgba[bodyOffset + 1], bgB = rgba[bodyOffset + 2]
+            if expectDarkBody {
+                // Negative control against stark white flash in dark mode.
+                #expect(bgR < 60 && bgG < 60 && bgB < 60, "expected dark theme.bg in QuickLookSheet body, got (\(bgR),\(bgG),\(bgB))")
+            } else {
+                #expect(bgR > 220 && bgG > 220 && bgB > 220, "expected light theme.bg in QuickLookSheet body, got (\(bgR),\(bgG),\(bgB))")
+            }
+
+            // Positive control: the top KitPageHeader strip (0..<60) renders visible title and trailing Done action pixels.
+            var leadingInk = 0
+            var trailingInk = 0
+            let headerHeight = Int(KitMetrics.header)
+            for y in 0..<headerHeight {
+                for x in 0..<width {
+                    let o = (y * width + x) * 4
+                    let diff = abs(Int(rgba[o]) - Int(bgR)) + abs(Int(rgba[o + 1]) - Int(bgG)) + abs(Int(rgba[o + 2]) - Int(bgB))
+                    if diff > 45 {
+                        if x < width / 2 { leadingInk += 1 }
+                        if x > (width * 2) / 3 { trailingInk += 1 }
+                    }
+                }
+            }
+            #expect(leadingInk > 40, "expected visible document title in \(name) QuickLookSheet header")
+            #expect(trailingInk > 20, "expected visible trailing Done button in \(name) QuickLookSheet header")
+        }
+    }
 }

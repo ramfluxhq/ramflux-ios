@@ -257,4 +257,41 @@ struct MlsAttachmentTests {
         #expect(repo.sentReactions[0].token == "🔥")
         #expect(repo.sentReactions[0].remove == false)
     }
+
+    @Test @MainActor func mlsPdfPreviewOpensAsFileAndOnlyClosePreviewDismissesIt() async throws {
+        let repo = StubMlsAttachmentRepository(groupID: "grp-pdf", name: "Docs")
+        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let model = MlsGroupChatModel(session: session, groupID: "grp-pdf", title: "Docs", openInfo: {})
+        model.send(.appeared)
+        defer { model.send(.disappeared) }
+        await waitUntil { !model.state.loading }
+
+        let pdfPayload = Data("%PDF-1.4\n%%EOF\n".utf8)
+        let sourceURL = FileManager.default.temporaryDirectory.appendingPathComponent("mls-pdf-\(UUID().uuidString).pdf")
+        try pdfPayload.write(to: sourceURL)
+
+        model.send(.attachPicked([PickedMedia(url: sourceURL, kind: .file, name: "design-spec.pdf")]))
+        await waitUntil { model.state.mediaDraft != nil }
+        model.send(.sendMediaDraft)
+        await waitUntil { !model.state.sending && !model.state.messages.isEmpty }
+
+        let att = try #require(model.state.messages.first?.attachments.first)
+        model.send(.mediaTapped(att.id))
+        await waitUntil { model.state.preview != nil }
+
+        let preview = try #require(model.state.preview)
+        #expect(preview.attachmentID == att.id)
+        #expect(preview.kind == .file)
+        #expect(preview.isFullScreen == false)
+
+        // Negative control: unrelated actions keep the PDF preview open.
+        model.send(.draftChanged("reading"))
+        model.send(.closeActions)
+        #expect(model.state.preview == preview)
+
+        // Positive control: closePreview dismisses the PDF preview sheet state.
+        model.send(.closePreview)
+        #expect(model.state.preview == nil)
+        #expect(model.state.photoSaved == nil)
+    }
 }

@@ -555,7 +555,7 @@ extension MlsGroupSession {
         var prepareIDs: [String] = []
         prepareIDs.reserveCapacity(min(items.count, 16))
         for (index, item) in items.prefix(16).enumerated() {
-            let itemOp = items.count == 1 ? opID : "\(opID)-a\(index)"
+            let itemOp = "\(opID)-a\(index)"
             let prepared = await repository.prepareGroupUpload(
                 account: account,
                 groupID: group,

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Fix iOS PDF/file Quick Look sheet dismissal chrome and MLS group single-attachment operation ID collision (`AppData`, `FeatureChat`, `RFDesign`, `AppDataTests`, `FeatureChatTests`, `FeatureMlsGroupsTests`):
+  - Wrapped `QuickLookPreview` inside a dedicated `QuickLookSheet` (`RFPage` + `.presentationBackground(theme.bg)`) beneath a persistent `KitPageHeader` (`quicklook-header`, localized `chat.details.close` Done button with `quicklook-header-action` identifier and VoiceOver `.accessibilityAction` support in `KitHit`), clipped `QuickLookPreview` cleanly below the header, matched `QLPreviewController.view.backgroundColor` to `theme.bg`, and reloaded preview items in `updateUIViewController` when the previewed file or display title changes; wired both direct-timeline and gallery file-preview sheets in `ChatMediaSheets` to resolve clean attachment display names.
+  - Namespaced MLS group attachment item operation IDs unconditionally (`"\(opID)-a\(index)"`) in `MlsGroupSession.sendAttachments` and namespaced `.attachmentPrepareBegin`'s bus `operationID` as `op + ":b"` in `NativeMlsGroupRepository.prepareGroupUpload` (while preserving `"operation_id": op` in the JSON body), preventing single-item MLS group media sends from reusing the same bus operation ID across `attachment.prepare.begin` and `group.send`.
+  - Added positive and negative-control regression tests in `MediaUIRound2Tests`, `ChatMediaViewModelTests`, `MlsAttachmentTests`, and `MlsGroupRepositoryTests`.
+
 - Fix MLS group attachment enablement and media draft preview clipping (`AppData`, `FeatureChat`, `AppDataTests`, `FeatureChatTests`):
   - Added per-account thread-safe `attachment.enable` (`{from_node: true}`) caching on `NativeMlsGroupRepository` before `attachment.prepare.begin` and `attachment.import.begin` (covering group file/photo/sticker uploads, group avatar uploads, and group attachment downloads), treating `"duplicate_operation"` (including sealed responses) as enabled while preserving and surfacing all other failures without caching the account.
   - Extended `MlsGroupParsing.error` to decode sealed `CoreFailure` payloads once and map `authority_unavailable`, `stream_closed`, `file_too_large`, `manifest_too_large`, and transport-level failures cleanly without swallowing errors.

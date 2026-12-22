@@ -532,4 +532,36 @@ private func tinyPNG() throws -> URL {
         #expect(await fake.mediaGroups == ["group-9"])
         model.send(.disappeared)
     }
+
+    @Test func pdfPreviewOpensAsFileAndOnlyClosePreviewDismissesIt() async throws {
+        let pdfURL = FileManager.default.temporaryDirectory.appendingPathComponent("dm-preview-\(UUID().uuidString).pdf")
+        try Data("%PDF-1.4\n%%EOF\n".utf8).write(to: pdfURL)
+        defer { try? FileManager.default.removeItem(at: pdfURL) }
+
+        let pdfAttachment = AttachmentRecord(id: "pdf#0", name: "Quarterly report.pdf", mime: "application/pdf", messageID: "pdf", index: 0, size: 16, availableUntil: 4_000_000_000)
+        let message = MessageRecord(id: "pdf", sender: "peer", kind: .text(""), isOwn: false, timestamp: 1, attachments: [pdfAttachment], authorAnchor: "peer-anchor", order: MessageOrder(milliseconds: 1_000))
+        let fake = ChatFake(history: [message])
+        await fake.setStored("pdf#0", pdfURL)
+
+        let model = ChatViewModel(repository: fake, account: "a", conversation: "c", network: { .wifi }, emit: { _ in })
+        model.send(.appeared)
+        try await settleMedia(model, fake) { model.state.media["pdf#0"] == .ready(pdfURL) }
+
+        model.send(.mediaTapped("pdf#0"))
+        #expect(model.state.preview?.attachmentID == "pdf#0")
+        #expect(model.state.preview?.kind == .file)
+        #expect(model.state.preview?.isFullScreen == false)
+
+        // Negative control: unrelated chat actions never dismiss an open PDF preview.
+        model.send(.draftChanged("still reading"))
+        model.send(.closeActions)
+        #expect(model.state.preview?.attachmentID == "pdf#0")
+        #expect(model.state.preview?.kind == .file)
+
+        // Positive control: explicit closePreview clears preview state.
+        model.send(.closePreview)
+        #expect(model.state.preview == nil)
+        #expect(model.state.photoSaved == nil)
+        model.send(.disappeared)
+    }
 }

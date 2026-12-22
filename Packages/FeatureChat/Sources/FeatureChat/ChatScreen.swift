@@ -509,6 +509,19 @@ struct ChatActionsOverlay: View {
 struct ChatMediaSheets: ViewModifier {
     let state: ChatState
     let onAction: (ChatAction) -> Void
+    private func previewTitle(for preview: MediaPreview) -> String? {
+        for message in state.messages {
+            if let item = message.attachments.first(where: { $0.id == preview.attachmentID }), !item.name.isEmpty {
+                return item.name
+            }
+        }
+        if let gallery = state.gallery,
+           let item = gallery.files.first(where: { $0.id == preview.attachmentID }) ?? gallery.media.first(where: { $0.id == preview.attachmentID }),
+           !item.name.isEmpty {
+            return item.name
+        }
+        return nil
+    }
     func body(content: Content) -> some View {
         content
         .sheet(isPresented: Binding(get: { state.attachSheet }, set: { if !$0 { onAction(.closeAttach) } })) {
@@ -518,7 +531,9 @@ struct ChatMediaSheets: ViewModifier {
         }
         .sheet(isPresented: Binding(get: { state.preview?.kind == .file && state.gallery == nil }, set: { if !$0 { onAction(.closePreview) } })) {
             #if os(iOS)
-            if let preview = state.preview { QuickLookPreview(file: preview.file).ignoresSafeArea() }
+            if let preview = state.preview {
+                QuickLookSheet(file: preview.file, title: previewTitle(for: preview), onClose: { onAction(.closePreview) })
+            }
             #endif
         }
         #if os(iOS)
@@ -540,7 +555,9 @@ struct ChatMediaSheets: ViewModifier {
                         if let preview = state.preview { MediaViewer(preview: preview, saved: state.photoSaved, shareFile: state.shareFile, onAction: onAction) }
                     }
                     .sheet(isPresented: Binding(get: { state.preview?.kind == .file }, set: { if !$0 { onAction(.closePreview) } })) {
-                        if let preview = state.preview { QuickLookPreview(file: preview.file).ignoresSafeArea() }
+                        if let preview = state.preview {
+                            QuickLookSheet(file: preview.file, title: previewTitle(for: preview), onClose: { onAction(.closePreview) })
+                        }
                     }
             }
         }

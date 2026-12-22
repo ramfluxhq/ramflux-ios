@@ -453,7 +453,7 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
             try await ensureAttachmentsEnabled(account: account, gateway: gateway)
             let begun = try await gateway.call(.attachmentPrepareBegin, account: account, body: .object([
                 "operation_id": .string(op), "kind": .string("group"), "group_id": .string(groupID), "file_name": .string(fileName), "mime": .string(mime)
-            ]), operationID: op)
+            ]), operationID: op + ":b")
             guard let prepareID = MlsGroupParsing.text(begun["prepare_id"], limit: 512),
                   let generation = MessagePage.unsigned(begun["generation"]) else { return .failure(.generic("invalid_response")) }
             if begun["state"] == .string("accepting") {

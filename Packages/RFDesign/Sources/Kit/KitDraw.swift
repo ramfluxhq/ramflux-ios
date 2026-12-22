@@ -162,6 +162,7 @@ struct KitHit<Content: View>: View {
                 .accessibilityElement()
                 .accessibilityLabel(label)
                 .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAction { if enabled { action() } }
                 .accessibilityIdentifier(hitTag ?? "")
                 // Reported as not enabled to assistive technology while the control is off.
                 .disabled(!enabled)

@@ -520,20 +520,95 @@ struct PickedMovie: Transferable {
     }
 }
 
+/// File/PDF preview sheet wrapping Quick Look beneath a persistent themed header with a Done/Close
+/// button so the user is never trapped by Quick Look's internal scroll view or missing navigation bar.
+struct QuickLookSheet: View {
+    let file: URL
+    let title: String
+    let onClose: () -> Void
+    @Environment(\.locale) private var locale
+    @Environment(\.rfTheme) private var theme
+
+    init(file: URL, title: String? = nil, onClose: @escaping () -> Void) {
+        self.file = file
+        self.title = Self.displayTitle(for: file, preferred: title)
+        self.onClose = onClose
+    }
+
+    static func displayTitle(for file: URL, preferred: String? = nil) -> String {
+        let candidate = preferred?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = (candidate?.isEmpty == false) ? candidate! : file.lastPathComponent
+        return RFUntrustedText.clean(raw)
+    }
+
+    var body: some View {
+        RFPage {
+            VStack(spacing: 0) {
+                KitPageHeader(
+                    title,
+                    actionLabel: FeatureChatStrings.text("chat.details.close", locale: locale),
+                    onAction: onClose,
+                    tag: "quicklook-header"
+                )
+                .zIndex(1)
+                #if os(iOS)
+                QuickLookPreview(file: file, title: title)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .ignoresSafeArea(edges: .bottom)
+                #else
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                #endif
+            }
+        }
+        .presentationBackground(theme.bg)
+    }
+}
+
 #if os(iOS)
+private final class QuickLookPreviewItem: NSObject, QLPreviewItem {
+    let previewItemURL: URL?
+    let previewItemTitle: String?
+    init(url: URL, title: String?) {
+        self.previewItemURL = url
+        self.previewItemTitle = title
+    }
+}
+
 /// Quick Look for a stored file, inside the app.
 struct QuickLookPreview: UIViewControllerRepresentable {
     let file: URL
-    func makeCoordinator() -> Source { Source(file: file) }
+    var title: String? = nil
+    @Environment(\.rfTheme) private var theme
+    func makeCoordinator() -> Source { Source(file: file, title: title) }
     func makeUIViewController(context: Context) -> QLPreviewController {
-        let controller = QLPreviewController(); controller.dataSource = context.coordinator; return controller
+        let controller = QLPreviewController()
+        controller.dataSource = context.coordinator
+        controller.view.backgroundColor = UIColor(theme.bg)
+        controller.view.clipsToBounds = true
+        return controller
     }
-    func updateUIViewController(_ controller: QLPreviewController, context: Context) {}
+    func updateUIViewController(_ controller: QLPreviewController, context: Context) {
+        controller.view.backgroundColor = UIColor(theme.bg)
+        if context.coordinator.file != file || context.coordinator.title != title {
+            context.coordinator.file = file
+            context.coordinator.title = title
+            controller.reloadData()
+            controller.refreshCurrentPreviewItem()
+        }
+    }
     final class Source: NSObject, QLPreviewControllerDataSource {
-        let file: URL
-        init(file: URL) { self.file = file }
+        var file: URL
+        var title: String?
+        init(file: URL, title: String? = nil) {
+            self.file = file
+            self.title = title
+        }
         func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
-        func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> any QLPreviewItem { file as NSURL }
+        func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> any QLPreviewItem {
+            QuickLookPreviewItem(url: file, title: title)
+        }
     }
 }
 
