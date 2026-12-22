@@ -18,6 +18,9 @@ private func progress(_ phase: PairingPhase, transcript: String? = nil, emoji: [
 private actor PairingFake: PairingRepository {
     var statuses: [RepositoryResult<PairingProgress>]
     var beginResults: [RepositoryResult<PairingInvitation>]
+    var confirmResults: [RepositoryResult<PairingProgress>] = []
+    var approveResults: [RepositoryResult<PairingProgress>] = []
+    var cancelResults: [RepositoryResult<PairingProgress>] = []
     var beginDelay: Duration = .zero
     private(set) var invitation: PairingInvitation?
     private(set) var log: [String] = []
@@ -42,14 +45,23 @@ private actor PairingFake: PairingRepository {
     }
     func confirm(account: String, shown: PairingProgress, matches: Bool, operationID: String) -> RepositoryResult<PairingProgress> {
         log.append("confirm:\(matches)")
+        if !confirmResults.isEmpty { return confirmResults.removeFirst() }
         return .success(matches ? progress(.sasPending, transcript: shown.transcriptHash, emoji: shown.emoji) : progress(.cancelled, result: "SasMismatch"))
     }
     func approve(account: String, reviewed: PairingProgress, approved: Bool, operationID: String) -> RepositoryResult<PairingProgress> {
         log.append("approve:\(approved)")
+        if !approveResults.isEmpty { return approveResults.removeFirst() }
         return .success(approved ? progress(.prepared, transcript: "TH", proposal: reviewed.proposalHash) : progress(.rejected, result: "WrongRole"))
     }
-    func cancel(account: String, operation: PairingOperation, operationID: String) -> RepositoryResult<PairingProgress> { log.append("cancel"); return .success(progress(.cancelled, result: "Expired")) }
+    func cancel(account: String, operation: PairingOperation, operationID: String) -> RepositoryResult<PairingProgress> {
+        log.append("cancel")
+        if !cancelResults.isEmpty { return cancelResults.removeFirst() }
+        return .success(progress(.cancelled, result: "Expired"))
+    }
     func setStatuses(_ values: [RepositoryResult<PairingProgress>]) { statuses = values }
+    func setConfirmResults(_ values: [RepositoryResult<PairingProgress>]) { confirmResults = values }
+    func setApproveResults(_ values: [RepositoryResult<PairingProgress>]) { approveResults = values }
+    func statusCount() -> Int { log.filter { $0 == "status" }.count }
 }
 
 private let sampleDesktopQR: String = {
@@ -381,5 +393,214 @@ private let image: CGImage = {
         #expect(model.state.step == .scan)
         #expect(model.state.failure == .nodeKeyMismatch)
         #expect(await fake.receivedRendezvousQRs.count == 4)
+    }
+
+    @Test func approveFailureStaysVisibleAcrossUnchangedPollsAndClearsOnRetry() async {
+        let store = InMemoryPairingOperationStore()
+        let review = progress(.proposalPending, transcript: "TH", proposal: "PH1")
+        let fake = PairingFake(statuses: [.success(review)])
+        let model = PairingViewModel(repository: fake, account: "acc-sticky-approve", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image }, operationStore: store)
+
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { model.state.step == .review(review) }
+
+        // First non-pairing failure (.invalidInput) must survive repeated unchanged status polls with the sheet dismissed.
+        await fake.setApproveResults([.failure(.invalidInput)])
+        model.send(.requestApprove)
+        #expect(model.state.confirmingApproval)
+        model.send(.confirmApprove)
+        await until { !model.state.busy && model.state.failure == .invalidInput }
+        #expect(!model.state.confirmingApproval)
+        #expect(model.state.step == .review(review))
+        #expect(store.load(account: "acc-sticky-approve") == operation)
+
+        let pollsAfterInvalidInput = await fake.statusCount()
+        for _ in 0..<2000 where await fake.statusCount() < pollsAfterInvalidInput + 4 {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(await fake.statusCount() >= pollsAfterInvalidInput + 4)
+        #expect(model.state.failure == .invalidInput)
+        #expect(!model.state.confirmingApproval)
+        #expect(model.state.step == .review(review))
+
+        // Starting a retry clears the previous sticky failure immediately; another non-pairing failure (.typedRefusal)
+        // also survives unchanged polls and an intervening transient offline poll hiccup.
+        await fake.setApproveResults([.failure(.typedRefusal("invalid_argument"))])
+        model.send(.requestApprove)
+        #expect(model.state.failure == nil)
+        #expect(model.state.confirmingApproval)
+        await fake.setStatuses([.success(review), .failure(.offline), .success(review)])
+        model.send(.confirmApprove)
+        await until { !model.state.busy && model.state.failure == .typedRefusal("invalid_argument") }
+        #expect(!model.state.confirmingApproval)
+
+        let pollsAfterRefusal = await fake.statusCount()
+        for _ in 0..<2000 where await fake.statusCount() < pollsAfterRefusal + 4 {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(await fake.statusCount() >= pollsAfterRefusal + 4)
+        #expect(model.state.failure == .typedRefusal("invalid_argument"))
+        #expect(!model.state.confirmingApproval)
+        #expect(model.state.step == .review(review))
+
+        // Retrying and succeeding clears the failure and finishes the ceremony.
+        model.send(.requestApprove)
+        #expect(model.state.failure == nil)
+        await fake.setStatuses([.success(progress(.completed))])
+        model.send(.confirmApprove)
+        await until { if case .finished = model.state.step { true } else { false } }
+        #expect(model.state.failure == nil)
+        #expect(!model.state.confirmingApproval)
+        #expect(store.load(account: "acc-sticky-approve") == nil)
+    }
+
+    @Test func stickyApproveFailureClearsOnProposalChangeExpiryAndDecline() async {
+        let store = InMemoryPairingOperationStore()
+        let review1 = progress(.proposalPending, transcript: "TH", proposal: "PH1")
+        let review2 = progress(.proposalPending, transcript: "TH", proposal: "PH2")
+        let fake = PairingFake(statuses: [.success(review1)])
+        let model = PairingViewModel(repository: fake, account: "acc-clear-advance", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image }, operationStore: store)
+
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { model.state.step == .review(review1) }
+
+        // Fail with .invalidData and confirm stickiness on PH1, then clear when proposalHash changes to PH2.
+        await fake.setApproveResults([.failure(.invalidData)])
+        model.send(.requestApprove)
+        model.send(.confirmApprove)
+        await until { !model.state.busy && model.state.failure == .invalidData }
+        let pollsBeforeChange = await fake.statusCount()
+        for _ in 0..<2000 where await fake.statusCount() < pollsBeforeChange + 3 {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(model.state.failure == .invalidData)
+
+        await fake.setStatuses([.success(review2)])
+        await until { model.state.step == .review(review2) }
+        #expect(model.state.failure == nil)
+
+        // Fail on PH2, then clear when ceremony advances to terminal .finished(.expired).
+        await fake.setApproveResults([.failure(.invalidInput)])
+        model.send(.requestApprove)
+        model.send(.confirmApprove)
+        await until { !model.state.busy && model.state.failure == .invalidInput }
+        let pollsBeforeExpiry = await fake.statusCount()
+        for _ in 0..<2000 where await fake.statusCount() < pollsBeforeExpiry + 2 {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(model.state.failure == .invalidInput)
+
+        await fake.setStatuses([.success(progress(.expired, result: "Expired"))])
+        await until { if case .finished(let end) = model.state.step { end.phase == .expired } else { false } }
+        #expect(model.state.failure == nil)
+        #expect(store.load(account: "acc-clear-advance") == nil)
+
+        // New ceremony: sticky failure also clears immediately when user chooses decline.
+        let declineStore = InMemoryPairingOperationStore()
+        let declineFake = PairingFake(statuses: [.success(review1)])
+        let declineModel = PairingViewModel(repository: declineFake, account: "acc-clear-decline", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image }, operationStore: declineStore)
+        declineModel.send(.scannedQR(sampleDesktopQR))
+        await until { declineModel.state.step == .review(review1) }
+        await declineFake.setApproveResults([.failure(.invalidInput)])
+        declineModel.send(.requestApprove)
+        declineModel.send(.confirmApprove)
+        await until { !declineModel.state.busy && declineModel.state.failure == .invalidInput }
+
+        declineModel.send(.decline)
+        #expect(declineModel.state.failure == nil)
+        await until { if case .finished(let end) = declineModel.state.step { end.phase == .rejected } else { false } }
+        #expect(declineModel.state.failure == nil)
+        #expect(declineStore.load(account: "acc-clear-decline") == nil)
+
+        // New ceremony: sticky failure also clears immediately when user chooses cancel.
+        let cancelStore = InMemoryPairingOperationStore()
+        let cancelFake = PairingFake(statuses: [.success(review1)])
+        let cancelModel = PairingViewModel(repository: cancelFake, account: "acc-clear-cancel", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image }, operationStore: cancelStore)
+        cancelModel.send(.scannedQR(sampleDesktopQR))
+        await until { cancelModel.state.step == .review(review1) }
+        await cancelFake.setApproveResults([.failure(.invalidInput)])
+        cancelModel.send(.requestApprove)
+        cancelModel.send(.confirmApprove)
+        await until { !cancelModel.state.busy && cancelModel.state.failure == .invalidInput }
+
+        cancelModel.send(.cancel)
+        #expect(cancelModel.state.failure == nil)
+        await until { if case .finished(let end) = cancelModel.state.step { end.phase == .cancelled } else { false } }
+        #expect(cancelModel.state.failure == nil)
+        #expect(cancelStore.load(account: "acc-clear-cancel") == nil)
+    }
+
+    @Test func stickyConfirmFailurePersistsOnSameTranscriptAndClearsOnNewTranscript() async {
+        let compare1 = progress(.sasPending, transcript: "TH1", emoji: [1, 2, 3, 4, 5, 6, 7])
+        let compare2 = progress(.sasPending, transcript: "TH2", emoji: [7, 6, 5, 4, 3, 2, 1])
+        let fake = PairingFake(statuses: [.success(compare1)])
+        let model = PairingViewModel(repository: fake, account: "acc-sticky-confirm", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image })
+
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { model.state.step == .compare(compare1) }
+
+        await fake.setConfirmResults([.failure(.invalidData)])
+        model.send(.symbolsMatch(true))
+        await until { !model.state.busy && model.state.failure == .invalidData }
+
+        let polls = await fake.statusCount()
+        for _ in 0..<2000 where await fake.statusCount() < polls + 3 {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(model.state.step == .compare(compare1))
+        #expect(model.state.failure == .invalidData)
+
+        await fake.setStatuses([.success(compare2)])
+        await until { model.state.step == .compare(compare2) }
+        #expect(model.state.failure == nil)
+    }
+
+    @Test func negativeControlsTransientPollOfflineClearsAndTerminalPairingIssuesStop() async {
+        // Control 1: A transient .offline failure from status polling clears on the next successful poll.
+        let store = InMemoryPairingOperationStore()
+        let review = progress(.proposalPending, transcript: "TH", proposal: "PH1")
+        let fake = PairingFake(statuses: [.success(review)])
+        let model = PairingViewModel(repository: fake, account: "acc-neg-controls", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image }, operationStore: store)
+
+        model.send(.scannedQR(sampleDesktopQR))
+        await until { model.state.step == .review(review) }
+
+        await fake.setStatuses([.failure(.offline)])
+        await until { model.state.failure == .offline }
+        #expect(model.state.step == .review(review))
+        #expect(store.load(account: "acc-neg-controls") == operation)
+
+        await fake.setStatuses([.success(review)])
+        await until { model.state.failure == nil }
+        #expect(model.state.step == .review(review))
+        #expect(model.state.failure == nil)
+
+        // Control 2: Terminal .pairing(.expired) from status polling stops the ceremony and clears operationStore,
+        // even when a sticky mutation failure was being shown.
+        await fake.setApproveResults([.failure(.invalidInput)])
+        model.send(.requestApprove)
+        model.send(.confirmApprove)
+        await until { !model.state.busy && model.state.failure == .invalidInput }
+        #expect(store.load(account: "acc-neg-controls") == operation)
+
+        await fake.setStatuses([.failure(.pairing(.expired))])
+        await until { model.state.step == .stopped(.pairing(.expired)) }
+        #expect(model.state.failure == .pairing(.expired))
+        #expect(store.load(account: "acc-neg-controls") == nil)
+
+        // Control 3: Terminal .pairing(.retired) from approve mutation stops the ceremony and clears operationStore.
+        let retiredStore = InMemoryPairingOperationStore()
+        let retiredFake = PairingFake(statuses: [.success(review)])
+        let retiredModel = PairingViewModel(repository: retiredFake, account: "acc-neg-retired", pollInterval: .milliseconds(1), busyRetryDelay: .milliseconds(1), render: { _ in image }, operationStore: retiredStore)
+        retiredModel.send(.scannedQR(sampleDesktopQR))
+        await until { retiredModel.state.step == .review(review) }
+
+        await retiredFake.setApproveResults([.failure(.pairing(.retired))])
+        retiredModel.send(.requestApprove)
+        retiredModel.send(.confirmApprove)
+        await until { retiredModel.state.step == .stopped(.pairing(.retired)) }
+        #expect(retiredModel.state.failure == .pairing(.retired))
+        #expect(!retiredModel.state.confirmingApproval)
+        #expect(retiredStore.load(account: "acc-neg-retired") == nil)
     }
 }

@@ -13,6 +13,15 @@ public struct PairingScreen: View {
     @Environment(\.dismiss) private var dismiss
     public let state: PairingState
     public let onAction: (PairingAction) -> Void
+    private static let failureAnchor = "pairing-failure-anchor"
+    private var isStopped: Bool {
+        if case .stopped = state.step { return true }
+        return false
+    }
+    private var topFailure: AppFailure? {
+        if case .stopped(let failure) = state.step { return state.failure ?? failure }
+        return state.failure
+    }
     public init(state: PairingState, onAction: @escaping (PairingAction) -> Void) { self.state = state; self.onAction = onAction }
     public var body: some View {
         Group {
@@ -21,11 +30,20 @@ public struct PairingScreen: View {
             } else {
                 RFPage { VStack(spacing: 0) {
                     KitPageHeader(copy("pairing.title"), onBack: { dismiss() }, tag: "pairing-header")
-                    ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
-                        content
-                        if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
-                    }.padding(.horizontal, theme.gap).padding(.vertical, theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
-                    .scrollDismissesKeyboard(.interactively)
+                    ScrollViewReader { proxy in
+                        ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+                            if let failure = topFailure {
+                                RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale))
+                                    .id(Self.failureAnchor)
+                                    .accessibilityIdentifier(isStopped ? "pairing-stopped" : "pairing-failure")
+                            }
+                            content
+                        }.padding(.horizontal, theme.gap).padding(.vertical, theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
+                        .scrollDismissesKeyboard(.interactively)
+                        .onChange(of: state.failure) { _, newFailure in
+                            if newFailure != nil { proxy.scrollTo(Self.failureAnchor, anchor: .top) }
+                        }
+                    }
                     actions.padding(theme.gap).frame(maxWidth: theme.column_max)
                 } }
             }
@@ -97,7 +115,7 @@ public struct PairingScreen: View {
                 Text(copy(Self.finishedBody(progress))).foregroundStyle(theme.secondary).multilineTextAlignment(.center)
             }.frame(maxWidth: .infinity)
         case .stopped:
-            KitStatusHero(icon: "circle-alert", tag: "pairing-stopped").frame(maxWidth: .infinity)
+            EmptyView()
         }
     }
     @ViewBuilder private var actions: some View {

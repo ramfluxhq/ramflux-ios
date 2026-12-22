@@ -58,6 +58,30 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
     @ObservationIgnored private var epoch: UInt64 = 0
     /// The transcript this device already confirmed; the SDK stays in `sas_pending` until the other side confirms.
     @ObservationIgnored private var confirmedTranscript: String?
+    /// Identifies the unchanged ceremony step where a user-initiated mutation failed, so unchanged background
+    /// status polls keep surfacing the action failure until the user acts again or the ceremony advances.
+    private enum StickyStepAnchor: Equatable {
+        case invitation(PairingOperation)
+        case compare(PairingOperation, PairingPhase, transcriptHash: String?)
+        case review(PairingOperation, PairingPhase, proposalHash: String?, transcriptHash: String?)
+        case waiting(PairingOperation, PairingPhase, transcriptHash: String?, proposalHash: String?)
+
+        init?(_ step: PairingState.Step) {
+            switch step {
+            case .invitation(let code):
+                self = .invitation(code.operation)
+            case .compare(let progress):
+                self = .compare(progress.operation, progress.phase, transcriptHash: progress.transcriptHash)
+            case .review(let progress):
+                self = .review(progress.operation, progress.phase, proposalHash: progress.proposalHash, transcriptHash: progress.transcriptHash)
+            case .waiting(let progress):
+                self = .waiting(progress.operation, progress.phase, transcriptHash: progress.transcriptHash, proposalHash: progress.proposalHash)
+            case .scan, .name, .finished, .stopped:
+                return nil
+            }
+        }
+    }
+    @ObservationIgnored private var stickyFailureAnchor: StickyStepAnchor?
     public init(repository: any PairingRepository, account: String?, pollInterval: Duration = .seconds(2), busyRetryDelay: Duration = .milliseconds(500),
                 now: @escaping @Sendable () -> Date = Date.init, render: @escaping @Sendable (UnsafeRawBufferPointer) -> CGImage? = KitQrCode.render,
                 operationStore: any PairingOperationStore = UserDefaultsPairingOperationStore()) {
@@ -71,20 +95,20 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
         case .covered(let value): state.covered = value
         case .disappeared: abandon()
         case .scannedQR(let raw): scan(raw)
-        case .clearScanFailure: if case .scan = state.step { state.failure = nil }
+        case .clearScanFailure: if case .scan = state.step { clearFailure() }
         case .showSponsorQR:
             guard case .scan = state.step, !state.busy else { return }
-            state.failure = nil; state.step = .name
+            clearFailure(); state.step = .name
         case .showScanner:
             guard case .name = state.step, !state.busy else { return }
-            state.failure = nil; state.step = .scan
+            clearFailure(); state.step = .scan
         case .setName(let name): if case .name = state.step { state.deviceName = name }
         case .begin: begin()
         case .symbolsMatch(let matches):
             guard case .compare(let shown) = state.step, let account = state.account, !state.busy else { return }
             mutate { [repository] in await repository.confirm(account: account, shown: shown, matches: matches, operationID: UUID().uuidString) }
                 success: { [weak self] in if matches { self?.confirmedTranscript = shown.transcriptHash } }
-        case .requestApprove: if case .review = state.step, !state.busy { state.confirmingApproval = true }
+        case .requestApprove: if case .review = state.step, !state.busy { clearFailure(); state.confirmingApproval = true }
         case .cancelApprove: state.confirmingApproval = false
         case .confirmApprove, .decline:
             guard case .review(let reviewed) = state.step, let account = state.account, !state.busy else { return }
@@ -106,11 +130,11 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
     private func scan(_ raw: String) {
         guard case .scan = state.step, !state.busy else { return }
         guard let parsed = PairingRendezvousQR.parse(raw) else {
-            state.failure = .pairing(.invalidRendezvousQR)
+            stickyFailureAnchor = nil; state.failure = .pairing(.invalidRendezvousQR)
             return
         }
         guard let account = state.account else { return }
-        state.busy = true; state.failure = nil
+        state.busy = true; clearFailure()
         let name = NativePairingRepository.validName(state.deviceName) ?? NativePairingRepository.defaultDeviceLabel()
         let qr = parsed.rawPayload, current = epoch, delay = busyRetryDelay
         work = Task { [weak self, repository] in
@@ -125,7 +149,7 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
                 switch await repository.status(account: account, operation: saved) {
                 case .success(let progress) where !progress.phase.isTerminal:
                     guard let self, self.epoch == current, !Task.isCancelled else { return }
-                    self.state.busy = false; self.state.failure = nil
+                    self.state.busy = false; self.clearFailure()
                     self.state.step = .waiting(progress)
                     self.apply(progress)
                     return
@@ -141,7 +165,7 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
             }
             guard case .success(let invitation) = result else {
                 guard let self, self.epoch == current, case .failure(let failure) = result else { return }
-                self.state.busy = false; self.state.failure = failure; return
+                self.state.busy = false; self.stickyFailureAnchor = nil; self.state.failure = failure; return
             }
             // The sealed invitation was delivered to the joining device via rendezvous; erase the local copy immediately.
             invitation.erase()
@@ -157,7 +181,7 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
 
     private func begin() {
         guard case .name = state.step, let account = state.account, !state.busy else { return }
-        state.busy = true; state.failure = nil; let name = state.deviceName, current = epoch, delay = busyRetryDelay
+        state.busy = true; clearFailure(); let name = state.deviceName, current = epoch, delay = busyRetryDelay
         work = Task { [weak self, repository, render] in
             var result = await repository.begin(account: account, deviceName: name, operationID: UUID().uuidString, rendezvousQR: nil)
             if case .failure(.pairing(.busy)) = result, !Task.isCancelled {
@@ -170,7 +194,7 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
                 switch await repository.status(account: account, operation: saved) {
                 case .success(let progress) where !progress.phase.isTerminal:
                     guard let self, self.epoch == current, !Task.isCancelled else { return }
-                    self.state.busy = false; self.state.failure = nil
+                    self.state.busy = false; self.clearFailure()
                     self.state.step = .waiting(progress)
                     self.apply(progress)
                     return
@@ -186,7 +210,7 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
             }
             guard case .success(let invitation) = result else {
                 guard let self, self.epoch == current, case .failure(let failure) = result else { return }
-                self.state.busy = false; self.state.failure = failure; return
+                self.state.busy = false; self.stickyFailureAnchor = nil; self.state.failure = failure; return
             }
             // One read of the token into the code, then the buffer is erased: the image is the only copy left.
             let image = invitation.withToken { render($0) }
@@ -207,7 +231,7 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
     private func resumePersistedIfAny() {
         guard (state.step == .scan || state.step == .name), let account = state.account, !state.busy,
               let saved = operationStore.load(account: account) else { return }
-        state.busy = true; state.failure = nil; let current = epoch
+        state.busy = true; clearFailure(); let current = epoch
         work = Task { [weak self, repository, operationStore] in
             let result = await repository.status(account: account, operation: saved)
             guard let self, self.epoch == current, !Task.isCancelled else { return }
@@ -226,7 +250,8 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
         }
     }
     private func mutate(_ operation: @escaping @Sendable () async -> RepositoryResult<PairingProgress>, success: @escaping @MainActor () -> Void = {}) {
-        state.busy = true; state.failure = nil; let current = epoch, delay = busyRetryDelay
+        stopPolling()
+        state.busy = true; clearFailure(); let current = epoch, delay = busyRetryDelay
         work = Task { [weak self] in
             var result = await operation()
             if case .failure(.pairing(.busy)) = result, !Task.isCancelled {
@@ -237,7 +262,7 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
             self.state.busy = false
             switch result {
             case .success(let progress): success(); self.apply(progress)
-            case .failure(let failure): self.fail(failure)
+            case .failure(let failure): self.fail(failure, fromMutation: true)
             }
         }
     }
@@ -252,6 +277,8 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
             next = now() >= code.expiresAt ? .finished(PairingProgress(operation: operation, phase: .expired, expiresAt: code.expiresAt, result: PairingIssue.expired.rawValue)) : .invitation(code)
         } else { next = .waiting(progress) }
         if case .review(let old) = state.step, case .review(let new) = next, old.proposalHash == new.proposalHash { } else { state.confirmingApproval = false }
+        let preserveStickyFailure = stickyFailureAnchor != nil && StickyStepAnchor(next) == stickyFailureAnchor
+        if !preserveStickyFailure { clearFailure() }
         state.step = next
         if case .finished = next {
             stopPolling()
@@ -260,15 +287,26 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
         }
         schedulePoll(immediately: false)
     }
-    private func fail(_ failure: AppFailure) {
-        state.failure = failure
+    private func fail(_ failure: AppFailure, fromMutation: Bool) {
         // A pairing code from the SDK means this ceremony cannot continue; connection failures keep polling.
         if case .pairing(let issue) = failure, issue != .busy, issue != .comparisonChanged, issue != .publicationPending, issue != .deviceName {
+            stickyFailureAnchor = nil
+            state.failure = failure
             stopPolling()
             if let account = state.account { operationStore.clear(account: account) }
             state.step = .stopped(failure); return
         }
+        if fromMutation {
+            state.failure = failure
+            stickyFailureAnchor = StickyStepAnchor(state.step)
+        } else if stickyFailureAnchor == nil {
+            state.failure = failure
+        }
         if state.operation != nil { schedulePoll(immediately: false) }
+    }
+    private func clearFailure() {
+        state.failure = nil
+        stickyFailureAnchor = nil
     }
     private func schedulePoll(immediately: Bool) {
         guard let account = state.account, let operation = state.operation else { return }
@@ -277,20 +315,21 @@ public final class InMemoryPairingOperationStore: PairingOperationStore {
             if !immediately { try? await Task.sleep(for: interval) }
             guard !Task.isCancelled, let self, self.epoch == current, !self.state.busy, self.state.operation == operation else { return }
             if case .invitation(let code) = self.state.step, self.now() >= code.expiresAt {
+                self.clearFailure()
                 self.state.step = .finished(PairingProgress(operation: operation, phase: .expired, expiresAt: code.expiresAt, result: PairingIssue.expired.rawValue))
                 _ = await repository.cancel(account: account, operation: operation, operationID: UUID().uuidString); return
             }
             let result = await repository.status(account: account, operation: operation)
             guard !Task.isCancelled, self.epoch == current, !self.state.busy else { return }
             switch result {
-            case .success(let progress): self.state.failure = nil; self.apply(progress)
-            case .failure(let failure): self.fail(failure)
+            case .success(let progress): self.apply(progress)
+            case .failure(let failure): self.fail(failure, fromMutation: false)
             }
         }
     }
     private func stopPolling() { poll?.cancel(); poll = nil }
     private func reset() {
-        epoch &+= 1; stopPolling(); work?.cancel(); confirmedTranscript = nil
+        epoch &+= 1; stopPolling(); work?.cancel(); confirmedTranscript = nil; stickyFailureAnchor = nil
         let account = state.account, covered = state.covered
         state = PairingState(account: account); state.covered = covered
     }
