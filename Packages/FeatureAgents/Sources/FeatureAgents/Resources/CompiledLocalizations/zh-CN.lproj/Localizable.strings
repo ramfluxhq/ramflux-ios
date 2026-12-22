@@ -18,10 +18,14 @@
 	<string>批准创建智能体</string>
 	<key>agents.creation.decline</key>
 	<string>拒绝</string>
+	<key>agents.creation.desktop</key>
+	<string>发起请求的桌面设备</string>
 	<key>agents.creation.expires</key>
 	<string>过期时间</string>
 	<key>agents.creation.message</key>
 	<string>你的桌面端请求使用此账户创建智能体。请在请求过期前处理。</string>
+	<key>agents.creation.model</key>
+	<string>模型</string>
 	<key>agents.creation.submitting</key>
 	<string>正在发送决定…</string>
 	<key>agents.creation.title</key>
@@ -66,7 +70,13 @@
 	<string>保存</string>
 	<key>agents.search</key>
 	<string>按名称搜索…</string>
+	<key>agents.syncing.details</key>
+	<string>智能体详情仍在同步中，同步完成后即可编辑。</string>
+	<key>agents.syncing.status</key>
+	<string>同步中…</string>
 	<key>agents.title</key>
 	<string>智能体</string>
+	<key>agents.unnamed</key>
+	<string>未命名智能体</string>
 </dict>
 </plist>

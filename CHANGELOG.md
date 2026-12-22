@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Improve pending agent creation approval details and hosted-stub resilience on iOS (`AppData`, `FeatureAgents`, `AppDataTests`, `FeatureAgentsTests`):
+  - Decoded base64/base64url `requestJson` / `request_json` register plans (capped at 16 KiB, fail-closed on malformed or oversized input) in `NativeAgentsRepository.creationRequest(_:)` into `AgentCreationRequest` (`displayName`, `provider`, `model`, `responsibility`, `desktopDeviceID`), and rendered the decoded agent name, responsibility, provider/model, and requesting desktop device ID in `AgentsScreen.creationCard` instead of showing only the raw request ID.
+  - Stopped projecting raw agent anchors into `AgentEntry.name` when `persona.name` is empty, rendering localized `"Unnamed agent"` copy in the directory and profile header while keeping `KitIdentifierText(agent.id)` as the single secondary subtitle and preserving search matching on both persona name and anchor ID.
+  - Handled `agent_not_found` in `AgentsViewModel.loadRecord(_:)` gracefully for hosted-roster stubs already present in the directory window (`AgentsState.syncingDetails`), keeping `Message` and `Remove` usable, disabling `Edit`, showing a syncing info banner and syncing access placeholders, and refreshing the selected agent live on account invalidation both via `agent.watch` and via fresh page reads when `journal` is empty.
+  - Added localized strings across all 6 shipped beta locales (`en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, `es`) with regenerated `CompiledLocalizations` and positive/negative-control unit tests in `AgentsRepositoryTests` and `AgentsViewModelTests`.
+
 - Repin Core SDK contract and card fixtures to `85704d3f318e` (`85704d3f318eb1bc1ff3c1a61286833bc588e29a`, 321 policy-classified / 314 bridge-callable operations; zero ABI/method changes, fast-forwarded for expired sibling isolation and own-copy target pruning, stale key-package filtering, group log replay on join approval, and cached-authority own-copy material request deduplication).
 
 - Repin Core SDK contract and card fixtures to `c90730c1e0c5` (`c90730c1e0c5a4785391bde438051b7233c30eb0`, 321 policy-classified / 314 bridge-callable operations; zero ABI/method changes, fast-forwarded for orphaned self-group recovery, terminal agent plan settlement, approved group join commits, reserved agent name rejection, and persisted plan `issued_at` skew bounds).

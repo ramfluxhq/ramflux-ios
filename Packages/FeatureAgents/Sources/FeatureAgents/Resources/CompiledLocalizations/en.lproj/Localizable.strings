@@ -18,10 +18,14 @@
 	<string>Approve agent creation</string>
 	<key>agents.creation.decline</key>
 	<string>Decline</string>
+	<key>agents.creation.desktop</key>
+	<string>Requesting desktop</string>
 	<key>agents.creation.expires</key>
 	<string>Expires</string>
 	<key>agents.creation.message</key>
 	<string>Your desktop asked to create an agent with this account. Review the request before it expires.</string>
+	<key>agents.creation.model</key>
+	<string>Model</string>
 	<key>agents.creation.submitting</key>
 	<string>Sending decision…</string>
 	<key>agents.creation.title</key>
@@ -66,7 +70,13 @@
 	<string>Save</string>
 	<key>agents.search</key>
 	<string>Search by name…</string>
+	<key>agents.syncing.details</key>
+	<string>Agent details are still syncing. Editing becomes available once sync finishes.</string>
+	<key>agents.syncing.status</key>
+	<string>Syncing…</string>
 	<key>agents.title</key>
 	<string>Agents</string>
+	<key>agents.unnamed</key>
+	<string>Unnamed agent</string>
 </dict>
 </plist>

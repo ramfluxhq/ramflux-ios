@@ -42,7 +42,28 @@ public struct NativeAgentsRepository: AgentsRepository {
         return await read { try Self.page(await gateway.call(.agentList, account: account, body: body)) }
     }
     public func record(account: String, agent: String) async -> RepositoryResult<AgentRecord> {
-        await read { try Self.record(await gateway.call(.agentGet, account: account, body: .object(["agent_anchor": .string(agent)]))["record"]) }
+        do {
+            return .success(try Self.record(await gateway.call(.agentGet, account: account, body: .object(["agent_anchor": .string(agent)]))["record"]))
+        } catch {
+            return .failure(Self.recordFailure(error))
+        }
+    }
+    static func recordFailure(_ error: any Error) -> AppFailure {
+        if let failure = error as? CoreFailure {
+            let errorObject = failure.response?["error"]
+            let tokens = [
+                failure.reasonCode,
+                failure.typedName,
+                failure.reason,
+                errorObject?["reason_code"]?.string,
+                errorObject?["code"]?.string,
+                errorObject?["name"]?.string,
+            ].compactMap { $0 }
+            if tokens.contains("agent_not_found") {
+                return .sdkReason("agent_not_found")
+            }
+        }
+        return AppFailure.map(error)
     }
     public func changes(account: String, since journalCursor: String) async -> RepositoryResult<AgentPage> {
         await read { try Self.page(await gateway.call(.agentWatch, account: account, body: .object(["journal_cursor": .string(journalCursor)]))) }
@@ -94,15 +115,85 @@ public struct NativeAgentsRepository: AgentsRepository {
             return try Self.creationRequest(status)
         }
     }
-    private static func creationRequest(_ status: JSONValue) throws -> AgentCreationRequest {
-        AgentCreationRequest(
+    private static let maxRequestJSONBytes = 16 * 1024
+
+    private struct RequestPlanMetadata {
+        let displayName: String?
+        let provider: String?
+        let model: String?
+        let responsibility: String?
+        let desktopDeviceID: String?
+    }
+
+    static func creationRequest(_ status: JSONValue) throws -> AgentCreationRequest {
+        let rawRequestJSON = [status["requestJson"]?.string, status["request_json"]?.string]
+            .compactMap { $0 }
+            .first { !$0.isEmpty }
+        let plan = rawRequestJSON.flatMap(decodeRequestPlan)
+        return AgentCreationRequest(
             id: try ProxyGateway.text(status, "requestId"),
             state: try ProxyGateway.text(status, "state"),
             agentAnchor: status["agentAnchor"]?.string,
             expiresAt: ProxyGateway.integer(status["expiresAt"]),
             failureReason: status["error"]?["reasonCode"]?.string,
-            requestHash: status["requestHash"]?.string ?? status["request_hash"]?.string ?? ""
+            requestHash: status["requestHash"]?.string ?? status["request_hash"]?.string ?? "",
+            displayName: plan?.displayName,
+            provider: plan?.provider,
+            model: plan?.model,
+            responsibility: plan?.responsibility,
+            desktopDeviceID: plan?.desktopDeviceID
         )
+    }
+
+    private static func decodeRequestPlan(_ raw: String) -> RequestPlanMetadata? {
+        guard let data = decodeBase64Payload(raw, maxDecodedBytes: maxRequestJSONBytes),
+              let plan = try? JSONDecoder().decode(JSONValue.self, from: data),
+              case .object = plan else {
+            return nil
+        }
+        let profile = plan["profile"]
+        return RequestPlanMetadata(
+            displayName: trimmedString(plan["display_name"]),
+            provider: trimmedString(profile?["provider"]),
+            model: trimmedString(profile?["model"]),
+            responsibility: trimmedString(profile?["responsibility"]),
+            desktopDeviceID: trimmedString(plan["desktop"]?["device_id"])
+        )
+    }
+
+    private static func decodeBase64Payload(_ raw: String, maxDecodedBytes: Int) -> Data? {
+        guard !raw.isEmpty else { return nil }
+        let maxEncodedBytes = ((maxDecodedBytes + 2) / 3) * 4
+        guard raw.utf8.count <= maxEncodedBytes else { return nil }
+        var hasStandard = false
+        var hasURLSafe = false
+        for byte in raw.utf8 {
+            if byte == 43 || byte == 47 { hasStandard = true }
+            else if byte == 45 || byte == 95 { hasURLSafe = true }
+            else if !(byte == 61 || (48...57).contains(byte) || (65...90).contains(byte) || (97...122).contains(byte)) {
+                return nil
+            }
+        }
+        guard !(hasStandard && hasURLSafe) else { return nil }
+        var normalized = hasURLSafe
+            ? raw.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+            : raw
+        if normalized.contains("=") {
+            guard normalized.count % 4 == 0 else { return nil }
+        } else {
+            let remainder = normalized.count % 4
+            guard remainder != 1 else { return nil }
+            if remainder == 2 { normalized += "==" }
+            else if remainder == 3 { normalized += "=" }
+        }
+        guard let data = Data(base64Encoded: normalized), data.count <= maxDecodedBytes else { return nil }
+        return data
+    }
+
+    private static func trimmedString(_ value: JSONValue?) -> String? {
+        guard let raw = value?.string else { return nil }
+        let clean = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return clean.isEmpty ? nil : clean
     }
     public func chatConversation(account: String, agent: String) async -> RepositoryResult<String> {
         do {

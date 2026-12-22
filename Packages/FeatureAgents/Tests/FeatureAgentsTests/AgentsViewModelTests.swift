@@ -122,4 +122,264 @@ private final class SyntheticAgents: AgentsRepository, Sendable {
         let unavailable = AgentsViewModel(repository: UnavailableAgentsRepository(), account: "a", emit: { _ in })
         unavailable.send(.retry); await unavailable.settle(); #expect(unavailable.state.entries.isEmpty); #expect(unavailable.state.failure == .sdkUnavailable)
     }
+
+    @Test func unnamedHostedStubNeverExposesAnchorAsNameAndSearchMatchesNameOrID() async {
+        let anchor = "8RhfVrE9rW-hosted-stub"
+        let stub = AgentRecord(
+            id: anchor,
+            persona: AgentPersona(name: "", avatar: "", responsibility: ""),
+            lifecycle: "active",
+            role: "assistant",
+            access: AgentAccess(dm: "", groupInviters: "", allowedHumans: [])
+        )
+        let whitespaceStub = AgentRecord(
+            id: "ws-anchor-2",
+            persona: AgentPersona(name: "   ", avatar: "", responsibility: ""),
+            lifecycle: "active",
+            role: "assistant",
+            access: AgentAccess(dm: "", groupInviters: "", allowedHumans: [])
+        )
+        let named = AgentRecord(
+            id: "named-anchor-3",
+            persona: AgentPersona(name: "Nova", avatar: "orbit", responsibility: "Triage"),
+            lifecycle: "active",
+            role: "assistant",
+            access: AgentAccess(dm: "contacts", groupInviters: "owner", allowedHumans: [])
+        )
+        let source = HostedStubAgents(rows: [stub, whitespaceStub, named], journalCursor: "")
+        let model = AgentsViewModel(repository: source, account: "a", emit: { _ in })
+        model.send(.retry); await model.settle()
+
+        #expect(model.state.entries.count == 3)
+        #expect(model.state.entries[0].id == anchor)
+        #expect(model.state.entries[0].name.isEmpty)
+        #expect(model.state.entries[1].id == "ws-anchor-2")
+        #expect(model.state.entries[1].name.isEmpty)
+        #expect(model.state.entries[2].name == "Nova")
+
+        // Search matches anchor ID even when persona name is empty, and matches persona name as before.
+        model.send(.query("8RhfVrE9"))
+        #expect(model.state.entries.map(\.id) == [anchor])
+        model.send(.query("Nova"))
+        #expect(model.state.entries.map(\.id) == ["named-anchor-3"])
+        model.send(.query("no-such-agent"))
+        #expect(model.state.entries.isEmpty)
+        model.send(.disappeared)
+    }
+
+    @Test func loadRecordHandlesAgentNotFoundGracefullyAndPreservesOtherFailures() async {
+        let stub = AgentRecord(
+            id: "stub-1",
+            persona: AgentPersona(name: "", avatar: "", responsibility: ""),
+            lifecycle: "active",
+            role: "assistant",
+            access: AgentAccess(dm: "", groupInviters: "", allowedHumans: [])
+        )
+        let source = HostedStubAgents(rows: [stub], journalCursor: "")
+        source.recordResult.withLock { $0 = .failure(.sdkReason("agent_not_found")) }
+        var events: [AgentsEvent] = []
+        let model = AgentsViewModel(repository: source, account: "a", emit: { events.append($0) })
+        model.send(.retry); await model.settle()
+
+        // Hosted stub + agent_not_found preserves selected, avoids failure, marks syncingDetails.
+        model.send(.mode(.profile("stub-1"))); await model.settle()
+        #expect(model.state.selected == stub)
+        #expect(model.state.failure == nil)
+        #expect(model.state.syncingDetails)
+
+        // Message and Remove remain usable while syncingDetails is true.
+        model.send(.chat("stub-1")); await model.settle()
+        #expect(events == [.navigate(.conversation("dm:stub-1"))])
+        model.send(.delete)
+        #expect(model.state.confirmingDelete)
+        model.send(.cancelConfirmation)
+        #expect(!model.state.confirmingDelete)
+
+        // typedRefusal("agent_not_found") is also handled identically.
+        source.recordResult.withLock { $0 = .failure(.typedRefusal("agent_not_found")) }
+        model.send(.mode(.profile("stub-1"))); await model.settle()
+        #expect(model.state.selected == stub)
+        #expect(model.state.failure == nil)
+        #expect(model.state.syncingDetails)
+
+        // Switching mode resets syncingDetails.
+        model.send(.mode(.directory))
+        #expect(!model.state.syncingDetails)
+
+        // Negative control 1: `.locked` still surfaces failure and clears selected.
+        source.recordResult.withLock { $0 = .failure(.locked) }
+        model.send(.mode(.profile("stub-1"))); await model.settle()
+        #expect(model.state.failure == .locked)
+        #expect(model.state.selected == nil)
+        #expect(!model.state.syncingDetails)
+
+        // Negative control 2: `.sdkUnavailable` still surfaces failure and clears selected.
+        source.recordResult.withLock { $0 = .failure(.sdkUnavailable) }
+        model.send(.mode(.profile("stub-1"))); await model.settle()
+        #expect(model.state.failure == .sdkUnavailable)
+        #expect(model.state.selected == nil)
+        #expect(!model.state.syncingDetails)
+
+        // Negative control 3: `agent_not_found` when `selected == nil` (not in window) still surfaces failure.
+        source.recordResult.withLock { $0 = .failure(.sdkReason("agent_not_found")) }
+        model.send(.mode(.profile("unknown-agent"))); await model.settle()
+        #expect(model.state.failure == .sdkReason("agent_not_found"))
+        #expect(model.state.selected == nil)
+        #expect(!model.state.syncingDetails)
+
+        model.send(.disappeared)
+    }
+
+    @Test func observeUpgradesSelectedHostedStubFromWatchChanges() async {
+        let stub = AgentRecord(
+            id: "stub-watch",
+            persona: AgentPersona(name: "", avatar: "", responsibility: ""),
+            lifecycle: "active",
+            role: "assistant",
+            access: AgentAccess(dm: "", groupInviters: "", allowedHumans: [])
+        )
+        let synced = AgentRecord(
+            id: "stub-watch",
+            persona: AgentPersona(name: "Nova", avatar: "orbit", responsibility: "Daily summary"),
+            lifecycle: "active",
+            role: "assistant",
+            access: AgentAccess(dm: "contacts", groupInviters: "owner", allowedHumans: [])
+        )
+        let source = HostedStubAgents(rows: [stub], journalCursor: "j1")
+        source.recordResult.withLock { $0 = .failure(.sdkReason("agent_not_found")) }
+        source.changesPage.withLock { $0 = AgentPage(page: RowPage(rows: [synced], nextCursor: nil), journalCursor: "j2") }
+        let model = AgentsViewModel(repository: source, account: "a", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        model.send(.mode(.profile("stub-watch"))); await model.settle()
+        #expect(model.state.selected == stub)
+        #expect(model.state.syncingDetails)
+
+        await source.waitForObserver()
+        source.invalidate()
+        let upgraded = await waitUntil { model.state.selected == synced && !model.state.syncingDetails }
+        #expect(upgraded)
+        #expect(model.state.entries.first?.name == "Nova")
+        #expect(model.state.entries.first?.detail == "Daily summary")
+        model.send(.disappeared)
+    }
+
+    @Test func observeRefreshesPageWhenJournalIsEmptyAndUpgradesHostedStub() async {
+        let stub = AgentRecord(
+            id: "stub-empty-journal",
+            persona: AgentPersona(name: "", avatar: "", responsibility: ""),
+            lifecycle: "active",
+            role: "assistant",
+            access: AgentAccess(dm: "", groupInviters: "", allowedHumans: [])
+        )
+        let synced = AgentRecord(
+            id: "stub-empty-journal",
+            persona: AgentPersona(name: "Atlas", avatar: "gem", responsibility: "Ops assistant"),
+            lifecycle: "active",
+            role: "assistant",
+            access: AgentAccess(dm: "contacts", groupInviters: "owner", allowedHumans: [])
+        )
+        let source = HostedStubAgents(rows: [stub], journalCursor: "")
+        source.recordResult.withLock { $0 = .failure(.sdkReason("agent_not_found")) }
+        let model = AgentsViewModel(repository: source, account: "a", emit: { _ in })
+        model.send(.appeared); await model.settle()
+        model.send(.mode(.profile("stub-empty-journal"))); await model.settle()
+        #expect(model.state.selected == stub)
+        #expect(model.state.syncingDetails)
+
+        // First invalidation while metadata has still not arrived keeps syncingDetails true.
+        await source.waitForObserver()
+        let pageCallsBefore = source.pageCalls.withLock { $0 }
+        source.invalidate()
+        let polledOnce = await waitUntil { source.pageCalls.withLock { $0 } > pageCallsBefore }
+        #expect(polledOnce)
+        #expect(model.state.syncingDetails)
+        #expect(model.state.selected == stub)
+
+        // Once AgentMetadata arrives on page refresh, selected upgrades and syncingDetails clears.
+        source.rows.withLock { $0 = [synced] }
+        source.journalCursor.withLock { $0 = "j5" }
+        source.invalidate()
+        let upgraded = await waitUntil { model.state.selected == synced && !model.state.syncingDetails }
+        #expect(upgraded)
+        #expect(model.state.entries.first?.name == "Atlas")
+        model.send(.disappeared)
+    }
+
+    @Test func creationModelSummaryFormatsProviderAndModelSafely() {
+        let both = AgentCreationRequest(id: "r1", state: "pending", agentAnchor: nil, expiresAt: nil, failureReason: nil, requestHash: "h", provider: "acme-ai", model: "reasoner-v2")
+        #expect(AgentsScreen.creationModelSummary(both) == "acme-ai / reasoner-v2")
+        let onlyProvider = AgentCreationRequest(id: "r2", state: "pending", agentAnchor: nil, expiresAt: nil, failureReason: nil, requestHash: "h", provider: "acme-ai")
+        #expect(AgentsScreen.creationModelSummary(onlyProvider) == "acme-ai")
+        let onlyModel = AgentCreationRequest(id: "r3", state: "pending", agentAnchor: nil, expiresAt: nil, failureReason: nil, requestHash: "h", model: "reasoner-v2")
+        #expect(AgentsScreen.creationModelSummary(onlyModel) == "reasoner-v2")
+        let neither = AgentCreationRequest(id: "r4", state: "pending", agentAnchor: nil, expiresAt: nil, failureReason: nil, requestHash: "h")
+        #expect(AgentsScreen.creationModelSummary(neither) == nil)
+    }
+
+    private func waitUntil(_ condition: @MainActor () -> Bool) async -> Bool {
+        for _ in 0..<200 {
+            if condition() { return true }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        return condition()
+    }
+}
+
+private final class HostedStubAgents: AgentsRepository, Sendable {
+    let rows: Mutex<[AgentRecord]>
+    let journalCursor: Mutex<String>
+    let recordResult: Mutex<RepositoryResult<AgentRecord>>
+    let changesPage: Mutex<AgentPage>
+    let pageCalls = Mutex<Int>(0)
+    private let continuation = Mutex<AsyncStream<RepositoryUpdate>.Continuation?>(nil)
+
+    init(rows: [AgentRecord], journalCursor: String) {
+        self.rows = Mutex(rows)
+        self.journalCursor = Mutex(journalCursor)
+        self.recordResult = Mutex(.failure(.sdkReason("agent_not_found")))
+        self.changesPage = Mutex(AgentPage(page: RowPage(rows: [], nextCursor: nil), journalCursor: journalCursor))
+    }
+
+    func invalidate() {
+        continuation.withLock { $0 }?.yield(.invalidated)
+    }
+
+    func waitForObserver() async {
+        for _ in 0..<200 {
+            if continuation.withLock({ $0 != nil }) { return }
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    func page(account: String, cursor: String?, limit: Int) async -> RepositoryResult<AgentPage> {
+        pageCalls.withLock { $0 += 1 }
+        return .success(AgentPage(page: RowPage(rows: rows.withLock { $0 }, nextCursor: nil), journalCursor: journalCursor.withLock { $0 }))
+    }
+
+    func record(account: String, agent: String) async -> RepositoryResult<AgentRecord> {
+        recordResult.withLock { $0 }
+    }
+
+    func changes(account: String, since journalCursor: String) async -> RepositoryResult<AgentPage> {
+        .success(changesPage.withLock { $0 })
+    }
+
+    func editPersona(account: String, agent: String, persona: AgentPersona) async -> RepositoryResult<AgentRecord> {
+        .success(AgentRecord(id: agent, persona: persona, lifecycle: "active", role: "assistant", access: AgentAccess(dm: "contacts", groupInviters: "owner", allowedHumans: [])))
+    }
+
+    func delete(account: String, agent: String) async -> RepositoryResult<AgentRecord> {
+        .success(AgentRecord(id: agent, persona: AgentPersona(name: "", avatar: "", responsibility: ""), lifecycle: "retired", role: "assistant", access: AgentAccess(dm: "", groupInviters: "", allowedHumans: [])))
+    }
+
+    func chatConversation(account: String, agent: String) async -> RepositoryResult<String> { .success("dm:" + agent) }
+    func pendingCreation(account: String) async -> RepositoryResult<AgentCreationRequest?> { .success(nil) }
+
+    func observe(account: String) async -> RepositoryObservation {
+        let pair = AsyncStream<RepositoryUpdate>.makeStream(bufferingPolicy: .bufferingNewest(4))
+        continuation.withLock { $0 = pair.continuation }
+        return RepositoryObservation(stream: pair.stream, onStop: { pair.continuation.finish() })
+    }
+
+    func unavailable(_ capability: AgentUnavailable) -> AppFailure { .unavailableResource("agents.unavailable." + capability.rawValue) }
 }

@@ -18,10 +18,14 @@
 	<string>エージェントの作成を承認</string>
 	<key>agents.creation.decline</key>
 	<string>拒否</string>
+	<key>agents.creation.desktop</key>
+	<string>リクエスト元のデスクトップ</string>
 	<key>agents.creation.expires</key>
 	<string>有効期限</string>
 	<key>agents.creation.message</key>
 	<string>デスクトップが、このアカウントでのエージェント作成をリクエストしました。期限が切れる前にリクエストを確認してください。</string>
+	<key>agents.creation.model</key>
+	<string>モデル</string>
 	<key>agents.creation.submitting</key>
 	<string>決定を送信しています…</string>
 	<key>agents.creation.title</key>
@@ -66,7 +70,13 @@
 	<string>保存</string>
 	<key>agents.search</key>
 	<string>名前で検索…</string>
+	<key>agents.syncing.details</key>
+	<string>エージェントの詳細を同期中です。同期が完了すると編集できるようになります。</string>
+	<key>agents.syncing.status</key>
+	<string>同期中…</string>
 	<key>agents.title</key>
 	<string>エージェント</string>
+	<key>agents.unnamed</key>
+	<string>名前のないエージェント</string>
 </dict>
 </plist>

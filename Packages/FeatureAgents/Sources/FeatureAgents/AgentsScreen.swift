@@ -68,7 +68,8 @@ public struct AgentsScreen: View {
                         } else {
                             KitSectionCard {
                                 ForEach(state.entries) { entry in
-                                    KitConversationRow(entry.name, preview: entry.detail, time: "", tag: "agent-" + entry.id, action: { onAction(.mode(.profile(entry.id))) }) {
+                                    let rowTitle = entry.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? copy("unnamed") : entry.name
+                                    KitConversationRow(rowTitle, preview: entry.detail, time: "", tag: "agent-" + entry.id, action: { onAction(.mode(.profile(entry.id))) }) {
                                         KitAvatar("", size: 44, kind: .agent, icon: entry.icon, tag: entry.id + "-avatar")
                                     }
                                     .contextMenu { Button(copy("message")) { onAction(.chat(entry.id)) } }
@@ -103,36 +104,45 @@ public struct AgentsScreen: View {
                                 VStack(alignment: .leading, spacing: theme.gap) {
                                     KitTextField(value: Binding(get: { state.draft.name }, set: { onAction(.draftName($0)) }), label: copy("name"), tag: "agent-name")
                                     KitTextField(value: Binding(get: { state.draft.responsibility }, set: { onAction(.draftResponsibility($0)) }), label: copy("goal"), tag: "agent-responsibility")
-                                    KitButton(copy("save"), action: { onAction(.save) }, enabled: !state.busy, loading: state.busy, tag: "agent-save")
+                                    KitButton(copy("save"), action: { onAction(.save) }, enabled: !state.busy && !state.syncingDetails, loading: state.busy, tag: "agent-save")
                                 }
                                 .padding(theme.gap)
                             }
                         } else {
+                            if state.syncingDetails {
+                                KitTipBar(copy("syncing.details"), icon: "info", tag: "agent-syncing")
+                            }
                             KitSectionCard {
                                 VStack(alignment: .leading, spacing: theme.gap) {
                                     HStack(spacing: 12) {
                                         KitAvatar("", size: 52, kind: .agent, icon: KitAgentIcon.name(agent.persona.avatar), tag: "agent-avatar")
                                         VStack(alignment: .leading, spacing: 4) {
-                                            Text(untrusted: agent.persona.name.isEmpty ? agent.id : agent.persona.name).rfFont(.page, weight: .semibold)
+                                            let displayName = agent.persona.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                                            if displayName.isEmpty {
+                                                Text(copy("unnamed")).rfFont(.page, weight: .semibold)
+                                            } else {
+                                                Text(untrusted: displayName).rfFont(.page, weight: .semibold)
+                                            }
                                             KitIdentifierText(agent.id, color: theme.secondary, tag: "agent-anchor").textSelection(.enabled)
                                         }
                                     }
-                                    if !agent.persona.responsibility.isEmpty {
+                                    let responsibility = agent.persona.responsibility.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    if !responsibility.isEmpty {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text(copy("goal")).rfFont(.caption).foregroundStyle(theme.secondary)
-                                            Text(untrusted: agent.persona.responsibility, kind: .messageBody)
+                                            Text(untrusted: responsibility, kind: .messageBody)
                                         }
                                     }
                                     HStack(spacing: theme.gap) {
-                                        KitButton(copy("message"), action: { onAction(.chat(agent.id)) }, enabled: !state.loading, tag: "agent-chat")
-                                        KitButton(copy("edit"), action: { onAction(.mode(.edit(agent.id))) }, kind: .secondary, enabled: !state.busy, tag: "agent-edit")
+                                        KitButton(copy("message"), action: { onAction(.chat(agent.id)) }, enabled: !state.loading && !state.busy, tag: "agent-chat")
+                                        KitButton(copy("edit"), action: { onAction(.mode(.edit(agent.id))) }, kind: .secondary, enabled: !state.busy && !state.syncingDetails, tag: "agent-edit")
                                     }
                                 }
                                 .padding(theme.gap)
                             }
                             KitSectionCard(copy("access")) {
-                                KitKeyValueRow(copy("access.dm"), value: AppDataStrings.status(agent.access.dm, locale: locale), tag: "agent-access-dm")
-                                KitKeyValueRow(copy("access.groups"), value: AppDataStrings.status(agent.access.groupInviters, locale: locale), hairline: false, tag: "agent-access-groups")
+                                KitKeyValueRow(copy("access.dm"), value: accessStatus(agent.access.dm), tag: "agent-access-dm")
+                                KitKeyValueRow(copy("access.groups"), value: accessStatus(agent.access.groupInviters), hairline: false, tag: "agent-access-groups")
                             }
                             KitButton(copy("remove"), action: { onAction(.delete) }, kind: .destructive, enabled: !state.busy, tag: "agent-remove")
                         }
@@ -146,20 +156,88 @@ public struct AgentsScreen: View {
             .scrollDismissesKeyboard(.interactively)
         }
     }
+    private func accessStatus(_ value: String) -> String {
+        if state.syncingDetails && value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return copy("syncing.status")
+        }
+        return AppDataStrings.status(value, locale: locale)
+    }
+    static func creationModelSummary(_ creation: AgentCreationRequest) -> String? {
+        let provider = creation.provider
+            .map { RFUntrustedText.clean($0, kind: .identity).trimmingCharacters(in: .whitespacesAndNewlines) }
+            .flatMap { $0.isEmpty ? nil : $0 }
+        let model = creation.model
+            .map { RFUntrustedText.clean($0, kind: .identity).trimmingCharacters(in: .whitespacesAndNewlines) }
+            .flatMap { $0.isEmpty ? nil : $0 }
+        switch (provider, model) {
+        case (let provider?, let model?): return provider + " / " + model
+        case (let provider?, nil): return provider
+        case (nil, let model?): return model
+        case (nil, nil): return nil
+        }
+    }
     private func creationCard(_ creation: AgentCreationRequest) -> some View {
-        KitSectionCard(copy("creation.title")) {
-            VStack(alignment: .leading, spacing: theme.gap) {
-                Text(copy("creation.message")).rfFont(.caption).foregroundStyle(theme.secondary)
-                KitIdentifierText(creation.id, color: theme.secondary, tag: "agent-creation-id")
+        let displayName = creation.displayName
+            .map { RFUntrustedText.clean($0, kind: .identity).trimmingCharacters(in: .whitespacesAndNewlines) }
+            .flatMap { $0.isEmpty ? nil : $0 }
+        let responsibility = creation.responsibility
+            .map { RFUntrustedText.clean($0, kind: .messageBody).trimmingCharacters(in: .whitespacesAndNewlines) }
+            .flatMap { $0.isEmpty ? nil : $0 }
+        let modelSummary = Self.creationModelSummary(creation)
+        let desktopDeviceID = creation.desktopDeviceID
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .flatMap { $0.isEmpty ? nil : $0 }
+        let hasMetadataRows = modelSummary != nil || desktopDeviceID != nil || creation.expiresAt != nil
+        return KitSectionCard(copy("creation.title")) {
+            VStack(alignment: .leading, spacing: theme.gap / 2) {
+                if let displayName {
+                    Text(untrusted: displayName)
+                        .rfFont(.page, weight: .semibold)
+                        .foregroundStyle(theme.text)
+                    if let responsibility {
+                        Text(untrusted: responsibility, kind: .messageBody)
+                            .rfFont(.body)
+                            .foregroundStyle(theme.secondary)
+                    }
+                    Text(copy("creation.message")).rfFont(.caption).foregroundStyle(theme.secondary)
+                } else {
+                    Text(copy("creation.message")).rfFont(.caption).foregroundStyle(theme.secondary)
+                    if let responsibility {
+                        Text(untrusted: responsibility, kind: .messageBody)
+                            .rfFont(.body)
+                            .foregroundStyle(theme.secondary)
+                    }
+                    KitIdentifierText(creation.id, color: theme.secondary, tag: "agent-creation-id")
+                }
             }
             .padding(.horizontal, KitMetrics.gutter)
             .padding(.vertical, KitMetrics.summaryGap)
-            if let expires = creation.expiresAt {
+            if hasMetadataRows {
                 Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
+            }
+            if let modelSummary {
+                KitKeyValueRow(
+                    copy("creation.model"),
+                    value: modelSummary,
+                    hairline: desktopDeviceID != nil || creation.expiresAt != nil,
+                    tag: "agent-creation-model"
+                )
+            }
+            if let desktopDeviceID {
+                KitKeyValueRow(
+                    copy("creation.desktop"),
+                    value: desktopDeviceID,
+                    mono: true,
+                    hairline: creation.expiresAt != nil,
+                    tag: "agent-creation-desktop"
+                )
+            }
+            if let expires = creation.expiresAt {
                 KitKeyValueRow(
                     copy("creation.expires"),
                     value: Date(timeIntervalSince1970: TimeInterval(expires > 100_000_000_000 ? expires / 1000 : expires)).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)),
-                    hairline: false
+                    hairline: false,
+                    tag: "agent-creation-expires"
                 )
             }
             VStack(alignment: .leading, spacing: theme.gap) {

@@ -27,6 +27,8 @@ public struct AgentsState: Equatable, Sendable {
     public var query = ""
     /// The agent of the profile and edit screens.
     public var selected: AgentRecord?
+    /// True when the selected agent is a hosted-roster stub waiting for local metadata sync.
+    public var syncingDetails = false
     public var draft = AgentPersona(name: "", avatar: "", responsibility: "")
     public var confirmingDelete = false
     public var confirmingEdit = false

@@ -42,8 +42,35 @@ public struct AgentCreationRequest: Identifiable, Equatable, Sendable {
     public let failureReason: String?
     /// `register_plan_hash` of the frozen plan, repeated back to `agent.creation.decide`.
     public let requestHash: String
-    public init(id: String, state: String, agentAnchor: String?, expiresAt: Int64?, failureReason: String?, requestHash: String = "") {
-        self.id = id; self.state = state; self.agentAnchor = agentAnchor; self.expiresAt = expiresAt; self.failureReason = failureReason; self.requestHash = requestHash
+    public let displayName: String?
+    public let provider: String?
+    public let model: String?
+    public let responsibility: String?
+    public let desktopDeviceID: String?
+    public init(
+        id: String,
+        state: String,
+        agentAnchor: String?,
+        expiresAt: Int64?,
+        failureReason: String?,
+        requestHash: String = "",
+        displayName: String? = nil,
+        provider: String? = nil,
+        model: String? = nil,
+        responsibility: String? = nil,
+        desktopDeviceID: String? = nil
+    ) {
+        self.id = id
+        self.state = state
+        self.agentAnchor = agentAnchor
+        self.expiresAt = expiresAt
+        self.failureReason = failureReason
+        self.requestHash = requestHash
+        self.displayName = displayName
+        self.provider = provider
+        self.model = model
+        self.responsibility = responsibility
+        self.desktopDeviceID = desktopDeviceID
     }
 }
 /// Agent capabilities the pinned SDK does not offer to this phone.

@@ -6,10 +6,20 @@ import AppData
 @testable import FeatureAgents
 struct LocalizationTests {
     @Test func englishChineseAndExpandedCopyResolveFromPackageCatalog() {
-        let english = FeatureAgentsStrings.text("agents.title", locale: Locale(identifier: "en"))
-        let chinese = FeatureAgentsStrings.text("agents.title", locale: Locale(identifier: "zh-CN"))
-        let expanded = FeatureAgentsStrings.text("agents.title", locale: Locale(identifier: "en-XA"))
-        #expect(english != "agents.title"); #expect(chinese != english); #expect(expanded.count > english.count)
+        let keys = [
+            "agents.title",
+            "agents.creation.model",
+            "agents.creation.desktop",
+            "agents.unnamed",
+            "agents.syncing.details",
+            "agents.syncing.status",
+        ]
+        for key in keys {
+            let english = FeatureAgentsStrings.text(key, locale: Locale(identifier: "en"))
+            let chinese = FeatureAgentsStrings.text(key, locale: Locale(identifier: "zh-CN"))
+            let expanded = FeatureAgentsStrings.text(key, locale: Locale(identifier: "en-XA"))
+            #expect(english != key); #expect(chinese != english); #expect(expanded.count > english.count)
+        }
     }
     @Test func unavailableReasonResolvesAtPresentationInChineseAndExpandedLocale() {
         let reason = AppFailure.unavailableResource("agents.unavailable.creationDecision")

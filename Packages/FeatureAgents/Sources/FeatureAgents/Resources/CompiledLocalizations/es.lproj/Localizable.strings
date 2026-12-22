@@ -18,10 +18,14 @@
 	<string>Aprobar la creación del agente</string>
 	<key>agents.creation.decline</key>
 	<string>Rechazar</string>
+	<key>agents.creation.desktop</key>
+	<string>Escritorio solicitante</string>
 	<key>agents.creation.expires</key>
 	<string>Caduca</string>
 	<key>agents.creation.message</key>
 	<string>Tu escritorio ha pedido crear un agente con esta cuenta. Revisa la solicitud antes de que caduque.</string>
+	<key>agents.creation.model</key>
+	<string>Modelo</string>
 	<key>agents.creation.submitting</key>
 	<string>Enviando decisión…</string>
 	<key>agents.creation.title</key>
@@ -66,7 +70,13 @@
 	<string>Guardar</string>
 	<key>agents.search</key>
 	<string>Buscar por nombre…</string>
+	<key>agents.syncing.details</key>
+	<string>Los detalles del agente aún se están sincronizando. Podrás editarlo cuando finalice la sincronización.</string>
+	<key>agents.syncing.status</key>
+	<string>Sincronizando…</string>
 	<key>agents.title</key>
 	<string>Agentes</string>
+	<key>agents.unnamed</key>
+	<string>Agente sin nombre</string>
 </dict>
 </plist>
