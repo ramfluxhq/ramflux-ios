@@ -343,7 +343,7 @@
 	<key>group.error.paced</key>
 	<string>Espera hasta las %1$@ e inténtalo de nuevo.</string>
 	<key>group.error.rateLimited</key>
-	<string>Has alcanzado el límite. Inténtalo más tarde.</string>
+	<string>Ocupado temporalmente. Inténtalo más tarde.</string>
 	<key>group.error.rejoinNeeded</key>
 	<string>Este dispositivo necesita volver a unirse al grupo.</string>
 	<key>group.error.requestNotFound</key>
@@ -386,14 +386,6 @@
 	<string>Los mensajes que envíes ahora saldrán alrededor de %@.</string>
 	<key>group.privacyDelay.info</key>
 	<string>Los mensajes se envían con un breve retraso aleatorio por privacidad.</string>
-	<key>group.quota.commit</key>
-	<string>Quedan %1$lld de %2$lld cambios del grupo hoy en este dispositivo</string>
-	<key>group.quota.post</key>
-	<string>Quedan %1$lld de %2$lld mensajes hoy</string>
-	<key>group.quota.postFirstDay</key>
-	<string>Primer día: quedan %1$lld de %2$lld mensajes</string>
-	<key>group.quota.resets</key>
-	<string>Se restablece %@</string>
 	<key>group.readiness.syncing</key>
 	<string>Uniéndose / Sincronizando…</string>
 	<key>group.send.delayed</key>
@@ -409,9 +401,9 @@
 	<key>group.send.queued.hostUnreachable</key>
 	<string>Esperando al nodo del grupo</string>
 	<key>group.send.rateLimited</key>
-	<string>Límite diario alcanzado. Puedes volver a enviar a las %1$@.</string>
+	<string>Ocupado temporalmente. Inténtalo de nuevo a las %1$@.</string>
 	<key>group.send.rateLimited.noReset</key>
-	<string>Límite diario alcanzado. Inténtalo más tarde.</string>
+	<string>Ocupado temporalmente. Inténtalo más tarde.</string>
 	<key>group.send.retry</key>
 	<string>Reintentar</string>
 	<key>group.send.sending</key>

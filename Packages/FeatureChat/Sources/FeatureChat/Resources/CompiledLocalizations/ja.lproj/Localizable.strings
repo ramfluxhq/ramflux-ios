@@ -343,7 +343,7 @@
 	<key>group.error.paced</key>
 	<string>%1$@ まで待ってからもう一度お試しください。</string>
 	<key>group.error.rateLimited</key>
-	<string>上限に達しました。後でもう一度お試しください。</string>
+	<string>一時的に混み合っています。後でもう一度お試しください。</string>
 	<key>group.error.rejoinNeeded</key>
 	<string>このデバイスはグループに再参加する必要があります。</string>
 	<key>group.error.requestNotFound</key>
@@ -386,14 +386,6 @@
 	<string>今送信したメッセージは %@ ごろに送信されます。</string>
 	<key>group.privacyDelay.info</key>
 	<string>プライバシー保護のため、メッセージは短いランダムな遅延の後に送信されます。</string>
-	<key>group.quota.commit</key>
-	<string>このデバイスでの本日の残りグループ変更回数: %1$lld / %2$lld 回</string>
-	<key>group.quota.post</key>
-	<string>本日の残りメッセージ数: %1$lld / %2$lld 件</string>
-	<key>group.quota.postFirstDay</key>
-	<string>初日: 残り %1$lld / %2$lld 件</string>
-	<key>group.quota.resets</key>
-	<string>%@ にリセット</string>
 	<key>group.readiness.syncing</key>
 	<string>参加・同期中…</string>
 	<key>group.send.delayed</key>
@@ -409,9 +401,9 @@
 	<key>group.send.queued.hostUnreachable</key>
 	<string>グループのノードを待機中</string>
 	<key>group.send.rateLimited</key>
-	<string>1 日の上限に達しました。%1$@ に再び送信できます。</string>
+	<string>一時的に混み合っています。%1$@ にもう一度お試しください。</string>
 	<key>group.send.rateLimited.noReset</key>
-	<string>1 日の上限に達しました。後でもう一度お試しください。</string>
+	<string>一時的に混み合っています。後でもう一度お試しください。</string>
 	<key>group.send.retry</key>
 	<string>再試行</string>
 	<key>group.send.sending</key>

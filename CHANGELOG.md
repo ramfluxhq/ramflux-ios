@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Remove MLS group daily posting, commit, and first-day quota UI while keeping wire parsing resilient (`AppData`, `FeatureChat`, `FeatureMlsGroups`, `AppDataTests`, `FeatureChatTests`, `FeatureMlsGroupsTests`):
+  - Removed the post-quota line (`mls-quota-line`) above the group chat composer (`ChatScreen`, `MlsChatState`, `MlsGroupChatModel`), the commit-quota line (`mls-info-quota-commit`) from `MlsGroupInfoScreen`, `MlsQuotaRule`, `MlsChatText.postQuota`, and `MlsChatText.commitQuota`, leaving privacy-delay ETA and Group Info privacy rows intact.
+  - Replaced legacy daily-limit and first-day rate-limit strings in `FeatureChat` (`group.send.rateLimited`, `group.send.rateLimited.noReset`, `group.error.rateLimited`) with neutral temporary-busy wording across all 6 shipped beta locales (`en`, `zh-CN`, `zh-Hant`, `ja`, `ko`, `es`), removed unused `group.quota.*` and `group.send.rateLimited.firstDay` entries, and regenerated `CompiledLocalizations/*.lproj/`.
+  - Preserved resilient decoding in `MlsGroupParsing` when `quota` or `rate_limited` `params` are omitted, `null`, empty, reset-only, or carry legacy fields, and added positive and negative-control unit tests across `MlsGroupParsingTests`, `MlsChatM3Tests`, and `MlsAdminScreensTests`.
+
 - Preserve pairing action failures across unchanged status polls and surface errors above the fold (`FeatureSettings`, `FeatureSettingsTests`):
   - Tracked the unchanged ceremony step anchor (`StickyStepAnchor`) in `PairingViewModel` when a user-initiated pairing mutation (`device.pair.approve`, `device.pair.confirm`, `device.pair.cancel`) fails with a non-terminal error, preventing subsequent unchanged `device.pair.status` polls from clearing `state.failure` while keeping `.confirmingApproval` dismissed so the user sees the failure on the active step.
   - Cleared sticky mutation failures whenever the user initiates a new pairing action (including `requestApprove`, `confirmApprove`, `decline`, `symbolsMatch`, `cancel`, `restart`, `begin`, and `scannedQR`) or the ceremony advances to a new step/phase, a different `proposalHash`/`transcriptHash`, or a terminal `.finished` state, while keeping transient status-poll `.offline` errors auto-clearing on recovery and terminal `.pairing(...)` issues transitioning to `.stopped` and clearing `PairingOperationStore`.

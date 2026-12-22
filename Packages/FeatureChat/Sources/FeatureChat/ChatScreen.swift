@@ -569,7 +569,7 @@ struct ChatMediaSheets: ViewModifier {
     }
 }
 
-/// The area under a group timeline: the error of the last action, the read-only banner or the daily-limit notice in
+/// The area under a group timeline: the error of the last action, the read-only banner or the temporary-busy notice in
 /// place of the composer, the mention button and the composer (text and attachments).
 struct MlsComposerArea<Composer: View>: View {
     let state: ChatState
@@ -578,12 +578,8 @@ struct MlsComposerArea<Composer: View>: View {
     @ViewBuilder let composer: () -> Composer
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
-    /// The daily post limit line (when it is low or on the first day) and the privacy-delay ETA, above the composer.
-    @ViewBuilder private var quotaAndPrivacy: some View {
-        if let quota = mls.quotaLine {
-            Text(MlsChatText.postQuota(quota, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, KitMetrics.gutter).accessibilityIdentifier("mls-quota-line")
-        }
+    /// The privacy-delay ETA, above the composer.
+    @ViewBuilder private var privacyDelayHint: some View {
         if let eta = mls.privacyEta {
             Text(MlsChatText.privacyEta(eta, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, KitMetrics.gutter).accessibilityIdentifier("mls-privacy-eta")
@@ -607,9 +603,9 @@ struct MlsComposerArea<Composer: View>: View {
                 KitTipBar(MlsChatText.banner(reason, locale: locale), icon: "info", tag: "mls-read-only").padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap)
             } else if let until = mls.composerOffUntil {
                 KitTipBar(FeatureChatStrings.format("group.send.rateLimited", MlsChatText.time(until, locale: locale), locale: locale), icon: "clock-3", tag: "mls-composer-off").padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap)
-                quotaAndPrivacy
+                privacyDelayHint
             } else {
-                quotaAndPrivacy
+                privacyDelayHint
                 if !mls.mentionCandidates.isEmpty {
                     HStack {
                         Button { onAction(.mlsMentionPicker(true)) } label: {

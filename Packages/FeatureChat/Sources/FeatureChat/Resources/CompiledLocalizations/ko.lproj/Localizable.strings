@@ -343,7 +343,7 @@
 	<key>group.error.paced</key>
 	<string>%1$@까지 기다린 후 다시 시도하세요.</string>
 	<key>group.error.rateLimited</key>
-	<string>한도에 도달했습니다. 나중에 다시 시도하세요.</string>
+	<string>일시적으로 혼잡합니다. 나중에 다시 시도하세요.</string>
 	<key>group.error.rejoinNeeded</key>
 	<string>이 기기는 그룹에 다시 참여해야 합니다.</string>
 	<key>group.error.requestNotFound</key>
@@ -386,14 +386,6 @@
 	<string>지금 보내는 메시지는 %@경에 전송됩니다.</string>
 	<key>group.privacyDelay.info</key>
 	<string>개인정보 보호를 위해 메시지는 짧은 무작위 지연 후 전송됩니다.</string>
-	<key>group.quota.commit</key>
-	<string>오늘 이 기기에서 남은 그룹 변경 %1$lld / %2$lld회</string>
-	<key>group.quota.post</key>
-	<string>오늘 남은 메시지 %1$lld / %2$lld개</string>
-	<key>group.quota.postFirstDay</key>
-	<string>첫날: %1$lld / %2$lld개 남음</string>
-	<key>group.quota.resets</key>
-	<string>%@에 초기화</string>
 	<key>group.readiness.syncing</key>
 	<string>참여 / 동기화 중…</string>
 	<key>group.send.delayed</key>
@@ -409,9 +401,9 @@
 	<key>group.send.queued.hostUnreachable</key>
 	<string>그룹 노드를 기다리는 중</string>
 	<key>group.send.rateLimited</key>
-	<string>일일 한도에 도달했습니다. %1$@에 다시 보낼 수 있습니다.</string>
+	<string>일시적으로 혼잡합니다. %1$@에 다시 시도하세요.</string>
 	<key>group.send.rateLimited.noReset</key>
-	<string>일일 한도에 도달했습니다. 나중에 다시 시도하세요.</string>
+	<string>일시적으로 혼잡합니다. 나중에 다시 시도하세요.</string>
 	<key>group.send.retry</key>
 	<string>다시 시도</string>
 	<key>group.send.sending</key>

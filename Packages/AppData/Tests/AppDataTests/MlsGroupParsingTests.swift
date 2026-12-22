@@ -286,4 +286,54 @@ struct MlsGroupParsingTests {
         // Transport-level failures without a named error code still surface as .offline.
         #expect(MlsGroupParsing.error(CoreFailure(code: CoreErrorCode.transportUnavailable.rawValue)) == .offline)
     }
+
+    @Test func groupInfoListAndSendDecodeResilientlyWhenQuotaIsOmittedNullEmptyOrLegacy() throws {
+        // group.info without "quota" field at all (new Core payload).
+        let omitted = try #require(MlsGroupParsing.info(json(#"{"group_id":"g-omitted","name":"Alpha","tier":1000,"members":5,"leaves":5,"agents":0,"approval":true,"my_role":"owner","host_node":"node.example","push":"all","privacy_delay":{"send_after":9000},"last_log_seq":12,"warnings":[],"last_activity_at":1700}"#)))
+        #expect(omitted.groupID == "g-omitted" && omitted.name == "Alpha" && omitted.myRole == .owner)
+        #expect(omitted.postQuota == nil && omitted.commitQuota == nil)
+        #expect(omitted.privacyDelay == .waiting(sendAfter: 9000))
+
+        // group.info with explicit "quota": null.
+        let nullQuota = try #require(MlsGroupParsing.info(json(#"{"group_id":"g-null","name":"Beta","quota":null,"my_role":"member","members":4}"#)))
+        #expect(nullQuota.groupID == "g-null" && nullQuota.name == "Beta" && nullQuota.members == 4)
+        #expect(nullQuota.postQuota == nil && nullQuota.commitQuota == nil)
+
+        // group.info with empty / null-member / malformed quota shapes.
+        let emptyQuota = try #require(MlsGroupParsing.info(json(#"{"group_id":"g-empty","name":"Gamma","quota":{}}"#)))
+        #expect(emptyQuota.postQuota == nil && emptyQuota.commitQuota == nil)
+
+        let nullFields = try #require(MlsGroupParsing.info(json(#"{"group_id":"g-null-fields","name":"Delta","quota":{"post":null,"commit":null}}"#)))
+        #expect(nullFields.postQuota == nil && nullFields.commitQuota == nil)
+
+        let emptyObjects = try #require(MlsGroupParsing.info(json(#"{"group_id":"g-empty-obj","name":"Epsilon","quota":{"post":{},"commit":{}}}"#)))
+        #expect(emptyObjects.postQuota == nil && emptyObjects.commitQuota == nil)
+
+        let wrongType = try #require(MlsGroupParsing.info(json(#"{"group_id":"g-bad-type","name":"Zeta","quota":"unexpected"}"#)))
+        #expect(wrongType.postQuota == nil && wrongType.commitQuota == nil)
+
+        // group.list mixing omitted, null, empty, and legacy quota rows.
+        let page = MlsGroupParsing.list(json(#"""
+        {"groups":[
+          {"group_id":"g1","name":"Omitted","members":2},
+          {"group_id":"g2","name":"NullQuota","members":3,"quota":null},
+          {"group_id":"g3","name":"EmptyQuota","members":4,"quota":{}},
+          {"group_id":"g4","name":"LegacyQuota","members":5,"quota":{"post":{"limit":500,"remaining":60,"first_day":true,"resets_at":999},"commit":{"limit":20,"remaining":2,"first_day":false}}}
+        ]}
+        """#))
+        #expect(page.groups.map(\.groupID) == ["g1", "g2", "g3", "g4"])
+        #expect(page.groups[0].postQuota == nil && page.groups[0].commitQuota == nil)
+        #expect(page.groups[1].postQuota == nil && page.groups[1].commitQuota == nil)
+        #expect(page.groups[2].postQuota == nil && page.groups[2].commitQuota == nil)
+        #expect(page.groups[3].postQuota == MlsQuota(limit: 500, remaining: 60, firstDay: true, resetsAt: 999))
+        #expect(page.groups[3].commitQuota == MlsQuota(limit: 20, remaining: 2, firstDay: false))
+
+        // group.send with rate_limited and omitted, null, empty, reset-only, or legacy params.
+        #expect(MlsGroupParsing.send(json(#"{"post_id":"p1","state":"rate_limited"}"#))?.state == .rateLimited(MlsQuota(limit: 0, remaining: 0, firstDay: false)))
+        #expect(MlsGroupParsing.send(json(#"{"post_id":"p2","state":"rate_limited","params":null}"#))?.state == .rateLimited(MlsQuota(limit: 0, remaining: 0, firstDay: false)))
+        #expect(MlsGroupParsing.send(json(#"{"post_id":"p3","state":"rate_limited","params":{}}"#))?.state == .rateLimited(MlsQuota(limit: 0, remaining: 0, firstDay: false)))
+        #expect(MlsGroupParsing.send(json(#"{"post_id":"p4","state":"rate_limited","params":{"resets_at":42000}}"#))?.state == .rateLimited(MlsQuota(limit: 0, remaining: 0, firstDay: false, resetsAt: 42_000)))
+        #expect(MlsGroupParsing.postState(json(#""rate_limited""#), params: json(#"{"resets_at":42000}"#)) == .rateLimited(MlsQuota(limit: 0, remaining: 0, firstDay: false, resetsAt: 42_000)))
+        #expect(MlsGroupParsing.postState(json(#""rate_limited""#), params: nil) == .rateLimited(nil))
+    }
 }

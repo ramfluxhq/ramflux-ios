@@ -650,7 +650,7 @@ struct TimelineRow: View {
 /// with a Retry that is an explicit tap (nothing is sent again by itself).
 private struct MlsRetryLockedKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
-    /// The daily limit has the composer off: Retry waits for the reset like the composer does.
+    /// Sending is temporarily paused: Retry waits until the pause lifts, like the composer does.
     var mlsRetryLocked: Bool { get { self[MlsRetryLockedKey.self] } set { self[MlsRetryLockedKey.self] = newValue } }
 }
 

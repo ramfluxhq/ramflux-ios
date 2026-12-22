@@ -7158,42 +7158,42 @@
       }
     },
     "group.error.rateLimited": {
-      "comment": "MLS groups (error text). English: \"You've reached the limit. Try again later.\"",
+      "comment": "MLS groups (error text). English: \"Temporarily busy. Try again later.\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You've reached the limit. Try again later."
+            "value": "Temporarily busy. Try again later."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "已达到上限。请稍后再试。"
+            "value": "暂时繁忙。请稍后再试。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Has alcanzado el límite. Inténtalo más tarde."
+            "value": "Ocupado temporalmente. Inténtalo más tarde."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "上限に達しました。後でもう一度お試しください。"
+            "value": "一時的に混み合っています。後でもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "한도에 도달했습니다. 나중에 다시 시도하세요."
+            "value": "일시적으로 혼잡합니다. 나중에 다시 시도하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已達到上限。請稍後再試。"
+            "value": "暫時忙碌。請稍後再試。"
           }
         }
       }
@@ -7978,178 +7978,83 @@
       }
     },
     "group.send.rateLimited": {
-      "comment": "MLS groups (group chat). English: \"Daily limit reached. You can send again at %1$@.\"",
+      "comment": "MLS groups (group chat). English: \"Temporarily busy. Try again at %1$@.\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daily limit reached. You can send again at %1$@."
+            "value": "Temporarily busy. Try again at %1$@."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "已达到今日上限。你可以在 %1$@ 后再次发送。"
+            "value": "暂时繁忙。请在 %1$@ 后重试。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Límite diario alcanzado. Puedes volver a enviar a las %1$@."
+            "value": "Ocupado temporalmente. Inténtalo de nuevo a las %1$@."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 日の上限に達しました。%1$@ に再び送信できます。"
+            "value": "一時的に混み合っています。%1$@ にもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "일일 한도에 도달했습니다. %1$@에 다시 보낼 수 있습니다."
+            "value": "일시적으로 혼잡합니다. %1$@에 다시 시도하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已達到今日上限。你可以在 %1$@ 後再次傳送。"
-          }
-        }
-      }
-    },
-    "group.send.rateLimited.firstDay": {
-      "comment": "MLS groups (group chat). English: \"New members can send %lld message on their first day.\"",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "New members can send %lld message on their first day."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "New members can send %lld messages on their first day."
-                }
-              }
-            }
-          }
-        },
-        "zh-CN": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "新成员第一天最多可发送 %lld 条消息。"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Los nuevos miembros pueden enviar %lld mensajes en su primer día."
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Los nuevos miembros pueden enviar %lld mensaje en su primer día."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Los nuevos miembros pueden enviar %lld mensajes en su primer día."
-                }
-              }
-            }
-          }
-        },
-        "ja": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "新しいメンバーは初日に %lld 件までメッセージを送信できます。"
-                }
-              }
-            }
-          }
-        },
-        "ko": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "새 구성원은 첫날에 메시지를 %lld개까지 보낼 수 있습니다."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "新成員第一天最多可傳送 %lld 則訊息。"
-                }
-              }
-            }
+            "value": "暫時忙碌。請在 %1$@ 後重試。"
           }
         }
       }
     },
     "group.send.rateLimited.noReset": {
-      "comment": "MLS groups (group chat). English: \"Daily limit reached. Try again later.\"",
+      "comment": "MLS groups (group chat). English: \"Temporarily busy. Try again later.\"",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daily limit reached. Try again later."
+            "value": "Temporarily busy. Try again later."
           }
         },
         "zh-CN": {
           "stringUnit": {
             "state": "translated",
-            "value": "已达到今日上限。请稍后再试。"
+            "value": "暂时繁忙。请稍后再试。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Límite diario alcanzado. Inténtalo más tarde."
+            "value": "Ocupado temporalmente. Inténtalo más tarde."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 日の上限に達しました。後でもう一度お試しください。"
+            "value": "一時的に混み合っています。後でもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "일일 한도에 도달했습니다. 나중에 다시 시도하세요."
+            "value": "일시적으로 혼잡합니다. 나중에 다시 시도하세요."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已達到今日上限。請稍後再試。"
+            "value": "暫時忙碌。請稍後再試。"
           }
         }
       }
@@ -10962,170 +10867,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "取得邀請連結"
-          }
-        }
-      }
-    },
-    "group.quota.post": {
-      "comment": "MLS groups (group chat and group info). English: \"%1$lld of %2$lld messages left today\"",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld messages left today"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今天还可发送 %1$lld 条消息，共 %2$lld 条"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quedan %1$lld de %2$lld mensajes hoy"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本日の残りメッセージ数: %1$lld / %2$lld 件"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오늘 남은 메시지 %1$lld / %2$lld개"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今日還可傳送 %1$lld 則訊息，共 %2$lld 則"
-          }
-        }
-      }
-    },
-    "group.quota.postFirstDay": {
-      "comment": "MLS groups (group chat and group info). English: \"First day: %1$lld of %2$lld messages left\"",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "First day: %1$lld of %2$lld messages left"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第一天：还可发送 %1$lld 条消息，共 %2$lld 条"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Primer día: quedan %1$lld de %2$lld mensajes"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "初日: 残り %1$lld / %2$lld 件"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "첫날: %1$lld / %2$lld개 남음"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第一天：還可傳送 %1$lld 則訊息，共 %2$lld 則"
-          }
-        }
-      }
-    },
-    "group.quota.commit": {
-      "comment": "MLS groups (group chat and group info). English: \"%1$lld of %2$lld group changes left today on this device\"",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld group changes left today on this device"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本设备今天还可进行 %1$lld 次群组更改，共 %2$lld 次"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quedan %1$lld de %2$lld cambios del grupo hoy en este dispositivo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このデバイスでの本日の残りグループ変更回数: %1$lld / %2$lld 回"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오늘 이 기기에서 남은 그룹 변경 %1$lld / %2$lld회"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此裝置今日還可進行 %1$lld 次群組變更，共 %2$lld 次"
-          }
-        }
-      }
-    },
-    "group.quota.resets": {
-      "comment": "MLS groups (group chat and group info). English: \"Resets %@\"",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resets %@"
-          }
-        },
-        "zh-CN": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 重置"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se restablece %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ にリセット"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@에 초기화"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "於 %@ 重設"
           }
         }
       }

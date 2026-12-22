@@ -498,11 +498,7 @@ struct MlsGroupAdminTests {
         snapshot.more = false; snapshot.phase = .loadError(.hostUnreachable)
         #expect(!snapshot.isConfirmedEmpty)
     }
-    @Test func theQuotaAndPrivacyRules() {
-        #expect(MlsQuotaRule.shows(MlsQuota(limit: 500, remaining: 60, firstDay: false)))
-        #expect(!MlsQuotaRule.shows(MlsQuota(limit: 500, remaining: 400, firstDay: false)))
-        #expect(MlsQuotaRule.shows(MlsQuota(limit: 20, remaining: 3, firstDay: true)))
-        #expect(MlsQuotaRule.shows(MlsQuota(limit: 2, remaining: 1, firstDay: false)))
+    @Test func thePrivacyRules() {
         #expect(MlsPrivacyRule.eta(.waiting(sendAfter: 200), now: 100) == 200)
         #expect(MlsPrivacyRule.eta(.waiting(sendAfter: 50), now: 100) == nil && MlsPrivacyRule.eta(.armed, now: 100) == nil)
         #expect(MlsPrivacyRule.showsInfo(.armed) && !MlsPrivacyRule.showsInfo(.none))

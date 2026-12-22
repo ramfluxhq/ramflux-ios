@@ -29,7 +29,7 @@
     <string name="group_error_tier_unavailable">This group size isn\'t available.</string>
     <string name="group_error_group_full">This group is full.</string>
     <string name="group_error_paced">Please wait until %1$s and try again.</string>
-    <string name="group_error_rate_limited">You\'ve reached the limit. Try again later.</string>
+    <string name="group_error_rate_limited">Temporarily busy. Try again later.</string>
     <string name="group_error_host_unreachable">Can\'t reach the group\'s server.</string>
     <string name="group_error_unknown_invite">This invite doesn\'t exist.</string>
     <string name="group_error_request_not_found">This request is no longer pending.</string>

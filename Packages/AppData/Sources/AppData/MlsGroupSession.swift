@@ -675,7 +675,7 @@ public actor MlsGroupSession {
         await submit(localID, group: group)
         return localID
     }
-    /// The daily limit is used up and its reset time has not come (checked against the clock, not a stored flag).
+    /// Sending is temporarily paused until the server's backoff timestamp (checked against the clock, not a stored flag).
     private func composerLocked(_ store: MlsTimelineStore) -> Bool { store.composerOffUntil.map { $0 > nowMillis } ?? false }
     private func submit(_ localID: String, group: String) async {
         guard let pending = sendRecord(group, localID) else { return }
@@ -695,7 +695,7 @@ public actor MlsGroupSession {
                 else { apply(receipt.state, to: &store, at: index) }
             }
         }
-        // The quota is a local count: read it again after the own send reply (coalesced, common 2.8).
+        // Re-read group info after the own send reply (coalesced) so privacy delay and group state stay current.
         scheduleInfo(group)
         changed()
     }

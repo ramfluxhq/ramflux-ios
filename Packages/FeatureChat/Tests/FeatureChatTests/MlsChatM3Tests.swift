@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
+import CoreGraphics
 import Foundation
+import SwiftUI
 import Testing
 import AppData
 import RFLocalization
@@ -37,11 +39,83 @@ struct MlsChatM3Tests {
         #expect(MlsChatText.catchUp(.running(done: 0, total: 0, skipping: false, error: nil), locale: en) == "Catching up on messages…")
         #expect(MlsChatText.catchUp(.rejoining(reason: nil), locale: en).hasPrefix("Rejoining the group."))
     }
-    @Test func theQuotaLinesFollowTheFirstDayFlagAndTheResetTime() {
-        #expect(MlsChatText.postQuota(MlsQuota(limit: 500, remaining: 60, firstDay: false), locale: en) == "60 of 500 messages left today")
-        #expect(MlsChatText.postQuota(MlsQuota(limit: 20, remaining: 3, firstDay: true), locale: en) == "First day: 3 of 20 messages left")
-        #expect(MlsChatText.commitQuota(MlsQuota(limit: 20, remaining: 2, firstDay: false), locale: en) == "2 of 20 group changes left today on this device")
-        #expect(MlsChatText.postQuota(MlsQuota(limit: 20, remaining: 0, firstDay: false, resetsAt: 1_767_258_000_000), locale: en).hasPrefix("Resets "))
+    @Test func rateLimitedCopyIsNeutralAcrossAllLocalesAndNeverMentionsDailyOrFirstDayLimits() {
+        let locales = ["en", "zh-CN", "zh-Hant", "ja", "ko", "es"].map { Locale(identifier: $0) }
+        let forbidden = [
+            "daily", "first day", "limit",
+            "今日上限", "第一天", "上限",
+            "límite", "diario", "primer día",
+            "1 日の上限", "初日",
+            "일일 한도", "한도", "첫날",
+        ]
+        for locale in locales {
+            let firstDayWithReset = MlsChatText.notSentDetail(.rateLimited(MlsQuota(limit: 20, remaining: 0, firstDay: true, resetsAt: 1_767_258_000_000)), locale: locale)
+            let firstDayNoReset = MlsChatText.notSentDetail(.rateLimited(MlsQuota(limit: 20, remaining: 0, firstDay: true, resetsAt: nil)), locale: locale)
+            let withReset = MlsChatText.notSentDetail(.rateLimited(MlsQuota(limit: 500, remaining: 0, firstDay: false, resetsAt: 1_767_258_000_000)), locale: locale)
+            let noReset = MlsChatText.notSentDetail(.rateLimited(MlsQuota(limit: 0, remaining: 0, firstDay: false, resetsAt: nil)), locale: locale)
+            let errorText = MlsChatText.error(.rateLimited, locale: locale)
+            // First-day flag no longer branches to any special first-day limit message.
+            #expect(firstDayWithReset == withReset)
+            #expect(firstDayNoReset == noReset)
+            for text in [firstDayWithReset, firstDayNoReset, withReset, noReset, errorText] {
+                #expect(!text.isEmpty && !text.hasPrefix("group."))
+                let lowered = text.lowercased()
+                for banned in forbidden {
+                    #expect(!lowered.contains(banned), "Unexpected quota/limit wording '\(banned)' in '\(text)' for \(locale.identifier)")
+                }
+            }
+        }
+        // Removed quota and first-day keys must not resolve to localized copy.
+        for removedKey in ["group.quota.post", "group.quota.postFirstDay", "group.quota.commit", "group.quota.resets", "group.send.rateLimited.firstDay"] {
+            #expect(FeatureChatStrings.text(removedKey, locale: en) == removedKey)
+        }
+    }
+    @Test @MainActor func composerAreaRendersPrivacyEtaAndNeverRendersAQuotaLine() throws {
+        // MlsChatState no longer holds any quota property.
+        let labels = Mirror(reflecting: MlsChatState()).children.compactMap(\.label)
+        #expect(!labels.contains { $0.localizedCaseInsensitiveContains("quota") })
+
+        func render(_ mls: MlsChatState) throws -> (width: Int, height: Int, rgba: [UInt8]) {
+            var state = ChatState(loading: false)
+            state.mls = mls
+            let view = MlsComposerArea(state: state, mls: mls, onAction: { _ in }) {
+                Color.clear.frame(height: 1)
+            }
+            .frame(width: 390, alignment: .topLeading)
+            .background(Color.white)
+            .environment(\.locale, en)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 1
+            renderer.isOpaque = true
+            let cg = try #require(renderer.cgImage)
+            var rgba = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
+            let cs = CGColorSpaceCreateDeviceRGB()
+            let ctx = try #require(CGContext(
+                data: &rgba, width: cg.width, height: cg.height,
+                bitsPerComponent: 8, bytesPerRow: cg.width * 4,
+                space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            return (cg.width, cg.height, rgba)
+        }
+
+        let baseline = try render(MlsChatState())
+        var withPrivacy = MlsChatState()
+        withPrivacy.privacyEta = 1_767_258_000_000
+        let privacy = try render(withPrivacy)
+
+        // Positive control: adding privacyEta increases the rendered composer-area height and draws text ink.
+        #expect(privacy.height > baseline.height)
+        let privacyInk = stride(from: 0, to: privacy.rgba.count, by: 4).filter {
+            privacy.rgba[$0] < 245 || privacy.rgba[$0 + 1] < 245 || privacy.rgba[$0 + 2] < 245
+        }.count
+        #expect(privacyInk > 20)
+
+        // Negative control: without privacyEta or banners, MlsComposerArea renders zero quota ink above the composer.
+        let baselineInk = stride(from: 0, to: baseline.rgba.count, by: 4).filter {
+            baseline.rgba[$0] < 245 || baseline.rgba[$0 + 1] < 245 || baseline.rgba[$0 + 2] < 245
+        }.count
+        #expect(baselineInk == 0)
     }
     @Test func aSelfReferenceAfterAVerbIsLowerCase() {
         let ana = MlsActorName(display: "Ana", isMe: false), me = MlsActorName(display: nil, isMe: true)

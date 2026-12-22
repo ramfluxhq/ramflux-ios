@@ -343,7 +343,7 @@
 	<key>group.error.paced</key>
 	<string>請等到 %1$@ 後再試。</string>
 	<key>group.error.rateLimited</key>
-	<string>已達到上限。請稍後再試。</string>
+	<string>暫時忙碌。請稍後再試。</string>
 	<key>group.error.rejoinNeeded</key>
 	<string>此裝置需要重新加入群組。</string>
 	<key>group.error.requestNotFound</key>
@@ -386,14 +386,6 @@
 	<string>你現在傳送的訊息將於 %@ 左右發出。</string>
 	<key>group.privacyDelay.info</key>
 	<string>為保護隱私，訊息會隨機延遲片刻後再傳送。</string>
-	<key>group.quota.commit</key>
-	<string>此裝置今日還可進行 %1$lld 次群組變更，共 %2$lld 次</string>
-	<key>group.quota.post</key>
-	<string>今日還可傳送 %1$lld 則訊息，共 %2$lld 則</string>
-	<key>group.quota.postFirstDay</key>
-	<string>第一天：還可傳送 %1$lld 則訊息，共 %2$lld 則</string>
-	<key>group.quota.resets</key>
-	<string>於 %@ 重設</string>
 	<key>group.readiness.syncing</key>
 	<string>正在加入 / 同步…</string>
 	<key>group.send.delayed</key>
@@ -409,9 +401,9 @@
 	<key>group.send.queued.hostUnreachable</key>
 	<string>正在等待群組節點</string>
 	<key>group.send.rateLimited</key>
-	<string>已達到今日上限。你可以在 %1$@ 後再次傳送。</string>
+	<string>暫時忙碌。請在 %1$@ 後重試。</string>
 	<key>group.send.rateLimited.noReset</key>
-	<string>已達到今日上限。請稍後再試。</string>
+	<string>暫時忙碌。請稍後再試。</string>
 	<key>group.send.retry</key>
 	<string>重試</string>
 	<key>group.send.sending</key>

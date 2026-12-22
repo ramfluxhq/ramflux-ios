@@ -260,10 +260,9 @@ import RFMedia
         }
         mls.readOnly = snapshot.readOnly; mls.composerOffUntil = snapshot.composerOffUntil
         mls.mentionCandidates = candidates
-        // M3: banners, the quota line and the privacy ETA come from the session's snapshots; a read-only group shows none.
+        // M3: banners and the privacy ETA come from the session's snapshots; a read-only group shows none.
         let nowMillis = Int64(now().timeIntervalSince1970 * 1000)
         mls.catchUp = admin.catchUp; mls.banners = admin.banners; mls.rejectedLogSeq = admin.rejectedLogSeq
-        mls.quotaLine = snapshot.readOnly == nil ? info?.postQuota.flatMap { MlsQuotaRule.shows($0) ? $0 : nil } : nil
         mls.privacyEta = snapshot.readOnly == nil ? info.flatMap { MlsPrivacyRule.eta($0.privacyDelay, now: nowMillis) } : nil
         if case .running(_, _, true, _)? = admin.catchUp { mls.skipDialog = false }
         if admin.catchUp == nil { mls.skipDialog = false }

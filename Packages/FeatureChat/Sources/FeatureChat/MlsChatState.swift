@@ -10,7 +10,7 @@ public struct MlsChatState: Equatable, Sendable {
     public var entries: [MlsTimelineEntry] = []
     /// The composer is removed and a banner shows instead (removed, banned or left).
     public var readOnly: MlsReadOnly?
-    /// The daily limit is used up: the composer is off until this time (unix milliseconds).
+    /// Sending is temporarily paused until this time (unix milliseconds).
     public var composerOffUntil: Int64?
     /// The post waiting for the "Delete for everyone" confirmation.
     public var deleteTarget: String?
@@ -23,10 +23,9 @@ public struct MlsChatState: Equatable, Sendable {
     /// True while the group is still joining or syncing (`readiness?.ready == false`, `rosterReady == false`, or an early readiness refusal).
     public var syncing = false
     /// M3: the catch-up state (running or rejoining with the reason), the banners in order (at most two show, then "+N"),
-    /// the post quota line and the privacy-delay ETA, and the state of the skip and void dialogs.
+    /// the privacy-delay ETA, and the state of the skip and void dialogs.
     public var catchUp: MlsCatchUpView?
     public var banners: [MlsBanner] = []
-    public var quotaLine: MlsQuota?
     /// Unix milliseconds a message sent now goes out around.
     public var privacyEta: Int64?
     /// The "Skip" dialog is open. Its confirm is the only path to `skip: true`.
@@ -62,9 +61,6 @@ public enum MlsChatText {
     }
     static func time(_ millis: Int64, locale: Locale) -> String {
         Date(timeIntervalSince1970: TimeInterval(millis) / 1000).formatted(.dateTime.hour().minute().locale(locale))
-    }
-    static func dateTime(_ millis: Int64, locale: Locale) -> String {
-        Date(timeIntervalSince1970: TimeInterval(millis) / 1000).formatted(.dateTime.month().day().hour().minute().locale(locale))
     }
     /// A duration in minutes under one hour, otherwise hours.
     static func duration(_ seconds: Int, locale: Locale) -> String {
@@ -127,8 +123,7 @@ public enum MlsChatText {
         switch reason {
         case .error(let error): self.error(error, locale: locale)
         case .rateLimited(let quota):
-            if quota.firstDay { FeatureChatStrings.format("group.send.rateLimited.firstDay", quota.limit, locale: locale) }
-            else if let reset = quota.resetsAt { FeatureChatStrings.format("group.send.rateLimited", time(reset, locale: locale), locale: locale) }
+            if let reset = quota.resetsAt { FeatureChatStrings.format("group.send.rateLimited", time(reset, locale: locale), locale: locale) }
             else { FeatureChatStrings.text("group.send.rateLimited.noReset", locale: locale) }
         case .failed: FeatureChatStrings.text("group.error.generic", locale: locale)
         }
@@ -161,7 +156,7 @@ public enum MlsChatText {
         if names.count == 1 { return FeatureChatStrings.format(one, name(first, locale: locale), locale: locale) }
         return FeatureChatStrings.format(other, name(first, locale: locale), names.count - 1, locale: locale)
     }
-    // MARK: M3 texts (warnings, catch-up, quota, privacy delay, hints). One place, so a banner and its info row say the same.
+    // MARK: M3 texts (warnings, catch-up, privacy delay, hints). One place, so a banner and its info row say the same.
 
     /// The banner or info row text of a warning code (common 4.6). `host_ip_visible` is the M2 info row and has no text here.
     public static func warning(_ code: MlsWarningCode, locale: Locale) -> String {
@@ -196,14 +191,6 @@ public enum MlsChatText {
     public static func hintInvite(locale: Locale) -> String { FeatureChatStrings.text("group.hint.agent.invite", locale: locale) }
     /// Phones get no "Open agents" action: only this text (they do not create agents).
     public static func hintMobile(locale: Locale) -> String { FeatureChatStrings.text("group.hint.agent.mobile", locale: locale) }
-    public static func postQuota(_ quota: MlsQuota, locale: Locale) -> String {
-        if quota.remaining <= 0, let reset = quota.resetsAt { return FeatureChatStrings.format("group.quota.resets", dateTime(reset, locale: locale), locale: locale) }
-        return FeatureChatStrings.format(quota.firstDay ? "group.quota.postFirstDay" : "group.quota.post", quota.remaining, quota.limit, locale: locale)
-    }
-    public static func commitQuota(_ quota: MlsQuota, locale: Locale) -> String {
-        if quota.remaining <= 0, let reset = quota.resetsAt { return FeatureChatStrings.format("group.quota.resets", dateTime(reset, locale: locale), locale: locale) }
-        return FeatureChatStrings.format("group.quota.commit", quota.remaining, quota.limit, locale: locale)
-    }
     public static func privacyInfo(locale: Locale) -> String { FeatureChatStrings.text("group.privacyDelay.info", locale: locale) }
     /// "Messages you send now go out around <time>": the time of day, in the platform format.
     public static func privacyEta(_ sendAfter: Int64, locale: Locale) -> String {

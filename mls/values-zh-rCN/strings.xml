@@ -29,7 +29,7 @@
     <string name="group_error_tier_unavailable">此群组规模不可用。</string>
     <string name="group_error_group_full">此群组已满。</string>
     <string name="group_error_paced">请等到 %1$s 后再试。</string>
-    <string name="group_error_rate_limited">已达到上限。请稍后再试。</string>
+    <string name="group_error_rate_limited">暂时繁忙。请稍后再试。</string>
     <string name="group_error_host_unreachable">无法连接到群组服务器。</string>
     <string name="group_error_unknown_invite">此邀请不存在。</string>
     <string name="group_error_request_not_found">此申请已不在等待中。</string>

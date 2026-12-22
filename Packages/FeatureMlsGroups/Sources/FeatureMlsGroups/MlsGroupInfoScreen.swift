@@ -12,7 +12,7 @@ import UIKit
 #endif
 
 /// Group info: name, counts, the `host_ip_visible` row, approval, the warning rows and the admission hint, the per-device push
-/// picker, the invites entry with the commit quota line, the requests and settings entries (owner and admins), the members
+/// picker, the invites entry, the requests and settings entries (owner and admins), the members
 /// entry, Refresh and Leave (confirmed). The invite entry shows for every member (r4 item 9).
 public struct MlsGroupInfoScreen: View {
     @Environment(\.locale) private var locale
@@ -133,9 +133,6 @@ public struct MlsGroupInfoScreen: View {
                     if model.isOwner && model.readOnly == nil {
                         KitRow(FeatureMlsGroupsStrings.text("group.transfer.title", locale: locale), action: onTransferOwner, icon: "user-cog", tag: "mls-transfer-entry")
                     }
-                }
-                if model.readOnly == nil, model.canInvite, let quota = info.commitQuota, MlsQuotaRule.shows(quota) {
-                    Text(MlsChatText.commitQuota(quota, locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).padding(.horizontal, theme.gap).accessibilityIdentifier("mls-info-quota-commit")
                 }
                 if MlsPrivacyRule.showsInfo(info.privacyDelay) {
                     Color.clear.frame(width: 0, height: 0).accessibilityIdentifier("mls-info-privacy")

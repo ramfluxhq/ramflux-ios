@@ -3,7 +3,7 @@
 import Foundation
 
 // The pure rules of the MLS admin and edge states (MLS-GUI M3, common 2.6, 2.7, 2.8, 3.7): the head-commit rule, the
-// warning merge rule, the banner order, the quota and privacy-delay rules and the settings name check. No state here;
+// warning merge rule, the banner order, the privacy-delay rules and the settings name check. No state here;
 // the session and the screens call these so a rule has one definition.
 
 /// Common 2.6: which commit row may be undone.
@@ -120,12 +120,6 @@ public enum MlsBannerPlan {
     }
     /// Banners shown at once: at most two, then "+N".
     public static let visibleLimit = 2
-}
-
-/// Common 2.8.
-public enum MlsQuotaRule {
-    /// The line shows on the first day, or when `remaining ≤ max(1, limit / 5)`.
-    public static func shows(_ quota: MlsQuota) -> Bool { quota.firstDay || quota.remaining <= max(1, quota.limit / 5) }
 }
 
 public enum MlsPrivacyRule {

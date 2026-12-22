@@ -110,7 +110,7 @@ public struct MlsTimelineSnapshot: Equatable, Sendable {
     public var loadingOlder = false
     public var detached = false
     public var readOnly: MlsReadOnly?
-    /// Unix milliseconds until which the composer is off after a daily limit with nothing left; nil when it is on.
+    /// Unix milliseconds until which the composer is paused after a transient server backoff; nil when it is on.
     public var composerOffUntil: Int64?
     /// The error of the last explicit action on the group (delete), until the view clears it.
     public var actionError: MlsGroupError?

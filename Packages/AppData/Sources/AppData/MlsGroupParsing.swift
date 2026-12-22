@@ -231,7 +231,7 @@ public enum MlsGroupParsing {
         case "sent", "visible": return .sent
         case "queued": return .queued(queueReason(params?["reason"]?.string))
         case "delayed_privacy": return .delayed(sendAfter: int(params?["send_after"]) ?? 0)
-        case "rate_limited": return .rateLimited(quota(params))
+        case "rate_limited": return .rateLimited(quota(params) ?? int(params?["resets_at"]).map { MlsQuota(limit: 0, remaining: 0, firstDay: false, resetsAt: $0) })
         case "failed": return .failed(String((params?["reason"]?.string ?? "").prefix(64)))
         case "deleted": return .deleted
         case "undecryptable": return .undecryptable
@@ -334,7 +334,7 @@ public enum MlsGroupParsing {
         case "uploading": return .uploading
         case "queued": return .queued(queueReason(params?["reason"]?.string))
         case "delayed_privacy": return .delayed(sendAfter: int(params?["send_after"]) ?? 0, delaySeconds: Int(clamping: int(params?["delay_s"]) ?? 0))
-        case "rate_limited": return .rateLimited(quota(params) ?? MlsQuota(limit: 0, remaining: 0, firstDay: false))
+        case "rate_limited": return .rateLimited(quota(params) ?? MlsQuota(limit: 0, remaining: 0, firstDay: false, resetsAt: int(params?["resets_at"])))
         case "failed": return .failed(String((params?["reason"]?.string ?? "").prefix(64)))
         default: return .unknown(String((name ?? "").prefix(64)))
         }

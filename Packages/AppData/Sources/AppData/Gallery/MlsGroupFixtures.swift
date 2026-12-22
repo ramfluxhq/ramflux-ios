@@ -43,7 +43,7 @@ public enum MlsGroupFixtures {
         MlsGroupFixture(id: "F3-6", heading: "Settings and push (Design, Neighbours)", expected: "The old name stays until the event; 65 characters and the unchanged name make no call; approval off asks first, then the admission banner; approval on needs no confirmation; push shows Saving then the value, None fails", hint: "Design > info > Group settings; Neighbours > info > the push picker"),
         MlsGroupFixture(id: "F3-7", heading: "Catch-up and skip (Book club, Late catch, Zero total)", expected: "Progress 0 to 120; Keep catching up calls nothing; Skip then Rejoining; Late catch stays idle; Zero total shows the indeterminate text. The catch-up in Book club only ends by a skip", hint: "Open Book club; tap Skip in the banner; Keep catching up, then Skip again and confirm. Late catch: Skip, confirm. Zero total: read the banner"),
         MlsGroupFixture(id: "F3-8", heading: "Warnings (Design, Neighbours)", expected: "Four banners at once (two and +2), then every code in turn with its text, the critical ones without Hide; the placeholder row at message 140 and Show; the stale info read does not bring the fork alarm back; Neighbours shows no rejected-commit banner; the unknown code only in group info", hint: "Open Design and watch for about 90 s; open Neighbours; use Show and Hide; Design > info lists the rows"),
-        MlsGroupFixture(id: "F3-9", heading: "Quota and privacy delay (Design, Neighbours, Scale)", expected: "Design: 60 of 500 line and the commit line; Neighbours: first-day line and the privacy row; Scale: the ETA hint and no quota line; values change only after the re-read", hint: "Send one message in each group; Design > info shows the commit line"),
+        MlsGroupFixture(id: "F3-9", heading: "Privacy delay (Design, Neighbours, Scale)", expected: "Neighbours: privacy row in group info; Scale: the ETA hint; no post or commit quota lines appear in any group even with legacy quota fields", hint: "Open Design, Neighbours and Scale; check composer and Design > info"),
         MlsGroupFixture(id: "F3-10", heading: "Void (Design, Stale)", expected: "Undo only on the newest change (message 250), not on the older one; Undone and the void line after the event; Stale shows the typed text and the gap fills; the rejected-commit banner opens the same confirmation", hint: "Design: long-press the newest change line > Undo this change; wait 3 s for the banner action. Stale: the same on its newest change"),
         MlsGroupFixture(id: "F3-11", heading: "Removed during an action (Book club)", expected: "The group turns read-only at 1 s; the late reply changes nothing; no further call", hint: "Book club > Members: Remove Ana, confirm, wait"),
         MlsGroupFixture(id: "F3-12", heading: "Lock during actions (Design, Book club)", expected: "After Unlock no request list, slot, pending action, warning or skip result survives; nothing was applied after the lock", hint: "Approve Ana in Design (reply after 3 s) and Skip in Book club; tap Lock now at 1 s and Unlock at 5 s (buttons at the top)"),
@@ -291,7 +291,6 @@ public final class FixtureMlsGroupRepository: MlsGroupRepository {
         note("group.send"); await pause(250)
         let index = state.withLock { s -> Int in s.sendIndex += 1; return s.sendIndex }
         let id = "fx-send-\(index)"
-        if isAdminFixture { quotaDown(groupID) }
         guard fixtureID == "F2-4" else { return .success(MlsSendReceipt(postID: id, state: .sent(logSeq: (isAdminFixture ? total(groupID) : 12) + Int64(index)))) }
         switch index {
         case 1: return .success(MlsSendReceipt(postID: id, state: .sent(logSeq: 13)))
@@ -522,12 +521,6 @@ extension FixtureMlsGroupRepository {
         let snapshot = current.with(warnings: current.warnings + [MlsWarning(code: .forkAlarm(headN: 2))])
         try? await Task.sleep(for: .seconds(3))
         return snapshot
-    }
-    fileprivate func quotaDown(_ groupID: String) {
-        mutate(groupID) { info in
-            guard let quota = info.postQuota else { return info }
-            return info.with(postQuota: MlsQuota(limit: quota.limit, remaining: max(0, quota.remaining - 1), firstDay: quota.firstDay, resetsAt: quota.resetsAt))
-        }
     }
 
     // People

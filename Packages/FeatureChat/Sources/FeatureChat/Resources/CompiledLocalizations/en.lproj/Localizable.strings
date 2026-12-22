@@ -343,7 +343,7 @@
 	<key>group.error.paced</key>
 	<string>Please wait until %1$@ and try again.</string>
 	<key>group.error.rateLimited</key>
-	<string>You've reached the limit. Try again later.</string>
+	<string>Temporarily busy. Try again later.</string>
 	<key>group.error.rejoinNeeded</key>
 	<string>This device needs to rejoin the group.</string>
 	<key>group.error.requestNotFound</key>
@@ -386,14 +386,6 @@
 	<string>Messages you send now go out around %@.</string>
 	<key>group.privacyDelay.info</key>
 	<string>Messages are sent with a short random delay for privacy.</string>
-	<key>group.quota.commit</key>
-	<string>%1$lld of %2$lld group changes left today on this device</string>
-	<key>group.quota.post</key>
-	<string>%1$lld of %2$lld messages left today</string>
-	<key>group.quota.postFirstDay</key>
-	<string>First day: %1$lld of %2$lld messages left</string>
-	<key>group.quota.resets</key>
-	<string>Resets %@</string>
 	<key>group.readiness.syncing</key>
 	<string>Joining / Syncing…</string>
 	<key>group.send.delayed</key>
@@ -409,9 +401,9 @@
 	<key>group.send.queued.hostUnreachable</key>
 	<string>Waiting for the group's node</string>
 	<key>group.send.rateLimited</key>
-	<string>Daily limit reached. You can send again at %1$@.</string>
+	<string>Temporarily busy. Try again at %1$@.</string>
 	<key>group.send.rateLimited.noReset</key>
-	<string>Daily limit reached. Try again later.</string>
+	<string>Temporarily busy. Try again later.</string>
 	<key>group.send.retry</key>
 	<string>Retry</string>
 	<key>group.send.sending</key>
