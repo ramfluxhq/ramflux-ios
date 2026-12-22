@@ -80,13 +80,18 @@ public struct MessageBubble: View {
                                    ink: theme.text, meta: theme.secondary)
                         .padding(.horizontal, theme.gap / 2)
                 }
-                if let card = media.card {
+                if let card = media.card, message.kind != .deleted {
                     SurfaceCardView(card: card, author: message.sender, isAgent: media.authorIsAgent,
                                     onEvent: { key, event in onAction(.cardEvent(surfaceRef: card.surface.surfaceRef, key: key, event: event)) },
                                     onAnswer: { answer in onAction(.cardAnswer(surfaceRef: card.surface.surfaceRef, answer: answer)) },
                                     onResync: { onAction(.cardResync(surfaceRef: card.surface.surfaceRef)) })
+                    if (clock?.isEmpty == false) || (own && message.delivery == .read) {
+                        KitReceiptMeta(time: clock, own: own, read: message.delivery == .read, sentOnly: own && (message.delivery ?? .sent) == .sent,
+                                       ink: theme.text, meta: theme.secondary)
+                            .padding(.horizontal, theme.gap / 2)
+                    }
                 }
-                if showsTextBubble && media.card == nil {
+                if showsTextBubble && (media.card == nil || message.kind == .deleted) {
                     if let joinLink = groupJoinLink {
                         VStack(alignment: .leading, spacing: theme.gap / 2) {
                             Text(FeatureChatStrings.text("chat.groupInvite.title", locale: locale)).rfFont(.body, weight: .semibold)

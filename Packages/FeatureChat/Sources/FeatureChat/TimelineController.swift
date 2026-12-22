@@ -21,6 +21,7 @@ import RFDesign
     public var onScrolledAwayChanged: ((Bool) -> Void)?
     public var onBeginUserScroll: (() -> Void)?
     public var onDismissInput: (() -> Void)?
+    public var cardImageProvider: CardImageProvider = .unavailable
     private var theme: RFTheme = .light
     private var locale: Locale = .current
     private var isGroup = false
@@ -60,9 +61,12 @@ import RFDesign
             let cell = table.dequeueReusableCell(withIdentifier: "row", for: path)
             cell.backgroundColor = .clear; cell.selectionStyle = .none
             if let self, let item = self.entries[id] {
-                let isGroup = self.isGroup, theme = self.theme, locale = self.locale
+                let isGroup = self.isGroup, theme = self.theme, locale = self.locale, cardImageProvider = self.cardImageProvider
                 cell.contentConfiguration = UIHostingConfiguration { [weak self] in
-                    TimelineRow(item: item, isGroup: isGroup, onAction: { action in self?.onAction(action) }).environment(\.rfTheme, theme).environment(\.locale, locale)
+                    TimelineRow(item: item, isGroup: isGroup, onAction: { action in self?.onAction(action) })
+                        .environment(\.rfTheme, theme)
+                        .environment(\.locale, locale)
+                        .environment(\.cardImageProvider, cardImageProvider)
                 }.margins(.all, 0)
             }
             return cell

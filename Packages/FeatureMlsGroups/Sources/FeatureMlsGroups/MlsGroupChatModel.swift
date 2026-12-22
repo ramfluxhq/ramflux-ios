@@ -6,6 +6,7 @@ import Observation
 import Photos
 #endif
 import AppData
+import FeatureCards
 import FeatureChat
 import RFMedia
 
@@ -32,7 +33,8 @@ import RFMedia
         }
     }
     public let groupID: String
-    @ObservationIgnored private let session: MlsGroupSession
+    @ObservationIgnored let session: MlsGroupSession
+    @ObservationIgnored let cards: any CardsRepository
     @ObservationIgnored private let openInfo: () -> Void
     @ObservationIgnored private let openInvite: () -> Void
     @ObservationIgnored private let requestPermission: (DevicePermission, @escaping @MainActor (Bool) -> Void) -> Void
@@ -41,6 +43,15 @@ import RFMedia
     @ObservationIgnored private var avatarTask: Task<Void, Never>?
     @ObservationIgnored private var loadedAvatarID: String?
     @ObservationIgnored private var mediaEpoch: UInt64 = 0
+    @ObservationIgnored var cardEpoch: UInt64 = 0
+    @ObservationIgnored var cardsTask: Task<Void, Never>?
+    @ObservationIgnored var cardsObserver: Task<Void, Never>?
+    @ObservationIgnored var cardsPending = false
+    @ObservationIgnored var cardDark = false
+    @ObservationIgnored var cardLocale = Locale.current.identifier(.bcp47)
+    @ObservationIgnored var cardEventsInFlight: [String: Int] = [:]
+    @ObservationIgnored var cardsOpening: Set<String> = []
+    @ObservationIgnored var lastSyncedCardPosts: [MlsCardTarget] = []
     @ObservationIgnored private var pendingSave: URL?
     @ObservationIgnored private var tempMediaDirectory: URL?
     @ObservationIgnored private var appeared = false
@@ -52,12 +63,14 @@ import RFMedia
         session: MlsGroupSession,
         groupID: String,
         title: String,
+        cards: any CardsRepository = UnavailableCardsRepository(),
         openInfo: @escaping () -> Void,
         openInvite: @escaping () -> Void = {},
         requestPermission: @escaping (DevicePermission, @escaping @MainActor (Bool) -> Void) -> Void = { _, done in done(false) },
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.session = session
+        self.cards = cards
         self.groupID = groupID
         self.openInfo = openInfo
         self.openInvite = openInvite
@@ -66,6 +79,11 @@ import RFMedia
         var initial = ChatState(loading: true)
         initial.isGroup = true; initial.conversationID = groupID; initial.displayTitle = title; initial.mls = MlsChatState()
         timelineState = initial
+    }
+
+    public var cardImages: CardImageProvider {
+        let cards = self.cards, account = session.account
+        return CardImageProvider { ref, attachment in await cards.image(account: account, surfaceRef: ref, attachment: attachment) }
     }
 
     public func send(_ action: ChatAction) {
@@ -207,6 +225,7 @@ import RFMedia
             guard let logSeq = state.mls?.voidTarget else { return }
             state.mls?.voidTarget = nil
             Task { [session, groupID] in await session.void(groupID, logSeq: logSeq) }
+        case .cardEvent, .cardAnswer, .cardResync, .appearance: handleCards(action)
         case .mlsOpenInvite: openInvite()
         default: break
         }
@@ -220,6 +239,7 @@ import RFMedia
     private func appear() {
         guard !appeared else { return }
         appeared = true
+        observeCards()
         observer = Task { [weak self] in
             guard let session = self?.session, let group = self?.groupID else { return }
             let changes = await session.changes()
@@ -237,6 +257,7 @@ import RFMedia
         observer?.cancel(); observer = nil
         avatarTask?.cancel(); avatarTask = nil
         stopMedia(conceal: conceal)
+        stopCards()
         Task { [session, groupID] in await session.close(groupID) }
     }
 
@@ -288,6 +309,7 @@ import RFMedia
         if next != state { state = next }
         syncGroupAvatar(info?.avatar)
         syncAttachmentStates()
+        syncCardStates()
     }
 
     private func syncGroupAvatar(_ avatar: MlsGroupAvatar?) {

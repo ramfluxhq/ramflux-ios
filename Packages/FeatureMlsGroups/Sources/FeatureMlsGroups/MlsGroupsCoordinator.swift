@@ -49,12 +49,13 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
     @ObservationIgnored private let conversations: (any ConversationsRepository)?
     @ObservationIgnored private let agents: (any AgentsRepository)?
     @ObservationIgnored private let settings: (any SettingsRepository)?
+    @ObservationIgnored public let cards: any CardsRepository
     @ObservationIgnored private var observer: Task<Void, Never>?
     @ObservationIgnored private var chats: [String: MlsGroupChatModel] = [:]
     @ObservationIgnored private var details: [String: MlsGroupModel] = [:]
 
-    public init(session: MlsGroupSession, account: String, defaults: UserDefaults = .standard, initialList: MlsListSnapshot = MlsListSnapshot(), contacts: (any ContactsRepository)? = nil, chat: (any ChatRepository)? = nil, conversations: (any ConversationsRepository)? = nil, agents: (any AgentsRepository)? = nil, settings: (any SettingsRepository)? = nil) {
-        self.session = session; self.account = account; self.defaults = defaults; self.list = initialList; self.contacts = contacts; self.chat = chat; self.conversations = conversations; self.agents = agents; self.settings = settings
+    public init(session: MlsGroupSession, account: String, defaults: UserDefaults = .standard, initialList: MlsListSnapshot = MlsListSnapshot(), contacts: (any ContactsRepository)? = nil, chat: (any ChatRepository)? = nil, conversations: (any ConversationsRepository)? = nil, agents: (any AgentsRepository)? = nil, settings: (any SettingsRepository)? = nil, cards: any CardsRepository = UnavailableCardsRepository()) {
+        self.session = session; self.account = account; self.defaults = defaults; self.list = initialList; self.contacts = contacts; self.chat = chat; self.conversations = conversations; self.agents = agents; self.settings = settings; self.cards = cards
     }
 
     public func start() {
@@ -239,6 +240,7 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
             session: session,
             groupID: group,
             title: list.rows.first { $0.groupID == group }?.name ?? "",
+            cards: cards,
             openInfo: { [weak self] in self?.path.append(.info(group)) },
             openInvite: { [weak self] in self?.sheet = .invite(group: group, fromCreate: false) },
             requestPermission: { [weak self] permission, resolved in

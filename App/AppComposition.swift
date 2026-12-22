@@ -384,7 +384,7 @@ import Push
     /// The MLS groups module of an account.
     func mlsGroups(account: String) -> MlsGroupsCoordinator {
         if let existing = mlsModules[account] { return existing }
-        let module = MlsGroupsCoordinator(session: mlsSession(account: account), account: account, contacts: repositories.contacts, chat: repositories.chat, conversations: repositories.conversations, agents: repositories.agents, settings: repositories.settings)
+        let module = MlsGroupsCoordinator(session: mlsSession(account: account), account: account, contacts: repositories.contacts, chat: repositories.chat, conversations: repositories.conversations, agents: repositories.agents, settings: repositories.settings, cards: repositories.cards)
         module.onOpenGroup = { [weak self] group in
             self?.shell.send(.open(.groupConversation(group, group: group, title: nil)))
         }

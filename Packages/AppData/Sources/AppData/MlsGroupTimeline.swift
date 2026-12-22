@@ -163,8 +163,15 @@ struct MlsTimelineStore {
         }
         pending.removeAll { $0.postID == post.postID }
         if let existing = posts[seq] {
-            // The same slot: keep the first row, but a deletion always wins.
-            if post.state == .deleted && existing.state != .deleted { posts[seq] = post }
+            // The same slot: keep the first row, except a deletion always wins and a projected
+            // card `surface_ref` upgrades an earlier unprojected card row at the same slot.
+            let healsCard: Bool = {
+                guard existing.state != .deleted, post.state != .deleted,
+                      case .card(nil, _) = existing.body,
+                      case .card(.some, _) = post.body else { return false }
+                return true
+            }()
+            if (post.state == .deleted && existing.state != .deleted) || healsCard { posts[seq] = post }
             byPostID[post.postID] = seq
             return false
         }

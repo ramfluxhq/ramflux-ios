@@ -392,8 +392,11 @@ public struct MlsMembershipChange: Equatable, Sendable {
 
 public enum MlsPostBody: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible {
     case text(String)
-    /// An attachment or card row: only the caption text, when the row carries one.
+    /// An attachment row: only the caption text, when the row carries one.
     case media(caption: String?)
+    /// A projected card surface (`kind == "card"`). Clients never parse raw card JSON directly:
+    /// only a non-nil `surfaceRef` emitted by the SDK may be opened through `card.session.open`.
+    case card(surfaceRef: String?, surfaceID: String?)
     case membership(changes: [MlsMembershipChange], by: MlsAuthor?)
     case settings(name: String?, approval: Bool?, by: MlsAuthor?)
     case void(voidedLogSeq: Int64?, by: MlsAuthor?)

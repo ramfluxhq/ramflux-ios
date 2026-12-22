@@ -25,6 +25,11 @@ public struct CardDisplay: Equatable, Sendable {
     public var generating: Bool { tree?.generating ?? false }
     /// The card that replaced this one, when the runtime verified it.
     public var replacementRef: String? { tree?.replacementRef }
+
+    public init(surfaceRef: String, tree: CardTree?, renderAllowed: Bool, fallbackText: String, resident: Bool, phase: CardPhase, draftDiscarded: Bool = false, contentChanged: Bool = false) {
+        self.surfaceRef = surfaceRef; self.tree = tree; self.renderAllowed = renderAllowed; self.fallbackText = fallbackText
+        self.resident = resident; self.phase = phase; self.draftDiscarded = draftDiscarded; self.contentChanged = contentChanged
+    }
 }
 
 /// Lifecycle states of a card session (`docs/CARD-RENDER-SPEC-01.md` 3.4) as the runtime reports them.
@@ -54,6 +59,10 @@ public struct CardStep: Equatable, Sendable {
     public let submit: CardSubmitHandle?
     /// The runtime's result name for a host slot answer (`opened`, `cancelled`, `unavailable`, `approval_decision`).
     public var slotResult: String? = nil
+
+    public init(display: CardDisplay, hostRequest: CardHostRequest? = nil, draftConflict: Bool = false, submit: CardSubmitHandle? = nil, slotResult: String? = nil) {
+        self.display = display; self.hostRequest = hostRequest; self.draftConflict = draftConflict; self.submit = submit; self.slotResult = slotResult
+    }
 }
 
 /// Card sessions of one account. The runtime keeps at most two resident VMs per process and 32 sessions per account.

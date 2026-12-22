@@ -287,11 +287,21 @@ public enum MlsGroupParsing {
         }
         return MlsMembershipChange(change: kind, actor: author, role: row["role"]?.string.map { MlsRole(raw: $0) }, isMe: row["is_me"] == .bool(true))
     }
+    private static func surfaceToken(_ value: JSONValue?) -> String? {
+        guard let raw = text(value, limit: 512) else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
     static func body(kind: MlsPostKind, row: JSONValue) -> MlsPostBody {
         let body = row["body"]
         switch kind {
         case .text: return .text(body?.string.map { String($0.prefix(maxText)) } ?? body?["text"]?.string.map { String($0.prefix(maxText)) } ?? "")
-        case .attachment, .card: return .media(caption: body?["text"]?.string ?? body?["caption"]?.string)
+        case .attachment: return .media(caption: body?["text"]?.string ?? body?["caption"]?.string)
+        case .card:
+            // Core projects valid `rf-card:1.0` posts into local card surfaces and emits
+            // `surface_ref` and `surface_id` alongside `kind == "card"`. Clients never parse
+            // raw `body` card JSON directly; missing, null, empty, or oversized refs decode as nil.
+            return .card(surfaceRef: surfaceToken(row["surface_ref"]), surfaceID: surfaceToken(row["surface_id"]))
         case .membership:
             let source = body ?? row
             return .membership(changes: array(source["changes"]).compactMap(change), by: author(source["by"]))

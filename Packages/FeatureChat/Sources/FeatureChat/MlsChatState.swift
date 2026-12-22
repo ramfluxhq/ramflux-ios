@@ -229,6 +229,11 @@ enum MlsChatMapping {
                 } else {
                     kind = .unsupported(FeatureChatStrings.text("group.message.attachment", locale: locale))
                 }
+            case .card:
+                // Valid group cards render via `FeatureCards` (`SurfaceCardView`) when `state.cards[postID]`
+                // is attached; unprojected or unavailable cards fail closed to safe unsupported copy and
+                // never render `"Attachment"` or raw card JSON.
+                kind = .unsupported(AppDataStrings.text("chat.message.unsupported", locale: locale))
             default: kind = .unsupported(FeatureChatStrings.text("group.timeline.updated", locale: locale))
             }
         }

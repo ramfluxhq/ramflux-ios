@@ -10,6 +10,7 @@ import RFDesign
 public struct ChatTimeline: UIViewControllerRepresentable {
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
+    @Environment(\.cardImageProvider) private var cardImageProvider
     public let isGroup: Bool
     public let onAction: (ChatAction) -> Void
     public let messages: [MessageRecord]
@@ -42,6 +43,7 @@ public struct ChatTimeline: UIViewControllerRepresentable {
         controller.onScrolledAwayChanged = onScrolledAwayChanged
         controller.onBeginUserScroll = onBeginUserScroll
         controller.onDismissInput = onDismissInput
+        controller.cardImageProvider = cardImageProvider
         controller.update(messages, outbox: outbox, theme: theme, locale: locale, isGroup: isGroup, unreadAnchorID: unreadAnchorID, olderAvailable: olderAvailable, loadingOlder: loadingOlder, media: media, revealed: revealed, cards: cards, agentAuthors: agentAuthors, service: service, mls: mls)
         if let mlsScroll { controller.scroll(toSerial: mlsScroll.serial, id: mlsScroll.id) }
         controller.scrollToBottom(serial: scrollToBottomSerial)

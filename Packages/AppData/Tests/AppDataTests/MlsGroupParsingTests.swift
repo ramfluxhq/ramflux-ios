@@ -336,4 +336,73 @@ struct MlsGroupParsingTests {
         #expect(MlsGroupParsing.postState(json(#""rate_limited""#), params: json(#"{"resets_at":42000}"#)) == .rateLimited(MlsQuota(limit: 0, remaining: 0, firstDay: false, resetsAt: 42_000)))
         #expect(MlsGroupParsing.postState(json(#""rate_limited""#), params: nil) == .rateLimited(nil))
     }
+
+    @Test func cardPostsParseSurfaceRefAndSurfaceIDAcrossHistoryAndEventsAndNeverMapToMedia() throws {
+        let author = #"{"anchor":"a-agent","display":"Nova","ai_flag":true,"is_me":false}"#
+        let oversized = String(repeating: "r", count: 513)
+        let rawCardBody = #"{\"surfaceId\":\"qa_form_1\",\"catalogId\":\"urn:ramflux:catalog:rf-card:1.0\",\"fallbackText\":\"Incident Form\"}"#
+        let page = MlsGroupParsing.history(json(#"""
+        {"posts":[
+          {"log_seq":1,"post_id":"c-valid","author":\#(author),"appended_at":1735000001000,"kind":"card","body":"\#(rawCardBody)","surface_ref":"surf-ref-1","surface_id":"qa_form_1","state":"sent"},
+          {"log_seq":2,"post_id":"c-null","author":\#(author),"appended_at":1735000002000,"kind":"card","body":"{\"broken\":true","surface_ref":null,"surface_id":null,"state":"sent"},
+          {"log_seq":3,"post_id":"c-empty","author":\#(author),"appended_at":1735000003000,"kind":"card","body":"{}","surface_ref":"","surface_id":"","state":"sent"},
+          {"log_seq":4,"post_id":"c-whitespace","author":\#(author),"appended_at":1735000004000,"kind":"card","body":"{}","surface_ref":"   \n\t ","surface_id":"  ","state":"sent"},
+          {"log_seq":5,"post_id":"c-omitted","author":\#(author),"appended_at":1735000005000,"kind":"card","body":"{}","state":"sent"},
+          {"log_seq":6,"post_id":"c-oversized","author":\#(author),"appended_at":1735000006000,"kind":"card","body":"{}","surface_ref":"\#(oversized)","surface_id":"\#(oversized)","state":"sent"},
+          {"log_seq":7,"post_id":"a-media","author":\#(author),"appended_at":1735000007000,"kind":"attachment","body":{"caption":"Specs"},"state":"sent"}
+        ],"floor_log_seq":1,"last_log_seq":7,"more":false}
+        """#))
+
+        #expect(page.posts.count == 7)
+        #expect(page.posts[0].kind == .card)
+        #expect(page.posts[0].body == .card(surfaceRef: "surf-ref-1", surfaceID: "qa_form_1"))
+        #expect(page.posts[1].body == .card(surfaceRef: nil, surfaceID: nil))
+        #expect(page.posts[2].body == .card(surfaceRef: nil, surfaceID: nil))
+        #expect(page.posts[3].body == .card(surfaceRef: nil, surfaceID: nil))
+        #expect(page.posts[4].body == .card(surfaceRef: nil, surfaceID: nil))
+        #expect(page.posts[5].body == .card(surfaceRef: nil, surfaceID: nil))
+        // Negative control: attachment rows still map to `.media(caption:)`, whereas none of the `.card` rows do.
+        #expect(page.posts[6].kind == .attachment)
+        #expect(page.posts[6].body == .media(caption: "Specs"))
+        for post in page.posts.prefix(6) {
+            if case .media = post.body { Issue.record("card post \(post.postID) must never map to .media") }
+            #expect(!String(describing: post.body).contains("Incident Form"))
+            #expect(!String(describing: post.body).contains("surf-ref-1"))
+        }
+
+        // Live `group.event` nested `post` frame with present `surface_ref` and `surface_id`.
+        if case .post(let group, let seq, _, let post) = MlsGroupParsing.event(json(#"{"seq":50,"at":1735000010000,"group_id":"g1","kind":"post","post":{"log_seq":10,"post_id":"evt-card-1","author":\#(author),"appended_at":1735000010000,"kind":"card","body":"{}","surface_ref":"surf-evt-1","surface_id":"qa_chart_1","state":"sent"}}"#)) {
+            #expect(group == "g1" && seq == 50 && post.kind == .card)
+            #expect(post.body == .card(surfaceRef: "surf-evt-1", surfaceID: "qa_chart_1"))
+        } else {
+            Issue.record("expected nested card post event")
+        }
+
+        // Live `group.event` nested `post` frame with null `surface_ref`.
+        if case .post(_, _, _, let post) = MlsGroupParsing.event(json(#"{"seq":51,"at":1735000011000,"group_id":"g1","kind":"post","post":{"log_seq":11,"post_id":"evt-card-null","author":\#(author),"appended_at":1735000011000,"kind":"card","body":"{}","surface_ref":null,"surface_id":null,"state":"sent"}}"#)) {
+            #expect(post.kind == .card)
+            #expect(post.body == .card(surfaceRef: nil, surfaceID: nil))
+        } else {
+            Issue.record("expected nested null-ref card post event")
+        }
+
+        // Flattened `group.event` `post` frame with `post_kind == "card"`.
+        if case .post(_, _, _, let post) = MlsGroupParsing.event(json(#"{"seq":52,"at":1735000012000,"group_id":"g1","kind":"post","post_kind":"card","log_seq":12,"post_id":"evt-card-flat","author":\#(author),"body":"{}","surface_ref":"surf-flat-1","surface_id":"qa_flat_1","state":"sent"}"#)) {
+            #expect(post.kind == .card)
+            #expect(post.body == .card(surfaceRef: "surf-flat-1", surfaceID: "qa_flat_1"))
+        } else {
+            Issue.record("expected flattened card post event")
+        }
+
+        // Timeline store upgrades an unprojected card slot when a projected `surface_ref` arrives, while deletions still win.
+        var store = MlsTimelineStore()
+        store.groupID = "g1"
+        let agent = MlsAuthor(anchor: "a-agent", display: "Nova", aiFlag: true, isMe: false)
+        store.insert(MlsPost(logSeq: 20, postID: "heal-1", author: agent, appendedAt: 1735000020000, kind: .card, body: .card(surfaceRef: nil, surfaceID: nil)))
+        #expect(store.posts[20]?.body == .card(surfaceRef: nil, surfaceID: nil))
+        store.insert(MlsPost(logSeq: 20, postID: "heal-1", author: agent, appendedAt: 1735000020000, kind: .card, body: .card(surfaceRef: "surf-healed", surfaceID: "s20")))
+        #expect(store.posts[20]?.body == .card(surfaceRef: "surf-healed", surfaceID: "s20"))
+        store.insert(MlsPost(logSeq: 20, postID: "heal-1", author: agent, appendedAt: 1735000020000, kind: .card, body: .card(surfaceRef: nil, surfaceID: nil), state: .deleted))
+        #expect(store.posts[20]?.state == .deleted)
+    }
 }

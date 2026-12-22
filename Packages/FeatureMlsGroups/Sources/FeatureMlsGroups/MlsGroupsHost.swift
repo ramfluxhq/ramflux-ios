@@ -3,18 +3,27 @@
 import SwiftUI
 import Observation
 import AppData
+import FeatureCards
 import FeatureChat
 import RFDesign
 
 /// The group chat: the shared chat screen driven by `MlsGroupChatModel`.
 public struct MlsGroupChatHost: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.colorScheme) private var colorScheme
     let model: MlsGroupChatModel
     public init(model: MlsGroupChatModel) { self.model = model }
     public var body: some View {
         ChatScreen(state: model.timelineState, draft: model.composerDraft, onAction: model.send)
             .id(ObjectIdentifier(model))
-            .onAppear { model.send(.appeared) }
+            .environment(\.cardImageProvider, model.cardImages)
+            .onAppear { sendAppearance(); model.send(.appeared) }
             .onDisappear { model.send(.disappeared) }
+            .onChange(of: colorScheme) { _, _ in sendAppearance() }
+            .onChange(of: locale) { _, _ in sendAppearance() }
+    }
+    private func sendAppearance() {
+        model.send(.appearance(dark: colorScheme == .dark, locale: locale.identifier(.bcp47)))
     }
 }
 
@@ -45,6 +54,7 @@ public struct MlsGroupShellHost: View {
             session: coordinator.session,
             groupID: groupID,
             title: initialTitle,
+            cards: coordinator.cards,
             openInfo: {
                 if let push = coordinator.onOpenRoute { push(.groupInfo(groupID)) }
                 else { sheets.infoOpen = true }

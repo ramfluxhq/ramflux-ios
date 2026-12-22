@@ -69,7 +69,7 @@ public enum MlsLinkCheck {
 /// run a call, so closing a screen never loses an outcome. `clear()` empties it on lock and on removal, and it refuses
 /// writes until `admit()`; a call that returns after a clear is dropped (lesson R4-F2). Nothing here retries a call by itself.
 public actor MlsGroupSession {
-    public let account: String
+    nonisolated public let account: String
     let repository: any MlsGroupRepository
     let now: @Sendable () -> Date
     let makeID: @Sendable () -> String
@@ -863,7 +863,15 @@ public actor MlsGroupSession {
         absorb(post, group: group)
         // Deduplicated by `(group_id, log_seq)`, else by `seq`.
         if let logSeq = post.logSeq {
-            if let existing = timelines[group]?.posts[logSeq], post.state != .deleted || existing.state == .deleted { return }
+            if let existing = timelines[group]?.posts[logSeq], post.state != .deleted || existing.state == .deleted {
+                let healsCard: Bool = {
+                    guard existing.state != .deleted, post.state != .deleted,
+                          case .card(nil, _) = existing.body,
+                          case .card(.some, _) = post.body else { return false }
+                    return true
+                }()
+                if !healsCard { return }
+            }
         } else if let seq, timelines[group]?.noteSeq(seq) == false { return }
         bump(group, post: post, at: at)
         guard var store = timelines[group], store.loaded, !store.detached else { return }
