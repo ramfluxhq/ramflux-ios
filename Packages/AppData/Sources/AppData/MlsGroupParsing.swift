@@ -513,12 +513,62 @@ public enum MlsGroupParsing {
         }
     }
     // MARK: Errors
+    struct ErrorPayload: Sendable {
+        let codes: [String]
+        let details: JSONValue?
+    }
+    /// Extracts error codes and details from a `CoreFailure`, decoding `sealedResponse` at most once.
+    static func extractErrorPayload(_ failure: CoreFailure) -> ErrorPayload {
+        var sealedFrame: JSONValue?
+        if let sealed = failure.sealedResponse {
+            sealedFrame = try? sealed.consume { try JSONDecoder().decode(JSONValue.self, from: Data($0)) }
+        }
+        let sealedResponse = sealedFrame?["response"] ?? sealedFrame
+        let details = failure.response?["details"]
+            ?? failure.response?["error"]?["details"]
+            ?? sealedResponse?["details"]
+            ?? sealedResponse?["error"]?["details"]
+            ?? sealedFrame?["details"]
+        let codes = [
+            failure.response?["reason_code"]?.string,
+            failure.response?["error"]?["reason_code"]?.string,
+            failure.typedName,
+            failure.reasonCode,
+            failure.response?["error"]?["code"]?.string,
+            failure.response?["error"]?["name"]?.string,
+            failure.response?["error"]?["details"]?["code"]?.string,
+            failure.response?["body"]?["code"]?.string,
+            failure.reason,
+            sealedFrame?["reason_code"]?.string,
+            sealedResponse?["reason_code"]?.string,
+            sealedResponse?["error"]?["reason_code"]?.string,
+            sealedResponse?["error"]?["code"]?.string,
+            sealedResponse?["error"]?["name"]?.string,
+            sealedResponse?["error"]?["details"]?["code"]?.string,
+            sealedResponse?["body"]?["code"]?.string,
+            sealedFrame?["reason"]?.string,
+        ].compactMap { $0 }.filter { !$0.isEmpty }
+        return ErrorPayload(codes: codes, details: details)
+    }
+    static func error(_ failure: CoreFailure, payload: ErrorPayload) -> MlsGroupError {
+        for name in payload.codes {
+            if let mapped = error(code: name, details: payload.details) { return mapped }
+            if let colon = name.firstIndex(of: ":"),
+               let mapped = error(code: String(name[..<colon]), details: payload.details) {
+                return mapped
+            }
+        }
+        if let first = payload.codes.first {
+            return .generic(String(first.prefix(64)))
+        }
+        if let code = failure.code, [.transportUnavailable, .timeout, .closed, .suspended].contains(code) {
+            return .offline
+        }
+        return .generic(nil)
+    }
     /// The error frame of a refused call: `{reason_code, details}` or `error.{code, reason_code, details}`.
     public static func error(_ failure: CoreFailure) -> MlsGroupError {
-        let details = failure.response?["details"] ?? failure.response?["error"]?["details"]
-        let names = [failure.response?["reason_code"]?.string, failure.response?["error"]?["reason_code"]?.string, failure.typedName, failure.reasonCode, failure.response?["error"]?["code"]?.string, failure.reason].compactMap { $0 }
-        for name in names { if let mapped = error(code: name, details: details) { return mapped } }
-        return .generic(names.first.map { String($0.prefix(64)) })
+        error(failure, payload: extractErrorPayload(failure))
     }
     public static func error(code: String, details: JSONValue? = nil) -> MlsGroupError? {
         switch code {
@@ -538,6 +588,7 @@ public enum MlsGroupParsing {
         case "group_dissolved": .groupDissolved
         case "authority_conflict": .authorityConflict
         case "authority_limit": .authorityLimit
+        case "authority_unavailable", "stream_closed": .offline
         case "operation_pending": .operationPending
         case "operation_conflict": .operationConflict
         case "request_decided": .requestDecided(state: clipped(details?["state"], limit: 64))
@@ -548,7 +599,7 @@ public enum MlsGroupParsing {
         case "rate_limited": .rateLimited
         case "rejoin_needed": .rejoinNeeded
         case "too_large": .tooLarge(maxBytes: int(details?["max_bytes"]).map { Int(clamping: $0) })
-        case "attachment_too_large": .attachmentTooLarge(maxBytes: int(details?["max_bytes"]).map { Int(clamping: $0) })
+        case "attachment_too_large", "file_too_large", "manifest_too_large": .attachmentTooLarge(maxBytes: int(details?["max_bytes"]).map { Int(clamping: $0) })
         case "too_many_attachments": .tooManyAttachments(max: int(details?["max"]).map { Int(clamping: $0) })
         case "avatar_too_large": .avatarTooLarge
         case "avatar_invalid_image": .avatarInvalidImage

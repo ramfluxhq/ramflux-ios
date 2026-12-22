@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
+import Synchronization
 import RamfluxCore
 
 /// The MLS group calls (Core `bd16a383d`, 34 group methods + 2 hosted-agent-group methods).
@@ -156,11 +157,20 @@ public struct UnavailableMlsGroupRepository: MlsGroupRepository {
     public func events(account: String) -> AsyncStream<MlsGroupEvent> { AsyncStream { $0.finish() } }
 }
 
+/// Thread-safe per-account attachment enablement cache shared across copies of `NativeMlsGroupRepository`.
+private final class EnabledAttachmentsCache: Sendable {
+    private let accounts = Mutex<Set<String>>([])
+    func contains(_ account: String) -> Bool { accounts.withLock { $0.contains(account) } }
+    func insert(_ account: String) { _ = accounts.withLock { $0.insert(account) } }
+    func remove(_ account: String) { _ = accounts.withLock { $0.remove(account) } }
+}
+
 /// The native MLS group repository backed by `SDKProxy` and `NativeUpdateSource`.
 /// When initialized without a client (gallery unavailable fixture), every call returns `.failure(.unavailable)`.
 public struct NativeMlsGroupRepository: MlsGroupRepository {
     private let gateway: ProxyGateway?
     private let updates: NativeUpdateSource?
+    private let enabledAttachments = EnabledAttachmentsCache()
     /// `client` and `updates` are nil in the gallery's unavailable fixture (F2-11).
     public init(updates: NativeUpdateSource? = nil) {
         self.gateway = nil
@@ -169,6 +179,42 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
     public init(client: RamfluxClient, updates: NativeUpdateSource) {
         self.gateway = ProxyGateway(proxy: SDKProxy(client: client))
         self.updates = updates
+    }
+
+    /// Calls `attachment.enable {from_node: true}` once per account before any group attachment prepare
+    /// or import. A `"duplicate_operation"` refusal indicates attachments are already pinned and counts
+    /// as enabled; any other failure leaves the account uncached and rethrows.
+    private func ensureAttachmentsEnabled(account: String, gateway: ProxyGateway) async throws {
+        guard !enabledAttachments.contains(account) else { return }
+        do {
+            _ = try await gateway.call(.attachmentEnable, account: account, body: .object(["from_node": .bool(true)]))
+            enabledAttachments.insert(account)
+        } catch {
+            if let failure = error as? CoreFailure {
+                let payload = MlsGroupParsing.extractErrorPayload(failure)
+                if Self.hasCode("duplicate_operation", in: payload.codes) {
+                    enabledAttachments.insert(account)
+                    return
+                }
+                throw MlsGroupParsing.error(failure, payload: payload)
+            }
+            throw error
+        }
+    }
+
+    private static func hasCode(_ target: String, in codes: [String]) -> Bool {
+        codes.contains { $0 == target || $0.hasPrefix(target + ":") }
+    }
+
+    private func mapAttachmentError(_ error: any Error, account: String) -> MlsGroupError {
+        if let failure = error as? CoreFailure {
+            let payload = MlsGroupParsing.extractErrorPayload(failure)
+            if Self.hasCode("large_attachments", in: payload.codes) {
+                enabledAttachments.remove(account)
+            }
+            return MlsGroupParsing.error(failure, payload: payload)
+        }
+        return MlsGroupParsing.error(error)
     }
 
     private func run<T>(_ operation: SDKOperation, account: String, body: JSONValue = .object([:]), operationID: String? = nil, deadline: UInt64 = ProxyGateway.defaultDeadlineMilliseconds, parse: (JSONValue) -> T?) async -> Result<T, MlsGroupError> {
@@ -404,6 +450,7 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
         guard let gateway else { return .failure(.unavailable) }
         let op = operationID ?? UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
         do {
+            try await ensureAttachmentsEnabled(account: account, gateway: gateway)
             let begun = try await gateway.call(.attachmentPrepareBegin, account: account, body: .object([
                 "operation_id": .string(op), "kind": .string("group"), "group_id": .string(groupID), "file_name": .string(fileName), "mime": .string(mime)
             ]), operationID: op)
@@ -431,7 +478,7 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
             }
             return .success(prepareID)
         } catch {
-            return .failure(MlsGroupParsing.error(error))
+            return .failure(mapAttachmentError(error, account: account))
         }
     }
 
@@ -439,6 +486,7 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
         guard let gateway else { return .failure(.unavailable) }
         let op = "grp-import:" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
         do {
+            try await ensureAttachmentsEnabled(account: account, gateway: gateway)
             let begun = try await gateway.call(.attachmentImportBegin, account: account, body: .object([
                 "group_id": .string(groupID), "post_id": .string(postID), "index": .number(Double(index)), "operation_id": .string(op)
             ]), operationID: op)
@@ -471,7 +519,7 @@ public struct NativeMlsGroupRepository: MlsGroupRepository {
             _ = try? await gateway.call(.attachmentImportFinish, account: account, body: .object(["import_id": .string(importID), "generation": .unsigned(generation)]))
             return .success(output)
         } catch {
-            return .failure(MlsGroupParsing.error(error))
+            return .failure(mapAttachmentError(error, account: account))
         }
     }
 

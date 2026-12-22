@@ -92,6 +92,40 @@ struct MediaAlbumSheet: View {
     }
 }
 
+/// One square grid tile inside `MediaDraftSheet`: bounds aspect-fill media strictly inside its 1:1
+/// cell so wide landscape or tall portrait images never overflow the grid padding or clip corners.
+struct MediaDraftTile<Content: View>: View {
+    let removeLabel: String
+    let onRemove: () -> Void
+    let content: Content
+    @Environment(\.rfTheme) private var theme
+
+    init(removeLabel: String, onRemove: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.removeLabel = removeLabel
+        self.onRemove = onRemove
+        self.content = content()
+    }
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(1, contentMode: .fit)
+            .overlay { content }
+            .background(theme.surface)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
+            .overlay(alignment: .topTrailing) {
+                Button(action: onRemove) {
+                    KitIcon(name: "x", size: KitMetrics.iconInfo, tint: theme.text)
+                        .padding(theme.gap / 2)
+                        .background(theme.overlay, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .padding(theme.gap / 2)
+                .accessibilityLabel(Text(removeLabel))
+            }
+    }
+}
+
 /// The send preview for picked media (MOB-B18/B28 are not designed yet): every staged item with
 /// a remove button, one caption for the message, Send and Cancel.
 struct MediaDraftSheet: View {
@@ -110,24 +144,20 @@ struct MediaDraftSheet: View {
             ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: ChatMediaText.albumCell), spacing: theme.gap / 2)], spacing: theme.gap / 2) {
                     ForEach(Array(draft.items.enumerated()), id: \.element.file) { index, item in
-                        ZStack(alignment: .topTrailing) {
-                            Group {
-                                if item.mime.hasPrefix("image/") { PipelineImage(source: .file(item.file), maxPixel: ChatMediaText.tilePixels * 2) } else {
-                                    VStack(spacing: theme.gap / 2) {
-                                        KitIcon(name: item.mime.hasPrefix("video/") ? "video" : "file-text", size: KitMetrics.iconAction, tint: theme.secondary)
-                                        KitFileName(item.fileName, size: theme.size_secondary).lineLimit(2)
-                                    }.padding(theme.gap / 2)
+                        MediaDraftTile(
+                            removeLabel: FeatureChatStrings.text("chat.draft.remove", locale: locale),
+                            onRemove: { onAction(.removeDraftItem(index)) }
+                        ) {
+                            if item.mime.hasPrefix("image/") {
+                                PipelineImage(source: .file(item.file), maxPixel: ChatMediaText.tilePixels * 2)
+                            } else {
+                                VStack(spacing: theme.gap / 2) {
+                                    KitIcon(name: item.mime.hasPrefix("video/") ? "video" : "file-text", size: KitMetrics.iconAction, tint: theme.secondary)
+                                    KitFileName(item.fileName, size: theme.size_secondary).lineLimit(2)
                                 }
+                                .padding(theme.gap / 2)
                             }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity).background(theme.surface)
-                            Button { onAction(.removeDraftItem(index)) } label: {
-                                KitIcon(name: "x", size: KitMetrics.iconInfo, tint: theme.text).padding(theme.gap / 2).background(theme.overlay, in: Circle())
-                            }
-                            .buttonStyle(.plain).padding(theme.gap / 2)
-                            .accessibilityLabel(Text(FeatureChatStrings.text("chat.draft.remove", locale: locale)))
                         }
-                        .aspectRatio(1, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
                     }
                 }
                 KitSectionCard {

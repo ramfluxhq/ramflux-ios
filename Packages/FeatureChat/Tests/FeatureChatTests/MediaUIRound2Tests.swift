@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
+import CoreGraphics
 import Foundation
+import SwiftUI
 import Testing
+import RFDesign
 @testable import AppData
 @testable import FeatureChat
 
@@ -71,5 +74,120 @@ struct MediaUIRound2Tests {
             #expect(FeatureChatStrings.text(OutboxBubble.cancelledKey(issued), locale: locale) != cancelled)
         }
         #expect(FeatureChatStrings.text("chat.outbox.failed", locale: Self.en) == "Not sent")
+    }
+
+    @Test func mediaDraftTileClipsLandscapeImageStrictlyInsideGridPadding() throws {
+        // Synthesize a wide 4:1 landscape bright-red image to prove aspect-fill never expands past the cell's leading edge.
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(data: nil, width: 400, height: 100, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            Issue.record("failed to allocate CGContext"); return
+        }
+        ctx.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
+        ctx.fill(CGRect(x: 0, y: 0, width: 400, height: 100))
+        let redLandscape = try #require(ctx.makeImage())
+
+        let theme = RFTheme.light
+        let pad = theme.gap
+        let view = LazyVGrid(columns: [GridItem(.adaptive(minimum: ChatMediaText.albumCell), spacing: theme.gap / 2)], spacing: theme.gap / 2) {
+            MediaDraftTile(removeLabel: "Remove", onRemove: {}) {
+                Image(decorative: redLandscape, scale: 1)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+            }
+        }
+        .padding(pad)
+        .frame(width: 393, alignment: .topLeading)
+        .background(Color.white)
+        .environment(\.rfTheme, theme)
+
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 1
+        renderer.isOpaque = true
+        let rendered = try #require(renderer.cgImage)
+
+        let width = rendered.width
+        let height = rendered.height
+        var rgba = [UInt8](repeating: 0, count: width * height * 4)
+        guard let readCtx = CGContext(
+            data: &rgba,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: cs,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            Issue.record("failed to allocate readback CGContext"); return
+        }
+        readCtx.draw(rendered, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+        func isRed(_ x: Int, _ y: Int) -> Bool {
+            let offset = (y * width + x) * 4
+            return rgba[offset] > 200 && rgba[offset + 1] < 60 && rgba[offset + 2] < 60
+        }
+
+        let padPx = Int(pad.rounded(.down))
+        #expect(padPx >= 8)
+
+        // Positive control: the interior center of the first grid cell contains the red landscape photo.
+        let cellCenterX = padPx + 45
+        let cellCenterY = padPx + 45
+        #expect(isRed(cellCenterX, cellCenterY), "expected landscape photo to render inside its square grid cell")
+
+        // Leading-edge clipping invariant: zero red pixels may bleed into the left padding gutter [0 ..< padPx].
+        var leakedLeftPixels = 0
+        for y in 0..<height {
+            for x in 0..<padPx where isRed(x, y) {
+                leakedLeftPixels += 1
+            }
+        }
+        #expect(leakedLeftPixels == 0, "landscape thumbnail overflowed into leading padding (leaked \(leakedLeftPixels) px)")
+
+        // Top-left rounded corner invariant: the exact outer corner pixel of the cell is clipped by radius_md.
+        #expect(!isRed(padPx, padPx), "expected top-left corner of draft tile to stay rounded")
+
+        // Negative control: an unbounded ZStack wrapping the same 4:1 aspect-fill image overflows into the leading gutter.
+        let unbounded = LazyVGrid(columns: [GridItem(.adaptive(minimum: ChatMediaText.albumCell), spacing: theme.gap / 2)], spacing: theme.gap / 2) {
+            ZStack(alignment: .topTrailing) {
+                Image(decorative: redLandscape, scale: 1)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .aspectRatio(1, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: theme.radius_md))
+        }
+        .padding(pad)
+        .frame(width: 393, alignment: .topLeading)
+        .background(Color.white)
+        .environment(\.rfTheme, theme)
+
+        let badRenderer = ImageRenderer(content: unbounded)
+        badRenderer.scale = 1
+        badRenderer.isOpaque = true
+        let badRendered = try #require(badRenderer.cgImage)
+        var badRGBA = [UInt8](repeating: 0, count: badRendered.width * badRendered.height * 4)
+        guard let badCtx = CGContext(
+            data: &badRGBA,
+            width: badRendered.width,
+            height: badRendered.height,
+            bitsPerComponent: 8,
+            bytesPerRow: badRendered.width * 4,
+            space: cs,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            Issue.record("failed to allocate negative-control CGContext"); return
+        }
+        badCtx.draw(badRendered, in: CGRect(x: 0, y: 0, width: badRendered.width, height: badRendered.height))
+        var unboundedLeakedLeft = 0
+        for y in 0..<badRendered.height {
+            for x in 0..<padPx {
+                let offset = (y * badRendered.width + x) * 4
+                if badRGBA[offset] > 200 && badRGBA[offset + 1] < 60 && badRGBA[offset + 2] < 60 {
+                    unboundedLeakedLeft += 1
+                }
+            }
+        }
+        #expect(unboundedLeakedLeft > 0, "negative control expected unbounded aspect-fill ZStack to overflow leading padding")
     }
 }

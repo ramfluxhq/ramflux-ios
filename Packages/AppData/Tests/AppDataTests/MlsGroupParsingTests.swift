@@ -263,4 +263,27 @@ struct MlsGroupParsingTests {
         #expect(blankLabel?.deviceLabel == nil)
         #expect(blankLabel?.deviceID == nil)
     }
+
+    @Test func attachmentAndSealedErrorsMapCleanly() throws {
+        func sealed(_ text: String) throws -> SecretBytes {
+            let data = Data(text.utf8)
+            return try data.withUnsafeBytes { try SecretBytes(copying: $0) }
+        }
+
+        #expect(MlsGroupParsing.error(code: "authority_unavailable") == .offline)
+        #expect(MlsGroupParsing.error(code: "stream_closed") == .offline)
+        #expect(MlsGroupParsing.error(code: "file_too_large", details: json(#"{"max_bytes":4096}"#)) == .attachmentTooLarge(maxBytes: 4096))
+
+        let sealedAuthority = CoreFailure(code: 1, effect: .refused, response: nil, sealedResponse: try sealed(#"{"code":1,"response":{"ok":false,"error":{"code":"authority_unavailable"}}}"#))
+        #expect(MlsGroupParsing.error(sealedAuthority) == .offline)
+
+        let sealedTooLarge = CoreFailure(code: 1, effect: .refused, response: nil, sealedResponse: try sealed(#"{"code":1,"response":{"ok":false,"error":{"code":"file_too_large","details":{"max_bytes":8192}}}}"#))
+        #expect(MlsGroupParsing.error(sealedTooLarge) == .attachmentTooLarge(maxBytes: 8192))
+
+        let sealedUnknown = CoreFailure(code: 1, effect: .refused, response: nil, sealedResponse: try sealed(#"{"code":1,"response":{"ok":false,"error":{"code":"custom_attachment_error"}}}"#))
+        #expect(MlsGroupParsing.error(sealedUnknown) == .generic("custom_attachment_error"))
+
+        // Transport-level failures without a named error code still surface as .offline.
+        #expect(MlsGroupParsing.error(CoreFailure(code: CoreErrorCode.transportUnavailable.rawValue)) == .offline)
+    }
 }

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Fix MLS group attachment enablement and media draft preview clipping (`AppData`, `FeatureChat`, `AppDataTests`, `FeatureChatTests`):
+  - Added per-account thread-safe `attachment.enable` (`{from_node: true}`) caching on `NativeMlsGroupRepository` before `attachment.prepare.begin` and `attachment.import.begin` (covering group file/photo/sticker uploads, group avatar uploads, and group attachment downloads), treating `"duplicate_operation"` (including sealed responses) as enabled while preserving and surfacing all other failures without caching the account.
+  - Extended `MlsGroupParsing.error` to decode sealed `CoreFailure` payloads once and map `authority_unavailable`, `stream_closed`, `file_too_large`, `manifest_too_large`, and transport-level failures cleanly without swallowing errors.
+  - Bounded `MediaDraftSheet` preview cells inside a 1:1 `Color.clear.aspectRatio(1, contentMode: .fit)` overlay container (`MediaDraftTile`) with explicit `.clipped()` and rounded-corner clipping before the outer top-trailing remove button overlay so wide landscape and tall portrait images never overflow the grid padding or clip leading corners.
+  - Added positive and negative-control regression tests in `MlsGroupRepositoryTests`, `MlsGroupParsingTests`, and `MediaUIRound2Tests`.
+
 - Improve pending agent creation approval details and hosted-stub resilience on iOS (`AppData`, `FeatureAgents`, `AppDataTests`, `FeatureAgentsTests`):
   - Decoded base64/base64url `requestJson` / `request_json` register plans (capped at 16 KiB, fail-closed on malformed or oversized input) in `NativeAgentsRepository.creationRequest(_:)` into `AgentCreationRequest` (`displayName`, `provider`, `model`, `responsibility`, `desktopDeviceID`), and rendered the decoded agent name, responsibility, provider/model, and requesting desktop device ID in `AgentsScreen.creationCard` instead of showing only the raw request ID.
   - Stopped projecting raw agent anchors into `AgentEntry.name` when `persona.name` is empty, rendering localized `"Unnamed agent"` copy in the directory and profile header while keeping `KitIdentifierText(agent.id)` as the single secondary subtitle and preserving search matching on both persona name and anchor ID.

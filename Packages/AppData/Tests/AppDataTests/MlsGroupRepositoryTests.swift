@@ -3,6 +3,7 @@
 import Foundation
 import CoreGraphics
 import ImageIO
+import Synchronization
 import Testing
 import RamfluxCore
 @testable import AppData
@@ -227,5 +228,242 @@ import RamfluxCore
                 #expect((encoded?.count ?? Int.max) <= AvatarImageEncoder.maxBytes)
             }
         }
+    }
+
+    private static func secretBytes(_ text: String) throws -> SecretBytes {
+        let data = Data(text.utf8)
+        return try data.withUnsafeBytes { try SecretBytes(copying: $0) }
+    }
+
+    @Test func prepareGroupUploadEnablesAttachmentsOncePerAccountAndStreamsChunks() async throws {
+        let payload = Data("hello-mls-attachment".utf8)
+        var digest = BLAKE3(); digest.update(payload)
+        let expectedDigest = digest.hex()
+        let (repo, transport, _, _) = makeRepo { request in
+            switch request.method {
+            case "attachment.enable":
+                #expect(request.body == .object(["from_node": .bool(true)]))
+                return .object(["source": .string("node")])
+            case "attachment.prepare.begin":
+                #expect(request.body["kind"] == .string("group"))
+                #expect(request.body["group_id"] == .string("g1"))
+                #expect(request.body["file_name"] == .string("photo.jpg"))
+                #expect(request.body["mime"] == .string("image/jpeg"))
+                return .object(["prepare_id": .string("prep-1"), "generation": .number(1), "state": .string("accepting")])
+            case "attachment.prepare.chunk":
+                #expect(request.body["prepare_id"] == .string("prep-1"))
+                #expect(request.body["generation"] == .unsigned(1))
+                #expect(request.body["offset"] == .unsigned(0))
+                return .object(["accepted_through": .number(Double(payload.count))])
+            case "attachment.prepare.finish":
+                #expect(request.body["prepare_id"] == .string("prep-1"))
+                #expect(request.body["plaintext_length"] == .unsigned(UInt64(payload.count)))
+                #expect(request.body["plaintext_digest"] == .string(expectedDigest))
+                return .object(["state": .string("staged")])
+            default:
+                Issue.record("unexpected \(request.method)")
+                return .object([:])
+            }
+        }
+
+        // First upload for acc-1 enables attachments before prepare.begin -> chunk -> finish.
+        #expect(await repo.prepareGroupUpload(account: "acc-1", groupID: "g1", fileName: "photo.jpg", mime: "image/jpeg", data: payload, operationID: "op-1") == .success("prep-1"))
+        #expect(transport.calls.withLock { $0.map(\.method) } == [
+            "attachment.enable", "attachment.prepare.begin", "attachment.prepare.chunk", "attachment.prepare.finish"
+        ])
+
+        // Second upload for acc-1 (even through a struct copy) reuses cached enablement and skips attachment.enable.
+        let repoCopy = repo
+        #expect(await repoCopy.prepareGroupUpload(account: "acc-1", groupID: "g1", fileName: "photo.jpg", mime: "image/jpeg", data: payload, operationID: "op-2") == .success("prep-1"))
+        #expect(transport.calls.withLock { $0.map(\.method) } == [
+            "attachment.enable", "attachment.prepare.begin", "attachment.prepare.chunk", "attachment.prepare.finish",
+            "attachment.prepare.begin", "attachment.prepare.chunk", "attachment.prepare.finish"
+        ])
+
+        // A distinct account still runs attachment.enable before prepare.begin.
+        #expect(await repo.prepareGroupUpload(account: "acc-2", groupID: "g1", fileName: "photo.jpg", mime: "image/jpeg", data: payload, operationID: "op-3") == .success("prep-1"))
+        #expect(transport.calls.withLock { $0.suffix(4).map(\.method) } == [
+            "attachment.enable", "attachment.prepare.begin", "attachment.prepare.chunk", "attachment.prepare.finish"
+        ])
+    }
+
+    @Test func prepareGroupUploadTreatsDuplicateOperationEnableRefusalAsEnabled() async throws {
+        let payload = Data([0x01, 0x02, 0x03])
+        let duplicateFailures: [@Sendable () throws -> CoreFailure] = [
+            { CoreFailure(code: 1, effect: .refused, reasonCode: "duplicate_operation") },
+            { CoreFailure(code: 1, effect: .refused, typedName: "duplicate_operation") },
+            { CoreFailure(code: 1, effect: .refused, response: .object(["error": .object(["code": .string("duplicate_operation")])])) },
+            { try CoreFailure(code: 1, effect: .refused, response: nil, sealedResponse: Self.secretBytes(#"{"code":1,"response":{"ok":false,"error":{"code":"duplicate_operation"}}}"#)) },
+        ]
+        for (idx, makeFailure) in duplicateFailures.enumerated() {
+            let (repo, transport, _, _) = makeRepo { request in
+                switch request.method {
+                case "attachment.enable":
+                    #expect(request.body == .object(["from_node": .bool(true)]))
+                    throw try makeFailure()
+                case "attachment.prepare.begin":
+                    return .object(["prepare_id": .string("prep-dup-\(idx)"), "generation": .number(1), "state": .string("staged")])
+                default:
+                    Issue.record("unexpected \(request.method)")
+                    return .object([:])
+                }
+            }
+            #expect(await repo.prepareGroupUpload(account: "acc-\(idx)", groupID: "g1", fileName: "a.bin", mime: "application/octet-stream", data: payload, operationID: "op-\(idx)") == .success("prep-dup-\(idx)"))
+            // Second upload on the same account skips attachment.enable because duplicate_operation cached it.
+            #expect(await repo.prepareGroupUpload(account: "acc-\(idx)", groupID: "g1", fileName: "a.bin", mime: "application/octet-stream", data: payload, operationID: "op-\(idx)-b") == .success("prep-dup-\(idx)"))
+            #expect(transport.calls.withLock { $0.map(\.method) } == [
+                "attachment.enable", "attachment.prepare.begin", "attachment.prepare.begin"
+            ])
+        }
+    }
+
+    @Test func importGroupAttachmentEnablesAttachmentsBeforeImportBegin() async throws {
+        let raw = Data("group-media-bytes".utf8)
+        let encoded = ChatMediaEngine.base64URLEncoded(raw)
+        let (repo, transport, _, _) = makeRepo { request in
+            switch request.method {
+            case "attachment.enable":
+                #expect(request.body == .object(["from_node": .bool(true)]))
+                return .object(["source": .string("node")])
+            case "attachment.import.begin":
+                #expect(request.body["group_id"] == .string("g1"))
+                #expect(request.body["post_id"] == .string("p1"))
+                #expect(request.body["index"] == .number(0))
+                return .object(["import_id": .string("imp-1"), "generation": .number(1), "state": .string("ready"), "plaintext_length": .number(Double(raw.count))])
+            case "attachment.import.read":
+                return .object(["bytes": .string(encoded), "eof": .bool(true)])
+            case "attachment.import.finish":
+                return .object(["state": .string("finished")])
+            default:
+                Issue.record("unexpected \(request.method)")
+                return .object([:])
+            }
+        }
+        #expect(await repo.importGroupAttachment(account: "acc-1", groupID: "g1", postID: "p1", index: 0) == .success(raw))
+        #expect(transport.calls.withLock { $0.map(\.method) } == [
+            "attachment.enable", "attachment.import.begin", "attachment.import.read", "attachment.import.finish"
+        ])
+
+        // Subsequent import on the same account skips attachment.enable.
+        #expect(await repo.importGroupAttachment(account: "acc-1", groupID: "g1", postID: "p1", index: 0) == .success(raw))
+        #expect(transport.calls.withLock { $0.suffix(3).map(\.method) } == [
+            "attachment.import.begin", "attachment.import.read", "attachment.import.finish"
+        ])
+    }
+
+    @Test func uploadAvatarRoutesThroughAttachmentEnableAndPrepareGroupUpload() async throws {
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(data: nil, width: 32, height: 32, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let img = ctx.makeImage() else {
+            Issue.record("failed to synthesize test image"); return
+        }
+        let png = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(png, "public.png" as CFString, 1, nil) else {
+            Issue.record("failed to create PNG destination"); return
+        }
+        CGImageDestinationAddImage(dest, img, nil)
+        CGImageDestinationFinalize(dest)
+
+        let (repo, transport, _, _) = makeRepo { request in
+            switch request.method {
+            case "group.info":
+                return .object(["group_id": .string("g1"), "name": .string("Team"), "my_role": .string("owner")])
+            case "attachment.enable":
+                #expect(request.body == .object(["from_node": .bool(true)]))
+                return .object(["source": .string("node")])
+            case "attachment.prepare.begin":
+                #expect(request.body["kind"] == .string("group"))
+                #expect(request.body["file_name"] == .string("avatar.png"))
+                return .object(["prepare_id": .string("prep-av"), "generation": .number(1), "state": .string("staged")])
+            case "group.avatar.set":
+                #expect(request.body["image"] == .string("prep-av"))
+                return .object(["state": .string("applied"), "log_seq": .number(5), "avatar": .object(["avatar_id": .string("av-1"), "updated_at": .number(100)])])
+            default:
+                Issue.record("unexpected \(request.method)")
+                return .object([:])
+            }
+        }
+        let session = MlsGroupSession(account: "acc-av", repository: repo)
+        await session.admit()
+        _ = await session.refreshInfo("g1")
+        let outcome = await session.uploadAvatar("g1", imageData: png as Data)
+        #expect(outcome == .success(MlsAvatarMutationOutcome(logSeq: 5, avatar: MlsGroupAvatar(avatarID: "av-1", updatedAt: 100))))
+        #expect(transport.calls.withLock { $0.map(\.method) } == [
+            "group.info", "attachment.enable", "attachment.prepare.begin", "group.avatar.set"
+        ])
+    }
+
+    @Test func attachmentEnableAuthorityUnavailableAbortsBeforeBeginAndDoesNotCache() async throws {
+        let shouldFail = Mutex(true)
+        let (repo, transport, _, _) = makeRepo { request in
+            switch request.method {
+            case "attachment.enable":
+                if shouldFail.withLock({ $0 }) {
+                    throw try CoreFailure(
+                        code: 1,
+                        effect: .refused,
+                        response: nil,
+                        sealedResponse: Self.secretBytes(#"{"code":1,"response":{"ok":false,"error":{"code":"authority_unavailable"}}}"#)
+                    )
+                }
+                return .object(["source": .string("node")])
+            case "attachment.prepare.begin":
+                return .object(["prepare_id": .string("prep-ok"), "generation": .number(1), "state": .string("staged")])
+            case "attachment.import.begin":
+                return .object(["import_id": .string("imp-ok"), "generation": .number(1), "state": .string("ready"), "plaintext_length": .number(0)])
+            case "attachment.import.finish":
+                return .object(["state": .string("finished")])
+            default:
+                Issue.record("unexpected \(request.method)")
+                return .object([:])
+            }
+        }
+
+        // Negative control (upload): authority_unavailable aborts before prepare.begin and maps to .offline.
+        #expect(await repo.prepareGroupUpload(account: "acc-fail", groupID: "g1", fileName: "a.jpg", mime: "image/jpeg", data: Data([1, 2]), operationID: "op-1") == .failure(.offline))
+        #expect(transport.calls.withLock { $0.map(\.method) } == ["attachment.enable"])
+
+        // Negative control (import): account was NOT cached, so importGroupAttachment retries attachment.enable and also aborts before import.begin.
+        #expect(await repo.importGroupAttachment(account: "acc-fail", groupID: "g1", postID: "p1", index: 0) == .failure(.offline))
+        #expect(transport.calls.withLock { $0.map(\.method) } == ["attachment.enable", "attachment.enable"])
+
+        // Once attachment.enable recovers, the next call retries attachment.enable and proceeds cleanly.
+        shouldFail.withLock { $0 = false }
+        #expect(await repo.prepareGroupUpload(account: "acc-fail", groupID: "g1", fileName: "a.jpg", mime: "image/jpeg", data: Data([1, 2]), operationID: "op-2") == .success("prep-ok"))
+        #expect(transport.calls.withLock { $0.map(\.method) } == ["attachment.enable", "attachment.enable", "attachment.enable", "attachment.prepare.begin"])
+    }
+
+    @Test func attachmentEnableLockedErrorAbortsWithoutSwallowingOrCaching() async throws {
+        let attempt = Mutex(0)
+        let (repo, transport, _, _) = makeRepo { request in
+            switch request.method {
+            case "attachment.enable":
+                let n = attempt.withLock { v in v += 1; return v }
+                if n == 1 {
+                    throw CoreFailure(code: 5, effect: .none, reasonCode: "app_locked")
+                }
+                if n == 2 {
+                    throw AppFailure.locked
+                }
+                return .object(["source": .string("node")])
+            case "attachment.prepare.begin":
+                return .object(["prepare_id": .string("prep-after-unlock"), "generation": .number(1), "state": .string("staged")])
+            default:
+                Issue.record("unexpected \(request.method)")
+                return .object([:])
+            }
+        }
+
+        // First failure (`app_locked`) aborts before prepare.begin and preserves the error code.
+        #expect(await repo.prepareGroupUpload(account: "acc-lock", groupID: "g1", fileName: "a.jpg", mime: "image/jpeg", data: Data([1]), operationID: "op-1") == .failure(.generic("app_locked")))
+        #expect(transport.calls.withLock { $0.map(\.method) } == ["attachment.enable"])
+
+        // Second failure (`AppFailure.locked`) proves account was not cached and aborts before prepare.begin.
+        #expect(await repo.prepareGroupUpload(account: "acc-lock", groupID: "g1", fileName: "a.jpg", mime: "image/jpeg", data: Data([1]), operationID: "op-2") == .failure(.generic(nil)))
+        #expect(transport.calls.withLock { $0.map(\.method) } == ["attachment.enable", "attachment.enable"])
+
+        // Third attempt succeeds after unlock.
+        #expect(await repo.prepareGroupUpload(account: "acc-lock", groupID: "g1", fileName: "a.jpg", mime: "image/jpeg", data: Data([1]), operationID: "op-3") == .success("prep-after-unlock"))
+        #expect(transport.calls.withLock { $0.map(\.method) } == ["attachment.enable", "attachment.enable", "attachment.enable", "attachment.prepare.begin"])
     }
 }
