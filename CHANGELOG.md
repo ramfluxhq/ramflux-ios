@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Render the unclipped `MlsGroupInfoScreen.contentStack` in `MlsAdminScreensTests` so `privacyDelay` footer pixel checks never clip below a fixed `ScrollView` viewport on headless macOS CI.
+
 - Bump core SDK pin to bf91346e51fa (cas-pin/bf91346e51fa) and sync card trust fixtures.
 
 - Replace MLS group mention button and modal sheet with Telegram-style inline `@` autocomplete and fix end-to-end video playback (`AppData`, `RFMedia`, `FeatureChat`, `FeatureMlsGroups`, `RFMediaTests`, `FeatureChatTests`, `FeatureMlsGroupsTests`):

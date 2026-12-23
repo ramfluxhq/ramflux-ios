@@ -232,10 +232,20 @@ struct MlsChatModelAdminTests {
         await wait { cleanInfoModel.info != nil && legacyInfoModel.info?.commitQuota != nil && privacyInfoModel.info?.privacyDelay != MlsPrivacyDelay.none }
         #expect(legacyInfoModel.canInvite && legacyInfoModel.readOnly == nil && legacyInfoModel.info?.commitQuota?.remaining == 2)
 
+        let enLocale = Locale(identifier: "en")
+        #expect(MlsGroupInfoScreen.detailsFooter(for: cleanInfo, locale: enLocale) == nil)
+        #expect(MlsGroupInfoScreen.detailsFooter(for: legacyInfo, locale: enLocale) == nil)
+        #expect(MlsGroupInfoScreen.detailsFooter(for: privacyInfo, locale: enLocale) == MlsChatText.privacyInfo(locale: enLocale))
+
+        // Render the full unclipped Group Info content stack (avoiding ScrollView viewport clipping on macOS 26
+        // headless ImageRenderer where an owner's 7 rows push the details card footer past 760 pt).
         func renderInfo(_ model: MlsGroupModel) throws -> [UInt8] {
-            let view = MlsGroupInfoScreen(model: model, onMembers: {}, onInvites: {})
-                .frame(width: 393, height: 760)
-                .environment(\.locale, Locale(identifier: "en"))
+            let screen = MlsGroupInfoScreen(model: model, onMembers: {}, onInvites: {})
+            let view = screen.contentStack
+                .frame(width: 393, alignment: .topLeading)
+                .fixedSize(horizontal: false, vertical: true)
+                .background(Color.white)
+                .environment(\.locale, enLocale)
             let renderer = ImageRenderer(content: view)
             renderer.scale = 1
             renderer.isOpaque = true
@@ -255,8 +265,8 @@ struct MlsChatModelAdminTests {
         let legacyPixels = try renderInfo(legacyInfoModel)
         let privacyPixels = try renderInfo(privacyInfoModel)
 
-        // Positive control: renderer genuinely renders Group Info and reflects privacyDelay footer changes.
-        #expect(privacyPixels != cleanPixels)
+        // Positive control: renderer genuinely draws the full Group Info stack and reflects privacyDelay footer changes.
+        #expect(privacyPixels.count > cleanPixels.count || privacyPixels != cleanPixels)
         // Negative control: legacy postQuota + commitQuota renders zero extra pixels in MlsGroupInfoScreen.
         #expect(legacyPixels == cleanPixels)
     }

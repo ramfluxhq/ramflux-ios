@@ -49,10 +49,57 @@ public struct MlsGroupInfoScreen: View {
             value: FeatureMlsGroupsStrings.text(approval ? "group.info.approvalOn" : "group.info.approvalOff", locale: locale)
         )
     }
+    /// Footer text for the details section card: only shown for privacy delay, never for removed daily/first-day quotas.
+    static func detailsFooter(for info: MlsGroupInfo, locale: Locale) -> String? {
+        MlsPrivacyRule.showsInfo(info.privacyDelay) ? MlsChatText.privacyInfo(locale: locale) : nil
+    }
     public var body: some View {
         RFPage { VStack(spacing: 0) {
             KitPageHeader(FeatureMlsGroupsStrings.text("group.info.title", locale: locale), onBack: { dismiss() }, tag: "mls-info-header")
-            ScrollView { VStack(alignment: .leading, spacing: theme.gap) {
+            ScrollView { contentStack }
+        } }
+        .privacySensitive().rfHidesNavigationBar()
+        .task { model.start(); model.loadAvatar() }
+        .onDisappear { model.stop() }
+        .onChange(of: model.info?.avatar?.avatarID) { _, _ in model.loadAvatar() }
+        #if canImport(PhotosUI)
+        .onChange(of: avatarPickerItem) { _, item in
+            guard let item else { return }
+            pickingAvatar = true
+            Task {
+                defer { pickingAvatar = false; avatarPickerItem = nil }
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    model.uploadAvatar(data)
+                }
+            }
+        }
+        #endif
+        .onChange(of: model.leaveError) { _, error in if error == .ownerMustTransfer { showOwnerLeave = true } }
+        .sheet(isPresented: $showOwnerLeave) {
+            MlsOwnerLeaveSheet(
+                onTransfer: { showOwnerLeave = false; onTransferOwner() },
+                onDissolve: { showOwnerLeave = false; showDissolve = true },
+                onCancel: { showOwnerLeave = false }
+            )
+        }
+        .sheet(isPresented: $showDissolve) {
+            MlsDissolveSheet(model: model, onClose: { showDissolve = false })
+        }
+        .sheet(isPresented: $confirmLeave) {
+            MlsConfirmSheet(
+                title: FeatureMlsGroupsStrings.text("group.leave.title", locale: locale),
+                message: FeatureMlsGroupsStrings.text("group.leave.body", locale: locale),
+                confirmLabel: FeatureMlsGroupsStrings.text("group.leave.confirm", locale: locale),
+                cancelLabel: FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale),
+                destructive: true,
+                confirmTag: "mls-leave-confirm",
+                onConfirm: { confirmLeave = false; model.leave() },
+                onCancel: { confirmLeave = false }
+            )
+        }
+    }
+    @ViewBuilder var contentStack: some View {
+        VStack(alignment: .leading, spacing: theme.gap) {
             if let info = model.info {
                 // Hero Card: group avatar, title, member/agent summary & admin avatar controls
                 KitSectionCard {
@@ -109,7 +156,7 @@ public struct MlsGroupInfoScreen: View {
                 }
                 // Details & Navigation Card
                 KitSectionCard(
-                    footer: MlsPrivacyRule.showsInfo(info.privacyDelay) ? MlsChatText.privacyInfo(locale: locale) : nil
+                    footer: Self.detailsFooter(for: info, locale: locale)
                 ) {
                     let approvalRow = Self.approvalRowTexts(approval: info.approval, locale: locale)
                     KitKeyValueRow(
@@ -158,47 +205,7 @@ public struct MlsGroupInfoScreen: View {
                     }, icon: "user-minus", trailing: .none, enabled: !model.leaving, tag: "mls-info-leave")
                 }
             }
-        }.padding(theme.gap) }
-        } }
-        .privacySensitive().rfHidesNavigationBar()
-        .task { model.start(); model.loadAvatar() }
-        .onDisappear { model.stop() }
-        .onChange(of: model.info?.avatar?.avatarID) { _, _ in model.loadAvatar() }
-        #if canImport(PhotosUI)
-        .onChange(of: avatarPickerItem) { _, item in
-            guard let item else { return }
-            pickingAvatar = true
-            Task {
-                defer { pickingAvatar = false; avatarPickerItem = nil }
-                if let data = try? await item.loadTransferable(type: Data.self) {
-                    model.uploadAvatar(data)
-                }
-            }
-        }
-        #endif
-        .onChange(of: model.leaveError) { _, error in if error == .ownerMustTransfer { showOwnerLeave = true } }
-        .sheet(isPresented: $showOwnerLeave) {
-            MlsOwnerLeaveSheet(
-                onTransfer: { showOwnerLeave = false; onTransferOwner() },
-                onDissolve: { showOwnerLeave = false; showDissolve = true },
-                onCancel: { showOwnerLeave = false }
-            )
-        }
-        .sheet(isPresented: $showDissolve) {
-            MlsDissolveSheet(model: model, onClose: { showDissolve = false })
-        }
-        .sheet(isPresented: $confirmLeave) {
-            MlsConfirmSheet(
-                title: FeatureMlsGroupsStrings.text("group.leave.title", locale: locale),
-                message: FeatureMlsGroupsStrings.text("group.leave.body", locale: locale),
-                confirmLabel: FeatureMlsGroupsStrings.text("group.leave.confirm", locale: locale),
-                cancelLabel: FeatureMlsGroupsStrings.text("group.common.cancel", locale: locale),
-                destructive: true,
-                confirmTag: "mls-leave-confirm",
-                onConfirm: { confirmLeave = false; model.leave() },
-                onCancel: { confirmLeave = false }
-            )
-        }
+        }.padding(theme.gap)
     }
     /// The requests entry with its count: the loaded rows, "more than" while a next page exists (the info has no count).
     private var requestsEntry: some View {
