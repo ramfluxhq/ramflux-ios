@@ -496,6 +496,8 @@
 	<string>隐藏</string>
 	<key>group.warning.hostUnusual</key>
 	<string>群组节点行为异常。消息可能会延迟。</string>
+	<key>group.warning.membershipUnconfirmed</key>
+	<string>群组尚未确认你的成员身份。在同步完成前，消息可能会延迟。</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
 	<string>本设备无法应用一项群组更改，正在重新加入群组。</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>

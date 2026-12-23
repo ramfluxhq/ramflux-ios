@@ -72,14 +72,14 @@ public struct MlsBanner: Equatable, Sendable, Identifiable {
             }
         }
     }
-    /// `undecryptable`, `host_unusual` and `admission_needs_online` can be hidden for the session; the critical three cannot.
+    /// `undecryptable`, `host_unusual`, `admission_needs_online` and `membership_unconfirmed` can be hidden for the session; the critical three cannot.
     /// The SF Symbol that matches the tint: filled triangle for critical, outlined triangle for warning, circle for information.
     public var iconName: String {
         switch severity { case .critical: "exclamationmark.triangle.fill"; case .warning: "exclamationmark.triangle"; case .info: "info.circle" }
     }
     public var canHide: Bool {
         if case .warning(let code) = kind {
-            switch code { case .undecryptable, .hostUnusual, .admissionNeedsOnline: return true; default: return false }
+            switch code { case .undecryptable, .hostUnusual, .admissionNeedsOnline, .membershipUnconfirmed: return true; default: return false }
         }
         return false
     }
@@ -103,13 +103,13 @@ public enum MlsBannerPlan {
         if case .rejoining? = catchUp, let catchUp { out.append(MlsBanner(kind: .catchUp(catchUp))) }
         if role == .owner || role == .admin, let rejected = code("head_commit_rejected") { out.append(MlsBanner(kind: .warning(rejected))) }
         if case .running? = catchUp, let catchUp { out.append(MlsBanner(kind: .catchUp(catchUp))) }
-        for key in ["undecryptable", "host_unusual", "admission_needs_online"] { if let value = code(key) { out.append(MlsBanner(kind: .warning(value))) } }
+        for key in ["undecryptable", "host_unusual", "admission_needs_online", "membership_unconfirmed"] { if let value = code(key) { out.append(MlsBanner(kind: .warning(value))) } }
         return out
     }
     /// The group info rows: every warning but `host_ip_visible` (the M2 row), hidden or not, in banner order, unknown codes last.
     public static func rows(codes: [String: MlsWarningCode], role: MlsRole) -> [MlsWarningCode] {
         var out: [MlsWarningCode] = []
-        let order = ["fork_alarm", "rejoin_needed", "head_commit_rejected", "undecryptable", "host_unusual", "admission_needs_online"]
+        let order = ["fork_alarm", "rejoin_needed", "head_commit_rejected", "undecryptable", "host_unusual", "admission_needs_online", "membership_unconfirmed"]
         for key in order {
             guard let value = codes[key] else { continue }
             if key == "head_commit_rejected", role != .owner, role != .admin { continue }

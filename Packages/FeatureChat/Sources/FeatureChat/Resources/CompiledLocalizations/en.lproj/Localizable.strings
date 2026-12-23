@@ -496,6 +496,8 @@
 	<string>Hide</string>
 	<key>group.warning.hostUnusual</key>
 	<string>The group's node is behaving unusually. Messages may be delayed.</string>
+	<key>group.warning.membershipUnconfirmed</key>
+	<string>Your membership hasn't been confirmed by the group yet. Messages may be delayed until sync completes.</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
 	<string>This device couldn't apply a group change. It is rejoining the group.</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>

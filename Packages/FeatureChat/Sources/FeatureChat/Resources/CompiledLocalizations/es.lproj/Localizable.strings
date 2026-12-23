@@ -496,6 +496,8 @@
 	<string>Ocultar</string>
 	<key>group.warning.hostUnusual</key>
 	<string>El nodo del grupo se comporta de forma inusual. Los mensajes pueden retrasarse.</string>
+	<key>group.warning.membershipUnconfirmed</key>
+	<string>El grupo aún no ha confirmado tu membresía. Los mensajes pueden retrasarse hasta que finalice la sincronización.</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
 	<string>Este dispositivo no pudo aplicar un cambio del grupo. Está volviendo a unirse al grupo.</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>

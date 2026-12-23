@@ -23,7 +23,7 @@ extension ChatViewModel {
         case .saveToPhotos(let id):
             let item = attachment(id)
             guard case .ready(let url)? = state.media[id], [.image, .animated, .video].contains(Self.previewKind(url, mime: item?.mime, fileName: item?.name)) else { return }
-            pendingSave = url; state.photoSaved = nil
+            pendingSave = (url, item?.mime, item?.name); state.photoSaved = nil
             emit(.requestPermission(.photoAdd))
         case .attachRequested: state.attachSheet = true
         case .closeAttach: state.attachSheet = false
@@ -32,9 +32,9 @@ extension ChatViewModel {
             switch permission {
             case .camera: state.cameraActive = granted
             case .photoAdd:
-                guard let url = pendingSave else { return }
+                guard let save = pendingSave else { return }
                 pendingSave = nil
-                if granted { savePhoto(url) } else { state.photoSaved = false }
+                if granted { savePhoto(save.url, mime: save.mime, fileName: save.fileName) } else { state.photoSaved = false }
             default: break
             }
         case .photoSaved(let saved): state.photoSaved = saved
@@ -355,8 +355,8 @@ extension ChatViewModel {
     private static func shareFileName(for item: AttachmentRecord, file: URL) -> String {
         let base = ChatFileNames.sendable(item.name)
         if !(base as NSString).pathExtension.isEmpty { return base }
-        if let videoExt = VideoPlaybackFile.resolvedExtension(for: file, declaredMime: item.mime, declaredFileName: item.name) {
-            return base + "." + videoExt
+        if let safeExt = MediaPreviewFile.resolvedExtension(for: file, declaredMime: item.mime, declaredFileName: item.name) {
+            return base + "." + safeExt
         }
         return base
     }
@@ -384,10 +384,10 @@ extension ChatViewModel {
         }
     }
 
-    private func savePhoto(_ url: URL) {
+    private func savePhoto(_ url: URL, mime: String?, fileName: String?) {
         let current = epoch
         mediaTasks["save"] = Task { [weak self] in
-            let saved = await PhotoLibrarySaver.save(url)
+            let saved = await PhotoLibrarySaver.save(url, mime: mime, fileName: fileName)
             guard let self, self.epoch == current else { return }
             self.mediaTasks["save"] = nil
             self.state.photoSaved = saved

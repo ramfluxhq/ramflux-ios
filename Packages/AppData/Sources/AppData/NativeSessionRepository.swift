@@ -34,12 +34,19 @@ public actor NativeSessionRepository: SessionRepository {
     /// Cold-start double activation and transient `.inactive -> .active` transitions never advance
     /// `recorded`, so they must not send a disruptive `.changed` to a healthy live session.
     private let backgroundTransitionState = Mutex<(recorded: UInt64, handled: UInt64)>((0, 0))
+    /// Waits (ms) before retrying foreground `resume()` after transient `Timeout` (10) or `AccountBusy` (18).
+    public static let transientResumeRetries = [500, 1_500]
+    private let resumePause: @Sendable (Int) async -> Void
+    private let transientResumeRetries: [Int]
     public init(client: RamfluxClient, dataRoot: URL, updates: NativeUpdateSource? = nil, cards: CardSessionRegistry? = nil,
                 hasActiveCall: (@Sendable () async -> Bool)? = nil,
                 networkSnapshot: NetworkSnapshotProvider? = nil,
-                lifecyclePause: (@Sendable (Int) async -> Void)? = nil) {
+                lifecyclePause: (@Sendable (Int) async -> Void)? = nil,
+                transientResumeRetries: [Int] = NativeSessionRepository.transientResumeRetries) {
         self.client = client; self.updates = updates; self.cards = cards; self.defaultActiveCallCheck = hasActiveCall
         self.networkSnapshot = networkSnapshot
+        self.resumePause = lifecyclePause ?? { try? await Task.sleep(for: .milliseconds($0)) }
+        self.transientResumeRetries = transientResumeRetries
         proxy = SDKProxy(client: client)
         lifecycle = if let lifecyclePause {
             PhoneLifecycle(client: client, dataRoot: dataRoot, pause: lifecyclePause)
@@ -48,6 +55,31 @@ public actor NativeSessionRepository: SessionRepository {
         }
         appLock = AppLockService(gateway: ProxyGateway(proxy: proxy), stream: updates)
         names = AccountNameMemory()
+    }
+    var lifecycleState: PhoneLifecycle.State { get async { await lifecycle.state } }
+    private static func isTransientResumeError(_ error: any Error) -> Bool {
+        guard let failure = error as? CoreFailure else { return false }
+        return failure.code == .timeout || failure.code == .accountBusy
+    }
+    private func foregroundWithRetry(previousState: PhoneLifecycle.State, epoch: UInt64) async throws {
+        guard previousState == .suspended else {
+            try await lifecycle.foreground()
+            return
+        }
+        var lastTransient: (any Error)?
+        for wait in [0] + transientResumeRetries {
+            if wait > 0 {
+                await resumePause(wait)
+                guard epoch == revision, !Task.isCancelled else { throw AppFailure.busy }
+            }
+            do {
+                try await lifecycle.foreground()
+                return
+            } catch where Self.isTransientResumeError(error) {
+                lastTransient = error
+            }
+        }
+        throw lastTransient ?? CoreFailure(code: CoreErrorCode.timeout.rawValue, effect: .none)
     }
     public func setActiveCallCheck(_ check: @escaping @Sendable () async -> Bool) async {
         activeCallCheck = check
@@ -139,7 +171,7 @@ public actor NativeSessionRepository: SessionRepository {
             if previousState == .suspended, let snapshot = networkSnapshot?(false, false) {
                 client.notifyNetworkChanged(kind: snapshot.kind, label: snapshot.label)
             }
-            try await lifecycle.foreground()
+            try await foregroundWithRetry(previousState: previousState, epoch: epoch)
             if previousState != .running {
                 backgroundTransitionState.withLock { state in
                     if observedBackground > state.handled { state.handled = observedBackground }
@@ -403,11 +435,33 @@ public actor NativeSessionRepository: SessionRepository {
             return .failure(.busy)
         }
         let outcome: RepositoryResult<Void>
-        do { try await lifecycle.background(); outcome = .success(()) }
-        catch { let failure = AppFailure.map(error); if epoch == revision { publish(SessionSnapshot(phase: .failed(failure))) }; outcome = .failure(failure) }
+        do {
+            try await lifecycle.background()
+            outcome = .success(())
+        } catch {
+            EventDiagnostics.failed("session suspend", error)
+            if await lifecycle.state == .suspended {
+                // Core timed out or failed release while suspending (`Timeout` (10) / `StorageFailed` (8));
+                // `PhoneLifecycle` moved to `.suspended` so the next foreground `activate()` will call
+                // `client.resume()`. Keep the parked session snapshot and fail-closed app-lock cover intact.
+                outcome = .success(())
+            } else {
+                let failure = AppFailure.map(error)
+                if epoch == revision {
+                    publish(SessionSnapshot(
+                        phase: .failed(failure),
+                        accounts: current.accounts,
+                        activeAccountID: current.activeAccountID,
+                        appLocked: current.appLocked,
+                        appLockEnabled: current.appLockEnabled
+                    ))
+                }
+                outcome = .failure(failure)
+            }
+        }
         // If suspend was refused because an active call kept the SDK running, resume live updates
         // so `call.changed` and `call.media.changed` continue flowing in background / lock screen.
-        if await lifecycle.state == .running {
+        if case .success = outcome, await lifecycle.state == .running {
             await updates?.resumeAfterBackground()
         }
         return outcome

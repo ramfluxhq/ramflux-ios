@@ -37,6 +37,11 @@ public actor PhoneLifecycle {
         guard let failure = error as? CoreFailure else { return false }
         return failure.code == .accountBusy || failure.code == .storageFailed
     }
+    private static func isClosedSuspendError(_ error: any Error) -> Bool {
+        if let bridge = error as? BridgeError, bridge == .closed { return true }
+        if let failure = error as? CoreFailure, failure.code == .closed { return true }
+        return false
+    }
     private func apply(_ event: Event) async throws {
         do {
             switch event {
@@ -67,10 +72,19 @@ public actor PhoneLifecycle {
                 // `AccountBusy` means a call is unfinished (or the suspend raced a resume): the account is
                 // not suspended. The suspend is tried again a few times; it is never shown as an error, and
                 // after the last try the client simply stays running.
+                // Any other non-closed failure (such as `Timeout` (10) or `StorageFailed` (8)) leaves Core
+                // suspending/suspended (`ramflux_sdk.h`: "Call resume after any failure"), so transition to
+                // `.suspended` before rethrowing to guarantee the next foreground invokes `client.resume()`.
                 for wait in [0] + Self.busySuspendRetries {
                     if wait > 0 { await pause(wait) }
                     do { try await client.suspend(); state = .suspended; return }
                     catch let failure as CoreFailure where failure.code == .accountBusy { continue }
+                    catch {
+                        if !Self.isClosedSuspendError(error), (error as? BridgeError) != .lockStillHeld {
+                            state = .suspended
+                        }
+                        throw error
+                    }
                 }
             case .close:
                 try await client.close(); state = .stopped

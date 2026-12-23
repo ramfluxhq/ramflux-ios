@@ -177,6 +177,7 @@ struct MlsGroupParsingTests {
         #expect(code(#"{"code":"host_unusual","params":{"kind":"late_roll"}}"#) == .hostUnusual(.lateRoll))
         #expect(code(#"{"code":"host_unusual","params":{"kind":"late_reply"}}"#) == .hostUnusual(.lateReply))
         #expect(code(#"{"code":"head_commit_rejected","params":{"log_seq":250}}"#) == .headCommitRejected(logSeq: 250))
+        #expect(code(#"{"code":"membership_unconfirmed"}"#) == .membershipUnconfirmed)
         #expect(code(#"{"code":"host_ip_visible","params":{"host_node":"node.example"}}"#) == .hostIpVisible(hostNode: "node.example"))
         #expect(code(#"{"code":"weird"}"#) == .unknown("weird"))
         #expect(MlsGroupParsing.warning(json(#"{"code":"fork_alarm","params":{"head_n":1},"cleared":true}"#))?.cleared == true)

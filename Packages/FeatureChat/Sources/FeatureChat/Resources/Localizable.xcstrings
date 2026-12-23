@@ -10571,6 +10571,47 @@
         }
       }
     },
+    "group.warning.membershipUnconfirmed": {
+      "comment": "MLS groups (group chat and group info). English: \"Your membership hasn't been confirmed by the group yet. Messages may be delayed until sync completes.\"",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your membership hasn't been confirmed by the group yet. Messages may be delayed until sync completes."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群组尚未确认你的成员身份。在同步完成前，消息可能会延迟。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El grupo aún no ha confirmado tu membresía. Los mensajes pueden retrasarse hasta que finalice la sincronización."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループへの参加がまだ確認されていません。同期が完了するまでメッセージが遅れる場合があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹에서 아직 구성원 자격을 확인하지 않았습니다. 동기화가 완료될 때까지 메시지가 지연될 수 있습니다."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組尚未確認你的成員身分。在同步完成前，訊息可能會延遲。"
+          }
+        }
+      }
+    },
     "group.warning.headCommitRejected.action": {
       "comment": "MLS groups (group chat and group info). English: \"Undo the change\"",
       "localizations": {

@@ -145,9 +145,8 @@ public enum VideoMedia {
 
     /// A frame (orientation applied; the first one by default) and the duration of a stored video,
     /// off the main thread.
-    public static func poster(file: URL, maxPixel: Int, at seconds: Double = 0) async -> (image: CGImage, duration: Double)? {
-        guard MediaSniffer.format(of: file).isVideo || MediaSniffer.supplementalVideoExtension(of: file) != nil else { return nil }
-        guard let prepared = try? VideoPlaybackFile.prepare(source: file) else { return nil }
+    public static func poster(file: URL, maxPixel: Int, at seconds: Double = 0, declaredMime: String? = nil, declaredFileName: String? = nil) async -> (image: CGImage, duration: Double)? {
+        guard let prepared = try? VideoPlaybackFile.prepare(source: file, declaredMime: declaredMime, declaredFileName: declaredFileName) else { return nil }
         defer { prepared.cleanup() }
         let asset = AVURLAsset(url: prepared.url)
         let generator = AVAssetImageGenerator(asset: asset)

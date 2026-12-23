@@ -496,6 +496,8 @@
 	<string>非表示</string>
 	<key>group.warning.hostUnusual</key>
 	<string>グループのノードの動作が不安定です。メッセージが遅れる場合があります。</string>
+	<key>group.warning.membershipUnconfirmed</key>
+	<string>グループへの参加がまだ確認されていません。同期が完了するまでメッセージが遅れる場合があります。</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
 	<string>このデバイスでグループの変更を適用できませんでした。グループに再参加しています。</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>

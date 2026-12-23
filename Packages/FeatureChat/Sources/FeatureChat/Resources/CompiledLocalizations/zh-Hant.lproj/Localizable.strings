@@ -496,6 +496,8 @@
 	<string>隱藏</string>
 	<key>group.warning.hostUnusual</key>
 	<string>群組節點運作異常，訊息可能會延遲。</string>
+	<key>group.warning.membershipUnconfirmed</key>
+	<string>群組尚未確認你的成員身分。在同步完成前，訊息可能會延遲。</string>
 	<key>group.warning.rejoinNeeded.applyFailed</key>
 	<string>此裝置無法套用群組變更，正在重新加入群組。</string>
 	<key>group.warning.rejoinNeeded.gateRejected</key>

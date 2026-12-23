@@ -116,6 +116,7 @@ public enum MlsWarningCode: Equatable, Sendable, Hashable {
     case admissionNeedsOnline
     case hostUnusual(MlsHostUnusualKind)
     case headCommitRejected(logSeq: Int64?)
+    case membershipUnconfirmed
     case hostIpVisible(hostNode: String?)
     case unknown(String)
     /// The set key: one warning per code name.
@@ -127,6 +128,7 @@ public enum MlsWarningCode: Equatable, Sendable, Hashable {
         case .admissionNeedsOnline: "admission_needs_online"
         case .hostUnusual: "host_unusual"
         case .headCommitRejected: "head_commit_rejected"
+        case .membershipUnconfirmed: "membership_unconfirmed"
         case .hostIpVisible: "host_ip_visible"
         case .unknown(let raw): "unknown:" + raw
         }

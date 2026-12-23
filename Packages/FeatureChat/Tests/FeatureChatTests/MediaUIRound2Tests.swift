@@ -268,4 +268,37 @@ struct MediaUIRound2Tests {
             #expect(trailingInk > 20, "expected visible trailing Done button in \(name) QuickLookSheet header")
         }
     }
+
+    @Test func quickLookPreparedItemMaterializesSafeExtensionReusesActiveLeaseAndBlocksUnsafeNames() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("ql-prepared-" + UUID().uuidString, isDirectory: true)
+        let previewRoot = root.appendingPathComponent("previews", isDirectory: true)
+        try FileManager.default.createDirectory(at: previewRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let pdfBytes = Data("%PDF-1.4\n%%EOF\n".utf8)
+        let cachePDF = root.appendingPathComponent("9f86d081884c7d65-0")
+        try pdfBytes.write(to: cachePDF)
+
+        let prepared = QuickLookPreparedItem(previewRoot: previewRoot)
+        let firstURL = prepared.url(for: cachePDF, mime: "application/pdf", fileName: "Quarterly report.pdf")
+        let firstDir = try #require(prepared.currentTemporaryDirectory)
+        #expect(firstURL.pathExtension == "pdf")
+        #expect(try Data(contentsOf: firstURL) == pdfBytes)
+
+        // Identical inputs reuse the live URL without deleting the active viewer file.
+        let sameURL = prepared.url(for: cachePDF, mime: "application/pdf", fileName: "Quarterly report.pdf")
+        #expect(sameURL == firstURL)
+        #expect(FileManager.default.fileExists(atPath: firstURL.path))
+
+        // Negative control: switching to an unsafe executable filename cleans up the old temp dir and never produces .sh/.command.
+        let binSource = root.appendingPathComponent("deadbeef-0")
+        try Data([0x01, 0x02, 0x03, 0x04]).write(to: binSource)
+        let unsafeURL = prepared.url(for: binSource, mime: "application/octet-stream", fileName: "../../evil.sh")
+        #expect(!FileManager.default.fileExists(atPath: firstDir.path))
+        #expect(unsafeURL.pathExtension.isEmpty)
+        #expect(FileManager.default.fileExists(atPath: cachePDF.path))
+
+        prepared.release()
+        #expect(prepared.currentTemporaryDirectory == nil)
+    }
 }

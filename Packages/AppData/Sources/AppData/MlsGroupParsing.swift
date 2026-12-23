@@ -109,6 +109,7 @@ public enum MlsGroupParsing {
         case "admission_needs_online": parsed = .admissionNeedsOnline
         case "host_unusual": parsed = .hostUnusual(MlsHostUnusualKind(raw: params?["kind"]?.string))
         case "head_commit_rejected": parsed = .headCommitRejected(logSeq: int(params?["log_seq"]))
+        case "membership_unconfirmed": parsed = .membershipUnconfirmed
         case "host_ip_visible": parsed = .hostIpVisible(hostNode: clipped(params?["host_node"], limit: 256))
         default: parsed = .unknown(String(code.prefix(64)))
         }

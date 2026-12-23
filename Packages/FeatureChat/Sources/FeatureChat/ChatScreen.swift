@@ -539,7 +539,7 @@ struct ChatMediaSheets: ViewModifier {
         .sheet(isPresented: Binding(get: { state.preview?.kind == .file && state.gallery == nil }, set: { if !$0 { onAction(.closePreview) } })) {
             #if os(iOS)
             if let preview = state.preview {
-                QuickLookSheet(file: preview.file, title: previewTitle(for: preview), onClose: { onAction(.closePreview) })
+                QuickLookSheet(file: preview.file, title: previewTitle(for: preview), mime: preview.mime, fileName: preview.fileName, onClose: { onAction(.closePreview) })
             }
             #endif
         }
@@ -563,7 +563,7 @@ struct ChatMediaSheets: ViewModifier {
                     }
                     .sheet(isPresented: Binding(get: { state.preview?.kind == .file }, set: { if !$0 { onAction(.closePreview) } })) {
                         if let preview = state.preview {
-                            QuickLookSheet(file: preview.file, title: previewTitle(for: preview), onClose: { onAction(.closePreview) })
+                            QuickLookSheet(file: preview.file, title: previewTitle(for: preview), mime: preview.mime, fileName: preview.fileName, onClose: { onAction(.closePreview) })
                         }
                     }
             }

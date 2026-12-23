@@ -608,14 +608,9 @@ import RFMedia
                 let failure: AppFailure = error == .offline ? .offline : .failed
                 self.state.media[item.id] = .failed(failure, retryable: retryable)
             case .success(let data):
-                var fileName = ChatFileNames.sendable(item.name.isEmpty ? "attachment" : item.name)
-                if (fileName as NSString).pathExtension.isEmpty {
-                    let sniffed = MediaSniffer.format(of: data)
-                    if let videoExt = sniffed.videoFileExtension ?? VideoPlaybackFile.extensionForMime(item.mime) {
-                        fileName += "." + videoExt
-                    }
-                }
-                let target = dir.appendingPathComponent(UUID().uuidString + "-" + fileName)
+                let resolvedExt = MediaPreviewFile.resolvedExtension(forData: data, declaredMime: item.mime, declaredFileName: item.name)
+                let safeName = MediaPreviewFile.safeFileName(rawName: item.name, resolvedExtension: resolvedExt, fallbackStem: "attachment")
+                let target = dir.appendingPathComponent(UUID().uuidString + "-" + safeName)
                 do {
                     try data.write(to: target, options: .atomic)
                     self.state.media[item.id] = .ready(target)

@@ -19,14 +19,24 @@ private final class FakeMls: MlsGroupRepository, @unchecked Sendable {
         var sendResults: [Result<MlsSendReceipt, MlsGroupError>] = []
         var editResults: [Result<MlsEditOutcome, MlsGroupError>] = []
         var reactResults: [Result<MlsReactOutcome, MlsGroupError>] = []
+        var markReadResults: [Result<MlsReadState, MlsGroupError>] = []
+        var markReadSeqs: [Int64] = []
+        var listGroups: [MlsGroupInfo] = []
+        var infoByGroup: [String: MlsGroupInfo] = [:]
     }
     let state = Mutex(State())
     func count(_ name: String) -> Int { state.withLock { $0.calls[name] ?? 0 } }
     private func note(_ name: String) { state.withLock { $0.calls[name, default: 0] += 1 } }
     func openSend() { let waiting = state.withLock { s -> [CheckedContinuation<Void, Never>] in s.gateSend = false; defer { s.sendGates = [] }; return s.sendGates }; waiting.forEach { $0.resume() } }
     func open() { let waiting = state.withLock { s -> [CheckedContinuation<Void, Never>] in s.gateJoin = false; defer { s.gates = [] }; return s.gates }; waiting.forEach { $0.resume() } }
-    func list(account: String, cursor: String?, limit: Int) async -> Result<MlsGroupPage, MlsGroupError> { note("list"); return .success(MlsGroupPage(groups: [], cursor: nil)) }
-    func info(account: String, groupID: String) async -> Result<MlsGroupInfo, MlsGroupError> { note("info"); return .success(MlsGroupInfo(groupID: groupID, name: "G")) }
+    func list(account: String, cursor: String?, limit: Int) async -> Result<MlsGroupPage, MlsGroupError> {
+        note("list")
+        return .success(MlsGroupPage(groups: state.withLock { $0.listGroups }, cursor: nil))
+    }
+    func info(account: String, groupID: String) async -> Result<MlsGroupInfo, MlsGroupError> {
+        note("info")
+        return .success(state.withLock { $0.infoByGroup[groupID] } ?? MlsGroupInfo(groupID: groupID, name: "G"))
+    }
     func create(account: String, name: String, approval: Bool) async -> Result<MlsCreated, MlsGroupError> { note("create"); return .failure(.unavailable) }
     func inviteCreate(account: String, groupID: String, maxUses: Int, ttlSeconds: Int) async -> Result<MlsInvite, MlsGroupError> { note("inviteCreate"); return .failure(.unavailable) }
     func inviteList(account: String, groupID: String) async -> Result<[MlsInvite], MlsGroupError> { note("inviteList"); return .success([]) }
@@ -51,7 +61,13 @@ private final class FakeMls: MlsGroupRepository, @unchecked Sendable {
         return state.withLock { $0.historyPages.isEmpty ? .success(MlsHistoryPage(posts: [], floorLogSeq: 1, lastLogSeq: 0, more: false)) : .success($0.historyPages.removeFirst()) }
     }
     func refresh(account: String, groupID: String?) async -> Result<[MlsRefreshRow], MlsGroupError> { note("refresh"); return .success([]) }
-    func markRead(account: String, groupID: String, logSeq: Int64) async -> Result<MlsReadState, MlsGroupError> { note("markRead"); return .success(MlsReadState(readLogSeq: logSeq, unread: 0, unreadMentions: 0)) }
+    func markRead(account: String, groupID: String, logSeq: Int64) async -> Result<MlsReadState, MlsGroupError> {
+        note("markRead")
+        return state.withLock { s in
+            s.markReadSeqs.append(logSeq)
+            return s.markReadResults.isEmpty ? .success(MlsReadState(readLogSeq: logSeq, unread: 0, unreadMentions: 0)) : s.markReadResults.removeFirst()
+        }
+    }
     func deleteMessage(account: String, groupID: String, postID: String) async -> Result<MlsDeleteOutcome, MlsGroupError> { note("delete"); return .success(.deleted(logSeq: 99)) }
     func editMessage(account: String, groupID: String, postID: String, text: String, expectedRevision: Int) async -> Result<MlsEditOutcome, MlsGroupError> {
         note("edit")
@@ -327,6 +343,51 @@ struct MlsGroupSessionTests {
 
         let ids = await s.timelineSnapshot("g").entries.map(\.id)
         #expect(ids == ["floor", "post:p1", "pending:\(failedID!)", "post:p2"])
+    }
+
+    @Test func markReadRetriesAfterFailureClearsTailUnreadSuppressesDuplicatesAndSkipsReadOnly() async {
+        let fake = FakeMls()
+        let groupWithUnread = MlsGroupInfo(groupID: "g", name: "G", lastLogSeq: 12, unread: 3, unreadMentions: 1, readLogSeq: 8)
+        fake.state.withLock {
+            $0.listGroups = [groupWithUnread]
+            $0.infoByGroup["g"] = groupWithUnread
+            // store.last is 10 while group.lastLogSeq is 12 (non-post tail entries).
+            $0.historyPages = [page([text(9), text(10)])]
+            $0.markReadResults = [
+                .failure(.offline),
+                .success(MlsReadState(readLogSeq: 12, unread: 0, unreadMentions: 0)),
+            ]
+        }
+        let s = session(fake)
+        await s.loadList()
+        await s.open("g")
+
+        // Positive control 1: first markRead fails -> must NOT latch markedRead; uses target max(10, 12) == 12.
+        await s.markRead("g")
+        #expect(fake.state.withLock { $0.markReadSeqs } == [12])
+        #expect(await s.group("g")?.readLogSeq == 8)
+
+        // Positive control 2: next markRead retries seq 12, succeeds, and clears unread + updates readLogSeq.
+        await s.markRead("g")
+        #expect(fake.state.withLock { $0.markReadSeqs } == [12, 12])
+        #expect(await s.group("g")?.readLogSeq == 12)
+        #expect(await s.group("g")?.unread == 0)
+        #expect(await s.group("g")?.unreadMentions == 0)
+
+        // Negative control 1: successful markRead at seq 12 suppresses duplicate redundant calls at the same seq.
+        await s.markRead("g")
+        #expect(fake.state.withLock { $0.markReadSeqs } == [12, 12])
+
+        // Positive control 3: new unread message at seq 13 advances markRead once.
+        await s.handle(.post(groupID: "g", seq: 13, at: 13, post: text(13)))
+        await s.markRead("g")
+        #expect(fake.state.withLock { $0.markReadSeqs } == [12, 12, 13])
+
+        // Negative control 2: read-only group never calls markRead even when new seq arrives.
+        await s.handle(.membership(groupID: "g", seq: 14, at: 14, post: MlsPost(logSeq: 14, postID: "m14", author: nil, kind: .membership, body: .membership(changes: [MlsMembershipChange(change: .removed, actor: author("me"), isMe: true)], by: author("a1")))))
+        #expect(await s.timelineSnapshot("g").readOnly == .removed)
+        await s.markRead("g")
+        #expect(fake.state.withLock { $0.markReadSeqs } == [12, 12, 13])
     }
 }
 

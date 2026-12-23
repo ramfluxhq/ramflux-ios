@@ -119,7 +119,7 @@ struct MediaTile: View {
     @ViewBuilder private var content: some View {
         if case .ready(let url) = state {
             switch attachment.kind {
-            case .video: VideoPoster(file: url, declared: attachment.duration)
+            case .video: VideoPoster(file: url, declared: attachment.duration, mime: attachment.mime, fileName: attachment.name)
             case .animated: TimelineAnimation(id: attachment.id, file: url)
             default: PipelineImage(source: .file(url), maxPixel: compact ? ChatMediaText.bubblePixels / 2 : ChatMediaText.bubblePixels)
             }
@@ -606,6 +606,8 @@ struct MediaViewer: View {
 struct VideoPoster: View {
     let file: URL
     var declared: Double?
+    var mime: String? = nil
+    var fileName: String? = nil
     @Environment(\.rfTheme) private var theme
     @State private var poster: (image: CGImage, duration: Double)?
     var body: some View {
@@ -619,7 +621,7 @@ struct VideoPoster: View {
             .overlay(alignment: .bottomTrailing) {
                 if let duration = declared ?? poster?.duration { DurationChip(seconds: duration) }
             }
-            .task(id: file) { poster = await VideoMedia.poster(file: file, maxPixel: ChatMediaText.bubblePixels) }
+            .task(id: file) { poster = await VideoMedia.poster(file: file, maxPixel: ChatMediaText.bubblePixels, declaredMime: mime, declaredFileName: fileName) }
     }
 }
 
@@ -756,17 +758,63 @@ struct PickedMovie: Transferable {
     }
 }
 
+/// Manages a `MediaPreviewLease` for `QuickLookPreview` so extensionless `<sha256>-0` cache files
+/// receive a validated safe extension before handoff to `QLPreviewController`, identical updates
+/// reuse the live URL without deleting an open preview, and teardown cleans up the temporary link.
+final class QuickLookPreparedItem {
+    struct Key: Equatable {
+        let file: URL
+        let mime: String?
+        let fileName: String?
+    }
+    private let lease = MediaPreviewLease()
+    private var key: Key?
+    private let previewRoot: URL?
+
+    init(previewRoot: URL? = nil) {
+        self.previewRoot = previewRoot
+    }
+
+    /// Returns a safe, readable URL for Quick Look, preparing or reusing the active lease as needed.
+    func url(for file: URL, mime: String?, fileName: String?) -> URL {
+        let nextKey = Key(file: file, mime: mime, fileName: fileName)
+        if key == nextKey, let existing = lease.url, FileManager.default.fileExists(atPath: existing.path) {
+            return existing
+        }
+        key = nextKey
+        if let prepared = try? MediaPreviewFile.prepare(source: file, declaredMime: mime, declaredFileName: fileName, previewRoot: previewRoot) {
+            lease.replace(with: prepared)
+            return prepared.url
+        }
+        lease.release()
+        return file
+    }
+
+    var currentTemporaryDirectory: URL? { lease.file?.temporaryDirectory }
+
+    func release() {
+        key = nil
+        lease.release()
+    }
+
+    deinit { release() }
+}
+
 /// File/PDF preview sheet wrapping Quick Look beneath a persistent themed header with a Done/Close
 /// button so the user is never trapped by Quick Look's internal scroll view or missing navigation bar.
 struct QuickLookSheet: View {
     let file: URL
     let title: String
+    let mime: String?
+    let fileName: String?
     let onClose: () -> Void
     @Environment(\.locale) private var locale
     @Environment(\.rfTheme) private var theme
 
-    init(file: URL, title: String? = nil, onClose: @escaping () -> Void) {
+    init(file: URL, title: String? = nil, mime: String? = nil, fileName: String? = nil, onClose: @escaping () -> Void) {
         self.file = file
+        self.mime = mime
+        self.fileName = fileName ?? title
         self.title = Self.displayTitle(for: file, preferred: title)
         self.onClose = onClose
     }
@@ -788,7 +836,7 @@ struct QuickLookSheet: View {
                 )
                 .zIndex(1)
                 #if os(iOS)
-                QuickLookPreview(file: file, title: title)
+                QuickLookPreview(file: file, title: title, mime: mime, fileName: fileName)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
                     .ignoresSafeArea(edges: .bottom)
@@ -816,8 +864,10 @@ private final class QuickLookPreviewItem: NSObject, QLPreviewItem {
 struct QuickLookPreview: UIViewControllerRepresentable {
     let file: URL
     var title: String? = nil
+    var mime: String? = nil
+    var fileName: String? = nil
     @Environment(\.rfTheme) private var theme
-    func makeCoordinator() -> Source { Source(file: file, title: title) }
+    func makeCoordinator() -> Source { Source(file: file, title: title, mime: mime, fileName: fileName) }
     func makeUIViewController(context: Context) -> QLPreviewController {
         let controller = QLPreviewController()
         controller.dataSource = context.coordinator
@@ -827,24 +877,38 @@ struct QuickLookPreview: UIViewControllerRepresentable {
     }
     func updateUIViewController(_ controller: QLPreviewController, context: Context) {
         controller.view.backgroundColor = UIColor(theme.bg)
-        if context.coordinator.file != file || context.coordinator.title != title {
+        if context.coordinator.file != file || context.coordinator.title != title || context.coordinator.mime != mime || context.coordinator.fileName != fileName {
             context.coordinator.file = file
             context.coordinator.title = title
+            context.coordinator.mime = mime
+            context.coordinator.fileName = fileName
             controller.reloadData()
             controller.refreshCurrentPreviewItem()
         }
     }
+    static func dismantleUIViewController(_ uiViewController: QLPreviewController, coordinator: Source) {
+        uiViewController.dataSource = nil
+        coordinator.release()
+    }
     final class Source: NSObject, QLPreviewControllerDataSource {
         var file: URL
         var title: String?
-        init(file: URL, title: String? = nil) {
+        var mime: String?
+        var fileName: String?
+        private let prepared = QuickLookPreparedItem()
+        init(file: URL, title: String? = nil, mime: String? = nil, fileName: String? = nil) {
             self.file = file
             self.title = title
+            self.mime = mime
+            self.fileName = fileName
         }
+        func release() { prepared.release() }
         func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
         func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> any QLPreviewItem {
-            QuickLookPreviewItem(url: file, title: title)
+            let resolvedURL = prepared.url(for: file, mime: mime, fileName: fileName)
+            return QuickLookPreviewItem(url: resolvedURL, title: title)
         }
+        deinit { release() }
     }
 }
 

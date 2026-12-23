@@ -107,6 +107,7 @@ public actor MlsGroupSession {
     var lastInfoRead: [String: Date] = [:]
     private var infoQueued: Set<String> = []
     private var markedRead: [String: Int64] = [:]
+    private var inFlightMarkRead: [String: Set<Int64>] = [:]
     /// Send records of a group whose timeline was evicted (S4): not-sent bubbles and sends still in flight survive until
     /// lock or removal, so a reopened group still shows them and a late reply still lands on its record.
     private struct EvictedSend { var pending: [MlsPendingPost]; var composerOffUntil: Int64? }
@@ -176,7 +177,7 @@ public actor MlsGroupSession {
         groups = [:]; eventNewer = []; listCursor = nil; listPhase = .loading; listLoading = false; listLoadingMore = false; pendingJoins = [:]; openGroup = nil
         joinAttempt = 0; joinInFlight = nil; joinOutcome = nil; requestAttempts = [:]; creating = false
         timelines = [:]; recent = []; invites = [:]; members = [:]; memberCursor = [:]; aiAnchors = [:]; myAnchor = nil
-        lastRefresh = [:]; lastInfoRead = [:]; infoQueued = []; markedRead = [:]; evictedSend = [:]
+        lastRefresh = [:]; lastInfoRead = [:]; infoQueued = []; markedRead = [:]; inFlightMarkRead = [:]; evictedSend = [:]
         admin = MlsAdminState()
         wakeTask?.cancel(); wakeTask = nil; wakeAt = nil
         changed()
@@ -651,14 +652,27 @@ public actor MlsGroupSession {
     }
     /// Moves the read position forward to what the screen has shown (never backwards, never in a read-only group).
     public func markRead(_ group: String) async {
-        guard admitted, let store = timelines[group], store.readOnly == nil, store.last > (markedRead[group] ?? 0), store.last > (groups[group]?.readLogSeq ?? 0) else { return }
-        markedRead[group] = store.last
+        guard admitted, let store = timelines[group], store.readOnly == nil else { return }
+        let info = groups[group]
+        let readLogSeq = info?.readLogSeq ?? 0
+        let hasUnread = (info?.unread ?? 0) > 0 || (info?.unreadMentions ?? 0) > 0
+        let target = max(store.last, info?.lastLogSeq ?? 0)
+        let confirmed = markedRead[group] ?? 0
+        let inFlight = inFlightMarkRead[group]?.max() ?? 0
+        guard target > 0, target > confirmed, target > inFlight else { return }
+        guard hasUnread || target > readLogSeq else { return }
+        inFlightMarkRead[group, default: []].insert(target)
         let token = epoch
-        let result = await repository.markRead(account: account, groupID: group, logSeq: store.last)
+        let result = await repository.markRead(account: account, groupID: group, logSeq: target)
         guard live(token) else { return }
-        if case .success(let state) = result, let info = groups[group] {
-            groups[group] = info.with(unread: state.unread, unreadMentions: state.unreadMentions, readLogSeq: state.readLogSeq)
-            changed()
+        inFlightMarkRead[group]?.remove(target)
+        if inFlightMarkRead[group]?.isEmpty == true { inFlightMarkRead[group] = nil }
+        if case .success(let state) = result {
+            markedRead[group] = max(markedRead[group] ?? 0, target, state.readLogSeq)
+            if let current = groups[group] {
+                groups[group] = current.with(unread: state.unread, unreadMentions: state.unreadMentions, readLogSeq: state.readLogSeq)
+                changed()
+            }
         }
     }
 

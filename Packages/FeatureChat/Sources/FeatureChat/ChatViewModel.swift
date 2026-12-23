@@ -53,7 +53,7 @@ import FeatureCards
     /// Media steps: per-attachment imports, the trust lookup and the send pipeline.
     @ObservationIgnored var mediaTasks: [String: Task<Void, Never>] = [:]
     @ObservationIgnored var trust: MediaPolicy.Sender?
-    @ObservationIgnored var pendingSave: URL?
+    @ObservationIgnored var pendingSave: (url: URL, mime: String?, fileName: String?)?
     @ObservationIgnored var pendingPreviewID: String?
     @ObservationIgnored let network: @Sendable () -> MediaPolicy.Network
     @ObservationIgnored let isNetworkOffline: @Sendable () -> Bool

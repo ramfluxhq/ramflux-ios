@@ -9,11 +9,11 @@ import Photos
 /// Saves one photo or video to Photos with add-only access, after the shared permission flow granted it.
 /// The app never asks for read access to the library.
 enum PhotoLibrarySaver {
-    static func save(_ url: URL) async -> Bool {
+    static func save(_ url: URL, mime: String? = nil, fileName: String? = nil) async -> Bool {
         #if canImport(Photos) && os(iOS)
         guard PHPhotoLibrary.authorizationStatus(for: .addOnly) == .authorized else { return false }
-        let isVideo = MediaSniffer.format(of: url).isVideo || MediaSniffer.supplementalVideoExtension(of: url) != nil
-        let preparedVideo: VideoPlaybackFile? = isVideo ? (try? VideoPlaybackFile.prepare(source: url)) : nil
+        let preparedVideo: VideoPlaybackFile? = try? VideoPlaybackFile.prepare(source: url, declaredMime: mime, declaredFileName: fileName)
+        let isVideo = preparedVideo != nil
         let fileToSave = preparedVideo?.url ?? url
         defer { preparedVideo?.cleanup() }
         return await withCheckedContinuation { continuation in

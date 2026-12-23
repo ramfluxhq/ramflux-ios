@@ -183,4 +183,47 @@ private actor SessionFake: SessionRepository {
         #expect(!coordinator.popRevokedDevice("peer-1"))
         #expect(coordinator.path.isEmpty)
     }
+
+    @Test func nonTransientActivateFailureHoldsFailClosedPrivacyCover() async {
+        actor FailingResumeRepo: SessionRepository {
+            var failNext = false
+            func setFailNext(_ value: Bool) { failNext = value }
+            func snapshots() async -> AsyncStream<SessionSnapshot> { AsyncStream { $0.finish() } }
+            func activate() async -> RepositoryResult<SessionSnapshot> {
+                if failNext { return .failure(.invalidInput) }
+                return .success(SessionSnapshot(
+                    phase: .ready,
+                    accounts: [AccountRecord(id: "a", displayName: "Alice", isLocked: false)],
+                    activeAccountID: "a",
+                    appLocked: false,
+                    appLockEnabled: true
+                ))
+            }
+            func suspend() async -> RepositoryResult<Void> { .success(()) }
+            func selectAccount(_ id: String) async -> RepositoryResult<SessionSnapshot> { .failure(.busy) }
+            func leaveAppLock(account: String) async -> RepositoryResult<SessionSnapshot> { .failure(.locked) }
+        }
+
+        let repo = FailingResumeRepo()
+        let model = AppShellViewModel(repository: repo, emit: { _ in })
+        model.send(.appeared); await model.settle()
+        #expect(model.state.session.phase == .ready)
+        #expect(model.state.session.appLockEnabled == true)
+        #expect(!model.state.privacyShield)
+
+        // Background suspend keeps session parked cleanly without failing.
+        model.send(.sceneBackground); await model.settle()
+        #expect(model.state.failure == nil)
+        #expect(model.state.session.phase == .ready)
+
+        // Non-transient failure on foreground resume fails closed with privacyShield held.
+        await repo.setFailNext(true)
+        model.send(.sceneActive)
+        #expect(model.state.privacyShield)
+        await model.settle()
+        #expect(model.state.privacyShield)
+        #expect(model.state.session.phase == .failed(.invalidInput))
+        #expect(model.state.session.appLockEnabled == true)
+        model.send(.disappeared); await model.settle()
+    }
 }

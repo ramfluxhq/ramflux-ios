@@ -310,4 +310,56 @@ struct MlsMentionAndVideoTests {
         try? await Task.sleep(for: .milliseconds(180))
         #expect(model.state.preview == nil)
     }
+
+    @Test func mlsDownloadAppendsSafeExtensionForPDFAndBlocksExecutableFilenames() async throws {
+        let pdfBytes = Data("%PDF-1.4\n%%EOF\n".utf8)
+        let rawBytes = Data([0x01, 0x02, 0x03, 0x04])
+        let pdfAtt = MlsAttachment(
+            attachmentID: "att-pdf",
+            index: 0,
+            name: "quarterly-report",
+            mime: "application/pdf",
+            size: Int64(pdfBytes.count),
+            expired: false
+        )
+        let evilAtt = MlsAttachment(
+            attachmentID: "att-evil",
+            index: 0,
+            name: "../../evil.sh",
+            mime: "application/octet-stream",
+            size: Int64(rawBytes.count),
+            expired: false
+        )
+        let pdfPost = MlsPost(logSeq: 1, postID: "post-pdf", author: MlsAuthor(anchor: "peer", display: "Peer", aiFlag: false, isMe: false), appendedAt: 1_000, kind: .attachment, body: .media(caption: nil), state: .sent, attachments: [pdfAtt])
+        let evilPost = MlsPost(logSeq: 2, postID: "post-evil", author: MlsAuthor(anchor: "peer", display: "Peer", aiFlag: false, isMe: false), appendedAt: 2_000, kind: .attachment, body: .media(caption: nil), state: .sent, attachments: [evilAtt])
+
+        let repo = StubMlsMentionVideoRepo(
+            groupID: "grp-docs",
+            name: "Docs",
+            posts: [pdfPost, evilPost],
+            blobs: ["post-pdf#0": pdfBytes, "post-evil#0": rawBytes]
+        )
+        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let model = MlsGroupChatModel(session: session, groupID: "grp-docs", title: "Docs", openInfo: {})
+        model.send(.appeared)
+        defer { model.send(.disappeared) }
+
+        await waitUntil { model.state.messages.count == 2 }
+
+        // Positive control: extensionless PDF download receives safe .pdf extension for Quick Look.
+        model.send(.mediaTapped("att-pdf"))
+        await waitUntil { model.state.preview?.attachmentID == "att-pdf" }
+        let pdfPreview = try #require(model.state.preview)
+        #expect(pdfPreview.kind == .file)
+        #expect(pdfPreview.file.pathExtension == "pdf")
+        #expect(try Data(contentsOf: pdfPreview.file) == pdfBytes)
+        model.send(.closePreview)
+
+        // Negative control: malicious ../../evil.sh filename never escapes temp dir or gets .sh extension.
+        model.send(.mediaTapped("att-evil"))
+        await waitUntil { model.state.preview?.attachmentID == "att-evil" }
+        let evilPreview = try #require(model.state.preview)
+        #expect(evilPreview.file.pathExtension.isEmpty)
+        #expect(!evilPreview.file.lastPathComponent.contains(".."))
+    }
 }

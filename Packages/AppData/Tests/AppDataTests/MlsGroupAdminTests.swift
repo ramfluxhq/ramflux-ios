@@ -436,12 +436,19 @@ struct MlsGroupAdminTests {
         let s = await ready(fake)
         await s.handle(.warning(groupID: "g", seq: 1, warning: MlsWarning(code: .hostUnusual(.lateRoll))))
         await s.handle(.warning(groupID: "g", seq: 2, warning: MlsWarning(code: .forkAlarm(headN: 1))))
+        await s.handle(.warning(groupID: "g", seq: 3, warning: MlsWarning(code: .membershipUnconfirmed)))
+        await s.handle(.warning(groupID: "g", seq: 4, warning: MlsWarning(code: .unknown("future_code"))))
+        #expect(MlsBanner(kind: .warning(.membershipUnconfirmed)).canHide == true)
+        #expect(MlsBanner(kind: .warning(.membershipUnconfirmed)).severity == .info)
+        #expect(MlsBanner(kind: .warning(.unknown("future_code"))).canHide == false)
         await s.hideWarning("g", code: "fork_alarm")
-        #expect(await s.adminSnapshot("g").banners.count == 2)
+        await s.hideWarning("g", code: "unknown:future_code")
+        #expect(await s.adminSnapshot("g").banners.map(\.id) == ["fork_alarm", "host_unusual", "membership_unconfirmed"])
         await s.hideWarning("g", code: "host_unusual")
+        await s.hideWarning("g", code: "membership_unconfirmed")
         let after = await s.adminSnapshot("g")
         #expect(after.banners.map(\.id) == ["fork_alarm"])
-        #expect(after.warningRows.count == 2)   // the info rows keep the hidden one
+        #expect(after.warningRows.count == 4)   // the info rows keep hidden and unknown ones
         await s.clear(); await s.admit()
         #expect(await s.adminSnapshot("g").banners.isEmpty)
     }

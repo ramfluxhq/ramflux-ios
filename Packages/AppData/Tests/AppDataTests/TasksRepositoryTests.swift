@@ -69,4 +69,103 @@ import RamfluxCore
         #expect(receipt.referenceID == "task_approval_request"); #expect(receipt.decisionID == "decision"); #expect(receipt.grantID == "grant"); #expect(receipt.status == "denied"); #expect(receipt.deliveryState == "failed"); #expect(receipt.reasonCode == "retry_exhausted"); #expect(receipt.binding.openingRevision == UInt64.max); #expect(receipt.expiresAt == 1_900_000_001)
         #expect(fixture.calls.withLock { $0.count == 1 })
     }
+
+    @Test func prxBridgeApprovalsUnwrapPendingToolAndNonBridgeServersRemainUnchanged() async {
+        let directPending: JSONValue = .object([
+            "approval_id": .string("ap-prx-1"),
+            "server_id": .string("ramflux-prx-bridge"),
+            "tool_name": .string("prx_pending_approval"),
+            "tool_scope": .string("prx_pending_approval"),
+            "capability": .string("prx_pending_approval"),
+            "confirmation_mode": .string("explicit"),
+            "expires_at": .number(1_900_000_000),
+            "status": .string("pending"),
+            "details": .object([
+                "arguments_hash": .string("hash-1"),
+                "arguments": .object(["pending_tool": .string("shell")]),
+            ]),
+        ])
+        let summaryPending: JSONValue = .object([
+            "approval_id": .string("ap-prx-2"),
+            "server_id": .string("ramflux-prx-bridge"),
+            "tool_name": .string("prx_pending_approval"),
+            "tool_scope": .string("prx_pending_approval"),
+            "capability": .string("prx_pending_approval"),
+            "confirmation_mode": .string("explicit"),
+            "expires_at": .number(1_900_000_000),
+            "status": .string("pending"),
+            "details": .object([
+                "arguments": .object([
+                    "arguments_summary": .object(["pending_tool": .string("\u{202E}web_search\n" + String(repeating: "x", count: 100))]),
+                ]),
+            ]),
+        ])
+        let missingToolPending: JSONValue = .object([
+            "approval_id": .string("ap-prx-3"),
+            "server_id": .string("ramflux-prx-bridge"),
+            "tool_name": .string("prx_pending_approval"),
+            "tool_scope": .string("prx_pending_approval"),
+            "capability": .string("prx_pending_approval"),
+            "confirmation_mode": .string("explicit"),
+            "expires_at": .number(1_900_000_000),
+            "status": .string("pending"),
+            "details": .object([:]),
+        ])
+        let ordinaryServer: JSONValue = .object([
+            "approval_id": .string("ap-mcp-1"),
+            "server_id": .string("calendar-mcp"),
+            "tool_name": .string("create_event"),
+            "tool_scope": .string("calendar.write"),
+            "capability": .string("calendar_write"),
+            "confirmation_mode": .string("explicit"),
+            "expires_at": .number(1_900_000_000),
+            "status": .string("pending"),
+            "details": .object([
+                "arguments": .object(["pending_tool": .string("should_not_override")]),
+            ]),
+        ])
+
+        let fixture = ProxyTransport { request in
+            if request.method == "grant.list" {
+                return .object(["grants": .array([]), "approvals": .array([directPending, summaryPending, missingToolPending, ordinaryServer])])
+            }
+            return .object(["status": .string("approved")])
+        }
+        let repo = repository(fixture)
+        guard case .success(let rows) = await repo.permissions(account: "a") else { Issue.record("Expected permissions"); return }
+        let approvals: [PermissionApproval] = rows.compactMap { if case .approval(let a) = $0 { a } else { nil } }
+        #expect(approvals.count == 4)
+
+        // Positive control 1: direct details.arguments.pending_tool unwraps cleanly without leaking bridge identifiers.
+        let first = approvals[0]
+        #expect(first.tool == "shell")
+        #expect(first.server != "ramflux-prx-bridge")
+        #expect(first.scope == nil)
+        #expect(first.argumentsHash == "hash-1")
+        // Decision round-trip still works using the unwrapped PermissionApproval.
+        guard case .success = await repo.decideApproval(account: "a", approval: first, approve: true, operationID: "op-approve") else {
+            Issue.record("Expected PRX bridge approval decision to succeed")
+            return
+        }
+
+        // Positive control 2: fallback details.arguments.arguments_summary.pending_tool strips bidi/control chars and bounds length.
+        let second = approvals[1]
+        #expect(second.tool.hasPrefix("web_search"))
+        #expect(!second.tool.contains("\u{202E}") && !second.tool.contains("\n"))
+        #expect(second.tool.count <= 64)
+        #expect(second.server != "ramflux-prx-bridge")
+        #expect(second.scope == nil)
+
+        // Positive control 3: missing pending_tool never leaks raw ramflux-prx-bridge or prx_pending_approval.
+        let third = approvals[2]
+        #expect(third.server != "ramflux-prx-bridge")
+        #expect(third.tool != "prx_pending_approval" && !third.tool.isEmpty)
+        #expect(third.scope == nil)
+
+        // Negative control: ordinary non-bridge MCP server preserves exact server / tool / scope unchanged.
+        let fourth = approvals[3]
+        #expect(fourth.server == "calendar-mcp")
+        #expect(fourth.tool == "create_event")
+        #expect(fourth.scope == "calendar.write")
+    }
 }

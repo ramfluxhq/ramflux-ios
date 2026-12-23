@@ -166,6 +166,7 @@ public enum MlsChatText {
         case .admissionNeedsOnline: FeatureChatStrings.text("group.warning.admissionNeedsOnline", locale: locale)
         case .hostUnusual: FeatureChatStrings.text("group.warning.hostUnusual", locale: locale)
         case .headCommitRejected: FeatureChatStrings.text("group.warning.headCommitRejected", locale: locale)
+        case .membershipUnconfirmed: FeatureChatStrings.text("group.warning.membershipUnconfirmed", locale: locale)
         case .hostIpVisible, .unknown: FeatureChatStrings.text("group.warning.generic", locale: locale)
         }
     }

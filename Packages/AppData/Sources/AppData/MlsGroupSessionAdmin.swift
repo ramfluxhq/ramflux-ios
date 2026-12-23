@@ -692,9 +692,9 @@ extension MlsGroupSession {
         return await runCommit(group, kind: .void, target: .logSeq(logSeq)) { [repository, account] in await repository.void(account: account, groupID: group, logSeq: logSeq) }
     }
 
-    /// `undecryptable`, `host_unusual` and `admission_needs_online` can be hidden for the session.
+    /// `undecryptable`, `host_unusual`, `admission_needs_online` and `membership_unconfirmed` can be hidden for the session.
     public func hideWarning(_ group: String, code: String) {
-        guard ["undecryptable", "host_unusual", "admission_needs_online"].contains(code) else { return }
+        guard ["undecryptable", "host_unusual", "admission_needs_online", "membership_unconfirmed"].contains(code) else { return }
         admin.hidden[group, default: []].insert(code); changed()
     }
 

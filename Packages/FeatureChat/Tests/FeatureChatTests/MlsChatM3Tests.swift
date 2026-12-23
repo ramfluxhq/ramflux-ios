@@ -18,10 +18,17 @@ struct MlsChatM3Tests {
         #expect(FeatureChatStrings.text("group.skip.confirm", locale: en) == "Skip")
     }
     @Test func everyWarningCodeHasItsOwnTextAndAnUnknownCodeShowsTheGenericOne() {
-        let codes: [MlsWarningCode] = [.forkAlarm(headN: 2), .rejoinNeeded(.pruned), .undecryptable(count: 12, fromLogSeq: 140), .admissionNeedsOnline, .hostUnusual(.lateRoll), .headCommitRejected(logSeq: 250)]
+        let codes: [MlsWarningCode] = [.forkAlarm(headN: 2), .rejoinNeeded(.pruned), .undecryptable(count: 12, fromLogSeq: 140), .admissionNeedsOnline, .hostUnusual(.lateRoll), .headCommitRejected(logSeq: 250), .membershipUnconfirmed]
         let texts = codes.map { MlsChatText.warning($0, locale: en) }
         #expect(Set(texts).count == codes.count && texts.allSatisfy { !$0.hasPrefix("group.") })
         #expect(MlsChatText.warning(.unknown("weird"), locale: en) == "This group reported a problem.")
+        #expect(MlsChatText.warning(.membershipUnconfirmed, locale: en) != MlsChatText.warning(.unknown("weird"), locale: en))
+        for code in ["en", "zh-CN", "zh-Hant", "ja", "ko", "es"] {
+            let loc = Locale(identifier: code)
+            let copy = MlsChatText.warning(.membershipUnconfirmed, locale: loc)
+            #expect(!copy.isEmpty && !copy.hasPrefix("group."), "missing membershipUnconfirmed copy for \(code)")
+            #expect(copy != MlsChatText.warning(.unknown("weird"), locale: loc))
+        }
         #expect(MlsChatText.warning(.hostUnusual(.unknown("x")), locale: en) == MlsChatText.warning(.hostUnusual(.lateReply), locale: en))
         #expect(MlsChatText.warning(.undecryptable(count: 1, fromLogSeq: nil), locale: en) == "1 message can't be read on this device.")
         #expect(MlsChatText.warning(.undecryptable(count: 12, fromLogSeq: nil), locale: en) == "12 messages can't be read on this device.")

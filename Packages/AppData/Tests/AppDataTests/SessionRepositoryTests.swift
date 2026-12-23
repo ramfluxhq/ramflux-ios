@@ -644,4 +644,113 @@ private func seal(_ body: JSONValue) throws -> SecretBytes {
         #expect(await chat.outbox(account: "a", conversation: "dm:peer").isEmpty)
         await obs.stop()
     }
+
+    @Test func suspendTimeoutParksSessionWithoutFailingAndForegroundRetriesTransientResume() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        final class FlakyLifecycleTransport: CoreTransport {
+            private struct NoCancel: CancellationHandle { func cancel() {} }
+            let suspendErrors = Mutex<[any Error]>([])
+            let resumeErrors = Mutex<[any Error]>([])
+            let resumeCalls = Mutex(0)
+            func newCancellation() throws -> any CancellationHandle { NoCancel() }
+            func execute(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> JSONValue {
+                if request.method.hasPrefix("account.app_lock.") {
+                    return .object(["ok": .bool(true), "body": .object(["enabled": .bool(true), "timeout_ms": .number(60_000), "state": .string("unlocked")])])
+                }
+                return .object(["ok": .bool(true), "body": .object([:])])
+            }
+            func executeSecret(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> JSONValue { .object(["ok": .bool(true), "body": .object([:])]) }
+            func executeSecretResponse(_ request: CoreRequest, cancellation: any CancellationHandle) throws -> SecretBytes {
+                try seal(.object(["accounts": .array([.object(["id": .string("a"), "display_name": .string("Alice"), "locked": .bool(false)])]), "active_account_id": .string("a")]))
+            }
+            func executeSecretRequestResponse(_ request: SecretRequest, cancellation: any CancellationHandle) throws -> SecretBytes { throw BridgeError.invalidInput }
+            func start() throws {}
+            func suspend() throws -> JSONValue {
+                if let err = suspendErrors.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { throw err }
+                return .object(["data_root_lock_released": .bool(true)])
+            }
+            func resume() throws {
+                resumeCalls.withLock { $0 += 1 }
+                if let err = resumeErrors.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { throw err }
+            }
+            func close() throws {}
+            func resetEvents() throws {}
+            func subscribe(_ filter: SubscriptionFilter) throws -> any EventQueue { throw BridgeError.invalidInput }
+        }
+
+        // Positive control: suspend throws Timeout (10) -> PhoneLifecycle moves to .suspended,
+        // SessionSnapshot stays cleanly parked (NOT .failed, appLockEnabled preserved), and next
+        // activate() invokes resume() with transient Timeout (10) + AccountBusy (18) retry to recover to .ready.
+        let transport = FlakyLifecycleTransport()
+        let waits = Mutex<[Int]>([])
+        let repository = NativeSessionRepository(
+            client: RamfluxClient(transport: transport),
+            dataRoot: root,
+            lifecyclePause: { wait in waits.withLock { $0.append(wait) } }
+        )
+        let stream = await repository.snapshots()
+        var iter = stream.makeAsyncIterator()
+        #expect(await iter.next()?.phase == .stopped)
+
+        guard case .success(let initial) = await repository.activate() else { Issue.record("Initial activate failed"); return }
+        #expect(initial.phase == .ready && initial.appLockEnabled == true)
+        _ = await iter.next() // .ready
+
+        transport.suspendErrors.withLock { $0 = [CoreFailure(code: CoreErrorCode.timeout.rawValue, effect: .unknown)] }
+        guard case .success = await repository.suspend() else { Issue.record("Recoverable suspend timeout must stay parked"); return }
+        #expect(await repository.lifecycleState == .suspended)
+        let parked = await iter.next()
+        #expect(parked?.phase == .ready)
+        #expect(parked?.appLockEnabled == true)
+
+        // First resume throws Timeout (10), second throws AccountBusy (18), third succeeds.
+        transport.resumeErrors.withLock {
+            $0 = [
+                CoreFailure(code: CoreErrorCode.timeout.rawValue, effect: .none),
+                CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none),
+            ]
+        }
+        waits.withLock { $0.removeAll() }
+        guard case .success(let recovered) = await repository.activate() else { Issue.record("Foreground resume recovery failed"); return }
+        #expect(recovered.phase == .ready && recovered.activeAccountID == "a")
+        #expect(await repository.lifecycleState == .running)
+        #expect(transport.resumeCalls.withLock { $0 } == 3)
+        #expect(waits.withLock { $0 }.contains(500))
+
+        // Negative control 1: non-transient InvalidArgument (1) on resume does NOT retry and fails closed with appLockEnabled preserved.
+        guard case .success = await repository.suspend() else { Issue.record("Second suspend failed"); return }
+        #expect(await repository.lifecycleState == .suspended)
+        transport.resumeCalls.withLock { $0 = 0 }
+        waits.withLock { $0.removeAll() }
+        transport.resumeErrors.withLock { $0 = [CoreFailure(code: CoreErrorCode.invalidArgument.rawValue, effect: .none)] }
+        guard case .failure(.invalidInput) = await repository.activate() else { Issue.record("Expected invalidInput failure"); return }
+        #expect(transport.resumeCalls.withLock { $0 } == 1)
+        #expect(waits.withLock { $0 }.isEmpty)
+        let failedInvalid = await iter.next()
+        #expect(failedInvalid?.phase == .failed(.invalidInput))
+        #expect(failedInvalid?.appLockEnabled == true)
+
+        // Negative control 2: non-transient Closed (26) on resume does NOT retry and fails closed with appLockEnabled preserved.
+        transport.resumeCalls.withLock { $0 = 0 }
+        waits.withLock { $0.removeAll() }
+        transport.resumeErrors.withLock { $0 = [CoreFailure(code: CoreErrorCode.closed.rawValue, effect: .none)] }
+        guard case .failure(.offline) = await repository.activate() else { Issue.record("Expected offline failure for closed handle"); return }
+        #expect(transport.resumeCalls.withLock { $0 } == 1)
+        #expect(waits.withLock { $0 }.isEmpty)
+        let failedClosed = await iter.next()
+        #expect(failedClosed?.phase == .failed(.offline))
+        #expect(failedClosed?.appLockEnabled == true)
+
+        // Negative control 3: AccountBusy (18) on suspend keeps lifecycleState == .running.
+        transport.resumeErrors.withLock { $0 = [] }
+        guard case .success = await repository.activate() else { Issue.record("Re-activate failed"); return }
+        transport.suspendErrors.withLock {
+            $0 = Array(repeating: CoreFailure(code: CoreErrorCode.accountBusy.rawValue, effect: .none), count: PhoneLifecycle.busySuspendRetries.count + 2)
+        }
+        guard case .success = await repository.suspend() else { Issue.record("Busy suspend should keep running"); return }
+        #expect(await repository.lifecycleState == .running)
+    }
 }
