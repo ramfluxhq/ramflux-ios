@@ -225,15 +225,18 @@ struct MlsMentionOverlay: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: theme.radius_card)
-        ViewThatFits(in: .vertical) {
-            rowsList
-            ScrollView {
+        Group {
+            if candidates.count <= 4 {
                 rowsList
+            } else {
+                ScrollView {
+                    rowsList
+                }
+                .scrollIndicators(.visible)
+                .frame(height: Self.maxHeight)
             }
-            .scrollIndicators(.visible)
-            .frame(height: Self.maxHeight)
         }
-        .frame(maxWidth: .infinity, maxHeight: Self.maxHeight, alignment: .bottomLeading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(theme.surface_white, in: shape)
         .clipShape(shape)
         .overlay {

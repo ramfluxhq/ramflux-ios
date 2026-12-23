@@ -609,11 +609,17 @@ struct VideoPoster: View {
     @Environment(\.rfTheme) private var theme
     @State private var poster: (image: CGImage, duration: Double)?
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            if let poster { Image(decorative: poster.image, scale: 1).resizable().scaledToFill() } else { theme.surface }
-            if let duration = declared ?? poster?.duration { DurationChip(seconds: duration) }
-        }
-        .task(id: file) { poster = await VideoMedia.poster(file: file, maxPixel: ChatMediaText.bubblePixels) }
+        theme.surface
+            .overlay {
+                if let poster {
+                    Image(decorative: poster.image, scale: 1).resizable().scaledToFill()
+                }
+            }
+            .clipped()
+            .overlay(alignment: .bottomTrailing) {
+                if let duration = declared ?? poster?.duration { DurationChip(seconds: duration) }
+            }
+            .task(id: file) { poster = await VideoMedia.poster(file: file, maxPixel: ChatMediaText.bubblePixels) }
     }
 }
 
