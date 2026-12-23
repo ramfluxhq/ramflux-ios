@@ -7,7 +7,9 @@ import AppData
 import RFDesign
 import RFLocalization
 import RFMedia
+import AVFoundation
 import AVKit
+import Observation
 import Synchronization
 #if os(iOS)
 import PhotosUI
@@ -310,6 +312,140 @@ struct PipelineImage: View {
     }
 }
 
+/// Thread-safe lease owning a temporary video playback link/file so it is always deleted on teardown or deallocation.
+final class VideoPlaybackLease: Sendable {
+    private let file = Mutex<VideoPlaybackFile?>(nil)
+    func replace(with playback: VideoPlaybackFile?) {
+        let previous = file.withLock { current -> VideoPlaybackFile? in
+            let old = current
+            current = playback
+            return old
+        }
+        previous?.cleanup()
+    }
+    func release() { replace(with: nil) }
+    deinit { release() }
+}
+
+/// Manages one video playback lifecycle inside `MediaViewer`: materializes an extension-bearing local
+/// playback file for `AVPlayer`, activates `.playback` audio session on iOS, auto-plays when ready,
+/// tracks loading/ready/failed status so failures never render a silent black screen, and cleans up
+/// temporary playback links on dismiss/teardown.
+@Observable @MainActor final class VideoViewerSession {
+    enum Phase: Equatable { case idle, loading, ready, failed }
+    private(set) var player: AVPlayer?
+    private(set) var phase: Phase = .idle
+    @ObservationIgnored private let lease = VideoPlaybackLease()
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var statusObservation: NSKeyValueObservation?
+    @ObservationIgnored private var failureObserver: NSObjectProtocol?
+    @ObservationIgnored private var generation: UInt64 = 0
+    @ObservationIgnored private var audioActivated = false
+
+    func load(file: URL, mime: String?, fileName: String?) {
+        teardown()
+        generation &+= 1
+        let current = generation
+        phase = .loading
+        loadTask = Task { [weak self] in
+            let prepared: VideoPlaybackFile? = await Task.detached(priority: .userInitiated) {
+                try? VideoPlaybackFile.prepare(source: file, declaredMime: mime, declaredFileName: fileName)
+            }.value
+            guard let self, self.generation == current, !Task.isCancelled else {
+                prepared?.cleanup()
+                return
+            }
+            guard let prepared else {
+                self.phase = .failed
+                return
+            }
+            self.lease.replace(with: prepared)
+            self.activateAudioSession()
+            let item = AVPlayerItem(url: prepared.url)
+            let player = AVPlayer(playerItem: item)
+            player.actionAtItemEnd = .pause
+            self.player = player
+            self.statusObservation = item.observe(\.status, options: [.initial, .new]) { [weak self] observed, _ in
+                let status = observed.status
+                Task { @MainActor [weak self] in
+                    self?.handleItemStatus(status, generation: current)
+                }
+            }
+            self.failureObserver = NotificationCenter.default.addObserver(
+                forName: .AVPlayerItemFailedToPlayToEndTime,
+                object: item,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.handlePlaybackFailure(generation: current)
+                }
+            }
+            player.play()
+        }
+    }
+
+    func teardown() {
+        generation &+= 1
+        loadTask?.cancel()
+        loadTask = nil
+        statusObservation?.invalidate()
+        statusObservation = nil
+        if let failureObserver {
+            NotificationCenter.default.removeObserver(failureObserver)
+            self.failureObserver = nil
+        }
+        player?.pause()
+        player?.replaceCurrentItem(with: nil)
+        player = nil
+        lease.release()
+        deactivateAudioSession()
+        phase = .idle
+    }
+
+    private func handleItemStatus(_ status: AVPlayerItem.Status, generation: UInt64) {
+        guard self.generation == generation else { return }
+        switch status {
+        case .unknown:
+            phase = .loading
+        case .readyToPlay:
+            phase = .ready
+            player?.play()
+        case .failed:
+            phase = .failed
+            player?.pause()
+        @unknown default:
+            phase = .loading
+        }
+    }
+
+    private func handlePlaybackFailure(generation: UInt64) {
+        guard self.generation == generation else { return }
+        phase = .failed
+        player?.pause()
+    }
+
+    private func activateAudioSession() {
+        #if os(iOS)
+        do {
+            let audio = AVAudioSession.sharedInstance()
+            try audio.setCategory(.playback, mode: .moviePlayback, options: [])
+            try audio.setActive(true)
+            audioActivated = true
+        } catch {
+            audioActivated = false
+        }
+        #endif
+    }
+
+    private func deactivateAudioSession() {
+        #if os(iOS)
+        guard audioActivated else { return }
+        audioActivated = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        #endif
+    }
+}
+
 /// Full-screen viewer: pinch and double-tap zoom, drag down to dismiss, close, share and save.
 struct MediaViewer: View {
     let preview: MediaPreview
@@ -323,22 +459,96 @@ struct MediaViewer: View {
     @State private var scale: CGFloat = 1
     @State private var settled: CGFloat = 1
     @State private var drag: CGSize = .zero
-    /// One player per viewer; playback stops when the viewer closes (no background playback).
-    @State private var player: AVPlayer?
+    /// One player session per viewer; playback stops and temp link cleans up on dismiss.
+    @State private var videoSession = VideoViewerSession()
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             switch preview.kind {
-            case .video: VideoPlayer(player: player).accessibilityLabel(Text(FeatureChatStrings.text("chat.media.video", locale: locale))).onDisappear { player?.pause() }
-            default: zoomable
+            case .video:
+                VStack(spacing: 0) {
+                    topChrome
+                    videoStage
+                    if let saved {
+                        savedBanner(saved)
+                    }
+                }
+            default:
+                zoomable
+                chrome
             }
-            chrome
         }
-        .task(id: preview.file) { if preview.kind == .video, player == nil { player = AVPlayer(url: preview.file) } }
+        .task(id: preview.file) {
+            if preview.kind == .video {
+                videoSession.load(file: preview.file, mime: preview.mime, fileName: preview.fileName)
+            } else {
+                videoSession.teardown()
+            }
+        }
+        .onDisappear { videoSession.teardown() }
         .sheet(isPresented: Binding(get: { shareFile != nil }, set: { if !$0 { onAction(.shareFinished) } })) {
             if let shareFile { ShareSheet(file: shareFile) { onAction(.shareFinished) }.ignoresSafeArea() }
         }
     }
+
+    private var videoStage: some View {
+        ZStack {
+            if videoSession.phase == .failed {
+                VStack(spacing: theme.gap) {
+                    KitIcon(name: "circle-alert", size: 36, tint: .white)
+                        .accessibilityHidden(true)
+                    Text(FeatureChatStrings.text("chat.media.videoPlaybackFailed", locale: locale))
+                        .rfFont(.body, weight: .medium)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("media-viewer-video-error")
+                    Button { onAction(.shareMedia(preview.attachmentID)) } label: {
+                        HStack(spacing: theme.gap / 2) {
+                            Image(systemName: "square.and.arrow.up")
+                            Text(FeatureChatStrings.text("chat.media.share", locale: locale))
+                        }
+                        .rfFont(.body, weight: .semibold)
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, KitMetrics.buttonPadH)
+                        .frame(minHeight: KitMetrics.buttonCompact)
+                        .background(Color.white, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("media-viewer-video-share-fallback")
+                }
+                .padding(KitMetrics.gutter)
+            } else {
+                VideoPlayer(player: videoSession.player)
+                    .accessibilityLabel(Text(FeatureChatStrings.text("chat.media.video", locale: locale)))
+                if videoSession.phase == .loading || videoSession.player == nil {
+                    ProgressView()
+                        .tint(.white)
+                        .controlSize(.large)
+                        .padding(theme.gap)
+                        .background(Color.black.opacity(0.45), in: Circle())
+                        .allowsHitTesting(false)
+                        .accessibilityIdentifier("media-viewer-video-loading")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .offset(y: max(0, drag.height))
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 16).onChanged { value in
+                if value.translation.height > 16, value.translation.height > abs(value.translation.width) * 1.5 {
+                    drag = CGSize(width: 0, height: value.translation.height)
+                }
+            }.onEnded { value in
+                let shouldDismiss = value.translation.height > 120 || value.predictedEndTranslation.height > 200
+                if value.translation.height > abs(value.translation.width) * 1.2, shouldDismiss {
+                    onAction(.closePreview)
+                } else {
+                    withAnimation(reduceMotion ? nil : .default) { drag = .zero }
+                }
+            }
+        )
+    }
+
     @ViewBuilder private var zoomable: some View {
         Group {
             if preview.kind == .animated, AnimatedImage.shouldAnimate(file: preview.file, reduceMotion: reduceMotion, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled) {
@@ -357,18 +567,35 @@ struct MediaViewer: View {
                 .onTapGesture(count: 2) { withAnimation(reduceMotion ? nil : .default) { scale = scale > 1 ? 1 : 2.5; settled = scale } }
                 .accessibilityLabel(Text(FeatureChatStrings.text("chat.media.photo", locale: locale)))
     }
+    private var topChrome: some View {
+        HStack(spacing: theme.gap) {
+            Button(FeatureChatStrings.text("chat.details.close", locale: locale)) { onAction(.closePreview) }
+                .frame(minHeight: KitMetrics.hit)
+                .accessibilityIdentifier("media-viewer-close")
+            Spacer()
+            Button { onAction(.shareMedia(preview.attachmentID)) } label: {
+                Label(FeatureChatStrings.text("chat.media.share", locale: locale), systemImage: "square.and.arrow.up")
+                    .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
+            }
+            .accessibilityIdentifier("media-viewer-share")
+            Button { onAction(.saveToPhotos(preview.attachmentID)) } label: {
+                Label(FeatureChatStrings.text("chat.media.save", locale: locale), systemImage: "square.and.arrow.down")
+                    .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
+            }
+            .accessibilityIdentifier("media-viewer-save")
+        }
+        .labelStyle(.iconOnly).foregroundStyle(.white).padding(.horizontal, KitMetrics.gutter).padding(.vertical, theme.gap / 2)
+    }
+    private func savedBanner(_ saved: Bool) -> some View {
+        Text(FeatureChatStrings.text(saved ? "chat.media.saved" : "chat.media.saveFailed", locale: locale))
+            .rfFont(.caption).foregroundStyle(.white).padding(KitMetrics.gutter)
+    }
     private var chrome: some View {
             VStack {
-                HStack {
-                    Button(FeatureChatStrings.text("chat.details.close", locale: locale)) { onAction(.closePreview) }
-                    Spacer()
-                    Button { onAction(.shareMedia(preview.attachmentID)) } label: { Label(FeatureChatStrings.text("chat.media.share", locale: locale), systemImage: "square.and.arrow.up") }
-                    Button { onAction(.saveToPhotos(preview.attachmentID)) } label: { Label(FeatureChatStrings.text("chat.media.save", locale: locale), systemImage: "square.and.arrow.down") }
-                }
-                .labelStyle(.iconOnly).foregroundStyle(.white).padding(KitMetrics.gutter)
+                topChrome
                 Spacer()
                 if let saved {
-                    Text(FeatureChatStrings.text(saved ? "chat.media.saved" : "chat.media.saveFailed", locale: locale)).rfFont(.caption).foregroundStyle(.white).padding(KitMetrics.gutter)
+                    savedBanner(saved)
                 }
             }
     }
@@ -508,12 +735,15 @@ struct PickedFile: Transferable {
     }
 }
 
-/// A picked video, copied into the temporary directory like `PickedFile`.
+/// A picked video, copied into the temporary directory preserving its extension so `AVURLAsset`
+/// recognizes its container during transcoding.
 struct PickedMovie: Transferable {
     let url: URL
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(importedContentType: .movie) { received in
-            let target = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            let ext = received.file.pathExtension
+            var target = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            if !ext.isEmpty { target = target.appendingPathExtension(ext) }
             try FileManager.default.copyItem(at: received.file, to: target)
             return PickedMovie(url: target)
         }

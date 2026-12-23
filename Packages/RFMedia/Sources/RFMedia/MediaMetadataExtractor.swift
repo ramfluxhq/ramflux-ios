@@ -47,13 +47,15 @@ public enum MediaMetadataExtractor {
     /// A transcoded video: the displayed pixel size (track transform applied), the duration and a
     /// poster preview.
     public static func video(file: URL) async -> ExtractedMetadata? {
-        let asset = AVURLAsset(url: file)
+        guard let prepared = try? VideoPlaybackFile.prepare(source: file) else { return nil }
+        defer { prepared.cleanup() }
+        let asset = AVURLAsset(url: prepared.url)
         guard let duration = try? await asset.load(.duration).seconds, duration.isFinite, duration > 0,
               let track = try? await asset.loadTracks(withMediaType: .video).first,
               let natural = try? await track.load(.naturalSize), let transform = try? await track.load(.preferredTransform) else { return nil }
         let shown = natural.applying(transform)
         let width = Int(abs(shown.width).rounded()), height = Int(abs(shown.height).rounded())
-        let poster = await VideoMedia.poster(file: file, maxPixel: thumbnailEdge, at: min(posterTime, duration / 2))
+        let poster = await VideoMedia.poster(file: prepared.url, maxPixel: thumbnailEdge, at: min(posterTime, duration / 2))
         return ExtractedMetadata(width: width > 0 ? width : nil, height: height > 0 ? height : nil, durationMs: UInt64((duration * 1_000).rounded()),
                                  thumbnail: poster.flatMap { thumbnail($0.image) })
     }

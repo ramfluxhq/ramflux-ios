@@ -194,6 +194,8 @@
 	<string>연락처에 없는 사람이 보냄</string>
 	<key>chat.media.video</key>
 	<string>동영상</string>
+	<key>chat.media.videoPlaybackFailed</key>
+	<string>이 동영상을 재생할 수 없습니다.</string>
 	<key>chat.message.actions</key>
 	<string>메시지 동작</string>
 	<key>chat.message.callHistory</key>

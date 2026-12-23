@@ -291,7 +291,7 @@ extension MlsGroupSession {
             case .removed, .banned: members[group]?.rows.removeAll { $0.anchor == anchor }
             case .roleChanged:
                 if let role = change.role, let at = members[group]?.rows.firstIndex(where: { $0.anchor == anchor }), let row = members[group]?.rows[at] {
-                    members[group]?.rows[at] = MlsMemberRow(anchor: row.anchor, display: row.display, role: role, aiFlag: row.aiFlag, devices: row.devices, deviceIDs: row.deviceIDs, isMe: row.isMe)
+                    members[group]?.rows[at] = MlsMemberRow(anchor: row.anchor, display: row.display, role: role, aiFlag: row.aiFlag, devices: row.devices, deviceIDs: row.deviceIDs, isMe: row.isMe, handle: row.handle)
                 }
             default: break
             }

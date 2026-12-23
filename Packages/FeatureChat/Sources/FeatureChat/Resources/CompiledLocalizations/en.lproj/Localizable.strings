@@ -194,6 +194,8 @@
 	<string>From someone not in your contacts</string>
 	<key>chat.media.video</key>
 	<string>Video</string>
+	<key>chat.media.videoPlaybackFailed</key>
+	<string>Couldn't play this video.</string>
 	<key>chat.message.actions</key>
 	<string>Message actions</string>
 	<key>chat.message.callHistory</key>

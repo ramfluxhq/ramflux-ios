@@ -54,6 +54,7 @@ import FeatureCards
     @ObservationIgnored var mediaTasks: [String: Task<Void, Never>] = [:]
     @ObservationIgnored var trust: MediaPolicy.Sender?
     @ObservationIgnored var pendingSave: URL?
+    @ObservationIgnored var pendingPreviewID: String?
     @ObservationIgnored let network: @Sendable () -> MediaPolicy.Network
     @ObservationIgnored let isNetworkOffline: @Sendable () -> Bool
     @ObservationIgnored private var window: TimelineWindow
@@ -119,7 +120,7 @@ import FeatureCards
     }
     public func send(_ action: ChatAction) {
         switch action {
-        case .mlsRetry, .mlsDiscard, .mlsRequestDelete, .mlsConfirmDelete, .mlsCancelDelete, .mlsMentionPicker, .mlsMention, .mlsDismissError, .mlsSkipCatchUp, .mlsCancelSkip, .mlsConfirmSkip, .mlsHideBanner, .mlsShowUndecryptable, .mlsVoid, .mlsCancelVoid, .mlsConfirmVoid, .mlsOpenInvite: break   // handled by MlsGroupChatModel
+        case .mlsRetry, .mlsDiscard, .mlsRequestDelete, .mlsConfirmDelete, .mlsCancelDelete, .mlsMention, .mlsDismissError, .mlsSkipCatchUp, .mlsCancelSkip, .mlsConfirmSkip, .mlsHideBanner, .mlsShowUndecryptable, .mlsVoid, .mlsCancelVoid, .mlsConfirmVoid, .mlsOpenInvite: break   // handled by MlsGroupChatModel
         case .openGroupJoinLink(let link): emit(.navigate(.groupJoin(link: link)))
         case .stopAgentTurn: stopActiveAgentTurn()
         case .callRequested: if state.isGroup || state.peerIsAgent { state.failure = repository.unavailable(.calls) } else { emit(.navigate(.calls(conversation))) }

@@ -194,6 +194,8 @@
 	<string>De alguien que no está en tus contactos</string>
 	<key>chat.media.video</key>
 	<string>Vídeo</string>
+	<key>chat.media.videoPlaybackFailed</key>
+	<string>No se pudo reproducir este video.</string>
 	<key>chat.message.actions</key>
 	<string>Acciones del mensaje</string>
 	<key>chat.message.callHistory</key>

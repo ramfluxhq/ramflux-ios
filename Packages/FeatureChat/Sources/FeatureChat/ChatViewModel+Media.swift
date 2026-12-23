@@ -15,12 +15,14 @@ extension ChatViewModel {
         case .revealMedia(let id): state.revealed.insert(id)
         case .cancelMedia(let id):
             guard let attachment = attachment(id) else { return }
+            if pendingPreviewID == id { pendingPreviewID = nil }
             mediaTasks[id]?.cancel(); mediaTasks[id] = nil
             state.media[id] = .idle
             Task { [repository, account] in await repository.cancelDownload(account: account, attachment: attachment) }
-        case .closePreview: state.preview = nil; state.photoSaved = nil
+        case .closePreview: pendingPreviewID = nil; state.preview = nil; state.photoSaved = nil
         case .saveToPhotos(let id):
-            guard case .ready(let url)? = state.media[id], [.image, .animated, .video].contains(Self.previewKind(url)) else { return }
+            let item = attachment(id)
+            guard case .ready(let url)? = state.media[id], [.image, .animated, .video].contains(Self.previewKind(url, mime: item?.mime, fileName: item?.name)) else { return }
             pendingSave = url; state.photoSaved = nil
             emit(.requestPermission(.photoAdd))
         case .attachRequested: state.attachSheet = true
@@ -78,7 +80,7 @@ extension ChatViewModel {
 
     func stopMedia(conceal: Bool) {
         for task in mediaTasks.values { task.cancel() }
-        mediaTasks = [:]; trust = nil; pendingSave = nil
+        mediaTasks = [:]; trust = nil; pendingSave = nil; pendingPreviewID = nil
         discardDraft(); state.album = nil; galleryTask?.cancel(); galleryTask = nil; state.gallery = nil; galleryCursor = nil
         state.media = [:]; state.revealed = []; state.preview = nil; state.attachSheet = false; state.cameraActive = false; state.photoSaved = nil; state.staging = false
         if state.shareFile != nil { state.shareFile = nil; Task { [repository, account] in await repository.removeShareCopy(account: account) } }
@@ -99,7 +101,10 @@ extension ChatViewModel {
             for item in message.attachments { present[item.id] = item; owners[item.id] = message.isOwn == true }
         }
         let gallery = state.gallery?.ids ?? []
-        for id in state.media.keys where present[id] == nil && !gallery.contains(id) { state.media[id] = nil; mediaTasks[id]?.cancel(); mediaTasks[id] = nil }
+        for id in state.media.keys where present[id] == nil && !gallery.contains(id) {
+            if pendingPreviewID == id { pendingPreviewID = nil }
+            state.media[id] = nil; mediaTasks[id]?.cancel(); mediaTasks[id] = nil
+        }
         let fresh = present.values.filter { state.media[$0.id] == nil && mediaTasks[$0.id] == nil }
         guard !fresh.isEmpty else { return }
         let current = epoch
@@ -114,7 +119,14 @@ extension ChatViewModel {
             guard self.epoch == current else { return }
             let network = self.network()
             for item in fresh {
-                if let stored = known[item.id] { self.state.media[item.id] = stored; continue }
+                if let stored = known[item.id] {
+                    self.state.media[item.id] = stored
+                    if self.pendingPreviewID == item.id {
+                        self.pendingPreviewID = nil
+                        if case .ready(let url) = stored { self.openPreview(for: item, url: url) }
+                    }
+                    continue
+                }
                 guard self.state.media[item.id] == .idle else { continue }
                 let own = owners[item.id] == true
                 if !own && sender == .untrusted { self.state.media[item.id] = .blockedByPolicy; continue }
@@ -140,20 +152,54 @@ extension ChatViewModel {
         guard let item = attachment(id) else { return }
         switch state.media[id] {
         case .ready(let url)?:
-            state.preview = MediaPreview(attachmentID: id, file: url, kind: Self.previewKind(url))
+            pendingPreviewID = nil
+            openPreview(for: item, url: url)
+        case .downloading?:
+            pendingPreviewID = id
         case .idle?, .blockedByPolicy?, nil:
-            state.revealed.insert(id); download(item)
+            state.revealed.insert(id)
+            pendingPreviewID = id
+            download(item)
         case .failed(_, let retryable)? where retryable:
+            pendingPreviewID = id
             download(item)
         default: break
         }
     }
 
+    private func openPreview(for item: AttachmentRecord, url: URL) {
+        state.preview = MediaPreview(
+            attachmentID: item.id,
+            file: url,
+            kind: Self.previewKind(url, mime: item.mime, fileName: item.name),
+            mime: item.mime,
+            fileName: item.name
+        )
+    }
+
     public nonisolated static func previewKind(_ url: URL) -> MediaPreview.Kind {
+        previewKind(url, mime: nil, fileName: nil)
+    }
+
+    public nonisolated static func previewKind(_ url: URL, mime: String?, fileName: String?) -> MediaPreview.Kind {
         let format = MediaSniffer.format(of: url)
         if format.isVideo { return .video }
-        guard format.isImage else { return .file }
-        return (MediaSniffer.header(of: url)?.frames ?? 1) > 1 ? .animated : .image
+        if format.isImage {
+            return (MediaSniffer.header(of: url)?.frames ?? 1) > 1 ? .animated : .image
+        }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue else {
+            return .file
+        }
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        guard size > 0, !MediaSniffer.isKnownNonVideoDocument(of: url) else { return .file }
+        if MediaSniffer.supplementalVideoExtension(of: url) != nil { return .video }
+        if VideoPlaybackFile.extensionForMime(mime) != nil { return .video }
+        if let fileName, !fileName.isEmpty {
+            let ext = (fileName as NSString).pathExtension.lowercased()
+            if VideoPlaybackFile.recognizedExtensions.contains(ext) { return .video }
+        }
+        return .file
     }
 
     private func download(_ item: AttachmentRecord) {
@@ -165,6 +211,12 @@ extension ChatViewModel {
             guard let self, self.epoch == current, !Task.isCancelled else { return }
             self.mediaTasks[item.id] = nil
             self.state.media[item.id] = result
+            if self.pendingPreviewID == item.id {
+                self.pendingPreviewID = nil
+                if case .ready(let url) = result {
+                    self.openPreview(for: item, url: url)
+                }
+            }
         }
     }
 
@@ -290,13 +342,23 @@ extension ChatViewModel {
     /// Opens the share sheet with a temporary copy named after the original file (sanitised).
     private func share(_ id: String) {
         guard case .ready(let url)? = state.media[id], let item = attachment(id) else { return }
+        let shareName = Self.shareFileName(for: item, file: url)
         let current = epoch
         mediaTasks["share"] = Task { [weak self, repository, account] in
-            let copy = await repository.shareCopy(account: account, file: url, name: item.name)
+            let copy = await repository.shareCopy(account: account, file: url, name: shareName)
             guard let self, self.epoch == current else { if copy != nil { await repository.removeShareCopy(account: account) }; return }
             self.mediaTasks["share"] = nil
             if let copy { self.state.shareFile = copy } else { self.state.failure = .localStorage }
         }
+    }
+
+    private static func shareFileName(for item: AttachmentRecord, file: URL) -> String {
+        let base = ChatFileNames.sendable(item.name)
+        if !(base as NSString).pathExtension.isEmpty { return base }
+        if let videoExt = VideoPlaybackFile.resolvedExtension(for: file, declaredMime: item.mime, declaredFileName: item.name) {
+            return base + "." + videoExt
+        }
+        return base
     }
 
     /// Re-sends a message's text and media to another conversation through the SDK (new

@@ -194,6 +194,8 @@
 	<string>来自非联系人</string>
 	<key>chat.media.video</key>
 	<string>视频</string>
+	<key>chat.media.videoPlaybackFailed</key>
+	<string>无法播放此视频。</string>
 	<key>chat.message.actions</key>
 	<string>消息操作</string>
 	<key>chat.message.callHistory</key>

@@ -330,14 +330,16 @@ public struct MlsMemberRow: Equatable, Sendable, Identifiable {
     public var id: String { anchor }
     public let anchor: String
     public let display: String?
+    public let handle: String?
     public let role: MlsRole
     public let aiFlag: Bool
     public let devices: Int
     public let deviceIDs: [String]
     public let isMe: Bool
-    public init(anchor: String, display: String? = nil, role: MlsRole = .member, aiFlag: Bool = false, devices: Int = 1, deviceIDs: [String] = [], isMe: Bool = false) {
+    public init(anchor: String, display: String? = nil, role: MlsRole = .member, aiFlag: Bool = false, devices: Int = 1, deviceIDs: [String] = [], isMe: Bool = false, handle: String? = nil) {
         self.anchor = anchor
         self.display = display
+        self.handle = handle
         self.role = role
         self.aiFlag = aiFlag
         self.devices = devices

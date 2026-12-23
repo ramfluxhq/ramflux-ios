@@ -53,6 +53,8 @@ import RFMedia
     @ObservationIgnored var cardsOpening: Set<String> = []
     @ObservationIgnored var lastSyncedCardPosts: [MlsCardTarget] = []
     @ObservationIgnored private var pendingSave: URL?
+    @ObservationIgnored private var pendingPreviewID: String?
+    @ObservationIgnored private var mentionMembersTask: Task<Void, Never>?
     @ObservationIgnored private var tempMediaDirectory: URL?
     @ObservationIgnored private var appeared = false
     @ObservationIgnored private var mentions: [String: String] = [:]   // anchor -> inserted "@Name"
@@ -97,7 +99,11 @@ import RFMedia
         }
         case .loadOlder: Task { [session, groupID] in await session.loadOlder(groupID) }
         case .jumpToLatest: Task { [session, groupID] in await session.loadNewest(groupID) }
-        case .draftChanged(let text): if text.utf8.count <= 65_536, composerDraft.text != text { composerDraft.text = text }
+        case .draftChanged(let text):
+            if text.utf8.count <= 65_536, composerDraft.text != text { composerDraft.text = text }
+            if canSendNow, MlsMentionAutocomplete.activeToken(in: text) != nil {
+                ensureMentionCandidatesLoaded()
+            }
         case .send: submit()
         case .attachRequested:
             guard canSendNow, !state.staging, !state.sending else { return }
@@ -145,12 +151,15 @@ import RFMedia
         case .revealMedia(let id):
             state.revealed.insert(id)
         case .cancelMedia(let id):
+            if pendingPreviewID == id { pendingPreviewID = nil }
             mediaTasks[id]?.cancel(); mediaTasks[id] = nil
             state.media[id] = .idle
         case .closePreview:
+            pendingPreviewID = nil
             state.preview = nil; state.photoSaved = nil
         case .saveToPhotos(let id):
-            guard case .ready(let url)? = state.media[id], [.image, .animated, .video].contains(ChatViewModel.previewKind(url)) else { return }
+            let item = attachmentRecord(id)
+            guard case .ready(let url)? = state.media[id], [.image, .animated, .video].contains(ChatViewModel.previewKind(url, mime: item?.mime, fileName: item?.name)) else { return }
             pendingSave = url; state.photoSaved = nil
             requestPermission(.photoAdd) { [weak self] granted in
                 self?.send(.permissionResolved(.photoAdd, granted: granted))
@@ -205,7 +214,6 @@ import RFMedia
             guard let id = state.mls?.deleteTarget else { return }
             state.mls?.deleteTarget = nil
             Task { [session, groupID] in await session.deletePost(groupID, postID: id) }
-        case .mlsMentionPicker(let open): state.mls?.mentionPicker = open
         case .mlsMention(let anchor): mention(anchor)
         case .mlsDismissError:
             state.failure = nil
@@ -245,6 +253,7 @@ import RFMedia
             let changes = await session.changes()
             await self?.reload()
             await session.open(group)
+            await session.openMembers(group)
             await self?.reload()
             for await _ in changes {
                 await self?.reload()
@@ -256,6 +265,7 @@ import RFMedia
         appeared = false
         observer?.cancel(); observer = nil
         avatarTask?.cancel(); avatarTask = nil
+        mentionMembersTask?.cancel(); mentionMembersTask = nil
         stopMedia(conceal: conceal)
         stopCards()
         Task { [session, groupID] in await session.close(groupID) }
@@ -360,6 +370,7 @@ import RFMedia
         for task in mediaTasks.values { task.cancel() }
         mediaTasks.removeAll()
         pendingSave = nil
+        pendingPreviewID = nil
         discardMediaDraft()
         if let dir = tempMediaDirectory {
             try? FileManager.default.removeItem(at: dir)
@@ -421,7 +432,7 @@ import RFMedia
         guard canSendNow, let draft = state.mediaDraft, !draft.items.isEmpty else { return }
         state.mediaDraft = nil
         let caption = draft.caption.trimmingCharacters(in: .whitespacesAndNewlines)
-        let anchors = mentions.filter { caption.contains($0.value) }.map(\.key).sorted()
+        let anchors = MlsMentionAutocomplete.resolvedMentions(in: caption, recorded: mentions)
         let reply = replyTo
         state.composer = nil; replyTo = nil; mentions = [:]
         state.sending = true
@@ -438,7 +449,7 @@ import RFMedia
                 payloads.reserveCapacity(stagedUploads.count)
                 for item in stagedUploads {
                     guard let data = try? Data(contentsOf: item.file) else { return nil }
-                    payloads.append(MlsUploadItem(fileName: item.fileName, mime: item.mime, data: data))
+                    payloads.append(MlsUploadItem(fileName: item.fileName, mime: item.mime, data: data, metadata: item.metadata))
                 }
                 return payloads
             }.value
@@ -531,6 +542,7 @@ import RFMedia
             for item in message.attachments { present[item.id] = item }
         }
         for id in Array(state.media.keys) where present[id] == nil {
+            if pendingPreviewID == id { pendingPreviewID = nil }
             state.media[id] = nil
             mediaTasks[id]?.cancel()
             mediaTasks[id] = nil
@@ -540,7 +552,7 @@ import RFMedia
             if item.isExpired(now: nowDate) {
                 state.media[item.id] = .expired
             } else if item.isStickerAttachment {
-                downloadAttachment(item, openWhenReady: false)
+                downloadAttachment(item)
             } else {
                 state.media[item.id] = .idle
             }
@@ -551,19 +563,35 @@ import RFMedia
         guard let item = attachmentRecord(id) else { return }
         switch state.media[id] {
         case .ready(let url)?:
-            state.preview = MediaPreview(attachmentID: id, file: url, kind: ChatViewModel.previewKind(url))
+            pendingPreviewID = nil
+            openPreview(for: item, url: url)
+        case .downloading?:
+            pendingPreviewID = id
         case .idle?, .blockedByPolicy?, nil:
             state.revealed.insert(id)
-            downloadAttachment(item, openWhenReady: true)
+            pendingPreviewID = id
+            downloadAttachment(item)
         case .failed(_, let retryable)? where retryable:
-            downloadAttachment(item, openWhenReady: true)
+            pendingPreviewID = id
+            downloadAttachment(item)
         default: break
         }
     }
 
-    private func downloadAttachment(_ item: AttachmentRecord, openWhenReady: Bool) {
+    private func openPreview(for item: AttachmentRecord, url: URL) {
+        state.preview = MediaPreview(
+            attachmentID: item.id,
+            file: url,
+            kind: ChatViewModel.previewKind(url, mime: item.mime, fileName: item.name),
+            mime: item.mime,
+            fileName: item.name
+        )
+    }
+
+    private func downloadAttachment(_ item: AttachmentRecord) {
         guard mediaTasks[item.id] == nil else { return }
         guard let dir = ensureTempDirectory() else {
+            if pendingPreviewID == item.id { pendingPreviewID = nil }
             state.media[item.id] = .failed(.localStorage, retryable: true)
             return
         }
@@ -575,19 +603,28 @@ import RFMedia
             self.mediaTasks[item.id] = nil
             switch result {
             case .failure(let error):
+                if self.pendingPreviewID == item.id { self.pendingPreviewID = nil }
                 let retryable = error != .notMember && error != .groupDissolved && error != .banned
                 let failure: AppFailure = error == .offline ? .offline : .failed
                 self.state.media[item.id] = .failed(failure, retryable: retryable)
             case .success(let data):
-                let fileName = ChatFileNames.sendable(item.name.isEmpty ? "attachment" : item.name)
+                var fileName = ChatFileNames.sendable(item.name.isEmpty ? "attachment" : item.name)
+                if (fileName as NSString).pathExtension.isEmpty {
+                    let sniffed = MediaSniffer.format(of: data)
+                    if let videoExt = sniffed.videoFileExtension ?? VideoPlaybackFile.extensionForMime(item.mime) {
+                        fileName += "." + videoExt
+                    }
+                }
                 let target = dir.appendingPathComponent(UUID().uuidString + "-" + fileName)
                 do {
                     try data.write(to: target, options: .atomic)
                     self.state.media[item.id] = .ready(target)
-                    if openWhenReady {
-                        self.state.preview = MediaPreview(attachmentID: item.id, file: target, kind: ChatViewModel.previewKind(target))
+                    if self.pendingPreviewID == item.id {
+                        self.pendingPreviewID = nil
+                        self.openPreview(for: item, url: target)
                     }
                 } catch {
+                    if self.pendingPreviewID == item.id { self.pendingPreviewID = nil }
                     self.state.media[item.id] = .failed(.localStorage, retryable: true)
                 }
             }
@@ -599,10 +636,13 @@ import RFMedia
         let current = mediaEpoch
         let isVideo = ChatViewModel.previewKind(url) == .video
         mediaTasks["save"] = Task { [weak self] in
+            let preparedVideo: VideoPlaybackFile? = isVideo ? (try? VideoPlaybackFile.prepare(source: url)) : nil
+            let fileToSave = preparedVideo?.url ?? url
+            defer { preparedVideo?.cleanup() }
             do {
                 try await PHPhotoLibrary.shared().performChanges {
-                    if isVideo { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url) }
-                    else { PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: url) }
+                    if isVideo { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: fileToSave) }
+                    else { PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: fileToSave) }
                 }
                 guard let self, self.mediaEpoch == current else { return }
                 self.state.photoSaved = true
@@ -629,13 +669,34 @@ import RFMedia
         timelineState.composer = .edit(messageID: id, previousDraft: composerDraft.text)
         composerDraft.text = current
     }
+    private func ensureMentionCandidatesLoaded() {
+        guard mentionMembersTask == nil else { return }
+        mentionMembersTask = Task { [weak self, session, groupID] in
+            defer { Task { @MainActor [weak self] in self?.mentionMembersTask = nil } }
+            let snapshot = await session.membersSnapshot(groupID)
+            switch snapshot.phase {
+            case .idle:
+                await session.openMembers(groupID)
+            case .pageError:
+                await session.retryMembers(groupID)
+            case .done, .loading:
+                break
+            }
+            if await session.membersSnapshot(groupID).hasMore {
+                await session.loadAllMembers(groupID)
+            }
+            await self?.reload()
+        }
+    }
+
     private func mention(_ anchor: String) {
-        timelineState.mls?.mentionPicker = false
-        guard let member = timelineState.mls?.mentionCandidates.first(where: { $0.anchor == anchor }) else { return }
-        let name = MlsChatText.displayName(MlsAuthor(anchor: member.anchor, display: member.display), locale: .current)
-        let token = "@" + name
-        mentions[anchor] = token
-        composerDraft.text += (composerDraft.text.isEmpty || composerDraft.text.hasSuffix(" ") ? "" : " ") + token + " "
+        guard canSendNow,
+              let member = timelineState.mls?.mentionCandidates.first(where: { !$0.isMe && $0.anchor == anchor }) else { return }
+        let name = MlsMentionAutocomplete.insertableDisplayName(for: member, locale: .current)
+        let result = MlsMentionAutocomplete.applySelection(in: composerDraft.text, displayName: name)
+        guard result.text.utf8.count <= 65_536 else { return }
+        mentions[anchor] = result.insertedToken
+        composerDraft.text = result.text
     }
     private func submit() {
         // The limit is checked against the clock here, not against a snapshot that may be stale.
@@ -648,7 +709,7 @@ import RFMedia
             return
         }
         // Only the mentions whose token is still in the text are sent (anchors of the loaded members).
-        let anchors = mentions.filter { text.contains($0.value) }.map(\.key).sorted()
+        let anchors = MlsMentionAutocomplete.resolvedMentions(in: text, recorded: mentions)
         let reply = replyTo
         composerDraft.text = ""; timelineState.composer = nil; replyTo = nil; mentions = [:]
         Task { [session, groupID] in await session.send(groupID, text: text, replyTo: reply, mentions: anchors) }

@@ -90,6 +90,16 @@ public struct ChatScreen: View {
                     .padding(.horizontal, KitMetrics.gutter)
                     .padding(.bottom, theme.gap)
                 }
+                if let mls = state.mls {
+                    MlsMentionOverlayHost(
+                        draftHolder: draftHolder,
+                        fallbackDraft: state.draft,
+                        candidates: mls.mentionCandidates,
+                        canEdit: composerEnabled && !state.attachSheet && state.actionTarget == nil && state.details == nil && mls.readOnly == nil && mls.composerOffUntil == nil,
+                        dismissSignal: dismissTraySignal &+ dismissInputSignal,
+                        onSelect: { onAction(.mlsMention($0)) }
+                    )
+                }
             }
             ChatTypingBar(
                 typingHolder: typingHolder,
@@ -189,9 +199,6 @@ public struct ChatScreen: View {
                 if target != nil { dismissInputSignal &+= 1 }
             }
             .onChange(of: state.details != nil) { _, open in
-                if open { dismissInputSignal &+= 1 }
-            }
-            .onChange(of: state.mls?.mentionPicker == true) { _, open in
                 if open { dismissInputSignal &+= 1 }
             }
             .onChange(of: state.failure) { old, new in
@@ -570,7 +577,7 @@ struct ChatMediaSheets: ViewModifier {
 }
 
 /// The area under a group timeline: the error of the last action, the read-only banner or the temporary-busy notice in
-/// place of the composer, the mention button and the composer (text and attachments).
+/// place of the composer, and the composer (text and attachments).
 struct MlsComposerArea<Composer: View>: View {
     let state: ChatState
     let mls: MlsChatState
@@ -606,23 +613,6 @@ struct MlsComposerArea<Composer: View>: View {
                 privacyDelayHint
             } else {
                 privacyDelayHint
-                if !mls.mentionCandidates.isEmpty {
-                    HStack {
-                        Button { onAction(.mlsMentionPicker(true)) } label: {
-                            KitIcon(name: "at-sign", size: KitMetrics.iconInfo, tint: theme.text)
-                                .frame(minWidth: KitMetrics.hit, minHeight: KitMetrics.hit)
-                                .background(theme.surface, in: Capsule())
-                                .overlay { Capsule().strokeBorder(theme.line, lineWidth: KitMetrics.hairline) }
-                                .contentShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text(FeatureChatStrings.text("group.mention.action", locale: locale)))
-                        .accessibilityIdentifier("mls-mention")
-                        Spacer()
-                    }
-                    .padding(.horizontal, KitMetrics.gutter)
-                    .padding(.vertical, 4)
-                }
                 composer()
             }
         }
@@ -654,43 +644,6 @@ struct MlsComposerArea<Composer: View>: View {
                 onConfirm: { onAction(.mlsConfirmDelete) },
                 onCancel: { onAction(.mlsCancelDelete) }
             )
-        }
-        .sheet(isPresented: Binding(get: { mls.mentionPicker }, set: { if !$0 { onAction(.mlsMentionPicker(false)) } })) {
-            RFPage { VStack(spacing: 0) {
-                KitPageHeader(
-                    FeatureChatStrings.text("group.mention.title", locale: locale),
-                    actionLabel: FeatureChatStrings.text("chat.composer.cancel", locale: locale),
-                    onAction: { onAction(.mlsMentionPicker(false)) },
-                    tag: "mls-mention-header"
-                )
-                ScrollView {
-                    KitSectionCard {
-                        ForEach(Array(mls.mentionCandidates.enumerated()), id: \.element.id) { index, member in
-                            let display = MlsChatText.displayName(MlsAuthor(anchor: member.anchor, display: member.display), locale: locale)
-                            Button { onAction(.mlsMention(member.anchor)) } label: {
-                                HStack(spacing: theme.gap) {
-                                    KitAvatar(String(display.prefix(1)), size: 36, kind: member.aiFlag ? .agent : .person)
-                                    Text(display).rfFont(.body, weight: .medium)
-                                    if member.aiFlag { KitAIMarker(tag: "mls-mention-ai") }
-                                    Spacer(minLength: 0)
-                                }
-                                .padding(.horizontal, KitMetrics.gutter)
-                                .padding(.vertical, KitMetrics.summaryGap)
-                                .frame(maxWidth: .infinity, minHeight: KitMetrics.hit, alignment: .leading)
-                                .overlay(alignment: .bottom) {
-                                    if index < mls.mentionCandidates.count - 1 {
-                                        Rectangle().fill(theme.line).frame(height: KitMetrics.hairline)
-                                    }
-                                }
-                                .contentShape(Rectangle())
-                            }.buttonStyle(KitRowPressStyle())
-                        }
-                    }
-                    .padding(theme.gap)
-                }
-            } }
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
         }
     }
 }

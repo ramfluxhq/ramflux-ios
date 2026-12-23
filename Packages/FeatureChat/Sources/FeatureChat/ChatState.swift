@@ -78,8 +78,12 @@ public struct MediaPreview: Equatable, Sendable {
     public let attachmentID: String
     public let file: URL
     public let kind: Kind
+    public let mime: String?
+    public let fileName: String?
     public var isFullScreen: Bool { kind != .file }
-    public init(attachmentID: String, file: URL, kind: Kind) { self.attachmentID = attachmentID; self.file = file; self.kind = kind }
+    public init(attachmentID: String, file: URL, kind: Kind, mime: String? = nil, fileName: String? = nil) {
+        self.attachmentID = attachmentID; self.file = file; self.kind = kind; self.mime = mime; self.fileName = fileName
+    }
 }
 public struct ChatState: Equatable, Sendable {
     public var isGroup = false

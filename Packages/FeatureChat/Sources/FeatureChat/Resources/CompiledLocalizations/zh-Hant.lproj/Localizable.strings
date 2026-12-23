@@ -194,6 +194,8 @@
 	<string>來自不在你聯絡人中的人</string>
 	<key>chat.media.video</key>
 	<string>影片</string>
+	<key>chat.media.videoPlaybackFailed</key>
+	<string>無法播放此影片。</string>
 	<key>chat.message.actions</key>
 	<string>訊息操作</string>
 	<key>chat.message.callHistory</key>

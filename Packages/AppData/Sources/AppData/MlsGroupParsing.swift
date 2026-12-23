@@ -212,7 +212,7 @@ public enum MlsGroupParsing {
             deviceIDs = []
             deviceCount = max(1, count(row["devices"]))
         }
-        return MlsMemberRow(anchor: anchor, display: clipped(row["display"], limit: maxDisplay), role: MlsRole(raw: row["role"]?.string), aiFlag: row["ai_flag"] == .bool(true), devices: deviceCount, deviceIDs: deviceIDs, isMe: row["is_me"] == .bool(true))
+        return MlsMemberRow(anchor: anchor, display: clipped(row["display"], limit: maxDisplay), role: MlsRole(raw: row["role"]?.string), aiFlag: row["ai_flag"] == .bool(true), devices: deviceCount, deviceIDs: deviceIDs, isMe: row["is_me"] == .bool(true), handle: clipped(row["username"] ?? row["handle"], limit: maxDisplay))
     }
     public static func members(_ body: JSONValue) -> MlsMemberPage { MlsMemberPage(rows: array(body["rows"]).compactMap(member), cursor: text(body["cursor"], limit: 512)) }
 

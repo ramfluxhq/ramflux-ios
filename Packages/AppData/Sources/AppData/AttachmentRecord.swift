@@ -46,10 +46,16 @@ public struct AttachmentRecord: Identifiable, Equatable, Sendable, CustomStringC
     /// bytes decide the renderer after download; a declared image that is not an image falls back
     /// to a file bubble.
     public var kind: Kind {
-        guard let mime = mime?.lowercased() else { return .file }
-        if ["image/gif", "image/apng"].contains(mime) { return .animated }
-        if ["image/jpeg", "image/png", "image/heic", "image/heif", "image/webp", "image/avif"].contains(mime) { return animated == true ? .animated : .image }
-        if mime.hasPrefix("video/") { return .video }
+        let loweredMime = mime?.lowercased()
+        if let loweredMime {
+            if ["image/gif", "image/apng"].contains(loweredMime) { return .animated }
+            if ["image/jpeg", "image/png", "image/heic", "image/heif", "image/webp", "image/avif"].contains(loweredMime) { return animated == true ? .animated : .image }
+            if loweredMime.hasPrefix("video/") { return .video }
+        }
+        if loweredMime == nil || loweredMime == "application/octet-stream" {
+            let ext = (name as NSString).pathExtension.lowercased()
+            if ["mp4", "mov", "m4v", "3gp", "3g2", "webm", "mkv"].contains(ext) { return .video }
+        }
         return .file
     }
     /// Width over height for the bubble box, clamped to 0.5...2.0: from the declared pixel size,

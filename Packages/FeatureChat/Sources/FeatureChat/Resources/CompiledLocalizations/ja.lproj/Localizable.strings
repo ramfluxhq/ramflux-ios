@@ -194,6 +194,8 @@
 	<string>連絡先にない相手からです</string>
 	<key>chat.media.video</key>
 	<string>動画</string>
+	<key>chat.media.videoPlaybackFailed</key>
+	<string>この動画を再生できませんでした。</string>
 	<key>chat.message.actions</key>
 	<string>メッセージの操作</string>
 	<key>chat.message.callHistory</key>

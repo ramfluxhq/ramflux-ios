@@ -14,7 +14,6 @@ public struct MlsChatState: Equatable, Sendable {
     public var composerOffUntil: Int64?
     /// The post waiting for the "Delete for everyone" confirmation.
     public var deleteTarget: String?
-    public var mentionPicker = false
     public var mentionCandidates: [MlsMemberRow] = []
     /// The error of the last explicit action (delete), shown once.
     public var actionError: MlsGroupError?
