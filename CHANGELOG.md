@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bump core SDK pin to bf91346e51fa (cas-pin/bf91346e51fa) and sync card trust fixtures.
+
 - Replace MLS group mention button and modal sheet with Telegram-style inline `@` autocomplete and fix end-to-end video playback (`AppData`, `RFMedia`, `FeatureChat`, `FeatureMlsGroups`, `RFMediaTests`, `FeatureChatTests`, `FeatureMlsGroupsTests`):
   - Removed the standalone `mls-mention` `@` capsule button, modal `.sheet` mention picker, `MlsChatState.mentionPicker`, and `ChatAction.mlsMentionPicker`, replacing them with `MlsMentionAutocomplete`, `MlsMentionOverlay`, and `MlsMentionOverlayHost` floating above the composer input bar without resizing the timeline, presenting a modal sheet, navigating, or dismissing keyboard focus.
   - Added active `@query` detection (index `0` or immediately after whitespace/newline, rejecting email addresses such as `user@example.com`), live case-insensitive filtering over non-self group members by display name, optional handle (`MlsMemberRow.handle`), and anchor prefix, bounded 220 pt scrollable presentation with `KitAvatar` and `KitAIMarker`, inline `@DisplayName ` span replacement, member roster prefetch/on-trigger loading in `MlsGroupChatModel`, and boundary-safe mention anchor resolution on `group.send`.
