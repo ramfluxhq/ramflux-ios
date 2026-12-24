@@ -452,10 +452,11 @@ struct MlsGroupSessionAuditTests {
     }
     @Test func aRateLimitLiftsAtItsResetTimeWithoutSendingAnything() async {
         let fake = FakeMls()
-        let s = session(fake)
+        let clock = Mutex(Date(timeIntervalSince1970: 1_700_000_000))
+        let reset: Int64 = 1_700_000_000_120
+        let s = MlsGroupSession(account: "acct", repository: fake, now: { clock.withLock { $0 } }, makeID: { UUID().uuidString })
         await s.open("g")
         let changes = await s.changes()
-        let reset = Int64(Date().timeIntervalSince1970 * 1000) + 2_000
         fake.state.withLock { $0.sendResults = [.success(MlsSendReceipt(postID: "P1", state: .rateLimited(MlsQuota(limit: 5, remaining: 0, firstDay: false, resetsAt: reset))))] }
         await s.send("g", text: "hello")
         #expect(await s.timelineSnapshot("g").composerOffUntil == reset)
@@ -463,7 +464,8 @@ struct MlsGroupSessionAuditTests {
         #expect(await s.send("g", text: "again") == nil)
         let notSent = pendings(await s.timelineSnapshot("g"))
         #expect(await s.retry("g", localID: notSent[0].localID) == nil)
-        // The timer publishes a change at the reset time; the snapshot then shows the composer on.
+        // Advance the injected clock past `reset`; the active wake timer publishes a change and lifts the lock.
+        clock.withLock { $0 = Date(timeIntervalSince1970: 1_700_000_001) }
         var lifted = false
         let deadline = Date().addingTimeInterval(15)
         for await _ in changes {
@@ -475,16 +477,18 @@ struct MlsGroupSessionAuditTests {
     }
     @Test func aClearCancelsTheResetTimer() async {
         let fake = FakeMls()
-        let s = session(fake)
+        let clock = Mutex(Date(timeIntervalSince1970: 1_700_000_000))
+        let reset: Int64 = 1_700_000_000_100
+        let s = MlsGroupSession(account: "acct", repository: fake, now: { clock.withLock { $0 } }, makeID: { UUID().uuidString })
         await s.open("g")
-        let reset = Int64(Date().timeIntervalSince1970 * 1000) + 400
         fake.state.withLock { $0.sendResults = [.success(MlsSendReceipt(postID: "P1", state: .rateLimited(MlsQuota(limit: 5, remaining: 0, firstDay: false, resetsAt: reset))))] }
         await s.send("g", text: "x")
         await s.clear()
+        clock.withLock { $0 = Date(timeIntervalSince1970: 1_700_000_001) }
         let changes = await s.changes()
         let fired = Mutex(false)
         let watcher = Task { for await _ in changes { fired.withLock { $0 = true } } }
-        try? await Task.sleep(for: .milliseconds(700))
+        try? await Task.sleep(for: .milliseconds(300))
         watcher.cancel()
         #expect(!fired.withLock { $0 })
     }
