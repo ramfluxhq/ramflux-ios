@@ -80,6 +80,8 @@
 	<string>This contact is unavailable. Refresh your contacts.</string>
 	<key>contacts.profile.remove</key>
 	<string>Remove contact</string>
+	<key>contacts.profile.requestPending</key>
+	<string>Contact request sent. Messaging and calls unlock once accepted.</string>
 	<key>contacts.profile.title</key>
 	<string>Contact</string>
 	<key>contacts.profile.unblock</key>

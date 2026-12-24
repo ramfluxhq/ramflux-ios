@@ -21,6 +21,9 @@ struct TimelineWindow: Equatable, Sendable {
     private(set) var detached = false
     private(set) var loaded = false
     private(set) var needsReload = false
+    /// Highest-order non-deleted incoming peer `task` / `surface` row newer than every visible
+    /// incoming message in `records`; nil when detached or superseded by a visible incoming message.
+    private(set) var trailingHiddenPeerReadMark: PeerReadMark?
 
     init(capacity: Int = TimelineWindow.defaultCapacity) { self.capacity = max(1, capacity) }
 
@@ -28,7 +31,9 @@ struct TimelineWindow: Equatable, Sendable {
 
     mutating func reset(_ page: MessageWindowPage) {
         records = Array(page.records.prefix(capacity)); nextBefore = page.nextBefore; journal = page.snapshotSequence; detached = false; loaded = true; needsReload = false
+        trailingHiddenPeerReadMark = nil
         if page.records.count > capacity { nextBefore = nil }
+        reconcileTrailingHiddenMark(page.hiddenPeerReadMark)
     }
 
     mutating func appendOlder(_ page: MessageWindowPage) {
@@ -38,6 +43,9 @@ struct TimelineWindow: Equatable, Sendable {
         if records.count > capacity {
             records.removeFirst(records.count - capacity)
             detached = true
+            trailingHiddenPeerReadMark = nil
+        } else {
+            reconcileTrailingHiddenMark(page.hiddenPeerReadMark)
         }
         records = Self.resolve(records)
     }
@@ -53,7 +61,13 @@ struct TimelineWindow: Equatable, Sendable {
         for change in batch.changes {
             switch change {
             case .hidden(let id):
-                if index[MessageIdentifier.normalized(id)] != nil { removals.insert(MessageIdentifier.normalized(id)) }
+                let normalized = MessageIdentifier.normalized(id)
+                if index[normalized] != nil { removals.insert(normalized) }
+                if let current = trailingHiddenPeerReadMark,
+                   MessageIdentifier.normalized(current.id) == normalized,
+                   batch.hiddenPeerReadMark.map({ MessageIdentifier.normalized($0.id) == normalized }) != true {
+                    trailingHiddenPeerReadMark = nil
+                }
             case .row(let record):
                 let key = MessageIdentifier.normalized(record.id)
                 if let position = index[key] {
@@ -72,6 +86,22 @@ struct TimelineWindow: Equatable, Sendable {
         if records.count > capacity { records.removeLast(records.count - capacity); needsReload = true }
         journal = batch.nextAfter
         records = Self.resolve(records)
+        reconcileTrailingHiddenMark(batch.hiddenPeerReadMark)
+    }
+
+    private mutating func reconcileTrailingHiddenMark(_ candidate: PeerReadMark?) {
+        guard !detached else { trailingHiddenPeerReadMark = nil; return }
+        var best = trailingHiddenPeerReadMark
+        if let candidate, PeerReadMark.advances(candidate, past: best) {
+            best = candidate
+        }
+        guard let mark = best else { trailingHiddenPeerReadMark = nil; return }
+        let newestVisibleIncomingOrder = records.first(where: { $0.isOwn != true && $0.kind != .deleted && $0.order != nil })?.order
+        if let visibleOrder = newestVisibleIncomingOrder, mark.order <= visibleOrder {
+            trailingHiddenPeerReadMark = nil
+        } else {
+            trailingHiddenPeerReadMark = mark
+        }
     }
 
     private func belongsInWindow(_ record: MessageRecord) -> Bool {

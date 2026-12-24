@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
+import Foundation
 import Testing
 import AppData
 @testable import FeatureContacts
@@ -131,6 +132,67 @@ private actor ContactsFake: ContactsRepository {
         coordinator.send(.call(contact))
         await coordinator.viewModel.settle()
         #expect(routes == [.conversation("dm:peer-1"), .calls("dm:peer-1")])
+        coordinator.send(.disappeared)
+    }
+    @Test func pendingOutgoingContactBlocksMessageAndCallWhileAcceptedContactNavigates() async {
+        var routes: [AppRoute] = []
+        let coordinator = ContactsCoordinator(repository: ContactsFake(), account: "a", mode: .profile("peer-pending")) { routes.append($0) }
+        let pendingContact = ContactRecord(id: "peer-pending", displayName: "Pending Peer", subtitle: "peer-pending", linkID: "link-p", requestState: "pending", requestID: "req-p")
+        #expect(pendingContact.isPendingOutgoingRequest == true)
+        coordinator.send(.message(pendingContact))
+        await coordinator.viewModel.settle()
+        #expect(routes.isEmpty)
+        #expect(coordinator.viewModel.state.failure == .typedRefusal("contact_request_pending"))
+
+        coordinator.send(.call(pendingContact))
+        await coordinator.viewModel.settle()
+        #expect(routes.isEmpty)
+        #expect(coordinator.viewModel.state.failure == .typedRefusal("contact_request_pending"))
+
+        // Positive control: once accepted (`requestState == "accepted"`), Message & Call navigate normally.
+        let acceptedContact = ContactRecord(id: "peer-accepted", displayName: "Accepted Peer", subtitle: "peer-accepted", linkID: "link-a", requestState: "accepted", requestID: "req-p")
+        #expect(acceptedContact.isPendingOutgoingRequest == false)
+        coordinator.send(.message(acceptedContact))
+        await coordinator.viewModel.settle()
+        #expect(routes == [.conversation("dm:peer-accepted")])
+
+        for code in ["en", "es", "ja", "ko", "zh-CN", "zh-Hant"] {
+            let locale = Locale(identifier: code)
+            let notice = FeatureContactsStrings.text("contacts.profile.requestPending", locale: locale)
+            let badge = FeatureContactsStrings.format("request.sentStatus", AppDataStrings.status("pending", locale: locale), locale: locale)
+            #expect(!notice.isEmpty && notice != "contacts.profile.requestPending")
+            #expect(!badge.isEmpty && !badge.contains("%@"))
+        }
+        coordinator.send(.disappeared)
+    }
+    @Test func myCardFailureSurfacesDedicatedStaleProfileErrorAndRecoversOnRetryRefresh() async {
+        actor FlakyCardRepo: ContactsRepository {
+            var shouldFail = true
+            func setShouldFail(_ value: Bool) { shouldFail = value }
+            func contacts(account: String) async -> RepositoryResult<[ContactRecord]> { .success([]) }
+            func requests(account: String) async -> RepositoryResult<[ContactRequestRecord]> { .success([]) }
+            func add(account: String, principal: String, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+            func decide(account: String, request: String, decision: ContactDecision, operationID: String) async -> RepositoryResult<Void> { .failure(.unsupported) }
+            func observe(account: String) async -> RepositoryObservation { RepositoryObservation(stream: AsyncStream { $0.finish() }) }
+            nonisolated func unavailable(_ capability: ContactUnavailable) -> AppFailure { .unsupported }
+            func ownCard(account: String) async -> RepositoryResult<ContactCardExport> {
+                if shouldFail { return .failure(.typedRefusal("home_profile_stale")) }
+                return .success(ContactCardExport(card: "ramflux-card:v3:recovered", link: "ramflux://contact/v3/recovered"))
+            }
+        }
+        let repo = FlakyCardRepo()
+        let coordinator = ContactsCoordinator(repository: repo, account: "a", ownDisplayName: "Alice", mode: .myCard, navigate: { _ in })
+        coordinator.send(.appeared); await coordinator.viewModel.settle()
+        #expect(coordinator.viewModel.state.ownCard == nil)
+        #expect(coordinator.viewModel.state.failure == .typedRefusal("home_profile_stale"))
+        #expect(coordinator.viewModel.state.failure != .outcomeUnknown)
+        #expect(coordinator.viewModel.state.failure?.canRetry == true)
+
+        // Tapping Retry on My Card dispatches `.refresh`, clearing the error and loading the card.
+        await repo.setShouldFail(false)
+        coordinator.send(.refresh); await coordinator.viewModel.settle()
+        #expect(coordinator.viewModel.state.failure == nil)
+        #expect(coordinator.viewModel.state.ownCard == ContactCardExport(card: "ramflux-card:v3:recovered", link: "ramflux://contact/v3/recovered"))
         coordinator.send(.disappeared)
     }
 }

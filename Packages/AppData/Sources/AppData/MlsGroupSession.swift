@@ -878,7 +878,10 @@ public actor MlsGroupSession {
                 next.pendingMutations.insert(postID)
             } else {
                 next.pendingMutations.remove(postID)
-                next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(clean), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: outcome.revision, editedAt: outcome.editedAt, reactions: current.reactions, attachments: current.attachments)
+                let nextRevision = max(current.revision + 1, outcome.revision)
+                let nextEditedAt = outcome.editedAt ?? current.editedAt ?? nowMillis
+                next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(clean), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: nextRevision, editedAt: nextEditedAt, reactions: current.reactions, attachments: current.attachments)
+                _ = advanceMutationLogSeq(group: group, store: &next, logSeq: outcome.logSeq, targetMissing: false)
             }
             timelines[group] = next; changed()
         } else if case .failure(let error) = result {
@@ -902,6 +905,7 @@ public actor MlsGroupSession {
             } else {
                 next.pendingMutations.remove(postID)
                 next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: current.body, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: current.revision, editedAt: current.editedAt, reactions: outcome.reactions, attachments: current.attachments)
+                _ = advanceMutationLogSeq(group: group, store: &next, logSeq: outcome.logSeq, targetMissing: false)
             }
             timelines[group] = next; changed()
         } else if case .failure(let error) = result {

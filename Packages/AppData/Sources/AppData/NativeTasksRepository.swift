@@ -34,8 +34,13 @@ public struct NativeTasksRepository: TasksRepository {
             if kind == .cancel { body["base_revision"] = .unsigned(selected.version) }
             else { let (next, overflow) = selected.version.addingReportingOverflow(1); guard !overflow else { return .failure(.invalidInput) }; body["version"] = .unsigned(next) }
             let response: JSONValue
-            do { response = try await gateway.call(kind == .accept ? .taskAccept : kind == .decline ? .taskDecline : .taskCancel, account: account, body: .object(body), operationID: attempt.operationID) }
-            catch { return .failure(AppFailure.map(error)) }
+            do {
+                if kind == .accept {
+                    response = try await gateway.callWithPresenceProof(.taskAccept, account: account, reference: selected.id, body: body, operationID: attempt.operationID)
+                } else {
+                    response = try await gateway.call(kind == .decline ? .taskDecline : .taskCancel, account: account, body: .object(body), operationID: attempt.operationID)
+                }
+            } catch { return .failure(AppFailure.map(error)) }
             guard response["task_id"] == .string(selected.id), case .bool(let accepted) = response["accepted"], case .bool(let pending) = response["pending"] else { return .failure(.outcomeUnknown) }
             guard accepted || pending else { return .failure(.invalidData) }
             return .success(TaskMutationOutcome(taskID: selected.id, pending: pending))
@@ -60,7 +65,17 @@ public struct NativeTasksRepository: TasksRepository {
             guard rows.contains(.approval(approval)), approval.status == "pending" else { return .failure(.busy) }
         }
         do {
-            _ = try await gateway.call(approve ? .grantApprove : .grantDeny, account: account, body: .object(["approval_id": .string(approval.referenceID)]), operationID: operationID)
+            if approve {
+                _ = try await gateway.callWithPresenceProof(
+                    .grantApprove,
+                    account: account,
+                    reference: approval.referenceID,
+                    body: ["approval_id": .string(approval.referenceID)],
+                    operationID: operationID
+                )
+            } else {
+                _ = try await gateway.call(.grantDeny, account: account, body: .object(["approval_id": .string(approval.referenceID)]), operationID: operationID)
+            }
             return .success(())
         } catch { return .failure(AppFailure.map(error)) }
     }

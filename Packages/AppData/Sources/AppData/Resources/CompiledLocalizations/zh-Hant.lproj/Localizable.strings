@@ -308,6 +308,10 @@
 	<string>帳號確認資訊不相符，請重試。</string>
 	<key>refusal.confirmation_required.title</key>
 	<string>需要確認</string>
+	<key>refusal.contact_request_pending</key>
+	<string>聯絡人請求仍在等待對方接受。對方接受後即可傳送訊息與通話。</string>
+	<key>refusal.contact_request_pending.title</key>
+	<string>聯絡人請求待接受</string>
 	<key>refusal.crypto_failure</key>
 	<string>無法保護這則訊息。</string>
 	<key>refusal.crypto_failure.title</key>
@@ -324,6 +328,14 @@
 	<string>無法連線到你的主節點。本機帳號資料未受影響，請檢查網路後重試。</string>
 	<key>refusal.home_node_unreachable.title</key>
 	<string>無法連線主節點</string>
+	<key>refusal.home_profile_missing</key>
+	<string>目前尚無主節點設定資訊。請檢查網路連線後再試一次。</string>
+	<key>refusal.home_profile_missing.title</key>
+	<string>主節點暫時無法使用</string>
+	<key>refusal.home_profile_stale</key>
+	<string>主節點資訊已過期且重新整理失敗。請檢查網路連線後點選重試。</string>
+	<key>refusal.home_profile_stale.title</key>
+	<string>需要重新整理主節點</string>
 	<key>refusal.home_unpinned</key>
 	<string>此聯絡人尚未固定主節點。請先加入對方的名片，然後再試。</string>
 	<key>refusal.home_unpinned.title</key>

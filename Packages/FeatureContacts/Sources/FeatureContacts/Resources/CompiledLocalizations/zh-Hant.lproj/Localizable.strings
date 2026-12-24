@@ -80,6 +80,8 @@
 	<string>此聯絡人無法使用。請重新整理聯絡人列表。</string>
 	<key>contacts.profile.remove</key>
 	<string>刪除聯絡人</string>
+	<key>contacts.profile.requestPending</key>
+	<string>聯絡人請求已傳送，對方接受後即可傳送訊息與通話。</string>
 	<key>contacts.profile.title</key>
 	<string>聯絡人</string>
 	<key>contacts.profile.unblock</key>

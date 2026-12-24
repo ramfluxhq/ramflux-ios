@@ -14,6 +14,8 @@ public protocol AgentsRepository: Sendable {
     func pendingCreation(account: String) async -> RepositoryResult<AgentCreationRequest?>
     /// Approves or declines a pending desktop-started agent creation (`agent.creation.decide`).
     func decideCreation(account: String, requestID: String, requestHash: String, approved: Bool) async -> RepositoryResult<AgentCreationRequest>
+    /// Approves or denies an agent runtime approval (`agent.approval.decide`), minting `presence_proof` when required.
+    func decideApproval(account: String, approvalID: String, approved: Bool) async -> RepositoryResult<JSONValue>
     /// The direct conversation with an agent: the SDK's DM scope of this account's root
     /// (`account.status` `principal_commitment`) and the agent anchor, not the anchor itself.
     func chatConversation(account: String, agent: String) async -> RepositoryResult<String>
@@ -25,6 +27,9 @@ public protocol AgentsRepository: Sendable {
 }
 public extension AgentsRepository {
     func decideCreation(account: String, requestID: String, requestHash: String, approved: Bool) async -> RepositoryResult<AgentCreationRequest> {
+        .failure(.unsupported)
+    }
+    func decideApproval(account: String, approvalID: String, approved: Bool) async -> RepositoryResult<JSONValue> {
         .failure(.unsupported)
     }
     func stopTurn(account: String, agentAccountID: String, conversation: String, turnID: String?) async -> RepositoryResult<Bool> {
@@ -216,8 +221,22 @@ public struct NativeAgentsRepository: AgentsRepository {
             return reply["stopped"]?.bool ?? true
         }
     }
+    public func decideApproval(account: String, approvalID: String, approved: Bool) async -> RepositoryResult<JSONValue> {
+        let trimmed = approvalID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.utf8.count <= 256 else { return .failure(.invalidInput) }
+        let fields: [String: JSONValue] = [
+            "approval_id": .string(trimmed),
+            "decision": .string(approved ? "approved" : "denied"),
+        ]
+        return await read {
+            if approved {
+                return try await gateway.callWithPresenceProof(.agentApprovalDecide, account: account, reference: trimmed, body: fields)
+            }
+            return try await gateway.call(.agentApprovalDecide, account: account, body: .object(fields))
+        }
+    }
     public func observe(account: String) async -> RepositoryObservation {
-        await updates.observe(account: account, filter: ObservationFilter(domains: [.agents, .contacts, .account]))
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.agents, .tasks, .contacts, .account]))
     }
     public func unavailable(_ capability: AgentUnavailable) -> AppFailure { .unavailableResource("agents.unavailable." + capability.rawValue) }
     private func read<Value: Sendable>(_ body: @Sendable () async throws -> Value) async -> RepositoryResult<Value> {
@@ -252,6 +271,7 @@ public struct UnavailableAgentsRepository: AgentsRepository {
     public func delete(account: String, agent: String) async -> RepositoryResult<AgentRecord> { .failure(.sdkUnavailable) }
     public func pendingCreation(account: String) async -> RepositoryResult<AgentCreationRequest?> { .failure(.sdkUnavailable) }
     public func decideCreation(account: String, requestID: String, requestHash: String, approved: Bool) async -> RepositoryResult<AgentCreationRequest> { .failure(.sdkUnavailable) }
+    public func decideApproval(account: String, approvalID: String, approved: Bool) async -> RepositoryResult<JSONValue> { .failure(.sdkUnavailable) }
     public func observe(account: String) async -> RepositoryObservation { RepositoryObservation(failure: .sdkUnavailable) }
     public func unavailable(_ capability: AgentUnavailable) -> AppFailure { .unavailableResource("agents.unavailable." + capability.rawValue) }
 }

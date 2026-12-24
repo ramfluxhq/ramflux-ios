@@ -503,8 +503,14 @@ private actor BurstMlsRepo: MlsGroupRepository {
             )
         )
         let done = await session.timelineSnapshot("g-seq0")
-        let postedIDs = done.entries.compactMap { if case .post(let row) = $0 { row.post.postID } else { nil } }
-        let remainingPending = done.entries.compactMap { if case .pending(let p) = $0 { p.localID } else { nil } }
+        let postedIDs = done.entries.compactMap { entry -> String? in
+            if case .post(let row) = entry { return row.post.postID }
+            return nil
+        }
+        let remainingPending = done.entries.compactMap { entry -> String? in
+            if case .pending(let p) = entry { return p.localID }
+            return nil
+        }
         #expect(postedIDs == ["p-queued"])
         #expect(remainingPending.isEmpty)
     }
@@ -654,7 +660,10 @@ private actor BurstMlsRepo: MlsGroupRepository {
             try? await Task.sleep(for: .milliseconds(10))
         }
         let afterPosts = await session.timelineSnapshot(gid)
-        let replyRow = try #require(afterPosts.entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-reply" { r } else { nil } }.first)
+        let replyRow = try #require(afterPosts.entries.compactMap { entry -> MlsPostRow? in
+            if case .post(let r) = entry, r.post.postID == "pid-reply" { return r }
+            return nil
+        }.first)
         #expect(replyRow.post.replyTo == "pid-target")
         #expect(replyRow.isMine == false)
 
@@ -670,11 +679,17 @@ private actor BurstMlsRepo: MlsGroupRepository {
         ])
         let deadlineR1 = ContinuousClock.now + .seconds(3)
         while ContinuousClock.now < deadlineR1 {
-            let rx = await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first ?? []
+            let rx: [MlsReaction] = await session.timelineSnapshot(gid).entries.compactMap { entry -> [MlsReaction]? in
+                if case .post(let r) = entry, r.post.postID == "pid-target" { return r.post.reactions }
+                return nil
+            }.first ?? []
             if rx.count == 1 { break }
             try? await Task.sleep(for: .milliseconds(10))
         }
-        let rx1 = try #require(await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first)
+        let rx1 = try #require(await session.timelineSnapshot(gid).entries.compactMap { entry -> [MlsReaction]? in
+            if case .post(let r) = entry, r.post.postID == "pid-target" { return r.post.reactions }
+            return nil
+        }.first)
         #expect(rx1 == [MlsReaction(token: "👍", count: 1, mine: true, by: ["anchor-me"])])
 
         queue.push([
@@ -684,11 +699,17 @@ private actor BurstMlsRepo: MlsGroupRepository {
         ])
         let deadlineR2 = ContinuousClock.now + .seconds(3)
         while ContinuousClock.now < deadlineR2 {
-            let rx = await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first ?? []
+            let rx: [MlsReaction] = await session.timelineSnapshot(gid).entries.compactMap { entry -> [MlsReaction]? in
+                if case .post(let r) = entry, r.post.postID == "pid-target" { return r.post.reactions }
+                return nil
+            }.first ?? []
             if rx.count == 2 { break }
             try? await Task.sleep(for: .milliseconds(10))
         }
-        let rx2 = try #require(await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first)
+        let rx2 = try #require(await session.timelineSnapshot(gid).entries.compactMap { entry -> [MlsReaction]? in
+            if case .post(let r) = entry, r.post.postID == "pid-target" { return r.post.reactions }
+            return nil
+        }.first)
         #expect(rx2 == [
             MlsReaction(token: "👍", count: 1, mine: true, by: ["anchor-me"]),
             MlsReaction(token: "🎉", count: 1, mine: false, by: ["anchor-peer"]),
@@ -708,7 +729,10 @@ private actor BurstMlsRepo: MlsGroupRepository {
             if rx.count == 1 && rx.first?.token == "🎉" { break }
             try? await Task.sleep(for: .milliseconds(10))
         }
-        let rx3 = try #require(await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first)
+        let rx3 = try #require(await session.timelineSnapshot(gid).entries.compactMap { entry -> [MlsReaction]? in
+            if case .post(let r) = entry, r.post.postID == "pid-target" { return r.post.reactions }
+            return nil
+        }.first)
         #expect(rx3 == [MlsReaction(token: "🎉", count: 1, mine: false, by: ["anchor-peer"])])
 
         queue.push([
@@ -718,7 +742,10 @@ private actor BurstMlsRepo: MlsGroupRepository {
         ])
         let deadlineR4 = ContinuousClock.now + .seconds(3)
         while ContinuousClock.now < deadlineR4 {
-            let rx = await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first
+            let rx = await session.timelineSnapshot(gid).entries.compactMap { entry -> [MlsReaction]? in
+                if case .post(let r) = entry, r.post.postID == "pid-target" { return r.post.reactions }
+                return nil
+            }.first
             if rx?.isEmpty == true { break }
             try? await Task.sleep(for: .milliseconds(10))
         }
@@ -740,11 +767,17 @@ private actor BurstMlsRepo: MlsGroupRepository {
 
         let deadlineEdit = ContinuousClock.now + .seconds(3)
         while ContinuousClock.now < deadlineEdit {
-            let post = await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post } else { nil } }.first
+            let post = await session.timelineSnapshot(gid).entries.compactMap { entry -> MlsPost? in
+                if case .post(let r) = entry, r.post.postID == "pid-target" { return r.post }
+                return nil
+            }.first
             if post?.revision == 2 { break }
             try? await Task.sleep(for: .milliseconds(10))
         }
-        let editedTarget = try #require(await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post } else { nil } }.first)
+        let editedTarget = try #require(await session.timelineSnapshot(gid).entries.compactMap { entry -> MlsPost? in
+            if case .post(let r) = entry, r.post.postID == "pid-target" { return r.post }
+            return nil
+        }.first)
         #expect(editedTarget.body == .text("Edited root post v2"))
         #expect(editedTarget.revision == 2)
         #expect(editedTarget.editedAt == 1_798_000_013_000)
@@ -767,7 +800,10 @@ private actor BurstMlsRepo: MlsGroupRepository {
             try? await Task.sleep(for: .milliseconds(10))
         }
         let finalSnap = await session.timelineSnapshot(gid)
-        let deletedRow = try #require(finalSnap.entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r } else { nil } }.first)
+        let deletedRow = try #require(finalSnap.entries.compactMap { entry -> MlsPostRow? in
+            if case .post(let r) = entry, r.post.postID == "pid-target" { return r }
+            return nil
+        }.first)
         #expect(deletedRow.isDeleted == true)
         #expect(deletedRow.post.state == .deleted)
         #expect(deletedRow.post.body == .none)

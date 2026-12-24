@@ -86,6 +86,14 @@ public struct MlsPostRow: Equatable, Sendable, Identifiable {
     public let canDelete: Bool
     public let deleting: Bool
     public let authorIsAgent: Bool
+    public init(post: MlsPost, isMine: Bool, isDeleted: Bool, canDelete: Bool = true, deleting: Bool = false, authorIsAgent: Bool = false) {
+        self.post = post
+        self.isMine = isMine
+        self.isDeleted = isDeleted
+        self.canDelete = canDelete
+        self.deleting = deleting
+        self.authorIsAgent = authorIsAgent
+    }
 }
 
 public enum MlsTimelineEntry: Equatable, Sendable, Identifiable {

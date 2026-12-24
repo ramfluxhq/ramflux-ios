@@ -102,7 +102,9 @@ public enum AppFailure: Error, Sendable, Equatable {
         return self == .invalidInput || self == .busy
     }
     public var canRetry: Bool {
-        if case .typedRefusal = self { return false }
+        if case .typedRefusal(let name) = self {
+            return name == "home_profile_stale" || name == "home_node_unreachable"
+        }
         if case .sdkReason = self { return false }
         if case .identityChangePending = self { return false }
         if case .accountCode(let issue) = self { return issue != .attemptsExhausted && issue != .deviceUnlockUnavailable }
@@ -240,7 +242,7 @@ public enum AppFailure: Error, Sendable, Equatable {
                 return .accountCode(issue)
             }
             // A definite refusal named by its reason, whatever effect the bridge reports.
-            if let reason = failure.reasonCode, reason == "already_contact" { return .typedRefusal(reason) }
+            if let definite = Self.definiteReasonRefusal(failure) { return definite }
             // The credential provider cancelled or refused the input: the user can simply try again.
             if credentialInputRefused(failure) { return .pairing(.credentialInputRefused) }
             // Codes 1, 16 and 25 now carry the SDK's typed reason. A named reason is a definite refusal, whatever
@@ -321,10 +323,27 @@ public enum AppFailure: Error, Sendable, Equatable {
         case .reauthRequired: "accountCode.failure.reauthRequired"
         }
     }
+    private static func definiteReasonRefusal(_ failure: CoreFailure) -> AppFailure? {
+        let token = failure.reasonCode
+            ?? failure.reason
+            ?? failure.response?["error"]?["reason_code"]?.string
+            ?? failure.response?["error"]?["code"]?.string
+        switch token {
+        case "already_contact": return .typedRefusal("already_contact")
+        case "home_profile_stale": return .typedRefusal("home_profile_stale")
+        case "home_profile_missing": return .typedRefusal("home_profile_missing")
+        case "home_unpinned": return .typedRefusal("home_unpinned")
+        case "contact_request_pending", "ContactRequestPending": return .typedRefusal("contact_request_pending")
+        case "account_command_backpressure": return .busy
+        default: return nil
+        }
+    }
     private static func knownRefusal(_ name: String) -> AppFailure? {
         switch name {
-        case "invalid_argument", "invalid_json", "peer_upgrade_required", "storage_capacity", "schema_reset_required", "resync_required", "edit_conflict", "not_authorized", "target_not_found", "target_deleted", "payload_too_large", "rate_limited", "ephemeral_unavailable", "crypto_failure", "not_connected", "internal", "home_unpinned":
+        case "invalid_argument", "invalid_json", "peer_upgrade_required", "storage_capacity", "schema_reset_required", "resync_required", "edit_conflict", "not_authorized", "target_not_found", "target_deleted", "payload_too_large", "rate_limited", "ephemeral_unavailable", "crypto_failure", "not_connected", "internal", "home_unpinned", "home_profile_stale", "home_profile_missing", "contact_request_pending":
             return .typedRefusal(name)
+        case "ContactRequestPending":
+            return .typedRefusal("contact_request_pending")
         default: return nil
         }
     }
@@ -349,6 +368,9 @@ public enum AppFailure: Error, Sendable, Equatable {
         case "already_contact": "refusal.already_contact.title"
         case "card_limit_exceeded": "refusal.card_limit_exceeded.title"
         case "home_unpinned": "refusal.home_unpinned.title"
+        case "home_profile_stale": "refusal.home_profile_stale.title"
+        case "home_profile_missing": "refusal.home_profile_missing.title"
+        case "contact_request_pending": "refusal.contact_request_pending.title"
         case "account_delete_mobile_primary_required": "refusal.account_delete_mobile_primary_required.title"
         case "primary_device_cannot_unlink_self": "refusal.primary_device_cannot_unlink_self.title"
         case "primary_mobile_or_recovery_phrase_required": "refusal.primary_mobile_or_recovery_phrase_required.title"
@@ -387,6 +409,9 @@ public enum AppFailure: Error, Sendable, Equatable {
         case "prx_field_invalid_system_prompt": "refusal.prx_field_invalid_system_prompt"
         case "prx_field_invalid": "refusal.prx_field_invalid"
         case "home_unpinned": "refusal.home_unpinned"
+        case "home_profile_stale": "refusal.home_profile_stale"
+        case "home_profile_missing": "refusal.home_profile_missing"
+        case "contact_request_pending": "refusal.contact_request_pending"
         case "account_delete_mobile_primary_required": "refusal.account_delete_mobile_primary_required"
         case "primary_device_cannot_unlink_self": "refusal.primary_device_cannot_unlink_self"
         case "primary_mobile_or_recovery_phrase_required": "refusal.primary_mobile_or_recovery_phrase_required"

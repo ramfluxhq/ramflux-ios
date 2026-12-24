@@ -148,7 +148,12 @@ public struct SendChangedEvent: Equatable, Sendable {
         guard let code = errorCode, !code.isEmpty else {
             return .unavailableResource("chat.send.deliveryFailed")
         }
-        if code == "expired" || code == "not_connected" || code == "home_unpinned" || MediaRefusal.known.contains(code) {
+        if code == "ContactRequestPending" || code == "contact_request_pending" {
+            return .typedRefusal("contact_request_pending")
+        }
+        if code == "expired" || code == "not_connected" || code == "home_unpinned"
+            || code == "home_profile_stale" || code == "home_profile_missing"
+            || MediaRefusal.known.contains(code) {
             return .typedRefusal(code)
         }
         return .sdkReason(code)
@@ -242,7 +247,7 @@ public actor NativeUpdateSource {
     /// `message.received` is what the SDK journal emits for an inbound row (`bus/journal/project.rs`); without it a new
     /// message reached an open chat only through `conversation.changed`. Every MLS group change is one `group.event`
     /// (posts, post states, membership, settings, read marks); the SDK delivers it on the account journal even unasked.
-    static let topics = ["conversation.changed", sendChangedTopic, "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", callMediaChangedTopic, "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", profileAvatarChangedTopic, "account.state", accountSessionChangedTopic, transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic, welcomeStateTopic]
+    static let topics = ["conversation.changed", sendChangedTopic, "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict", "call.changed", callMediaChangedTopic, "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "mcp.approval.resolved", "agent.approval", "message.received", "message.changed", "message.updated", groupEventTopic, "contact.changed", "contact.requested", "contact.accepted", "contact.declined", "contact.blocked", profileAvatarChangedTopic, "account.state", accountSessionChangedTopic, transientTopic, transferTopic, historyEraseTopic, identityChangedTopic, devicesChangedTopic, welcomeStateTopic]
     /// Account session transitions (`unlocked`, `locked`, `removed`, `deleted`, `remote_deleted`, `unlinked`).
     static let accountSessionChangedTopic = "account.session.changed"
     /// Async `conversation.send` delivery state transitions. Never logged.
@@ -587,7 +592,7 @@ public actor NativeUpdateSource {
             return .avatars
         case "surface.changed", "surface.resync", "surface.rejected", "surface.rpc.conflict":
             return .cards
-        case "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied":
+        case "task.changed", "mcp.approval.request", "mcp.approval.granted", "mcp.approval.denied", "mcp.approval.resolved", "agent.approval":
             return .tasks
         case backupJobTopic:
             return .backup

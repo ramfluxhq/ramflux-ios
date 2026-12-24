@@ -274,6 +274,12 @@ actor ChatOutbox {
     private var flushing: [String: UUID] = [:]
     private var retryTasks: [String: Task<Void, Never>] = [:]
     private var retryDelays: [Duration] = [.seconds(2), .seconds(5), .seconds(10)]
+    private var pendingStatusTasks: [String: Task<Void, Never>] = [:]
+    private var pendingStatusDelays: [Duration] = [.milliseconds(750), .seconds(2), .seconds(5)]
+    /// Text sends retried after Core had previously assigned a `client_message_id` and completed the
+    /// operation as `failed`: if Core replays that stored `failed` receipt on the old `operationID`,
+    /// the outbox mints a fresh `operationID` in place once so the retry actually submits a new send.
+    private var retriedAsyncOps: Set<String> = []
     private var draftWrites: [String: Task<Void, Never>] = [:]
     /// The flush waiting for each in-flight send (`account NUL operation`), woken early when the user
     /// pauses that send.
@@ -427,6 +433,9 @@ actor ChatOutbox {
         if !hasQueuedEntries(account, conversation) {
             retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
         }
+        if !hasAdmittedPendingEntries(account, conversation) {
+            pendingStatusTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
+        }
         return entry
     }
 
@@ -443,6 +452,9 @@ actor ChatOutbox {
         dropBufferedSendEvents(account, operationID: operationID, clientMessageID: entry.clientMessageID)
         if !hasQueuedEntries(account, conversation) {
             retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
+        }
+        if !hasAdmittedPendingEntries(account, conversation) {
+            pendingStatusTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
         }
         return true
     }
@@ -562,6 +574,9 @@ actor ChatOutbox {
             if !hasQueuedEntries(account, conversation) {
                 retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
             }
+            if !hasAdmittedPendingEntries(account, conversation) {
+                pendingStatusTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
+            }
             let outcome = SendOutcome(
                 messageID: messageID,
                 state: .submitted,
@@ -578,6 +593,9 @@ actor ChatOutbox {
             await write(account)
             if !hasQueuedEntries(account, conversation) {
                 retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
+            }
+            if !hasAdmittedPendingEntries(account, conversation) {
+                pendingStatusTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
             }
             return .failed(operationID: entry.operationID)
         }
@@ -1004,6 +1022,9 @@ actor ChatOutbox {
         case .failed where entry.deleting || entry.stopped: return
         case .failed(let failure) where failure != .localStorage:
             dropBufferedSendEvents(account, operationID: entry.operationID, clientMessageID: entry.clientMessageID)
+            if entry.media.isEmpty, entry.clientMessageID != nil {
+                retriedAsyncOps.insert(account + "\u{0}" + entry.operationID)
+            }
             await update(account) {
                 $0.queues[conversation]?[index].state = .queued
                 $0.queues[conversation]?[index].admittedPending = false
@@ -1093,12 +1114,16 @@ actor ChatOutbox {
     /// entry, and `settled` is called with the paused send's entry and admitted outcome once it ends
     /// (`retry` when entries may be waiting for a flush).
     func flush(_ account: String, _ conversation: String, send: @escaping @Sendable (OutboxEntry) async -> RepositoryResult<SendOutcome>,
-               settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void = { _, _, _ in }) async -> [SendOutcome] {
-        await flush(account, conversation, send: send, settled: settled, scheduleBackoff: true)
+               settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void = { _, _, _ in },
+               onRetryPass: @escaping @Sendable ([SendOutcome]) async -> Void = { _ in },
+               onPendingStatusCheck: @escaping @Sendable () async -> Void = {}) async -> [SendOutcome] {
+        await flush(account, conversation, send: send, settled: settled, onRetryPass: onRetryPass, onPendingStatusCheck: onPendingStatusCheck, scheduleBackoff: true)
     }
 
     private func flush(_ account: String, _ conversation: String, send: @escaping @Sendable (OutboxEntry) async -> RepositoryResult<SendOutcome>,
                        settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void,
+                       onRetryPass: @escaping @Sendable ([SendOutcome]) async -> Void,
+                       onPendingStatusCheck: @escaping @Sendable () async -> Void,
                        scheduleBackoff: Bool) async -> [SendOutcome] {
         let scope = account + "\u{0}" + conversation
         if scheduleBackoff { retryTasks.removeValue(forKey: scope)?.cancel() }
@@ -1123,10 +1148,18 @@ actor ChatOutbox {
                 let step = await apply(account, conversation, entry: entry, result: result)
                 if let outcome = step.admitted { admitted.append(outcome) }
                 if step.stop {
-                    if scheduleBackoff { scheduleRetry(account, conversation, scope: scope, send: send, settled: settled) }
+                    if scheduleBackoff {
+                        scheduleRetry(account, conversation, scope: scope, send: send, settled: settled, onRetryPass: onRetryPass, onPendingStatusCheck: onPendingStatusCheck)
+                    }
+                    if hasAdmittedPendingEntries(account, conversation) {
+                        schedulePendingStatusCheck(account, conversation, scope: scope, check: onPendingStatusCheck)
+                    }
                     return admitted
                 }
             }
+        }
+        if hasAdmittedPendingEntries(account, conversation) {
+            schedulePendingStatusCheck(account, conversation, scope: scope, check: onPendingStatusCheck)
         }
         return admitted
     }
@@ -1135,7 +1168,9 @@ actor ChatOutbox {
     /// `.outcomeUnknown`/`.busy`/`.offline` while the account remains open. Cancelled on seal/purge/deinit.
     private func scheduleRetry(_ account: String, _ conversation: String, scope: String,
                                send: @escaping @Sendable (OutboxEntry) async -> RepositoryResult<SendOutcome>,
-                               settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void) {
+                               settled: @escaping @Sendable (OutboxEntry, SendOutcome?, _ retry: Bool) async -> Void,
+                               onRetryPass: @escaping @Sendable ([SendOutcome]) async -> Void,
+                               onPendingStatusCheck: @escaping @Sendable () async -> Void) {
         guard !sealed.contains(account), !retryDelays.isEmpty else { return }
         retryTasks[scope]?.cancel()
         let delays = retryDelays
@@ -1144,10 +1179,29 @@ actor ChatOutbox {
                 do { try await Task.sleep(for: delay) } catch { return }
                 guard !Task.isCancelled, let self else { return }
                 guard await self.hasQueuedEntries(account, conversation) else { break }
-                _ = await self.flush(account, conversation, send: send, settled: settled, scheduleBackoff: false)
+                let admitted = await self.flush(account, conversation, send: send, settled: settled, onRetryPass: onRetryPass, onPendingStatusCheck: onPendingStatusCheck, scheduleBackoff: false)
+                await onRetryPass(admitted)
                 guard await self.hasQueuedEntries(account, conversation) else { break }
             }
             await self?.clearRetryTask(scope)
+        }
+    }
+
+    /// Bounded `conversation.send.status` poll for `admittedPending` entries so a deferred or missed
+    /// `conversation.send.changed` event under rapid burst load cannot leave tail entries stuck in flight.
+    private func schedulePendingStatusCheck(_ account: String, _ conversation: String, scope: String,
+                                            check: @escaping @Sendable () async -> Void) {
+        guard !sealed.contains(account), !pendingStatusDelays.isEmpty, pendingStatusTasks[scope] == nil else { return }
+        let delays = pendingStatusDelays
+        pendingStatusTasks[scope] = Task { [weak self] in
+            for delay in delays {
+                do { try await Task.sleep(for: delay) } catch { return }
+                guard !Task.isCancelled, let self else { return }
+                guard await self.hasAdmittedPendingEntries(account, conversation) else { break }
+                await check()
+                guard await self.hasAdmittedPendingEntries(account, conversation) else { break }
+            }
+            await self?.clearPendingStatusTask(scope)
         }
     }
 
@@ -1156,10 +1210,19 @@ actor ChatOutbox {
         return accounts[account]?.queues[conversation]?.contains(where: { $0.state == .queued && !$0.paused && !$0.deleting }) == true
     }
 
+    private func hasAdmittedPendingEntries(_ account: String, _ conversation: String) -> Bool {
+        guard !sealed.contains(account) else { return false }
+        return accounts[account]?.queues[conversation]?.contains(where: { !$0.deleting && $0.admittedPending && ($0.state == .sending || $0.state == .queued) }) == true
+    }
+
     private func clearRetryTask(_ scope: String) { retryTasks[scope] = nil }
+    private func clearPendingStatusTask(_ scope: String) { pendingStatusTasks[scope] = nil }
 
     /// Overrides retry backoff delays for deterministic unit tests.
     func setRetryDelays(_ delays: [Duration]) { retryDelays = delays }
+
+    /// Overrides pending status reconciliation delays for deterministic unit tests.
+    func setPendingStatusDelays(_ delays: [Duration]) { pendingStatusDelays = delays }
 
     /// Waits for a send to end, or until the user pauses it while it uploads.
     private func settle(_ key: String, _ running: Task<RepositoryResult<SendOutcome>, Never>) async -> Settled {
@@ -1201,6 +1264,7 @@ actor ChatOutbox {
     }
 
     private func applyResult(_ account: String, _ conversation: String, entry: OutboxEntry, result: RepositoryResult<SendOutcome>) async -> (admitted: SendOutcome?, stop: Bool) {
+        let wasRetriedAsync = retriedAsyncOps.remove(account + "\u{0}" + entry.operationID) != nil
         guard let position = accounts[account]?.queues[conversation]?.firstIndex(where: { $0.operationID == entry.operationID }) else { return (nil, false) }
         // Deleted for everyone meanwhile: the entry belongs to its delete and is never shown as sent.
         // Only a message core returned is kept (the delete uses it, and one that stopped as undecided
@@ -1312,6 +1376,11 @@ actor ChatOutbox {
             }
             return (nil, false)
         case .success(let outcome):
+            if wasRetriedAsync, entry.media.isEmpty, let current = accounts[account]?.queues[conversation]?[position] {
+                if (try? await mint(account, conversation, from: current, reprepared: false, automatic: true)) != nil {
+                    return (nil, false)
+                }
+            }
             accounts[account]?.queues[conversation]?[position].state = .failed(SendChangedEvent.failure(for: outcome.errorCode))
             accounts[account]?.queues[conversation]?[position].admittedPending = false
         // Not a refusal of this message: the network, an unknown outcome, or the account or SDK
@@ -1364,6 +1433,8 @@ actor ChatOutbox {
         unreadable.remove(account)
         for scope in flushing.keys where scope.hasPrefix(account + "\u{0}") { flushing[scope] = nil }
         for scope in Array(retryTasks.keys) where scope.hasPrefix(account + "\u{0}") { retryTasks.removeValue(forKey: scope)?.cancel() }
+        for scope in Array(pendingStatusTasks.keys) where scope.hasPrefix(account + "\u{0}") { pendingStatusTasks.removeValue(forKey: scope)?.cancel() }
+        retriedAsyncOps = retriedAsyncOps.filter { !$0.hasPrefix(account + "\u{0}") }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
         recentlyReconciledOrder.removeAll { $0.hasPrefix(account + "\u{0}") }
         recentlyReconciled = recentlyReconciled.filter { !$0.key.hasPrefix(account + "\u{0}") }
@@ -1399,6 +1470,8 @@ actor ChatOutbox {
         let entries = await self.account(account, force: true)?.queues.values.flatMap { $0 } ?? []
         draftWrites[account]?.cancel(); draftWrites[account] = nil
         for scope in Array(retryTasks.keys) where scope.hasPrefix(account + "\u{0}") { retryTasks.removeValue(forKey: scope)?.cancel() }
+        for scope in Array(pendingStatusTasks.keys) where scope.hasPrefix(account + "\u{0}") { pendingStatusTasks.removeValue(forKey: scope)?.cancel() }
+        retriedAsyncOps = retriedAsyncOps.filter { !$0.hasPrefix(account + "\u{0}") }
         accounts[account] = nil
         unreadable.remove(account)
         for key in deferred.keys where key.hasPrefix(account + "\u{0}") { deferred[key] = nil }
@@ -1413,6 +1486,7 @@ actor ChatOutbox {
 
     deinit {
         for task in retryTasks.values { task.cancel() }
+        for task in pendingStatusTasks.values { task.cancel() }
         for task in draftWrites.values { task.cancel() }
     }
 }

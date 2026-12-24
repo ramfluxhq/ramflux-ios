@@ -6369,6 +6369,88 @@
         }
       }
     },
+    "refusal.contact_request_pending": {
+      "comment": "Message shown when sending a message or starting a call is refused because the outgoing contact request has not been accepted yet.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your contact request is still pending. You can message and call once they accept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu solicitud de contacto sigue pendiente. Podrás enviar mensajes y llamar cuando la acepten."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先リクエストはまだ承認待ちです。相手が承認するとメッセージと通話ができるようになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 요청이 아직 대기 중입니다. 상대방이 수락하면 메시지와 통화를 할 수 있습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系人请求仍在等待对方接受。对方接受后即可发送消息和通话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聯絡人請求仍在等待對方接受。對方接受後即可傳送訊息與通話。"
+          }
+        }
+      }
+    },
+    "refusal.contact_request_pending.title": {
+      "comment": "Title shown when an action requires an accepted contact but the outgoing request is still pending.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact request pending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud de contacto pendiente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先リクエスト承認待ち"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 요청 대기 중"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系人请求待接受"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聯絡人請求待接受"
+          }
+        }
+      }
+    },
     "refusal.crypto_failure": {
       "localizations": {
         "en": {
@@ -6770,6 +6852,170 @@
           "stringUnit": {
             "state": "translated",
             "value": "未固定聯絡人節點"
+          }
+        }
+      }
+    },
+    "refusal.home_profile_missing": {
+      "comment": "Message shown when the account's home node profile has not been loaded yet.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your home node profile is not available yet. Check your connection and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El perfil de tu nodo principal aún no está disponible. Revisa la conexión y vuelve a intentarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームノードのプロフィールをまだ取得できていません。接続を確認してもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 노드 프로필을 아직 사용할 수 없습니다. 연결을 확인한 뒤 다시 시도하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前尚无主节点配置信息。请检查网络连接后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚無主節點設定資訊。請檢查網路連線後再試一次。"
+          }
+        }
+      }
+    },
+    "refusal.home_profile_missing.title": {
+      "comment": "Title shown when the account's home node profile is missing.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home node unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodo principal no disponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームノードを利用できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 노드를 사용할 수 없음"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主节点暂不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主節點暫時無法使用"
+          }
+        }
+      }
+    },
+    "refusal.home_profile_stale": {
+      "comment": "Message shown when the cached signed profile of the account's home node has expired and could not be refreshed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your home node profile needs to be refreshed. Check your connection and tap Retry."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es necesario actualizar el perfil de tu nodo principal. Revisa la conexión y toca Reintentar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームノードのプロフィールを更新する必要があります。接続を確認して再試行をタップしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 노드 프로필을 새로 고쳐야 합니다. 연결을 확인하고 다시 시도를 탭하세요."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主节点信息已过期且刷新失败。请检查网络连接后点击重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主節點資訊已過期且重新整理失敗。請檢查網路連線後點選重試。"
+          }
+        }
+      }
+    },
+    "refusal.home_profile_stale.title": {
+      "comment": "Title shown when the cached signed profile of the account's home node is stale.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home node refresh needed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización del nodo principal necesaria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームノードの更新が必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 노드 새로 고침 필요"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要刷新主节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要重新整理主節點"
           }
         }
       }

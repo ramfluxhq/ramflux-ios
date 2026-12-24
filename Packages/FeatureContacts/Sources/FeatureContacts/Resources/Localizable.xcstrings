@@ -1682,6 +1682,47 @@
         }
       }
     },
+    "contacts.profile.requestPending": {
+      "comment": "Notice on a contact profile while the outgoing contact request has not been accepted yet.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact request sent. Messaging and calls unlock once accepted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud de contacto enviada. Los mensajes y las llamadas estarán disponibles cuando la acepten."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連絡先リクエストを送信しました。承認されるとメッセージと通話ができるようになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연락처 요청을 보냈습니다. 수락되면 메시지와 통화를 사용할 수 있습니다."
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系人请求已发送，对方接受后即可发消息和通话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聯絡人請求已傳送，對方接受後即可傳送訊息與通話。"
+          }
+        }
+      }
+    },
     "contacts.qr.allowCamera": {
       "comment": "Primary button inside the QR code scanner that requests camera permission.",
       "localizations": {

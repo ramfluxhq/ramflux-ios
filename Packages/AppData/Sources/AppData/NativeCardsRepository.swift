@@ -80,7 +80,17 @@ public struct NativeCardsRepository: CardsRepository {
     public func finishApproval(account: String, outcome: String, requestRef: String, taskResolve: JSONValue) async -> RepositoryResult<Void> {
         guard outcome == "confirm" || outcome == "deny", !requestRef.isEmpty, requestRef.utf8.count <= 256, case .object = taskResolve else { return .failure(.invalidInput) }
         do {
-            _ = try await gateway.call(outcome == "confirm" ? .grantApprove : .grantDeny, account: account, body: .object(["approval_id": .string(requestRef)]), operationID: UUID().uuidString)
+            if outcome == "confirm" {
+                _ = try await gateway.callWithPresenceProof(
+                    .grantApprove,
+                    account: account,
+                    reference: requestRef,
+                    body: ["approval_id": .string(requestRef)],
+                    operationID: UUID().uuidString
+                )
+            } else {
+                _ = try await gateway.call(.grantDeny, account: account, body: .object(["approval_id": .string(requestRef)]), operationID: UUID().uuidString)
+            }
             _ = try await gateway.call(.taskResolve, account: account, body: taskResolve, operationID: UUID().uuidString)
             return .success(())
         } catch { return .failure(Self.approvalFailure(error)) }

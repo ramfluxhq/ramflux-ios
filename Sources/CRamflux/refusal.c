@@ -98,8 +98,10 @@ static const char *allow_reason(struct span value) {
         "mobile_client_required", "account_delete_mobile_primary_required", "primary_device_cannot_unlink_self",
         "primary_mobile_or_recovery_phrase_required", "confirmation_required", "invalid_recovery_phrase",
         "recovery_anchor_not_found", "stale_authority_epoch", "home_node_unreachable", "account_deleted",
-        "account_busy", "credential_unavailable", "node_key_changed", "rate_limited",
-        "agent_account_requires_owner", "invalid_argument"};
+        "account_busy", "account_command_backpressure", "credential_unavailable", "node_key_changed", "rate_limited",
+        "agent_account_requires_owner", "invalid_argument", "home_profile_stale", "home_profile_missing",
+        "home_unpinned", "contact_request_pending", "ContactRequestPending", "presence_required",
+        "NetworkingPending", "already_contact"};
     for (size_t i = 0; i < sizeof(allowed) / sizeof(allowed[0]); ++i) if (equal(value, allowed[i])) return allowed[i];
     return allow_pairing(value);
 }
@@ -127,7 +129,7 @@ const char *rf_completion_refusal_reason(const struct RamfluxBuffer *buffer) {
     }
     if (have_error) {
         if (field(error, "code", &encoded) && parse_string(encoded, &reason)) {
-            const char *matched = allow_pairing(reason);
+            const char *matched = allow_reason(reason);
             if (matched) return matched;
         }
         struct span details;
@@ -160,7 +162,8 @@ static const char *allow_typed(struct span reason) {
         "invalid_argument", "invalid_json", "peer_upgrade_required", "storage_capacity",
         "schema_reset_required", "resync_required", "edit_conflict", "not_authorized",
         "target_not_found", "target_deleted", "payload_too_large", "rate_limited",
-        "ephemeral_unavailable", "crypto_failure", "not_connected", "internal"
+        "ephemeral_unavailable", "crypto_failure", "not_connected", "internal",
+        "home_profile_stale", "home_profile_missing", "home_unpinned", "contact_request_pending"
     };
     for (size_t i = 0; i < sizeof(allowed) / sizeof(allowed[0]); ++i) if (equal(reason, allowed[i])) return allowed[i];
     return NULL;

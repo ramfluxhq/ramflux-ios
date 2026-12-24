@@ -61,9 +61,22 @@ public struct ContactsScreen: View {
             }
             if showsInitialLoad { RFLoadingView().frame(maxWidth: .infinity).padding(.vertical, theme.gap) }
             content
-            if let failure = state.failure { RFFailureView(title: failure.title(locale: locale), message: failure.message(locale: locale)) }
+            if let failure = state.failure {
+                RFFailureView(
+                    title: failure.title(locale: locale),
+                    message: failure.message(locale: locale),
+                    retry: myCardRetry(for: failure)
+                )
+            }
         }.padding(theme.gap).frame(maxWidth: theme.column_max, alignment: .leading).frame(maxWidth: .infinity) }
         .scrollDismissesKeyboard(.interactively)
+    }
+    private func myCardRetry(for failure: AppFailure) -> (() -> Void)? {
+        guard state.mode == .myCard, state.ownCard == nil, !state.loading, !state.busy,
+              failure != .sdkUnavailable, failure != .unsupported else {
+            return nil
+        }
+        return { onAction(.refresh) }
     }
     public var body: some View {
         page
@@ -195,7 +208,11 @@ public struct ContactsScreen: View {
             } else if !rows.isEmpty {
                 KitSectionCard {
                     ForEach(rows) { contact in
-                        KitConversationRow(contact.displayName, preview: Self.listSubtitle(contact), time: "", aiMarker: contact.classification.isAIAgent, tag: contact.id, action: { onAction(.mode(.profile(contact.id))) }) {
+                        let pendingStatus = contact.isPendingOutgoingRequest ? AppDataStrings.status("pending", locale: locale) : ""
+                        let rowPreview = contact.isPendingOutgoingRequest
+                            ? FeatureContactsStrings.format("request.sentStatus", pendingStatus, locale: locale)
+                            : Self.listSubtitle(contact)
+                        KitConversationRow(contact.displayName, preview: rowPreview, time: pendingStatus, aiMarker: contact.classification.isAIAgent, tag: contact.id, action: { onAction(.mode(.profile(contact.id))) }) {
                             KitAvatar(String(contact.displayName.prefix(1)), size: 44, kind: contact.classification.isAIAgent ? .agent : .person, imageData: state.avatars[contact.id], tag: contact.id + "-avatar")
                         }
                         .background { pageTriggers(id: contact.id, first: rows.first?.id, last: rows.last?.id) }
@@ -341,13 +358,20 @@ public struct ContactsScreen: View {
                                     Text(untrusted: contact.displayName).rfFont(.page, weight: .semibold)
                                     if contact.classification.isAIAgent { KitAIMarker(tag: "contact-ai") }
                                 }
+                                if contact.isPendingOutgoingRequest {
+                                    Text(FeatureContactsStrings.format("request.sentStatus", AppDataStrings.status("pending", locale: locale), locale: locale))
+                                        .rfFont(.caption)
+                                        .foregroundStyle(theme.secondary)
+                                        .accessibilityIdentifier("contact-pending-badge")
+                                }
                                 KitIdentifierText(contact.id, color: theme.secondary).textSelection(.enabled)
                             }
                         }
                         if !contact.blocked {
+                            let canCommunicate = !state.busy && !contact.isPendingOutgoingRequest
                             HStack(spacing: theme.gap) {
-                                KitButton(FeatureContactsStrings.text("contacts.profile.message", locale: locale), action: { onAction(.message(contact)) }, kind: .primary, enabled: !state.busy, loading: state.busy, tag: "contact-message")
-                                KitButton(FeatureContactsStrings.text("contacts.profile.call", locale: locale), action: { onAction(.call(contact)) }, kind: .secondary, enabled: !state.busy, tag: "contact-call")
+                                KitButton(FeatureContactsStrings.text("contacts.profile.message", locale: locale), action: { onAction(.message(contact)) }, kind: .primary, enabled: canCommunicate, loading: state.busy && !contact.isPendingOutgoingRequest, tag: "contact-message")
+                                KitButton(FeatureContactsStrings.text("contacts.profile.call", locale: locale), action: { onAction(.call(contact)) }, kind: .secondary, enabled: canCommunicate, tag: "contact-call")
                             }
                         }
                     }
@@ -355,6 +379,8 @@ public struct ContactsScreen: View {
                 }
                 if contact.blocked {
                     KitTipBar(FeatureContactsStrings.text("contacts.profile.blocked", locale: locale), icon: "ban", tag: "contact-blocked-notice")
+                } else if contact.isPendingOutgoingRequest {
+                    KitTipBar(FeatureContactsStrings.text("contacts.profile.requestPending", locale: locale), icon: "clock-3", tag: "contact-pending-notice")
                 }
                 IdentityEncryptionSection(panel: state.identity, showsSecurity: false, onReview: { onAction(.identityReview) })
                 changeButtons(contact)

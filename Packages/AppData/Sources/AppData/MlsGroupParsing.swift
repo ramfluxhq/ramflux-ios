@@ -497,7 +497,7 @@ public enum MlsGroupParsing {
         case "post_edited":
             let inner = object(body["body"]) ?? body
             guard let id = text(inner["post_id"], limit: 512), let text = inner["text"]?.string else { return .ignored }
-            return .postEdited(groupID: group, seq: seq, postID: id, text: String(text.prefix(maxText)), revision: max(1, Int(clamping: int(inner["revision"]) ?? 1)), editedAt: int(inner["edited_at"]), logSeq: int(inner["log_seq"]) ?? int(body["log_seq"]))
+            return .postEdited(groupID: group, seq: seq, postID: id, text: String(text.prefix(maxText)), revision: max(1, Int(clamping: int(inner["revision"]) ?? 2)), editedAt: int(inner["edited_at"]), logSeq: int(inner["log_seq"]) ?? int(body["log_seq"]))
         case "reaction":
             let inner = object(body["body"]) ?? body
             guard let id = text(inner["post_id"], limit: 512), let token = text(inner["token"], limit: 64), ReactionToken.valid(token) else { return .ignored }

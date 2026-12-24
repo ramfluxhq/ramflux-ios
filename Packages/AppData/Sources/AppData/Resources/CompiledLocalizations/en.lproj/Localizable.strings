@@ -308,6 +308,10 @@
 	<string>Account confirmation did not match. Try again.</string>
 	<key>refusal.confirmation_required.title</key>
 	<string>Confirmation required</string>
+	<key>refusal.contact_request_pending</key>
+	<string>Your contact request is still pending. You can message and call once they accept.</string>
+	<key>refusal.contact_request_pending.title</key>
+	<string>Contact request pending</string>
 	<key>refusal.crypto_failure</key>
 	<string>This message could not be protected.</string>
 	<key>refusal.crypto_failure.title</key>
@@ -324,6 +328,14 @@
 	<string>Could not reach your home node. Your local account data was not changed—check your connection and try again.</string>
 	<key>refusal.home_node_unreachable.title</key>
 	<string>Home node unreachable</string>
+	<key>refusal.home_profile_missing</key>
+	<string>Your home node profile is not available yet. Check your connection and try again.</string>
+	<key>refusal.home_profile_missing.title</key>
+	<string>Home node unavailable</string>
+	<key>refusal.home_profile_stale</key>
+	<string>Your home node profile needs to be refreshed. Check your connection and tap Retry.</string>
+	<key>refusal.home_profile_stale.title</key>
+	<string>Home node refresh needed</string>
 	<key>refusal.home_unpinned</key>
 	<string>This contact has no pinned home node yet. Add their contact card first, then try sending again.</string>
 	<key>refusal.home_unpinned.title</key>

@@ -80,6 +80,8 @@
 	<string>Este contacto no está disponible. Actualiza tus contactos.</string>
 	<key>contacts.profile.remove</key>
 	<string>Eliminar contacto</string>
+	<key>contacts.profile.requestPending</key>
+	<string>Solicitud de contacto enviada. Los mensajes y las llamadas estarán disponibles cuando la acepten.</string>
 	<key>contacts.profile.title</key>
 	<string>Contacto</string>
 	<key>contacts.profile.unblock</key>

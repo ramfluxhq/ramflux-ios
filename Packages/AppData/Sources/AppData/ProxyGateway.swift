@@ -40,6 +40,43 @@ struct ProxyGateway: Sendable {
         }
         return body
     }
+    /// Executes an approval or task-acceptance call, minting a user-presence proof via `account.presence.note`
+    /// and retrying once if Core refuses the initial request with `presence_required`.
+    func callWithPresenceProof(
+        _ operation: SDKOperation,
+        account: String,
+        reference: String,
+        body: [String: JSONValue],
+        operationID: String? = nil
+    ) async throws -> JSONValue {
+        do {
+            return try await call(operation, account: account, body: .object(body), operationID: operationID)
+        } catch {
+            guard Self.isPresenceRequired(error) else { throw error }
+            let note = try await call(
+                .accountPresenceNote,
+                account: account,
+                body: .object(["reference": .string(reference)])
+            )
+            let proof = try Self.text(note, "presence_proof")
+            var retryBody = body
+            retryBody["presence_proof"] = .string(proof)
+            return try await call(operation, account: account, body: .object(retryBody), operationID: operationID)
+        }
+    }
+    static func isPresenceRequired(_ error: any Error) -> Bool {
+        guard let failure = error as? CoreFailure else { return false }
+        let errorObject = failure.response?["error"]
+        let tokens = [
+            failure.reasonCode,
+            failure.typedName,
+            failure.reason,
+            errorObject?["reason_code"]?.string,
+            errorObject?["code"]?.string,
+            errorObject?["name"]?.string,
+        ].compactMap { $0 }
+        return tokens.contains("presence_required")
+    }
     /// A call that may ask the host for the account code (`account.app_lock.configure` only). The frame is read as `call` reads it.
     func callAttended(_ operation: SDKOperation, account: String, body: JSONValue, operationID: String, credentials: @escaping CredentialAsk) async throws -> JSONValue {
         // The core waits up to 60 s for the account code inside this call: the deadline must outlast that wait.

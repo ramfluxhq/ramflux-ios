@@ -74,7 +74,8 @@ public struct NativeContactsRepository: ContactsRepository {
             let records = try await ProxyGateway.mapRows(body, "contacts") { row in
                 let id = try ProxyGateway.text(row, "principal_id")
                 return ContactRecord(id: id, displayName: row["display_name"]?.string ?? id, subtitle: id, rootCommitment: row["root_commitment"]?.string,
-                                     linkID: row["link_id"]?.string, blocked: row["blocked"]?.bool ?? false, classification: PrincipalClassification(sdk: row["verified_classification"]))
+                                     linkID: row["link_id"]?.string, blocked: row["blocked"]?.bool ?? false, classification: PrincipalClassification(sdk: row["verified_classification"]),
+                                     requestState: row["request_state"]?.string, requestID: row["request_id"]?.string)
             }
             guard Set(records.map(\.id)).count == records.count else { throw AppFailure.invalidData }; return .success(records)
         } catch { return .failure(AppFailure.map(error)) }
@@ -100,14 +101,22 @@ public struct NativeContactsRepository: ContactsRepository {
         if !card, value.hasPrefix("@") {
             guard let name = UsernameInput.name(value) else { return .failure(.invalidInput) }
             return await mutations.run(scope: account, arguments: .add(value), operationID: operationID) { [gateway] in
-                do { _ = try await gateway.call(.usernameContactAdd, account: account, body: .object(["name": .string(name)]), operationID: operationID); return .success(()) }
-                catch { EventDiagnostics.failed("username.contact.add", error); return .failure(AppFailure.mapUsername(error, claiming: false)) }
+                do {
+                    _ = try await Self.callWithHomeProfileRefresh(gateway: gateway, account: account) {
+                        try await gateway.call(.usernameContactAdd, account: account, body: .object(["name": .string(name)]), operationID: operationID)
+                    }
+                    return .success(())
+                } catch { EventDiagnostics.failed("username.contact.add", error); return .failure(AppFailure.mapUsername(error, claiming: false)) }
             }
         }
         let body: JSONValue = .object(card ? ["card": .string(value)] : ["principal_id": .string(value)])
         return await mutations.run(scope: account, arguments: .add(value), operationID: operationID) { [gateway] in
-        do { _ = try await gateway.call(.contactAdd, account: account, body: body, operationID: operationID); return .success(()) }
-        catch { EventDiagnostics.failed("contact.add", error); return .failure(AppFailure.map(error)) }
+            do {
+                _ = try await Self.callWithHomeProfileRefresh(gateway: gateway, account: account) {
+                    try await gateway.call(.contactAdd, account: account, body: body, operationID: operationID)
+                }
+                return .success(())
+            } catch { EventDiagnostics.failed("contact.add", error); return .failure(AppFailure.map(error)) }
         }
     }
     public func resolveUsername(account: String, name: String) async -> RepositoryResult<UsernameResolution> {
@@ -168,11 +177,57 @@ public struct NativeContactsRepository: ContactsRepository {
     }
     public func ownCard(account: String) async -> RepositoryResult<ContactCardExport> {
         do {
-            let body = try await gateway.call(.contactCardExport, account: account)
+            let body = try await Self.callWithHomeProfileRefresh(gateway: gateway, account: account) {
+                try await gateway.call(.contactCardExport, account: account)
+            }
             let card = try ProxyGateway.text(body, "card"), link = try ProxyGateway.text(body, "link")
             guard card.utf8.count <= 64 * 1024, link.utf8.count <= 64 * 1024 else { throw AppFailure.invalidData }
             return .success(ContactCardExport(card: card, link: link))
         } catch { return .failure(AppFailure.map(error)) }
+    }
+    /// When `contact.card.export` or `contact.add` fails with `home_profile_stale`, probes the account's
+    /// home node once to refresh its signed node profile and retries the original operation transparently.
+    private static func callWithHomeProfileRefresh(
+        gateway: ProxyGateway,
+        account: String,
+        _ operation: () async throws -> JSONValue
+    ) async throws -> JSONValue {
+        do {
+            return try await operation()
+        } catch {
+            guard AppFailure.map(error) == .typedRefusal("home_profile_stale"),
+                  await probeHomeNode(gateway: gateway, account: account) else {
+                throw error
+            }
+            return try await operation()
+        }
+    }
+    private static func probeHomeNode(gateway: ProxyGateway, account: String) async -> Bool {
+        var homeNodeID: String?
+        if let status = try? await gateway.call(.accountStatus, account: account) {
+            let candidate = status["node_id"]?.string ?? status["home_node_id"]?.string
+            if let candidate, !candidate.isEmpty, candidate.utf8.count <= 256 {
+                homeNodeID = candidate
+            }
+        }
+        if homeNodeID == nil, let list = try? await gateway.call(.nodeList) {
+            if let def = list["default_node_id"]?.string, !def.isEmpty, def.utf8.count <= 256 {
+                homeNodeID = def
+            } else if let rows = try? ProxyGateway.rows(list, "nodes") {
+                let chosen = rows.first(where: { $0["enabled"]?.bool != false }) ?? rows.first
+                if let id = chosen?["node_id"]?.string, !id.isEmpty, id.utf8.count <= 256 {
+                    homeNodeID = id
+                }
+            }
+        }
+        guard let nodeID = homeNodeID else { return false }
+        do {
+            _ = try await gateway.call(.nodeProbe, body: .object(["node_id": .string(nodeID)]))
+            return true
+        } catch {
+            EventDiagnostics.failed("node.probe", error)
+            return false
+        }
     }
     public func directConversation(account: String, contact: ContactRecord) async -> RepositoryResult<String> {
         do {

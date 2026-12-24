@@ -308,6 +308,10 @@
 	<string>アカウントの確認情報が一致しませんでした。もう一度お試しください。</string>
 	<key>refusal.confirmation_required.title</key>
 	<string>確認が必要です</string>
+	<key>refusal.contact_request_pending</key>
+	<string>連絡先リクエストはまだ承認待ちです。相手が承認するとメッセージと通話ができるようになります。</string>
+	<key>refusal.contact_request_pending.title</key>
+	<string>連絡先リクエスト承認待ち</string>
 	<key>refusal.crypto_failure</key>
 	<string>このメッセージを保護できませんでした。</string>
 	<key>refusal.crypto_failure.title</key>
@@ -324,6 +328,14 @@
 	<string>ホームノードに接続できませんでした。端末内のアカウントデータは保持されています。接続を確認してもう一度お試しください。</string>
 	<key>refusal.home_node_unreachable.title</key>
 	<string>ホームノードに接続できません</string>
+	<key>refusal.home_profile_missing</key>
+	<string>ホームノードのプロフィールをまだ取得できていません。接続を確認してもう一度お試しください。</string>
+	<key>refusal.home_profile_missing.title</key>
+	<string>ホームノードを利用できません</string>
+	<key>refusal.home_profile_stale</key>
+	<string>ホームノードのプロフィールを更新する必要があります。接続を確認して再試行をタップしてください。</string>
+	<key>refusal.home_profile_stale.title</key>
+	<string>ホームノードの更新が必要です</string>
 	<key>refusal.home_unpinned</key>
 	<string>この連絡先のホームノードがまだ固定されていません。先に相手の連絡先カードを追加してから、もう一度送信してください。</string>
 	<key>refusal.home_unpinned.title</key>

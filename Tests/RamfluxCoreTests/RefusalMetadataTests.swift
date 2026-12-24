@@ -99,4 +99,22 @@ struct RefusalMetadataTests {
         }
         #expect(reason(#"{"code":28,"response":{"error":{"reason_code":"unlisted_delete_token"}}}"#) == nil)
     }
+    @Test func borrowedScannerExtractsContactHomeProfileAndPresenceRefusals() {
+        let reasonTokens = [
+            "home_profile_stale", "home_profile_missing", "home_unpinned",
+            "contact_request_pending", "ContactRequestPending", "presence_required",
+            "account_command_backpressure", "NetworkingPending", "already_contact",
+        ]
+        for token in reasonTokens {
+            #expect(reason(#"{"code":16,"effects":"unknown","reason_code":""# + token + #"","response":{"kind":"error","error":{"reason_code":""# + token + #""}}}"#) == token)
+            #expect(reason(#"{"code":16,"effects":"unknown","response":{"kind":"error","error":{"code":""# + token + #""}}}"#) == token)
+        }
+        for typed in ["home_profile_stale", "home_profile_missing", "home_unpinned", "contact_request_pending"] {
+            #expect(typedName(#"{"code":16,"response":{"kind":"error","error":{"code":""# + typed + #""}}}"#) == typed)
+        }
+        // Negative controls: ok completion or unallowlisted token yields nil.
+        #expect(reason(#"{"code":0,"reason_code":"home_profile_stale","response":{"error":{"reason_code":"home_profile_stale"}}}"#) == nil)
+        #expect(reason(#"{"code":16,"response":{"error":{"code":"unlisted_profile_error"}}}"#) == nil)
+        #expect(typedName(#"{"code":16,"response":{"error":{"code":"unlisted_profile_error"}}}"#) == nil)
+    }
 }

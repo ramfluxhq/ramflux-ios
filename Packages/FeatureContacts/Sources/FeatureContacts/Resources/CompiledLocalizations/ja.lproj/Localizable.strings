@@ -80,6 +80,8 @@
 	<string>この連絡先を利用できません。連絡先を更新してください。</string>
 	<key>contacts.profile.remove</key>
 	<string>連絡先を削除</string>
+	<key>contacts.profile.requestPending</key>
+	<string>連絡先リクエストを送信しました。承認されるとメッセージと通話ができるようになります。</string>
 	<key>contacts.profile.title</key>
 	<string>連絡先</string>
 	<key>contacts.profile.unblock</key>

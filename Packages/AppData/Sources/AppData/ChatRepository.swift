@@ -279,11 +279,21 @@ public struct NativeChatRepository: ChatRepository {
         guard Self.usableText(text), Self.identity(conversation), Self.identity(operationID) else { return .failure(.invalidInput) }
         await ensureSendChangedFeed()
         return await sends.run(scope: Self.scope(account, conversation), arguments: text, operationID: operationID) { [gateway] in
+            await Self.performSendText(gateway: gateway, account: account, conversation: conversation, text: text, operationID: operationID)
+        }
+    }
+    /// Direct outbox text submission without the single-slot `RetainedMutation` conversation latch,
+    /// because `ChatOutbox` owns per-entry durable `operationID` persistence and FIFO retry ordering.
+    private func sendOutboxText(account: String, conversation: String, text: String, operationID: String) async -> RepositoryResult<SendOutcome> {
+        guard Self.usableText(text), Self.identity(conversation), Self.identity(operationID) else { return .failure(.invalidInput) }
+        await ensureSendChangedFeed()
+        return await Self.performSendText(gateway: gateway, account: account, conversation: conversation, text: text, operationID: operationID)
+    }
+    private static func performSendText(gateway: ProxyGateway, account: String, conversation: String, text: String, operationID: String) async -> RepositoryResult<SendOutcome> {
         do {
             let body = try await gateway.call(.conversationSend, account: account, body: .object(["conversation_id": .string(conversation), "text": .string(text)]), operationID: operationID)
             return .success(try Self.outcome(body, conversation: conversation))
         } catch { return .failure(AppFailure.map(error)) }
-        }
     }
     /// A paused entry carries the fraction it had confirmed, so its frozen ring shows it.
     public func outbox(account: String, conversation: String) async -> [OutboxEntry] {
@@ -324,7 +334,7 @@ public struct NativeChatRepository: ChatRepository {
         await retryRevokes(account, epoch: epoch)
         var admitted = await reconcilePendingSends(account: account, conversation: conversation, epoch: epoch)
         admitted += await queue.flush(account, conversation) { [media, background, queue] entry in
-            guard !entry.media.isEmpty else { return await send(account: account, conversation: conversation, text: entry.text, operationID: entry.operationID) }
+            guard !entry.media.isEmpty else { return await sendOutboxText(account: account, conversation: conversation, text: entry.text, operationID: entry.operationID) }
             return await MediaBackgroundTransfer.run(background, name: "ramflux.media.upload") {
                 await media.send(account, conversation: conversation, groupID: entry.groupID, caption: entry.text, items: entry.media, operationID: entry.operationID,
                                  replay: entry.mayHaveBeenIssued, recorded: entry.prepareIDs) { prepares, body in
@@ -350,6 +360,18 @@ public struct NativeChatRepository: ChatRepository {
             await finishDeletes(account: account, conversation: conversation)
             await media.publishEnd(account, conversation, entry.operationID, admitted: admitted)
             if retry { _ = await flushOutbox(account: account, conversation: conversation) }
+        } onRetryPass: { [media] retryAdmitted in
+            await finishDeletes(account: account, conversation: conversation)
+            if retryAdmitted.isEmpty {
+                await media.publishEnd(account, conversation, "", admitted: nil)
+            } else {
+                for outcome in retryAdmitted {
+                    await media.publishEnd(account, conversation, "", admitted: outcome)
+                }
+            }
+        } onPendingStatusCheck: { [media] in
+            guard let currentEpoch = await media.openEpoch(account) else { return }
+            _ = await reconcilePendingSends(account: account, conversation: conversation, epoch: currentEpoch)
         }
         await finishDeletes(account: account, conversation: conversation)
         return admitted

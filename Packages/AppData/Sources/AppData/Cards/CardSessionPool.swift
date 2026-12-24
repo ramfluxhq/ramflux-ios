@@ -439,7 +439,7 @@ public actor CardSessionPool {
             entries[ref] = nil
             return plain(try await openNow(ref, locale: locale, dark: dark))
         }
-        guard entry.resident, entry.tree?.signedVersion != version else { return plain(display(ref, entry)) }
+        guard entry.resident, entry.tree?.signedVersion != version || entry.tree?.hostSlots.isEmpty == false else { return plain(display(ref, entry)) }
         let response = try await perform(keeping: ref) { try await self.client.update(account: self.account, session: session) }
         return try await applyOrReload(response, to: ref)
     }

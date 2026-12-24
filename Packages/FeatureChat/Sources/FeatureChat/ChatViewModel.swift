@@ -67,6 +67,7 @@ import FeatureCards
     @ObservationIgnored private var observer: Task<Void, Never>?
     @ObservationIgnored private var outboxTask: Task<Void, Never>?
     @ObservationIgnored private var enqueueChainTask: Task<Void, Never>?
+    @ObservationIgnored private var outboxMirrorTicket: UInt64 = 0
     @ObservationIgnored private var detailsTask: Task<Void, Never>?
     @ObservationIgnored var galleryTask: Task<Void, Never>?
     @ObservationIgnored var typingTask: Task<Void, Never>?
@@ -407,10 +408,18 @@ import FeatureCards
         }
     }
     func mirrorOutbox(_ admitted: [SendOutcome]) async {
+        outboxMirrorTicket &+= 1
+        let ticket = outboxMirrorTicket
         let current = epoch
-        let entries = await repository.outbox(account: account, conversation: conversation)
-        let settled = await resolveSettledWireIDs(previous: rawOutbox, currentEntries: entries, admitted: admitted)
+        var entries = await repository.outbox(account: account, conversation: conversation)
+        var settled = await resolveSettledWireIDs(previous: rawOutbox, currentEntries: entries, admitted: admitted)
         guard epoch == current else { return }
+        if ticket != outboxMirrorTicket {
+            entries = await repository.outbox(account: account, conversation: conversation)
+            let moreSettled = await resolveSettledWireIDs(previous: rawOutbox, currentEntries: entries, admitted: admitted)
+            for (k, v) in moreSettled { settled[k] = v }
+            guard epoch == current else { return }
+        }
         commitOutboxSnapshot(entries, settledWireIDs: settled, completedReadPass: false)
         let submitted = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
         for messageID in submitted { emit(.messageSubmitted(messageID)) }
@@ -823,6 +832,14 @@ import FeatureCards
             reprojectOutbox()
         }
         syncMedia()
+        if !next.detached, let trailing = next.trailingHiddenPeerReadMark {
+            let newestVisibleIncoming = next.records.first(where: { $0.isOwn != true && $0.kind != .deleted && $0.order != nil })
+                .flatMap { record in record.order.map { (id: record.id, order: $0) } }
+            let highestMarked = Self.newerMark(lastMarked, pendingMark)
+            if newestVisibleIncoming == nil || !Self.advancesRead(newestVisibleIncoming!, past: highestMarked) {
+                queueReadMark((id: trailing.id, order: trailing.order))
+            }
+        }
     }
     /// Follows the shared event fan-out while the chat is shown. When the fan-out ends the observation
     /// (the event stream ended or failed), the chat subscribes again with a growing pause instead of
@@ -867,12 +884,28 @@ import FeatureCards
             EventDiagnostics.note("markRead skip own=\(message.isOwn.map { "\($0)" } ?? "nil") kind=\(message.kind == .callHistory ? "call" : (message.kind == .deleted ? "del" : "msg")) hasOrder=\(message.order != nil)")
             return
         }
-        let candidate = (id: id, order: order)
+        var candidate = (id: id, order: order)
+        if !window.detached,
+           let trailing = window.trailingHiddenPeerReadMark,
+           state.messages.first(where: { $0.isOwn != true && $0.kind != .deleted && $0.order != nil })?.id == message.id {
+            let trailingCandidate = (id: trailing.id, order: trailing.order)
+            if Self.advancesRead(trailingCandidate, past: candidate) {
+                candidate = trailingCandidate
+            }
+        }
+        queueReadMark(candidate)
+    }
+    private func queueReadMark(_ candidate: (id: String, order: MessageOrder)) {
         guard Self.advancesRead(candidate, past: lastMarked) else { return }
         guard Self.advancesRead(candidate, past: pendingMark) else { return }
-        EventDiagnostics.note("markRead queue kind=\(message.kind == .callHistory ? "call" : "msg") ms=\(order.milliseconds)")
+        EventDiagnostics.note("markRead queue ms=\(candidate.order.milliseconds)")
         pendingMark = candidate
         scheduleMarkRead()
+    }
+    private static func newerMark(_ lhs: (id: String, order: MessageOrder)?, _ rhs: (id: String, order: MessageOrder)?) -> (id: String, order: MessageOrder)? {
+        guard let lhs else { return rhs }
+        guard let rhs else { return lhs }
+        return advancesRead(rhs, past: lhs) ? rhs : lhs
     }
     private static func advancesRead(_ candidate: (id: String, order: MessageOrder), past current: (id: String, order: MessageOrder)?) -> Bool {
         guard let current else { return true }
@@ -1042,13 +1075,18 @@ import FeatureCards
 
     public func settle() async {
         await review?.settle()
-        await mutation?.value; await outboxTask?.value; await detailsTask?.value
+        await mutation?.value; await enqueueChainTask?.value; await outboxTask?.value; await detailsTask?.value
         while true {
             let current = readID
+            await enqueueChainTask?.value; await outboxTask?.value
+            for (key, task) in mediaTasks where key.hasPrefix("end:") || key.hasPrefix("queue:") {
+                await task.value
+            }
             await load?.value; await older?.value
             await markReadTask?.value
             for task in sideTasks { await task.value }
-            if current == readID && markReadTask == nil && pendingMark == nil { break }
+            let hasActiveEndOrQueue = mediaTasks.keys.contains { $0.hasPrefix("end:") || $0.hasPrefix("queue:") }
+            if current == readID && markReadTask == nil && pendingMark == nil && !hasActiveEndOrQueue { break }
         }
     }
     private static func held(_ pending: PendingChatMutation) -> HeldMutation? {

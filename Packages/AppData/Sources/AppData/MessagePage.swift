@@ -19,6 +19,22 @@ public struct MessageCursor: Sendable, Equatable {
     let value: JSONValue
 }
 
+/// Read-receipt anchor for a non-displayed incoming peer row (`task` or `surface`) that counts
+/// toward Core's direct-message unread projection.
+public struct PeerReadMark: Sendable, Equatable {
+    public let id: String
+    public let order: MessageOrder
+    public init(id: String, order: MessageOrder) {
+        self.id = id
+        self.order = order
+    }
+    public static func advances(_ candidate: PeerReadMark, past current: PeerReadMark?) -> Bool {
+        guard let current else { return true }
+        if candidate.order != current.order { return candidate.order > current.order }
+        return candidate.id > current.id
+    }
+}
+
 /// One page of the read model, newest first.
 public struct MessageWindowPage: Sendable, Equatable {
     public let records: [MessageRecord]
@@ -26,7 +42,11 @@ public struct MessageWindowPage: Sendable, Equatable {
     public let nextBefore: MessageCursor?
     /// The journal head the page was read at; changes are followed from it.
     public let snapshotSequence: UInt64?
-    public init(records: [MessageRecord], nextBefore: MessageCursor? = nil, snapshotSequence: UInt64? = nil) { self.records = records; self.nextBefore = nextBefore; self.snapshotSequence = snapshotSequence }
+    /// Highest-order non-deleted incoming peer `task` / `surface` row on this page, if any.
+    public let hiddenPeerReadMark: PeerReadMark?
+    public init(records: [MessageRecord], nextBefore: MessageCursor? = nil, snapshotSequence: UInt64? = nil, hiddenPeerReadMark: PeerReadMark? = nil) {
+        self.records = records; self.nextBefore = nextBefore; self.snapshotSequence = snapshotSequence; self.hiddenPeerReadMark = hiddenPeerReadMark
+    }
 }
 
 /// One change batch of the read model: each changed row in its current state, oldest change first.
@@ -40,7 +60,11 @@ public struct MessageChangeBatch: Sendable, Equatable {
     public let changes: [Change]
     public let nextAfter: UInt64
     public let more: Bool
-    public init(changes: [Change], nextAfter: UInt64, more: Bool) { self.changes = changes; self.nextAfter = nextAfter; self.more = more }
+    /// Highest-order non-deleted incoming peer `task` / `surface` row in this batch, if any.
+    public let hiddenPeerReadMark: PeerReadMark?
+    public init(changes: [Change], nextAfter: UInt64, more: Bool, hiddenPeerReadMark: PeerReadMark? = nil) {
+        self.changes = changes; self.nextAfter = nextAfter; self.more = more; self.hiddenPeerReadMark = hiddenPeerReadMark
+    }
 }
 
 enum MessagePage {
@@ -55,13 +79,20 @@ enum MessagePage {
         let rows = try ProxyGateway.rows(body, "messages")
         guard rows.count <= 100 else { throw AppFailure.invalidData }
         let records = try fold(rows, conversation)
+        var newestHiddenPeerMark: PeerReadMark?
+        for row in rows {
+            if let id = row["id"]?.string, let mark = hiddenPeerReadMark(row, id: id),
+               PeerReadMark.advances(mark, past: newestHiddenPeerMark) {
+                newestHiddenPeerMark = mark
+            }
+        }
         let before: MessageCursor?
         switch body["next_before"] {
         case nil, .null?: before = nil
         case .object(let value)?: before = MessageCursor(value: .object(value))
         default: throw AppFailure.invalidData
         }
-        return MessageWindowPage(records: records, nextBefore: before, snapshotSequence: unsigned(body["snapshot_sequence"]))
+        return MessageWindowPage(records: records, nextBefore: before, snapshotSequence: unsigned(body["snapshot_sequence"]), hiddenPeerReadMark: newestHiddenPeerMark)
     }
 
     static func changes(body: JSONValue, conversation: String) throws -> MessageChangeBatch {
@@ -69,17 +100,45 @@ enum MessagePage {
         let rows = try ProxyGateway.rows(body, "changes")
         guard rows.count <= 100, let next = unsigned(body["next_after"]), let more = body["more"]?.bool else { throw AppFailure.invalidData }
         var changes: [MessageChangeBatch.Change] = []
+        var hiddenMarksByID: [String: PeerReadMark] = [:]
         var seen = Set<String>()
         for row in rows {
             guard row["conversation_id"] == .string(conversation), let id = row["id"]?.string, !id.isEmpty, id.utf8.count <= 256 else { throw AppFailure.invalidData }
+            let normalizedID = normalizeIdentifier(id)
             // A later change of the same row in one batch replaces the earlier one.
-            if !seen.insert(normalizeIdentifier(id)).inserted { changes.removeAll { change in
-                switch change { case .row(let record): normalizeIdentifier(record.id) == normalizeIdentifier(id); case .hidden(let hidden): normalizeIdentifier(hidden) == normalizeIdentifier(id) }
+            if !seen.insert(normalizedID).inserted { changes.removeAll { change in
+                switch change { case .row(let record): normalizeIdentifier(record.id) == normalizedID; case .hidden(let hidden): normalizeIdentifier(hidden) == normalizedID }
             } }
             traceChange(row, id: id)
-            if let record = try record(row, conversation, overlays: [:]) { changes.append(.row(record)) } else { changes.append(.hidden(id)) }
+            if let record = try record(row, conversation, overlays: [:]) {
+                hiddenMarksByID.removeValue(forKey: normalizedID)
+                changes.append(.row(record))
+            } else {
+                if let mark = hiddenPeerReadMark(row, id: id) {
+                    hiddenMarksByID[normalizedID] = mark
+                } else {
+                    hiddenMarksByID.removeValue(forKey: normalizedID)
+                }
+                changes.append(.hidden(id))
+            }
         }
-        return MessageChangeBatch(changes: changes, nextAfter: next, more: more)
+        var newestHiddenPeerMark: PeerReadMark?
+        for mark in hiddenMarksByID.values where PeerReadMark.advances(mark, past: newestHiddenPeerMark) {
+            newestHiddenPeerMark = mark
+        }
+        return MessageChangeBatch(changes: changes, nextAfter: next, more: more, hiddenPeerReadMark: newestHiddenPeerMark)
+    }
+
+    private static func hiddenPeerReadMark(_ row: JSONValue, id: String) -> PeerReadMark? {
+        let kindName = row["kind"]?.string ?? ""
+        guard kindName == "task" || kindName == "surface" else { return nil }
+        guard row["is_own"]?.bool == false else { return nil }
+        let state = row["state"]?.string
+        if state == "tombstone" || (row["erasure"] != nil && row["erasure"] != .null) { return nil }
+        guard let hlcMs = ProxyGateway.integer(row["hlc_ms"]), hlcMs > 0 else { return nil }
+        let deviceSequence = row["device_sequence"]?.string ?? unsigned(row["device_sequence"]).map { String($0) } ?? ""
+        let order = MessageOrder(milliseconds: hlcMs, logical: ProxyGateway.integer(row["hlc_logical"]) ?? 0, sequence: deviceSequence)
+        return PeerReadMark(id: id, order: order)
     }
 
     static func normalizeIdentifier(_ value: String) -> String { MessageIdentifier.normalized(value) }

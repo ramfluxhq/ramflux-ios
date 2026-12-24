@@ -167,6 +167,10 @@ import FeatureChat
     }
     private func openDirectConversation(for contact: ContactRecord, route: @escaping @Sendable (String) -> AppRoute) {
         guard !state.busy else { return }
+        if contact.isPendingOutgoingRequest {
+            state.failure = .typedRefusal("contact_request_pending")
+            return
+        }
         let current = epoch
         state.busy = true; state.failure = nil
         mutation = Task { [weak self, repository, account] in
