@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Preserve `ChatViewModel.settlingOutbox` holds across overlapping in-flight `refresh()` snapshots whose `previousOutbox` pre-dated `mirrorOutbox` settlement before the committed wire row arrives in `timelineState.messages` (`FeatureChat`, `FeatureChatTests`).
+
 - Extend `ChatOutbox.pendingStatusDelays` through `12s` and `25s` so multi-device refusal bursts deterministically transition tail sends to `.failed` without waiting for a reconnect sweep, parse `is_me`/`me` alongside `mine` on DM `message.read` reactions, and hold optimistic DM reaction toggles across immediate pre-commit timeline refreshes (`AppData`, `FeatureChat`, `AppDataTests`).
 
 - Fix pending outgoing contact actions, burst outbox failure convergence, `home_profile_stale` auto-probe recovery, `account.presence.note` authority proofs, trailing task/surface read marks, and MLS initial post revision parity (`RamfluxCore`, `AppData`, `FeatureContacts`, `FeatureChat`, `RamfluxCoreTests`, `AppDataTests`, `FeatureContactsTests`, `FeatureChatTests`):

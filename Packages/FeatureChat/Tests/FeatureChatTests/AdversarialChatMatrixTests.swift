@@ -766,4 +766,27 @@ private func makeRetiredApprovalCardTree() throws -> CardTree {
         #expect(records.first(where: { $0.id == "p-own" })?.isOwn == true)
         #expect(records.first(where: { $0.id == "p-peer" })?.isOwn == false)
     }
+
+    @Test func settlingOutboxSurvivesStaleInFlightRefreshSnapshotBeforeWireRowProjects() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("rf-chat-settle-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let repo = AdversarialChatRepo(outboxDir: dir)
+        let model = ChatViewModel(repository: repo, account: "acc", conversation: "dm:settle", isNetworkOffline: { false }, emit: { _ in })
+
+        let entry = OutboxEntry(operationID: "op-race", text: "Hold me across stale refresh", created: 1_800_002_000, createdMillis: 1_800_002_000_000, state: .sending)
+        model.registerLocalOutbox(entry)
+        model.finishLocalOutbox("op-race")
+        #expect(projectedTexts(model.state) == ["Hold me across stale refresh"])
+
+        // 1. `mirrorOutbox` settles `op-race -> wire-race` FIRST, moving `op-race` out of `rawOutbox` into `settlingOutbox`.
+        model.commitOutboxSnapshot([], settledWireIDs: ["op-race": "wire-race"], completedReadPass: false)
+        #expect(model.rawOutbox.isEmpty)
+        #expect(projectedTexts(model.state) == ["Hold me across stale refresh"])
+
+        // 2. An already-in-flight `refresh()` (same `readID`, snapshotted `previousOutbox` before settlement and
+        //    `changes()` before `wire-race` committed) finishes with `settledWireIDs: ["op-race": "wire-race"]`.
+        //    Because `wire-race` is NOT yet in `state.messages`, `settlingOutbox["op-race"]` MUST NOT be evicted!
+        model.commitOutboxSnapshot([], settledWireIDs: ["op-race": "wire-race"], completedReadPass: true)
+        #expect(projectedTexts(model.state) == ["Hold me across stale refresh"])
+    }
 }

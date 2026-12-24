@@ -680,11 +680,14 @@ import FeatureCards
         let presentMessageIDs = Set(timelineState.messages.map { MessageIdentifier.normalized($0.id) })
         for (opID, wireID) in settledWireIDs {
             let normalized = MessageIdentifier.normalized(wireID)
-            if let entry = previousByID[opID], let originMs = entry.createdMillis {
+            if let entry = previousByID[opID] ?? settlingOutbox[opID]?.entry, let originMs = entry.createdMillis {
                 recordSettledOrigin(normalizedWireID: normalized, originMillis: originMs)
             }
-            guard !presentMessageIDs.contains(normalized), let entry = previousByID[opID] else {
+            if presentMessageIDs.contains(normalized) {
                 settlingOutbox.removeValue(forKey: opID)
+                continue
+            }
+            guard let entry = previousByID[opID] ?? settlingOutbox[opID]?.entry else {
                 continue
             }
             var heldEntry = entry
