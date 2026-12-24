@@ -71,6 +71,7 @@ public enum MlsLinkCheck {
 public actor MlsGroupSession {
     nonisolated public let account: String
     let repository: any MlsGroupRepository
+    let attachmentStore: MediaStore
     let now: @Sendable () -> Date
     let makeID: @Sendable () -> String
     var admitted = true
@@ -119,8 +120,8 @@ public actor MlsGroupSession {
     static let recentGroups = 3
     static let refreshWindow: TimeInterval = 5
 
-    public init(account: String, repository: any MlsGroupRepository, now: @escaping @Sendable () -> Date = { Date() }, makeID: @escaping @Sendable () -> String = { UUID().uuidString }) {
-        self.account = account; self.repository = repository; self.now = now; self.makeID = makeID
+    public init(account: String, repository: any MlsGroupRepository, mediaRoot: URL? = nil, now: @escaping @Sendable () -> Date = { Date() }, makeID: @escaping @Sendable () -> String = { UUID().uuidString }) {
+        self.account = account; self.repository = repository; self.attachmentStore = MediaStore(base: mediaRoot); self.now = now; self.makeID = makeID
     }
 
     // MARK: Lifecycle and observation
@@ -534,7 +535,13 @@ public actor MlsGroupSession {
             }
         }
         changed()
-        guard timelines[group]?.loaded != true else { return }
+        if timelines[group]?.loaded == true {
+            if let last = timelines[group]?.last, let infoSeq = groups[group]?.lastLogSeq, infoSeq > last {
+                await fillGap(group)
+            }
+            await refresh(group)
+            return
+        }
         await loadNewest(group)
         _ = await refreshInfo(group)
         await refresh(group)
@@ -750,7 +757,9 @@ public actor MlsGroupSession {
         let result = await repository.deleteMessage(account: account, groupID: group, postID: postID)
         guard live(token), var next = timelines[group] else { return }
         switch result {
-        case .success(.deleted): next.deleting.remove(postID); next.tombstoned.insert(postID)
+        case .success(.deleted):
+            next.deleting.remove(postID); next.tombstoned.insert(postID)
+            attachmentStore.purge(account, message: postID)
         case .success: break   // queued or delayed: the row shows "Deleting…" until `post_deleted`
         case .failure(let error): next.deleting.remove(postID); next.actionError = error
         }
@@ -844,6 +853,7 @@ public actor MlsGroupSession {
             var id = postID
             if store.byPostID[id] == nil, let seq = postLogSeq, let post = store.posts[seq] { id = post.postID }
             store.deleting.remove(id); store.tombstoned.insert(id)
+            attachmentStore.purge(account, message: id)
             timelines[group] = store
         case .postEdited(let group, _, let postID, let text, let revision, let editedAt, _):
             guard var store = timelines[group], let seq = store.byPostID[postID], let current = store.posts[seq] else { break }

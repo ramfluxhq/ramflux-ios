@@ -244,6 +244,7 @@ public enum MlsGroupParsing {
             guard let id = text(row["attachment_id"], limit: 512) else { return nil }
             let width = int(row["width"]).flatMap { Int(exactly: $0) }
             let height = int(row["height"]).flatMap { Int(exactly: $0) }
+            let durationMs = int(row["duration_ms"] ?? row["durationMs"])
             let animated = row["animated"]?.bool
             let thumb = attachmentThumbnail(row["inline_thumbnail"] ?? row["inlineThumbnail"] ?? row["thumbnail"])
             return MlsAttachment(
@@ -255,6 +256,7 @@ public enum MlsGroupParsing {
                 expired: row["state"]?.string == "expired",
                 width: width,
                 height: height,
+                durationMs: durationMs,
                 animated: animated,
                 thumbnail: thumb
             )

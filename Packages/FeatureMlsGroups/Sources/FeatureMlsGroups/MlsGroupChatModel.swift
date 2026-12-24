@@ -165,9 +165,11 @@ import RFMedia
                 self?.send(.permissionResolved(.photoAdd, granted: granted))
             }
         case .shareMedia(let id):
-            guard case .ready(let url)? = state.media[id] else { return }
-            state.shareFile = url
+            shareAttachment(id)
         case .shareFinished:
+            if let share = state.shareFile, let dir = tempMediaDirectory, share.standardizedFileURL.deletingLastPathComponent() == dir.standardizedFileURL {
+                try? FileManager.default.removeItem(at: share)
+            }
             state.shareFile = nil
         case .openAlbum(let id):
             if state.messages.contains(where: { $0.id == id && $0.attachments.count > 1 }) { state.album = id }
@@ -255,6 +257,7 @@ import RFMedia
             await session.open(group)
             await session.openMembers(group)
             await self?.reload()
+            await session.markRead(group)
             for await _ in changes {
                 await self?.reload()
                 await session.markRead(group)
@@ -310,15 +313,25 @@ import RFMedia
             mls.actionError = candidateError
         }
         mls.mutationNotice = snapshot.mutationNotice
+        let records = mls.messageRecords()
+        var lookup: [(id: String, postID: String, index: Int)] = []
+        for message in records where message.kind != .deleted {
+            for item in message.attachments {
+                lookup.append((id: item.id, postID: item.messageID, index: item.index))
+            }
+        }
+        let cached = lookup.isEmpty ? [:] : await session.cachedAttachmentURLs(groupID, items: lookup)
+        guard appeared else { return }
         var next = state
         next.mls = mls
-        next.messages = mls.messageRecords()
+        next.messages = records
         next.loading = snapshot.phase == .loading
         next.olderAvailable = snapshot.olderAvailable; next.loadingOlder = snapshot.loadingOlder; next.detached = snapshot.detached
         if let named, !named.isEmpty { next.displayTitle = named }
+        let autoDownloadStickers = hydrateAttachmentStates(in: &next, cached: cached)
         if next != state { state = next }
+        for sticker in autoDownloadStickers { downloadAttachment(sticker) }
         syncGroupAvatar(info?.avatar)
-        syncAttachmentStates()
         syncCardStates()
     }
 
@@ -536,35 +549,84 @@ import RFMedia
         return nil
     }
 
-    private func syncAttachmentStates() {
+    private func hydrateAttachmentStates(in next: inout ChatState, cached: [String: URL]) -> [AttachmentRecord] {
         var present: [String: AttachmentRecord] = [:]
-        for message in state.messages where message.kind != .deleted {
+        for message in next.messages where message.kind != .deleted {
             for item in message.attachments { present[item.id] = item }
         }
-        for id in Array(state.media.keys) where present[id] == nil {
+        for id in Array(next.media.keys) where present[id] == nil {
             if pendingPreviewID == id { pendingPreviewID = nil }
-            state.media[id] = nil
+            next.media[id] = nil
             mediaTasks[id]?.cancel()
             mediaTasks[id] = nil
         }
         let nowDate = now()
-        for item in present.values where state.media[item.id] == nil {
+        var stickersToDownload: [AttachmentRecord] = []
+        for item in present.values {
+            if let cachedURL = cached[item.id] {
+                next.media[item.id] = .ready(cachedURL)
+                continue
+            }
+            if case .ready? = next.media[item.id] {
+                // Previously cached file was removed or evicted from disk: fall back honestly.
+                next.media[item.id] = item.isExpired(now: nowDate) ? .expired : .idle
+                if item.isStickerAttachment, !item.isExpired(now: nowDate) {
+                    stickersToDownload.append(item)
+                }
+                continue
+            }
+            guard next.media[item.id] == nil else { continue }
             if item.isExpired(now: nowDate) {
-                state.media[item.id] = .expired
+                next.media[item.id] = .expired
             } else if item.isStickerAttachment {
-                downloadAttachment(item)
+                next.media[item.id] = .idle
+                stickersToDownload.append(item)
             } else {
-                state.media[item.id] = .idle
+                next.media[item.id] = .idle
             }
         }
+        return stickersToDownload
+    }
+
+    private func shareAttachment(_ id: String) {
+        guard case .ready(let url)? = state.media[id], let item = attachmentRecord(id) else { return }
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            state.media[id] = item.isExpired(now: now()) ? .expired : .idle
+            return
+        }
+        if let dir = ensureTempDirectory() {
+            let resolvedExt = MediaPreviewFile.resolvedExtension(for: url, declaredMime: item.mime, declaredFileName: item.name)
+            let safeName = MediaPreviewFile.safeFileName(rawName: item.name, resolvedExtension: resolvedExt, fallbackStem: "attachment")
+            let target = dir.appendingPathComponent(UUID().uuidString + "-" + safeName)
+            do {
+                do {
+                    try FileManager.default.linkItem(at: url, to: target)
+                } catch {
+                    try FileManager.default.copyItem(at: url, to: target)
+                }
+                state.shareFile = target
+                return
+            } catch {}
+        }
+        state.shareFile = url
     }
 
     private func mediaTapped(_ id: String) {
         guard let item = attachmentRecord(id) else { return }
         switch state.media[id] {
         case .ready(let url)?:
-            pendingPreviewID = nil
-            openPreview(for: item, url: url)
+            if FileManager.default.fileExists(atPath: url.path) {
+                pendingPreviewID = nil
+                openPreview(for: item, url: url)
+            } else if item.isExpired(now: now()) {
+                pendingPreviewID = nil
+                state.media[id] = .expired
+            } else {
+                state.media[id] = .idle
+                state.revealed.insert(id)
+                pendingPreviewID = id
+                downloadAttachment(item)
+            }
         case .downloading?:
             pendingPreviewID = id
         case .idle?, .blockedByPolicy?, nil:
@@ -590,37 +652,33 @@ import RFMedia
 
     private func downloadAttachment(_ item: AttachmentRecord) {
         guard mediaTasks[item.id] == nil else { return }
-        guard let dir = ensureTempDirectory() else {
-            if pendingPreviewID == item.id { pendingPreviewID = nil }
-            state.media[item.id] = .failed(.localStorage, retryable: true)
-            return
-        }
         let current = mediaEpoch
         state.media[item.id] = .downloading
         mediaTasks[item.id] = Task { [weak self, session, groupID] in
-            let result = await session.downloadAttachment(groupID, postID: item.messageID, index: item.index)
+            let result = await session.downloadAttachmentToCache(
+                groupID,
+                postID: item.messageID,
+                index: item.index,
+                declaredMime: item.mime,
+                declaredFileName: item.name
+            )
             guard let self, self.mediaEpoch == current, !Task.isCancelled else { return }
             self.mediaTasks[item.id] = nil
             switch result {
             case .failure(let error):
                 if self.pendingPreviewID == item.id { self.pendingPreviewID = nil }
                 let retryable = error != .notMember && error != .groupDissolved && error != .banned
-                let failure: AppFailure = error == .offline ? .offline : .failed
+                let failure: AppFailure = switch error {
+                case .offline: .offline
+                case .generic("local_storage"): .localStorage
+                default: .failed
+                }
                 self.state.media[item.id] = .failed(failure, retryable: retryable)
-            case .success(let data):
-                let resolvedExt = MediaPreviewFile.resolvedExtension(forData: data, declaredMime: item.mime, declaredFileName: item.name)
-                let safeName = MediaPreviewFile.safeFileName(rawName: item.name, resolvedExtension: resolvedExt, fallbackStem: "attachment")
-                let target = dir.appendingPathComponent(UUID().uuidString + "-" + safeName)
-                do {
-                    try data.write(to: target, options: .atomic)
-                    self.state.media[item.id] = .ready(target)
-                    if self.pendingPreviewID == item.id {
-                        self.pendingPreviewID = nil
-                        self.openPreview(for: item, url: target)
-                    }
-                } catch {
-                    if self.pendingPreviewID == item.id { self.pendingPreviewID = nil }
-                    self.state.media[item.id] = .failed(.localStorage, retryable: true)
+            case .success(let target):
+                self.state.media[item.id] = .ready(target)
+                if self.pendingPreviewID == item.id {
+                    self.pendingPreviewID = nil
+                    self.openPreview(for: item, url: target)
                 }
             }
         }

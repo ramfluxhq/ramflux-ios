@@ -35,10 +35,10 @@ import RFDesign
     private var requestedOlderAt: Int?
     private var isScrolledAway = false
     private var scrollToBottomSerial = 0
-    private var isApplyingSnapshot = false
-    private var pendingScrollToBottom = false
+    private var autoScroll = TimelineAutoScrollState()
     private var lastViewportHeight: CGFloat?
     private var lastViewportWidth: CGFloat?
+    private var lastContentHeight: CGFloat?
     private var lastObservedOffsetY: CGFloat?
     private var adjustingLayout = false
     var presentationRevision: UInt64 { revision }
@@ -84,12 +84,45 @@ import RFDesign
     }
     public override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        let boundsReady = tableView.bounds.height > 0 && tableView.bounds.width > 0
+        if autoScroll.consumeDeferredInitialPin(boundsReady: boundsReady, hasItems: !previous.isEmpty, isUserInteracting: isUserInteracting), let source {
+            pinToBottom(using: source)
+            return
+        }
         reconcileViewportLayout(forcePinToBottom: false)
     }
+    private var isUserInteracting: Bool {
+        tableView.isDragging || tableView.isTracking || tableView.isDecelerating
+    }
+    /// Scrolls to the newest bottom row and runs up to 3 bounded layout passes so tall self-sizing
+    /// cells (media/video tiles, reply quotes) never leave the newest row clipped below the viewport.
+    private func pinToBottom(using source: UITableViewDiffableDataSource<Int, String>) {
+        guard tableView.bounds.height > 0, tableView.bounds.width > 0 else {
+            autoScroll.needsInitialBottomPin = true
+            return
+        }
+        guard let last = previous.last, let path = source.indexPath(for: last.id) else {
+            reconcileViewportLayout(forcePinToBottom: true)
+            return
+        }
+        for _ in 0..<3 {
+            let beforeHeight = tableView.contentSize.height
+            tableView.scrollToRow(at: path, at: .bottom, animated: false)
+            tableView.layoutIfNeeded()
+            reconcileViewportLayout(forcePinToBottom: true)
+            let lastRect = tableView.rectForRow(at: path)
+            let visibleBottom = tableView.contentOffset.y + tableView.bounds.height - tableView.adjustedContentInset.bottom
+            let heightSettled = abs(tableView.contentSize.height - beforeHeight) <= 0.5
+            if heightSettled && lastRect.maxY <= visibleBottom + 1.0 {
+                break
+            }
+        }
+    }
     /// Adjusts top inset (for short conversations) and vertical scroll offset whenever the
-    /// timeline's viewport height changes (keyboard open/close, expression tray, multiline composer,
-    /// reply bar, typing bar, or MLS banners) so the composer never covers a message row and
-    /// closing the keyboard never leaves a stale blank gap.
+    /// timeline's viewport height or self-sizing content height changes (keyboard open/close,
+    /// expression tray, multiline composer, reply bar, typing bar, MLS banners, or tall media/reply
+    /// cells) so the composer never covers a message row and closing the keyboard never leaves a
+    /// stale blank gap.
     private func reconcileViewportLayout(forcePinToBottom: Bool) {
         guard !adjustingLayout else { return }
         let boundsHeight = tableView.bounds.height
@@ -100,7 +133,7 @@ import RFDesign
 
         let widthChanged = lastViewportWidth.map { abs($0 - boundsWidth) > 0.5 } ?? false
         if widthChanged { heights.removeAll() }
-        let userInteracting = tableView.isDragging || tableView.isTracking
+        let userInteracting = isUserInteracting
         let current = TimelineViewportLayout.State(
             boundsHeight: boundsHeight,
             contentHeight: tableView.contentSize.height,
@@ -112,14 +145,17 @@ import RFDesign
         let result = TimelineViewportLayout.adjustForLayout(
             current: current,
             previousBoundsHeight: lastViewportHeight,
+            previousContentHeight: lastContentHeight,
             referenceOffsetY: lastObservedOffsetY,
             widthChanged: widthChanged,
             isUserInteracting: userInteracting,
-            forcePinToBottom: forcePinToBottom
+            forcePinToBottom: forcePinToBottom,
+            pinnedToBottom: autoScroll.followsBottom
         )
 
         lastViewportHeight = boundsHeight
         lastViewportWidth = boundsWidth
+        lastContentHeight = tableView.contentSize.height
 
         if abs(tableView.contentInset.top - result.topInset) > 0.5 {
             tableView.contentInset.top = result.topInset
@@ -141,15 +177,17 @@ import RFDesign
         guard previous != items || self.theme != theme || self.locale != locale || self.isGroup != isGroup, let source else { return }
         let presentationChanged = self.theme != theme || self.locale != locale || self.isGroup != isGroup
         self.theme = theme; self.locale = locale; self.isGroup = isGroup
-        let nearBottom = previous.isEmpty || pendingScrollToBottom || TimelineViewportLayout.isNearBottom(
+        let wasEmpty = previous.isEmpty
+        let currentlyNearBottom = TimelineViewportLayout.isNearBottom(
             boundsHeight: tableView.bounds.height,
             contentHeight: tableView.contentSize.height,
             topInset: tableView.contentInset.top,
             bottomInset: tableView.adjustedContentInset.bottom,
             contentOffsetY: tableView.contentOffset.y,
-            isEmpty: previous.isEmpty,
+            isEmpty: wasEmpty,
             threshold: 60
         )
+        let shouldPinFromStart = autoScroll.beginSnapshot(wasEmpty: wasEmpty, isEmpty: items.isEmpty, isNearBottom: currentlyNearBottom)
         let anchor = tableView.indexPathsForVisibleRows?.sorted().first { source.itemIdentifier(for: $0) != TimelineItem.history.id }
         let anchorID = anchor.flatMap { source.itemIdentifier(for: $0) }
         let anchorY = anchor.map { tableView.rectForRow(at: $0).minY - tableView.contentOffset.y }
@@ -164,24 +202,25 @@ import RFDesign
         EventDiagnostics.note("timeline update items=\(items.count) reconfigured=\(changed.count)")
         snapshot.reconfigureItems(changed)
         revision &+= 1; let current = revision
-        isApplyingSnapshot = true
         source.apply(snapshot, animatingDifferences: false) { [weak self] in
             guard let self, self.revision == current else { return }
-            self.isApplyingSnapshot = false
-            let shouldPin = nearBottom || self.pendingScrollToBottom
-            self.pendingScrollToBottom = false
+            let boundsReady = self.tableView.bounds.height > 0 && self.tableView.bounds.width > 0
+            let shouldPin = self.autoScroll.completeSnapshot(
+                shouldPinFromStart: shouldPinFromStart,
+                isUserInteracting: self.isUserInteracting,
+                boundsReady: boundsReady,
+                hasItems: !items.isEmpty
+            )
             self.tableView.layoutIfNeeded()
-            if shouldPin, let last = items.last, let path = source.indexPath(for: last.id) {
-                self.tableView.scrollToRow(at: path, at: .bottom, animated: false)
-                self.tableView.layoutIfNeeded()
-                self.reconcileViewportLayout(forcePinToBottom: true)
-            } else if let anchorID, let path = source.indexPath(for: anchorID), let anchorY {
+            if shouldPin {
+                self.pinToBottom(using: source)
+            } else if !self.autoScroll.needsInitialBottomPin, let anchorID, let path = source.indexPath(for: anchorID), let anchorY {
                 self.reconcileViewportLayout(forcePinToBottom: false)
                 self.tableView.contentOffset.y = self.tableView.rectForRow(at: path).minY - anchorY
                 self.lastObservedOffsetY = self.tableView.contentOffset.y
                 self.reportScrolledAway()
             } else {
-                self.reconcileViewportLayout(forcePinToBottom: shouldPin)
+                self.reconcileViewportLayout(forcePinToBottom: false)
             }
         }
     }
@@ -191,16 +230,14 @@ import RFDesign
         guard serial > scrolledSerial else { return }
         scrolledSerial = serial
         guard let source, let path = source.indexPath(for: id) else { return }
+        autoScroll.didJumpToSpecificRow()
         tableView.scrollToRow(at: path, at: .middle, animated: true)
     }
     /// Smoothly scrolls to the newest timeline row once per serial.
     func scrollToBottom(serial: Int) {
         guard serial > scrollToBottomSerial else { return }
         scrollToBottomSerial = serial
-        if isApplyingSnapshot {
-            pendingScrollToBottom = true
-            return
-        }
+        guard autoScroll.requestScrollToBottom(hasItems: !previous.isEmpty) else { return }
         guard let source, let last = previous.last, let path = source.indexPath(for: last.id) else { return }
         tableView.scrollToRow(at: path, at: .bottom, animated: true)
         if isScrolledAway {
@@ -219,6 +256,17 @@ import RFDesign
             isEmpty: previous.isEmpty
         )
     }
+    private var isNearBottomForPinning: Bool {
+        TimelineViewportLayout.isNearBottom(
+            boundsHeight: tableView.bounds.height,
+            contentHeight: tableView.contentSize.height,
+            topInset: tableView.contentInset.top,
+            bottomInset: tableView.adjustedContentInset.bottom,
+            contentOffsetY: tableView.contentOffset.y,
+            isEmpty: previous.isEmpty,
+            threshold: TimelineViewportLayout.bottomPinTolerance
+        )
+    }
     private func reportScrolledAway() {
         let away = !isNearBottom
         guard away != isScrolledAway else { return }
@@ -232,24 +280,32 @@ import RFDesign
     public override func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard scrollView.isDragging || scrollView.isDecelerating || scrollView.isTracking else { return }
         lastObservedOffsetY = scrollView.contentOffset.y
+        autoScroll.userScrolled(isNearBottom: isNearBottomForPinning)
         reportScrolledAway()
     }
     public override func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         if !decelerate {
             lastObservedOffsetY = scrollView.contentOffset.y
+            autoScroll.userScrolled(isNearBottom: isNearBottomForPinning)
             reconcileViewportLayout(forcePinToBottom: false)
         }
     }
     public override func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         lastObservedOffsetY = scrollView.contentOffset.y
+        autoScroll.userScrolled(isNearBottom: isNearBottomForPinning)
         reconcileViewportLayout(forcePinToBottom: false)
     }
     public override func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
         lastObservedOffsetY = scrollView.contentOffset.y
-        reportScrolledAway()
+        if autoScroll.followsBottom, let source {
+            pinToBottom(using: source)
+        } else {
+            reportScrolledAway()
+        }
     }
     public override func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
         lastObservedOffsetY = scrollView.contentOffset.y
+        autoScroll.userScrolled(isNearBottom: isNearBottomForPinning)
         reportScrolledAway()
     }
     /// A group timeline can be pulled to refresh (`group.refresh` through the session's coalescing).

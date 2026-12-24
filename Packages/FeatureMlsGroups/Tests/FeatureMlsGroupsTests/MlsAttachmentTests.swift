@@ -15,10 +15,15 @@ private final class StubMlsAttachmentRepository: MlsGroupRepository, @unchecked 
     private(set) var sentPrepares: [[String]] = []
     private(set) var sentCaptions: [String?] = []
     private(set) var sentReactions: [(postID: String, token: String, remove: Bool)] = []
+    private(set) var importCount = 0
     private var storedBlobs: [String: Data] = [:]
+    private var postBlobs: [String: Data] = [:]
 
-    init(groupID: String, name: String, state: MlsGroupState = .active) {
-        self.group = MlsGroupInfo(groupID: groupID, name: name, members: 2, myRole: .owner, lastLogSeq: 0, lastActivityAt: 1_000, state: state)
+    init(groupID: String, name: String, state: MlsGroupState = .active, posts: [MlsPost] = [], postBlobs: [String: Data] = [:]) {
+        self.group = MlsGroupInfo(groupID: groupID, name: name, members: 2, myRole: .owner, lastLogSeq: posts.compactMap(\.logSeq).max() ?? 0, lastActivityAt: 1_000, state: state)
+        self.posts = posts
+        self.nextSeq = (posts.compactMap(\.logSeq).max() ?? 0) + 1
+        self.postBlobs = postBlobs
     }
 
     func list(account: String, cursor: String?, limit: Int) async -> Result<MlsGroupPage, MlsGroupError> {
@@ -87,7 +92,9 @@ private final class StubMlsAttachmentRepository: MlsGroupRepository, @unchecked 
     func markRead(account: String, groupID: String, logSeq: Int64) async -> Result<MlsReadState, MlsGroupError> {
         .success(MlsReadState(readLogSeq: logSeq, unread: 0, unreadMentions: 0))
     }
-    func deleteMessage(account: String, groupID: String, postID: String) async -> Result<MlsDeleteOutcome, MlsGroupError> { .failure(.unavailable) }
+    func deleteMessage(account: String, groupID: String, postID: String) async -> Result<MlsDeleteOutcome, MlsGroupError> {
+        .success(.deleted(logSeq: nextSeq))
+    }
     func leave(account: String, groupID: String) async -> Result<MlsCommit, MlsGroupError> { .failure(.unavailable) }
     func requests(account: String, groupID: String, cursor: String?, limit: Int) async -> Result<MlsRequestsPage, MlsGroupError> {
         .success(MlsRequestsPage(rows: [], cursor: nil))
@@ -127,6 +134,8 @@ private final class StubMlsAttachmentRepository: MlsGroupRepository, @unchecked 
     }
     func importGroupAttachment(account: String, groupID: String, postID: String, index: Int) async -> Result<Data, MlsGroupError> {
         lock.withLock {
+            importCount += 1
+            if let blob = postBlobs["\(postID)#\(index)"] { return .success(blob) }
             guard let blob = storedBlobs["prep-\(index + 1)"] else { return .failure(.unavailable) }
             return .success(blob)
         }
@@ -144,8 +153,10 @@ struct MlsAttachmentTests {
     }
 
     @Test @MainActor func attachPickPrepareSendDownloadAndConcealFlow() async throws {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-att-test-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
         let repo = StubMlsAttachmentRepository(groupID: "grp-1", name: "Design")
-        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let session = MlsGroupSession(account: "acc-1", repository: repo, mediaRoot: mediaRoot)
         var requestedCamera = false
         let model = MlsGroupChatModel(
             session: session,
@@ -202,19 +213,136 @@ struct MlsAttachmentTests {
         #expect(preview.attachmentID == att.id)
         #expect(try Data(contentsOf: preview.file) == payload)
 
-        // 4. Conceal wipes transient media state and temporary files
+        // 4. Conceal wipes transient UI media state and temporary share copies while keeping persisted originals.
         let downloadedFile = preview.file
+        model.send(.shareMedia(att.id))
+        let shareCopy = try #require(model.state.shareFile)
+        #expect(FileManager.default.fileExists(atPath: shareCopy.path))
         model.send(.conceal)
         #expect(!model.state.attachSheet)
         #expect(model.state.mediaDraft == nil)
         #expect(model.state.media.isEmpty)
         #expect(model.state.preview == nil)
-        #expect(!FileManager.default.fileExists(atPath: downloadedFile.path))
+        #expect(model.state.shareFile == nil)
+        #expect(!FileManager.default.fileExists(atPath: shareCopy.path), "transient share copy must be removed on conceal")
+        #expect(FileManager.default.fileExists(atPath: downloadedFile.path), "persisted original must survive conceal for reopen hydration")
+    }
+
+    @Test @MainActor func downloadedMlsAttachmentHydratesOnReopenAndFallsBackWhenEvicted() async throws {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-reopen-cache-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
+
+        let pdfPayload = Data("%PDF-1.7\nreopen-cache-check\n%%EOF\n".utf8)
+        let att = MlsAttachment(
+            attachmentID: "att-253kb",
+            index: 0,
+            name: "clip-spec.pdf",
+            mime: "application/pdf",
+            size: Int64(pdfPayload.count),
+            expired: false
+        )
+        let incomingPost = MlsPost(
+            logSeq: 78,
+            postID: "post-78",
+            author: MlsAuthor(anchor: "peer-1", display: "QA-Peer", aiFlag: false, isMe: false),
+            appendedAt: 1_767_225_660_000,
+            kind: .attachment,
+            body: .media(caption: nil),
+            state: .sent,
+            attachments: [att]
+        )
+        let repo = StubMlsAttachmentRepository(
+            groupID: "grp-r4",
+            name: "QA-Group-R4",
+            posts: [incomingPost],
+            postBlobs: ["post-78#0": pdfPayload]
+        )
+
+        // 1. First open: not cached yet -> honestly starts in .idle ("Tap to download").
+        let session1 = MlsGroupSession(account: "acc-r4", repository: repo, mediaRoot: mediaRoot)
+        let model1 = MlsGroupChatModel(session: session1, groupID: "grp-r4", title: "QA-Group-R4", openInfo: {})
+        model1.send(.appeared)
+        await waitUntil { model1.state.media["att-253kb"] == .idle }
+        #expect(repo.importCount == 0)
+
+        // Tap downloads once and persists into MediaStore.
+        model1.send(.mediaTapped("att-253kb"))
+        await waitUntil { model1.state.preview?.attachmentID == "att-253kb" }
+        guard case .ready(let cachedURL)? = model1.state.media["att-253kb"] else {
+            Issue.record("Expected downloaded MLS attachment to enter .ready state")
+            return
+        }
+        #expect(repo.importCount == 1)
+        #expect(cachedURL.pathExtension == "pdf")
+        #expect(try Data(contentsOf: cachedURL) == pdfPayload)
+        model1.send(.disappeared)
+        #expect(model1.state.media.isEmpty)
+        #expect(FileManager.default.fileExists(atPath: cachedURL.path))
+
+        // 2. Positive control 1: reopening with a fresh MlsGroupChatModel on the same session immediately
+        // hydrates .ready(cachedURL) with zero re-download and never reverts to "Tap to download".
+        let model2 = MlsGroupChatModel(session: session1, groupID: "grp-r4", title: "QA-Group-R4", openInfo: {})
+        model2.send(.appeared)
+        await waitUntil { !model2.state.loading && model2.state.media["att-253kb"] != nil }
+        #expect(model2.state.media["att-253kb"] == .ready(cachedURL))
+        #expect(repo.importCount == 1, "Reopening a group must hydrate from disk cache without re-downloading")
+        model2.send(.mediaTapped("att-253kb"))
+        #expect(model2.state.preview?.attachmentID == "att-253kb")
+        #expect(model2.state.preview?.file == cachedURL)
+        model2.send(.disappeared)
+
+        // 3. Positive control 2: fresh MlsGroupSession (simulating full app relaunch) against the same
+        // persistent mediaRoot still hydrates .ready(cachedURL) immediately.
+        let session2 = MlsGroupSession(account: "acc-r4", repository: repo, mediaRoot: mediaRoot)
+        let model3 = MlsGroupChatModel(session: session2, groupID: "grp-r4", title: "QA-Group-R4", openInfo: {})
+        model3.send(.appeared)
+        await waitUntil { !model3.state.loading && model3.state.media["att-253kb"] != nil }
+        #expect(model3.state.media["att-253kb"] == .ready(cachedURL))
+        #expect(repo.importCount == 1)
+        model3.send(.disappeared)
+
+        // 4. Negative control 1: if the cached file is evicted/removed from disk, reopening MUST fall back
+        // honestly to .idle ("Tap to download") rather than reporting a stale .ready URL.
+        try FileManager.default.removeItem(at: cachedURL)
+        #expect(!FileManager.default.fileExists(atPath: cachedURL.path))
+
+        let model4 = MlsGroupChatModel(session: session2, groupID: "grp-r4", title: "QA-Group-R4", openInfo: {})
+        model4.send(.appeared)
+        await waitUntil { !model4.state.loading && model4.state.media["att-253kb"] != nil }
+        #expect(model4.state.media["att-253kb"] == .idle, "Evicted cache file must fall back honestly to .idle")
+
+        // Tapping after eviction downloads again cleanly.
+        model4.send(.mediaTapped("att-253kb"))
+        await waitUntil { model4.state.preview?.attachmentID == "att-253kb" }
+        #expect(repo.importCount == 2)
+        guard case .ready(let rehydratedURL)? = model4.state.media["att-253kb"] else {
+            Issue.record("Expected re-downloaded attachment to reach .ready")
+            return
+        }
+        model4.send(.closePreview)
+
+        // 5. Negative control 2: if file is evicted while screen stays open, tapping re-downloads instead
+        // of opening a dead preview URL.
+        try FileManager.default.removeItem(at: rehydratedURL)
+        model4.send(.mediaTapped("att-253kb"))
+        await waitUntil { model4.state.preview?.attachmentID == "att-253kb" }
+        #expect(repo.importCount == 3)
+        #expect(FileManager.default.fileExists(atPath: rehydratedURL.path))
+        model4.send(.disappeared)
+
+        // 6. Negative control 3: deleting the post purges its cached original; locking/clearing the session
+        // refuses cache reads fail-closed.
+        await session2.deletePost("grp-r4", postID: "post-78")
+        #expect(!FileManager.default.fileExists(atPath: rehydratedURL.path))
+        await session2.clear()
+        #expect(await session2.cachedAttachmentURL("grp-r4", postID: "post-78", index: 0) == nil)
     }
 
     @Test @MainActor func readOnlyGroupBlocksAttachSheet() async {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-ro-test-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
         let repo = StubMlsAttachmentRepository(groupID: "grp-ro", name: "Archived", state: .dissolved)
-        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let session = MlsGroupSession(account: "acc-1", repository: repo, mediaRoot: mediaRoot)
         let model = MlsGroupChatModel(session: session, groupID: "grp-ro", title: "Archived", openInfo: {})
         model.send(.appeared)
         defer { model.send(.disappeared) }
@@ -225,8 +353,10 @@ struct MlsAttachmentTests {
     }
 
     @Test @MainActor func stickerSendAndQuickReactionWorkInMlsGroup() async throws {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-sticker-test-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
         let repo = StubMlsAttachmentRepository(groupID: "grp-sticker", name: "Stickers")
-        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let session = MlsGroupSession(account: "acc-1", repository: repo, mediaRoot: mediaRoot)
         let model = MlsGroupChatModel(session: session, groupID: "grp-sticker", title: "Stickers", openInfo: {})
         model.send(.appeared)
         defer { model.send(.disappeared) }
@@ -259,8 +389,10 @@ struct MlsAttachmentTests {
     }
 
     @Test @MainActor func mlsPdfPreviewOpensAsFileAndOnlyClosePreviewDismissesIt() async throws {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-pdf-test-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
         let repo = StubMlsAttachmentRepository(groupID: "grp-pdf", name: "Docs")
-        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let session = MlsGroupSession(account: "acc-1", repository: repo, mediaRoot: mediaRoot)
         let model = MlsGroupChatModel(session: session, groupID: "grp-pdf", title: "Docs", openInfo: {})
         model.send(.appeared)
         defer { model.send(.disappeared) }

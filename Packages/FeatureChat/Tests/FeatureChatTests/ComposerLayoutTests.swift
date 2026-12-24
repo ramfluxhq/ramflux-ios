@@ -325,6 +325,150 @@ struct ComposerLayoutTests {
         #expect(shortChat)
     }
 
+    // MARK: - MLS / Chat Initial & Reopen Bottom Pinning (Positive + Negative Controls)
+
+    @Test func initialZeroBoundsAndTallSelfSizingContentKeepNewestBottomPostVisible() {
+        // Simulates reopening an MLS group with cached rows when frame 0 runs before UIKit assigns
+        // non-zero bounds, followed by tall media/video/reply cells expanding contentSize.height.
+        var autoScroll = TimelineAutoScrollState()
+
+        // Frame 0: snapshot applies while tableView.bounds is still zero.
+        let pinStart = autoScroll.beginSnapshot(wasEmpty: true, isEmpty: false, isNearBottom: true)
+        #expect(pinStart)
+        let pinNow = autoScroll.completeSnapshot(
+            shouldPinFromStart: pinStart,
+            isUserInteracting: false,
+            boundsReady: false,
+            hasItems: true
+        )
+        #expect(!pinNow, "Cannot pin before non-zero bounds exist")
+        #expect(autoScroll.needsInitialBottomPin, "Initial bottom pin must stay armed until bounds are ready")
+        #expect(autoScroll.followsBottom)
+
+        // First real viewDidLayoutSubviews with non-zero bounds triggers deferred bottom pin AND
+        // adjustForLayout pins directly to maxContentOffsetY instead of leaving offset at 0.
+        let deferredPin = autoScroll.consumeDeferredInitialPin(boundsReady: true, hasItems: true, isUserInteracting: false)
+        #expect(deferredPin)
+        #expect(!autoScroll.needsInitialBottomPin)
+
+        let boundsHeight: CGFloat = 700
+        let firstLayout = TimelineViewportLayout.adjustForLayout(
+            current: .init(
+                boundsHeight: boundsHeight,
+                contentHeight: 1_600,
+                topInset: 0,
+                bottomInset: bottomInset,
+                contentOffsetY: 0,
+                isEmpty: false
+            ),
+            previousBoundsHeight: nil,
+            previousContentHeight: nil,
+            referenceOffsetY: nil,
+            widthChanged: false,
+            isUserInteracting: false,
+            pinnedToBottom: autoScroll.followsBottom
+        )
+        #expect(firstLayout.shouldUpdateOffset)
+        #expect(firstLayout.contentOffsetY == 908) // 1600 + 8 - 700
+
+        // Tall media/video tile and reply bubbles self-size asynchronously (+320 pt) with unchanged boundsHeight.
+        // Because the user has not scrolled away (followsBottom == true), layout follows the new bottom so seq=79 is never clipped.
+        let selfSized = TimelineViewportLayout.adjustForLayout(
+            current: .init(
+                boundsHeight: boundsHeight,
+                contentHeight: 1_920,
+                topInset: 0,
+                bottomInset: bottomInset,
+                contentOffsetY: firstLayout.contentOffsetY,
+                isEmpty: false
+            ),
+            previousBoundsHeight: boundsHeight,
+            previousContentHeight: 1_600,
+            referenceOffsetY: firstLayout.contentOffsetY,
+            widthChanged: false,
+            isUserInteracting: false,
+            pinnedToBottom: autoScroll.followsBottom
+        )
+        #expect(selfSized.shouldUpdateOffset)
+        #expect(selfSized.contentOffsetY == 1_228) // 1920 + 8 - 700
+        #expect(selfSized.contentOffsetY + boundsHeight == 1_920 + bottomInset)
+    }
+
+    @Test func overlappingSnapshotsDuringMlsReopenStillPinNewestArrivalToBottom() {
+        // Reproduces reopening a cached MLS group where update #1 (cached seq=78) starts before
+        // update #2 (fresh seq=79 from refresh/history) supersedes it while contentOffsetY is still 0.
+        var autoScroll = TimelineAutoScrollState()
+
+        let pin1 = autoScroll.beginSnapshot(wasEmpty: true, isEmpty: false, isNearBottom: true)
+        #expect(pin1)
+        // Update #2 arrives before snapshot #1 completes: previous is non-empty and offset is still at top (isNearBottom == false).
+        let pin2 = autoScroll.beginSnapshot(wasEmpty: false, isEmpty: false, isNearBottom: false)
+        #expect(pin2, "Overlapping reopen snapshot must keep pinning while user has not scrolled away")
+
+        let shouldPin = autoScroll.completeSnapshot(
+            shouldPinFromStart: pin2,
+            isUserInteracting: false,
+            boundsReady: true,
+            hasItems: true
+        )
+        #expect(shouldPin, "Superseded reopen must scroll cleanly to the newest message seq=79")
+    }
+
+    @Test func manualUserScrollUpPreservesPositionAcrossSelfSizingAndNewMessages() {
+        // Negative control: once the user manually scrolls up, neither self-sizing content growth nor
+        // incoming messages may yank them back to the bottom; scrolling back or tapping jump re-pins.
+        var autoScroll = TimelineAutoScrollState()
+        let initialPin = autoScroll.beginSnapshot(wasEmpty: true, isEmpty: false, isNearBottom: true)
+        let completedInitial = autoScroll.completeSnapshot(shouldPinFromStart: initialPin, isUserInteracting: false, boundsReady: true, hasItems: true)
+        #expect(completedInitial)
+
+        // User scrolls up away from the bottom.
+        autoScroll.userScrolled(isNearBottom: false)
+        #expect(!autoScroll.followsBottom)
+        #expect(!autoScroll.needsInitialBottomPin)
+
+        // Tall media cell self-sizes while scrolled up: must NOT jump to bottom.
+        let whileScrolledUp = TimelineViewportLayout.adjustForLayout(
+            current: .init(
+                boundsHeight: 700,
+                contentHeight: 2_100,
+                topInset: 0,
+                bottomInset: bottomInset,
+                contentOffsetY: 320,
+                isEmpty: false
+            ),
+            previousBoundsHeight: 700,
+            previousContentHeight: 1_800,
+            referenceOffsetY: 320,
+            widthChanged: false,
+            isUserInteracting: false,
+            pinnedToBottom: autoScroll.followsBottom
+        )
+        #expect(!whileScrolledUp.shouldUpdateOffset)
+        #expect(whileScrolledUp.contentOffsetY == 320)
+
+        // New post seq=80 arrives while user is scrolled up: snapshot must NOT pin to bottom.
+        let pinOnArrival = autoScroll.beginSnapshot(wasEmpty: false, isEmpty: false, isNearBottom: false)
+        #expect(!pinOnArrival)
+        let completedArrival = autoScroll.completeSnapshot(shouldPinFromStart: pinOnArrival, isUserInteracting: false, boundsReady: true, hasItems: true)
+        #expect(!completedArrival)
+
+        // Active user drag/deceleration must never be overridden even if followsBottom were true.
+        autoScroll.userScrolled(isNearBottom: true)
+        let pinWhileDragging = autoScroll.beginSnapshot(wasEmpty: false, isEmpty: false, isNearBottom: true)
+        let completedWhileDragging = autoScroll.completeSnapshot(shouldPinFromStart: pinWhileDragging, isUserInteracting: true, boundsReady: true, hasItems: true)
+        #expect(!completedWhileDragging)
+
+        // Jumping to an undecryptable placeholder row unpins from bottom.
+        autoScroll.didJumpToSpecificRow()
+        #expect(!autoScroll.followsBottom)
+
+        // Explicit scroll-to-bottom tap re-enables bottom pinning.
+        let scrollNow = autoScroll.requestScrollToBottom(hasItems: true)
+        #expect(scrollNow)
+        #expect(autoScroll.followsBottom)
+    }
+
     // MARK: - ComposerInputModeState (Keyboard <-> Expression Tray Coordination)
 
     @Test func switchingFromKeyboardToExpressionTrayWaitsForKeyboardHide() {

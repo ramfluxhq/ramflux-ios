@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sylvode LLC
 import Foundation
+import RFMedia
 
 // The admin owner of the MLS group session (MLS-GUI M3, common 3.1 to 3.7). It lives inside the account-scoped
 // `MlsGroupSession`, so no view owns an outcome and `clear()` empties it with the rest (A9). Every admin write is one
@@ -584,12 +585,83 @@ extension MlsGroupSession {
             operationID: opID
         )
         guard live(token) else { return .failure(.unavailable) }
-        if case .success = result {
+        if case .success(let receipt) = result {
+            if !receipt.postID.isEmpty, shouldCacheUploadedReceipt(receipt.state) {
+                for (index, item) in items.prefix(16).enumerated() {
+                    let ext = MediaPreviewFile.resolvedExtension(forData: item.data, declaredMime: item.mime, declaredFileName: item.fileName)
+                    _ = try? attachmentStore.saveOriginal(item.data, account: account, conversation: group, message: receipt.postID, index: index, safeExtension: ext)
+                }
+            }
             scheduleInfo(group)
             await loadNewest(group)
             changed()
         }
         return result
+    }
+    private func shouldCacheUploadedReceipt(_ state: MlsSendState) -> Bool {
+        switch state {
+        case .failed, .rateLimited: false
+        default: true
+        }
+    }
+    /// Returns the persistent cached file URL for an already-downloaded MLS group attachment, or nil
+    /// if the file has never been downloaded, was evicted/deleted from disk, or the session is locked.
+    public func cachedAttachmentURL(_ group: String, postID: String, index: Int) -> URL? {
+        guard admitted else { return nil }
+        return attachmentStore.existing(account, conversation: group, message: postID, index: index)
+    }
+    /// Batch-resolves persistent cached file URLs for a group's visible attachments in one actor hop.
+    public func cachedAttachmentURLs(_ group: String, items: [(id: String, postID: String, index: Int)]) -> [String: URL] {
+        guard admitted else { return [:] }
+        var resolved: [String: URL] = [:]
+        resolved.reserveCapacity(items.count)
+        for item in items {
+            if let url = attachmentStore.existing(account, conversation: group, message: item.postID, index: item.index) {
+                resolved[item.id] = url
+            }
+        }
+        return resolved
+    }
+    /// Downloads a group attachment via `attachment.import.begin {group_id, post_id, index}` and persists
+    /// the decrypted original under the account's protected `MediaStore` so reopening the group hydrates
+    /// `.ready(url)` directly without re-downloading.
+    public func downloadAttachmentToCache(
+        _ group: String,
+        postID: String,
+        index: Int,
+        declaredMime: String? = nil,
+        declaredFileName: String? = nil
+    ) async -> Result<URL, MlsGroupError> {
+        guard admitted else { return .failure(.unavailable) }
+        if let existing = attachmentStore.existing(account, conversation: group, message: postID, index: index) {
+            return .success(existing)
+        }
+        let token = epoch
+        let result = await repository.importGroupAttachment(account: account, groupID: group, postID: postID, index: index)
+        guard !Task.isCancelled, live(token) else { return .failure(.unavailable) }
+        switch result {
+        case .failure(let error):
+            return .failure(error)
+        case .success(let data):
+            let resolvedExt = MediaPreviewFile.resolvedExtension(
+                forData: data,
+                declaredMime: declaredMime,
+                declaredFileName: declaredFileName
+            )
+            do {
+                let url = try attachmentStore.saveOriginal(
+                    data,
+                    account: account,
+                    conversation: group,
+                    message: postID,
+                    index: index,
+                    safeExtension: resolvedExt
+                )
+                return .success(url)
+            } catch {
+                return .failure(.generic("local_storage"))
+            }
+        }
     }
     /// Downloads a group attachment via `attachment.import.begin {group_id, post_id, index}`.
     public func downloadAttachment(_ group: String, postID: String, index: Int) async -> Result<Data, MlsGroupError> {

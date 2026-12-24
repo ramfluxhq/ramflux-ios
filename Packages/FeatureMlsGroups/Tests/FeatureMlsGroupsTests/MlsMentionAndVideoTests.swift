@@ -196,6 +196,8 @@ struct MlsMentionAndVideoTests {
     }
 
     @Test func mlsInboundAndOutboundVideoTapDownloadsWithExtensionAndAutoOpens() async throws {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-video-test-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
         let mp4Bytes = try await makeRealMP4Bytes()
         let inboundAtt = MlsAttachment(
             attachmentID: "att-in-video",
@@ -243,7 +245,7 @@ struct MlsMentionAndVideoTests {
                 "post-out#0": mp4Bytes,
             ]
         )
-        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let session = MlsGroupSession(account: "acc-1", repository: repo, mediaRoot: mediaRoot)
         let model = MlsGroupChatModel(session: session, groupID: "grp-video", title: "Media", openInfo: {})
         model.send(.appeared)
         defer { model.send(.disappeared) }
@@ -271,6 +273,8 @@ struct MlsMentionAndVideoTests {
     }
 
     @Test func cancellingMlsVideoDownloadPreventsAutoOpen() async throws {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-cancel-test-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
         let mp4Bytes = try await makeRealMP4Bytes()
         let att = MlsAttachment(
             attachmentID: "att-slow",
@@ -297,7 +301,7 @@ struct MlsMentionAndVideoTests {
             blobs: ["post-slow#0": mp4Bytes],
             downloadDelayMs: 120
         )
-        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let session = MlsGroupSession(account: "acc-1", repository: repo, mediaRoot: mediaRoot)
         let model = MlsGroupChatModel(session: session, groupID: "grp-cancel", title: "Cancel", openInfo: {})
         model.send(.appeared)
         defer { model.send(.disappeared) }
@@ -312,6 +316,8 @@ struct MlsMentionAndVideoTests {
     }
 
     @Test func mlsDownloadAppendsSafeExtensionForPDFAndBlocksExecutableFilenames() async throws {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-docs-test-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
         let pdfBytes = Data("%PDF-1.4\n%%EOF\n".utf8)
         let rawBytes = Data([0x01, 0x02, 0x03, 0x04])
         let pdfAtt = MlsAttachment(
@@ -339,7 +345,7 @@ struct MlsMentionAndVideoTests {
             posts: [pdfPost, evilPost],
             blobs: ["post-pdf#0": pdfBytes, "post-evil#0": rawBytes]
         )
-        let session = MlsGroupSession(account: "acc-1", repository: repo)
+        let session = MlsGroupSession(account: "acc-1", repository: repo, mediaRoot: mediaRoot)
         let model = MlsGroupChatModel(session: session, groupID: "grp-docs", title: "Docs", openInfo: {})
         model.send(.appeared)
         defer { model.send(.disappeared) }

@@ -3,6 +3,7 @@
 import Foundation
 import CryptoKit
 import RamfluxCore
+import RFMedia
 
 /// The private media store: decrypted originals and the send outbox, per account, under
 /// Application Support (not Caches: after the relay window the local copy is the only copy),
@@ -29,12 +30,72 @@ struct MediaStore: Sendable {
     func share(_ account: String) -> URL { accountRoot(account).appendingPathComponent("share", isDirectory: true) }
     func conversation(_ account: String, _ conversation: String) -> URL { originals(account).appendingPathComponent(Self.hash(conversation), isDirectory: true) }
     func file(_ account: String, conversation: String, message: String, index: Int) -> URL {
-        self.conversation(account, conversation).appendingPathComponent(Self.hash(MessagePage.normalizeIdentifier(message)) + "-" + String(index))
+        file(account, conversation: conversation, message: message, index: index, safeExtension: nil)
+    }
+    func file(_ account: String, conversation: String, message: String, index: Int, safeExtension: String?) -> URL {
+        let baseName = Self.hash(MessagePage.normalizeIdentifier(message)) + "-" + String(index)
+        let validatedExt = safeExtension.flatMap { MediaPreviewFile.isSafeExtension($0) ? $0 : nil }
+        let fileName = validatedExt.map { baseName + "." + $0 } ?? baseName
+        return self.conversation(account, conversation).appendingPathComponent(fileName)
     }
     func file(_ account: String, _ attachment: AttachmentRecord) -> URL { file(account, conversation: attachment.conversationID, message: attachment.messageID, index: attachment.index) }
     func existing(_ account: String, _ attachment: AttachmentRecord) -> URL? {
-        let url = file(account, attachment)
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+        existing(account, conversation: attachment.conversationID, message: attachment.messageID, index: attachment.index)
+    }
+    /// Looks up a previously cached original by exact extensionless path or allowlisted extension variant
+    /// (`<hash>-<index>` or `<hash>-<index>.<safeExt>`), returning nil when missing, evicted, or non-regular.
+    func existing(_ account: String, conversation: String, message: String, index: Int) -> URL? {
+        let directory = self.conversation(account, conversation)
+        let prefix = Self.hash(MessagePage.normalizeIdentifier(message)) + "-" + String(index)
+        let plain = directory.appendingPathComponent(prefix)
+        if Self.isRegularFile(plain) { return plain }
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: directory.path) else { return nil }
+        let dotted = prefix + "."
+        for name in names.sorted() where name.hasPrefix(dotted) {
+            let ext = String(name.dropFirst(dotted.count))
+            guard !ext.contains("."), MediaPreviewFile.isSafeExtension(ext) else { continue }
+            let candidate = directory.appendingPathComponent(name)
+            if Self.isRegularFile(candidate) { return candidate }
+        }
+        return nil
+    }
+    /// Atomically persists a decrypted attachment original under the account's protected media store,
+    /// replacing any prior variant for `(conversation, message, index)` without ever using raw sender names.
+    func saveOriginal(_ data: Data, account: String, conversation: String, message: String, index: Int, safeExtension: String?) throws -> URL {
+        let directory = self.conversation(account, conversation)
+        try prepare(directory)
+        let temporary = directory.appendingPathComponent(UUID().uuidString + ".part")
+        guard FileManager.default.createFile(atPath: temporary.path, contents: nil, attributes: Self.attributes) else {
+            throw AppFailure.localStorage
+        }
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        do {
+            let handle = try FileHandle(forWritingTo: temporary)
+            do {
+                try handle.write(contentsOf: data)
+                try handle.synchronize()
+                try handle.close()
+            } catch {
+                try? handle.close()
+                throw error
+            }
+            let prefix = Self.hash(MessagePage.normalizeIdentifier(message)) + "-" + String(index)
+            let dotted = prefix + "."
+            if let names = try? FileManager.default.contentsOfDirectory(atPath: directory.path) {
+                for name in names where name == prefix || (name.hasPrefix(dotted) && !name.hasSuffix(".part")) {
+                    try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
+                }
+            }
+            let target = file(account, conversation: conversation, message: message, index: index, safeExtension: safeExtension)
+            try FileManager.default.moveItem(at: temporary, to: target)
+            return target
+        } catch {
+            throw error
+        }
+    }
+    private static func isRegularFile(_ url: URL) -> Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && !isDirectory.boolValue
     }
     func prepare(_ directory: URL) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: Self.attributes)

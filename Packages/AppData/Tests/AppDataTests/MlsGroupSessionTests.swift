@@ -21,6 +21,7 @@ private final class FakeMls: MlsGroupRepository, @unchecked Sendable {
         var reactResults: [Result<MlsReactOutcome, MlsGroupError>] = []
         var markReadResults: [Result<MlsReadState, MlsGroupError>] = []
         var markReadSeqs: [Int64] = []
+        var refreshResults: [Result<[MlsRefreshRow], MlsGroupError>] = []
         var listGroups: [MlsGroupInfo] = []
         var infoByGroup: [String: MlsGroupInfo] = [:]
     }
@@ -60,7 +61,10 @@ private final class FakeMls: MlsGroupRepository, @unchecked Sendable {
         if afterLogSeq != nil { try? await Task.sleep(for: .milliseconds(50)) }
         return state.withLock { $0.historyPages.isEmpty ? .success(MlsHistoryPage(posts: [], floorLogSeq: 1, lastLogSeq: 0, more: false)) : .success($0.historyPages.removeFirst()) }
     }
-    func refresh(account: String, groupID: String?) async -> Result<[MlsRefreshRow], MlsGroupError> { note("refresh"); return .success([]) }
+    func refresh(account: String, groupID: String?) async -> Result<[MlsRefreshRow], MlsGroupError> {
+        note("refresh")
+        return state.withLock { $0.refreshResults.isEmpty ? .success([]) : $0.refreshResults.removeFirst() }
+    }
     func markRead(account: String, groupID: String, logSeq: Int64) async -> Result<MlsReadState, MlsGroupError> {
         note("markRead")
         return state.withLock { s in
@@ -489,5 +493,36 @@ struct MlsGroupSessionAuditTests {
         dump(invite, to: &out); dump(MlsCreated(groupID: "g", invite: invite), to: &out); var snapshot = MlsInviteSnapshot(); snapshot.invites = [invite]; dump(snapshot, to: &out)
         print(String(describing: Mirror(reflecting: invite).children.map { "\($0.value)" }), to: &out)
         #expect(!out.contains("SECRETLINK") && out.contains("<redacted>"))
+    }
+    @Test func reopeningRecentGroupRefreshesAndFillsNewTailPostsWhileReadOnlySkipsRefresh() async {
+        let fake = FakeMls()
+        let nowSec = Mutex<TimeInterval>(1_767_225_600)
+        fake.state.withLock {
+            $0.historyPages = [
+                page([text(77), text(78)]),
+                page([text(79)]),
+            ]
+            $0.refreshResults = [
+                .success([]),
+                .success([MlsRefreshRow(groupID: "g", lastLogSeq: 79, newPosts: 1)]),
+            ]
+        }
+        let s = MlsGroupSession(account: "a", repository: fake, now: { Date(timeIntervalSince1970: nowSec.withLock { $0 }) })
+        await s.open("g")
+        #expect(postRows(await s.timelineSnapshot("g")).map(\.post.logSeq) == [77, 78])
+        await s.close("g")
+
+        // Advance past the 5s refresh throttle and reopen the cached recent group: must pull seq=79.
+        nowSec.withLock { $0 += 10 }
+        await s.open("g")
+        #expect(postRows(await s.timelineSnapshot("g")).map(\.post.logSeq) == [77, 78, 79])
+
+        // Negative control: once read-only, reopening must not issue group.refresh.
+        let refreshesBeforeReadOnly = fake.count("refresh")
+        await s.handle(.membership(groupID: "g", seq: 80, at: 80, post: MlsPost(logSeq: 80, postID: "m80", author: nil, kind: .membership, body: .membership(changes: [MlsMembershipChange(change: .removed, actor: author("me"), isMe: true)], by: author("a1")))))
+        await s.close("g")
+        nowSec.withLock { $0 += 10 }
+        await s.open("g")
+        #expect(fake.count("refresh") == refreshesBeforeReadOnly)
     }
 }

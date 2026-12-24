@@ -76,15 +76,20 @@ struct TimelineViewportLayout: Equatable, Sendable {
     /// - When the viewport height grows (keyboard dismissing, tray closing, composer shrinking),
     ///   pulls `contentOffsetY` back symmetrically and clamps to `[minY, maxY]` so short
     ///   conversations never retain a stale empty gap above the composer.
-    /// - While the user is actively dragging/tracking (e.g. interactive keyboard dismissal),
-    ///   never fights their gesture by rewriting `contentOffsetY`.
+    /// - When `pinnedToBottom` is true and self-sizing cells expand `contentHeight` (or the
+    ///   timeline receives its first non-zero bounds after mount), keeps the newest bottom row
+    ///   cleanly visible above the composer without fighting the user once they scroll up.
+    /// - While the user is actively dragging/tracking/decelerating (e.g. interactive keyboard
+    ///   dismissal or scrolling up), never fights their gesture by rewriting `contentOffsetY`.
     static func adjustForLayout(
         current: State,
         previousBoundsHeight: CGFloat?,
+        previousContentHeight: CGFloat? = nil,
         referenceOffsetY: CGFloat? = nil,
         widthChanged: Bool,
         isUserInteracting: Bool,
-        forcePinToBottom: Bool = false
+        forcePinToBottom: Bool = false,
+        pinnedToBottom: Bool = false
     ) -> Result {
         let newTopInset = topInset(
             boundsHeight: current.boundsHeight,
@@ -112,11 +117,13 @@ struct TimelineViewportLayout: Equatable, Sendable {
         }
 
         guard let previousBoundsHeight, previousBoundsHeight > 0 else {
-            let clamped = min(max(current.contentOffsetY, newMinY), newMaxY)
+            let targetY = (pinnedToBottom && !current.isEmpty)
+                ? newMaxY
+                : min(max(current.contentOffsetY, newMinY), newMaxY)
             return Result(
                 topInset: newTopInset,
-                contentOffsetY: clamped,
-                shouldUpdateOffset: abs(clamped - current.contentOffsetY) > 0.5
+                contentOffsetY: targetY,
+                shouldUpdateOffset: abs(targetY - current.contentOffsetY) > 0.5
             )
         }
 
@@ -124,18 +131,20 @@ struct TimelineViewportLayout: Equatable, Sendable {
         let prevMinY = minContentOffsetY(topInset: current.topInset)
         let prevMaxY = maxContentOffsetY(
             boundsHeight: previousBoundsHeight,
-            contentHeight: current.contentHeight,
+            contentHeight: previousContentHeight ?? current.contentHeight,
             topInset: current.topInset,
             bottomInset: current.bottomInset
         )
-        let wasPinnedToBottom = current.isEmpty
+        let wasPinnedToBottom = pinnedToBottom
+            || current.isEmpty
             || prevMaxY <= prevMinY + 0.5
             || effectiveOffsetY >= prevMaxY - bottomPinTolerance
 
         let deltaHeight = previousBoundsHeight - current.boundsHeight
         let heightChanged = abs(deltaHeight) > 0.5
+        let contentHeightChanged = previousContentHeight.map { abs($0 - current.contentHeight) > 0.5 } ?? false
 
-        if heightChanged || widthChanged {
+        if heightChanged || widthChanged || (contentHeightChanged && pinnedToBottom && !current.isEmpty) {
             let targetY: CGFloat
             if wasPinnedToBottom {
                 targetY = newMaxY
@@ -158,6 +167,96 @@ struct TimelineViewportLayout: Equatable, Sendable {
             contentOffsetY: clamped,
             shouldUpdateOffset: abs(clamped - current.contentOffsetY) > 0.5
         )
+    }
+}
+
+/// Pure bottom-pinning state machine shared by `TimelineController` and headless SwiftPM tests.
+///
+/// Keeps initial/reopened conversations anchored to the newest bottom row across zero-bounds first
+/// frames, overlapping snapshot updates, async history arrivals, and tall self-sizing cells, while
+/// yielding immediately as soon as the user scrolls away from the bottom.
+struct TimelineAutoScrollState: Equatable, Sendable {
+    var followsBottom = true
+    var needsInitialBottomPin = true
+    var pendingScrollToBottom = false
+    var isApplyingSnapshot = false
+
+    /// Records the start of a diffable snapshot update and returns whether its completion should
+    /// pin to the bottom if the user does not scroll away while it applies.
+    mutating func beginSnapshot(wasEmpty: Bool, isEmpty: Bool, isNearBottom: Bool) -> Bool {
+        if isEmpty {
+            followsBottom = true
+            needsInitialBottomPin = true
+            pendingScrollToBottom = false
+            isApplyingSnapshot = true
+            return true
+        }
+        let shouldPin = wasEmpty || pendingScrollToBottom || followsBottom || needsInitialBottomPin || isNearBottom
+        if shouldPin {
+            followsBottom = true
+        }
+        isApplyingSnapshot = true
+        return shouldPin
+    }
+
+    /// Resolves whether a finished latest-revision snapshot should pin to the bottom now, defer
+    /// pinning until the first non-zero bounds layout, or preserve the visible anchor row.
+    mutating func completeSnapshot(shouldPinFromStart: Bool, isUserInteracting: Bool, boundsReady: Bool, hasItems: Bool) -> Bool {
+        isApplyingSnapshot = false
+        let explicitRequest = pendingScrollToBottom
+        pendingScrollToBottom = false
+        guard hasItems else {
+            needsInitialBottomPin = true
+            return false
+        }
+        if isUserInteracting && !explicitRequest {
+            return false
+        }
+        let shouldPin = explicitRequest || followsBottom || needsInitialBottomPin || shouldPinFromStart
+        guard shouldPin else { return false }
+        if !boundsReady {
+            needsInitialBottomPin = true
+            return false
+        }
+        needsInitialBottomPin = false
+        return true
+    }
+
+    /// True when `viewDidLayoutSubviews` should run the deferred initial bottom pin once non-zero
+    /// bounds are available.
+    mutating func consumeDeferredInitialPin(boundsReady: Bool, hasItems: Bool, isUserInteracting: Bool) -> Bool {
+        guard needsInitialBottomPin, boundsReady, hasItems, !isApplyingSnapshot, !isUserInteracting, followsBottom else {
+            return false
+        }
+        needsInitialBottomPin = false
+        return true
+    }
+
+    /// Updates bottom-following strictly from genuine user scroll interaction.
+    mutating func userScrolled(isNearBottom: Bool) {
+        followsBottom = isNearBottom
+        if !isNearBottom {
+            needsInitialBottomPin = false
+        }
+    }
+
+    /// Explicit user tap on scroll-to-bottom or sending a message. Returns true if the controller
+    /// should scroll immediately, or false if deferred until the active/next snapshot lands.
+    mutating func requestScrollToBottom(hasItems: Bool) -> Bool {
+        followsBottom = true
+        if isApplyingSnapshot || !hasItems {
+            pendingScrollToBottom = true
+            return false
+        }
+        needsInitialBottomPin = false
+        return true
+    }
+
+    /// Explicit jump to a specific older row (e.g. undecryptable placeholder).
+    mutating func didJumpToSpecificRow() {
+        followsBottom = false
+        needsInitialBottomPin = false
+        pendingScrollToBottom = false
     }
 }
 

@@ -420,11 +420,12 @@ public struct MlsAttachment: Equatable, Sendable, Identifiable {
     public let expired: Bool
     public let width: Int?
     public let height: Int?
+    public let durationMs: Int64?
     public let animated: Bool?
     public let thumbnail: AttachmentThumbnail?
-    public init(attachmentID: String, index: Int, name: String, mime: String, size: Int64, expired: Bool = false, width: Int? = nil, height: Int? = nil, animated: Bool? = nil, thumbnail: AttachmentThumbnail? = nil) {
+    public init(attachmentID: String, index: Int, name: String, mime: String, size: Int64, expired: Bool = false, width: Int? = nil, height: Int? = nil, durationMs: Int64? = nil, animated: Bool? = nil, thumbnail: AttachmentThumbnail? = nil) {
         self.attachmentID = attachmentID; self.index = index; self.name = name; self.mime = mime; self.size = size; self.expired = expired
-        self.width = width; self.height = height; self.animated = animated; self.thumbnail = thumbnail
+        self.width = width; self.height = height; self.durationMs = durationMs; self.animated = animated; self.thumbnail = thumbnail
     }
 }
 

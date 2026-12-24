@@ -12,6 +12,8 @@ public struct KitBubble: View {
     var edited: String?
     var sender: String?
     var agentTag: String?
+    var aiMarker: Bool
+    var aiMarkerTag: String?
     var pending: Bool
     var read: Bool
     var sentOnly: Bool
@@ -38,6 +40,8 @@ public struct KitBubble: View {
         edited: String? = nil,
         sender: String? = nil,
         agentTag: String? = nil,
+        aiMarker: Bool = false,
+        aiMarkerTag: String? = nil,
         pending: Bool = false,
         read: Bool = false,
         sentOnly: Bool = false,
@@ -58,6 +62,8 @@ public struct KitBubble: View {
         self.edited = edited
         self.sender = sender
         self.agentTag = agentTag
+        self.aiMarker = aiMarker
+        self.aiMarkerTag = aiMarkerTag
         self.pending = pending
         self.read = read
         self.sentOnly = sentOnly
@@ -93,10 +99,14 @@ public struct KitBubble: View {
 
     private func content(own: Bool, ink: Color, meta: Color) -> some View {
         VStack(alignment: .leading, spacing: KitMetrics.bubbleGap) {
-            if kind == .incoming && (!(sender ?? "").isEmpty || !(agentTag ?? "").isEmpty) {
-                HStack(spacing: KitMetrics.headerGap) {
+            if kind == .incoming && (!(sender ?? "").isEmpty || !(agentTag ?? "").isEmpty || aiMarker) {
+                HStack(alignment: .center, spacing: KitMetrics.headerGap) {
                     if let sender, !sender.isEmpty {
                         KitLabel(RFUntrustedText(sender, kind: .identity).text, size: theme.size_secondary, weight: .semibold, color: theme.text, line: KitMetrics.lineSecondary)
+                    }
+                    if aiMarker {
+                        KitAIMarker(tag: aiMarkerTag)
+                            .fixedSize()
                     }
                     if let agentTag, !agentTag.isEmpty {
                         KitLabel(agentTag, size: theme.size_mobile_caption, weight: .semibold, color: theme.secondary, line: KitMetrics.lineTitle, role: .latin)

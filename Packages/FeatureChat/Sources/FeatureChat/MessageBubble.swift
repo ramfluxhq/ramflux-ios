@@ -33,6 +33,32 @@ public struct MessageBubble: View {
     public let onAction: (ChatAction) -> Void
     public init(message: MessageRecord, isGroup: Bool = false, onAction: @escaping (ChatAction) -> Void = { _ in }) { self.init(message: message, isGroup: isGroup, media: .none, onAction: onAction) }
     init(message: MessageRecord, isGroup: Bool, media: MessageMedia, onAction: @escaping (ChatAction) -> Void) { self.isGroup = isGroup; self.message = message; self.media = media; self.onAction = onAction }
+    /// Where the verified `[AI]` marker sits for a message bubble so it always appears inline beside
+    /// the author header below any reply quote bar and never floats as an orphan pill above a quote.
+    enum AgentBadgePlacement: Equatable, Sendable {
+        case none
+        case inlineInTextBubble
+        case inlineInCard
+        case inlineInJoinCard
+        case aboveMedia
+    }
+
+    static func agentBadgePlacement(message: MessageRecord, isGroup: Bool, media: MessageMedia) -> AgentBadgePlacement {
+        guard media.authorIsAgent, message.isOwn != true, message.kind != .callHistory else { return .none }
+        if media.card != nil && message.kind != .deleted {
+            return .inlineInCard
+        }
+        let sticker = isStickerMessage(message, media: media)
+        let showsBubble = showsTextBubble(message, isSticker: sticker)
+        if showsBubble {
+            if groupJoinLink(for: message, isGroup: isGroup) != nil {
+                return .inlineInJoinCard
+            }
+            return .inlineInTextBubble
+        }
+        return .aboveMedia
+    }
+
     public var body: some View {
         if message.kind == .callHistory {
             HStack(spacing: theme.gap / 2) {
@@ -45,19 +71,29 @@ public struct MessageBubble: View {
             .accessibilityIdentifier("message-call-history")
         } else {
             let placement = BubblePlacement(isOwn: own, text: text, uiDirection: layoutDirection)
+            let badgePlacement = Self.agentBadgePlacement(message: message, isGroup: isGroup, media: media)
+            let showsExternalSender = isGroup && !own && !message.sender.isEmpty && (isSticker || badgePlacement == .aboveMedia)
             VStack(alignment: placement.alignment, spacing: theme.gap / 2) {
-                if media.authorIsAgent { KitAIMarker(tag: message.id + "-ai") }
                 quote
+                if showsExternalSender || badgePlacement == .aboveMedia {
+                    HStack(alignment: .center, spacing: KitMetrics.bubbleGap) {
+                        if showsExternalSender {
+                            Text(RFUntrustedText(message.sender, kind: .identity).text)
+                                .rfFont(.caption, weight: .semibold)
+                                .foregroundStyle(theme.secondary)
+                                .lineLimit(1)
+                        }
+                        if badgePlacement == .aboveMedia {
+                            KitAIMarker(tag: message.id + "-ai")
+                                .fixedSize()
+                        }
+                    }
+                    .padding(.horizontal, theme.gap / 2)
+                }
                 if message.kind != .deleted, !message.attachments.isEmpty {
                     // Photos and videos first with the caption below (media design 4.1); file cards
                     // follow the text, as on MOB-B02. Stickers render chromeless and transparent.
                     if isSticker {
-                        if isGroup && !own && !message.sender.isEmpty {
-                            Text(RFUntrustedText(message.sender, kind: .identity).text)
-                                .rfFont(.caption, weight: .semibold)
-                                .foregroundStyle(theme.secondary)
-                                .padding(.horizontal, theme.gap / 2)
-                        }
                         StickerAttachmentView(
                             attachment: message.attachments[0],
                             state: media.states[message.attachments[0].id] ?? .idle,
@@ -94,7 +130,13 @@ public struct MessageBubble: View {
                 if showsTextBubble && (media.card == nil || message.kind == .deleted) {
                     if let joinLink = groupJoinLink {
                         VStack(alignment: .leading, spacing: theme.gap / 2) {
-                            Text(FeatureChatStrings.text("chat.groupInvite.title", locale: locale)).rfFont(.body, weight: .semibold)
+                            HStack(alignment: .center, spacing: KitMetrics.headerGap) {
+                                Text(FeatureChatStrings.text("chat.groupInvite.title", locale: locale)).rfFont(.body, weight: .semibold)
+                                if badgePlacement == .inlineInJoinCard {
+                                    KitAIMarker(tag: message.id + "-ai")
+                                        .fixedSize()
+                                }
+                            }
                             Text(FeatureChatStrings.text("chat.groupInvite.body", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
                             KitButton(FeatureChatStrings.text("chat.groupInvite.join", locale: locale), action: { onAction(.openGroupJoinLink(joinLink)) }, kind: .secondary, size: .compact, tag: "dm-group-join-" + message.id)
                         }
@@ -104,6 +146,7 @@ public struct MessageBubble: View {
                         .accessibilityIdentifier("dm-group-join-card")
                     } else {
                         KitBubble(text, kind: own ? .own : .incoming, time: clock, edited: message.edited ? FeatureChatStrings.text("chat.edited", locale: locale) : nil, sender: isGroup && !own ? message.sender : nil,
+                                  aiMarker: badgePlacement == .inlineInTextBubble, aiMarkerTag: badgePlacement == .inlineInTextBubble ? message.id + "-ai" : nil,
                                   read: message.delivery == .read, sentOnly: own && (message.delivery ?? .sent) == .sent && message.kind != .deleted, deleted: message.kind == .deleted, tag: message.id)
                     }
                 }
@@ -147,23 +190,26 @@ public struct MessageBubble: View {
     }
     private var actionable: Bool { message.kind != .deleted && message.kind != .callHistory }
     /// A DM text message carrying a `ramflux://group/join?l=...` link renders as a Join card without exposing the raw link.
-    private var groupJoinLink: String? {
+    private static func groupJoinLink(for message: MessageRecord, isGroup: Bool) -> String? {
         guard !isGroup, message.kind != .deleted, case .text(let raw) = message.kind else { return nil }
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.hasPrefix("ramflux://group/join?l="), let url = URL(string: trimmed), case .groupJoin(let link)? = AppRoute.parse(url) else { return nil }
         return link
     }
-    private var isSticker: Bool {
+    private var groupJoinLink: String? { Self.groupJoinLink(for: message, isGroup: isGroup) }
+    private static func isStickerMessage(_ message: MessageRecord, media: MessageMedia) -> Bool {
         guard message.attachments.count == 1 else { return false }
         let transferState = media.states[message.attachments[0].id] ?? .idle
         return StickerMessageGuard.rendersAsSticker(message, transferState: transferState)
     }
+    private var isSticker: Bool { Self.isStickerMessage(message, media: media) }
     /// A message whose only content is attachments shows no empty text bubble.
-    private var showsTextBubble: Bool {
+    private static func showsTextBubble(_ message: MessageRecord, isSticker: Bool) -> Bool {
         if isSticker { return false }
         if case .text(let body) = message.kind, body.isEmpty, !message.attachments.isEmpty { return false }
         return true
     }
+    private var showsTextBubble: Bool { Self.showsTextBubble(message, isSticker: isSticker) }
     @ViewBuilder private var quote: some View {
         if let preview = message.replyPreview {
             HStack(spacing: theme.gap / 2) {
