@@ -27,4 +27,20 @@ struct LocalizationTests {
         #expect(en.contains("Privacy Policy"))
         #expect(en.contains("Community Safety"))
     }
+
+    @Test func onboardingLegalLinksResolveToCanonicalRoutesAcrossAllBetaLocales() {
+        let keys = ["onboarding.terms.link", "onboarding.privacy.link"]
+        let locales = ["en", "es", "ja", "ko", "zh-CN", "zh-Hant"]
+        for identifier in locales {
+            let locale = Locale(identifier: identifier)
+            for key in keys {
+                let text = FeatureOnboardingStrings.text(key, locale: locale)
+                #expect(!text.isEmpty && text != key, "\(identifier): \(key)")
+            }
+        }
+        #expect(OnboardingScreen.termsOfUseURL.absoluteString == "https://ramflux.org/terms")
+        #expect(OnboardingScreen.privacyPolicyURL.absoluteString == "https://ramflux.org/privacy")
+        #expect(!OnboardingScreen.termsOfUseURL.path.hasSuffix(".html"))
+        #expect(!OnboardingScreen.privacyPolicyURL.path.hasSuffix(".html"))
+    }
 }

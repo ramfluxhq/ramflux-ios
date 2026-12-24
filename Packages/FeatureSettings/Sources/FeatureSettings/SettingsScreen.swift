@@ -131,9 +131,9 @@ public struct SettingsScreen: View {
     }
     private static var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-" }
     private static var appBuild: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-" }
-    static let privacyPolicyURL = URL(string: "https://ramflux.org/privacy.html")!
-    static let termsOfUseURL = URL(string: "https://ramflux.org/terms.html")!
-    static let supportURL = URL(string: "https://ramflux.org/support.html")!
+    static let privacyPolicyURL = URL(string: "https://ramflux.org/privacy")!
+    static let termsOfUseURL = URL(string: "https://ramflux.org/terms")!
+    static let supportURL = URL(string: "https://ramflux.org/support")!
     private var modal: SettingsModal? {
         if let device = state.pendingRevoke { return .revoke(device) }
         if state.codePrompt { return .appLockCode }

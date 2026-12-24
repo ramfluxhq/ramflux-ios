@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Prepare release `0.2.8` (build `10`) metadata and canonical compliance URLs (`project.yml`, `FeatureOnboarding`, `FeatureSettings`):
+  - Bumped `MARKETING_VERSION` to `0.2.8` and `CURRENT_PROJECT_VERSION` to `10` across `Ramflux` and `RamfluxNotificationService` in `project.yml` (pinned to Core `446ad29482513c46ad97516a83184a55f5d52639`).
+  - Updated onboarding and `Settings -> About` legal and support links (`OnboardingScreen`, `SettingsScreen`) to canonical routes `https://ramflux.org/privacy`, `https://ramflux.org/terms`, and `https://ramflux.org/support`.
+
 - Bump core SDK pin to 446ad2948251 (cas-pin/446ad2948251) and sync card trust fixtures.
 
 - Fix iOS agent badge placement on message bubbles, persistent MLS attachment cache hydration on reopen, and MLS timeline initial/reopen scroll-to-bottom convergence (`RFDesign`, `AppData`, `FeatureChat`, `FeatureMlsGroups`, `AppDataTests`, `FeatureChatTests`, `FeatureMlsGroupsTests`):

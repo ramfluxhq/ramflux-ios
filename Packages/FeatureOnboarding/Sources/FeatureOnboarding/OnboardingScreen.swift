@@ -247,26 +247,25 @@ public struct OnboardingScreen: View {
         }
     }
 
+    static let termsOfUseURL = URL(string: "https://ramflux.org/terms")!
+    static let privacyPolicyURL = URL(string: "https://ramflux.org/privacy")!
+
     private var legalLinksRow: some View {
         HStack(spacing: theme.gap) {
-            if let termsURL = URL(string: "https://ramflux.org/terms.html") {
-                Link(destination: termsURL) {
-                    Text(copy("onboarding.terms.link"))
-                        .rfFont(.caption, weight: .medium)
-                        .foregroundStyle(theme.primary)
-                        .underline()
-                }
-                .accessibilityIdentifier("onboarding-terms-link")
+            Link(destination: Self.termsOfUseURL) {
+                Text(copy("onboarding.terms.link"))
+                    .rfFont(.caption, weight: .medium)
+                    .foregroundStyle(theme.primary)
+                    .underline()
             }
-            if let privacyURL = URL(string: "https://ramflux.org/privacy.html") {
-                Link(destination: privacyURL) {
-                    Text(copy("onboarding.privacy.link"))
-                        .rfFont(.caption, weight: .medium)
-                        .foregroundStyle(theme.primary)
-                        .underline()
-                }
-                .accessibilityIdentifier("onboarding-privacy-link")
+            .accessibilityIdentifier("onboarding-terms-link")
+            Link(destination: Self.privacyPolicyURL) {
+                Text(copy("onboarding.privacy.link"))
+                    .rfFont(.caption, weight: .medium)
+                    .foregroundStyle(theme.primary)
+                    .underline()
             }
+            .accessibilityIdentifier("onboarding-privacy-link")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

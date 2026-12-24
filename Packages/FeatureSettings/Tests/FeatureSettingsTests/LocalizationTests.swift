@@ -53,8 +53,11 @@ struct LocalizationTests {
                 #expect(!text.isEmpty && text != key, "\(identifier): \(key)")
             }
         }
-        #expect(SettingsScreen.privacyPolicyURL.absoluteString == "https://ramflux.org/privacy.html")
-        #expect(SettingsScreen.termsOfUseURL.absoluteString == "https://ramflux.org/terms.html")
-        #expect(SettingsScreen.supportURL.absoluteString == "https://ramflux.org/support.html")
+        #expect(SettingsScreen.privacyPolicyURL.absoluteString == "https://ramflux.org/privacy")
+        #expect(SettingsScreen.termsOfUseURL.absoluteString == "https://ramflux.org/terms")
+        #expect(SettingsScreen.supportURL.absoluteString == "https://ramflux.org/support")
+        #expect(!SettingsScreen.privacyPolicyURL.path.hasSuffix(".html"))
+        #expect(!SettingsScreen.termsOfUseURL.path.hasSuffix(".html"))
+        #expect(!SettingsScreen.supportURL.path.hasSuffix(".html"))
     }
 }
