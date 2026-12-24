@@ -275,7 +275,13 @@ actor ChatOutbox {
     private var retryTasks: [String: Task<Void, Never>] = [:]
     private var retryDelays: [Duration] = [.seconds(2), .seconds(5), .seconds(10)]
     private var pendingStatusTasks: [String: Task<Void, Never>] = [:]
-    private var pendingStatusDelays: [Duration] = [.milliseconds(750), .seconds(2), .seconds(5)]
+    private var pendingStatusDelays: [Duration] = [
+        .milliseconds(750),
+        .seconds(2),
+        .seconds(5),
+        .seconds(12),
+        .seconds(25),
+    ]
     /// Text sends retried after Core had previously assigned a `client_message_id` and completed the
     /// operation as `failed`: if Core replays that stored `failed` receipt on the old `operationID`,
     /// the outbox mints a fresh `operationID` in place once so the retry actually submits a new send.
@@ -1223,6 +1229,9 @@ actor ChatOutbox {
 
     /// Overrides pending status reconciliation delays for deterministic unit tests.
     func setPendingStatusDelays(_ delays: [Duration]) { pendingStatusDelays = delays }
+
+    /// Exposes the configured pending status reconciliation schedule for test assertions.
+    var configuredPendingStatusDelays: [Duration] { pendingStatusDelays }
 
     /// Waits for a send to end, or until the user pauses it while it uploads.
     private func settle(_ key: String, _ running: Task<RepositoryResult<SendOutcome>, Never>) async -> Settled {

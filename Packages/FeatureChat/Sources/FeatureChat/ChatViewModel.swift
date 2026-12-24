@@ -88,6 +88,17 @@ import FeatureCards
     @ObservationIgnored var galleryCursor: MessageCursor?
     @ObservationIgnored var sideTasks: [Task<Void, Never>] = []
     @ObservationIgnored var epoch: UInt64 = 0
+    /// Short optimistic reaction hold per `(normalizedMessageID + NUL + token)` so an immediate
+    /// pre-commit `message.read` after `conversation.react` does not wipe an optimistic toggle.
+    struct PendingDmReaction {
+        let messageID: String
+        let token: String
+        let remove: Bool
+        let baselineCount: Int
+        let baselineMine: Bool
+        let expiresAt: ContinuousClock.Instant
+    }
+    @ObservationIgnored private var pendingDmReactions: [String: PendingDmReaction] = [:]
     @ObservationIgnored private var readID: UInt64 = 0
     @ObservationIgnored private var watchID: UInt64 = 0
     @ObservationIgnored private var pendingRefresh = false
@@ -504,6 +515,21 @@ import FeatureCards
             } else if case .edit(_, let previous) = timelineState.composer {
                 composerDraft.text = previous; timelineState.composer = nil
             }
+        case .reaction(_, let messageID, let token, let remove):
+            let norm = MessageIdentifier.normalized(messageID)
+            let existing = timelineState.messages
+                .first { MessageIdentifier.normalized($0.id) == norm }?
+                .reactions
+                .first { $0.token == token }
+            pendingDmReactions["\(norm)\u{0}\(token)"] = PendingDmReaction(
+                messageID: norm,
+                token: token,
+                remove: remove,
+                baselineCount: existing?.count ?? 0,
+                baselineMine: existing?.mine ?? false,
+                expiresAt: ContinuousClock.now + .seconds(15)
+            )
+            timelineState.messages = applyPendingDmReactions(to: timelineState.messages)
         default: break
         }
         timelineState.held = nil
@@ -783,6 +809,73 @@ import FeatureCards
         }
     }
 
+    private func applyPendingDmReactions(to records: [MessageRecord]) -> [MessageRecord] {
+        guard !pendingDmReactions.isEmpty else { return records }
+        let nowInstant = ContinuousClock.now
+        pendingDmReactions = pendingDmReactions.filter { $0.value.expiresAt > nowInstant }
+        guard !pendingDmReactions.isEmpty else { return records }
+        return records.map { record in
+            let norm = MessageIdentifier.normalized(record.id)
+            let matching = pendingDmReactions.filter { $0.value.messageID == norm }
+            guard !matching.isEmpty else { return record }
+            var merged = record.reactions
+            for (key, pending) in matching {
+                if pending.remove {
+                    if let idx = merged.firstIndex(where: { $0.token == pending.token }) {
+                        let current = merged[idx]
+                        let caughtUp = !current.mine && (!pending.baselineMine || current.count < pending.baselineCount)
+                        if caughtUp {
+                            pendingDmReactions.removeValue(forKey: key)
+                        } else {
+                            let nextCount = (current.mine || current.count >= pending.baselineCount)
+                                ? max(0, current.count - 1)
+                                : current.count
+                            if nextCount == 0 {
+                                merged.remove(at: idx)
+                            } else {
+                                merged[idx] = MessageReaction(token: current.token, count: nextCount, mine: false)
+                            }
+                        }
+                    } else {
+                        pendingDmReactions.removeValue(forKey: key)
+                    }
+                } else if let idx = merged.firstIndex(where: { $0.token == pending.token }) {
+                    let current = merged[idx]
+                    if current.mine {
+                        pendingDmReactions.removeValue(forKey: key)
+                    } else {
+                        let nextCount = pending.baselineMine
+                            ? current.count
+                            : max(current.count, pending.baselineCount + 1)
+                        merged[idx] = MessageReaction(token: current.token, count: nextCount, mine: true)
+                    }
+                } else {
+                    merged.append(MessageReaction(token: pending.token, count: max(1, pending.baselineCount + 1), mine: true))
+                }
+            }
+            guard merged != record.reactions else { return record }
+            return MessageRecord(
+                id: record.id,
+                sender: record.sender,
+                kind: record.kind,
+                isOwn: record.isOwn,
+                timestamp: record.timestamp,
+                delivery: record.delivery,
+                receipts: record.receipts,
+                attachments: record.attachments,
+                edited: record.edited,
+                replyTo: record.replyTo,
+                replyPreview: record.replyPreview,
+                reactions: merged,
+                authorAnchor: record.authorAnchor,
+                order: record.order,
+                journalSequence: record.journalSequence,
+                revision: record.revision,
+                callSummary: record.callSummary
+            )
+        }
+    }
+
     private static func matchesDeliveredRecord(entry: OutboxEntry, record: MessageRecord) -> Bool {
         if entry.media.isEmpty {
             guard record.attachments.isEmpty, case .text(let body) = record.kind else { return false }
@@ -825,7 +918,7 @@ import FeatureCards
         window = next
         // Debug builds: the delivery tally of the own rows now shown, to tell a receipt the window never took from one the table did not draw.
         EventDiagnostics.note("chat publish rows=\(next.records.count) own=\(next.records.filter { $0.isOwn == true }.count) delivered=\(next.records.filter { $0.delivery == .delivered }.count) read=\(next.records.filter { $0.delivery == .read }.count) journal=\(next.journal.map { "\($0)" } ?? "nil")")
-        timelineState.messages = next.records; timelineState.olderAvailable = next.hasOlder; timelineState.detached = next.detached
+        timelineState.messages = applyPendingDmReactions(to: next.records); timelineState.olderAvailable = next.hasOlder; timelineState.detached = next.detached
         if let outboxSnapshot {
             commitOutboxSnapshot(outboxSnapshot.entries, settledWireIDs: outboxSnapshot.settledWireIDs, completedReadPass: outboxSnapshot.completedReadPass)
         } else {

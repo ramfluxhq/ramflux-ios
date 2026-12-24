@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Extend `ChatOutbox.pendingStatusDelays` through `12s` and `25s` so multi-device refusal bursts deterministically transition tail sends to `.failed` without waiting for a reconnect sweep, parse `is_me`/`me` alongside `mine` on DM `message.read` reactions, and hold optimistic DM reaction toggles across immediate pre-commit timeline refreshes (`AppData`, `FeatureChat`, `AppDataTests`).
+
 - Fix pending outgoing contact actions, burst outbox failure convergence, `home_profile_stale` auto-probe recovery, `account.presence.note` authority proofs, trailing task/surface read marks, and MLS initial post revision parity (`RamfluxCore`, `AppData`, `FeatureContacts`, `FeatureChat`, `RamfluxCoreTests`, `AppDataTests`, `FeatureContactsTests`, `FeatureChatTests`):
   - **Pending outgoing contact state & action guards**: Parsed `request_state` and `request_id` on `contact.list` rows into `ContactRecord`, surfaced localized `"Request pending"` badges across all 6 shipped beta locales (`en`, `es`, `ja`, `ko`, `zh-CN`, `zh-Hant`), and blocked direct `Message` and `Call` actions while an outgoing request is still pending.
   - **Burst outbox failure convergence & non-message read receipts**: Fixed `ChatOutbox`, `NativeChatRepository`, and `ChatViewModel` rapid multi-message burst draining so deterministic refusals (such as `ContactRequestPending`) transition every queued burst item to `.failed` without leaving tail bubbles stranded in `.pending`, and included peer `task` and `surface` rows in `MessagePage.newestPeer` so opening an agent DM advances `message.receipt.read` and clears stuck unread counts.

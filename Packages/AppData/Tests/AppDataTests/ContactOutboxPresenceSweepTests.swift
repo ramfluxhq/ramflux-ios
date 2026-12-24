@@ -807,4 +807,105 @@ private final class SweepEventQueue: EventQueue {
         #expect(finalPost.revision == 3)
         #expect(finalPost.editedAt != nil)
     }
+
+    @Test("Outbox pending-status schedule covers 12s and 25s multi-device flight window and DM reactions parse mine/is_me")
+    func extendedPendingStatusScheduleAndDmReactionMineFlags() async throws {
+        let defaultDelays = await ChatOutbox().configuredPendingStatusDelays
+        #expect(
+            defaultDelays == [.milliseconds(750), .seconds(2), .seconds(5), .seconds(12), .seconds(25)],
+            "default pendingStatusDelays must cover 12s and 25s multi-device refusal windows"
+        )
+
+        // Verify a 5-pass schedule catches a failure that only flips from "delivering" to "failed"
+        // on the 4th status poll (where a 3-pass schedule would stop early and leave the send pending).
+        let queue = SweepEventQueue()
+        let statusPolls = Mutex(0)
+        let transport = ProxyTransport(onSubscribe: { _ in queue }) { request in
+            switch request.method {
+            case "conversation.send":
+                let op = request.operationID?.rawValue ?? "op-tail"
+                return .object([
+                    "conversation_id": .string("dm:multi-dev"),
+                    "delivery_state": .string("pending"),
+                    "message_id": .null,
+                    "client_message_id": .string("cmi-\(op)"),
+                    "reason": .string("submitting"),
+                ])
+            case "conversation.send.status":
+                let pollNum = statusPolls.withLock { $0 += 1; return $0 }
+                if pollNum < 4 {
+                    return .object(["phase": .string("delivering"), "delivered": .null])
+                }
+                return .object([
+                    "phase": .string("failed"),
+                    "delivered": .bool(false),
+                    "message_id": .null,
+                    "cancelled": .bool(false),
+                    "error_code": .string("ContactRequestPending"),
+                    "attachments": .array([]),
+                ])
+            case "message.read":
+                return .object([
+                    "schema": .string("ramflux.message.read_model.v1"),
+                    "conversation_id": .string("dm:multi-dev"),
+                    "messages": .array([
+                        .object([
+                            "id": .string("m-rx-1"),
+                            "conversation_id": .string("dm:multi-dev"),
+                            "kind": .string("message"),
+                            "state": .string("content"),
+                            "is_own": .bool(false),
+                            "text": .string("Reaction target"),
+                            "hlc_ms": .number(1_710_000_000_000),
+                            "author": .object(["device_id": .string("peer-dev")]),
+                            "reactions": .array([
+                                .object(["token": .string("👍"), "count": .number(2), "mine": .bool(true)]),
+                                .object(["token": .string("🔥"), "count": .number(1), "is_me": .bool(true)]),
+                                .object(["token": .string("❤️"), "count": .number(1), "mine": .bool(false)]),
+                            ]),
+                        ]),
+                    ]),
+                ])
+            default:
+                return .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: transport)
+        let repo = NativeChatRepository(client: client, updates: NativeUpdateSource(client: client), mediaRoot: nil, pause: { _ in })
+        await repo.media.openAccount("acc")
+        await repo.queue.setPendingStatusDelays([
+            .milliseconds(10),
+            .milliseconds(15),
+            .milliseconds(20),
+            .milliseconds(25),
+            .milliseconds(30),
+        ])
+
+        guard case .success(let page) = await repo.messages(account: "acc", conversation: "dm:multi-dev", before: nil) else {
+            Issue.record("message.read failed"); return
+        }
+        let rxRow = try #require(page.records.first)
+        #expect(rxRow.reactions == [
+            MessageReaction(token: "👍", count: 2, mine: true),
+            MessageReaction(token: "🔥", count: 1, mine: true),
+            MessageReaction(token: "❤️", count: 1, mine: false),
+        ])
+
+        _ = await repo.enqueue(account: "acc", conversation: "dm:multi-dev", text: "Tail refusal", operationID: "op-tail-4")
+        let deadline = ContinuousClock.now + .seconds(2)
+        while ContinuousClock.now < deadline {
+            let snap = await repo.outbox(account: "acc", conversation: "dm:multi-dev")
+            if let entry = snap.first, case .failed = entry.state { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let settled = await repo.outbox(account: "acc", conversation: "dm:multi-dev")
+        #expect(settled.count == 1)
+        #expect(statusPolls.withLock { $0 } >= 4)
+        if let first = settled.first {
+            if case .failed = first.state {} else {
+                Issue.record("Expected 4th-pass status poll to transition entry to .failed, got \(first.state)")
+            }
+        }
+        queue.cancel()
+    }
 }
