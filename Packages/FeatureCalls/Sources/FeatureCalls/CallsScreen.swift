@@ -183,10 +183,12 @@ public struct CallsScreen: View {
                 .padding(theme.gap)
             }
             KitSectionCard {
-                KitKeyValueRow(copy("id"), value: row.id, mono: true)
-                time("created", row.createdAt, hairline: row.answeredAt != nil || row.endedAt != nil || row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil)
-                if let answered = row.answeredAt { time("answered", answered, hairline: row.endedAt != nil || row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil) }
-                if let ended = row.endedAt { time("endedAt", ended, hairline: row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil) }
+                KitKeyValueRow(copy("id"), value: row.id, mono: true, hairline: row.createdAt > 0 || (row.answeredAt ?? 0) > 0 || (row.endedAt ?? 0) > 0 || row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil)
+                if row.createdAt > 0 {
+                    time("created", row.createdAt, hairline: (row.answeredAt ?? 0) > 0 || (row.endedAt ?? 0) > 0 || row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil)
+                }
+                if let answered = row.answeredAt, answered > 0 { time("answered", answered, hairline: (row.endedAt ?? 0) > 0 || row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil) }
+                if let ended = row.endedAt, ended > 0 { time("endedAt", ended, hairline: row.duration != nil || row.endReason != nil || row.failureReason != nil || row.peerReason != nil) }
                 if let duration = row.duration { KitKeyValueRow(copy("duration"), value: FeatureCallsStrings.duration(duration, locale: locale), hairline: row.endReason != nil || row.failureReason != nil || row.peerReason != nil) }
                 if let reason = row.endReason { KitKeyValueRow(copy("endReason"), value: copy(CallHistoryRow.knownReasons.contains(reason) ? reason : "reasonUnknown"), hairline: row.failureReason != nil || row.peerReason != nil) }
                 if let reason = row.failureReason { KitKeyValueRow(copy("localFailure"), value: copy(reason == .unknown ? "reasonUnknown" : reason.rawValue), hairline: row.peerReason != nil) }
@@ -456,10 +458,15 @@ struct CallHistoryRow: View {
         return row.direction == .incoming ? "phone-incoming" : "phone"
     }
     var body: some View {
-        let when = row.duration.map { FeatureCallsStrings.duration($0, locale: locale) }
-            ?? Date(timeIntervalSince1970: TimeInterval(row.createdAt)).formatted(.dateTime.month().day().hour().minute().locale(locale))
+        let when: String? = row.duration.map { FeatureCallsStrings.duration($0, locale: locale) }
+            ?? (row.createdAt > 0 ? Date(timeIntervalSince1970: TimeInterval(row.createdAt)).formatted(.dateTime.month().day().hour().minute().locale(locale)) : nil)
         let label = name.map { RFUntrustedText.clean($0, kind: .identity) } ?? RFIdentifier.display(row.peerID)
+        let detailText: String = if let when {
+            FeatureCallsStrings.sentence("calls.row.detail", [.localized(copy(row.direction.rawValue)), .localized(outcome), .localized(when)], locale: locale)
+        } else {
+            outcome
+        }
         KitRow(label, action: open, icon: icon,
-               value: FeatureCallsStrings.sentence("calls.row.detail", [.localized(copy(row.direction.rawValue)), .localized(outcome), .localized(when)], locale: locale), tag: row.id)
+               value: detailText, tag: row.id)
     }
 }

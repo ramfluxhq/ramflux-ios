@@ -50,6 +50,8 @@ public protocol ChatRepository: Sendable {
     func send(account: String, conversation: String, text: String, operationID: String) async -> RepositoryResult<SendOutcome>
     /// Unadmitted sends of the conversation in the order the user sent them.
     func outbox(account: String, conversation: String) async -> [OutboxEntry]
+    /// Returns the committed wire `message_id` that a recently settled outbox operation produced, if known.
+    func admittedMessage(account: String, operationID: String) async -> String?
     /// Queues a send and flushes the queue. Returns the outcomes the SDK admitted in this flush.
     func enqueue(account: String, conversation: String, text: String, operationID: String) async -> RepositoryResult<[SendOutcome]>
     /// Sends queued entries with their original keys; called when the chat appears or the
@@ -166,6 +168,7 @@ public protocol ChatRepository: Sendable {
 }
 public extension ChatRepository {
     func agentAuthors(account: String) async -> Set<String> { [] }
+    func admittedMessage(account: String, operationID: String) async -> String? { nil }
     func flushPendingOutbox(account: String) async -> [SendOutcome] { [] }
     func observe(account: String, conversation: String) async -> RepositoryObservation {
         await observe(account: account)
@@ -200,7 +203,7 @@ public extension ChatRepository {
         var usedRowIDs = Set<String>()
         var pruned = false
         let clockSkewSeconds: Int64 = 30
-        for entry in entries where entry.media.isEmpty && !entry.deleting && entry.state != .cancelled {
+        for entry in entries where entry.media.isEmpty && !entry.deleting && ChatOutbox.isEligibleForTextReconcile(entry.state) {
             let excluded = excludedByOperation[entry.operationID] ?? []
             if let match = ownTextRows.first(where: { row in
                 let normalized = MessageIdentifier.normalized(row.id)
@@ -289,6 +292,9 @@ public struct NativeChatRepository: ChatRepository {
             entries[index].progress = .uploading(await media.pausedFraction(account, operationID: entries[index].operationID, prepares: entries[index].prepareIDs))
         }
         return entries
+    }
+    public func admittedMessage(account: String, operationID: String) async -> String? {
+        await queue.admittedMessage(account, operationID: operationID)
     }
     public func enqueue(account: String, conversation: String, text: String, operationID: String) async -> RepositoryResult<[SendOutcome]> {
         guard Self.usableText(text), Self.identity(conversation), Self.identity(operationID) else { return .failure(.invalidInput) }
@@ -949,11 +955,11 @@ public struct NativeChatRepository: ChatRepository {
     }
     public func observe(account: String) async -> RepositoryObservation {
         await ensureSendChangedFeed()
-        return await updates.observe(account: account, filter: ObservationFilter(domains: [.messages, .conversations, .cards, .contacts, .avatars, .account]))
+        return await updates.observe(account: account, filter: ObservationFilter(domains: [.messages, .conversations, .cards, .tasks, .contacts, .avatars, .account]))
     }
     public func observe(account: String, conversation: String) async -> RepositoryObservation {
         await ensureSendChangedFeed()
-        return await updates.observe(account: account, filter: ObservationFilter(domains: [.messages, .conversations, .cards, .contacts, .avatars, .account], conversationID: conversation))
+        return await updates.observe(account: account, filter: ObservationFilter(domains: [.messages, .conversations, .cards, .tasks, .contacts, .avatars, .account], conversationID: conversation))
     }
     public func typing(account: String, conversation: String) async -> AsyncStream<TypingEvent> {
         guard let transients else { return AsyncStream { $0.finish() } }
@@ -971,6 +977,7 @@ public struct NativeChatRepository: ChatRepository {
 
     private func mutate(_ operation: SDKOperation, account: String, conversation: String, message: String, operationID: String, text: String?, extra: [String: JSONValue], states: Set<String>) async -> RepositoryResult<Void> {
         guard Self.identity(conversation), Self.identity(message), Self.identity(operationID) else { return .failure(.invalidInput) }
+        if await queue.isUnsealedIdentifier(account, conversation, id: message) { return .failure(.invalidInput) }
         if let text, !Self.usableText(text) { return .failure(.invalidInput) }
         var body: [String: JSONValue] = ["conversation_id": .string(conversation), "message_id": .string(message)]
         if let text { body["text"] = .string(text) }

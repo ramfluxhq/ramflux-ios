@@ -514,6 +514,8 @@
 	<string>打开账户以查看其设备。</string>
 	<key>settings.devices.otherDevice</key>
 	<string>其他设备</string>
+	<key>settings.devices.primaryRequired</key>
+	<string>只有账户的主设备可以关联新设备。</string>
 	<key>settings.devices.revoke</key>
 	<string>撤销设备</string>
 	<key>settings.devices.revoke.fact</key>

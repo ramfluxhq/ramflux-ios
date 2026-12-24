@@ -476,6 +476,12 @@ struct ChatActionsOverlay: View {
                 onAction(.closeActions)
             }))
             list.append(Entry(entry: KitMenuEntry(label: FeatureChatStrings.text("chat.message.selectText", locale: locale), icon: "type"), run: { onAction(.selectText(message.id)) }))
+            let editable = mls.readOnly == nil && message.isOwn == true && mls.entries.contains {
+                if case .post(let row) = $0 { row.post.postID == message.id && row.isMine && !row.isDeleted && !row.deleting && row.post.logSeq != nil } else { false }
+            }
+            if editable {
+                list.append(Entry(entry: KitMenuEntry(label: FeatureChatStrings.text("chat.message.edit", locale: locale), icon: "pencil"), run: { onAction(.beginEdit(message.id)) }))
+            }
         }
         let deletable = mls.readOnly == nil && mls.entries.contains { if case .post(let row) = $0 { row.post.postID == message.id && row.canDelete && !row.deleting } else { false } }
         if deletable {

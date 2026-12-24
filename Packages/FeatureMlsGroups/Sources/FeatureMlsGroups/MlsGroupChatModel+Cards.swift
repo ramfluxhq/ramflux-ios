@@ -167,7 +167,12 @@ extension MlsGroupChatModel {
                     let live = self.state.cards[message]
                     card.sending = live?.sending ?? false
                     card.pending = live?.pending
-                    card.decided = live?.decided ?? []
+                    let liveDecided = live?.decided ?? []
+                    if let activeRequests = card.display?.tree.map({ Set($0.hostSlots.compactMap(\.requestID)) }) {
+                        card.decided = liveDecided.intersection(activeRequests)
+                    } else {
+                        card.decided = liveDecided
+                    }
                     if refreshes[message] == nil { card.display = live?.display }
                     if let refresh = refreshes[message], live?.failure == refresh.before {
                         card.failure = refresh.error
@@ -285,12 +290,15 @@ extension MlsGroupChatModel {
             guard self.cardEpoch == current else { return }
             if case .success(let step) = result, step.slotResult == "opened", let link = answer.link { CardLinkOpener.open(link) }
             if case .success(let step) = result, step.slotResult == "approval_decision" {
-                self.state.cards[message]?.decided.insert(answer.requestID)
-                if case .approvalDecision(let outcome, let requestRef, _, let resolve?)? = step.hostRequest {
+                if case .approvalDecision(let outcome, let requestRef, _, let resolve?)? = step.hostRequest,
+                   outcome == "confirm" || outcome == "deny" {
+                    let slotRequestID = answer.requestID
+                    self.state.cards[message]?.decided.insert(slotRequestID)
                     Task { [weak self, cards] in
                         let resolved = await cards.finishApproval(account: account, outcome: outcome, requestRef: requestRef, taskResolve: resolve)
                         guard let self, self.cardEpoch == current else { return }
                         if case .failure(let error) = resolved {
+                            self.state.cards[message]?.decided.remove(slotRequestID)
                             self.state.cards[message]?.failure = error
                             self.loadCards()
                         }

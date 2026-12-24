@@ -227,7 +227,7 @@ public struct BackupScreen: View {
         KitSectionCard {
             VStack(alignment: .leading, spacing: theme.gap / 2) {
                 if let label = job.accountLabel { Text(untrusted: label).rfFont(.body, weight: .semibold) }
-                if let created = job.archiveCreatedAt {
+                if let created = job.archiveCreatedAt, created > 0 {
                     Text(FeatureSettingsStrings.format("settings.backup.archive.created", Date(timeIntervalSince1970: TimeInterval(created)).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)), locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary)
                 }
                 if let id = job.accountID { KitIdentifierText(id).textSelection(.enabled) }

@@ -514,6 +514,8 @@
 	<string>デバイスを表示するには、アカウントを開いてください。</string>
 	<key>settings.devices.otherDevice</key>
 	<string>別のデバイス</string>
+	<key>settings.devices.primaryRequired</key>
+	<string>新しいデバイスをリンクできるのは、アカウントのプライマリデバイスだけです。</string>
 	<key>settings.devices.revoke</key>
 	<string>デバイスを取り消す</string>
 	<key>settings.devices.revoke.fact</key>

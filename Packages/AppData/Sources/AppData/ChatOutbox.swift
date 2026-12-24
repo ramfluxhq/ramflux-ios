@@ -56,7 +56,7 @@ public struct OutboxEntry: Identifiable, Sendable, Equatable, CustomStringConver
     /// Unix seconds when the user pressed send; used for the local time label and chronological fallback.
     public let created: Int64
     /// Unix milliseconds when the user pressed send; aligns chronological timeline ordering with Core `hlc_ms`.
-    public let createdMillis: Int64?
+    public var createdMillis: Int64?
     public var state: State
     /// Set for a group conversation's media send (`attachment.prepare.begin` kind `group`).
     public let groupID: String?
@@ -284,9 +284,20 @@ actor ChatOutbox {
     private var detached: Set<String> = []
     private enum Settled { case ended(RepositoryResult<SendOutcome>), paused }
     /// The message each recently admitted send produced (`account NUL operation`), so a delete that
-    /// lands just after the send ended still reaches it. Bounded; never logged or persisted.
+    /// lands just after the send ended still reaches it, and the view layer can bridge any async gap
+    /// before `message.read` projects the row. Bounded; never logged or persisted.
     private var admitted: [String: String] = [:]
     private var admittedOrder: [String] = []
+    /// Entries pruned early by `reconcileText` when `message.read` arrived before `conversation.send.changed`,
+    /// keyed by `account NUL operation`, so a subsequent terminal `send.changed` correlates cleanly (emitting
+    /// `.settled` on `.submitted`, or restoring `.failed` if the read row belonged to another send).
+    private struct ReconciledTextEntry: Sendable {
+        let conversation: String
+        let entry: OutboxEntry
+        let matchedMessageID: String
+    }
+    private var recentlyReconciled: [String: ReconciledTextEntry] = [:]
+    private var recentlyReconciledOrder: [String] = []
     /// Messages core gave for deleted sends while their account was sealed (`account NUL operation`):
     /// the sealed file is not opened for them; they are applied at the next unlock. Memory only.
     private var deferred: [String: String] = [:]
@@ -470,6 +481,52 @@ actor ChatOutbox {
             return nil
         }()
         guard let position, let entry = accounts[account]?.queues[conversation]?[position] else {
+            if let reconciledKey = findRecentlyReconciledKey(account, conversation: conversation, operationID: event.operationID, clientMessageID: event.clientMessageID),
+               let reconciled = recentlyReconciled[reconciledKey] {
+                switch event.deliveryState {
+                case .pending:
+                    return .none
+                case .submitted:
+                    recentlyReconciled.removeValue(forKey: reconciledKey)
+                    recentlyReconciledOrder.removeAll { $0 == reconciledKey }
+                    let messageID = (event.messageID?.isEmpty == false ? event.messageID : nil) ?? reconciled.matchedMessageID
+                    rememberAdmitted(account, operationID: reconciled.entry.operationID, message: messageID)
+                    dropBufferedSendEvents(account, operationID: reconciled.entry.operationID, clientMessageID: event.clientMessageID ?? reconciled.entry.clientMessageID)
+                    let outcome = SendOutcome(
+                        messageID: messageID,
+                        state: .submitted,
+                        clientMessageID: event.clientMessageID ?? reconciled.entry.clientMessageID,
+                        reason: event.reason,
+                        errorCode: event.errorCode
+                    )
+                    return .settled(operationID: reconciled.entry.operationID, outcome: outcome)
+                case .failed:
+                    recentlyReconciled.removeValue(forKey: reconciledKey)
+                    recentlyReconciledOrder.removeAll { $0 == reconciledKey }
+                    forgetAdmitted(account, operationID: reconciled.entry.operationID)
+                    var restored = reconciled.entry
+                    restored.state = .failed(SendChangedEvent.failure(for: event.errorCode))
+                    restored.admittedPending = false
+                    if let cmid = event.clientMessageID { restored.clientMessageID = cmid }
+                    accounts[account]?.queues[conversation, default: []].append(restored)
+                    dropBufferedSendEvents(account, operationID: restored.operationID, clientMessageID: restored.clientMessageID)
+                    await write(account)
+                    return .failed(operationID: restored.operationID)
+                }
+            }
+            if let opID = event.operationID, let existingMsg = admitted[account + "\u{0}" + opID], event.deliveryState == .submitted {
+                let messageID = (event.messageID?.isEmpty == false ? event.messageID : nil) ?? existingMsg
+                rememberAdmitted(account, operationID: opID, message: messageID)
+                dropBufferedSendEvents(account, operationID: opID, clientMessageID: event.clientMessageID)
+                let outcome = SendOutcome(
+                    messageID: messageID,
+                    state: .submitted,
+                    clientMessageID: event.clientMessageID,
+                    reason: event.reason,
+                    errorCode: event.errorCode
+                )
+                return .settled(operationID: opID, outcome: outcome)
+            }
             if event.deliveryState != .pending { bufferSendEvent(account, event) }
             return .none
         }
@@ -561,6 +618,16 @@ actor ChatOutbox {
         }
     }
 
+    /// Only in-flight sends or ambiguous `outcome_unknown` sends may reconcile against a delayed own server row.
+    /// Definite failures (such as async `delivery_state: "failed"` or typed refusals) must never be auto-pruned
+    /// when a later message with identical text arrives.
+    static func isEligibleForTextReconcile(_ state: OutboxEntry.State) -> Bool {
+        switch state {
+        case .queued, .sending, .failed(.outcomeUnknown): return true
+        case .failed, .cancelled: return false
+        }
+    }
+
     /// Prunes text-only outbox entries whose message has already landed as a committed own server row in
     /// `delivered` (for example after a delayed commit following an `outcome_unknown` send), preventing
     /// duplicate pending/failed + sent bubbles until relaunch.
@@ -581,10 +648,10 @@ actor ChatOutbox {
         guard !ownTextRows.isEmpty else { return [] }
         let prefix = account + "\u{0}"
         var usedRowIDs = Set(admitted.filter { $0.key.hasPrefix(prefix) }.values.map(MessageIdentifier.normalized))
-        var matched: [(operationID: String, messageID: String)] = []
+        var matched: [(entry: OutboxEntry, messageID: String)] = []
         let clockSkewSeconds: Int64 = 30
         for entry in entries {
-            guard entry.media.isEmpty, !entry.deleting, entry.state != .cancelled else { continue }
+            guard entry.media.isEmpty, !entry.deleting, Self.isEligibleForTextReconcile(entry.state) else { continue }
             let excluded = excludedByOperation[entry.operationID] ?? []
             if let match = ownTextRows.first(where: { row in
                 let normalized = MessageIdentifier.normalized(row.id)
@@ -593,17 +660,29 @@ actor ChatOutbox {
                 return row.timestamp == nil || row.timestamp! >= entry.created - clockSkewSeconds
             }) {
                 usedRowIDs.insert(MessageIdentifier.normalized(match.id))
-                matched.append((entry.operationID, match.id))
+                matched.append((entry, match.id))
             }
         }
         guard !matched.isEmpty else { return [] }
-        let matchedIDs = Set(matched.map(\.operationID))
+        let matchedIDs = Set(matched.map(\.entry.operationID))
         await update(account) { $0.queues[conversation]?.removeAll { matchedIDs.contains($0.operationID) } }
-        for pair in matched { rememberAdmitted(account, operationID: pair.operationID, message: pair.messageID) }
+        for pair in matched {
+            rememberAdmitted(account, operationID: pair.entry.operationID, message: pair.messageID)
+            if pair.entry.admittedPending || pair.entry.state == .sending {
+                rememberRecentlyReconciled(account, conversation: conversation, entry: pair.entry, messageID: pair.messageID)
+            }
+        }
         if !hasQueuedEntries(account, conversation) {
             retryTasks.removeValue(forKey: account + "\u{0}" + conversation)?.cancel()
         }
-        return matched.map(\.operationID)
+        return matched.map(\.entry.operationID)
+    }
+
+    /// True when `id` names an unsealed local outbox entry (`operationID` or `clientMessageID`) in `conversation`,
+    /// which must never be sent to Core as a wire `message_id` in edit/reply/react/delete calls.
+    func isUnsealedIdentifier(_ account: String, _ conversation: String, id: String) async -> Bool {
+        guard !id.isEmpty, let entries = await self.account(account)?.queues[conversation] else { return false }
+        return entries.contains { $0.operationID == id || $0.clientMessageID == id }
     }
 
     /// One entry, or nil (none, or the account is sealed).
@@ -659,6 +738,39 @@ actor ChatOutbox {
         let key = account + "\u{0}" + operationID
         if admitted.updateValue(message, forKey: key) == nil { admittedOrder.append(key) }
         while admittedOrder.count > 64 { admitted[admittedOrder.removeFirst()] = nil }
+    }
+
+    private func forgetAdmitted(_ account: String, operationID: String) {
+        let key = account + "\u{0}" + operationID
+        admitted.removeValue(forKey: key)
+        admittedOrder.removeAll { $0 == key }
+    }
+
+    private func rememberRecentlyReconciled(_ account: String, conversation: String, entry: OutboxEntry, messageID: String) {
+        let key = account + "\u{0}" + entry.operationID
+        let record = ReconciledTextEntry(conversation: conversation, entry: entry, matchedMessageID: messageID)
+        if recentlyReconciled.updateValue(record, forKey: key) == nil {
+            recentlyReconciledOrder.append(key)
+        }
+        while recentlyReconciledOrder.count > 64 {
+            recentlyReconciled[recentlyReconciledOrder.removeFirst()] = nil
+        }
+    }
+
+    private func findRecentlyReconciledKey(_ account: String, conversation: String, operationID: String?, clientMessageID: String?) -> String? {
+        if let operationID {
+            let key = account + "\u{0}" + operationID
+            if let item = recentlyReconciled[key], item.conversation == conversation { return key }
+        }
+        if let clientMessageID {
+            let prefix = account + "\u{0}"
+            for key in recentlyReconciledOrder where key.hasPrefix(prefix) {
+                if let item = recentlyReconciled[key], item.conversation == conversation, item.entry.clientMessageID == clientMessageID {
+                    return key
+                }
+            }
+        }
+        return nil
     }
 
     /// Seals the message core gave for a deleted send, before its delete for everyone is sent.
@@ -790,7 +902,36 @@ actor ChatOutbox {
 
     func enqueue(_ account: String, _ conversation: String, entry: OutboxEntry) async {
         guard !(await self.account(account)?.queues[conversation] ?? []).contains(where: { $0.operationID == entry.operationID }) else { return }
-        await update(account) { $0.queues[conversation, default: []].append(entry) }
+        await update(account) { state in
+            var next = entry
+            if let rawMillis = entry.createdMillis, rawMillis > 0 {
+                let previousMax = state.queues[conversation]?.compactMap(\.createdMillis).max() ?? 0
+                if rawMillis <= previousMax {
+                    let bumped = previousMax + 1
+                    next = OutboxEntry(
+                        operationID: entry.operationID,
+                        text: entry.text,
+                        created: max(entry.created, bumped / 1000),
+                        createdMillis: bumped,
+                        state: entry.state,
+                        groupID: entry.groupID,
+                        media: entry.media,
+                        progress: entry.progress,
+                        paused: entry.paused,
+                        prepareIDs: entry.prepareIDs,
+                        prepareGenerations: entry.prepareGenerations,
+                        reprepared: entry.reprepared,
+                        fencedProof: entry.fencedProof,
+                        deleting: entry.deleting,
+                        deleteMessage: entry.deleteMessage,
+                        deleteOutcome: entry.deleteOutcome,
+                        admittedPending: entry.admittedPending,
+                        clientMessageID: entry.clientMessageID
+                    )
+                }
+            }
+            state.queues[conversation, default: []].append(next)
+        }
     }
 
     /// Updates the generations stored for the entry's prepares from what the SDK answered last (the
@@ -1224,6 +1365,8 @@ actor ChatOutbox {
         for scope in flushing.keys where scope.hasPrefix(account + "\u{0}") { flushing[scope] = nil }
         for scope in Array(retryTasks.keys) where scope.hasPrefix(account + "\u{0}") { retryTasks.removeValue(forKey: scope)?.cancel() }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
+        recentlyReconciledOrder.removeAll { $0.hasPrefix(account + "\u{0}") }
+        recentlyReconciled = recentlyReconciled.filter { !$0.key.hasPrefix(account + "\u{0}") }
         bufferedSendEvents.removeAll { $0.account == account }
     }
 
@@ -1261,6 +1404,8 @@ actor ChatOutbox {
         for key in deferred.keys where key.hasPrefix(account + "\u{0}") { deferred[key] = nil }
         deleteClaims = deleteClaims.filter { !$0.hasPrefix(account + "\u{0}") }
         mintedOrder.removeAll { $0.hasPrefix(account + "\u{0}") }; minted = minted.filter { !$0.key.hasPrefix(account + "\u{0}") }
+        admittedOrder.removeAll { $0.hasPrefix(account + "\u{0}") }; admitted = admitted.filter { !$0.key.hasPrefix(account + "\u{0}") }
+        recentlyReconciledOrder.removeAll { $0.hasPrefix(account + "\u{0}") }; recentlyReconciled = recentlyReconciled.filter { !$0.key.hasPrefix(account + "\u{0}") }
         bufferedSendEvents.removeAll { $0.account == account }
         await vault?.erase(account)
         return entries

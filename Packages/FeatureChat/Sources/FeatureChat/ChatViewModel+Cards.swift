@@ -66,7 +66,12 @@ extension ChatViewModel {
                     let live = self.state.cards[message]
                     card.sending = live?.sending ?? false
                     card.pending = live?.pending
-                    card.decided = live?.decided ?? []
+                    let liveDecided = live?.decided ?? []
+                    if let activeRequests = card.display?.tree.map({ Set($0.hostSlots.compactMap(\.requestID)) }) {
+                        card.decided = liveDecided.intersection(activeRequests)
+                    } else {
+                        card.decided = liveDecided
+                    }
                     if refreshes[message] == nil { card.display = live?.display }
                     // A refresh outcome stands unless the card's failure changed while the refresh ran.
                     if let refresh = refreshes[message], live?.failure == refresh.before { card.failure = refresh.error } else { card.failure = live?.failure }
@@ -174,10 +179,11 @@ extension ChatViewModel {
             guard self.epoch == current else { return }
             if case .success(let step) = result, step.slotResult == "opened", let link = answer.link { CardLinkOpener.open(link) }
             if case .success(let step) = result, step.slotResult == "approval_decision" {
-                self.state.cards[message]?.decided.insert(answer.requestID)
                 // Confirm and deny carry the task.resolve body; cancel and unavailable carry none and only close the sheet.
-                if case .approvalDecision(let outcome, let requestRef, _, let resolve?)? = step.hostRequest {
-                    self.finishApproval(message, outcome: outcome, requestRef: requestRef, resolve: resolve)
+                if case .approvalDecision(let outcome, let requestRef, _, let resolve?)? = step.hostRequest,
+                   outcome == "confirm" || outcome == "deny" {
+                    self.state.cards[message]?.decided.insert(answer.requestID)
+                    self.finishApproval(message, slotRequestID: answer.requestID, outcome: outcome, requestRef: requestRef, resolve: resolve)
                 }
             }
             self.finishCardStep(message, ref: ref, result)
@@ -186,13 +192,14 @@ extension ChatViewModel {
 
     /// The decision the runtime accepted is finished through the SDK: `grant.approve` or `grant.deny`, then `task.resolve` with
     /// the runtime's body unchanged. The card keeps "Waiting for confirmation" until the signed update or the task change. A
-    /// refusal shows one line ("This request changed. Review it again.") and the cards are read again; nothing is retried.
-    private func finishApproval(_ message: String, outcome: String, requestRef: String, resolve: JSONValue) {
+    /// refusal clears the waiting mark, shows one line ("This request changed. Review it again."), and re-reads the cards.
+    private func finishApproval(_ message: String, slotRequestID: String, outcome: String, requestRef: String, resolve: JSONValue) {
         let current = epoch
         Task { [weak self, cards, account] in
             let result = await cards.finishApproval(account: account, outcome: outcome, requestRef: requestRef, taskResolve: resolve)
             guard let self, self.epoch == current else { return }
             if case .failure(let error) = result {
+                self.state.cards[message]?.decided.remove(slotRequestID)
                 self.state.cards[message]?.failure = error
                 self.loadCards()
             }

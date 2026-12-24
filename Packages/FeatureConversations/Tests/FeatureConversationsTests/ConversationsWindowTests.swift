@@ -41,6 +41,16 @@ private final class SyntheticDirectory: ConversationsRepository, Sendable {
         #expect(projected.map(\.id) == ["today", "yesterday", "old", "none"])
         #expect(projected[1].timeLabel == "Yesterday"); #expect(!projected[0].timeLabel.isEmpty); #expect(projected[3].timeLabel.isEmpty)
         #expect(ConversationsWindow.project(rows, locale: Locale(identifier: "zh-CN"), now: now)[1].timeLabel == "昨天")
+
+        // Negative control: `lastActivity <= 0` must never render epoch 1970 ("1/1" or "1970").
+        let epochRows = [
+            ConversationRecord(id: "zero", title: "Zero", preview: "", lastActivity: 0),
+            ConversationRecord(id: "neg", title: "Negative", preview: "", lastActivity: -100),
+        ]
+        for loc in ["en_US", "zh-CN"] {
+            let clean = ConversationsWindow.project(epochRows, locale: Locale(identifier: loc), now: now)
+            #expect(clean.allSatisfy { $0.lastActivity == nil && $0.timeLabel.isEmpty })
+        }
     }
     @Test func evictedWindowDropsLaterRowsAboveItsTop() async {
         let source = SyntheticDirectory(total: 2_000)

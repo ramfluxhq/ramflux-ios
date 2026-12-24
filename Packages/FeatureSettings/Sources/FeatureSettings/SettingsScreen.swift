@@ -154,10 +154,19 @@ public struct SettingsScreen: View {
         switch state.route {
         case .devices:
             group(copy("settings.devices.title"), [
-                KitRow(copy("settings.devices.link"), action: { onAction(state.snapshot.accountID == nil ? .unavailable(.pairing) : .open(.pairDevice)) }, icon: "link", tag: "settings-devices-link"),
+                KitRow(
+                    copy("settings.devices.link"),
+                    action: { onAction(state.snapshot.accountID == nil ? .unavailable(.pairing) : .open(.pairDevice)) },
+                    icon: "link",
+                    trailing: state.canLinkNewDevice ? .chevron : .none,
+                    enabled: state.canLinkNewDevice,
+                    tag: "settings-devices-link"
+                ),
             ])
             if state.snapshot.accountID == nil {
                 KitTipBar(copy("settings.devices.noAccount"), icon: "info", tag: "settings-devices-no-account")
+            } else if state.showsPrimaryRequiredForLinking {
+                KitTipBar(copy("settings.devices.primaryRequired"), icon: "info", tag: "settings-devices-primary-required")
             }
             if !state.snapshot.devices.isEmpty {
                 KitSectionCard {

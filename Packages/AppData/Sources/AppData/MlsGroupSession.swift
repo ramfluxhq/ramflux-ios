@@ -109,6 +109,10 @@ public actor MlsGroupSession {
     private var infoQueued: Set<String> = []
     private var markedRead: [String: Int64] = [:]
     private var inFlightMarkRead: [String: Set<Int64>] = [:]
+    /// Per-group FIFO queue of `localID`s waiting for `repository.send`, ensuring multi-message bursts submit strictly in order.
+    private var sendQueues: [String: [String]] = [:]
+    private var sendDraining: Set<String> = []
+    private var sendWaiters: [String: CheckedContinuation<Void, Never>] = [:]
     /// Send records of a group whose timeline was evicted (S4): not-sent bubbles and sends still in flight survive until
     /// lock or removal, so a reopened group still shows them and a late reply still lands on its record.
     private struct EvictedSend { var pending: [MlsPendingPost]; var composerOffUntil: Int64? }
@@ -179,6 +183,10 @@ public actor MlsGroupSession {
         joinAttempt = 0; joinInFlight = nil; joinOutcome = nil; requestAttempts = [:]; creating = false
         timelines = [:]; recent = []; invites = [:]; members = [:]; memberCursor = [:]; aiAnchors = [:]; myAnchor = nil
         lastRefresh = [:]; lastInfoRead = [:]; infoQueued = []; markedRead = [:]; inFlightMarkRead = [:]; evictedSend = [:]
+        sendQueues = [:]; sendDraining = []
+        let waiters = Array(sendWaiters.values)
+        sendWaiters = [:]
+        for waiter in waiters { waiter.resume() }
         admin = MlsAdminState()
         wakeTask?.cancel(); wakeTask = nil; wakeAt = nil
         changed()
@@ -278,13 +286,31 @@ public actor MlsGroupSession {
         }
         changed()
     }
+    /// Clamps a group's read cursor and unread counters against confirmed and in-flight `group.mark_read` progress
+    /// so stale `group.list`, `group.info`, or out-of-order `group.event(.read)` frames never roll `readLogSeq` backwards
+    /// or bounce cleared unread badges back above zero.
+    private func normalizeGroupReadState(_ row: MlsGroupInfo) -> MlsGroupInfo {
+        let confirmed = markedRead[row.groupID] ?? 0
+        let inFlight = inFlightMarkRead[row.groupID]?.max() ?? 0
+        let storedRead = groups[row.groupID]?.readLogSeq ?? 0
+        let clampedRead = max(row.readLogSeq, confirmed, storedRead)
+        if row.readLogSeq > confirmed { markedRead[row.groupID] = row.readLogSeq }
+        let coveredThrough = max(clampedRead, inFlight)
+        let clearUnread = openGroup == row.groupID || (row.lastLogSeq > 0 && row.lastLogSeq <= coveredThrough)
+        return row.with(
+            unread: clearUnread ? 0 : row.unread,
+            unreadMentions: clearUnread ? 0 : row.unreadMentions,
+            readLogSeq: clampedRead
+        )
+    }
+
     /// Common 2.2: deduplicated by `group_id`; a later row replaces the stored one only when its `last_activity_at` is
     /// greater or equal, and a row for a group an event already updated is ignored (events are newer).
     private func merge(_ rows: [MlsGroupInfo]) {
         for row in rows where !eventNewer.contains(row.groupID) {
             if let post = row.lastPost { absorb(post.author, group: row.groupID) }
             if let stored = groups[row.groupID], stored.lastActivityAt > row.lastActivityAt { continue }
-            groups[row.groupID] = row
+            groups[row.groupID] = normalizeGroupReadState(row)
         }
     }
 
@@ -300,7 +326,8 @@ public actor MlsGroupSession {
         case .success(let info):
             // A name or switch an event confirmed after this read was issued is newer than the read: keep the event's value.
             let kept = mark.settingsEvents != (admin.settingsEvents[group] ?? 0) ? groups[group] : nil
-            groups[group] = info.with(lastActivityAt: max(info.lastActivityAt, groups[group]?.lastActivityAt ?? 0), name: kept?.name, approval: kept?.approval)
+            let mergedInfo = info.with(lastActivityAt: max(info.lastActivityAt, groups[group]?.lastActivityAt ?? 0), name: kept?.name, approval: kept?.approval)
+            groups[group] = normalizeGroupReadState(mergedInfo)
             if info.state == .dissolved {
                 timelines[group]?.readOnly = .dissolved(by: info.owner, closerReason: info.closerReason)
                 adminDropGroup(group)
@@ -539,11 +566,14 @@ public actor MlsGroupSession {
             if let last = timelines[group]?.last, let infoSeq = groups[group]?.lastLogSeq, infoSeq > last {
                 await fillGap(group)
             }
+            Task { [weak self] in await self?.markRead(group) }
             await refresh(group)
             return
         }
         await loadNewest(group)
+        Task { [weak self] in await self?.markRead(group) }
         _ = await refreshInfo(group)
+        Task { [weak self] in await self?.markRead(group) }
         await refresh(group)
     }
     /// Drops the window of a group but keeps its send records (rows read from history come back with the next load).
@@ -675,27 +705,81 @@ public actor MlsGroupSession {
         inFlightMarkRead[group]?.remove(target)
         if inFlightMarkRead[group]?.isEmpty == true { inFlightMarkRead[group] = nil }
         if case .success(let state) = result {
-            markedRead[group] = max(markedRead[group] ?? 0, target, state.readLogSeq)
+            let previousMax = markedRead[group] ?? 0
+            let nextRead = max(previousMax, target, state.readLogSeq)
+            markedRead[group] = nextRead
             if let current = groups[group] {
-                groups[group] = current.with(unread: state.unread, unreadMentions: state.unreadMentions, readLogSeq: state.readLogSeq)
+                let candidate = state.readLogSeq >= nextRead
+                    ? current.with(unread: state.unread, unreadMentions: state.unreadMentions, readLogSeq: nextRead)
+                    : current.with(readLogSeq: nextRead)
+                groups[group] = normalizeGroupReadState(candidate)
                 changed()
             }
         }
     }
 
     // MARK: Send owner (common 3.2)
-    /// Submits one text post. The call runs here, so the outcome is recorded even if the chat closed. Returns the
-    /// `local_id`, or nil when the group is read-only, the text is empty, or the session is not admitted.
-    @discardableResult public func send(_ group: String, text: String, replyTo: String? = nil, mentions: [String] = []) async -> String? {
+    /// Enqueues one optimistic text post synchronously in actor order and triggers background FIFO submission.
+    /// Returns the `local_id` immediately without waiting for the network reply, or nil when read-only/empty/unadmitted.
+    @discardableResult public func enqueueSend(_ group: String, text: String, replyTo: String? = nil, mentions: [String] = []) -> String? {
         guard admitted, var store = timelines[group], store.readOnly == nil, !composerLocked(store) else { return nil }
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty else { return nil }
         let localID = makeID()
-        store.pending.append(MlsPendingPost(localID: localID, groupID: group, text: body, replyTo: replyTo, mentions: Array(mentions.prefix(50)), createdAt: nowMillis, state: .submitting))
-        timelines[group] = store; changed()
-        await submit(localID, group: group)
+        let rawNow = nowMillis
+        let lastCreated = store.pending.compactMap(\.createdAt).max() ?? 0
+        let created = max(rawNow, lastCreated + 1)
+        store.pending.append(MlsPendingPost(localID: localID, groupID: group, text: body, replyTo: replyTo, mentions: Array(mentions.prefix(50)), createdAt: created, baselineLastSeq: store.last, state: .submitting))
+        timelines[group] = store
+        sendQueues[group, default: []].append(localID)
+        changed()
+        startSendDrainIfNeeded(group)
         return localID
     }
+
+    /// Submits one text post and waits for its turn in the group's FIFO send queue to finish.
+    /// The call runs here, so the outcome is recorded even if the chat closed.
+    @discardableResult public func send(_ group: String, text: String, replyTo: String? = nil, mentions: [String] = []) async -> String? {
+        guard let localID = enqueueSend(group, text: text, replyTo: replyTo, mentions: mentions) else { return nil }
+        let waiterKey = group + "\u{0}" + localID
+        if sendQueues[group]?.contains(localID) == true || sendDraining.contains(group) {
+            // Wait only if our `localID` has not completed yet.
+            if sendRecord(group, localID)?.state == .submitting && sendRecord(group, localID)?.postID == nil {
+                await withCheckedContinuation { continuation in
+                    sendWaiters[waiterKey] = continuation
+                }
+            }
+        }
+        return localID
+    }
+
+    private func startSendDrainIfNeeded(_ group: String) {
+        guard !sendDraining.contains(group) else { return }
+        sendDraining.insert(group)
+        let token = epoch
+        Task { [weak self] in
+            await self?.drainSendQueue(group, token: token)
+        }
+    }
+
+    private func drainSendQueue(_ group: String, token: Int) async {
+        while live(token), let nextID = sendQueues[group]?.first {
+            sendQueues[group]?.removeFirst()
+            if sendQueues[group]?.isEmpty == true { sendQueues[group] = nil }
+            await submit(nextID, group: group)
+            sendWaiters.removeValue(forKey: group + "\u{0}" + nextID)?.resume()
+        }
+        sendDraining.remove(group)
+        if let remaining = sendQueues[group], !remaining.isEmpty {
+            if live(token) {
+                startSendDrainIfNeeded(group)
+            } else {
+                sendQueues[group] = nil
+                for id in remaining { sendWaiters.removeValue(forKey: group + "\u{0}" + id)?.resume() }
+            }
+        }
+    }
+
     /// Sending is temporarily paused until the server's backoff timestamp (checked against the clock, not a stored flag).
     private func composerLocked(_ store: MlsTimelineStore) -> Bool { store.composerOffUntil.map { $0 > nowMillis } ?? false }
     private func submit(_ localID: String, group: String) async {
@@ -725,10 +809,17 @@ public actor MlsGroupSession {
         let pending = store.pending[index]
         switch state {
         case .sent(let seq):
-            store.pending.remove(at: index)
-            guard seq > 0, store.posts[seq] == nil, let id = pending.postID else { return }
-            let me = MlsAuthor(anchor: myAnchor ?? "", display: nil, aiFlag: false, isMe: true)
-            store.insert(MlsPost(logSeq: seq, postID: id, author: me, appendedAt: nowMillis, kind: .text, body: .text(pending.text), replyTo: pending.replyTo, mentions: pending.mentions, state: .sent))
+            if seq > 0 {
+                store.pending.remove(at: index)
+                guard store.posts[seq] == nil, let id = pending.postID else { return }
+                let me = MlsAuthor(anchor: myAnchor ?? "", display: nil, aiFlag: false, isMe: true)
+                store.insert(MlsPost(logSeq: seq, postID: id, author: me, appendedAt: pending.createdAt ?? nowMillis, kind: .text, body: .text(pending.text), replyTo: pending.replyTo, mentions: pending.mentions, state: .sent))
+            } else if let id = pending.postID, store.byPostID[id] != nil {
+                store.pending.remove(at: index)
+            } else {
+                // Keep the pending bubble visible until `group.event(.post)` or `group.history` provides the real `log_seq`.
+                store.pending[index].state = .submitting
+            }
         case .uploading: store.pending[index].state = .submitting
         case .queued(let reason): store.pending[index].state = .queued(reason)
         case .delayed(let after, _): store.pending[index].state = .delayed(sendAfter: after)
@@ -875,7 +966,12 @@ public actor MlsGroupSession {
             scheduleInfo(group)
         case .joinResult(let join): applyJoinEvent(join)
         case .read(let group, let readSeq, let unread, let mentions):
-            if let info = groups[group] { groups[group] = info.with(unread: unread, unreadMentions: mentions, readLogSeq: readSeq) }
+            let confirmed = max(markedRead[group] ?? 0, groups[group]?.readLogSeq ?? 0)
+            guard readSeq >= confirmed else { break }
+            markedRead[group] = max(markedRead[group] ?? 0, readSeq)
+            if let info = groups[group] {
+                groups[group] = normalizeGroupReadState(info.with(unread: unread, unreadMentions: mentions, readLogSeq: readSeq))
+            }
         case .pendingJoin(let group, _, let request): adminPendingJoin(group: group, request: request)
         case .catchUp(let group, let seq, let state): adminCatchUp(group: group, seq: seq, state: state)
         case .warning(let group, _, let warning): adminWarning(group: group, warning: warning)

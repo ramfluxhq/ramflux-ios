@@ -44,6 +44,7 @@ struct LocalizationTests {
             "settings.about.privacyPolicy",
             "settings.about.termsOfUse",
             "settings.about.support",
+            "settings.devices.primaryRequired",
         ]
         let locales = ["en", "es", "ja", "ko", "zh-CN", "zh-Hant"]
         for identifier in locales {

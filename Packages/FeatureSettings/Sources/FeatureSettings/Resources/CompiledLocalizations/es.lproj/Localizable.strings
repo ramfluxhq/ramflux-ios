@@ -514,6 +514,8 @@
 	<string>Abre una cuenta para ver sus dispositivos.</string>
 	<key>settings.devices.otherDevice</key>
 	<string>Otro dispositivo</string>
+	<key>settings.devices.primaryRequired</key>
+	<string>Solo el dispositivo principal de la cuenta puede vincular nuevos dispositivos.</string>
 	<key>settings.devices.revoke</key>
 	<string>Revocar dispositivo</string>
 	<key>settings.devices.revoke.fact</key>

@@ -151,12 +151,34 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
         }
     }
     public func sendInviteLink(_ link: String, to selectedIDs: Set<String>) async -> Int {
-        guard let chat, !selectedIDs.isEmpty else { return 0 }
+        guard !selectedIDs.isEmpty else { return 0 }
+        let rawInvite: String
+        if link.hasPrefix("ramflux://group/join?l="),
+           let url = URL(string: link),
+           case .groupJoin(let parsed)? = AppRoute.parse(url) {
+            rawInvite = parsed
+        } else {
+            rawInvite = link
+        }
         let deepLink: String
         if link.hasPrefix("ramflux://group/join?l=") { deepLink = link }
         else {
             let encoded = link.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? link
             deepLink = "ramflux://group/join?l=" + encoded
+        }
+        var ownedAgents: Set<String> = []
+        if let agents {
+            var cursor: String?
+            var seen: Set<String> = []
+            for _ in 0..<20 {
+                guard case .success(let result) = await agents.page(account: account, cursor: cursor, limit: 100) else { break }
+                for record in result.page.rows {
+                    let retired = record.lifecycle == "X" || record.lifecycle.caseInsensitiveCompare("retired") == .orderedSame
+                    if !retired, !record.id.isEmpty { ownedAgents.insert(record.id) }
+                }
+                guard let next = result.page.nextCursor, !next.isEmpty, seen.insert(next).inserted else { break }
+                cursor = next
+            }
         }
         var dmByPeer: [String: String] = [:]
         if let conversations, case .success(let page) = await conversations.page(account: account, cursor: nil, limit: 200) {
@@ -166,9 +188,24 @@ public enum MlsRoute: Hashable, Sendable { case chat(String), info(String), memb
         }
         var sent = 0
         for contact in invitableContacts where selectedIDs.contains(contact.id) {
-            let convID = dmByPeer[contact.id] ?? contact.rootCommitment.flatMap { dmByPeer[$0] } ?? contact.id
             let opID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
-            if case .success = await chat.send(account: account, conversation: convID, text: deepLink, operationID: opID) {
+            let ownedAgentID: String? = [contact.id, contact.rootCommitment].compactMap { $0 }.first { ownedAgents.contains($0) }
+            if let agentID = ownedAgentID {
+                if case .success = await session.agentGroupJoin(agentID: agentID, invite: rawInvite, operationID: opID) {
+                    sent += 1
+                    continue
+                }
+            }
+            guard let chat else { continue }
+            var resolvedConversation = dmByPeer[contact.id] ?? contact.rootCommitment.flatMap { dmByPeer[$0] }
+            if resolvedConversation == nil, let contacts,
+               case .success(let derived) = await contacts.directConversation(account: account, contact: contact),
+               !derived.isEmpty {
+                resolvedConversation = derived
+            }
+            guard let convID = resolvedConversation, !convID.isEmpty else { continue }
+            if case .success(let outcomes) = await chat.enqueue(account: account, conversation: convID, text: deepLink, operationID: opID),
+               !outcomes.contains(where: { $0.state == .failed }) {
                 sent += 1
             }
         }

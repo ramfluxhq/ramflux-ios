@@ -55,6 +55,7 @@ import RFMedia
     @ObservationIgnored private var pendingSave: URL?
     @ObservationIgnored private var pendingPreviewID: String?
     @ObservationIgnored private var mentionMembersTask: Task<Void, Never>?
+    @ObservationIgnored private var enqueueSendTask: Task<Void, Never>?
     @ObservationIgnored private var tempMediaDirectory: URL?
     @ObservationIgnored private var appeared = false
     @ObservationIgnored private var mentions: [String: String] = [:]   // anchor -> inserted "@Name"
@@ -179,7 +180,7 @@ import RFMedia
         case .beginEdit(let id): state.actionTarget = nil; beginEdit(id)
         case .beginReact(let id):
             state.actionTarget = nil
-            if state.mls?.readOnly == nil {
+            if state.mls?.readOnly == nil, isActionablePost(id) {
                 state.reactionTarget = id
                 state.reactionRemove = false
             }
@@ -190,27 +191,35 @@ import RFMedia
             state.reactionTarget = nil
             state.actionTarget = nil
             state.reactionRemove = false
-            guard let id, state.mls?.readOnly == nil else { return }
+            guard let id, state.mls?.readOnly == nil, ChatReactionPalette.accepts(token), isActionablePost(id) else { return }
             Task { [session, groupID] in _ = await session.reactPost(groupID, postID: id, token: token, remove: false) }
         case .removeReaction(let token):
             let id = state.reactionTarget ?? state.actionTarget
             state.reactionTarget = nil
             state.actionTarget = nil
             state.reactionRemove = false
-            guard let id, state.mls?.readOnly == nil else { return }
+            guard let id, state.mls?.readOnly == nil, ChatReactionPalette.accepts(token), isActionablePost(id) else { return }
             Task { [session, groupID] in _ = await session.reactPost(groupID, postID: id, token: token, remove: true) }
         case .cancelReaction:
             state.reactionTarget = nil
             state.reactionRemove = false
-        case .cancelComposer: state.composer = nil; replyTo = nil
-        case .openActions(let id): if state.messages.contains(where: { $0.id == id }) { state.actionTarget = id }
+        case .cancelComposer:
+            if case .edit(_, let previous)? = timelineState.composer {
+                composerDraft.text = previous
+            }
+            timelineState.composer = nil
+            replyTo = nil
+        case .openActions(let id): if isActionablePost(id) { state.actionTarget = id }
         case .closeActions: state.actionTarget = nil
-        case .selectText(let id): state.actionTarget = nil; if state.messages.contains(where: { $0.id == id }) { state.textSelectionTarget = id }
+        case .selectText(let id): state.actionTarget = nil; if isActionablePost(id) { state.textSelectionTarget = id }
         case .closeTextSelection: state.textSelectionTarget = nil
         case .detailsRequested: openInfo()
         case .mlsRetry(let id): Task { [session, groupID] in await session.retry(groupID, localID: id) }
         case .mlsDiscard(let id): Task { [session, groupID] in await session.discard(groupID, localID: id) }
-        case .mlsRequestDelete(let id): state.actionTarget = nil; state.mls?.deleteTarget = id
+        case .mlsRequestDelete(let id):
+            state.actionTarget = nil
+            guard state.mls?.readOnly == nil, isDeletablePost(id) else { return }
+            state.mls?.deleteTarget = id
         case .mlsCancelDelete: state.mls?.deleteTarget = nil
         case .mlsConfirmDelete:
             guard let id = state.mls?.deleteTarget else { return }
@@ -271,7 +280,10 @@ import RFMedia
         mentionMembersTask?.cancel(); mentionMembersTask = nil
         stopMedia(conceal: conceal)
         stopCards()
-        Task { [session, groupID] in await session.close(groupID) }
+        Task { [session, groupID] in
+            if !conceal { await session.markRead(groupID) }
+            await session.close(groupID)
+        }
     }
 
     private func reload() async {
@@ -709,15 +721,32 @@ import RFMedia
         #endif
     }
 
+    private func isActionablePost(_ id: String) -> Bool {
+        guard state.messages.contains(where: { $0.id == id && $0.kind != .deleted && $0.kind != .callHistory }) else { return false }
+        if let entries = state.mls?.entries, !entries.isEmpty {
+            return entries.contains {
+                if case .post(let row) = $0 { row.post.postID == id && !row.isDeleted && row.post.logSeq != nil } else { false }
+            }
+        }
+        return true
+    }
+
+    private func isDeletablePost(_ id: String) -> Bool {
+        guard let entries = state.mls?.entries else { return false }
+        return entries.contains {
+            if case .post(let row) = $0 { row.post.postID == id && row.canDelete && !row.isDeleted && !row.deleting && row.post.logSeq != nil } else { false }
+        }
+    }
+
     private func beginReply(_ id: String) {
-        guard state.mls?.readOnly == nil, let record = state.messages.first(where: { $0.id == id }) else { return }
+        guard state.mls?.readOnly == nil, isActionablePost(id), let record = state.messages.first(where: { $0.id == id }) else { return }
         replyTo = id
         var preview = ""
         if case .text(let text) = record.kind { preview = String(text.prefix(120)) }
         state.composer = .reply(messageID: id, preview: preview)
     }
     private func beginEdit(_ id: String) {
-        guard state.mls?.readOnly == nil, let record = state.messages.first(where: { $0.id == id }), record.isOwn == true, case .text(let current) = record.kind else { return }
+        guard state.mls?.readOnly == nil, isActionablePost(id), let record = state.messages.first(where: { $0.id == id }), record.isOwn == true, case .text(let current) = record.kind else { return }
         replyTo = nil
         timelineState.composer = .edit(messageID: id, previousDraft: composerDraft.text)
         composerDraft.text = current
@@ -756,15 +785,24 @@ import RFMedia
         guard canSendNow else { return }
         let text = composerDraft.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        if case .edit(let editID, _)? = timelineState.composer {
+        if case .edit(let editID, let previousDraft)? = timelineState.composer {
+            guard isActionablePost(editID) else {
+                composerDraft.text = previousDraft
+                timelineState.composer = nil
+                return
+            }
             composerDraft.text = ""; timelineState.composer = nil
             Task { [session, groupID] in _ = await session.editPost(groupID, postID: editID, text: text) }
             return
         }
         // Only the mentions whose token is still in the text are sent (anchors of the loaded members).
         let anchors = MlsMentionAutocomplete.resolvedMentions(in: text, recorded: mentions)
-        let reply = replyTo
+        let reply = replyTo.flatMap { isActionablePost($0) ? $0 : nil }
         composerDraft.text = ""; timelineState.composer = nil; replyTo = nil; mentions = [:]
-        Task { [session, groupID] in await session.send(groupID, text: text, replyTo: reply, mentions: anchors) }
+        let previous = enqueueSendTask
+        enqueueSendTask = Task { [session, groupID] in
+            _ = await previous?.value
+            _ = await session.enqueueSend(groupID, text: text, replyTo: reply, mentions: anchors)
+        }
     }
 }

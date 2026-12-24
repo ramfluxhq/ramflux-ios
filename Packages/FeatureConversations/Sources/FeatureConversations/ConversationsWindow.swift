@@ -84,13 +84,14 @@ public struct ConversationsWindow: Sendable, Equatable {
         let sorted = unique.sorted(by: precedes)
         let labels = ConversationTimeLabels(locale: locale, now: now)
         return sorted.map { row in
-            ConversationRecord(
+            let validActivity = row.lastActivity.flatMap { $0 > 0 ? $0 : nil }
+            return ConversationRecord(
                 id: row.id,
                 title: row.title,
                 preview: row.preview,
-                lastActivity: row.lastActivity,
+                lastActivity: validActivity,
                 unreadCount: row.unreadCount,
-                timeLabel: row.lastActivity.map(labels.label) ?? row.timeLabel,
+                timeLabel: validActivity.map(labels.label) ?? (row.lastActivity == nil ? row.timeLabel : ""),
                 kind: row.kind,
                 avatarIcon: row.avatarIcon,
                 muted: row.muted,
@@ -127,6 +128,7 @@ struct ConversationTimeLabels: Sendable {
     }
     /// `seconds` is the SDK's Unix time in seconds; a value that only fits milliseconds is read as milliseconds.
     func label(_ seconds: Int64) -> String {
+        guard seconds > 0 else { return "" }
         let value = seconds > 100_000_000_000 ? Double(seconds) / 1000 : Double(seconds)
         let moment = Date(timeIntervalSince1970: value)
         if calendar.isDate(moment, inSameDayAs: now) { return moment.formatted(time) }

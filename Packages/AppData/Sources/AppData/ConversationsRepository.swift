@@ -54,7 +54,9 @@ public struct NativeConversationsRepository: ConversationsRepository {
                     title = row["peer_display_name"]?.string.flatMap { $0.isEmpty || $0.utf8.count > 1024 ? nil : $0 } ?? peer.flatMap { known[$0]?.name }
                     if title == nil { title = peer.map(Self.shortIdentifier) ?? id; identifier = true }
                 }
-                return ConversationRecord(id: id, title: title ?? id, preview: Self.previewText(row["preview"]), lastActivity: ProxyGateway.integer(row["last_activity"]), unreadCount: Self.count(row["unread_count"]),
+                let rawActivity = ProxyGateway.integer(row["last_activity"])
+                let validActivity = rawActivity.flatMap { $0 > 0 ? $0 : nil }
+                return ConversationRecord(id: id, title: title ?? id, preview: Self.previewText(row["preview"]), lastActivity: validActivity, unreadCount: Self.count(row["unread_count"]),
                                           kind: group == nil ? "person" : "group", muted: row["muted"] == .bool(true), groupID: group, titleIsIdentifier: identifier,
                                           classification: peer.flatMap { known[$0]?.classification } ?? .unknown, peer: peer)
             }

@@ -165,7 +165,11 @@ final class BackupFiles: Sendable {
         guard try directory.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else { throw AppFailure.invalidInput }
         let data = try JSONEncoder().encode(entries)
         guard data.count <= Self.pendingRecordBytes else { throw AppFailure.localStorage }
+        #if os(iOS)
         try data.write(to: url, options: Self.pendingWriteOptions)
+        #else
+        try data.write(to: url, options: [.atomic])
+        #endif
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
     /// The phone's import bound; larger archives are refused while copying, before the SDK sees them.

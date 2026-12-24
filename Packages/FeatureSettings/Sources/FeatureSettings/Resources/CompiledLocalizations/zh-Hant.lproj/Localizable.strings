@@ -514,6 +514,8 @@
 	<string>請開啟帳號以查看其裝置。</string>
 	<key>settings.devices.otherDevice</key>
 	<string>其他裝置</string>
+	<key>settings.devices.primaryRequired</key>
+	<string>只有帳號的主要裝置可以連結新裝置。</string>
 	<key>settings.devices.revoke</key>
 	<string>撤銷裝置</string>
 	<key>settings.devices.revoke.fact</key>

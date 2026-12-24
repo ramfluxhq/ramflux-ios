@@ -65,9 +65,12 @@ public struct MlsPendingPost: Equatable, Sendable, Identifiable, CustomStringCon
     public let mentions: [String]
     public var postID: String?
     /// Unix milliseconds when the user sent (or the SDK recorded) this pending post; used to place it chronologically.
-    public let createdAt: Int64?
+    public var createdAt: Int64?
+    /// Highest `log_seq` already present in the group timeline when this post was queued locally, used to
+    /// suppress duplicate rendering when an own `group.event(.post)` or `group.history` row lands before `group.send` returns.
+    public let baselineLastSeq: Int64
     public var state: State
-    public init(localID: String, groupID: String, text: String, replyTo: String?, mentions: [String], postID: String? = nil, createdAt: Int64? = nil, state: State) { self.localID = localID; self.groupID = groupID; self.text = text; self.replyTo = replyTo; self.mentions = mentions; self.postID = postID; self.createdAt = createdAt; self.state = state }
+    public init(localID: String, groupID: String, text: String, replyTo: String?, mentions: [String], postID: String? = nil, createdAt: Int64? = nil, baselineLastSeq: Int64 = 0, state: State) { self.localID = localID; self.groupID = groupID; self.text = text; self.replyTo = replyTo; self.mentions = mentions; self.postID = postID; self.createdAt = createdAt; self.baselineLastSeq = baselineLastSeq; self.state = state }
     public var description: String { "MlsPendingPost" }
     public var debugDescription: String { description }
     public var canRetry: Bool { if case .notSent = state { true } else { false } }
@@ -237,6 +240,9 @@ enum MlsTimelineProjection {
         func mark(_ line: MlsServiceLine, _ seq: Int64) -> MlsServiceLine {
             MlsServiceLine(id: line.id, kind: line.kind, logSeq: seq, voidable: seq == context.voidable, voided: voided.contains(seq), undoing: seq == context.undoing)
         }
+        let sortedSeqs = store.posts.keys.sorted()
+        let boundPostIDs = Set(store.pending.compactMap(\.postID))
+        var claimedPostSeqs: Set<Int64> = []
         let orderedPending = store.pending.enumerated().sorted { lhs, rhs in
             let left = lhs.element.createdAt.flatMap { $0 > 0 ? $0 : nil }
             let right = rhs.element.createdAt.flatMap { $0 > 0 ? $0 : nil }
@@ -246,16 +252,51 @@ enum MlsTimelineProjection {
             case (nil, .some): return false
             case (nil, nil): return lhs.offset < rhs.offset
             }
-        }.map(\.element)
+        }.map(\.element).filter { pending in
+            // If `group.event(.post)` or `group.history` delivered our own text post while `group.send`
+            // is still awaiting its receipt (`postID == nil, state == .submitting`), suppress at most one
+            // unbound submitting bubble per newly arrived own non-deleted post so two bubbles never flash.
+            guard pending.postID == nil, pending.state == .submitting else { return true }
+            for seq in sortedSeqs where seq > pending.baselineLastSeq && !claimedPostSeqs.contains(seq) {
+                guard let candidate = store.posts[seq],
+                      candidate.kind == .text,
+                      candidate.state != .deleted,
+                      !store.tombstoned.contains(candidate.postID),
+                      !boundPostIDs.contains(candidate.postID),
+                      mine(candidate),
+                      candidate.replyTo == pending.replyTo,
+                      case .text(let body) = candidate.body,
+                      body == pending.text else { continue }
+                claimedPostSeqs.insert(seq)
+                return false
+            }
+            return true
+        }
+        // Preserve FIFO visual order during rapid multi-post bursts: when an earlier post commits with a server
+        // `appendedAt` a few milliseconds ahead of later `.submitting` posts still queued behind it, advance those
+        // later `.submitting` timestamps monotonically past the committed row so unsent tail bubbles never jump above it.
+        var adjustedPending = orderedPending
+        for seq in sortedSeqs {
+            guard let post = store.posts[seq], let postTime = post.appendedAt, postTime > 0, mine(post) else { continue }
+            var floor = postTime
+            for idx in adjustedPending.indices where adjustedPending[idx].state == .submitting && seq > adjustedPending[idx].baselineLastSeq {
+                if let current = adjustedPending[idx].createdAt, current > floor {
+                    floor = current
+                } else {
+                    floor += 1
+                    adjustedPending[idx].createdAt = floor
+                }
+            }
+        }
         var pendingIndex = 0
-        for seq in store.posts.keys.sorted() {
+        for seq in sortedSeqs {
             guard let post = store.posts[seq] else { continue }
             if let postTime = post.appendedAt, postTime > 0 {
-                while pendingIndex < orderedPending.count,
-                      let pendingTime = orderedPending[pendingIndex].createdAt,
+                while pendingIndex < adjustedPending.count,
+                      let pendingTime = adjustedPending[pendingIndex].createdAt,
                       pendingTime > 0,
                       pendingTime < postTime {
-                    out.append(.pending(orderedPending[pendingIndex]))
+                    out.append(.pending(adjustedPending[pendingIndex]))
                     pendingIndex += 1
                 }
             }
@@ -288,8 +329,8 @@ enum MlsTimelineProjection {
             }
         }
         if let pending = placeholder { out.append(.service(MlsServiceLine(id: "undecryptable", kind: .undecryptable(count: pending.count)))) }
-        while pendingIndex < orderedPending.count {
-            out.append(.pending(orderedPending[pendingIndex]))
+        while pendingIndex < adjustedPending.count {
+            out.append(.pending(adjustedPending[pendingIndex]))
             pendingIndex += 1
         }
         return out

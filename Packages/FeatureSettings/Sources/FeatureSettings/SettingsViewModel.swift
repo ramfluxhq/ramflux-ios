@@ -94,6 +94,16 @@ import RamfluxCore
             finishAccountCode(code)
         case .cancelAccountCode:
             userDismissedCode = true; finishAccountCode(nil)
+        case .open(.pairDevice):
+            guard state.snapshot.accountID != nil else {
+                state.failure = repository.unavailable(.pairing)
+                return
+            }
+            guard state.localIsPrimary else {
+                state.failure = .pairing(.primaryRequired)
+                return
+            }
+            emit(.navigate(.pairDevice))
         case .open(let route): emit(.navigate(route))
         case .appearance(let mode):
             guard !state.busy else { return }

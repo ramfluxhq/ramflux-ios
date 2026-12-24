@@ -95,7 +95,7 @@ public struct NativeCardsRepository: CardsRepository {
     }
 
     public func observe(account: String) async -> RepositoryObservation {
-        await updates.observe(account: account, filter: ObservationFilter(domains: [.cards, .account]))
+        await updates.observe(account: account, filter: ObservationFilter(domains: [.cards, .tasks, .account]))
     }
 
     private func run<Value: Sendable>(_ account: String, _ work: (CardSessionPool) async throws -> Value) async -> RepositoryResult<Value> {

@@ -117,8 +117,11 @@ public struct MlsInvitePanel: View {
                                                     if checked { pickedContacts.insert(contact.id) } else { pickedContacts.remove(contact.id) }
                                                 }
                                                 .allowsHitTesting(false)
-                                                KitAvatar(String(label.prefix(1)), size: 36, kind: .person)
+                                                KitAvatar(String(label.prefix(1)), size: 36, kind: contact.classification.isAIAgent ? .agent : .person)
                                                 Text(untrusted: label).rfFont(.body)
+                                                if contact.classification.isAIAgent {
+                                                    KitAIMarker(tag: "mls-invite-contact-ai-" + contact.id)
+                                                }
                                                 Spacer(minLength: 0)
                                             }
                                             .padding(.horizontal, KitMetrics.gutter)

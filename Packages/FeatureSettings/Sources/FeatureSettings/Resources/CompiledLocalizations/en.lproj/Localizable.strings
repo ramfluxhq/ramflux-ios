@@ -514,6 +514,8 @@
 	<string>Open an account to read its devices.</string>
 	<key>settings.devices.otherDevice</key>
 	<string>Other device</string>
+	<key>settings.devices.primaryRequired</key>
+	<string>Only the account's primary device can link new devices.</string>
 	<key>settings.devices.revoke</key>
 	<string>Revoke device</string>
 	<key>settings.devices.revoke.fact</key>

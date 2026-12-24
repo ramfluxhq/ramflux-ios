@@ -66,6 +66,7 @@ import FeatureCards
     @ObservationIgnored private var mutation: Task<Void, Never>?
     @ObservationIgnored private var observer: Task<Void, Never>?
     @ObservationIgnored private var outboxTask: Task<Void, Never>?
+    @ObservationIgnored private var enqueueChainTask: Task<Void, Never>?
     @ObservationIgnored private var detailsTask: Task<Void, Never>?
     @ObservationIgnored var galleryTask: Task<Void, Never>?
     @ObservationIgnored var typingTask: Task<Void, Never>?
@@ -97,7 +98,26 @@ import FeatureCards
     @ObservationIgnored private var typingSentAt: Date?
     /// Normalized message ids already present in the timeline when each outbox send was queued, so a pre-existing
     /// identical message never reconciles a newer send of the same text.
-    @ObservationIgnored private var baselineBeforeOutbox: [String: Set<String>] = [:]
+    @ObservationIgnored var baselineBeforeOutbox: [String: Set<String>] = [:]
+    /// Authoritative unprojected outbox entries (repository queue + locally queued bursts not yet persisted in the actor).
+    @ObservationIgnored var rawOutbox: [OutboxEntry] = []
+    /// Optimistic entries queued on `@MainActor` whose async `repository.enqueue` / `enqueueMedia` call is still entering the actor.
+    @ObservationIgnored var pendingLocalOutbox: [OutboxEntry] = []
+    /// Settled outbox entries held briefly on `@MainActor` between `conversation.send.changed` (`.submitted(wireID)`) and
+    /// `message.read` projecting `wireID` into `timelineState.messages`, preventing momentary 0-bubble flicker.
+    struct SettlingOutboxEntry {
+        var entry: OutboxEntry
+        var wireID: String
+        var recordedReadID: UInt64
+        var misses: Int
+        var order: Int
+    }
+    @ObservationIgnored var settlingOutbox: [String: SettlingOutboxEntry] = [:]
+    @ObservationIgnored var settlingCounter = 0
+    @ObservationIgnored var lastOutboxMillis: Int64 = 0
+    /// Original local `createdMillis` of each settled wire message id in this session, used to keep later
+    /// FIFO burst entries ordered below earlier siblings whose server HLC settled slightly ahead of local tap time.
+    @ObservationIgnored var settledOriginMillisByWireID: [String: Int64] = [:]
     public init(repository: any ChatRepository, cards: any CardsRepository = UnavailableCardsRepository(), identity: any ContactIdentityRepository = UnavailableContactIdentityRepository(), avatars: any AvatarRepository = UnavailableAvatarRepository(), agents: any AgentsRepository = UnavailableAgentsRepository(), peerContact: String? = nil, account: String, conversation: String, isGroup: Bool = false, groupID: String? = nil, title: String? = nil, peerIsAgent: Bool = false, state: ChatState = ChatState(), windowCapacity: Int = 600, now: @escaping @Sendable () -> Date = Date.init, network: (@Sendable () -> MediaPolicy.Network)? = nil, isNetworkOffline: (@Sendable () -> Bool)? = nil, emit: @escaping (ChatEvent) -> Void) {
         // A group's conversation id and group_id are equal only for groups this app created; the
         // host passes the real group_id, and the conversation id stands in only when it has none.
@@ -114,6 +134,7 @@ import FeatureCards
         initial.stoppingAgentTurn = false
         initial.conversationID = conversation; initial.isGroup = isGroup; initial.displayTitle = title ?? conversation; initial.peerIsAgent = peerIsAgent
         self.timelineState = initial
+        self.rawOutbox = initial.outbox
         self.composerDraft = ChatComposerDraft(text: initialDraft)
         self.typingIndicator = ChatTypingIndicator(peerTyping: initialTyping, activeAgentTurn: initialTurn, stoppingAgentTurn: initialStopping)
         self.emit = emit; window = TimelineWindow(capacity: windowCapacity)
@@ -129,7 +150,8 @@ import FeatureCards
         case .refresh: reload(); observe(); loadPeerAvatar(); resolvePeer()
         case .appLocked:
             outboxTask?.cancel(); outboxTask = nil
-            baselineBeforeOutbox = [:]
+            enqueueChainTask?.cancel(); enqueueChainTask = nil
+            baselineBeforeOutbox = [:]; rawOutbox = []; pendingLocalOutbox = []; settlingOutbox = [:]; settledOriginMillisByWireID = [:]
             state.outbox = []; state.pendingOutboxDelete = nil; state.pendingOutboxRemove = nil
         case .retryHistoryErase: retryHistoryErase()
         case .loadOlder: loadOlder()
@@ -143,14 +165,17 @@ import FeatureCards
         case .retrySameSend: retryHeld()
         case .retryOutbox(let id): runOutbox { repository, account, conversation in await repository.retryOutbox(account: account, conversation: conversation, operationID: id) }
         case .discardOutbox(let id):
+            let current = epoch
             outboxTask = Task { [weak self, repository, account, conversation] in
                 _ = await repository.discardOutbox(account: account, conversation: conversation, operationID: id)
                 let entries = await repository.outbox(account: account, conversation: conversation)
-                guard let self, !Task.isCancelled else { return }
-                self.state.outbox = entries
+                guard let self, !Task.isCancelled, self.epoch == current else { return }
+                self.pendingLocalOutbox.removeAll { $0.operationID == id }
+                self.settlingOutbox.removeValue(forKey: id)
+                self.commitOutboxSnapshot(entries, settledWireIDs: [:], completedReadPass: false)
             }
         case .cancelOutbox(let id):
-            guard state.outbox.first(where: { $0.operationID == id })?.cancellable == true else { return }
+            guard rawOutbox.first(where: { $0.operationID == id })?.cancellable == true || state.outbox.first(where: { $0.operationID == id })?.cancellable == true else { return }
             let current = epoch
             outboxTask = Task { [weak self, repository, account, conversation] in
                 let result = await repository.cancelOutbox(account: account, conversation: conversation, operationID: id)
@@ -158,19 +183,21 @@ import FeatureCards
                 await self.mirrorOutbox([])
                 // The send stored its request first (it may have been sent): its Cancel is the delete
                 // for everyone, so the confirm opens instead.
-                if result == .tooLate, self.state.outbox.first(where: { $0.operationID == id })?.deletableWhileSending == true { self.state.pendingOutboxDelete = id }
+                if result == .tooLate, (self.rawOutbox.first(where: { $0.operationID == id }) ?? self.state.outbox.first(where: { $0.operationID == id }))?.deletableWhileSending == true { self.state.pendingOutboxDelete = id }
             }
         case .pauseOutbox(let id), .resumeOutbox(let id):
             let pausing = if case .pauseOutbox = action { true } else { false }
-            guard let index = state.outbox.firstIndex(where: { $0.operationID == id }), pausing ? state.outbox[index].pausable : state.outbox[index].resumable else { return }
+            let candidate = rawOutbox.first(where: { $0.operationID == id }) ?? state.outbox.first(where: { $0.operationID == id })
+            guard let candidate, pausing ? candidate.pausable : candidate.resumable else { return }
             // The row shows the choice at once; the repository seals it and tells the SDK.
-            state.outbox[index].paused = pausing
+            if let rawIndex = rawOutbox.firstIndex(where: { $0.operationID == id }) { rawOutbox[rawIndex].paused = pausing }
+            if let uiIndex = state.outbox.firstIndex(where: { $0.operationID == id }) { state.outbox[uiIndex].paused = pausing }
             runOutbox { repository, account, conversation in
                 _ = await repository.setOutboxPaused(account: account, conversation: conversation, operationID: id, paused: pausing)
                 return []
             }
         case .requestOutboxDelete(let id):
-            guard state.outbox.first(where: { $0.operationID == id })?.deletableWhileSending == true else { return }
+            guard (rawOutbox.first(where: { $0.operationID == id }) ?? state.outbox.first(where: { $0.operationID == id }))?.deletableWhileSending == true else { return }
             state.pendingOutboxDelete = id
         case .cancelOutboxDelete: state.pendingOutboxDelete = nil
         case .confirmOutboxDelete:
@@ -187,17 +214,20 @@ import FeatureCards
                 if !accepted { self.state.failure = .unavailableResource("chat.media.deleteFailed") }
             }
         case .requestOutboxRemove(let id):
-            guard state.outbox.first(where: { $0.operationID == id })?.removableLocally == true else { return }
+            guard (rawOutbox.first(where: { $0.operationID == id }) ?? state.outbox.first(where: { $0.operationID == id }))?.removableLocally == true else { return }
             state.pendingOutboxRemove = id
         case .cancelOutboxRemove: state.pendingOutboxRemove = nil
         case .confirmOutboxRemove:
             guard let id = state.pendingOutboxRemove else { return }
             state.pendingOutboxRemove = nil
+            let current = epoch
             outboxTask = Task { [weak self, repository, account, conversation] in
                 _ = await repository.removeOutboxLocally(account: account, conversation: conversation, operationID: id)
                 let entries = await repository.outbox(account: account, conversation: conversation)
-                guard let self, !Task.isCancelled else { return }
-                self.state.outbox = entries
+                guard let self, !Task.isCancelled, self.epoch == current else { return }
+                self.pendingLocalOutbox.removeAll { $0.operationID == id }
+                self.settlingOutbox.removeValue(forKey: id)
+                self.commitOutboxSnapshot(entries, settledWireIDs: [:], completedReadPass: false)
             }
         case .openActions(let id): if visible(id) { state.actionTarget = id }
         case .closeActions: state.actionTarget = nil
@@ -255,9 +285,10 @@ import FeatureCards
             }
             if action == .conceal { markReadTask?.cancel() }
             epoch &+= 1; readID &+= 1; watchID &+= 1
-            load?.cancel(); older?.cancel(); mutation?.cancel(); observer?.cancel(); outboxTask?.cancel(); detailsTask?.cancel()
+            load?.cancel(); older?.cancel(); mutation?.cancel(); observer?.cancel(); outboxTask?.cancel(); enqueueChainTask?.cancel(); detailsTask?.cancel()
+            enqueueChainTask = nil
             observer = nil; pendingRefresh = false; pendingMark = nil; markReadTask = nil; lastMarked = nil; reading = false; older = nil; window = TimelineWindow(capacity: window.capacity)
-            baselineBeforeOutbox = [:]
+            baselineBeforeOutbox = [:]; rawOutbox = []; pendingLocalOutbox = []; settlingOutbox = [:]; settledOriginMillisByWireID = [:]
             state.sending = false; state.loading = false; state.loadingOlder = false; state.messages = []; state.outbox = []; state.pendingDelete = nil
             state.composer = nil; state.reactionTarget = nil; state.reactionRemove = false; state.held = nil; state.actionTarget = nil; state.details = nil
             state.olderAvailable = false; state.detached = false
@@ -287,41 +318,83 @@ import FeatureCards
     }
     /// The edit revision the timeline shows for a message (the base of an edit).
     private func revision(of id: String) -> Int64 { timelineState.messages.first { $0.id == id }?.revision ?? 0 }
+    func nextOutboxTimestamp() -> (seconds: Int64, millis: Int64) {
+        let currentNow = now()
+        let rawMillis = Int64(currentNow.timeIntervalSince1970 * 1000)
+        let millis = max(rawMillis, lastOutboxMillis + 1)
+        lastOutboxMillis = millis
+        return (max(Int64(currentNow.timeIntervalSince1970), millis / 1000), millis)
+    }
+
+    func registerLocalOutbox(_ entry: OutboxEntry) {
+        baselineBeforeOutbox[entry.operationID] = Set(timelineState.messages.map { MessageIdentifier.normalized($0.id) })
+        if !pendingLocalOutbox.contains(where: { $0.operationID == entry.operationID }) {
+            pendingLocalOutbox.append(entry)
+        }
+        if !rawOutbox.contains(where: { $0.operationID == entry.operationID }) {
+            rawOutbox.append(entry)
+        }
+        reprojectOutbox()
+    }
+
+    func finishLocalOutbox(_ operationID: String) {
+        pendingLocalOutbox.removeAll { $0.operationID == operationID }
+    }
+
     private func submitComposer() {
         guard !timelineState.sending, timelineState.held == nil else { return }
         let draftText = composerDraft.text
         guard !draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         switch timelineState.composer {
-        case .edit(let messageID, _):
+        case .edit(let messageID, let previousDraft):
+            guard let target = timelineState.messages.first(where: { $0.id == messageID }),
+                  target.isOwn == true,
+                  visible(messageID) else {
+                composerDraft.text = previousDraft
+                timelineState.composer = nil
+                return
+            }
             let attempt = FrozenSend(operationID: UUID().uuidString, text: draftText)
             timelineState.held = .revision(operationID: attempt.operationID, messageID: messageID, text: attempt.text, reply: false)
             let base = revision(of: messageID)
             runHeld { [repository, account, conversation] in await repository.edit(account: account, conversation: conversation, message: messageID, text: attempt.text, expectedRevision: base, operationID: attempt.operationID) }
         case .reply(let messageID, _):
+            guard visible(messageID) else {
+                timelineState.composer = nil
+                return
+            }
             let attempt = FrozenSend(operationID: UUID().uuidString, text: draftText)
             timelineState.held = .revision(operationID: attempt.operationID, messageID: messageID, text: attempt.text, reply: true)
             runHeld { [repository, account, conversation] in await repository.reply(account: account, conversation: conversation, message: messageID, text: attempt.text, operationID: attempt.operationID) }
         case nil:
             let attempt = FrozenSend(operationID: UUID().uuidString, text: draftText)
-            let sentAt = now()
-            baselineBeforeOutbox[attempt.operationID] = Set(timelineState.messages.map { MessageIdentifier.normalized($0.id) })
+            let ts = nextOutboxTimestamp()
             // The text moves from the composer into a local outbox row at once (MOB-B08); it is
             // never drawn as a delivered message until the read model has it.
-            timelineState.outbox.append(OutboxEntry(operationID: attempt.operationID, text: attempt.text, created: Int64(sentAt.timeIntervalSince1970), createdMillis: Int64(sentAt.timeIntervalSince1970 * 1000), state: .sending))
+            let localEntry = OutboxEntry(operationID: attempt.operationID, text: attempt.text, created: ts.seconds, createdMillis: ts.millis, state: .sending)
+            registerLocalOutbox(localEntry)
             composerDraft.text = ""; saveDraft(""); typing(active: false)
             let current = epoch
-            outboxTask = Task { [weak self, repository, account, conversation] in
+            let previousEnqueue = enqueueChainTask
+            let task = Task { [weak self, repository, account, conversation] in
+                _ = await previousEnqueue?.value
+                guard !Task.isCancelled else { return }
                 let result = await repository.enqueue(account: account, conversation: conversation, text: attempt.text, operationID: attempt.operationID)
                 guard !Task.isCancelled, let self, self.epoch == current else { return }
+                self.finishLocalOutbox(attempt.operationID)
                 switch result {
                 case .success(let admitted): await self.mirrorOutbox(admitted)
                 case .failure(let error):
                     // Not queued at all (invalid or no SDK): the text goes back to the composer.
-                    self.timelineState.outbox.removeAll { $0.operationID == attempt.operationID }
+                    self.baselineBeforeOutbox.removeValue(forKey: attempt.operationID)
+                    self.rawOutbox.removeAll { $0.operationID == attempt.operationID }
+                    self.reprojectOutbox()
                     if self.composerDraft.text.isEmpty { self.composerDraft.text = attempt.text; self.saveDraft(attempt.text) }
                     self.timelineState.failure = error
                 }
             }
+            enqueueChainTask = task
+            outboxTask = task
         }
     }
     /// Runs an outbox step, then mirrors the repository's queue and follows newly admitted rows.
@@ -336,18 +409,12 @@ import FeatureCards
     func mirrorOutbox(_ admitted: [SendOutcome]) async {
         let current = epoch
         let entries = await repository.outbox(account: account, conversation: conversation)
+        let settled = await resolveSettledWireIDs(previous: rawOutbox, currentEntries: entries, admitted: admitted)
         guard epoch == current else { return }
-        // Progress is the chat's own view of an in-flight send; the queue does not keep it.
-        let progress = Dictionary(state.outbox.compactMap { entry in entry.progress.map { (entry.operationID, $0) } }, uniquingKeysWith: { first, _ in first })
-        state.outbox = entries.map { entry in
-            var entry = entry
-            if entry.state == .sending, let known = progress[entry.operationID] ?? entry.progress { entry.progress = known } else if entry.state == .sending { entry.progress = nil }
-            return entry
-        }
-        state.offline = isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
+        commitOutboxSnapshot(entries, settledWireIDs: settled, completedReadPass: false)
         let submitted = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
         for messageID in submitted { emit(.messageSubmitted(messageID)) }
-        if !submitted.isEmpty { refresh() }
+        if !submitted.isEmpty || !settled.isEmpty { refresh() }
     }
     private func retryHeld() {
         guard !state.sending, let held = state.held else { return }
@@ -366,6 +433,10 @@ import FeatureCards
     }
     private func react(_ token: String, remove: Bool) {
         guard !busy(), let messageID = state.reactionTarget, ChatReactionPalette.accepts(token) else { return }
+        guard visible(messageID) else {
+            state.reactionTarget = nil; state.reactionRemove = false
+            return
+        }
         let operationID = UUID().uuidString
         state.reactionTarget = nil; state.reactionRemove = false
         state.held = .reaction(operationID: operationID, messageID: messageID, token: token, remove: remove)
@@ -373,6 +444,12 @@ import FeatureCards
     }
     private func confirmDelete() {
         guard !busy(), let pending = state.pendingDelete else { return }
+        guard let target = state.messages.first(where: { $0.id == pending.messageID }),
+              visible(pending.messageID),
+              pending.scope == .local || target.isOwn == true else {
+            state.pendingDelete = nil
+            return
+        }
         let operationID = UUID().uuidString
         state.pendingDelete = nil
         state.held = .deletion(operationID: operationID, messageID: pending.messageID, scope: pending.scope)
@@ -430,6 +507,7 @@ import FeatureCards
         readID &+= 1; let current = readID; state.loading = true; reading = true; load?.cancel(); older?.cancel(); older = nil; state.loadingOlder = false
         let capacity = window.capacity
         let baseline = baselineBeforeOutbox
+        let previousOutbox = rawOutbox
         load = Task { [weak self, repository, account, conversation] in
             let result = await repository.messages(account: account, conversation: conversation, before: nil)
             let mutation = await repository.mutationState(account: account, conversation: conversation)
@@ -437,31 +515,34 @@ import FeatureCards
                 _ = await repository.reconcileOutbox(account: account, conversation: conversation, delivered: page.records, excludedByOperation: baseline)
             }
             let preFlushEntries = await repository.outbox(account: account, conversation: conversation)
+            let preFlushSettled = await self?.resolveSettledWireIDs(previous: previousOutbox, currentEntries: preFlushEntries, admitted: []) ?? [:]
             guard !Task.isCancelled, let self, self.readID == current else { return }
             self.state.loading = false
             if let mutation, mutation.unresolved, let restored = Self.held(mutation) {
                 self.state.held = restored
                 self.state.failure = .outcomeUnknown
             }
-            self.applyOutbox(preFlushEntries)
             switch result {
             case .success(let page):
                 // A read that works again ends the locked state an earlier refused read left (the app lock was released).
                 if self.state.failure == .locked { self.state.failure = nil }
                 var next = TimelineWindow(capacity: capacity); next.reset(page)
-                self.publish(next)
+                self.publish(next, outboxSnapshot: (entries: preFlushEntries, settledWireIDs: preFlushSettled, completedReadPass: true))
             case .failure(let error):
+                self.commitOutboxSnapshot(preFlushEntries, settledWireIDs: preFlushSettled, completedReadPass: false)
                 self.state.failure = error
-                if error == .locked { self.window = TimelineWindow(capacity: capacity); self.state.messages = [] }
+                if error == .locked { self.window = TimelineWindow(capacity: capacity); self.state.messages = []; self.reprojectOutbox() }
             }
+            let beforeFlush = self.rawOutbox
             let admitted = await repository.flushOutbox(account: account, conversation: conversation)
             let entries = await repository.outbox(account: account, conversation: conversation)
+            let settled = await self.resolveSettledWireIDs(previous: beforeFlush, currentEntries: entries, admitted: admitted)
             guard !Task.isCancelled, self.readID == current else { return }
             self.reading = false
-            self.applyOutbox(entries)
+            self.commitOutboxSnapshot(entries, settledWireIDs: settled, completedReadPass: false)
             let submitted = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
             for messageID in submitted { self.emit(.messageSubmitted(messageID)) }
-            if case .success = result, !submitted.isEmpty || self.pendingRefresh {
+            if case .success = result, !submitted.isEmpty || !settled.isEmpty || self.pendingRefresh {
                 self.pendingRefresh = false; self.refresh()
             }
         }
@@ -474,6 +555,7 @@ import FeatureCards
         readID &+= 1; let current = readID; reading = true; load?.cancel()
         let snapshot = window
         let baseline = baselineBeforeOutbox
+        let previousOutbox = rawOutbox
         load = Task { [weak self, repository, account, conversation] in
             var working = snapshot
             var cursor = journal
@@ -496,31 +578,221 @@ import FeatureCards
             }
             let admitted = await repository.flushOutbox(account: account, conversation: conversation)
             let entries = await repository.outbox(account: account, conversation: conversation)
+            let settled = await self?.resolveSettledWireIDs(previous: previousOutbox, currentEntries: entries, admitted: admitted) ?? [:]
             guard !Task.isCancelled, let self, self.readID == current else { return }
             self.reading = false
-            self.applyOutbox(entries)
             let submitted = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
-            for messageID in submitted { self.emit(.messageSubmitted(messageID)) }
             switch failure {
-            case .resyncRequired?, .typedRefusal("resync_required")?, .invalidData?: self.reload(); return
-            case .some(let error): self.state.failure = error
-            case nil: self.publish(working)
+            case .resyncRequired?, .typedRefusal("resync_required")?, .invalidData?:
+                self.commitOutboxSnapshot(entries, settledWireIDs: settled, completedReadPass: false)
+                for messageID in submitted { self.emit(.messageSubmitted(messageID)) }
+                self.reload(); return
+            case .some(let error):
+                self.commitOutboxSnapshot(entries, settledWireIDs: settled, completedReadPass: false)
+                for messageID in submitted { self.emit(.messageSubmitted(messageID)) }
+                self.state.failure = error
+            case nil:
+                self.publish(working, outboxSnapshot: (entries: entries, settledWireIDs: settled, completedReadPass: true))
+                for messageID in submitted { self.emit(.messageSubmitted(messageID)) }
             }
             if working.needsReload { self.reload(); return }
             if self.pendingRefresh || !submitted.isEmpty { self.pendingRefresh = false; self.refresh() }
         }
     }
-    private func applyOutbox(_ entries: [OutboxEntry]) {
-        let progress = Dictionary(state.outbox.compactMap { entry in entry.progress.map { (entry.operationID, $0) } }, uniquingKeysWith: { first, _ in first })
-        state.outbox = entries.map { entry in
+
+    private func resolveSettledWireIDs(previous: [OutboxEntry], currentEntries: [OutboxEntry], admitted: [SendOutcome]) async -> [String: String] {
+        let presentIDs = Set(currentEntries.map(\.operationID)).union(pendingLocalOutbox.map(\.operationID))
+        let disappeared = previous.filter {
+            !presentIDs.contains($0.operationID) && !$0.deleting && ($0.state == .sending || $0.state == .queued)
+        }
+        guard !disappeared.isEmpty else { return [:] }
+        var resolved: [String: String] = [:]
+        for entry in disappeared {
+            if let wireID = await repository.admittedMessage(account: account, operationID: entry.operationID), !wireID.isEmpty {
+                resolved[entry.operationID] = wireID
+            }
+        }
+        let submittedIDs = admitted.compactMap { $0.state == .submitted ? $0.messageID : nil }.filter { !$0.isEmpty }
+        if resolved.isEmpty, disappeared.count == 1, submittedIDs.count == 1 {
+            resolved[disappeared[0].operationID] = submittedIDs[0]
+        }
+        return resolved
+    }
+
+    func commitOutboxSnapshot(_ repoEntries: [OutboxEntry], settledWireIDs: [String: String], completedReadPass: Bool) {
+        let progress = Dictionary(
+            (rawOutbox + timelineState.outbox).compactMap { entry in entry.progress.map { (entry.operationID, $0) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+        var merged = repoEntries.map { entry in
             var entry = entry
-            if entry.state == .sending, let known = progress[entry.operationID] ?? entry.progress { entry.progress = known } else if entry.state == .sending { entry.progress = nil }
+            if entry.state == .sending, let known = progress[entry.operationID] ?? entry.progress {
+                entry.progress = known
+            } else if entry.state == .sending {
+                entry.progress = nil
+            }
             return entry
         }
-        let activeIDs = Set(entries.map(\.operationID))
+        let repoIDs = Set(merged.map(\.operationID))
+        pendingLocalOutbox.removeAll { repoIDs.contains($0.operationID) }
+        for local in pendingLocalOutbox where !repoIDs.contains(local.operationID) {
+            var copy = local
+            if copy.state == .sending, let known = progress[copy.operationID] ?? copy.progress { copy.progress = known }
+            merged.append(copy)
+        }
+
+        let previousByID = Dictionary(rawOutbox.map { ($0.operationID, $0) }, uniquingKeysWith: { first, _ in first })
+        let presentMessageIDs = Set(timelineState.messages.map { MessageIdentifier.normalized($0.id) })
+        for (opID, wireID) in settledWireIDs {
+            let normalized = MessageIdentifier.normalized(wireID)
+            if let entry = previousByID[opID], let originMs = entry.createdMillis {
+                recordSettledOrigin(normalizedWireID: normalized, originMillis: originMs)
+            }
+            guard !presentMessageIDs.contains(normalized), let entry = previousByID[opID] else {
+                settlingOutbox.removeValue(forKey: opID)
+                continue
+            }
+            var heldEntry = entry
+            heldEntry.state = .sending
+            if settlingOutbox[opID] == nil {
+                settlingCounter &+= 1
+                settlingOutbox[opID] = SettlingOutboxEntry(
+                    entry: heldEntry,
+                    wireID: wireID,
+                    recordedReadID: readID,
+                    misses: 0,
+                    order: settlingCounter
+                )
+            } else {
+                settlingOutbox[opID]?.wireID = wireID
+            }
+        }
+        for opID in Array(settlingOutbox.keys) {
+            if repoIDs.contains(opID) {
+                settlingOutbox.removeValue(forKey: opID)
+                continue
+            }
+            guard let item = settlingOutbox[opID] else { continue }
+            let normalized = MessageIdentifier.normalized(item.wireID)
+            if presentMessageIDs.contains(normalized) {
+                settlingOutbox.removeValue(forKey: opID)
+            } else if completedReadPass, readID > item.recordedReadID {
+                // One complete read pass started strictly after settlement did not observe `wireID`
+                // (e.g. immediately deleted or synthetic non-persisting repository): release the hold cleanly.
+                settlingOutbox.removeValue(forKey: opID)
+            }
+        }
+
+        rawOutbox = merged
+        let activeIDs = Set(merged.map(\.operationID)).union(settlingOutbox.keys)
         baselineBeforeOutbox = baselineBeforeOutbox.filter { activeIDs.contains($0.key) }
-        state.offline = isNetworkOffline() && entries.contains { $0.state == .queued && !$0.paused && !$0.deleting }
+        timelineState.offline = isNetworkOffline() && merged.contains { $0.state == .queued && !$0.paused && !$0.deleting }
+        reprojectOutbox()
     }
+
+    func reprojectOutbox() {
+        let chronologicalMessages = TimelineProjection.chronological(timelineState.messages)
+        let presentMessageIDs = Set(timelineState.messages.map { MessageIdentifier.normalized($0.id) })
+        for (opID, item) in Array(settlingOutbox) where presentMessageIDs.contains(MessageIdentifier.normalized(item.wireID)) {
+            settlingOutbox.removeValue(forKey: opID)
+        }
+        var claimedMessageIDs = Set(settlingOutbox.values.map { MessageIdentifier.normalized($0.wireID) })
+        let clockSkewSeconds: Int64 = 30
+        var visibleOutbox: [OutboxEntry] = []
+        visibleOutbox.reserveCapacity(rawOutbox.count + settlingOutbox.count)
+
+        for entry in rawOutbox {
+            // Only active in-flight sends (`.sending` / `.queued`, never `.failed`, `.cancelled`, `.deleting`, or `.paused`)
+            // can be suppressed when their committed `MessageRecord` arrived in `message.read` ahead of `send.changed`.
+            if (entry.state == .sending || entry.state == .queued), !entry.deleting, !entry.paused {
+                let excluded = baselineBeforeOutbox[entry.operationID] ?? []
+                if let match = chronologicalMessages.first(where: { record in
+                    guard record.isOwn == true, record.kind != .deleted, record.kind != .callHistory else { return false }
+                    let normalized = MessageIdentifier.normalized(record.id)
+                    guard !claimedMessageIDs.contains(normalized),
+                          !excluded.contains(record.id),
+                          !excluded.contains(normalized) else { return false }
+                    if let timestamp = record.timestamp, timestamp < entry.created - clockSkewSeconds {
+                        return false
+                    }
+                    if Self.matchesDeliveredRecord(entry: entry, record: record) {
+                        return true
+                    }
+                    return false
+                }) {
+                    let norm = MessageIdentifier.normalized(match.id)
+                    claimedMessageIDs.insert(norm)
+                    if let originMs = entry.createdMillis {
+                        recordSettledOrigin(normalizedWireID: norm, originMillis: originMs)
+                    }
+                    continue
+                }
+            }
+            visibleOutbox.append(entry)
+        }
+
+        let rawIDs = Set(rawOutbox.map(\.operationID))
+        let heldEntries = settlingOutbox.values
+            .filter { !rawIDs.contains($0.entry.operationID) && !presentMessageIDs.contains(MessageIdentifier.normalized($0.wireID)) }
+            .sorted { $0.order < $1.order }
+            .map(\.entry)
+        visibleOutbox.append(contentsOf: heldEntries)
+
+        // Causal FIFO ordering: if an earlier burst sibling `op_1` (local origin `T_1`) settled with a server HLC `H_1 > T_2`,
+        // any later active `.sending` / `.queued` burst sibling `op_2` (`origin >= T_1`) must sort after `H_1` so unsent tail
+        // bubbles never jump visually above already-sealed head bubbles.
+        var runningFloor: Int64 = 0
+        for idx in visibleOutbox.indices {
+            var item = visibleOutbox[idx]
+            guard (item.state == .sending || item.state == .queued), !item.deleting, !item.paused,
+                  let originMs = item.createdMillis, originMs > 0 else { continue }
+            var causalFloor = max(originMs, runningFloor)
+            for record in chronologicalMessages where record.isOwn == true {
+                let norm = MessageIdentifier.normalized(record.id)
+                guard let settledOrigin = settledOriginMillisByWireID[norm], settledOrigin <= originMs else { continue }
+                let recordMs = record.order?.milliseconds ?? record.timestamp.map { $0 * 1000 } ?? 0
+                if recordMs >= causalFloor {
+                    causalFloor = recordMs + 1
+                }
+            }
+            if causalFloor != originMs {
+                item.createdMillis = causalFloor
+                visibleOutbox[idx] = item
+            }
+            runningFloor = causalFloor + 1
+        }
+
+        if timelineState.outbox != visibleOutbox {
+            timelineState.outbox = visibleOutbox
+        }
+    }
+
+    private func recordSettledOrigin(normalizedWireID: String, originMillis: Int64) {
+        settledOriginMillisByWireID[normalizedWireID] = originMillis
+        if settledOriginMillisByWireID.count > 128, let arbitrary = settledOriginMillisByWireID.keys.first {
+            settledOriginMillisByWireID.removeValue(forKey: arbitrary)
+        }
+    }
+
+    private static func matchesDeliveredRecord(entry: OutboxEntry, record: MessageRecord) -> Bool {
+        if entry.media.isEmpty {
+            guard record.attachments.isEmpty, case .text(let body) = record.kind else { return false }
+            return body == entry.text
+        }
+        guard record.attachments.count == entry.media.count else { return false }
+        let recordCaption: String = switch record.kind {
+        case .text(let body): body
+        default: ""
+        }
+        guard recordCaption == entry.text else { return false }
+        return zip(entry.media, record.attachments).allSatisfy { upload, attachment in
+            if let mime = attachment.mime, !mime.isEmpty, mime != upload.mime {
+                return attachment.name == upload.fileName
+            }
+            return true
+        }
+    }
+
     private func loadOlder() {
         guard window.loaded, let cursor = window.nextBefore, older == nil, !reading else { return }
         state.loadingOlder = true; let current = readID
@@ -537,11 +809,19 @@ import FeatureCards
             if let merged { self.publish(merged) } else if case .failure(let error) = result { self.state.failure = error }
         }
     }
-    private func publish(_ next: TimelineWindow) {
+    private func publish(
+        _ next: TimelineWindow,
+        outboxSnapshot: (entries: [OutboxEntry], settledWireIDs: [String: String], completedReadPass: Bool)? = nil
+    ) {
         window = next
         // Debug builds: the delivery tally of the own rows now shown, to tell a receipt the window never took from one the table did not draw.
         EventDiagnostics.note("chat publish rows=\(next.records.count) own=\(next.records.filter { $0.isOwn == true }.count) delivered=\(next.records.filter { $0.delivery == .delivered }.count) read=\(next.records.filter { $0.delivery == .read }.count) journal=\(next.journal.map { "\($0)" } ?? "nil")")
-        state.messages = next.records; state.olderAvailable = next.hasOlder; state.detached = next.detached
+        timelineState.messages = next.records; timelineState.olderAvailable = next.hasOlder; timelineState.detached = next.detached
+        if let outboxSnapshot {
+            commitOutboxSnapshot(outboxSnapshot.entries, settledWireIDs: outboxSnapshot.settledWireIDs, completedReadPass: outboxSnapshot.completedReadPass)
+        } else {
+            reprojectOutbox()
+        }
         syncMedia()
     }
     /// Follows the shared event fan-out while the chat is shown. When the fan-out ends the observation

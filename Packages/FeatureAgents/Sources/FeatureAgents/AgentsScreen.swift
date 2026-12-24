@@ -219,7 +219,7 @@ public struct AgentsScreen: View {
                 KitKeyValueRow(
                     copy("creation.model"),
                     value: modelSummary,
-                    hairline: desktopDeviceID != nil || creation.expiresAt != nil,
+                    hairline: desktopDeviceID != nil || (creation.expiresAt ?? 0) > 0,
                     tag: "agent-creation-model"
                 )
             }
@@ -228,11 +228,11 @@ public struct AgentsScreen: View {
                     copy("creation.desktop"),
                     value: desktopDeviceID,
                     mono: true,
-                    hairline: creation.expiresAt != nil,
+                    hairline: (creation.expiresAt ?? 0) > 0,
                     tag: "agent-creation-desktop"
                 )
             }
-            if let expires = creation.expiresAt {
+            if let expires = creation.expiresAt, expires > 0 {
                 KitKeyValueRow(
                     copy("creation.expires"),
                     value: Date(timeIntervalSince1970: TimeInterval(expires > 100_000_000_000 ? expires / 1000 : expires)).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)),

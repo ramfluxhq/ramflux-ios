@@ -290,18 +290,23 @@ extension ChatViewModel {
         let current = epoch
         let groupID = self.groupID
         // The send shows as a local row at once; progress events fill in how far it is.
-        if !state.outbox.contains(where: { $0.operationID == operationID }) {
-            let sentAt = now()
-            state.outbox.append(OutboxEntry(operationID: operationID, text: caption, created: Int64(sentAt.timeIntervalSince1970), createdMillis: Int64(sentAt.timeIntervalSince1970 * 1000), state: .sending, groupID: groupID, media: uploads))
+        if !rawOutbox.contains(where: { $0.operationID == operationID }) {
+            let ts = nextOutboxTimestamp()
+            registerLocalOutbox(OutboxEntry(operationID: operationID, text: caption, created: ts.seconds, createdMillis: ts.millis, state: .sending, groupID: groupID, media: uploads))
         }
         mediaTasks["queue:" + operationID] = Task { [weak self, repository, account, conversation] in
             let result = await repository.enqueueMedia(account: account, conversation: conversation, groupID: groupID, caption: caption, items: uploads, operationID: operationID)
             if case .failure = result { for upload in uploads { try? FileManager.default.removeItem(at: upload.file) } }
             guard let self, self.epoch == current else { return }
             self.mediaTasks["queue:" + operationID] = nil
+            self.finishLocalOutbox(operationID)
             switch result {
             case .success(let admitted): await self.mirrorOutbox(admitted)
-            case .failure(let error): self.state.outbox.removeAll { $0.operationID == operationID }; self.state.failure = error
+            case .failure(let error):
+                self.baselineBeforeOutbox.removeValue(forKey: operationID)
+                self.rawOutbox.removeAll { $0.operationID == operationID }
+                self.reprojectOutbox()
+                self.state.failure = error
             }
         }
     }
@@ -332,7 +337,20 @@ extension ChatViewModel {
             }
             return
         }
-        guard let index = state.outbox.firstIndex(where: { $0.operationID == update.operationID }) else { return }
+        if let rawIndex = rawOutbox.firstIndex(where: { $0.operationID == update.operationID }),
+           rawOutbox[rawIndex].state == .sending || rawOutbox[rawIndex].state == .queued {
+            rawOutbox[rawIndex].state = .sending
+            rawOutbox[rawIndex].progress = update.progress
+        }
+        if let pendingIndex = pendingLocalOutbox.firstIndex(where: { $0.operationID == update.operationID }),
+           pendingLocalOutbox[pendingIndex].state == .sending || pendingLocalOutbox[pendingIndex].state == .queued {
+            pendingLocalOutbox[pendingIndex].state = .sending
+            pendingLocalOutbox[pendingIndex].progress = update.progress
+        }
+        guard let index = state.outbox.firstIndex(where: { $0.operationID == update.operationID }) else {
+            reprojectOutbox()
+            return
+        }
         guard state.outbox[index].state == .sending || state.outbox[index].state == .queued else { return }
         state.outbox[index].state = .sending
         // The engine keeps the percentage from going back within one upload generation.
