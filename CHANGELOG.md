@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bump core SDK pin to 446ad2948251 (cas-pin/446ad2948251) and sync card trust fixtures.
+
 - Fix iOS agent badge placement on message bubbles, persistent MLS attachment cache hydration on reopen, and MLS timeline initial/reopen scroll-to-bottom convergence (`RFDesign`, `AppData`, `FeatureChat`, `FeatureMlsGroups`, `AppDataTests`, `FeatureChatTests`, `FeatureMlsGroupsTests`):
   - **Inline agent badge placement**: Added optional `aiMarker` / `aiMarkerTag` support to `KitBubble`'s incoming author header row and moved `MessageBubble`'s `[AI]` pill out from above the reply quote bar so group agent messages render `Sender [AI]` inline inside the bubble header below any reply quote (with clean post-quote placement for 1:1 DM, media-only, sticker, join-card, and surface-card messages, preserving RTL and Dynamic Type layout without duplicate badges).
   - **Persistent MLS attachment cache hydration**: Extended `MediaStore` and `MlsGroupSession` (`cachedAttachmentURL`, `cachedAttachmentURLs`, `downloadAttachmentToCache`) to store downloaded and uploaded MLS attachments under the account's protected `RamfluxMedia` store with allowlisted safe extensions and post-deletion cleanup. Updated `MlsGroupChatModel` to hydrate cached attachments atomically before state publication on open/reopen, verify file existence on tap/share, fall back honestly to `.idle` / `.expired` if a cached file was evicted from disk, and preserve persisted originals across `.disappeared` / `.conceal`. Also parsed optional `duration_ms` on `MlsAttachment`.
