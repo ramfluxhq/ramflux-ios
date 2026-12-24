@@ -20,6 +20,7 @@ private actor AdversarialMlsGroupRepo: MlsGroupRepository {
     private(set) var deletedPosts: [String] = []
     private(set) var markReadSeqs: [Int64] = []
     private(set) var joinedAgents: [(agentID: String, invite: String)] = []
+    private let eventHub = Mutex<[UUID: AsyncStream<MlsGroupEvent>.Continuation]>([:])
 
     init(info: MlsGroupInfo, members: [MlsMemberRow] = [], posts: [MlsPost] = [], delayMembersMillis: UInt64 = 0) {
         self.groupInfo = info
@@ -102,7 +103,20 @@ private actor AdversarialMlsGroupRepo: MlsGroupRepository {
     func setPush(account: String, groupID: String, push: MlsPush) async -> Result<MlsPush, MlsGroupError> { .success(push) }
     func skipCatchUp(account: String, groupID: String) async -> Result<MlsCatchUpResult, MlsGroupError> { .failure(.unavailable) }
     func void(account: String, groupID: String, logSeq: Int64) async -> Result<MlsAdminOutcome, MlsGroupError> { .failure(.unavailable) }
-    nonisolated func events(account: String) -> AsyncStream<MlsGroupEvent> { AsyncStream { $0.finish() } }
+    func setGroupInfo(_ next: MlsGroupInfo) { groupInfo = next }
+    func emit(_ event: MlsGroupEvent) {
+        let sinks = eventHub.withLock { Array($0.values) }
+        for sink in sinks { sink.yield(event) }
+    }
+    nonisolated func events(account: String) -> AsyncStream<MlsGroupEvent> {
+        let id = UUID()
+        return AsyncStream { continuation in
+            eventHub.withLock { $0[id] = continuation }
+            continuation.onTermination = { [weak self] _ in
+                _ = self?.eventHub.withLock { $0.removeValue(forKey: id) }
+            }
+        }
+    }
 }
 
 private actor InviteContactsStub: ContactsRepository {
@@ -400,6 +414,87 @@ private final class MlsApprovalCardsStub: CardsRepository, @unchecked Sendable {
         await waitUntil { model.state.cards["p-mls-card"]?.failure == AppFailure.unavailableResource("cards.approval.changed") }
         #expect(model.state.cards["p-mls-card"]?.decided.contains("req-mls-1") == false)
         #expect(model.state.cards.count == 1)
+        model.send(.disappeared)
+    }
+
+    @Test @MainActor func mlsChatModelProjectsLiveWireReactionMinePeerEditDeleteReplyMembershipAndSettings() async throws {
+        func parseWireEvent(_ raw: String) throws -> MlsGroupEvent {
+            let value = try JSONDecoder().decode(JSONValue.self, from: Data(raw.utf8))
+            return MlsGroupParsing.event(value)
+        }
+
+        let gid = "grp-wire-ui"
+        let info = MlsGroupInfo(groupID: gid, name: "Initial Group", members: 2, approval: false, myRole: .owner, lastLogSeq: 3, lastActivityAt: 1_798_000_000_000, readLogSeq: 3)
+        let repo = AdversarialMlsGroupRepo(
+            info: info,
+            members: [
+                MlsMemberRow(anchor: "anchor-me", display: "Alice", role: .owner, isMe: true),
+                MlsMemberRow(anchor: "anchor-peer", display: "Bob", role: .member, isMe: false),
+            ],
+            posts: []
+        )
+        let session = MlsGroupSession(account: "acc-ui", repository: repo)
+        await session.start()
+        await session.loadList()
+
+        let model = MlsGroupChatModel(session: session, groupID: gid, title: "Initial Group", openInfo: {})
+        model.send(.appeared)
+        await waitUntil { !model.state.loading }
+
+        // Membership (`log_seq: 4`), Settings (`log_seq: 5`), Root Post (`log_seq: 10`), Reply Post (`log_seq: 11`)
+        await repo.setGroupInfo(MlsGroupInfo(groupID: gid, name: "Live QA Group", members: 2, approval: true, myRole: .owner, lastLogSeq: 5, lastActivityAt: 1_798_000_005_000, readLogSeq: 5))
+        await repo.emit(try parseWireEvent(#"{"kind":"membership","group_id":"\#(gid)","log_seq":4,"body":{"changes":[{"anchor":"anchor-peer","display":"Bob","ai_flag":false,"is_me":false,"change":"joined"}],"by":{"anchor":"anchor-me","display":"Alice","ai_flag":false,"is_me":true}}}"#))
+        await repo.emit(try parseWireEvent(#"{"kind":"settings","group_id":"\#(gid)","log_seq":5,"body":{"name":"Live QA Group","approval":true,"by":{"anchor":"anchor-me","display":"Alice","ai_flag":false,"is_me":true}}}"#))
+        await repo.emit(try parseWireEvent(#"{"kind":"post","group_id":"\#(gid)","post":{"kind":"text","post_id":"pid-10","author":{"anchor":"anchor-peer","display":"Bob","ai_flag":false,"is_me":false},"body":"Target post","reply_to":null,"log_seq":10,"appended_at":1798000010000,"state":"visible"}}"#))
+        await repo.emit(try parseWireEvent(#"{"kind":"post","group_id":"\#(gid)","post":{"kind":"text","post_id":"pid-11","author":{"anchor":"anchor-me","display":"Alice","ai_flag":false,"is_me":true},"body":"Quoted reply","reply_to":"pid-10","log_seq":11,"appended_at":1798000011000,"state":"visible"}}"#))
+
+        await waitUntil { model.state.messages.count == 2 && model.state.displayTitle == "Live QA Group" }
+        let replyRecord = try #require(model.state.messages.first(where: { $0.id == "pid-11" }))
+        #expect(replyRecord.replyTo == "pid-10")
+        #expect(replyRecord.replyPreview == "Target post")
+
+        // Own reaction (`mine: true`) via verbatim Core wire JSON
+        await repo.emit(try parseWireEvent(#"{"kind":"reaction","group_id":"\#(gid)","body":{"post_id":"pid-10","token":"👍","remove":false,"actor":"anchor-me","log_seq":12,"reactions":[{"token":"👍","count":1,"mine":true,"by":["anchor-me"]}]}}"#))
+        await waitUntil { model.state.messages.first(where: { $0.id == "pid-10" })?.reactions == [MessageReaction(token: "👍", count: 1, mine: true)] }
+
+        // Peer reaction (`mine: false` on ❤️, `mine: true` preserved on 👍)
+        await repo.emit(try parseWireEvent(#"{"kind":"reaction","group_id":"\#(gid)","body":{"post_id":"pid-10","token":"❤️","remove":false,"actor":"anchor-peer","log_seq":13,"reactions":[{"token":"👍","count":1,"mine":true,"by":["anchor-me"]},{"token":"❤️","count":1,"mine":false,"by":["anchor-peer"]}]}}"#))
+        await waitUntil {
+            model.state.messages.first(where: { $0.id == "pid-10" })?.reactions == [
+                MessageReaction(token: "👍", count: 1, mine: true),
+                MessageReaction(token: "❤️", count: 1, mine: false),
+            ]
+        }
+
+        // Quick reaction bar tap on an already-`mine` token ("👍") toggles to `remove: true`!
+        model.send(.openActions("pid-10"))
+        model.send(.chooseReaction("👍"))
+        let reactDeadline = ContinuousClock.now + .seconds(2)
+        while ContinuousClock.now < reactDeadline {
+            if await !repo.reactedPosts.isEmpty { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let quickToggle = try #require(await repo.reactedPosts.last)
+        #expect(quickToggle.postID == "pid-10" && quickToggle.token == "👍" && quickToggle.remove == true)
+
+        // Peer removes ❤️ via wire event -> reactions empty
+        await repo.emit(try parseWireEvent(#"{"kind":"reaction","group_id":"\#(gid)","body":{"post_id":"pid-10","token":"❤️","remove":true,"actor":"anchor-peer","log_seq":14,"reactions":[]}}"#))
+        await waitUntil { model.state.messages.first(where: { $0.id == "pid-10" })?.reactions.isEmpty == true }
+
+        // `post_edited` (`body.log_seq: 15`) updates message text, `edited` badge, and quote preview on `pid-11`!
+        await repo.emit(try parseWireEvent(#"{"kind":"post_edited","group_id":"\#(gid)","body":{"post_id":"pid-10","text":"Edited target post","revision":1,"edited_at":1798000015000,"log_seq":15}}"#))
+        await waitUntil { model.state.messages.first(where: { $0.id == "pid-10" })?.edited == true }
+        let editedMsg = try #require(model.state.messages.first(where: { $0.id == "pid-10" }))
+        #expect(editedMsg.kind == .text("Edited target post"))
+        #expect(model.state.messages.first(where: { $0.id == "pid-11" })?.replyPreview == "Edited target post")
+
+        // `post_deleted` (`post_log_seq: 10, log_seq: 16`) tombstones `pid-10` and scrubs reactions/edited metadata
+        await repo.emit(try parseWireEvent(#"{"kind":"post_deleted","group_id":"\#(gid)","post_id":"pid-10","post_log_seq":10,"log_seq":16}"#))
+        await waitUntil { model.state.messages.first(where: { $0.id == "pid-10" })?.kind == .deleted }
+        let deletedMsg = try #require(model.state.messages.first(where: { $0.id == "pid-10" }))
+        #expect(deletedMsg.reactions.isEmpty)
+        #expect(deletedMsg.edited == false)
+
         model.send(.disappeared)
     }
 }

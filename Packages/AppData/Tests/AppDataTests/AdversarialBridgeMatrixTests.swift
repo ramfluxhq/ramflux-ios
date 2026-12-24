@@ -551,4 +551,230 @@ private actor BurstMlsRepo: MlsGroupRepository {
         #expect(await iter.next() == .invalidated)
         await obs.stop()
     }
+
+    // MARK: - Live Core MLS group.event Verbatim Wire Fidelity (reaction / post_edited / post_deleted / post reply_to / membership / settings)
+
+    @Test func mlsLiveWireEventsParseAndApplyReactionMinePeerEditDeleteReplyMembershipAndSettingsWithoutPhantomGapFill() async throws {
+        @Sendable func rawJSON(_ text: String) throws -> JSONValue {
+            try JSONDecoder().decode(JSONValue.self, from: Data(text.utf8))
+        }
+        @Sendable func eventEnvelope(seq: Int, bodyText: String) throws -> JSONValue {
+            .object([
+                "kind": .string("event"),
+                "method": .string("group.event"),
+                "sdk_api": .string("stream"),
+                "seq": .number(Double(seq)),
+                "body": try rawJSON(bodyText),
+            ])
+        }
+
+        let gid = "grp-live-wire"
+        let historyCalls = Mutex<[(after: Int64?, before: Int64?)]>([])
+        let queue = BridgeMatrixEventQueue()
+        let transport = ProxyTransport(onSubscribe: { _ in queue }) { request in
+            switch request.method {
+            case "group.list":
+                return try rawJSON(#"""
+                {"groups":[{"group_id":"\#(gid)","name":"Init","tier":1000,"members":2,"leaves":2,"agents":0,"approval":false,"my_role":"owner","last_log_seq":3,"last_activity_at":1798000000000,"unread":0,"unread_mentions":0,"read_log_seq":3,"roster_ready":true,"readiness":{"ready":true,"reasons":[]}}]}
+                """#)
+            case "group.info":
+                return try rawJSON(#"""
+                {"group_id":"\#(gid)","name":"Renamed Team","tier":1000,"members":2,"leaves":2,"agents":0,"approval":true,"my_role":"owner","last_log_seq":3,"last_activity_at":1798000000000,"unread":0,"unread_mentions":0,"read_log_seq":3,"roster_ready":true,"readiness":{"ready":true,"reasons":[]}}
+                """#)
+            case "group.history":
+                let after = request.body["after_log_seq"]?.string.flatMap(Int64.init)
+                    ?? (request.body["after_log_seq"].flatMap { MlsGroupParsing.int($0) })
+                let before = request.body["before_log_seq"]?.string.flatMap(Int64.init)
+                    ?? (request.body["before_log_seq"].flatMap { MlsGroupParsing.int($0) })
+                historyCalls.withLock { $0.append((after, before)) }
+                return try rawJSON(#"{"posts":[],"floor_log_seq":1,"last_log_seq":3,"more":false}"#)
+            case "group.refresh":
+                return try rawJSON(#"{"groups":[]}"#)
+            case "group.mark_read":
+                let seq = MlsGroupParsing.int(request.body["log_seq"]) ?? 3
+                return .object(["read_log_seq": .unsigned(UInt64(max(0, seq))), "unread": .unsigned(0), "unread_mentions": .unsigned(0)])
+            default:
+                return .object([:])
+            }
+        }
+
+        let client = RamfluxClient(transport: transport)
+        let updates = NativeUpdateSource(client: client)
+        let repo = NativeMlsGroupRepository(client: client, updates: updates)
+        let session = MlsGroupSession(account: "acc-live", repository: repo)
+        await session.start()
+        await session.loadList()
+        await session.open(gid)
+        // Initial open performs exactly 1 newest history load (`after == nil`).
+        #expect(historyCalls.withLock { $0.count } == 1)
+
+        // 0) Snapshot-ready `settings` event WITHOUT `log_seq` (Core `apply.rs:1334`):
+        // Negative control: MUST NEVER create a phantom `pending` bubble `"post:log:0"`.
+        queue.push([
+            try eventEnvelope(seq: 1, bodyText: #"""
+            {"kind":"settings","group_id":"\#(gid)","body":{"by":null}}
+            """#),
+        ])
+
+        // 1) `"membership"` (`log_seq: 4`, no `post_id`) & `"settings"` (`log_seq: 5`, no `post_id`)
+        queue.push([
+            try eventEnvelope(seq: 2, bodyText: #"""
+            {"kind":"membership","group_id":"\#(gid)","log_seq":4,"body":{"changes":[{"anchor":"anchor-peer","display":"Bob","ai_flag":false,"is_me":false,"change":"joined"}],"by":{"anchor":"anchor-me","display":"Alice","ai_flag":false,"is_me":true}}}
+            """#),
+            try eventEnvelope(seq: 3, bodyText: #"""
+            {"kind":"settings","group_id":"\#(gid)","log_seq":5,"body":{"name":"Renamed Team","approval":true,"by":{"anchor":"anchor-me","display":"Alice","ai_flag":false,"is_me":true}}}
+            """#),
+        ])
+
+        let deadline0 = ContinuousClock.now + .seconds(3)
+        while ContinuousClock.now < deadline0 {
+            let snap = await session.timelineSnapshot(gid)
+            if snap.newestLogSeq >= 5, await session.group(gid)?.name == "Renamed Team" { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let afterService = await session.timelineSnapshot(gid)
+        #expect(!afterService.entries.contains { if case .pending = $0 { true } else { false } })
+        #expect(await session.group(gid)?.approval == true)
+        // Gap 3 -> 4 was contiguous (`4 == 3 + 1`, `5 == 4 + 1`), so zero gap-fill history calls fired!
+        #expect(historyCalls.withLock { $0.filter { $0.after != nil }.count } == 0)
+
+        // 2) Posts at `log_seq: 6` (target) and `log_seq: 7` (with `reply_to: "pid-target"`)
+        queue.push([
+            try eventEnvelope(seq: 4, bodyText: #"""
+            {"kind":"post","group_id":"\#(gid)","post":{"log_seq":6,"appended_at":1798000006000,"kind":"text","post_id":"pid-target","author":{"anchor":"anchor-me","display":"Alice","ai_flag":false,"is_me":true},"body":"Original root post","text":"Original root post","reply_to":null,"mentions":[],"state":"visible","revision":1,"edited_at":null,"reactions":[]}}
+            """#),
+            try eventEnvelope(seq: 5, bodyText: #"""
+            {"kind":"post","group_id":"\#(gid)","post":{"log_seq":7,"appended_at":1798000007000,"kind":"text","post_id":"pid-reply","author":{"anchor":"anchor-peer","display":"Bob","ai_flag":false,"is_me":false},"body":"Replying here","text":"Replying here","reply_to":"pid-target","mentions":["anchor-me"],"state":"visible","revision":1,"edited_at":null,"reactions":[]}}
+            """#),
+        ])
+
+        let deadline1 = ContinuousClock.now + .seconds(3)
+        while ContinuousClock.now < deadline1 {
+            if await session.timelineSnapshot(gid).newestLogSeq >= 7 { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let afterPosts = await session.timelineSnapshot(gid)
+        let replyRow = try #require(afterPosts.entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-reply" { r } else { nil } }.first)
+        #expect(replyRow.post.replyTo == "pid-target")
+        #expect(replyRow.isMine == false)
+
+        // 3) `"reaction"` verbatim wire JSON (`mutation.rs:512-519`):
+        // - Own add (`mine: true`, `actor: "anchor-me"`, `body.log_seq: 8`, NO top-level `log_seq`, NO `body.is_me`, NO `body.by`)
+        // - Peer add (`mine: false` on 🎉, `mine: true` kept on 👍, `actor: "anchor-peer"`, `body.log_seq: 9`)
+        // - Own remove (`remove: true`, 👍 removed, 🎉 `mine: false` remains, `body.log_seq: 10`)
+        // - Peer remove (`remove: true`, `reactions: []` + negative control zero-count entry ignored, `body.log_seq: 11`)
+        queue.push([
+            try eventEnvelope(seq: 6, bodyText: #"""
+            {"kind":"reaction","group_id":"\#(gid)","body":{"post_id":"pid-target","token":"👍","remove":false,"actor":"anchor-me","log_seq":8,"reactions":[{"token":"👍","count":1,"mine":true,"by":["anchor-me"]}]}}
+            """#),
+        ])
+        let deadlineR1 = ContinuousClock.now + .seconds(3)
+        while ContinuousClock.now < deadlineR1 {
+            let rx = await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first ?? []
+            if rx.count == 1 { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let rx1 = try #require(await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first)
+        #expect(rx1 == [MlsReaction(token: "👍", count: 1, mine: true, by: ["anchor-me"])])
+
+        queue.push([
+            try eventEnvelope(seq: 7, bodyText: #"""
+            {"kind":"reaction","group_id":"\#(gid)","body":{"post_id":"pid-target","token":"🎉","remove":false,"actor":"anchor-peer","log_seq":9,"reactions":[{"token":"👍","count":1,"mine":true,"by":["anchor-me"]},{"token":"🎉","count":1,"mine":false,"by":["anchor-peer"]}]}}
+            """#),
+        ])
+        let deadlineR2 = ContinuousClock.now + .seconds(3)
+        while ContinuousClock.now < deadlineR2 {
+            let rx = await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first ?? []
+            if rx.count == 2 { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let rx2 = try #require(await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first)
+        #expect(rx2 == [
+            MlsReaction(token: "👍", count: 1, mine: true, by: ["anchor-me"]),
+            MlsReaction(token: "🎉", count: 1, mine: false, by: ["anchor-peer"]),
+        ])
+
+        queue.push([
+            try eventEnvelope(seq: 8, bodyText: #"""
+            {"kind":"reaction","group_id":"\#(gid)","body":{"post_id":"pid-target","token":"👍","remove":true,"actor":"anchor-me","log_seq":10,"reactions":[{"token":"🎉","count":1,"mine":false,"by":["anchor-peer"]},{"token":"👍","count":0,"mine":false,"by":[]}]}}
+            """#),
+        ])
+        let deadlineR3 = ContinuousClock.now + .seconds(3)
+        while ContinuousClock.now < deadlineR3 {
+            let rx: [MlsReaction] = await session.timelineSnapshot(gid).entries.compactMap { entry -> [MlsReaction]? in
+                if case .post(let r) = entry, r.post.postID == "pid-target" { return r.post.reactions }
+                return nil
+            }.first ?? []
+            if rx.count == 1 && rx.first?.token == "🎉" { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let rx3 = try #require(await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first)
+        #expect(rx3 == [MlsReaction(token: "🎉", count: 1, mine: false, by: ["anchor-peer"])])
+
+        queue.push([
+            try eventEnvelope(seq: 9, bodyText: #"""
+            {"kind":"reaction","group_id":"\#(gid)","body":{"post_id":"pid-target","token":"🎉","remove":true,"actor":"anchor-peer","log_seq":11,"reactions":[]}}
+            """#),
+        ])
+        let deadlineR4 = ContinuousClock.now + .seconds(3)
+        while ContinuousClock.now < deadlineR4 {
+            let rx = await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post.reactions } else { nil } }.first
+            if rx?.isEmpty == true { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+
+        // Re-add one reaction at `log_seq: 12` before edit/delete so we can verify edit preserves reactions and delete scrubs them!
+        queue.push([
+            try eventEnvelope(seq: 10, bodyText: #"""
+            {"kind":"reaction","group_id":"\#(gid)","body":{"post_id":"pid-target","token":"🔥","remove":false,"actor":"anchor-peer","log_seq":12,"reactions":[{"token":"🔥","count":1,"mine":false,"by":["anchor-peer"]}]}}
+            """#),
+            // 4) `"post_edited"` verbatim wire JSON (`mutation.rs:505-510`, `body.log_seq: 13`)
+            try eventEnvelope(seq: 11, bodyText: #"""
+            {"kind":"post_edited","group_id":"\#(gid)","body":{"post_id":"pid-target","text":"Edited root post v2","revision":2,"edited_at":1798000013000,"log_seq":13}}
+            """#),
+            // Negative control: stale out-of-order edit (`revision: 1`) MUST NOT overwrite `revision: 2`!
+            try eventEnvelope(seq: 12, bodyText: #"""
+            {"kind":"post_edited","group_id":"\#(gid)","body":{"post_id":"pid-target","text":"Stale v1 overwrite","revision":1,"edited_at":1798000006500,"log_seq":13}}
+            """#),
+        ])
+
+        let deadlineEdit = ContinuousClock.now + .seconds(3)
+        while ContinuousClock.now < deadlineEdit {
+            let post = await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post } else { nil } }.first
+            if post?.revision == 2 { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let editedTarget = try #require(await session.timelineSnapshot(gid).entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r.post } else { nil } }.first)
+        #expect(editedTarget.body == .text("Edited root post v2"))
+        #expect(editedTarget.revision == 2)
+        #expect(editedTarget.editedAt == 1_798_000_013_000)
+        #expect(editedTarget.reactions == [MlsReaction(token: "🔥", count: 1, mine: false, by: ["anchor-peer"])])
+
+        // 5) `"post_deleted"` verbatim wire JSON (`events.rs:157-177`, top-level `post_id`, `post_log_seq: 6`, `log_seq: 14`)
+        // Plus follow-up `"post"` at `log_seq: 15` to verify contiguous `store.last` (`6..14 -> 15`) triggers ZERO phantom `fillGap`!
+        queue.push([
+            try eventEnvelope(seq: 13, bodyText: #"""
+            {"kind":"post_deleted","group_id":"\#(gid)","post_id":"pid-target","post_log_seq":6,"log_seq":14}
+            """#),
+            try eventEnvelope(seq: 14, bodyText: #"""
+            {"kind":"post","group_id":"\#(gid)","post":{"log_seq":15,"appended_at":1798000015000,"kind":"text","post_id":"pid-after-del","author":{"anchor":"anchor-peer","display":"Bob","ai_flag":false,"is_me":false},"body":"After delete","text":"After delete","reply_to":null,"mentions":[],"state":"visible","revision":1,"edited_at":null,"reactions":[]}}
+            """#),
+        ])
+
+        let deadlineDel = ContinuousClock.now + .seconds(3)
+        while ContinuousClock.now < deadlineDel {
+            if await session.timelineSnapshot(gid).newestLogSeq >= 15 { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let finalSnap = await session.timelineSnapshot(gid)
+        let deletedRow = try #require(finalSnap.entries.compactMap { if case .post(let r) = $0, r.post.postID == "pid-target" { r } else { nil } }.first)
+        #expect(deletedRow.isDeleted == true)
+        #expect(deletedRow.post.state == .deleted)
+        #expect(deletedRow.post.body == .none)
+        #expect(deletedRow.post.reactions.isEmpty)
+        #expect(deletedRow.post.editedAt == nil)
+        // Contiguous `log_seq` 4..15 never triggered a single gap-fill `group.history(after_log_seq: ...)` call!
+        #expect(historyCalls.withLock { $0.filter { $0.after != nil }.count } == 0)
+        await session.clear()
+    }
 }

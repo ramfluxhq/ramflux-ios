@@ -158,7 +158,7 @@ public struct MessageBubble: View {
                 if media.deleting {
                     Text(FeatureChatStrings.text("group.delete.deleting", locale: locale)).rfFont(.caption).foregroundStyle(theme.secondary).accessibilityIdentifier("mls-deleting")
                 }
-                if !message.reactions.isEmpty {
+                if message.kind != .deleted && !message.reactions.isEmpty {
                     HStack(spacing: theme.gap / 2) {
                         ForEach(message.reactions) { reaction in
                             HStack(spacing: 2) {
@@ -166,7 +166,12 @@ public struct MessageBubble: View {
                                 Text(reaction.count, format: .number.locale(locale))
                             }
                             .padding(.horizontal, theme.gap / 2)
-                            .background(theme.surface, in: Capsule())
+                            .background(reaction.mine ? theme.accent.opacity(0.16) : theme.surface, in: Capsule())
+                            .overlay {
+                                if reaction.mine {
+                                    Capsule().strokeBorder(theme.accent.opacity(0.45), lineWidth: 1)
+                                }
+                            }
                         }
                     }
                     .rfFont(.caption)

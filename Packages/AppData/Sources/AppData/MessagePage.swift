@@ -308,7 +308,8 @@ enum MessagePage {
         return values.compactMap { entry in
             guard let token = entry["token"]?.string, ReactionToken.valid(token), seen.insert(token).inserted,
                   let count = ProxyGateway.integer(entry["count"]), (1...10_000).contains(count) else { return nil }
-            return MessageReaction(token: token, count: Int(count))
+            let mine = entry["mine"] == .bool(true) || entry["reacted_by_me"] == .bool(true)
+            return MessageReaction(token: token, count: Int(count), mine: mine)
         }
     }
 

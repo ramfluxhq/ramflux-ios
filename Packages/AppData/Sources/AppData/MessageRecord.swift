@@ -4,7 +4,12 @@ public struct MessageReaction: Identifiable, Sendable, Equatable {
     public var id: String { token }
     public let token: String
     public let count: Int
-    public init(token: String, count: Int) { self.token = token; self.count = count }
+    public let mine: Bool
+    public init(token: String, count: Int, mine: Bool = false) {
+        self.token = token
+        self.count = count
+        self.mine = mine
+    }
 }
 /// The delivery state of an own message, folded from the read model's per-device `receipts`.
 /// The order is the order of progress: a message read on any device counts as read.

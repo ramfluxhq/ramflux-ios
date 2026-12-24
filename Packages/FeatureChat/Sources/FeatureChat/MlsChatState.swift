@@ -237,10 +237,13 @@ enum MlsChatMapping {
             default: kind = .unsupported(FeatureChatStrings.text("group.timeline.updated", locale: locale))
             }
         }
-        let mappedReactions = post.reactions.map { MessageReaction(token: $0.token, count: max(0, $0.count)) }
+        if row.isDeleted {
+            return MessageRecord(id: post.postID, sender: row.isMine ? "" : MlsChatText.displayName(post.author, locale: locale), kind: .deleted, isOwn: row.isMine, timestamp: post.appendedAt.map { $0 / 1000 }, delivery: nil, attachments: [], edited: false, replyTo: nil, replyPreview: nil, reactions: [], authorAnchor: post.author?.anchor, revision: Int64(post.revision))
+        }
+        let mappedReactions = post.reactions.filter { $0.count > 0 }.map { MessageReaction(token: $0.token, count: $0.count, mine: $0.mine) }
         let mappedAttachments = post.attachments.map { att in
             AttachmentRecord(id: att.attachmentID, name: att.name, mime: att.mime, messageID: post.postID, index: att.index, size: att.size, thumbnail: att.thumbnail, availableUntil: att.expired ? 0 : nil, width: att.width, height: att.height, durationMs: att.durationMs, animated: att.animated)
         }
-        return MessageRecord(id: post.postID, sender: row.isMine ? "" : MlsChatText.displayName(post.author, locale: locale), kind: kind, isOwn: row.isMine, timestamp: post.appendedAt.map { $0 / 1000 }, delivery: row.isMine ? .sent : nil, attachments: mappedAttachments, edited: post.editedAt != nil, replyTo: post.replyTo, replyPreview: post.replyTo.flatMap { previews[$0] }, reactions: mappedReactions, authorAnchor: post.author?.anchor)
+        return MessageRecord(id: post.postID, sender: row.isMine ? "" : MlsChatText.displayName(post.author, locale: locale), kind: kind, isOwn: row.isMine, timestamp: post.appendedAt.map { $0 / 1000 }, delivery: row.isMine ? .sent : nil, attachments: mappedAttachments, edited: post.editedAt != nil || post.revision > 1, replyTo: post.replyTo, replyPreview: post.replyTo.flatMap { previews[$0] }, reactions: mappedReactions, authorAnchor: post.author?.anchor, revision: Int64(post.revision))
     }
 }

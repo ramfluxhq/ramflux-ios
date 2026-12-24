@@ -187,12 +187,14 @@ import RFMedia
         case .reactionMode(let remove):
             state.reactionRemove = remove
         case .chooseReaction(let token):
+            let wasQuickBar = state.reactionTarget == nil && state.actionTarget != nil
             let id = state.reactionTarget ?? state.actionTarget
             state.reactionTarget = nil
             state.actionTarget = nil
             state.reactionRemove = false
             guard let id, state.mls?.readOnly == nil, ChatReactionPalette.accepts(token), isActionablePost(id) else { return }
-            Task { [session, groupID] in _ = await session.reactPost(groupID, postID: id, token: token, remove: false) }
+            let alreadyMine = wasQuickBar && (state.messages.first(where: { $0.id == id })?.reactions.contains(where: { $0.token == token && $0.mine }) == true)
+            Task { [session, groupID] in _ = await session.reactPost(groupID, postID: id, token: token, remove: alreadyMine) }
         case .removeReaction(let token):
             let id = state.reactionTarget ?? state.actionTarget
             state.reactionTarget = nil

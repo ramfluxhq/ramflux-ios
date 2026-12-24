@@ -848,8 +848,14 @@ public actor MlsGroupSession {
         let result = await repository.deleteMessage(account: account, groupID: group, postID: postID)
         guard live(token), var next = timelines[group] else { return }
         switch result {
-        case .success(.deleted):
+        case .success(.deleted(let deletedLogSeq)):
             next.deleting.remove(postID); next.tombstoned.insert(postID)
+            next.pendingMutations.remove(postID)
+            next.pending.removeAll { $0.postID == postID }
+            if let seq = next.byPostID[postID], let current = next.posts[seq] {
+                next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .none, replyTo: nil, mentions: [], state: .deleted, revision: current.revision, editedAt: nil, reactions: [], attachments: [])
+            }
+            _ = advanceMutationLogSeq(group: group, store: &next, logSeq: deletedLogSeq, targetMissing: false)
             attachmentStore.purge(account, message: postID)
         case .success: break   // queued or delayed: the row shows "Deleting…" until `post_deleted`
         case .failure(let error): next.deleting.remove(postID); next.actionError = error
@@ -932,30 +938,75 @@ public actor MlsGroupSession {
             adminMembershipApplied(post, group: group)
             applyOwnMembership(post, group: group)
             scheduleInfo(group)
-        case .settings(let group, let seq, let at, let post, _): applyPost(post, group: group, seq: seq, at: at); adminSettingsApplied(post, group: group); scheduleInfo(group)
+        case .settings(let group, let seq, let at, let post, _):
+            if post.logSeq != nil {
+                applyPost(post, group: group, seq: seq, at: at)
+            } else if members[group] != nil {
+                Task { [weak self] in await self?.reloadMembers(group) }
+            }
+            adminSettingsApplied(post, group: group)
+            scheduleInfo(group)
         case .dissolved(let group, _, _, let by, let closerReason):
             if timelines[group] == nil { var store = MlsTimelineStore(); store.groupID = group; timelines[group] = store }
             timelines[group]?.readOnly = .dissolved(by: by, closerReason: closerReason)
             if let info = groups[group] { groups[group] = info.with(state: .dissolved, owner: by, closerReason: closerReason) }
             adminDropGroup(group); scheduleInfo(group)
         case .postState(let group, let postID, let state, let logSeq): applyPostState(group: group, postID: postID, state: state, logSeq: logSeq)
-        case .postDeleted(let group, let postID, let postLogSeq, _):
+        case .postDeleted(let group, let postID, let postLogSeq, let logSeq):
+            if let logSeq, let info = groups[group], logSeq > info.lastLogSeq {
+                eventNewer.insert(group)
+                groups[group] = info.with(lastLogSeq: logSeq)
+            }
             guard var store = timelines[group] else { break }
             var id = postID
-            if store.byPostID[id] == nil, let seq = postLogSeq, let post = store.posts[seq] { id = post.postID }
+            var targetSeq = store.byPostID[id]
+            if targetSeq == nil, let seq = postLogSeq, let post = store.posts[seq] {
+                id = post.postID
+                targetSeq = seq
+            }
             store.deleting.remove(id); store.tombstoned.insert(id)
+            store.pendingMutations.remove(id)
+            store.pending.removeAll { $0.postID == id }
+            if let seq = targetSeq, let current = store.posts[seq] {
+                store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .none, replyTo: nil, mentions: [], state: .deleted, revision: current.revision, editedAt: nil, reactions: [], attachments: [])
+            }
+            let needsGapFill = advanceMutationLogSeq(group: group, store: &store, logSeq: logSeq, targetMissing: false)
             attachmentStore.purge(account, message: id)
             timelines[group] = store
-        case .postEdited(let group, _, let postID, let text, let revision, let editedAt, _):
-            guard var store = timelines[group], let seq = store.byPostID[postID], let current = store.posts[seq] else { break }
-            store.pendingMutations.remove(postID)
-            store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(text), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: revision, editedAt: editedAt, reactions: current.reactions, attachments: current.attachments)
+            if needsGapFill { Task { [weak self] in await self?.fillGap(group) } }
+        case .postEdited(let group, _, let postID, let text, let revision, let editedAt, let logSeq):
+            if let logSeq, let info = groups[group], logSeq > info.lastLogSeq {
+                eventNewer.insert(group)
+                groups[group] = info.with(lastLogSeq: logSeq)
+            }
+            guard var store = timelines[group] else { break }
+            let targetSeq = store.byPostID[postID]
+            let needsGapFill = advanceMutationLogSeq(group: group, store: &store, logSeq: logSeq, targetMissing: targetSeq == nil)
+            if let seq = targetSeq, let current = store.posts[seq], current.state != .deleted, !store.tombstoned.contains(postID) {
+                store.pendingMutations.remove(postID)
+                let newerRevision = revision > current.revision
+                    || (revision == current.revision && (current.editedAt == nil || (editedAt ?? 0) >= (current.editedAt ?? 0)))
+                if newerRevision {
+                    store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(text), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: revision, editedAt: editedAt ?? current.editedAt, reactions: current.reactions, attachments: current.attachments)
+                }
+            }
             timelines[group] = store
-        case .reaction(let group, _, let postID, _, _, _, _, let reactions):
-            guard var store = timelines[group], let seq = store.byPostID[postID], let current = store.posts[seq] else { break }
-            store.pendingMutations.remove(postID)
-            store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: current.body, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: current.revision, editedAt: current.editedAt, reactions: reactions, attachments: current.attachments)
+            if needsGapFill { Task { [weak self] in await self?.fillGap(group) } }
+        case .reaction(let group, _, let postID, _, _, let actor, let logSeq, let reactions):
+            absorb(actor, group: group)
+            if let logSeq, let info = groups[group], logSeq > info.lastLogSeq {
+                eventNewer.insert(group)
+                groups[group] = info.with(lastLogSeq: logSeq)
+            }
+            guard var store = timelines[group] else { break }
+            let targetSeq = store.byPostID[postID]
+            let needsGapFill = advanceMutationLogSeq(group: group, store: &store, logSeq: logSeq, targetMissing: targetSeq == nil)
+            if let seq = targetSeq, let current = store.posts[seq], current.state != .deleted, !store.tombstoned.contains(postID) {
+                store.pendingMutations.remove(postID)
+                store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: current.body, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: current.revision, editedAt: current.editedAt, reactions: reactions, attachments: current.attachments)
+            }
             timelines[group] = store
+            if needsGapFill { Task { [weak self] in await self?.fillGap(group) } }
         case .mutationRefused(let group, _, let postID, let operationID, let reason):
             if var store = timelines[group] {
                 store.pendingMutations.remove(postID)
@@ -979,18 +1030,28 @@ public actor MlsGroupSession {
         }
         changed()
     }
+    /// Advances `store.last` for contiguous post-mutation log entries (`reaction`, `post_edited`, `post_deleted`)
+    /// so subsequent posts do not trigger spurious gap-fills, while returning `true` when a real sequence gap exists.
+    private func advanceMutationLogSeq(group: String, store: inout MlsTimelineStore, logSeq: Int64?, targetMissing: Bool) -> Bool {
+        guard let logSeq, logSeq > 0 else { return false }
+        if let info = groups[group], logSeq > info.lastLogSeq {
+            eventNewer.insert(group)
+            groups[group] = info.with(lastLogSeq: logSeq)
+        }
+        guard store.loaded, !store.detached, store.readOnly == nil else { return false }
+        if !targetMissing, logSeq == store.last + 1 {
+            store.last = logSeq
+            return false
+        }
+        return logSeq > store.last + 1 || (targetMissing && logSeq > store.last)
+    }
+
     private func applyPost(_ post: MlsPost, group: String, seq: Int64?, at: Int64?) {
         absorb(post, group: group)
         // Deduplicated by `(group_id, log_seq)`, else by `seq`.
         if let logSeq = post.logSeq {
-            if let existing = timelines[group]?.posts[logSeq], post.state != .deleted || existing.state == .deleted {
-                let healsCard: Bool = {
-                    guard existing.state != .deleted, post.state != .deleted,
-                          case .card(nil, _) = existing.body,
-                          case .card(.some, _) = post.body else { return false }
-                    return true
-                }()
-                if !healsCard { return }
+            if let existing = timelines[group]?.posts[logSeq], !MlsTimelineStore.shouldReplace(existing: existing, with: post) {
+                return
             }
         } else if let seq, timelines[group]?.noteSeq(seq) == false { return }
         bump(group, post: post, at: at)

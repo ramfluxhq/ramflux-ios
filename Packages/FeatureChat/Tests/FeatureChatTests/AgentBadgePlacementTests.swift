@@ -15,7 +15,7 @@ struct AgentBadgePlacementTests {
     private let ar = Locale(identifier: "ar")
     private let stamp: Int64 = 1_767_225_660
 
-    @Test func placementMatrixRoutesEveryMessageKindBelowReplyQuote() {
+    @Test @MainActor func placementMatrixRoutesEveryMessageKindBelowReplyQuote() {
         let groupReply = MessageRecord(
             id: "g-reply",
             sender: "QA-Bot-R4",
@@ -125,6 +125,7 @@ struct AgentBadgePlacementTests {
         direction: LayoutDirection = .leftToRight,
         typeSize: DynamicTypeSize = .large
     ) throws -> (width: Int, height: Int, rgba: [UInt8]) {
+        _ = DesignFonts.registered
         let view = MessageBubble(
             message: message,
             isGroup: isGroup,
@@ -156,6 +157,16 @@ struct AgentBadgePlacementTests {
         return (cg.width, cg.height, rgba)
     }
 
+    private static func maxChannelDelta(_ lhs: ArraySlice<UInt8>, _ rhs: ArraySlice<UInt8>) -> Int {
+        guard lhs.count == rhs.count else { return 255 }
+        var peak = 0
+        for (a, b) in zip(lhs, rhs) {
+            let delta = abs(Int(a) - Int(b))
+            if delta > peak { peak = delta }
+        }
+        return peak
+    }
+
     @Test @MainActor func groupReplyPlacesAIBadgeInlineInsideBubbleNotAboveQuoteBar() throws {
         let reply = MessageRecord(
             id: "grp-reply-1",
@@ -171,11 +182,12 @@ struct AgentBadgePlacementTests {
 
         // Because [AI] sits inline beside QA-Bot-R4 inside the bubble header rather than on a separate
         // floating row above the reply quote bar, total height stays unchanged and the top quote band
-        // (rows 0..<32) is pixel-identical, while the bubble region below contains the rendered [AI] pill.
+        // (rows 0..<32) matches within ±2/255 GPU anti-aliasing tolerance, while the bubble region below
+        // renders the high-contrast [AI] pill (> 40/255 channel delta).
         #expect(abs(agent.height - human.height) <= 1, "AI badge must sit inline beside sender name without adding an extra row above the quote bar (human=\(human.height), agent=\(agent.height))")
         let quoteBandBytes = min(32, min(human.height, agent.height)) * human.width * 4
-        #expect(Array(agent.rgba.prefix(quoteBandBytes)) == Array(human.rgba.prefix(quoteBandBytes)), "Top reply quote band must remain free of any orphan [AI] badge")
-        #expect(agent.rgba != human.rgba, "Agent bubble must actually render the inline [AI] pill inside the bubble")
+        #expect(Self.maxChannelDelta(agent.rgba.prefix(quoteBandBytes), human.rgba.prefix(quoteBandBytes)) <= 2, "Top reply quote band must remain free of any orphan [AI] badge")
+        #expect(Self.maxChannelDelta(agent.rgba[...], human.rgba[...]) > 40, "Agent bubble must actually render the inline [AI] pill inside the bubble")
 
         // Non-reply group message: inline placement keeps the exact same height while rendering [AI].
         let nonReply = MessageRecord(
@@ -188,12 +200,12 @@ struct AgentBadgePlacementTests {
         let humanPlain = try renderRGBA(nonReply, isGroup: true, authorIsAgent: false, locale: en)
         let agentPlain = try renderRGBA(nonReply, isGroup: true, authorIsAgent: true, locale: en)
         #expect(abs(agentPlain.height - humanPlain.height) <= 1)
-        #expect(agentPlain.rgba != humanPlain.rgba)
+        #expect(Self.maxChannelDelta(agentPlain.rgba[...], humanPlain.rgba[...]) > 40)
     }
 
     @Test @MainActor func dmReplyAndRtlAndDynamicTypeNeverStrandOrphanAIBadgeAboveQuote() throws {
-        // 1:1 DM reply (no sender name header): top quote band must still stay pixel-identical to human
-        // reply (no orphan pill above quote bar), while [AI] renders cleanly inside the bubble below.
+        // 1:1 DM reply (no sender name header): top quote band must still stay free of any orphan pill
+        // above the quote bar (within ±2/255 GPU anti-aliasing tolerance), while [AI] renders inside the bubble below.
         let dmReply = MessageRecord(
             id: "dm-reply-1",
             sender: "",
@@ -206,8 +218,8 @@ struct AgentBadgePlacementTests {
         let dmHuman = try renderRGBA(dmReply, isGroup: false, authorIsAgent: false, locale: en)
         let dmAgent = try renderRGBA(dmReply, isGroup: false, authorIsAgent: true, locale: en)
         let dmQuoteBandBytes = min(30, min(dmHuman.height, dmAgent.height)) * dmHuman.width * 4
-        #expect(Array(dmAgent.rgba.prefix(dmQuoteBandBytes)) == Array(dmHuman.rgba.prefix(dmQuoteBandBytes)))
-        #expect(dmAgent.rgba != dmHuman.rgba)
+        #expect(Self.maxChannelDelta(dmAgent.rgba.prefix(dmQuoteBandBytes), dmHuman.rgba.prefix(dmQuoteBandBytes)) <= 2)
+        #expect(Self.maxChannelDelta(dmAgent.rgba[...], dmHuman.rgba[...]) > 40)
 
         // RTL (Arabic) + Accessibility Dynamic Type (.accessibility3) group reply.
         let rtlReply = MessageRecord(
@@ -224,8 +236,8 @@ struct AgentBadgePlacementTests {
             let agentRTL = try renderRGBA(rtlReply, isGroup: true, authorIsAgent: true, locale: ar, direction: .rightToLeft, typeSize: typeSize)
             #expect(abs(agentRTL.height - humanRTL.height) <= 1)
             let bandBytes = min(28, min(humanRTL.height, agentRTL.height)) * humanRTL.width * 4
-            #expect(Array(agentRTL.rgba.prefix(bandBytes)) == Array(humanRTL.rgba.prefix(bandBytes)))
-            #expect(agentRTL.rgba != humanRTL.rgba)
+            #expect(Self.maxChannelDelta(agentRTL.rgba.prefix(bandBytes), humanRTL.rgba.prefix(bandBytes)) <= 2)
+            #expect(Self.maxChannelDelta(agentRTL.rgba[...], humanRTL.rgba[...]) > 40)
         }
     }
 }

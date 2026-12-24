@@ -275,10 +275,13 @@ public enum MlsGroupParsing {
         return AttachmentThumbnail(mime: mime, width: Int(width), height: Int(height), data: data)
     }
     public static func reactions(_ value: JSONValue?) -> [MlsReaction] {
-        array(value).prefix(64).compactMap { row in
-            guard let token = text(row["token"], limit: 64) else { return nil }
+        var seen = Set<String>()
+        return array(value).prefix(64).compactMap { row in
+            guard let token = text(row["token"], limit: 64), ReactionToken.valid(token), seen.insert(token).inserted else { return nil }
             let by = array(row["by"]).prefix(128).compactMap { text($0, limit: 2048) }
-            return MlsReaction(token: token, count: max(count(row["count"]), by.count), mine: row["mine"] == .bool(true), by: by)
+            let total = max(count(row["count"]), by.count)
+            guard total > 0 else { return nil }
+            return MlsReaction(token: token, count: total, mine: row["mine"] == .bool(true), by: by)
         }
     }
     static func change(_ row: JSONValue) -> MlsMembershipChange? {
@@ -324,12 +327,14 @@ public enum MlsGroupParsing {
     public static func post(_ row: JSONValue, kind forced: MlsPostKind? = nil) -> MlsPost? {
         let kind = forced ?? MlsPostKind(raw: row["kind"]?.string)
         let service = kind == .membership || kind == .settings || kind == .void || kind == .dissolved
-        guard let id = text(row["post_id"], limit: 512) ?? (service ? "log:" + String(int(row["log_seq"]) ?? 0) : nil) else { return nil }
+        let resolvedLogSeq = int(row["log_seq"]) ?? (service ? int(row["body"]?["log_seq"]) : nil)
+        guard let id = text(row["post_id"], limit: 512) ?? (service ? "log:" + String(resolvedLogSeq ?? 0) : nil) else { return nil }
         let author = author(row["author"])
         // Only service rows may lack an author (r4 item 11); a text, attachment or card row without one is malformed.
         guard author != nil || service || { if case .unknown = kind { true } else { false } }() else { return nil }
         let mentions = array(row["mentions"]).prefix(64).compactMap { text($0, limit: 2048) }
-        return MlsPost(logSeq: int(row["log_seq"]), postID: id, author: author, appendedAt: int(row["appended_at"]) ?? int(row["at"]) ?? int(row["created_at"]), kind: kind, body: body(kind: kind, row: row), replyTo: text(row["reply_to"], limit: 512), mentions: mentions, state: postState(row["state"], params: row["params"], send: row["send"]), revision: max(1, Int(clamping: int(row["revision"]) ?? 1)), editedAt: int(row["edited_at"]), reactions: reactions(row["reactions"]), attachments: attachments(row["attachments"]))
+        let replyTo = text(row["reply_to"], limit: 512) ?? text(row["reply_to"]?["post_id"] ?? row["reply_to"]?["id"], limit: 512)
+        return MlsPost(logSeq: resolvedLogSeq, postID: id, author: author, appendedAt: int(row["appended_at"]) ?? int(row["at"]) ?? int(row["created_at"]), kind: kind, body: body(kind: kind, row: row), replyTo: replyTo, mentions: mentions, state: postState(row["state"], params: row["params"], send: row["send"]), revision: max(1, Int(clamping: int(row["revision"]) ?? 1)), editedAt: int(row["edited_at"]), reactions: reactions(row["reactions"]), attachments: attachments(row["attachments"]))
     }
     public static func history(_ body: JSONValue) -> MlsHistoryPage {
         MlsHistoryPage(posts: array(body["posts"]).compactMap { post($0) }, floorLogSeq: int(body["floor_log_seq"]) ?? 0, lastLogSeq: int(body["last_log_seq"]) ?? 0, more: body["more"] == .bool(true))
@@ -484,26 +489,36 @@ public enum MlsGroupParsing {
         case "post_state":
             let inner = object(body["body"]) ?? body
             guard let id = text(inner["post_id"], limit: 512) else { return .ignored }
-            return .postState(groupID: group, postID: id, state: postState(inner["state"], params: inner["params"]), logSeq: int(inner["log_seq"]))
+            return .postState(groupID: group, postID: id, state: postState(inner["state"], params: inner["params"]), logSeq: int(inner["log_seq"]) ?? int(body["log_seq"]))
         case "post_deleted":
             let inner = object(body["body"]) ?? body
             guard let id = text(inner["post_id"], limit: 512) else { return .ignored }
-            return .postDeleted(groupID: group, postID: id, postLogSeq: int(inner["post_log_seq"]), logSeq: int(inner["log_seq"]))
+            return .postDeleted(groupID: group, postID: id, postLogSeq: int(inner["post_log_seq"]) ?? int(body["post_log_seq"]), logSeq: int(inner["log_seq"]) ?? int(body["log_seq"]))
         case "post_edited":
             let inner = object(body["body"]) ?? body
             guard let id = text(inner["post_id"], limit: 512), let text = inner["text"]?.string else { return .ignored }
-            return .postEdited(groupID: group, seq: seq, postID: id, text: String(text.prefix(maxText)), revision: max(1, Int(clamping: int(inner["revision"]) ?? 1)), editedAt: int(inner["edited_at"]), logSeq: int(inner["log_seq"]))
+            return .postEdited(groupID: group, seq: seq, postID: id, text: String(text.prefix(maxText)), revision: max(1, Int(clamping: int(inner["revision"]) ?? 1)), editedAt: int(inner["edited_at"]), logSeq: int(inner["log_seq"]) ?? int(body["log_seq"]))
         case "reaction":
             let inner = object(body["body"]) ?? body
-            guard let id = text(inner["post_id"], limit: 512), let token = text(inner["token"], limit: 64) else { return .ignored }
-            return .reaction(groupID: group, seq: seq, postID: id, token: token, remove: inner["remove"] == .bool(true), actor: author(inner["actor"]), logSeq: int(inner["log_seq"]), reactions: reactions(inner["reactions"]))
+            guard let id = text(inner["post_id"], limit: 512), let token = text(inner["token"], limit: 64), ReactionToken.valid(token) else { return .ignored }
+            let remove = inner["remove"] == .bool(true)
+            let parsedReactions = reactions(inner["reactions"])
+            var parsedActor = author(inner["actor"] ?? inner["by"])
+            if let currentActor = parsedActor, !currentActor.isMe, !currentActor.anchor.isEmpty {
+                let inferredMine = inner["is_me"] == .bool(true)
+                    || (!remove && parsedReactions.contains { $0.token == token && $0.mine && $0.by == [currentActor.anchor] })
+                if inferredMine {
+                    parsedActor = MlsAuthor(anchor: currentActor.anchor, display: currentActor.display, aiFlag: currentActor.aiFlag, isMe: true)
+                }
+            }
+            return .reaction(groupID: group, seq: seq, postID: id, token: token, remove: remove, actor: parsedActor, logSeq: int(inner["log_seq"]) ?? int(body["log_seq"]), reactions: parsedReactions)
         case "mutation_refused":
             let inner = object(body["body"]) ?? body
             guard let id = text(inner["post_id"], limit: 512) else { return .ignored }
             return .mutationRefused(groupID: group, seq: seq, postID: id, operationID: text(inner["operation_id"], limit: 512), reason: clipped(inner["reason"], limit: 64) ?? "")
         case "read":
             let inner = object(body["body"]) ?? body
-            return .read(groupID: group, readLogSeq: int(inner["read_log_seq"]) ?? 0, unread: count(inner["unread"]), unreadMentions: count(inner["unread_mentions"]))
+            return .read(groupID: group, readLogSeq: int(inner["read_log_seq"]) ?? int(body["read_log_seq"]) ?? 0, unread: count(inner["unread"] ?? body["unread"]), unreadMentions: count(inner["unread_mentions"] ?? body["unread_mentions"]))
         case "join_result":
             let inner = object(body["body"]) ?? body
             guard let request = text(inner["request_id"], limit: 512) else { return .ignored }
@@ -511,7 +526,7 @@ public enum MlsGroupParsing {
             return .joinResult(MlsJoinEvent(requestID: request, groupID: text(inner["group_id"], limit: 512) ?? group, outcome: outcome))
         case "void":
             // The same row as a `post{kind: void}`: the log row is keyed by `log_seq`, so the two deliveries deduplicate.
-            guard int(row["log_seq"]) != nil, let post = post(row, kind: .void) else { return .ignored }
+            guard (int(row["log_seq"]) ?? int(row["body"]?["log_seq"])) != nil, let post = post(row, kind: .void) else { return .ignored }
             return .post(groupID: group, seq: seq, at: at, post: post)
         case "pending_join":
             guard let request = joinRequest(object(body["body"]) ?? body) else { return .ignored }

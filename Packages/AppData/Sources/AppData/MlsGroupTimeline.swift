@@ -152,11 +152,24 @@ struct MlsTimelineStore {
 
     var oldest: Int64? { posts.keys.min() }
 
+    static func shouldReplace(existing: MlsPost, with incoming: MlsPost) -> Bool {
+        if existing.state == .deleted { return false }
+        if incoming.state == .deleted { return true }
+        if case .card(nil, _) = existing.body, case .card(.some, _) = incoming.body { return true }
+        if incoming.revision > existing.revision { return true }
+        if incoming.revision == existing.revision, existing.editedAt == nil, incoming.editedAt != nil { return true }
+        if incoming.revision >= existing.revision, incoming.reactions != existing.reactions { return true }
+        if existing.attachments.isEmpty, !incoming.attachments.isEmpty { return true }
+        return false
+    }
+
     /// Inserts or merges one posted row. Returns true when it is new to the window.
     @discardableResult mutating func insert(_ post: MlsPost) -> Bool {
         if post.state == .deleted { tombstoned.insert(post.postID) }
         guard let seq = post.logSeq else {
-            // An own unsent post from history (r4 item 8): keyed by `post_id`.
+            // An own unsent content post from history (r4 item 8): keyed by `post_id`.
+            // Service events without `log_seq` (such as snapshot-ready `settings`) must never become pending bubbles.
+            guard post.kind == .text || post.kind == .attachment || post.kind == .card else { return false }
             if byPostID[post.postID] == nil, !pending.contains(where: { $0.postID == post.postID }) {
                 var text = ""
                 if case .text(let value) = post.body { text = value }
@@ -166,15 +179,7 @@ struct MlsTimelineStore {
         }
         pending.removeAll { $0.postID == post.postID }
         if let existing = posts[seq] {
-            // The same slot: keep the first row, except a deletion always wins and a projected
-            // card `surface_ref` upgrades an earlier unprojected card row at the same slot.
-            let healsCard: Bool = {
-                guard existing.state != .deleted, post.state != .deleted,
-                      case .card(nil, _) = existing.body,
-                      case .card(.some, _) = post.body else { return false }
-                return true
-            }()
-            if (post.state == .deleted && existing.state != .deleted) || healsCard { posts[seq] = post }
+            if Self.shouldReplace(existing: existing, with: post) { posts[seq] = post }
             byPostID[post.postID] = seq
             return false
         }
