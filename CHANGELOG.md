@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bump core SDK pin to 9519c6d397c2 (cas-pin/9519c6d397c2) and sync card trust fixtures.
+
 - Bump core SDK pin to 8b0e719e68fd (cas-pin/8b0e719e68fd) and sync card trust fixtures.
 
 - Mint single-use `account.presence.note` `presence_proof` tokens on `presence_required` for `ContactsRepository.decide` (`contact.accept`, `contact.decline`, `contact.block`) and `ContactsRepository.change` (`contact.remove`, `contact.block`, `contact.unblock`), collapse multiple `contact.list` friend-link records per `principal_id` to the latest record while filtering `removed`/`rejected`/`declined` tombstones and non-pending inbound stranger rows, and key `contact.requests.list` uniqueness by `(direction, request_id)` (`AppData`, `AppDataTests`).
