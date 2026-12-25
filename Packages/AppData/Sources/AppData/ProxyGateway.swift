@@ -53,16 +53,25 @@ struct ProxyGateway: Sendable {
             return try await call(operation, account: account, body: .object(body), operationID: operationID)
         } catch {
             guard Self.isPresenceRequired(error) else { throw error }
+            let resolvedReference = Self.presenceReference(from: error) ?? reference
             let note = try await call(
                 .accountPresenceNote,
                 account: account,
-                body: .object(["reference": .string(reference)])
+                body: .object(["reference": .string(resolvedReference)])
             )
             let proof = try Self.text(note, "presence_proof")
             var retryBody = body
             retryBody["presence_proof"] = .string(proof)
             return try await call(operation, account: account, body: .object(retryBody), operationID: operationID)
         }
+    }
+    static func presenceReference(from error: any Error) -> String? {
+        guard let failure = error as? CoreFailure else { return nil }
+        let errorObject = failure.response?["error"]
+        let candidate = errorObject?["details"]?["reference"]?.string
+            ?? failure.response?["details"]?["reference"]?.string
+        guard let candidate, !candidate.isEmpty, candidate.utf8.count <= 512 else { return nil }
+        return candidate
     }
     static func isPresenceRequired(_ error: any Error) -> Bool {
         guard let failure = error as? CoreFailure else { return false }

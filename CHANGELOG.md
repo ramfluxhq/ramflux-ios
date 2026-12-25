@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Bump core SDK pin to 8b0e719e68fd (cas-pin/8b0e719e68fd) and sync card trust fixtures.
+
+- Mint single-use `account.presence.note` `presence_proof` tokens on `presence_required` for `ContactsRepository.decide` (`contact.accept`, `contact.decline`, `contact.block`) and `ContactsRepository.change` (`contact.remove`, `contact.block`, `contact.unblock`), collapse multiple `contact.list` friend-link records per `principal_id` to the latest record while filtering `removed`/`rejected`/`declined` tombstones and non-pending inbound stranger rows, and key `contact.requests.list` uniqueness by `(direction, request_id)` (`AppData`, `AppDataTests`).
+
 - Bump core SDK pin to 6c2ab79f1b45 (cas-pin/6c2ab79f1b45) and sync card trust fixtures.
 
 - Classify synchronous pre-execution validation refusals (`CoreFailure` `code == 1` `.invalidArgument` / `code == 2` `.invalidCanonicalJSON` without `vault_*` tokens, including `statusName == reason == "ValidationFailed"` and `unknown_principal` / `target_not_found`) as deterministic failures rather than `.outcomeUnknown` in `AppFailure.map` so rapid multi-message `ChatOutbox` bursts fail cleanly without stalling in `.queued`, while preserving `.outcomeUnknown` queue retention for ambiguous transport, timeout, and vault errors (`AppData`, `AppDataTests`).

@@ -53,31 +53,78 @@ public struct NativeContactsRepository: ContactsRepository {
         let query = String(query.prefix(256))
         return await contactPager.page(cursor: cursor, limit: limit, read: { await self.contacts(account: account) }, include: { ContactRecord.matches($0, query) })
     }
+    private struct RawContactRow: Sendable {
+        let record: ContactRecord
+        let state: String?
+    }
+    private static func isVisibleContactRow(_ row: RawContactRow) -> Bool {
+        if row.state == "removed" { return false }
+        if row.record.blocked { return true }
+        switch row.state {
+        case nil, "accepted", "blocked":
+            return true
+        case "pending":
+            return row.record.isPendingOutgoingRequest
+        default:
+            return false
+        }
+    }
     public func requestsPage(account: String, direction: String, cursor: String?, limit: Int) async -> RepositoryResult<RowPage<ContactRequestRecord>> {
-        await requestPager.page(cursor: cursor, limit: limit, read: { await self.requests(account: account) }, include: { $0.direction == direction })
+        await requestPager.page(
+            cursor: cursor,
+            limit: limit,
+            read: { await self.requests(account: account) },
+            include: { $0.direction == direction && (direction != "inbound" || $0.state == "pending") }
+        )
     }
     public func change(account: String, contact: ContactRecord, change: ContactChange, operationID: String) async -> RepositoryResult<Void> {
         guard let link = contact.linkID else { return .failure(.invalidInput) }
-        let (operation, body): (SDKOperation, JSONValue) = switch change {
-        case .remove: (.contactRemove, .object(["link_id": .string(link), "scope": .string("me")]))
-        case .block: (.contactBlock, .object(["link_id": .string(link)]))
-        default: (.contactUnblock, .object(["link_id": .string(link)]))
+        let (operation, body): (SDKOperation, [String: JSONValue]) = switch change {
+        case .remove: (.contactRemove, ["link_id": .string(link), "scope": .string("me")])
+        case .block: (.contactBlock, ["link_id": .string(link)])
+        default: (.contactUnblock, ["link_id": .string(link)])
         }
         return await mutations.run(scope: account, arguments: .change(contact.id, change), operationID: operationID) { [gateway] in
-            do { _ = try await gateway.call(operation, account: account, body: body, operationID: operationID); return .success(()) }
-            catch { return .failure(AppFailure.map(error)) }
+            do {
+                _ = try await gateway.callWithPresenceProof(operation, account: account, reference: link, body: body, operationID: operationID)
+                return .success(())
+            } catch { return .failure(AppFailure.map(error)) }
         }
     }
     public func contacts(account: String) async -> RepositoryResult<[ContactRecord]> {
         do {
             let body = try await gateway.call(.contactList, account: account)
-            let records = try await ProxyGateway.mapRows(body, "contacts") { row in
+            let rawRows = try await ProxyGateway.mapRows(body, "contacts") { row in
                 let id = try ProxyGateway.text(row, "principal_id")
-                return ContactRecord(id: id, displayName: row["display_name"]?.string ?? id, subtitle: id, rootCommitment: row["root_commitment"]?.string,
-                                     linkID: row["link_id"]?.string, blocked: row["blocked"]?.bool ?? false, classification: PrincipalClassification(sdk: row["verified_classification"]),
-                                     requestState: row["request_state"]?.string, requestID: row["request_id"]?.string)
+                let record = ContactRecord(id: id, displayName: row["display_name"]?.string ?? id, subtitle: id, rootCommitment: row["root_commitment"]?.string,
+                                           linkID: row["link_id"]?.string, blocked: row["blocked"]?.bool ?? false, classification: PrincipalClassification(sdk: row["verified_classification"]),
+                                           requestState: row["request_state"]?.string, requestID: row["request_id"]?.string)
+                return RawContactRow(record: record, state: row["state"]?.string)
             }
-            guard Set(records.map(\.id)).count == records.count else { throw AppFailure.invalidData }; return .success(records)
+            var seenLinks = Set<String>()
+            var seenUnlinkedPrincipals = Set<String>()
+            var orderedPrincipals: [String] = []
+            orderedPrincipals.reserveCapacity(rawRows.count)
+            var latestByPrincipal: [String: RawContactRow] = [:]
+            latestByPrincipal.reserveCapacity(rawRows.count)
+            for raw in rawRows {
+                if let linkID = raw.record.linkID, !linkID.isEmpty {
+                    guard seenLinks.insert(linkID).inserted else { throw AppFailure.invalidData }
+                } else {
+                    guard seenUnlinkedPrincipals.insert(raw.record.id).inserted else { throw AppFailure.invalidData }
+                }
+                if latestByPrincipal[raw.record.id] == nil {
+                    orderedPrincipals.append(raw.record.id)
+                }
+                latestByPrincipal[raw.record.id] = raw
+            }
+            var records: [ContactRecord] = []
+            records.reserveCapacity(orderedPrincipals.count)
+            for principal in orderedPrincipals {
+                guard let winning = latestByPrincipal[principal], Self.isVisibleContactRow(winning) else { continue }
+                records.append(winning.record)
+            }
+            return .success(records)
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func requests(account: String) async -> RepositoryResult<[ContactRequestRecord]> {
@@ -85,10 +132,12 @@ public struct NativeContactsRepository: ContactsRepository {
             let body = try await gateway.call(.contactRequestsList, account: account)
             let records = try await ProxyGateway.mapRows(body, "requests") { row in
                 let principal = try ProxyGateway.text(row, "principal_id")
+                let direction = try ProxyGateway.text(row, "direction")
+                guard direction == "inbound" || direction == "outbound" else { throw AppFailure.invalidData }
                 return ContactRequestRecord(id: try ProxyGateway.text(row, "request_id"), principal: principal, name: row["display_name"]?.string ?? principal,
-                    direction: try ProxyGateway.text(row, "direction"), state: try ProxyGateway.text(row, "state"), preview: row["preview"]?.string, classification: PrincipalClassification(sdk: row["verified_classification"]))
+                    direction: direction, state: try ProxyGateway.text(row, "state"), preview: row["preview"]?.string, classification: PrincipalClassification(sdk: row["verified_classification"]))
             }
-            guard Set(records.map(\.id)).count == records.count else { throw AppFailure.invalidData }; return .success(records)
+            guard Set(records.map { "\($0.direction):\($0.id)" }).count == records.count else { throw AppFailure.invalidData }; return .success(records)
         } catch { return .failure(AppFailure.map(error)) }
     }
     public func add(account: String, principal: String, operationID: String) async -> RepositoryResult<Void> {
@@ -168,8 +217,10 @@ public struct NativeContactsRepository: ContactsRepository {
     public func decide(account: String, request: String, decision: ContactDecision, operationID: String) async -> RepositoryResult<Void> {
         let operation: SDKOperation = switch decision { case .accept: .contactAccept; case .decline: .contactDecline; case .block: .contactBlock }
         return await mutations.run(scope: account, arguments: .decide(request, decision), operationID: operationID) { [gateway] in
-        do { _ = try await gateway.call(operation, account: account, body: .object(["request_id": .string(request)]), operationID: operationID); return .success(()) }
-        catch { return .failure(AppFailure.map(error)) }
+            do {
+                _ = try await gateway.callWithPresenceProof(operation, account: account, reference: request, body: ["request_id": .string(request)], operationID: operationID)
+                return .success(())
+            } catch { return .failure(AppFailure.map(error)) }
         }
     }
     public func observe(account: String) async -> RepositoryObservation {
@@ -276,7 +327,8 @@ public extension ContactsRepository {
     func requestsPage(account: String, direction: String, cursor: String?, limit: Int) async -> RepositoryResult<RowPage<ContactRequestRecord>> {
         switch await requests(account: account) {
         case .failure(let failure): return .failure(failure)
-        case .success(let rows): return .success(Self.offsetPage(rows.filter { $0.direction == direction }, cursor: cursor, limit: limit))
+        case .success(let rows):
+            return .success(Self.offsetPage(rows.filter { $0.direction == direction && (direction != "inbound" || $0.state == "pending") }, cursor: cursor, limit: limit))
         }
     }
     /// One accepted contact by principal id (`nil` when it is not a contact). `contact.list` has no

@@ -70,6 +70,143 @@ private final class SweepEventQueue: EventQueue {
         #expect(contacts[2].isPendingOutgoingRequest == false)
     }
 
+    @Test func contactListCollapsesHistoricalFriendLinksPerPrincipalFiltersRemovedAndFailsClosedOnDuplicateLinkIDs() async {
+        let mode = Mutex(0)
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "contact.list":
+                switch mode.withLock({ $0 }) {
+                case 0:
+                    // Oldest-first friend_link_projection history:
+                    // - p-readded: old removed link-1 superseded by fresh accepted link-2 -> visible with link-2
+                    // - p-removed: old accepted link-3 superseded by newer removed link-4 -> excluded (no zombie)
+                    // - p-inbound-stranger: inbound pending link-5 without outgoing request_state -> excluded from Contacts
+                    // - p-outgoing-pending: pending link-6 with outgoing request_state:"pending" -> visible as Pending
+                    return .object([
+                        "contacts": .array([
+                            .object(["principal_id": .string("p-readded"), "display_name": .string("Readded Old"), "link_id": .string("link-1"), "state": .string("removed")]),
+                            .object(["principal_id": .string("p-removed"), "display_name": .string("Removed Peer"), "link_id": .string("link-3"), "state": .string("accepted")]),
+                            .object(["principal_id": .string("p-readded"), "display_name": .string("Readded Fresh"), "link_id": .string("link-2"), "state": .string("accepted")]),
+                            .object(["principal_id": .string("p-removed"), "display_name": .string("Removed Peer"), "link_id": .string("link-4"), "state": .string("removed")]),
+                            .object(["principal_id": .string("p-inbound-stranger"), "display_name": .string("Stranger"), "link_id": .string("link-5"), "state": .string("pending")]),
+                            .object(["principal_id": .string("p-outgoing-pending"), "display_name": .string("Outgoing"), "link_id": .string("link-6"), "state": .string("pending"), "request_state": .string("pending"), "request_id": .string("req-6")]),
+                        ]),
+                    ])
+                case 1:
+                    // Negative control A: duplicate `link_id` must fail closed with `.invalidData`.
+                    return .object([
+                        "contacts": .array([
+                            .object(["principal_id": .string("p-1"), "link_id": .string("dup-link"), "state": .string("accepted")]),
+                            .object(["principal_id": .string("p-2"), "link_id": .string("dup-link"), "state": .string("accepted")]),
+                        ]),
+                    ])
+                default:
+                    // Negative control B: duplicate unlinked `principal_id` must also fail closed with `.invalidData`.
+                    return .object([
+                        "contacts": .array([
+                            .object(["principal_id": .string("p-unlinked")]),
+                            .object(["principal_id": .string("p-unlinked")]),
+                        ]),
+                    ])
+                }
+            case "contact.requests.list":
+                return .object([
+                    "requests": .array([
+                        .object(["request_id": .string("shared-req"), "principal_id": .string("p-a"), "display_name": .string("Inbound Pending"), "direction": .string("inbound"), "state": .string("pending")]),
+                        .object(["request_id": .string("accepted-in"), "principal_id": .string("p-b"), "display_name": .string("Inbound Accepted"), "direction": .string("inbound"), "state": .string("accepted")]),
+                        .object(["request_id": .string("shared-req"), "principal_id": .string("p-a"), "display_name": .string("Outbound Expired"), "direction": .string("outbound"), "state": .string("expired")]),
+                    ]),
+                ])
+            default:
+                return .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: transport)
+        let repo = NativeContactsRepository(client: client, updates: NativeUpdateSource(client: client))
+
+        guard case .success(let collapsed) = await repo.contacts(account: "acc") else {
+            Issue.record("Expected multi-link contact.list to collapse cleanly without invalidData"); return
+        }
+        #expect(collapsed.map(\.id) == ["p-readded", "p-outgoing-pending"])
+        #expect(collapsed[0].linkID == "link-2")
+        #expect(collapsed[0].displayName == "Readded Fresh")
+        #expect(collapsed[1].linkID == "link-6")
+        #expect(collapsed[1].isPendingOutgoingRequest == true)
+
+        // Inbound Strangers page filters out already-accepted inbound rows while allowing distinct (direction, request_id) pairs.
+        guard case .success(let strangers) = await repo.requestsPage(account: "acc", direction: "inbound", cursor: nil, limit: 20),
+              case .success(let sent) = await repo.requestsPage(account: "acc", direction: "outbound", cursor: nil, limit: 20) else {
+            Issue.record("Expected requestsPage to decode"); return
+        }
+        #expect(strangers.rows.map(\.id) == ["shared-req"])
+        #expect(sent.rows.map(\.id) == ["shared-req"])
+
+        // Negative controls: malformed duplicate link_id or duplicate unlinked principal_id must fail closed.
+        mode.withLock { $0 = 1 }
+        #expect(await repo.contacts(account: "acc") == .failure(.invalidData))
+        mode.withLock { $0 = 2 }
+        #expect(await repo.contacts(account: "acc") == .failure(.invalidData))
+    }
+
+    @Test func contactDecideAndChangeMintPresenceProofOnPresenceRequiredAndFailClosedWhenStillRefused() async {
+        let mintedRefs = Mutex<[String]>([])
+        let proofsByCall = Mutex<[String: String?]>([:])
+        let alwaysRefuseID = "req-always-refused"
+
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "account.presence.note":
+                let ref = request.body["reference"]?.string ?? ""
+                mintedRefs.withLock { $0.append(ref) }
+                return .object(["presence_proof": .string("proof-for-" + ref), "reference": .string(ref), "decision": .string("approved")])
+            case "contact.accept", "contact.decline":
+                let id = request.body["request_id"]?.string ?? ""
+                let proof = request.body["presence_proof"]?.string
+                proofsByCall.withLock { $0[request.method + ":" + id] = proof }
+                if proof == nil || id == alwaysRefuseID {
+                    throw CoreFailure(code: 12, effect: .refused, operationID: request.operationID?.rawValue, reasonCode: "presence_required")
+                }
+                return .object(["state": .string("accepted")])
+            case "contact.remove", "contact.block", "contact.unblock":
+                let id = request.body["link_id"]?.string ?? request.body["request_id"]?.string ?? ""
+                let proof = request.body["presence_proof"]?.string
+                proofsByCall.withLock { $0[request.method + ":" + id] = proof }
+                if proof == nil {
+                    throw CoreFailure(code: 12, effect: .refused, operationID: request.operationID?.rawValue, reasonCode: "presence_required")
+                }
+                return .object(["ok": .bool(true)])
+            default:
+                return .object([:])
+            }
+        }
+        let client = RamfluxClient(transport: transport)
+        let repo = NativeContactsRepository(client: client, updates: NativeUpdateSource(client: client))
+        let peer = ContactRecord(id: "peer-1", displayName: "Peer", subtitle: "peer-1", linkID: "link-peer-1")
+
+        func isOK(_ result: RepositoryResult<Void>) -> Bool {
+            if case .success = result { return true }
+            return false
+        }
+        #expect(isOK(await repo.decide(account: "acc", request: "req-accept-1", decision: .accept, operationID: "op-ca-1")))
+        #expect(isOK(await repo.decide(account: "acc", request: "req-decline-1", decision: .decline, operationID: "op-cd-1")))
+        #expect(isOK(await repo.change(account: "acc", contact: peer, change: .remove, operationID: "op-cr-1")))
+        #expect(isOK(await repo.change(account: "acc", contact: peer, change: .block, operationID: "op-cb-1")))
+        #expect(isOK(await repo.change(account: "acc", contact: peer, change: .unblock, operationID: "op-cu-1")))
+
+        // Negative control: persistent `presence_required` retries once and fails closed without looping.
+        if case .success = await repo.decide(account: "acc", request: alwaysRefuseID, decision: .accept, operationID: "op-ca-bad") {
+            Issue.record("Expected persistent presence_required on contact.accept to fail closed")
+        }
+
+        #expect(mintedRefs.withLock { $0 } == ["req-accept-1", "req-decline-1", "link-peer-1", "link-peer-1", "link-peer-1", alwaysRefuseID])
+        let recorded = proofsByCall.withLock { $0 }
+        #expect(recorded["contact.accept:req-accept-1"] == "proof-for-req-accept-1")
+        #expect(recorded["contact.decline:req-decline-1"] == "proof-for-req-decline-1")
+        #expect(recorded["contact.remove:link-peer-1"] == "proof-for-link-peer-1")
+        #expect(recorded["contact.block:link-peer-1"] == "proof-for-link-peer-1")
+        #expect(recorded["contact.unblock:link-peer-1"] == "proof-for-link-peer-1")
+    }
+
     @Test func homeProfileStaleProbesHomeNodeAndRetriesOnceForOwnCardAndContactAdd() async {
         let probedNodes = Mutex<[String]>([])
         let exportAttempts = Mutex(0)
