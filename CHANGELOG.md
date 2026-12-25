@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bump core SDK pin to 6c2ab79f1b45 (cas-pin/6c2ab79f1b45) and sync card trust fixtures.
+
 - Classify synchronous pre-execution validation refusals (`CoreFailure` `code == 1` `.invalidArgument` / `code == 2` `.invalidCanonicalJSON` without `vault_*` tokens, including `statusName == reason == "ValidationFailed"` and `unknown_principal` / `target_not_found`) as deterministic failures rather than `.outcomeUnknown` in `AppFailure.map` so rapid multi-message `ChatOutbox` bursts fail cleanly without stalling in `.queued`, while preserving `.outcomeUnknown` queue retention for ambiguous transport, timeout, and vault errors (`AppData`, `AppDataTests`).
 
 - Preserve `ChatViewModel.settlingOutbox` holds across overlapping in-flight `refresh()` snapshots whose `previousOutbox` pre-dated `mirrorOutbox` settlement before the committed wire row arrives in `timelineState.messages` (`FeatureChat`, `FeatureChatTests`).
