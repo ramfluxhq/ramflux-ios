@@ -363,6 +363,91 @@ private final class SweepEventQueue: EventQueue {
         progressTask.cancel()
         await obs.stop()
     }
+
+    @Test func fiveBurstSynchronousValidationRefusalFailsDeterministicallyWhileAmbiguousEffectPreservesQueue() async throws {
+        let mode = Mutex(0) // 0 = ValidationFailed (reason == statusName), 1 = unknown_principal, 2 = ambiguous code 10 timeout
+        let transport = ProxyTransport { request in
+            switch request.method {
+            case "conversation.send":
+                let op = request.operationID?.rawValue
+                switch mode.withLock({ $0 }) {
+                case 0:
+                    throw CoreFailure(
+                        code: 1,
+                        effect: .unknown,
+                        operationID: op,
+                        statusName: "ValidationFailed",
+                        reason: "ValidationFailed"
+                    )
+                case 1:
+                    throw CoreFailure(
+                        code: 1,
+                        effect: .unknown,
+                        operationID: op,
+                        statusName: "ValidationFailed",
+                        reason: "unknown_principal"
+                    )
+                default:
+                    throw CoreFailure(
+                        code: 10,
+                        effect: .unknown,
+                        operationID: op,
+                        statusName: "Timeout",
+                        reason: "Timeout"
+                    )
+                }
+            default:
+                return .object([:])
+            }
+        }
+
+        // Negative control first: ambiguous transport/vault `effect: .unknown` with `operationID` MUST remain `.outcomeUnknown`!
+        #expect(
+            AppFailure.map(
+                CoreFailure(code: 10, effect: .unknown, operationID: "op-timeout", statusName: "Timeout", reason: "Timeout")
+            ) == .outcomeUnknown
+        )
+        #expect(
+            AppFailure.map(
+                CoreFailure(code: 1, effect: .unknown, operationID: "op-vault", reasonCode: "vault_permission", statusName: "ValidationFailed")
+            ) == .outcomeUnknown
+        )
+
+        let client = RamfluxClient(transport: transport)
+        let updates = NativeUpdateSource(client: client)
+        let repo = NativeChatRepository(client: client, updates: updates, mediaRoot: nil, pause: { _ in })
+        await repo.media.openAccount("acc")
+
+        // Positive case A: 5-burst hitting synchronous `code: 1, effect: .unknown, statusName == reason == "ValidationFailed"`
+        // converges all 5/5 entries to `.failed(.invalidInput)` immediately without stalling at `.queued`!
+        for idx in 1...5 {
+            _ = await repo.enqueue(account: "acc", conversation: "dm:stale-principal", text: "V-\(idx)", operationID: "op-v-\(idx)")
+        }
+        let deadlineA = ContinuousClock.now + .seconds(2)
+        while ContinuousClock.now < deadlineA {
+            let snap = await repo.outbox(account: "acc", conversation: "dm:stale-principal")
+            if snap.count == 5, snap.allSatisfy({ if case .failed = $0.state { return true }; return false }) { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let snapA = await repo.outbox(account: "acc", conversation: "dm:stale-principal")
+        #expect(snapA.count == 5)
+        #expect(snapA.allSatisfy { $0.state == .failed(.invalidInput) })
+
+        // Positive case B: `unknown_principal` maps to `.typedRefusal("target_not_found")` across a burst!
+        mode.withLock { $0 = 1 }
+        for idx in 1...3 {
+            _ = await repo.enqueue(account: "acc", conversation: "dm:unknown-peer", text: "U-\(idx)", operationID: "op-u-\(idx)")
+        }
+        let deadlineB = ContinuousClock.now + .seconds(2)
+        while ContinuousClock.now < deadlineB {
+            let snap = await repo.outbox(account: "acc", conversation: "dm:unknown-peer")
+            if snap.count == 3, snap.allSatisfy({ if case .failed = $0.state { return true }; return false }) { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let snapB = await repo.outbox(account: "acc", conversation: "dm:unknown-peer")
+        #expect(snapB.count == 3)
+        #expect(snapB.allSatisfy { $0.state == .failed(.typedRefusal("target_not_found")) })
+    }
 }
 
 @Suite(.timeLimit(.minutes(1))) struct PresenceProofAndTaskRefreshTests {

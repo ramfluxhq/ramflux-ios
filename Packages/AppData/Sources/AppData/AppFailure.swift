@@ -248,7 +248,11 @@ public enum AppFailure: Error, Sendable, Equatable {
             // Codes 1, 16 and 25 now carry the SDK's typed reason. A named reason is a definite refusal, whatever
             // effect the bridge reports; without one the code keeps its usual mapping below.
             if let reason = failure.specificReason, !reason.hasPrefix("vault_"), [.invalidArgument, .internalFailure, .cancelled].contains(failure.code) { EventDiagnostics.note("refusal reason \(reason)"); return .sdkReason(reason) }
-            if failure.effect == .unknown, failure.operationID != nil { return .outcomeUnknown }
+            // Synchronous pre-execution input/validation refusals (`code == 1` `.invalidArgument` / `code == 2` `.invalidCanonicalJSON`,
+            // unless carrying a `vault_*` token) never executed on the wire and must fail deterministically instead of stalling Outbox as `.outcomeUnknown`.
+            let isSynchronousValidationRefusal = (failure.code == .invalidArgument || failure.code == .invalidCanonicalJSON)
+                && !(failure.reasonCode ?? failure.reason ?? "").hasPrefix("vault_")
+            if failure.effect == .unknown, failure.operationID != nil, !isSynchronousValidationRefusal { return .outcomeUnknown }
             switch failure.reasonCode {
             case "vault_permission": return .vaultPermission
             case "vault_locked": return .vaultLocked
@@ -333,6 +337,7 @@ public enum AppFailure: Error, Sendable, Equatable {
         case "home_profile_stale": return .typedRefusal("home_profile_stale")
         case "home_profile_missing": return .typedRefusal("home_profile_missing")
         case "home_unpinned": return .typedRefusal("home_unpinned")
+        case "unknown_principal", "target_not_found": return .typedRefusal("target_not_found")
         case "contact_request_pending", "ContactRequestPending": return .typedRefusal("contact_request_pending")
         case "account_command_backpressure": return .busy
         default: return nil

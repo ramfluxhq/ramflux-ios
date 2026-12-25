@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Classify synchronous pre-execution validation refusals (`CoreFailure` `code == 1` `.invalidArgument` / `code == 2` `.invalidCanonicalJSON` without `vault_*` tokens, including `statusName == reason == "ValidationFailed"` and `unknown_principal` / `target_not_found`) as deterministic failures rather than `.outcomeUnknown` in `AppFailure.map` so rapid multi-message `ChatOutbox` bursts fail cleanly without stalling in `.queued`, while preserving `.outcomeUnknown` queue retention for ambiguous transport, timeout, and vault errors (`AppData`, `AppDataTests`).
+
 - Preserve `ChatViewModel.settlingOutbox` holds across overlapping in-flight `refresh()` snapshots whose `previousOutbox` pre-dated `mirrorOutbox` settlement before the committed wire row arrives in `timelineState.messages` (`FeatureChat`, `FeatureChatTests`).
 
 - Extend `ChatOutbox.pendingStatusDelays` through `12s` and `25s` so multi-device refusal bursts deterministically transition tail sends to `.failed` without waiting for a reconnect sweep, parse `is_me`/`me` alongside `mine` on DM `message.read` reactions, and hold optimistic DM reaction toggles across immediate pre-commit timeline refreshes (`AppData`, `FeatureChat`, `AppDataTests`).
