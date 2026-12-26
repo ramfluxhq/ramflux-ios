@@ -24,6 +24,8 @@ private final class FakeMls: MlsGroupRepository, @unchecked Sendable {
         var refreshResults: [Result<[MlsRefreshRow], MlsGroupError>] = []
         var listGroups: [MlsGroupInfo] = []
         var infoByGroup: [String: MlsGroupInfo] = [:]
+        var attachmentBlobs: [String: Data] = [:]
+        var importCalls = 0
     }
     let state = Mutex(State())
     func count(_ name: String) -> Int { state.withLock { $0.calls[name] ?? 0 } }
@@ -94,6 +96,13 @@ private final class FakeMls: MlsGroupRepository, @unchecked Sendable {
     public func setPush(account: String, groupID: String, push: MlsPush) async -> Result<MlsPush, MlsGroupError> { .failure(.unavailable) }
     public func skipCatchUp(account: String, groupID: String) async -> Result<MlsCatchUpResult, MlsGroupError> { .failure(.unavailable) }
     public func void(account: String, groupID: String, logSeq: Int64) async -> Result<MlsAdminOutcome, MlsGroupError> { .failure(.unavailable) }
+    public func importGroupAttachment(account: String, groupID: String, postID: String, index: Int) async -> Result<Data, MlsGroupError> {
+        state.withLock { s in
+            s.importCalls += 1
+            guard let blob = s.attachmentBlobs["\(postID)#\(index)"] else { return .failure(.unavailable) }
+            return .success(blob)
+        }
+    }
 
 }
 
@@ -529,5 +538,164 @@ struct MlsGroupSessionAuditTests {
         nowSec.withLock { $0 += 10 }
         await s.open("g")
         #expect(fake.count("refresh") == refreshesBeforeReadOnly)
+    }
+
+    @Test func cachedReopenRefreshesInPlaceReactionsEditsAndDeletesWhilePreservingOlderPagesAttachmentsAndMonotonicReadLogSeq() async throws {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-reopen-inplace-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
+
+        let fake = FakeMls()
+        let nowSec = Mutex<TimeInterval>(1_798_237_992)
+        let peer = author("peer-desk")
+        let me = author("me-ios", me: true)
+        let thumb = AttachmentThumbnail(mime: "image/png", width: 32, height: 32, data: Data([0x89, 0x50, 0x4E, 0x47]))
+        let pdfBytes = Data("%PDF-1.7\ncached-on-disk\n%%EOF\n".utf8)
+        let pngBytes = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+
+        let p249 = MlsPost(
+            logSeq: 249,
+            postID: "p249",
+            author: peer,
+            appendedAt: 1_798_237_900_000,
+            kind: .attachment,
+            body: .media(caption: "To be deleted"),
+            state: .sent,
+            attachments: [MlsAttachment(attachmentID: "att-249", index: 0, name: "temp.png", mime: "image/png", size: Int64(pngBytes.count))]
+        )
+        let p250 = MlsPost(
+            logSeq: 250,
+            postID: "p250",
+            author: peer,
+            appendedAt: 1_798_237_910_000,
+            kind: .text,
+            body: .text("Original l250"),
+            state: .sent,
+            revision: 1
+        )
+        let p251 = MlsPost(
+            logSeq: 251,
+            postID: "p251",
+            author: me,
+            appendedAt: 1_798_237_920_000,
+            kind: .attachment,
+            body: .media(caption: "R15-MLS-PDF-CAP"),
+            state: .sent,
+            revision: 1,
+            reactions: [],
+            attachments: [MlsAttachment(attachmentID: "att-251", index: 0, name: "r15-doc.pdf", mime: "application/pdf", size: Int64(pdfBytes.count), width: 100, height: 140, thumbnail: thumb)]
+        )
+        let p252 = text(252, id: "p252", by: peer)
+        let olderScrolled = [text(198, id: "p198", by: peer), text(199, id: "p199", by: peer)]
+
+        let initialInfo = MlsGroupInfo(groupID: "g", name: "QA-Group-R4", lastLogSeq: 252, lastActivityAt: 1_798_237_920_000, unread: 2, readLogSeq: 250)
+        fake.state.withLock {
+            $0.listGroups = [initialInfo]
+            $0.infoByGroup["g"] = initialInfo
+            $0.attachmentBlobs = ["p249#0": pngBytes, "p251#0": pdfBytes]
+            $0.historyPages = [
+                // 1) Initial loadNewest: 249..252 (with olderMore = true).
+                MlsHistoryPage(posts: [p249, p250, p251, p252], floorLogSeq: 198, lastLogSeq: 252, more: true),
+                // 2) User scrolls up (`loadOlder`): loads 198..199 and reaches the beginning (`more: false`).
+                MlsHistoryPage(posts: olderScrolled, floorLogSeq: 198, lastLogSeq: 252, more: false),
+            ]
+        }
+
+        let s = MlsGroupSession(account: "acct", repository: fake, mediaRoot: mediaRoot, now: { Date(timeIntervalSince1970: nowSec.withLock { $0 }) })
+        await s.loadList()
+        await s.open("g")
+        await s.loadOlder("g")
+
+        // Download attachments on p249 and p251 into persistent MediaStore cache before leaving the room.
+        guard case .success(let cached249URL) = await s.downloadAttachmentToCache("g", postID: "p249", index: 0, declaredMime: "image/png", declaredFileName: "temp.png"),
+              case .success(let cached251URL) = await s.downloadAttachmentToCache("g", postID: "p251", index: 0, declaredMime: "application/pdf", declaredFileName: "r15-doc.pdf") else {
+            Issue.record("Expected initial attachment downloads to cache cleanly"); return
+        }
+        #expect(FileManager.default.fileExists(atPath: cached249URL.path))
+        #expect(FileManager.default.fileExists(atPath: cached251URL.path))
+        #expect(fake.state.withLock { $0.importCalls } == 2)
+
+        for _ in 0..<40 where (fake.state.withLock { $0.markReadSeqs.isEmpty }) { try? await Task.sleep(for: .milliseconds(5)) }
+        #expect(await s.group("g")?.readLogSeq == 252)
+        #expect(await s.timelineSnapshot("g").olderAvailable == false)
+
+        // User leaves QA-Group-R4 (`close("g")`, timeline stays cached in `recentGroups = 3` with `loaded == true`).
+        await s.close("g")
+
+        // While outside the room (within 2s — inside the 5s `group.refresh` throttle!):
+        // - `p251` receives `👍 1` reaction at mutation `log_seq: 253` (and history row omits inline thumbnail to test preservation),
+        // - `p250` is edited to `"Edited l250 v2"` (`revision: 2`, `log_seq: 254`),
+        // - `p249` is deleted (`state: .deleted`, `log_seq: 255`).
+        let p249Deleted = MlsPost(logSeq: 249, postID: "p249", author: peer, appendedAt: 1_798_237_900_000, kind: .attachment, body: .none, state: .deleted)
+        let p250Edited = MlsPost(logSeq: 250, postID: "p250", author: peer, appendedAt: 1_798_237_910_000, kind: .text, body: .text("Edited l250 v2"), state: .sent, revision: 2, editedAt: 1_798_237_930_000)
+        let p251Reacted = MlsPost(
+            logSeq: 251,
+            postID: "p251",
+            author: me,
+            appendedAt: 1_798_237_920_000,
+            kind: .attachment,
+            body: .media(caption: "R15-MLS-PDF-CAP"),
+            state: .sent,
+            revision: 1,
+            reactions: [MlsReaction(token: "👍", count: 1, mine: false, by: ["peer-desk"])],
+            attachments: [MlsAttachment(attachmentID: "att-251", index: 0, name: "r15-doc.pdf", mime: "application/pdf", size: Int64(pdfBytes.count), thumbnail: nil)]
+        )
+        fake.state.withLock {
+            // Newest page returns only 249..252 (`more: true`), with `lastLogSeq: 255` from the 3 mutation commits.
+            $0.historyPages = [
+                MlsHistoryPage(posts: [p249Deleted, p250Edited, p251Reacted, p252], floorLogSeq: 198, lastLogSeq: 255, more: true),
+            ]
+        }
+        nowSec.withLock { $0 += 2 }
+
+        // Reopen cached group: must refresh newest page in place even inside the 5s refresh throttle!
+        await s.open("g")
+        for _ in 0..<40 where (fake.state.withLock { !$0.markReadSeqs.contains(255) }) { try? await Task.sleep(for: .milliseconds(5)) }
+
+        let reopenedSnap = await s.timelineSnapshot("g")
+        let rows = postRows(reopenedSnap)
+
+        // Positive controls: all 3 missed in-place mutations (`reaction`, `edit`, `deleted`) are reflected!
+        #expect(rows.map(\.post.logSeq) == [198, 199, 249, 250, 251, 252])
+        let row249 = try #require(rows.first { $0.post.postID == "p249" })
+        #expect(row249.isDeleted && row249.post.state == .deleted && row249.post.attachments.isEmpty)
+        let row250 = try #require(rows.first { $0.post.postID == "p250" })
+        #expect(row250.post.body == .text("Edited l250 v2") && row250.post.revision == 2 && row250.post.editedAt == 1_798_237_930_000)
+        let row251 = try #require(rows.first { $0.post.postID == "p251" })
+        #expect(row251.post.reactions == [MlsReaction(token: "👍", count: 1, mine: false, by: ["peer-desk"])])
+
+        // Negative control 1: older scrolled pages (`198`, `199`) and `olderAvailable == false` were NOT lost!
+        #expect(reopenedSnap.olderAvailable == false)
+        #expect(rows[0].post.postID == "p198" && rows[1].post.postID == "p199")
+
+        // Negative control 2: `p251` downloaded PDF file in MediaStore AND inline thumbnail/dimensions stay 100% intact (0 re-imports),
+        // while deleted `p249`'s cached file was cleanly purged!
+        #expect(await s.cachedAttachmentURL("g", postID: "p251", index: 0) == cached251URL)
+        #expect(FileManager.default.fileExists(atPath: cached251URL.path))
+        #expect(fake.state.withLock { $0.importCalls } == 2)
+        #expect(row251.post.attachments.first?.thumbnail == thumb)
+        #expect(row251.post.attachments.first?.width == 100 && row251.post.attachments.first?.height == 140)
+        #expect(await s.cachedAttachmentURL("g", postID: "p249", index: 0) == nil)
+
+        // Negative control 3: `readLogSeq` advanced monotonically `252 -> 255` and rejects stale backward `.read` frames.
+        #expect(await s.group("g")?.readLogSeq == 255)
+        await s.handle(.read(groupID: "g", readLogSeq: 251, unread: 4, unreadMentions: 1))
+        #expect(await s.group("g")?.readLogSeq == 255)
+        #expect(await s.group("g")?.unread == 0)
+
+        // Negative control 4: if a live reaction advances `store.last` to 256, a stale history page at `lastLogSeq: 255`
+        // must NOT roll back `p251`'s newer live reactions.
+        let newerLiveReactions = [
+            MlsReaction(token: "👍", count: 1, mine: false, by: ["peer-desk"]),
+            MlsReaction(token: "🔥", count: 1, mine: true, by: ["me-ios"]),
+        ]
+        await s.handle(.reaction(groupID: "g", seq: 90, postID: "p251", token: "🔥", remove: false, actor: me, logSeq: 256, reactions: newerLiveReactions))
+        fake.state.withLock {
+            $0.historyPages = [
+                MlsHistoryPage(posts: [p249Deleted, p250Edited, p251Reacted, p252], floorLogSeq: 198, lastLogSeq: 255, more: true),
+            ]
+        }
+        await s.refreshNewestInPlace("g")
+        let afterStale = try #require(postRows(await s.timelineSnapshot("g")).first { $0.post.postID == "p251" })
+        #expect(afterStale.post.reactions == newerLiveReactions)
     }
 }

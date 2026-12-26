@@ -42,10 +42,22 @@ public struct MessageWindowPage: Sendable, Equatable {
     public let nextBefore: MessageCursor?
     /// The journal head the page was read at; changes are followed from it.
     public let snapshotSequence: UInt64?
-    /// Highest-order non-deleted incoming peer `task` / `surface` row on this page, if any.
+    /// Highest-order non-deleted incoming peer `task` / `surface` / `service` row on this page, if any.
     public let hiddenPeerReadMark: PeerReadMark?
-    public init(records: [MessageRecord], nextBefore: MessageCursor? = nil, snapshotSequence: UInt64? = nil, hiddenPeerReadMark: PeerReadMark? = nil) {
-        self.records = records; self.nextBefore = nextBefore; self.snapshotSequence = snapshotSequence; self.hiddenPeerReadMark = hiddenPeerReadMark
+    /// Stored `read_through_message_id` resolved to its `PeerReadMark` when present on this page.
+    public let readThroughMark: PeerReadMark?
+    public init(
+        records: [MessageRecord],
+        nextBefore: MessageCursor? = nil,
+        snapshotSequence: UInt64? = nil,
+        hiddenPeerReadMark: PeerReadMark? = nil,
+        readThroughMark: PeerReadMark? = nil
+    ) {
+        self.records = records
+        self.nextBefore = nextBefore
+        self.snapshotSequence = snapshotSequence
+        self.hiddenPeerReadMark = hiddenPeerReadMark
+        self.readThroughMark = readThroughMark
     }
 }
 
@@ -79,11 +91,18 @@ enum MessagePage {
         let rows = try ProxyGateway.rows(body, "messages")
         guard rows.count <= 100 else { throw AppFailure.invalidData }
         let records = try fold(rows, conversation)
+        let readThroughID = body["read_through_message_id"]?.string.flatMap { $0.isEmpty ? nil : $0 }
         var newestHiddenPeerMark: PeerReadMark?
+        var resolvedReadThroughMark: PeerReadMark?
         for row in rows {
-            if let id = row["id"]?.string, let mark = hiddenPeerReadMark(row, id: id),
-               PeerReadMark.advances(mark, past: newestHiddenPeerMark) {
-                newestHiddenPeerMark = mark
+            if let id = row["id"]?.string {
+                if let mark = hiddenPeerReadMark(row, id: id),
+                   PeerReadMark.advances(mark, past: newestHiddenPeerMark) {
+                    newestHiddenPeerMark = mark
+                }
+                if let readThroughID, id == readThroughID, let order = rowOrder(row) {
+                    resolvedReadThroughMark = PeerReadMark(id: id, order: order)
+                }
             }
         }
         let before: MessageCursor?
@@ -92,7 +111,13 @@ enum MessagePage {
         case .object(let value)?: before = MessageCursor(value: .object(value))
         default: throw AppFailure.invalidData
         }
-        return MessageWindowPage(records: records, nextBefore: before, snapshotSequence: unsigned(body["snapshot_sequence"]), hiddenPeerReadMark: newestHiddenPeerMark)
+        return MessageWindowPage(
+            records: records,
+            nextBefore: before,
+            snapshotSequence: unsigned(body["snapshot_sequence"]),
+            hiddenPeerReadMark: newestHiddenPeerMark,
+            readThroughMark: resolvedReadThroughMark
+        )
     }
 
     static func changes(body: JSONValue, conversation: String) throws -> MessageChangeBatch {
@@ -129,15 +154,19 @@ enum MessagePage {
         return MessageChangeBatch(changes: changes, nextAfter: next, more: more, hiddenPeerReadMark: newestHiddenPeerMark)
     }
 
+    private static func rowOrder(_ row: JSONValue) -> MessageOrder? {
+        guard let hlcMs = ProxyGateway.integer(row["hlc_ms"]), hlcMs > 0 else { return nil }
+        let deviceSequence = row["device_sequence"]?.string ?? unsigned(row["device_sequence"]).map { String($0) } ?? ""
+        return MessageOrder(milliseconds: hlcMs, logical: ProxyGateway.integer(row["hlc_logical"]) ?? 0, sequence: deviceSequence)
+    }
+
     private static func hiddenPeerReadMark(_ row: JSONValue, id: String) -> PeerReadMark? {
         let kindName = row["kind"]?.string ?? ""
-        guard kindName == "task" || kindName == "surface" else { return nil }
+        guard kindName == "task" || kindName == "surface" || kindName == "service" else { return nil }
         guard row["is_own"]?.bool == false else { return nil }
         let state = row["state"]?.string
         if state == "tombstone" || (row["erasure"] != nil && row["erasure"] != .null) { return nil }
-        guard let hlcMs = ProxyGateway.integer(row["hlc_ms"]), hlcMs > 0 else { return nil }
-        let deviceSequence = row["device_sequence"]?.string ?? unsigned(row["device_sequence"]).map { String($0) } ?? ""
-        let order = MessageOrder(milliseconds: hlcMs, logical: ProxyGateway.integer(row["hlc_logical"]) ?? 0, sequence: deviceSequence)
+        guard let order = rowOrder(row) else { return nil }
         return PeerReadMark(id: id, order: order)
     }
 

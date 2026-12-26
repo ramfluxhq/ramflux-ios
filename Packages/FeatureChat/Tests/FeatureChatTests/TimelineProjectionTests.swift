@@ -3,6 +3,8 @@
 import Foundation
 import SwiftUI
 import Testing
+import RamfluxCore
+import RFDesign
 @testable import AppData
 @testable import FeatureChat
 
@@ -132,6 +134,111 @@ import Testing
         // Newest-first in window; chronological reverses to m1 (seq 9), m2 (seq 10), m3 (seq 11).
         #expect(window.records.map(\.id) == ["m3", "m2", "m1"])
         #expect(TimelineProjection.chronological(window.records).map(\.id) == ["m1", "m2", "m3"])
+    }
+
+    @MainActor
+    @Test func mlsJsonStringAttachmentCaptionsProjectAndRenderForPngMp4AndPdfWithoutEmptyCaptionBubbles() throws {
+        func parsePost(_ raw: String) throws -> MlsPost {
+            let value = try JSONDecoder().decode(JSONValue.self, from: Data(raw.utf8))
+            return try #require(MlsGroupParsing.post(value))
+        }
+        func renderRow(_ item: TimelineItem) throws -> (width: Int, height: Int, pixels: [UInt8]) {
+            let view = TimelineRow(item: item, isGroup: true, onAction: { _ in })
+                .frame(width: 390)
+                .background(RFTheme.light.bg)
+                .environment(\.rfTheme, .light)
+                .environment(\.locale, Locale(identifier: "en"))
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 2
+            renderer.isOpaque = true
+            let cg = try #require(renderer.cgImage)
+            var buffer = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
+            let space = CGColorSpaceCreateDeviceRGB()
+            let ctx = try #require(CGContext(
+                data: &buffer,
+                width: cg.width,
+                height: cg.height,
+                bitsPerComponent: 8,
+                bytesPerRow: cg.width * 4,
+                space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            return (cg.width, cg.height, buffer)
+        }
+
+        let author = #"{"anchor":"a-desk","display":"Desktop","ai_flag":false,"is_me":false}"#
+        let pngCap = try parsePost(#"{"log_seq":254,"post_id":"p-png-cap","author":\#(author),"appended_at":1798237992000,"kind":"attachment","body":"R15-MLS-PNG-CAP-1798237992","attachments":[{"attachment_id":"att-png-1","name":"shot.png","mime":"image/png","size":2048,"width":640,"height":480}],"state":"sent"}"#)
+        let pngEmpty = try parsePost(#"{"log_seq":255,"post_id":"p-png-nocap","author":\#(author),"appended_at":1798237992000,"kind":"attachment","body":"","attachments":[{"attachment_id":"att-png-1","name":"shot.png","mime":"image/png","size":2048,"width":640,"height":480}],"state":"sent"}"#)
+        let pngNull = try parsePost(#"{"log_seq":256,"post_id":"p-png-nocap","author":\#(author),"appended_at":1798237992000,"kind":"attachment","body":null,"attachments":[{"attachment_id":"att-png-1","name":"shot.png","mime":"image/png","size":2048,"width":640,"height":480}],"state":"sent"}"#)
+
+        let mp4Cap = try parsePost(#"{"log_seq":257,"post_id":"p-mp4-cap","author":\#(author),"appended_at":1798237993000,"kind":"attachment","body":"R15-MLS-MP4-CAP-1798237992","attachments":[{"attachment_id":"att-mp4-1","name":"clip.mp4","mime":"video/mp4","size":8192,"width":640,"height":360,"duration_ms":4000}],"state":"sent"}"#)
+        let mp4Empty = try parsePost(#"{"log_seq":258,"post_id":"p-mp4-nocap","author":\#(author),"appended_at":1798237993000,"kind":"attachment","body":"","attachments":[{"attachment_id":"att-mp4-1","name":"clip.mp4","mime":"video/mp4","size":8192,"width":640,"height":360,"duration_ms":4000}],"state":"sent"}"#)
+        let mp4Null = try parsePost(#"{"log_seq":259,"post_id":"p-mp4-nocap","author":\#(author),"appended_at":1798237993000,"kind":"attachment","body":null,"attachments":[{"attachment_id":"att-mp4-1","name":"clip.mp4","mime":"video/mp4","size":8192,"width":640,"height":360,"duration_ms":4000}],"state":"sent"}"#)
+
+        let pdfCap = try parsePost(#"{"log_seq":260,"post_id":"p-pdf-cap","author":\#(author),"appended_at":1798237994000,"kind":"attachment","body":"R15-MLS-PDF-CAP-1798237992","attachments":[{"attachment_id":"att-pdf-1","name":"spec.pdf","mime":"application/pdf","size":4096}],"state":"sent"}"#)
+        let pdfEmpty = try parsePost(#"{"log_seq":261,"post_id":"p-pdf-nocap","author":\#(author),"appended_at":1798237994000,"kind":"attachment","body":"","attachments":[{"attachment_id":"att-pdf-1","name":"spec.pdf","mime":"application/pdf","size":4096}],"state":"sent"}"#)
+        let pdfNull = try parsePost(#"{"log_seq":262,"post_id":"p-pdf-nocap","author":\#(author),"appended_at":1798237994000,"kind":"attachment","body":null,"attachments":[{"attachment_id":"att-pdf-1","name":"spec.pdf","mime":"application/pdf","size":4096}],"state":"sent"}"#)
+
+        let replyToPng = try parsePost(#"{"log_seq":263,"post_id":"p-reply","author":\#(author),"appended_at":1798237995000,"kind":"text","body":"Ack PNG","reply_to":"p-png-cap","state":"sent"}"#)
+
+        let entries: [MlsTimelineEntry] = [pngCap, pngEmpty, mp4Cap, mp4Empty, pdfCap, pdfEmpty, replyToPng].map {
+            .post(MlsPostRow(post: $0, isMine: false, isDeleted: false))
+        }
+        var mlsState = MlsChatState()
+        mlsState.entries = entries
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let items = TimelineProjection.mlsItems(entries, calendar: calendar, loadingOlder: false, locale: Locale(identifier: "en"))
+        let messageItems: [String: TimelineItem] = Dictionary(uniqueKeysWithValues: items.compactMap { item in
+            if case .message(let rec, _) = item { return (rec.id, item) }
+            return nil
+        })
+
+        // 1. Both `TimelineProjection.mlsItems` and `MlsChatState.messageRecords` project captions & reply quote previews.
+        let recordsByID = Dictionary(uniqueKeysWithValues: mlsState.messageRecords(locale: Locale(identifier: "en")).map { ($0.id, $0) })
+        #expect(recordsByID["p-png-cap"]?.kind == .text("R15-MLS-PNG-CAP-1798237992"))
+        #expect(recordsByID["p-mp4-cap"]?.kind == .text("R15-MLS-MP4-CAP-1798237992"))
+        #expect(recordsByID["p-pdf-cap"]?.kind == .text("R15-MLS-PDF-CAP-1798237992"))
+        #expect(recordsByID["p-png-nocap"]?.kind == .text(""))
+        #expect(recordsByID["p-mp4-nocap"]?.kind == .text(""))
+        #expect(recordsByID["p-pdf-nocap"]?.kind == .text(""))
+        #expect(recordsByID["p-reply"]?.replyPreview == "R15-MLS-PNG-CAP-1798237992")
+        if case .message(let projectedReply, _) = messageItems["p-reply"] {
+            #expect(projectedReply.replyPreview == "R15-MLS-PNG-CAP-1798237992")
+        } else {
+            Issue.record("Missing projected reply row")
+        }
+
+        // 2. Render proofs: captioned PNG, MP4, and PDF rows each render a caption bubble strictly taller than captionless rows,
+        // and empty-string `body: ""` renders pixel-identically to `body: null` (zero bogus empty caption bubble).
+        let nullItems = TimelineProjection.mlsItems(
+            [pngNull, mp4Null, pdfNull].map { .post(MlsPostRow(post: $0, isMine: false, isDeleted: false)) },
+            calendar: calendar,
+            loadingOlder: false,
+            locale: Locale(identifier: "en")
+        )
+        let nullByID: [String: TimelineItem] = Dictionary(uniqueKeysWithValues: nullItems.compactMap { item in
+            if case .message(let rec, _) = item { return (rec.id, item) }
+            return nil
+        })
+
+        for (capID, emptyID) in [("p-png-cap", "p-png-nocap"), ("p-mp4-cap", "p-mp4-nocap"), ("p-pdf-cap", "p-pdf-nocap")] {
+            let capItem = try #require(messageItems[capID])
+            let emptyItem = try #require(messageItems[emptyID])
+            let nullItem = try #require(nullByID[emptyID])
+            #expect(emptyItem == nullItem, "Empty body \"\" on \(emptyID) must project identically to null caption")
+            let capRender = try renderRow(capItem)
+            let emptyRender = try renderRow(emptyItem)
+            let nullRender = try renderRow(nullItem)
+            #expect(capRender.height >= emptyRender.height + 40, "Captioned \(capID) (\(capRender.height)px) must render a full caption bubble taller than captionless \(emptyID) (\(emptyRender.height)px)")
+            #expect(emptyRender.width == nullRender.width && emptyRender.height == nullRender.height, "Empty body \"\" on \(emptyID) must match null caption dimensions")
+            let maxChannelDelta = zip(emptyRender.pixels, nullRender.pixels).reduce(0) { acc, pair in
+                max(acc, abs(Int(pair.0) - Int(pair.1)))
+            }
+            #expect(maxChannelDelta <= 2, "Empty body \"\" on \(emptyID) must render visually identically to null caption (max delta \(maxChannelDelta))")
+        }
     }
 }
 

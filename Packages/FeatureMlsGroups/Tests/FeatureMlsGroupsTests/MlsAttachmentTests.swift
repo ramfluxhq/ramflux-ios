@@ -19,6 +19,14 @@ private final class StubMlsAttachmentRepository: MlsGroupRepository, @unchecked 
     private var storedBlobs: [String: Data] = [:]
     private var postBlobs: [String: Data] = [:]
 
+    func mutatePost(postID: String, _ transform: (MlsPost) -> MlsPost) {
+        lock.withLock {
+            guard let idx = posts.firstIndex(where: { $0.postID == postID }) else { return }
+            posts[idx] = transform(posts[idx])
+            nextSeq += 1
+        }
+    }
+
     init(groupID: String, name: String, state: MlsGroupState = .active, posts: [MlsPost] = [], postBlobs: [String: Data] = [:]) {
         self.group = MlsGroupInfo(groupID: groupID, name: name, members: 2, myRole: .owner, lastLogSeq: posts.compactMap(\.logSeq).max() ?? 0, lastActivityAt: 1_000, state: state)
         self.posts = posts
@@ -425,5 +433,87 @@ struct MlsAttachmentTests {
         model.send(.closePreview)
         #expect(model.state.preview == nil)
         #expect(model.state.photoSaved == nil)
+    }
+
+    @Test @MainActor func cachedGroupReentryRefreshesMissedReactionsWithoutResettingDownloadedAttachmentCache() async throws {
+        let mediaRoot = FileManager.default.temporaryDirectory.appendingPathComponent("mls-reentry-rx-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
+
+        let pdfPayload = Data("%PDF-1.7\ncached-with-reaction\n%%EOF\n".utf8)
+        let att = MlsAttachment(
+            attachmentID: "att-l251",
+            index: 0,
+            name: "r15-spec.pdf",
+            mime: "application/pdf",
+            size: Int64(pdfPayload.count),
+            expired: false
+        )
+        let l251 = MlsPost(
+            logSeq: 251,
+            postID: "post-251",
+            author: MlsAuthor(anchor: "peer-1", display: "Desktop", aiFlag: false, isMe: false),
+            appendedAt: 1_798_237_992_000,
+            kind: .attachment,
+            body: .media(caption: "R15-MLS-PDF-CAP-1798237992"),
+            state: .sent,
+            reactions: [],
+            attachments: [att]
+        )
+        let repo = StubMlsAttachmentRepository(
+            groupID: "grp-r15",
+            name: "QA-Group-R4",
+            posts: [l251],
+            postBlobs: ["post-251#0": pdfPayload]
+        )
+        let session = MlsGroupSession(account: "acc-r15", repository: repo, mediaRoot: mediaRoot)
+
+        // 1. Initial entry: download attachment to cache, confirm caption & 0 reactions.
+        let model1 = MlsGroupChatModel(session: session, groupID: "grp-r15", title: "QA-Group-R4", openInfo: {})
+        model1.send(.appeared)
+        await waitUntil { model1.state.media["att-l251"] == .idle }
+        #expect(model1.state.messages.first?.kind == .text("R15-MLS-PDF-CAP-1798237992"))
+        #expect(model1.state.messages.first?.reactions.isEmpty == true)
+
+        model1.send(.mediaTapped("att-l251"))
+        await waitUntil { model1.state.preview?.attachmentID == "att-l251" }
+        guard case .ready(let cachedURL)? = model1.state.media["att-l251"] else {
+            Issue.record("Expected downloaded attachment to reach .ready"); return
+        }
+        #expect(repo.importCount == 1)
+        model1.send(.disappeared)
+
+        // 2. While detached from the room (`timelines["grp-r15"]?.loaded == true` in `recentGroups = 3`),
+        // Desktop adds a `👍` reaction on `post-251` without delivering a live `group.event`.
+        repo.mutatePost(postID: "post-251") { existing in
+            MlsPost(
+                logSeq: existing.logSeq,
+                postID: existing.postID,
+                author: existing.author,
+                appendedAt: existing.appendedAt,
+                kind: existing.kind,
+                body: existing.body,
+                replyTo: existing.replyTo,
+                mentions: existing.mentions,
+                state: existing.state,
+                revision: existing.revision,
+                editedAt: existing.editedAt,
+                reactions: [MlsReaction(token: "👍", count: 1, mine: false, by: ["peer-1"])],
+                attachments: existing.attachments
+            )
+        }
+
+        // 3. Re-enter cached room: `👍 1` renders AND attachment stays `.ready(cachedURL)` with zero re-downloads!
+        let model2 = MlsGroupChatModel(session: session, groupID: "grp-r15", title: "QA-Group-R4", openInfo: {})
+        model2.send(.appeared)
+        await waitUntil {
+            model2.state.messages.first?.reactions == [MessageReaction(token: "👍", count: 1, mine: false)]
+                && model2.state.media["att-l251"] == .ready(cachedURL)
+        }
+        let msg = try #require(model2.state.messages.first)
+        #expect(msg.kind == .text("R15-MLS-PDF-CAP-1798237992"))
+        #expect(msg.reactions == [MessageReaction(token: "👍", count: 1, mine: false)])
+        #expect(model2.state.media["att-l251"] == .ready(cachedURL))
+        #expect(repo.importCount == 1)
+        model2.send(.disappeared)
     }
 }

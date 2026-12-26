@@ -117,7 +117,10 @@ public enum MlsGroupParsing {
     }
     static func lastPost(_ value: JSONValue?) -> MlsLastPost? {
         guard let value, object(value) != nil, let seq = int(value["log_seq"]) else { return nil }
-        return MlsLastPost(logSeq: seq, kind: MlsPostKind(raw: value["kind"]?.string), author: author(value["author"]), snippet: value["snippet"]?.string.map { String($0.prefix(100)) }, appendedAt: int(value["appended_at"]))
+        let rawSnippet = [value["snippet"]?.string, value["text"]?.string, value["body"]?.string, value["caption"]?.string]
+            .compactMap { $0 }
+            .first { !$0.isEmpty }
+        return MlsLastPost(logSeq: seq, kind: MlsPostKind(raw: value["kind"]?.string), author: author(value["author"]), snippet: rawSnippet.map { String($0.prefix(100)) }, appendedAt: int(value["appended_at"]))
     }
     public static func list(_ body: JSONValue) -> MlsGroupPage {
         MlsGroupPage(groups: array(body["groups"]).compactMap(info), cursor: text(body["cursor"], limit: 512))
@@ -298,11 +301,23 @@ public enum MlsGroupParsing {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
     }
+    private static func attachmentCaption(_ body: JSONValue?, row: JSONValue) -> String? {
+        let raw = [
+            body?.string,
+            body?["text"]?.string,
+            body?["caption"]?.string,
+            row["text"]?.string,
+            row["caption"]?.string,
+        ]
+        .compactMap { $0 }
+        .first { !$0.isEmpty }
+        return raw.map { String($0.prefix(maxText)) }
+    }
     static func body(kind: MlsPostKind, row: JSONValue) -> MlsPostBody {
         let body = row["body"]
         switch kind {
         case .text: return .text(body?.string.map { String($0.prefix(maxText)) } ?? body?["text"]?.string.map { String($0.prefix(maxText)) } ?? "")
-        case .attachment: return .media(caption: body?["text"]?.string ?? body?["caption"]?.string)
+        case .attachment: return .media(caption: attachmentCaption(body, row: row))
         case .card:
             // Core projects valid `rf-card:1.0` posts into local card surfaces and emits
             // `surface_ref` and `surface_id` alongside `kind == "card"`. Clients never parse
@@ -496,8 +511,10 @@ public enum MlsGroupParsing {
             return .postDeleted(groupID: group, postID: id, postLogSeq: int(inner["post_log_seq"]) ?? int(body["post_log_seq"]), logSeq: int(inner["log_seq"]) ?? int(body["log_seq"]))
         case "post_edited":
             let inner = object(body["body"]) ?? body
-            guard let id = text(inner["post_id"], limit: 512), let text = inner["text"]?.string else { return .ignored }
-            return .postEdited(groupID: group, seq: seq, postID: id, text: String(text.prefix(maxText)), revision: max(1, Int(clamping: int(inner["revision"]) ?? 2)), editedAt: int(inner["edited_at"]), logSeq: int(inner["log_seq"]) ?? int(body["log_seq"]))
+            let rawText = inner["text"]?.string ?? inner["caption"]?.string ?? inner["body"]?.string
+            guard let id = text(inner["post_id"], limit: 512) ?? text(body["post_id"], limit: 512),
+                  let rawText else { return .ignored }
+            return .postEdited(groupID: group, seq: seq, postID: id, text: String(rawText.prefix(maxText)), revision: max(1, Int(clamping: int(inner["revision"]) ?? 2)), editedAt: int(inner["edited_at"]), logSeq: int(inner["log_seq"]) ?? int(body["log_seq"]))
         case "reaction":
             let inner = object(body["body"]) ?? body
             guard let id = text(inner["post_id"], limit: 512), let token = text(inner["token"], limit: 64), ReactionToken.valid(token) else { return .ignored }

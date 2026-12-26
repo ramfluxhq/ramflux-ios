@@ -40,7 +40,16 @@ public struct MlsChatState: Equatable, Sendable {
     /// the reply quote look up by id.
     public func messageRecords(locale: Locale = .current) -> [MessageRecord] {
         var previews: [String: String] = [:]
-        for case .post(let row) in entries { if case .text(let text) = row.post.body, !row.isDeleted { previews[row.post.postID] = String(text.prefix(120)) } }
+        for case .post(let row) in entries where !row.isDeleted {
+            switch row.post.body {
+            case .text(let text) where !text.isEmpty:
+                previews[row.post.postID] = String(text.prefix(120))
+            case .media(let caption?) where !caption.isEmpty:
+                previews[row.post.postID] = String(caption.prefix(120))
+            default:
+                break
+            }
+        }
         return entries.compactMap { if case .post(let row) = $0 { MlsChatMapping.record(row, locale: locale, previews: previews) } else { nil } }.reversed()
     }
 }

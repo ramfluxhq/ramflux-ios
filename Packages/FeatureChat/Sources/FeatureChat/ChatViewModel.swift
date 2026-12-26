@@ -561,6 +561,10 @@ import FeatureCards
             case .success(let page):
                 // A read that works again ends the locked state an earlier refused read left (the app lock was released).
                 if self.state.failure == .locked { self.state.failure = nil }
+                if let readThrough = page.readThroughMark,
+                   Self.advancesRead((id: readThrough.id, order: readThrough.order), past: self.lastMarked) {
+                    self.lastMarked = (id: readThrough.id, order: readThrough.order)
+                }
                 var next = TimelineWindow(capacity: capacity); next.reset(page)
                 self.publish(next, outboxSnapshot: (entries: preFlushEntries, settledWireIDs: preFlushSettled, completedReadPass: true))
             case .failure(let error):

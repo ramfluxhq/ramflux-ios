@@ -406,4 +406,65 @@ struct MlsGroupParsingTests {
         store.insert(MlsPost(logSeq: 20, postID: "heal-1", author: agent, appendedAt: 1735000020000, kind: .card, body: .card(surfaceRef: nil, surfaceID: nil), state: .deleted))
         #expect(store.posts[20]?.state == .deleted)
     }
+
+    @Test func attachmentPostsParseJsonStringAndObjectCaptionsAcrossHistoryEventsAndLastPost() throws {
+        let author = #"{"anchor":"a-peer","display":"Desktop","ai_flag":false,"is_me":false}"#
+        let oversized = String(repeating: "c", count: 70_000)
+        let page = MlsGroupParsing.history(json(#"""
+        {"posts":[
+          {"log_seq":254,"post_id":"p-png","author":\#(author),"appended_at":1798237992000,"kind":"attachment","body":"R15-MLS-PNG-CAP-1798237992","attachments":[{"attachment_id":"att-png","name":"shot.png","mime":"image/png","size":2048,"width":640,"height":480}],"state":"sent"},
+          {"log_seq":255,"post_id":"p-mp4","author":\#(author),"appended_at":1798237993000,"kind":"attachment","body":"R15-MLS-MP4-CAP-1798237992","attachments":[{"attachment_id":"att-mp4","name":"clip.mp4","mime":"video/mp4","size":8192,"duration_ms":4000}],"state":"sent"},
+          {"log_seq":256,"post_id":"p-obj-cap","author":\#(author),"appended_at":1798237994000,"kind":"attachment","body":{"caption":"Object caption"},"attachments":[{"attachment_id":"att-pdf","name":"doc.pdf","mime":"application/pdf","size":1024}],"state":"sent"},
+          {"log_seq":257,"post_id":"p-obj-txt","author":\#(author),"appended_at":1798237995000,"kind":"attachment","body":{"text":"Object text"},"attachments":[{"attachment_id":"att-pdf2","name":"doc2.pdf","mime":"application/pdf","size":1024}],"state":"sent"},
+          {"log_seq":258,"post_id":"p-long","author":\#(author),"appended_at":1798237996000,"kind":"attachment","body":"\#(oversized)","attachments":[{"attachment_id":"att-long","name":"big.png","mime":"image/png","size":512}],"state":"sent"},
+          {"log_seq":259,"post_id":"p-empty-str","author":\#(author),"appended_at":1798237997000,"kind":"attachment","body":"","attachments":[{"attachment_id":"att-nocap1","name":"nocap.png","mime":"image/png","size":512}],"state":"sent"},
+          {"log_seq":260,"post_id":"p-empty-obj","author":\#(author),"appended_at":1798237998000,"kind":"attachment","body":{"caption":"","text":""},"attachments":[{"attachment_id":"att-nocap2","name":"nocap.pdf","mime":"application/pdf","size":512}],"state":"sent"},
+          {"log_seq":261,"post_id":"p-null","author":\#(author),"appended_at":1798237999000,"kind":"attachment","body":null,"attachments":[{"attachment_id":"att-nocap3","name":"nocap3.pdf","mime":"application/pdf","size":512}],"state":"sent"}
+        ],"floor_log_seq":254,"last_log_seq":261,"more":false}
+        """#))
+
+        #expect(page.posts.count == 8)
+        // Positive controls: JSON-string body, object caption/text, and maxText bound.
+        #expect(page.posts[0].body == .media(caption: "R15-MLS-PNG-CAP-1798237992"))
+        #expect(page.posts[1].body == .media(caption: "R15-MLS-MP4-CAP-1798237992"))
+        #expect(page.posts[2].body == .media(caption: "Object caption"))
+        #expect(page.posts[3].body == .media(caption: "Object text"))
+        if case .media(let clipped?) = page.posts[4].body {
+            #expect(clipped.count == 65_536)
+        } else {
+            Issue.record("Expected bounded maxText caption on p-long")
+        }
+        // Negative controls: empty string, empty object fields, and null body never produce an empty-string caption.
+        #expect(page.posts[5].body == .media(caption: nil))
+        #expect(page.posts[6].body == .media(caption: nil))
+        #expect(page.posts[7].body == .media(caption: nil))
+
+        // Live `group.event` nested & flattened `post` frames + `post_edited` caption frame.
+        if case .post(_, _, _, let liveNested) = MlsGroupParsing.event(json(#"{"seq":70,"at":1798238000000,"group_id":"g1","kind":"post","post":{"log_seq":262,"post_id":"evt-att-1","author":\#(author),"appended_at":1798238000000,"kind":"attachment","body":"Live PNG caption","attachments":[{"attachment_id":"att-live","name":"live.png","mime":"image/png","size":1024}],"state":"sent"}}"#)) {
+            #expect(liveNested.kind == .attachment)
+            #expect(liveNested.body == .media(caption: "Live PNG caption"))
+        } else {
+            Issue.record("Expected nested attachment post event")
+        }
+
+        if case .post(_, _, _, let liveFlatEmpty) = MlsGroupParsing.event(json(#"{"seq":71,"at":1798238001000,"group_id":"g1","kind":"post","post_kind":"attachment","log_seq":263,"post_id":"evt-att-empty","author":\#(author),"body":"","attachments":[{"attachment_id":"att-live2","name":"live2.png","mime":"image/png","size":1024}],"state":"sent"}"#)) {
+            #expect(liveFlatEmpty.kind == .attachment)
+            #expect(liveFlatEmpty.body == .media(caption: nil))
+        } else {
+            Issue.record("Expected flattened empty-caption attachment post event")
+        }
+
+        if case .postEdited(_, _, let editedID, let editedText, let rev, _, _) = MlsGroupParsing.event(json(#"{"seq":72,"group_id":"g1","kind":"post_edited","body":{"post_id":"evt-att-1","caption":"Updated PNG caption","revision":2,"edited_at":1798238002000,"log_seq":264}}"#)) {
+            #expect(editedID == "evt-att-1" && editedText == "Updated PNG caption" && rev == 2)
+        } else {
+            Issue.record("Expected post_edited caption event")
+        }
+
+        // `last_post` snippet falls back to non-empty `body` on attachment rows, and stays nil when empty.
+        let infoWithBodySnippet = try #require(MlsGroupParsing.info(json(#"{"group_id":"g1","name":"QA","last_post":{"log_seq":254,"kind":"attachment","author":\#(author),"body":"R15-MLS-PNG-CAP-1798237992","appended_at":1798237992000}}"#)))
+        #expect(infoWithBodySnippet.lastPost?.snippet == "R15-MLS-PNG-CAP-1798237992")
+
+        let infoEmptyBodySnippet = try #require(MlsGroupParsing.info(json(#"{"group_id":"g1","name":"QA","last_post":{"log_seq":259,"kind":"attachment","author":\#(author),"body":"","appended_at":1798237997000}}"#)))
+        #expect(infoEmptyBodySnippet.lastPost?.snippet == nil)
+    }
 }

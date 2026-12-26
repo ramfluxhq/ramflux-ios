@@ -566,8 +566,11 @@ public actor MlsGroupSession {
             if let last = timelines[group]?.last, let infoSeq = groups[group]?.lastLogSeq, infoSeq > last {
                 await fillGap(group)
             }
+            let refreshedInPlace = await refreshAndSyncIfNeeded(group)
+            if !refreshedInPlace {
+                await refreshNewestInPlace(group)
+            }
             Task { [weak self] in await self?.markRead(group) }
-            await refresh(group)
             return
         }
         await loadNewest(group)
@@ -662,6 +665,48 @@ public actor MlsGroupSession {
         timelines[group]?.filling = false; changed()
     }
 
+    /// Refreshes the newest history page in place on cached timeline re-entry or mutation-only `group.refresh`
+    /// so reactions, edits, captions, and deletions missed while detached update existing posts without losing
+    /// older scrolled pages, resetting cached attachment URLs/thumbnails, or rolling `readLogSeq` backwards.
+    func refreshNewestInPlace(_ group: String, limit: Int = 50) async {
+        guard admitted, let current = timelines[group], current.loaded, !current.detached, current.readOnly == nil else { return }
+        let token = epoch
+        let result = await repository.history(account: account, groupID: group, afterLogSeq: nil, beforeLogSeq: nil, limit: limit)
+        guard live(token), var next = timelines[group], next.loaded, !next.detached, next.readOnly == nil else { return }
+        guard case .success(let page) = result else { return }
+        if let minIncoming = page.posts.compactMap(\.logSeq).min(), next.last > 0, minIncoming > next.last + 1 {
+            await fillGap(group)
+            guard live(token), let caughtUp = timelines[group], caughtUp.loaded, !caughtUp.detached, caughtUp.readOnly == nil else { return }
+            next = caughtUp
+        }
+        let snapshotAtLeastAsFresh = page.lastLogSeq == 0 || page.lastLogSeq >= next.last
+        var newlyDeletedPostIDs: [String] = []
+        for post in page.posts {
+            absorb(post, group: group)
+            let wasDeleted = post.logSeq.flatMap { next.posts[$0]?.state == .deleted } == true || next.tombstoned.contains(post.postID)
+            next.insert(post, authoritativeReactions: snapshotAtLeastAsFresh)
+            if !wasDeleted && post.state == .deleted {
+                newlyDeletedPostIDs.append(post.postID)
+            }
+        }
+        if page.floorLogSeq > next.floor {
+            next.floor = page.floorLogSeq
+        }
+        if next.posts.isEmpty {
+            next.olderMore = next.olderMore || page.more
+        }
+        next.last = max(next.last, page.lastLogSeq)
+        next.trim(dropping: .oldest)
+        timelines[group] = next
+        for postID in newlyDeletedPostIDs {
+            attachmentStore.purge(account, message: postID)
+        }
+        if page.lastLogSeq > 0, let info = groups[group], page.lastLogSeq > info.lastLogSeq {
+            groups[group] = normalizeGroupReadState(info.with(lastLogSeq: page.lastLogSeq))
+        }
+        changed()
+    }
+
     /// `group.refresh {}` on foreground or group wake (throttled to 5 s).
     public func refreshAll() async {
         guard admitted else { return }
@@ -671,21 +716,42 @@ public actor MlsGroupSession {
         let result = await repository.refresh(account: account, groupID: nil)
         guard live(token) else { return }
         if case .success(let rows) = result {
-            for row in rows where row.newPosts > 0 {
-                if let last = timelines[row.groupID]?.last, row.lastLogSeq > last { await fillGap(row.groupID) }
+            for row in rows {
+                guard let last = timelines[row.groupID]?.last, row.lastLogSeq > last else { continue }
+                if row.newPosts > 0 {
+                    await fillGap(row.groupID)
+                }
+                if timelines[row.groupID]?.loaded == true {
+                    await refreshNewestInPlace(row.groupID)
+                }
             }
             if !rows.isEmpty { await loadList() }
         }
     }
     /// `group.refresh`, at most once every 5 s per group (extra calls inside the window are dropped). Not called in a read-only group.
     public func refresh(_ group: String) async {
-        guard admitted, timelines[group]?.readOnly == nil else { return }
-        if let last = lastRefresh[group], now().timeIntervalSince(last) < Self.refreshWindow { return }
+        _ = await refreshAndSyncIfNeeded(group)
+    }
+    @discardableResult private func refreshAndSyncIfNeeded(_ group: String) async -> Bool {
+        guard admitted, timelines[group]?.readOnly == nil else { return false }
+        if let last = lastRefresh[group], now().timeIntervalSince(last) < Self.refreshWindow { return false }
         lastRefresh[group] = now()
         let token = epoch
         let result = await repository.refresh(account: account, groupID: group)
-        guard live(token) else { return }
-        if case .success(let rows) = result, let row = rows.first(where: { $0.groupID == group }), row.newPosts > 0, let last = timelines[group]?.last, row.lastLogSeq > last { await fillGap(group) }
+        guard live(token) else { return false }
+        if case .success(let rows) = result,
+           let row = rows.first(where: { $0.groupID == group }),
+           let last = timelines[group]?.last,
+           row.lastLogSeq > last {
+            if row.newPosts > 0 {
+                await fillGap(group)
+            }
+            if timelines[group]?.loaded == true {
+                await refreshNewestInPlace(group)
+                return true
+            }
+        }
+        return false
     }
     /// Moves the read position forward to what the screen has shown (never backwards, never in a read-only group).
     public func markRead(_ group: String) async {
@@ -880,7 +946,8 @@ public actor MlsGroupSession {
                 next.pendingMutations.remove(postID)
                 let nextRevision = max(current.revision + 1, outcome.revision)
                 let nextEditedAt = outcome.editedAt ?? current.editedAt ?? nowMillis
-                next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(clean), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: nextRevision, editedAt: nextEditedAt, reactions: current.reactions, attachments: current.attachments)
+                let updatedBody: MlsPostBody = current.kind == .attachment ? .media(caption: clean.isEmpty ? nil : clean) : .text(clean)
+                next.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: updatedBody, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: nextRevision, editedAt: nextEditedAt, reactions: current.reactions, attachments: current.attachments)
                 _ = advanceMutationLogSeq(group: group, store: &next, logSeq: outcome.logSeq, targetMissing: false)
             }
             timelines[group] = next; changed()
@@ -991,7 +1058,8 @@ public actor MlsGroupSession {
                 let newerRevision = revision > current.revision
                     || (revision == current.revision && (current.editedAt == nil || (editedAt ?? 0) >= (current.editedAt ?? 0)))
                 if newerRevision {
-                    store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: .text(text), replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: revision, editedAt: editedAt ?? current.editedAt, reactions: current.reactions, attachments: current.attachments)
+                    let updatedBody: MlsPostBody = current.kind == .attachment ? .media(caption: text.isEmpty ? nil : text) : .text(text)
+                    store.posts[seq] = MlsPost(logSeq: current.logSeq, postID: current.postID, author: current.author, appendedAt: current.appendedAt, kind: current.kind, body: updatedBody, replyTo: current.replyTo, mentions: current.mentions, state: current.state, revision: revision, editedAt: editedAt ?? current.editedAt, reactions: current.reactions, attachments: current.attachments)
                 }
             }
             timelines[group] = store

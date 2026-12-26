@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Parse JSON-string and object captions on MLS `attachment` posts across `group.history`, live `group.event` frames, `last_post` snippets, and `MlsChatState` reply previews (treating empty captions as `nil` so captionless media never renders an empty text bubble), and refresh the newest history page in place when reopening a cached MLS group timeline (`MlsGroupSession.open`) or applying mutation-only `group.refresh` updates so missed reactions, edits, and deletions converge without dropping older scrolled pages, resetting cached attachment files or inline thumbnails, or rolling `readLogSeq` backwards (`AppData`, `FeatureChat`, `AppDataTests`, `FeatureChatTests`, `FeatureMlsGroupsTests`).
+
+- Bump core SDK pin to 1dc275a213e5 (cas-pin/1dc275a213e5), sync card trust fixtures, seed `ChatViewModel` initial read marks from `read_through_message_id` (`MessagePage.readThroughMark`), and include hidden incoming `"service"` rows in `hiddenPeerReadMark` (`AppData`, `FeatureChat`, `FeatureChatTests`).
+
 - Bump core SDK pin to 9519c6d397c2 (cas-pin/9519c6d397c2) and sync card trust fixtures.
 
 - Bump core SDK pin to 8b0e719e68fd (cas-pin/8b0e719e68fd) and sync card trust fixtures.

@@ -160,20 +160,106 @@ struct MlsTimelineStore {
 
     var oldest: Int64? { posts.keys.min() }
 
-    static func shouldReplace(existing: MlsPost, with incoming: MlsPost) -> Bool {
+    static func shouldReplace(existing: MlsPost, with incoming: MlsPost, authoritativeReactions: Bool = true) -> Bool {
         if existing.state == .deleted { return false }
         if incoming.state == .deleted { return true }
         if case .card(nil, _) = existing.body, case .card(.some, _) = incoming.body { return true }
         if incoming.revision > existing.revision { return true }
-        if incoming.revision == existing.revision, existing.editedAt == nil, incoming.editedAt != nil { return true }
-        if incoming.revision >= existing.revision, incoming.reactions != existing.reactions { return true }
+        if incoming.revision == existing.revision {
+            if existing.editedAt == nil, incoming.editedAt != nil { return true }
+            if let oldEdit = existing.editedAt, let newEdit = incoming.editedAt, newEdit > oldEdit { return true }
+            if incoming.editedAt == existing.editedAt, incoming.body != existing.body {
+                if case .card(.some, _) = existing.body, case .card(nil, _) = incoming.body {
+                    // Keep projected card surface ref when an unprojected duplicate arrives.
+                } else {
+                    return true
+                }
+            }
+        }
+        if authoritativeReactions, incoming.revision >= existing.revision, incoming.reactions != existing.reactions { return true }
         if existing.attachments.isEmpty, !incoming.attachments.isEmpty { return true }
+        if !incoming.attachments.isEmpty, mergedAttachments(existing: existing.attachments, incoming: incoming.attachments) != existing.attachments { return true }
         return false
     }
 
+    private static func mergedAttachments(existing: [MlsAttachment], incoming: [MlsAttachment]) -> [MlsAttachment] {
+        if incoming.isEmpty { return existing }
+        guard !existing.isEmpty else { return incoming }
+        var byID: [String: MlsAttachment] = [:]
+        byID.reserveCapacity(existing.count)
+        for item in existing where byID[item.attachmentID] == nil {
+            byID[item.attachmentID] = item
+        }
+        return incoming.map { att in
+            guard let prev = byID[att.attachmentID] else { return att }
+            return MlsAttachment(
+                attachmentID: att.attachmentID,
+                index: att.index,
+                name: att.name,
+                mime: att.mime,
+                size: att.size > 0 ? att.size : prev.size,
+                expired: att.expired,
+                width: att.width ?? prev.width,
+                height: att.height ?? prev.height,
+                durationMs: att.durationMs ?? prev.durationMs,
+                animated: att.animated ?? prev.animated,
+                thumbnail: att.thumbnail ?? prev.thumbnail
+            )
+        }
+    }
+
+    static func mergedPost(existing: MlsPost, incoming: MlsPost, authoritativeReactions: Bool = true) -> MlsPost {
+        if incoming.state == .deleted {
+            return MlsPost(
+                logSeq: incoming.logSeq ?? existing.logSeq,
+                postID: incoming.postID,
+                author: incoming.author ?? existing.author,
+                appendedAt: incoming.appendedAt ?? existing.appendedAt,
+                kind: incoming.kind,
+                body: .none,
+                replyTo: nil,
+                mentions: [],
+                state: .deleted,
+                revision: max(existing.revision, incoming.revision),
+                editedAt: nil,
+                reactions: [],
+                attachments: []
+            )
+        }
+        let keepExistingEdit = incoming.revision < existing.revision
+            || (incoming.revision == existing.revision && (existing.editedAt ?? 0) > (incoming.editedAt ?? 0))
+        let resolvedBody: MlsPostBody
+        if keepExistingEdit {
+            resolvedBody = existing.body
+        } else if case .card(.some, _) = existing.body, case .card(nil, _) = incoming.body {
+            resolvedBody = existing.body
+        } else {
+            resolvedBody = incoming.body
+        }
+        return MlsPost(
+            logSeq: incoming.logSeq ?? existing.logSeq,
+            postID: incoming.postID,
+            author: incoming.author ?? existing.author,
+            appendedAt: incoming.appendedAt ?? existing.appendedAt,
+            kind: incoming.kind,
+            body: resolvedBody,
+            replyTo: keepExistingEdit ? existing.replyTo : incoming.replyTo,
+            mentions: keepExistingEdit ? existing.mentions : incoming.mentions,
+            state: incoming.state,
+            revision: max(existing.revision, incoming.revision),
+            editedAt: keepExistingEdit ? existing.editedAt : (incoming.editedAt ?? existing.editedAt),
+            reactions: authoritativeReactions ? incoming.reactions : existing.reactions,
+            attachments: mergedAttachments(existing: existing.attachments, incoming: incoming.attachments)
+        )
+    }
+
     /// Inserts or merges one posted row. Returns true when it is new to the window.
-    @discardableResult mutating func insert(_ post: MlsPost) -> Bool {
-        if post.state == .deleted { tombstoned.insert(post.postID) }
+    @discardableResult mutating func insert(_ post: MlsPost, authoritativeReactions: Bool = true) -> Bool {
+        if post.state == .deleted {
+            tombstoned.insert(post.postID)
+            deleting.remove(post.postID)
+            pendingMutations.remove(post.postID)
+        }
         guard let seq = post.logSeq else {
             // An own unsent content post from history (r4 item 8): keyed by `post_id`.
             // Service events without `log_seq` (such as snapshot-ready `settings`) must never become pending bubbles.
@@ -181,17 +267,27 @@ struct MlsTimelineStore {
             if byPostID[post.postID] == nil, !pending.contains(where: { $0.postID == post.postID }) {
                 var text = ""
                 if case .text(let value) = post.body { text = value }
+                else if case .media(let caption?) = post.body { text = caption }
                 pending.append(MlsPendingPost(localID: "post:" + post.postID, groupID: groupID, text: text, replyTo: post.replyTo, mentions: post.mentions, postID: post.postID, createdAt: post.appendedAt, state: Self.pendingState(post.state)))
             }
             return false
         }
         pending.removeAll { $0.postID == post.postID }
-        if let existing = posts[seq] {
-            if Self.shouldReplace(existing: existing, with: post) { posts[seq] = post }
+        if tombstoned.contains(post.postID), post.state != .deleted {
             byPostID[post.postID] = seq
+            last = max(last, seq)
             return false
         }
-        posts[seq] = post; byPostID[post.postID] = seq
+        if let existing = posts[seq] {
+            if Self.shouldReplace(existing: existing, with: post, authoritativeReactions: authoritativeReactions) {
+                posts[seq] = Self.mergedPost(existing: existing, incoming: post, authoritativeReactions: authoritativeReactions)
+            }
+            byPostID[post.postID] = seq
+            last = max(last, seq)
+            return false
+        }
+        posts[seq] = post.state == .deleted ? Self.mergedPost(existing: post, incoming: post) : post
+        byPostID[post.postID] = seq
         last = max(last, seq)
         return true
     }

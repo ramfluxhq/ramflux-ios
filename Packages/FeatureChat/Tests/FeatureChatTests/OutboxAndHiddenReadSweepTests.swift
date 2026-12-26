@@ -260,6 +260,41 @@ private actor BurstAndHiddenReadChatFake: ChatRepository {
         await modelB.settle()
         #expect(await fakeB.markedReadIDs == ["m-old", "task-tail"])
         modelB.send(.disappeared)
+
+        // Case C: Reopening a DM where Core's `read_through_message_id` (`readThroughMark`) only covers `m-old` (negative control)
+        // vs already covers `m-newest` (positive control, clearing trailing `task`/`surface` rows immediately on open).
+        let fakeC = BurstAndHiddenReadChatFake()
+        await fakeC.setPage(
+            MessageWindowPage(
+                records: [
+                    MessageRecord(id: "m-newest", sender: "agent", kind: .text("Unread visible"), isOwn: false, timestamp: 100, order: MessageOrder(milliseconds: 100_000)),
+                    MessageRecord(id: "m-old", sender: "agent", kind: .text("Already read"), isOwn: false, timestamp: 50, order: MessageOrder(milliseconds: 50_000)),
+                ],
+                snapshotSequence: 30,
+                hiddenPeerReadMark: PeerReadMark(id: "task-tail-c1", order: MessageOrder(milliseconds: 150_000)),
+                readThroughMark: PeerReadMark(id: "m-old", order: MessageOrder(milliseconds: 50_000))
+            )
+        )
+        let modelC1 = ChatViewModel(repository: fakeC, account: "acc", conversation: "dm:agent-3", isNetworkOffline: { false }, emit: { _ in })
+        modelC1.send(.appeared); await modelC1.settle()
+        #expect(await fakeC.markedReadIDs.isEmpty)
+        modelC1.send(.disappeared)
+
+        await fakeC.setPage(
+            MessageWindowPage(
+                records: [
+                    MessageRecord(id: "u-own", sender: "me", kind: .text("Follow-up"), isOwn: true, timestamp: 160, order: MessageOrder(milliseconds: 160_000)),
+                    MessageRecord(id: "m-newest", sender: "agent", kind: .text("Already read"), isOwn: false, timestamp: 100, order: MessageOrder(milliseconds: 100_000)),
+                ],
+                snapshotSequence: 31,
+                hiddenPeerReadMark: PeerReadMark(id: "task-tail-c2", order: MessageOrder(milliseconds: 150_000)),
+                readThroughMark: PeerReadMark(id: "m-newest", order: MessageOrder(milliseconds: 100_000))
+            )
+        )
+        let modelC2 = ChatViewModel(repository: fakeC, account: "acc", conversation: "dm:agent-3", isNetworkOffline: { false }, emit: { _ in })
+        modelC2.send(.appeared); await modelC2.settle()
+        #expect(await fakeC.markedReadIDs == ["task-tail-c2"])
+        modelC2.send(.disappeared)
     }
 
     @Test func mlsChatMappingDoesNotMarkRevisionOneUneditedPostAsEdited() {
